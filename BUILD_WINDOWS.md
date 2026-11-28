@@ -43,29 +43,35 @@ not be the Mac's.
 `core.longpaths true` lets Git write paths past Windows' 260 characters. Clone into a short folder such as
 `C:\src\vsynth-emu` all the same: Visual Studio's builds keep their own limits.
 
-## 2. Bring the code over
+## 2. Get the code
 
-GitHub's master holds v461. The VC-2 mode's later work, and this version, are on the branch `vc2-mode` on the Mac
-only, so the code comes over as a Git bundle, one file holding the branch and its history.
-
-On the Mac, in Terminal:
-
-```bash
-git -C ~/Documents/vsynth-emu bundle create ~/Desktop/vsynth-emu.bundle vc2-mode
-```
-
-Copy `vsynth-emu.bundle` to the PC (a USB stick, a shared folder), then in PowerShell:
+Clone the repository from GitHub (its URL is under the green Code button on its page), in PowerShell:
 
 ```powershell
-git clone --branch vc2-mode C:\path\to\vsynth-emu.bundle C:\src\vsynth-emu
+git clone -b master <the repository's URL> C:\src\vsynth-emu
 ```
 
 ```powershell
 cd C:\src\vsynth-emu
 ```
 
-The clone's `origin` is the bundle file. To take later work from the Mac, make a new bundle and
-`git pull C:\path\to\vsynth-emu.bundle vc2-mode`.
+The code needs this page's own version (v493) or a later one: `git log --oneline -1` there shows the newest
+version. GitHub's master had v492 when v493 was written.
+
+**Commits the Mac has and GitHub doesn't yet** come over as a Git bundle, one file holding a branch and its
+history. On the Mac, in Terminal:
+
+```bash
+git -C ~/Documents/vsynth-emu bundle create ~/Desktop/vsynth-emu.bundle vc2-mode
+```
+
+Copy `vsynth-emu.bundle` to the PC (a USB stick, a shared folder), then in PowerShell, in the clone:
+
+```powershell
+git pull C:\path\to\vsynth-emu.bundle vc2-mode
+```
+
+That brings the Mac's `vc2-mode` onto the clone's `master`, as a fast-forward when GitHub's master is part of it.
 
 ## 3. JUCE
 
