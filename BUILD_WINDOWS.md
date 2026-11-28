@@ -45,10 +45,10 @@ not be the Mac's.
 
 ## 2. Get the code
 
-Clone the repository from GitHub (its URL is under the green Code button on its page), in PowerShell:
+Clone the repository from GitHub, in PowerShell:
 
 ```powershell
-git clone -b master <the repository's URL> C:\src\vsynth-emu
+git clone -b master https://github.com/biggator6/vsynth-emu.git C:\src\vsynth-emu
 ```
 
 ```powershell
