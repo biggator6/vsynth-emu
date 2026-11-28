@@ -738,6 +738,22 @@ A project's wave links v600 (2026-11-24, on claude/vsynth-files from vc2-mode dc
   VSynthEmuProjectTest (new, in verify.sh): slot 117 linked to preset 224 loads preset 224's settings (seen red with the
   slot taken for the preset), 11/11. The worktree needed analysis/projects linked for make_inputs.py's w358.bin.
 
+The plugin ready for Windows v493 (2026-11-28, on claude/pensive-hamilton-2429dd from vc2-mode fb47deb; HARDWARE_FIRMWARE.md,
+  "The plugin on Windows"; BUILD_WINDOWS.md, the steps): plugin/Platform.cmake, included after project():
+  VSE_COPY_PLUGIN (both plugins' COPY_PLUGIN_AFTER_BUILD: TRUE on macOS, on Windows an option, off, as C:\Program
+  Files\Common Files\VST3 needs an administrator), MSVC proper refused for clang-cl (-T ClangCL), VSE_LTO (JUCE's LTO,
+  macOS only). clang-cl's handling of the six files' fp pragmas shown on this Mac's clang in cl mode for
+  x86_64-pc-windows-msvc /arch:AVX2 (vfmadd213ss without, vmulss and vaddss with; FENV_ACCESS constrained at
+  round.dynamic). Every long the plugin and the tests compile read (plugin/Source 1,131, 374 on the plugin's path);
+  int64_t where one can pass 2^31 on Windows: XtWaveFile's loop words, XtSynth's encode frames (frames*16) and its
+  stored last event, XtFwEvents' e.at, XtSynth's hostFrames, Vc2PartPlayer's input blocks, the VC-2 OS tasks' and MIDI
+  path's counts, Vc2SynthMemory's unheld, XtHostInput's faults and inputFaults; what was left and why in the section.
+  plugin/Tests/TestEnv.h: setenv and unsetenv by _putenv_s on Windows. Said, not changed: the images' folder must be an
+  ASCII path there (fopen on narrow strings), the plugin's folder is %APPDATA%\Application Support\V-Synth Emu.
+  verify.sh clean (fcheck as baseline, 191 of 193 sections' binaries the same; A/B 4/4 identical; every test as
+  before); plants: tone --changed 188, files 102, panel 61 (editor-event-, extin-, vc2play-), all caught; vc2
+  --synth --changed none to run. Not built on Windows: BUILD_WINDOWS.md's first build is the first test.
+
 A wave cut, then encoded v492 (2026-11-28, on claude/wave-editor after v491; HARDWARE_FIRMWARE.md, "A wave cut, then
   encoded"; the user's "Yes, add it"): xt_files' waves imported: each plain file cut to its second quarter by rom.2's
   Truncate, then encoded BACKING and ENSEMBLE by its Encode EXECUTE: 6 of 6 of the type asked with the kept frames;

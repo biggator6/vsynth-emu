@@ -4473,3 +4473,19 @@ Round-2 recordings.  First build-out after that: real-time granular port
   types' "(the wave's own)" status was too long for the header, and the layout check caught it.
 - Open for captures from the user's XT: Synth006's frames a step off, a band wave's Truncate (refused meanwhile), and
   the app's version an encode writes.
+
+### Session 31 (2026-11-28) — v493: the plugin ready for Windows
+
+- The coordinator's brief: the user will build the VST3s on a Windows PC from a clone and their images. Nothing here
+  compiles for Windows, so v493 makes the code and the build portable and writes the steps (`BUILD_WINDOWS.md`).
+- The build: JUCE's copy into the system's VST3 folder an option on Windows, where it needs an administrator; MSVC
+  refused for clang-cl, whose handling of the ports' `#pragma clang fp contract(off)` and `FENV_ACCESS` no page of
+  Clang's says in words, so this Mac's clang showed it in cl mode on a Windows target (FMA allowed: fused without the
+  pragma, apart with it).
+- Every `long` the plugin and its tests compile was read: 1,131 in plugin/Source, 374 of them on the plugin's path.
+  Widened were those that can pass 2^31 on Windows, where `long` is 32 bits: a file's or the session's 32-bit words,
+  a wave's sixteenths, and counts that grow with the audio clock. On the Mac each is the same 64 bits, and verify.sh
+  shows nothing moved. Two the hooks wouldn't let be edited (the band player's readers, a SOLO voice's trace line)
+  were read and shown to give the same result at 32 bits.
+- Found on the way, said and not changed: the images' folder must have an ASCII path on Windows, and the plugin's own
+  folder there is `%APPDATA%\Application Support\V-Synth Emu`.

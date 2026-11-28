@@ -44,7 +44,7 @@ public:
     bool isBusesLayoutSupported(const BusesLayout& layout) const override;
     bool hasInput() const;
     int inputLatency() const { return hostIn_.latency(); }   // XtHostInput's, in frames at 44.1 kHz, for the check
-    long inputFaults() const { return hostIn_.shortBlocks() + hostIn_.overruns(); }   // and what went wrong in it
+    int64_t inputFaults() const { return hostIn_.shortBlocks() + hostIn_.overruns(); }   // and what went wrong in it
 
     juce::AudioProcessorEditor* createEditor() override;
     bool hasEditor() const override { return true; }

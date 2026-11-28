@@ -70,10 +70,10 @@ void readLoops(const uint8_t* vplp, uint32_t nLp, XtWaveFile& out) {
     out.loopEnd = out.bwdEnd = out.frames - 1;   // a wave with no loop record: all of it
     if (!vplp || nLp < 28) return;
     out.tune = (int32_t)le32(vplp);
-    out.loopStart = (long)le32(vplp + 4);
-    out.loopEnd = (long)le32(vplp + 8);
-    out.bwdEnd = (long)le32(vplp + 0xc);
-    out.bwdStart = (long)le32(vplp + 0x10);
+    out.loopStart = (int64_t)le32(vplp + 4);
+    out.loopEnd = (int64_t)le32(vplp + 8);
+    out.bwdEnd = (int64_t)le32(vplp + 0xc);
+    out.bwdStart = (int64_t)le32(vplp + 0x10);
     out.loopRateFwd = (int16_t)(vplp[0x14] | (vplp[0x15] << 8));
     out.loopRateBwd = (int16_t)(vplp[0x16] | (vplp[0x17] << 8));
     out.fwdMode = vplp[0x18];

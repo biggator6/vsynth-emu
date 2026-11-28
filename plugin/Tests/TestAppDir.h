@@ -1,6 +1,6 @@
 #pragma once
 #include <juce_core/juce_core.h>
-#include <cstdlib>
+#include "TestEnv.h"
 
 // VSE_APP_DIR for the whole run: no test reads or writes the user's settings, or finds their image.
 struct TestAppDir {

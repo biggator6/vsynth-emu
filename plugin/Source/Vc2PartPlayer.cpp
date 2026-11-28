@@ -115,7 +115,7 @@ bool Vc2PartPlayer::next(Vc2PartEvent& e) {
 
 // The input of the input's `n`th block since its start: its 32 frames at their own place, what's held before them passed
 // over (the frames of blocks that ran ahead on none), zeros past what the host has given
-const int32_t* Vc2PartPlayer::inputOf(long n) {
+const int32_t* Vc2PartPlayer::inputOf(int64_t n) {
     const int32_t behind = (int32_t)((uint32_t)(kBlock * n) - in_.taken());
     if (behind > 0) counts_.inputDropped += in_.drop(behind);
     const int32_t* lr = in_.block();

@@ -1546,6 +1546,108 @@ stage time (+0x6c) and the onset level (+0x58).
 - the TVA's level, pan and LFO terms (the plugin uses level 1, centre pan,
   no LFO; velocity stays a linear gain). (Done in v114.)
 
+### The plugin on Windows (2026-11-28, v493) {#plugin-on-windows}
+
+The coordinator's brief: make the plugin ready to build and test as a VST3 on Windows, where the user will clone it
+and copy the images. Nothing here compiles for Windows, so the work is the code's and the build's, checked on the Mac
+(verify.sh: nothing changed) and with this Mac's clang in cl mode on a Windows target. The steps are
+`BUILD_WINDOWS.md`, at the root beside `PLUGIN_TRUST.md`.
+
+**The build** (`plugin/Platform.cmake`, which CMakeLists.txt includes after `project()`):
+- `COPY_PLUGIN_AFTER_BUILD` is `VSE_COPY_PLUGIN` in both plugins (CMakeLists.txt, FxPlugin.cmake): TRUE on macOS, as
+  before; on Windows an option, off unless asked, as JUCE copies there into `C:\Program Files\Common Files\VST3`,
+  which needs an administrator.
+- MSVC proper (`CMAKE_CXX_COMPILER_ID` MSVC) is refused with a message; clang-cl (ID Clang, the MSVC front end),
+  Visual Studio's `-T ClangCL`, is taken.
+- JUCE's LTO flags on macOS only (`VSE_LTO` in `vse_plugin_setup`): for clang-cl JUCE gives the compiler `-flto` and
+  the linker nothing (JUCEHelperTargets.cmake), objects only lld-link reads. LTO changes no result, as a pragma's
+  setting goes with each operation into whatever inlines it.
+
+**clang-cl and the pragmas.** Six files keep the firmware's arithmetic with `#pragma clang fp contract(off)` and
+`#pragma STDC FENV_ACCESS ON`: Sh4Interp.cpp, XtLitePlayer.cpp, XtLinearPlayer.cpp, XtMultiBandPlayer.cpp,
+XtSoloVoice.cpp, XtSoloEncoder.cpp (the brief said seven; these six are all there are). Clang's documentation gives
+both pragmas (LanguageExtensions, "Extensions to specify floating-point flags"; UsersManual, "Accessing the floating
+point environment") and calls clang-cl the same compiler with cl.exe's command line, but no page says in words that
+clang-cl honours them. So they were tried on this Mac's clang (Apple clang 21) in cl mode for `x86_64-pc-windows-msvc`
+with `/O2 /arch:AVX2`, FMA there to be used: `a * b + c` comes out `vfmadd213ss`, and under `#pragma clang fp
+contract(off)` `vmulss` then `vaddss`. `FENV_ACCESS ON` makes the product `llvm.experimental.constrained.fmul` at
+`round.dynamic` in a `strictfp` function, with no warning for the target. With no `/arch`, as the build is, x86-64's
+SSE2 baseline has no FMA instruction at all, so on Windows nothing is fused even in a file without the pragma.
+
+**Every `long`.** A scan with comments, strings and character literals left out, each file marked by whether the
+plugin or a test compiles it (the built .cpp files and the headers they reach) and each line by whether it sits in an
+`XT_*_MAIN` block: plugin/Source holds 1,131 `long`s used as a type, on 1,017 lines (the brief's "about 770" was a
+count of something narrower), and plugin/Tests 109. Of plugin/Source's, 374 are on the plugin's path, 131 in the
+harness blocks of files the plugin builds and 626 in harness-only files; `long long`, 64 bits on both, 40 more. The
+harnesses are built by build.sh on the Mac only, and their `long`s are as they were. On the Mac `long` and `int64_t`
+are both 64 bits, so each change below leaves its value and every result there as it was; on Windows, where `long` is
+32, it keeps them at 64.
+
+Widened to `int64_t`, as each can pass 2^31:
+
+| Where | What | How it passes 2^31 |
+|---|---|---|
+| XtFiles.h, XtWaveFile.cpp | XtWaveFile's loop words (`loopStart`, `loopEnd`, `bwdStart`, `bwdEnd`), read by `le32` | A word from 2^31 up read negative on Windows; XtPatch turns them into the loop's shares of the wave, so 0xffffffff gave the end on the Mac and 0 on Windows |
+| XtSynth.cpp, the encode | `frames` and the stored vpdt's last event (`(int64_t)r32(...) == frames * 16`) | frames·16 (a wave's sixteenths) passes at 50.7 minutes at 44.1 kHz; the event is a 32-bit word |
+| XtFwEvents.cpp | `(int64_t)e.at + 1 >= frames`, the delete at the end | `e.at` is a 32-bit word from the session's `ev=`; 0xffffffff + 1 was 2^32 on the Mac and 0 on Windows |
+| XtSynth.h | `hostFrames`, the host's frames since the start | 2^31 frames is 12.4 hours at 48 kHz, 3.1 at 192 kHz |
+| Vc2PartPlayer | `inputBlocks_` and `inputOf`'s block, the input's place (`(uint32_t)(kBlock * n)`) | blocks × 32 frames passes in 13.5 hours at 44.1 kHz |
+| Vc2SynthOsTasks.h, Vc2SynthOsMidi.h | the blocks, ticks and messages delivered, the MIDI path's waits | a tick each ms, a block each 32 frames, an empty wait each block without MIDI |
+| Vc2SynthMemory.h, Vc2SynthReads.h | `unheld`, the bytes read that no region holds | a read the firmware makes every tick counts every tick |
+| XtHostInput.h, PluginProcessor.h | short blocks and overruns, `inputFaults` | one a host block, which can be every block |
+
+Three planted errors' text followed its line (files' `wave-bwd`, tone's `stored-back`, panel's
+`editor-event-end-unheld`), and xt_files' `wave` line prints the loop words with `%lld`.
+
+Left as `long`, by kind:
+- A wave's frame counts and indices, and their products by its channels: the reader refuses more than INT32_MAX
+  samples ("more samples than a wave can have", the plugin's buffers counting samples in an int), and XtSynth, the
+  encoders and the editor count them so. XtWaveFile's `frames` is a word of the file too, but one from 2^31 up, read
+  negative on Windows, is made a size_t past INT32_MAX and refused with the same message as on the Mac.
+- `fseek`'s and `ftell`'s own `long`: offsets in the images, rom.2 8.75 MB, rom.4 9.6 MB, the disk image 65.5 MB, and
+  iterators into them.
+- The band player's vpdt offsets (XtMbState.h, XtMultiBandPlayer.cpp): 32-bit words of the data, negative on Windows
+  from 2^31 up, but every read of one is held on both sides (`o < 0 || o + n > bytes` reads 0), so a word the Mac
+  refuses as past the end Windows refuses as below 0: the same 0, the same `pastVpdt`. Their readers are lines of
+  several statements in a file past the 300-line limit, which code-shape won't have edited and file-size-guard won't
+  have split there ("BLOCKED by code-shape: line 175 holds 4 statements", `recordPrev`'s `long q`); widened halfway,
+  they would narrow again at each read, so none was.
+- XtSoloVoice's `t`, a SOLO note's frames: read only as `t & 31`, which a wrap at 2^31, a multiple of 32, leaves as it
+  was. Its trace line is 149 columns, which code-shape won't have edited ("line 750 is 149 columns of code").
+- Counts of notes and patches: XtSynth's `clock` and a voice's `age` (one a note-on), the VC-2's patch generations.
+- The VC-2 player's own counts (`Vc2PartPlayer::Counts`: blocks, waits ahead, messages, drops): nothing on the
+  plugin's path reads them, and the tests print them with `%ld`, which an int64_t would scramble on Windows.
+- The session's Edit region (`cut=`, PluginWaveEdit's `keepFrom` and `keepTo`), read from JUCE's int64: the plugin
+  writes it from a wave's frames, so only a hand-made session holds one past 2^31, which Windows keeps the low 32 bits
+  of. Widened, it would go on into XtWaveCut, whose ends reach the firmware's Truncate as 32-bit words anyway.
+- The checks' counters the plugin leaves null or never reads (XtFirmware.h's `far`, the VC-2 OSC's and tone mix's
+  pointers, Vc2SynthTone's `recordsPast`); the tests' frames and counts, their waves at most 16 million frames; loop
+  indices and small offsets. XtHostInput's frame counts were `long long` already.
+
+**What else is the Mac's only, on the plugin's path** (the `XT_*_MAIN` blocks aside):
+- The tests' `setenv` and `unsetenv`, which Windows' C library hasn't: `plugin/Tests/TestEnv.h` gives them there by
+  `_putenv_s` (an empty value takes the variable away), included by TestAppDir.h and the three tests that call them.
+- `appDir()` (PluginAppFolder.cpp): JUCE's `userApplicationDataDirectory` is `%APPDATA%` on Windows (the roaming
+  folder), so the plugin's folder is `%APPDATA%\Application Support\V-Synth Emu`, the Mac's name under it. Changed
+  nothing: the folder is the user's to decide.
+- The images' paths go from JUCE's UTF-8 to `fopen` and `ifstream` as narrow strings, which Windows reads in the ANSI
+  code page: a folder whose path isn't ASCII isn't found. Said in BUILD_WINDOWS.md, changed nothing.
+- Sh4Interp.cpp's `SH4_HOT` (always_inline) is under `__GNUC__`, which clang-cl doesn't define: slower there, the
+  same results.
+- The C library's `sin`, `exp` and `pow` (XtSinc's kernel, xtSynthImport, a few tables' fallbacks) can differ in a last
+  bit; a float cast to an int out of its range saturates on arm64 and gives INT_MIN on x86-64, where the ports' FTRC
+  saturates by itself (XtFloat.h's `ftrc`, Sh4Interp's `ftrcF`).
+- Nothing else: no POSIX header or call outside the harness blocks (`unistd.h` only in XtFirmware.cpp's XT_FW_MAIN),
+  every image opened `"rb"` or `std::ios::binary`, and no `__int128`, `alloca`, `long double`, `wchar_t` or `M_PI`
+  (that only in XtFxCheck's harness).
+
+**Checked:** verify.sh clean: fcheck as baseline, 191 of its 193 sections reused because their harness binaries hash
+the same as ones already checked (the widening changed no machine code there), and the two whose binaries were new
+as the baseline; A/B 4/4 identical; PluginTest bit-identical in every mode; every test as before (the editor
+5492/5492); both auvals. Plants: `mutate_tone.py --changed` 188 (XtSynth.cpp's, XtWaveFile.cpp's and `stored-back`),
+`mutate_files.py` 102, `mutate_panel.py` 61 (the 29 `editor-event-`, the 20 `extin-`, the 12 `vc2play-`), all caught;
+`mutate_vc2.py --synth --changed` has no plant in the VC-2 headers changed. Not checked: any build on Windows.
+
 ### A wave cut, then encoded (2026-11-28, v492) {#wave-cut-then-encode}
 
 The user's question: does a wave truncated before it is encoded come out right? On the XT the screens go in that

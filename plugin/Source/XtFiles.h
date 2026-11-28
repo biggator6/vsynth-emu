@@ -45,8 +45,8 @@ struct XtWaveFile {
     int originalKey = 60;            // vpsc +0xa
     int tempo = 1200000;             // vpsc +0x1c, its Original Tempo: BPM x 10000
     int headerCents = 0;             // vpsc +0x18, what the voice's fine tuning starts from
-    long loopStart = 0, loopEnd = 0; // vplp +4, +8: the forward loop, in frames
-    long bwdStart = 0, bwdEnd = 0;   // vplp +0x10, +0xc: the backward loop
+    int64_t loopStart = 0, loopEnd = 0; // vplp +4, +8: the forward loop, in frames (v493: 32-bit words, whole on Windows)
+    int64_t bwdStart = 0, bwdEnd = 0;   // vplp +0x10, +0xc: the backward loop
     int fwdMode = 1, bwdMode = 1;    // vplp +0x18, +0x19: 0 One Shot, 1 One Way, 2 Alternate
     bool loopSwitchDecides = true;   // vplp +0x1a: clear, the wave loops whatever the OSC's Loop switch says (the converter's tail, 0x894e4030)
     int loopRateFwd = 0, loopRateBwd = 0;   // vplp +0x14, +0x16: xtWaveLoopRate, in tenths of a cent

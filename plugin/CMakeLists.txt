@@ -3,6 +3,7 @@ project(VSynthEmu VERSION 0.1.0)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+include(Platform.cmake)   # v493: VSE_COPY_PLUGIN, VSE_LTO and the compiler, by platform (Windows: BUILD_WINDOWS.md)
 
 # ─── JUCE ────────────────────────────────────────────────────────────────────
 # JUCE 8.0.7 (10a5896) is the submodule at ./JUCE (.gitmodules). In a fresh clone:
@@ -42,7 +43,7 @@ juce_add_plugin(VSynthEmu
     MICROPHONE_PERMISSION_ENABLED TRUE
     MICROPHONE_PERMISSION_TEXT "V-Synth Emu's EXT IN oscillators play the audio input, as the V-Synth XT's do."
 
-    COPY_PLUGIN_AFTER_BUILD TRUE
+    COPY_PLUGIN_AFTER_BUILD ${VSE_COPY_PLUGIN}
     # The manifest helper cannot load the ad-hoc-signed bundle on macOS 27
     # ("couldn't be loaded", though dlopen works); moduleinfo.json is optional.
     VST3_AUTO_MANIFEST      FALSE
@@ -225,7 +226,7 @@ function(vse_plugin_setup target)
         juce::juce_dsp
         juce::juce_gui_basics
         juce::juce_recommended_config_flags
-        juce::juce_recommended_lto_flags
+        ${VSE_LTO}
         juce::juce_recommended_warning_flags
     )
     target_compile_definitions(${target} PUBLIC

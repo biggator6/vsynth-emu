@@ -7,6 +7,7 @@
 //   that waits for the load, which takes about 2 s.
 // With rom.4 alone in an app folder and no disk image anywhere it's sought, none is taken (RomTest.cpp's vc2Alone).
 #include "RomWavesTest.h"
+#include "TestEnv.h"
 #include "TestMain.h"
 #include "../Source/PluginProcessor.h"
 #include "../Source/Vc2WavesInUse.h"

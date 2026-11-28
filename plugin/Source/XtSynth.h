@@ -123,7 +123,7 @@ private:
     XtLfoFree freeClfo[kZones][2];
     XtLfoFree freeTlfo[kZones];
     XtKeyState keys;                  // the channel's key state (0x894d6330 / 0x894d63c0)
-    long hostFrames = 0;              // the system clock (ms) the key state reads
+    int64_t hostFrames = 0;           // the system clock (ms) the key state reads; v493: 2^31 frames is 12.4 h at 48 kHz
     XtPitchRandom pitchRandom;        // the XT's one random pitch generator (from its power-on seed)
     int bender = 8192;
     int cc[96] = {};                  // the channel's (C + 0x84 + number), as ccDefaults sets them

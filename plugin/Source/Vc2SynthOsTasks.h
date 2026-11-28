@@ -43,7 +43,7 @@ public:
     void waitFade() { os.waitInPass(kFadeEvent); }
     // The notes' task's queue drained through `dispatch` (its waiters woken at its end)
     void drain(const XtFn<void(const Vc2MidiMessage&, uint32_t)>& dispatch) { midi.notesDrain(dispatch); }
-    long blocks = 0, messages = 0, ticks = 0;   // what was delivered
+    int64_t blocks = 0, messages = 0, ticks = 0;   // what was delivered (v493: on the clock)
 
     void prologue(int task) override;
     uint16_t pass(int task, uint32_t events) override;

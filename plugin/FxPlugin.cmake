@@ -20,7 +20,7 @@ juce_add_plugin(VSynthEmuFx
     VST3_CATEGORIES         Fx
     EDITOR_WANTS_KEYBOARD_FOCUS FALSE
 
-    COPY_PLUGIN_AFTER_BUILD TRUE
+    COPY_PLUGIN_AFTER_BUILD ${VSE_COPY_PLUGIN}
     VST3_AUTO_MANIFEST      FALSE   # as the instrument's: the manifest helper can't load the ad-hoc-signed bundle
 )
 

@@ -21,7 +21,7 @@ std::shared_ptr<XtEncoded> xtSynthEncode(const std::vector<std::vector<float>>& 
     const int ch = channels.size() >= 2 ? 2 : 1;
     const int irate = (int)std::lround(sampleRate);
     std::vector<int16_t> pcm = xtSynthImport(channels, sampleRate, bits);   // interleaved, at 44.1 kHz
-    const long frames = (long)(pcm.size() / (size_t)ch);
+    const int64_t frames = (int64_t)(pcm.size() / (size_t)ch);   // v493: frames·16 passes 2^31 past 50.7 minutes
 
     auto E = std::make_shared<XtEncoded>();
     E->type = type;
@@ -43,7 +43,7 @@ std::shared_ptr<XtEncoded> xtSynthEncode(const std::vector<std::vector<float>>& 
         const auto r32 = [&](size_t o) { uint32_t x = 0; if (o + 4 <= stored->size()) std::memcpy(&x, stored->data() + o, 4); return x; };
         const uint32_t nev = r32(8) >> 16, st = type == 1 ? (ch == 2 ? 16 : 10) : (ch == 2 ? 0x58 : 0x2e), first = type == 1 ? 8 : 14;
         fits = nev >= 2 && nev < 4096 && (st * (nev - 1) + first) * 2 + 8 <= stored->size() && r32(first * 2 + 4) == 0
-            && (long)r32((st * (nev - 1) + first) * 2 + 4) == frames * 16;
+            && (int64_t)r32((st * (nev - 1) + first) * 2 + 4) == frames * 16;
         for (uint32_t e = 1; fits && e < nev; ++e) fits = r32((st * e + first) * 2 + 4) >= r32((st * (e - 1) + first) * 2 + 4);
         for (uint32_t e = 0; fits && type != 1 && e < nev; ++e) fits = r32((st * e + first) * 2 + 4) % 16 == 0;
     }

@@ -60,7 +60,7 @@ bool xtFwEditEvents(Sh4& c, long frames, int depth) {
     bool taken = false;
     for (const XtFwEventEdit& e : s->edits) {
         // the delete's screen holds a frame at the end or past it to the frames, which the routine refuses (0x894a9250)
-        const uint32_t at = !e.add && (long)e.at + 1 >= frames ? (uint32_t)frames : e.at;
+        const uint32_t at = !e.add && (int64_t)e.at + 1 >= frames ? (uint32_t)frames : e.at;
         uint32_t rc = 0;
         const int raw = c.call(e.add ? kEventAdd : kEventDelete, { at, 0 }, kStack, &rc) ? (int)rc : -1;
         const int result = e.add ? screenResult(raw, kAddResults) : screenResult(raw, kDeleteResults);

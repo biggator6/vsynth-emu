@@ -85,8 +85,8 @@ template <typename T, typename Read> bool readArg(const char* path, T& out, Read
 int showWave(int argc, char** argv) {
     XtWaveFile w;
     if (!readArg(argv[3], w, xtWaveRead)) return 1;
-    std::printf("%d ch, %ld frames, encode type %d, loop %ld..%ld\n",
-                w.channels, w.frames, w.encodeType, w.loopStart, w.loopEnd);
+    std::printf("%d ch, %ld frames, encode type %d, loop %lld..%lld\n",
+                w.channels, w.frames, w.encodeType, (long long)w.loopStart, (long long)w.loopEnd);
     if (argc > 4)
         std::ofstream(argv[4], std::ios::binary).write((const char*)w.pcm.data(), (std::streamsize)(w.pcm.size() * 2));
     return 0;

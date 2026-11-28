@@ -92,7 +92,7 @@ public:
     void sensing();   // cyclic record 7's handler (0x89311330)
     void raise(uint32_t task, uint32_t event) override;
     void post(uint32_t task, uint32_t event) override;
-    long roomWaits = 0, emptyWaits = 0, frontDrops = 0;
+    int64_t roomWaits = 0, emptyWaits = 0, frontDrops = 0;   // v493: a wait can come every block
 
 private:
     // A sender's tell, its place kept across a wait

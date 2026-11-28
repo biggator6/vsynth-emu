@@ -106,7 +106,7 @@ private:
     void viewedBands();             // v459: the vocoder engine's bands into the view
     bool next(Vc2PartEvent& e);
     void produce();
-    const int32_t* inputOf(long n);
+    const int32_t* inputOf(int64_t n);
     const Vc2LoadedWaves* waves_;
     std::unique_ptr<Vc2Synth> part_;
     XtRateOut out_;
@@ -119,6 +119,6 @@ private:
     std::array<std::array<int32_t, kBlock * kWords>, kInputs> inputs_ {};
     size_t inputDepth_ = 0;   // the blocks given and not yet mixed
     bool wanted_ = false;    // the block the read asked for not yet given
-    long inputBlocks_ = 0;   // the blocks given since the input's start (prepare)
+    int64_t inputBlocks_ = 0;   // the blocks given since the input's start (prepare); v493: × 32 past 2^31 in 13.5 h
     Counts counts_;
 };

@@ -5,6 +5,7 @@
 // --play), as a switch can be read once, when a process first needs it.
 // Run: VSynthEmuSwitchTest <rom.2.bin>.  Exit 0 if every check holds.
 #include "TestChecks.h"
+#include "TestEnv.h"
 #include "TestMain.h"
 #include "TestNote.h"
 #include "TestWave.h"

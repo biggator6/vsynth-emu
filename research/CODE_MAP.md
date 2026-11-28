@@ -44,6 +44,11 @@ a plain file imported LITE), the writer then taking the file itself, v488; the e
   VSynthEmu's own sources read back from its target, with `vse_plugin_setup` (CMakeLists.txt, both targets' set-up);
   REAPER plays an instrument's track audio beside its output (HARDWARE_FIRMWARE.md, "The VC-2 heard dry in REAPER").
   Checked by verify.sh's auval and buildid.sh.
+- `plugin/Platform.cmake` (v493; HARDWARE_FIRMWARE.md, "The plugin on Windows"; `BUILD_WINDOWS.md`): what differs by
+  platform, included by CMakeLists.txt after `project()`: `VSE_COPY_PLUGIN`, both plugins' `COPY_PLUGIN_AFTER_BUILD`
+  (TRUE on macOS; on Windows an option, off), MSVC proper refused for clang-cl, `VSE_LTO` (JUCE's LTO flags, macOS
+  only). `plugin/Tests/TestEnv.h` (v493): the tests' `setenv` and `unsetenv` on Windows, by `_putenv_s`. Checked on
+  macOS by verify.sh (the build, the tests, auval); on Windows by BUILD_WINDOWS.md's build and tests.
 - The plugin's own MIDI ahead of the firmware's (v462; HARDWARE_FIRMWARE.md "rom.2's MIDI paths"; research/NEXT_ISSUES.md
   items 1 and 2), in `plugin/MidiSources.cmake`: `XtMidiEdits` (`XtMidiPort`, rom.2's OS MIDI port's numbers and its
   part object's control change and RPN slots: the six edits of the patch, CC 5, 65, 126, 127 and RPN 0…2; no JUCE;

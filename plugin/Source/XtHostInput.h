@@ -35,8 +35,8 @@ public:
     // For the check: the 44.1 kHz frames made and not yet taken, blocks that came short of frames (zeros past them),
     // and frames pushed past what it holds
     uint32_t ready() const { return out_.held(); }
-    long shortBlocks() const { return short_; }
-    long overruns() const { return over_; }
+    int64_t shortBlocks() const { return short_; }
+    int64_t overruns() const { return over_; }
 
     const int32_t* block() override;
     // v455: up to `frames` of what it holds taken and dropped, the oldest first: how many were; and the frames taken or
@@ -66,6 +66,6 @@ private:
     XtExtInput out_;             // the 44.1 kHz frames made and not yet taken
     XtExtInCopy copy_;
     int latency_ = 32, most_ = 1;
-    long short_ = 0, over_ = 0;
+    int64_t short_ = 0, over_ = 0;   // v493: a host block each, which can be every block
     uint32_t takenFrom_ = 0;     // what out_ had taken at prepare (v455)
 };

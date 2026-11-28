@@ -7,6 +7,7 @@
 #include "Vc2ParamPluginTest.h"
 #include "TestChecks.h"
 #include "TestControls.h"
+#include "TestEnv.h"
 #include "TestMain.h"
 #include "TestPatches.h"
 #include "../Source/PluginProcessor.h"

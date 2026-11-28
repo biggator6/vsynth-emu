@@ -197,4 +197,8 @@ runners (`mutate_panel.py` by name, `mutate_files.py`, `mutate_fx.py`, `mutate_a
   for `UiVc2Bands.*` or `viewedBands` (v459) the 7 `vc2play-bands-` names and `editor-vc2-bands-never-wait`;
   `ab.sh` for `XtRateOut`, whose render XtSynth's is. If `XtFn.h` changed: the VC-2 harnesses it reaches
   (xt_vc2synth, xt_vc2kernel, xt_vc2settings, xt_vc2midi).
+- If `plugin/Platform.cmake`, a plugin's `COPY_PLUGIN_AFTER_BUILD` or `plugin/Tests/TestEnv.h` changed (v493):
+  `verify.sh` (the macOS build, its tests and auval), and on Windows `BUILD_WINDOWS.md`'s build and tests. A `long`
+  added to the plugin's path is 32 bits on Windows: `int64_t` where it can pass 2^31 (HARDWARE_FIRMWARE.md, "The
+  plugin on Windows").
 - Before a push: `verify.sh --full`.

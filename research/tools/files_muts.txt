@@ -31,7 +31,7 @@ wave-key|out.originalKey = (int8_t)vpsc[0xa];|out.originalKey = (int8_t)vpsc[0xb
 wave-cents|out.headerCents = (int32_t)le32(vpsc + 0x18);|out.headerCents = (int32_t)le32(vpsc + 0x14);|wavefile
 wave-tempo|out.tempo = (int32_t)le32(vpsc + 0x1c);|out.tempo = 1200000;|wavefile
 wave-tune|out.tune = (int32_t)le32(vplp);|out.tune = 0;|wavefile
-wave-bwd|out.bwdEnd = (long)le32(vplp + 0xc);\n    out.bwdStart = (long)le32(vplp + 0x10);|out.bwdStart = (long)le32(vplp + 0xc);\n    out.bwdEnd = (long)le32(vplp + 0x10);|wavefile
+wave-bwd|out.bwdEnd = (int64_t)le32(vplp + 0xc);\n    out.bwdStart = (int64_t)le32(vplp + 0x10);|out.bwdStart = (int64_t)le32(vplp + 0xc);\n    out.bwdEnd = (int64_t)le32(vplp + 0x10);|wavefile
 wave-modes|out.fwdMode = vplp[0x18];\n    out.bwdMode = vplp[0x19];|out.fwdMode = vplp[0x19];\n    out.bwdMode = vplp[0x18];|wavefile
 wave-switch|out.loopSwitchDecides = vplp[0x1a] != 0;|out.loopSwitchDecides = vplp[0x1a] == 0;|wavefile
 wave-fine|out.tuneFine = (int8_t)vplp[0x1b];|out.tuneFine = (uint8_t)vplp[0x1b];|wavefile

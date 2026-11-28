@@ -1125,7 +1125,7 @@ stored-whole|        for (uint32_t e = 0; fits && type != 1 && e < nev; ++e) fit
 stored-whole-solo|fits && type != 1 && e < nev|fits && e < nev
 stored-order|        for (uint32_t e = 1; fits && e < nev; ++e) fits = r32((st * e + first) * 2 + 4) >= r32((st * (e - 1) + first) * 2 + 4);\n|
 stored-front| && r32(first * 2 + 4) == 0\n|\n
-stored-back|            && (long)r32((st * (nev - 1) + first) * 2 + 4) == frames * 16;|            ;
+stored-back|            && (int64_t)r32((st * (nev - 1) + first) * 2 + 4) == frames * 16;|            ;
 stored-stride|st = type == 1 ? (ch == 2 ? 16 : 10) : (ch == 2 ? 0x58 : 0x2e), first = type == 1 ? 8 : 14;|st = type == 1 ? (ch == 2 ? 10 : 16) : (ch == 2 ? 0x58 : 0x2e), first = type == 1 ? 8 : 14;
 solo-kind1-off|    if (evKindAt(curEv) == 1 && (f3 & 8)) { f3 &= 0xf7; walkStep = -walkStep; ++kindTurn; return; }\n||tonesolo|31337
 solo-kind1-walk|f3 &= 0xf7; walkStep = -walkStep; ++kindTurn; return; }|f3 &= 0xf7; ++kindTurn; return; }|tonesolo|31337
