@@ -1546,6 +1546,36 @@ stage time (+0x6c) and the onset level (+0x58).
 - the TVA's level, pan and LFO terms (the plugin uses level 1, centre pan,
   no LFO; velocity stays a linear gain). (Done in v114.)
 
+### The Windows build's iterators (2026-11-29, v496) {#windows-iterators}
+
+**The second run** (46283113608, 3ae4b8a, v495): `windows-2022` (image 20261123.376.1), Visual Studio Enterprise 2022,
+CMake 3.31.6, "Clang 19.1.5 with MSVC-like command-line", Windows SDK 10.0.26100.0, MSBuild 17.14.60. The configure
+passed, and clang 19 compiled JUCE's `AudioPluginInstance` constructor ({#windows-build-on-github}) without a word. The
+build stopped after 8m52s, in both plugins, at one line of ours: Vc2ToneMixRender.cpp's `const auto* found =
+std::ranges::find(kVc2MixRoutines, ...)`, "variable 'found' with type 'const auto *' has incompatible initializer of
+type 'borrowed_iterator_t<const array<unsigned int, 8> &>' (aka 'std::_Array_const_iterator<unsigned int, 8>')".
+Microsoft's STL has a class for std::array's iterator, and the Mac's libc++ a plain pointer, so `auto*` deduces only on
+the Mac. MSBuild gave that one file's error of the seven that have it. The test programs' projects never started, so
+their sources, and every link, are not yet built on Windows.
+- libc++ makes its iterators classes as Microsoft's are with two switches of its own,
+  `_LIBCPP_ABI_USE_WRAP_ITER_IN_STD_ARRAY` and `_LIBCPP_ABI_USE_WRAP_ITER_IN_STD_STRING_VIEW` (Xcode's SDK, `<array>`
+  and `<string_view>`; std::vector's, std::span's and std::string's are classes in libc++ already). With them on, the
+  Mac refuses the same line ("aka '__wrap_iter<const unsigned int *>'"), and a syntax-only pass over the 416 plugin/
+  sources the CMake build compiles, each by its own compile line, found 8 such lines in 7 files: Vc2OscAnalogRender.cpp
+  (2), Vc2OscBeat.cpp, Vc2OscVoice.cpp, Vc2OscWalk.cpp, Vc2OscWalkEvents.cpp, Vc2PartVoices.cpp, Vc2ToneMixRender.cpp.
+  The build's other `const auto*` finds (PluginEffects.cpp, Vc2SynthSettings.cpp, Vc2ToneNoteOn.cpp,
+  Vc2SynthOsMidi.cpp) search C arrays. Vc2OscPlayerSteers.cpp's searches a std::array, but only a harness compiles it,
+  and no harness is built on Windows.
+- The fix: the 8 as `const auto`, an iterator either way; each is only compared with `end()`, read through `->` or
+  taken from `begin()`. On the Mac `auto` deduces the same `const T*` that `auto*` did, so nothing the code does
+  changes.
+- `research/tools/winiter.py` is that pass, run by `verify.sh --full`, which comes before every push, and a push to
+  master is what starts the Windows build. Each run first compiles a planted `const auto*` on std::array's find, which
+  must be refused with the switches on and taken without them, and fails if it can't see it: 416 sources in 35 s.
+- [gap] What else Microsoft's STL or clang-cl refuses that libc++ takes is known only from a run on GitHub or a PC: a
+  header libc++ includes along the way and Microsoft's doesn't, overloads on `size_t` and `uint64_t` (one type on
+  Windows), `long` at 32 bits. The next run is the first to compile the test programs and to link anything.
+
 ### The Windows build on GitHub (2026-11-29, v494) {#windows-build-on-github}
 
 The user's "Yes, set it up": `.github/workflows/windows-vst3.yml` builds the Windows VST3s and the test programs on

@@ -21,7 +21,7 @@ void vc2ConstructNode(Vc2VoiceNode& n, uint32_t self) {
 
 Vc2VoiceNode& Vc2PartVoices::at(uint32_t address) {
     const auto& table = vc2PartVoicesTables().voices;
-    const auto* v = std::ranges::find(table, address);
+    const auto v = std::ranges::find(table, address);
     if (v != table.end()) return voices[(size_t)(v - table.begin())].node;
     return heads[(address - kHeadsAt) / kHeadBytes % kLists];   // a head's, as any address not a voice's is taken
 }

@@ -12,9 +12,9 @@
 #include <algorithm>
 
 std::optional<Vc2OscAnalog::Vc2AnalogRoutine> Vc2OscAnalog::routineAt(uint32_t at) {
-    const auto* plain = std::ranges::find(kRenders, at);
+    const auto plain = std::ranges::find(kRenders, at);
     if (plain != kRenders.end()) return Vc2AnalogRoutine { (int)(plain - kRenders.begin()), false };
-    const auto* sub = std::ranges::find(kSubRenders, at);
+    const auto sub = std::ranges::find(kSubRenders, at);
     if (sub != kSubRenders.end()) return Vc2AnalogRoutine { (int)(sub - kSubRenders.begin()), true };
     return std::nullopt;
 }

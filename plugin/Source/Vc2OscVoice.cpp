@@ -74,7 +74,7 @@ constexpr std::array<OwnRender, 11> kOwnRenders { { { 0x893c62e0, extInStereo },
 } // namespace
 
 bool Vc2OscVoice::renderOwn(uint32_t routine, float* out, Vc2OscParts& parts) {
-    const auto* own = std::ranges::find(kOwnRenders, routine, &OwnRender::at);
+    const auto own = std::ranges::find(kOwnRenders, routine, &OwnRender::at);
     if (own == kOwnRenders.end()) return false;
     own->render(*this, out, parts);
     return true;

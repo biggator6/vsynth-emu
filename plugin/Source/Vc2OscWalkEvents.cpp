@@ -115,7 +115,7 @@ bool backwardMark(Vc2WalkWords& w, const Vc2WalkWay& way) {
     uint32_t entry = (uint32_t)w.word(kTable) + offset;
     const int32_t last = w.half(kLast);
     for (;;) {
-        const auto* found = std::ranges::find(kFound, entryEvent(w, entry).kind, &FoundWay::kind);
+        const auto found = std::ranges::find(kFound, entryEvent(w, entry).kind, &FoundWay::kind);
         if (found != kFound.end()) return found->act(w, way, n);
         if (!(last > n)) return false;
         entry += offset;

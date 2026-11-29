@@ -1,6 +1,7 @@
 #!/bin/bash
 # verify.sh [--full] [git rev]: the standard validation of a version, one line each —
-# firmware checks against the baseline (--full: all of them run, none reused), A/B
+# firmware checks against the baseline (--full: all of them run, none reused, and the sources as Windows' STL takes
+# their iterators, winiter.py), A/B
 # renders against a revision (default HEAD; settings from XT_* env), the plugin build,
 # PluginTest (TEST_* env), the effects' panel, the editor's layout, the ROM search, a processor closed mid-encode, a patch through the parameters, a .vpw, the engine tests, the build id and auval.
 source "$(dirname "$0")/env.sh"
@@ -13,6 +14,10 @@ bash "$D/ab.sh" "${1:-HEAD}" || rc=1
   && SDKROOT="$SDK" cmake --build build/plugin --target VSynthEmuVerify -j 10 >> "$WORK/build_plugin.log" 2>&1) \
   && echo "plugin: built" || { echo "plugin: BUILD FAILED (see $WORK/build_plugin.log)"; rc=1; BUILT=0; }
 [ $BUILT = 1 ] && { bash "$D/pt.sh" || rc=1; }     # without a build, the old binaries would pass
+# Before a push, whose push to master starts the Windows build: every source the build compiles, by its own compile
+# line, as Microsoft's STL takes std::array's and std::string_view's iterators (v496, HARDWARE_FIRMWARE.md
+# {#windows-iterators})
+[ -n "$F" ] && [ $BUILT = 1 ] && { "$PY" "$D/winiter.py" || rc=1; }
 # And through the chip, with the effects set and then edited in play, against XtSynth and XtFxUnit by hand
 [ $BUILT = 1 ] && { echo -n "effects, "; TEST_FX=1 TEST_FX_KNOBS="fxMfxOn=1,fxMfxType=23,fxMfxCho=60,fxMfxRev=60,fxChoOn=1,fxChoType=1,fxChoRev=30,fxRevOn=1,fxRevType=4,fxMaster=110,fxGain=2" TEST_FX_EDIT="0x66=20" \
   TEST_BUS="60,80,0,1" TEST_MATRIX="1,75,63,0,0" TEST_CC="1,127,30000" TEST_FX_LIVE="24000:fxRevType=8,36000:0x67=20,48000:fxChoType=6,50000:fxMfxOn=0,50400:fxMfxOn=1,60000:fxMfxType=11,72000:fxGain=-6" bash "$D/pt.sh" || rc=1; }

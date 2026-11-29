@@ -146,7 +146,7 @@ bool looped(Vc2WalkWords& w, const Crossing& c, const Vc2WalkWay& way, int32_t x
     setWalk(w, c.inLoop);
     w.setByte(kEnded, 0);
     w.setReal(kRate, w.real(c.rate));
-    const auto* mode = std::ranges::find(kModes, cachedMode(w, c.loopLast), &ModeWay::mode);
+    const auto mode = std::ranges::find(kModes, cachedMode(w, c.loopLast), &ModeWay::mode);
     if (mode != kModes.end()) {
         mode->act(w, c, way, x);
         return true;

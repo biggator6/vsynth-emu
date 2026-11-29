@@ -156,7 +156,7 @@ void Vc2OscVoice::beatReset() {
 // From v335 every seek the voice's callers name is the voice's own (the period-jump player's the last); one it has
 // none of is not a player's, and does nothing
 void Vc2OscVoice::seekBy(uint32_t routine, int32_t at, Vc2OscParts& parts) {
-    const auto* own = std::ranges::find(kOwnSeeks, routine, &Vc2OscOwnSeek::at);
+    const auto own = std::ranges::find(kOwnSeeks, routine, &Vc2OscOwnSeek::at);
     if (own == kOwnSeeks.end()) return;
     own->seek(*this, parts, at);
     beatReset();

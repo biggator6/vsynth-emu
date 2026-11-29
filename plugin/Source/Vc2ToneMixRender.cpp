@@ -176,7 +176,7 @@ constexpr std::array<MixRender, kVc2MixRoutines.size()> kRenders = {
 } // namespace
 
 void Vc2ToneMix::render(const float* a, const float* b, float* out, Vc2ToneTail& tail, Vc2ToneMixRings& rings) {
-    const auto* found = std::ranges::find(kVc2MixRoutines, tail.unread[kVc2MixRoutineWord]);
+    const auto found = std::ranges::find(kVc2MixRoutines, tail.unread[kVc2MixRoutineWord]);
     if (found == kVc2MixRoutines.end()) return;
     MixBlock block { w, tail, rings, a, b, out };
     kRenders[(size_t)(found - kVc2MixRoutines.begin())](block);
