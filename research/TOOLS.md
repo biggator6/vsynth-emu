@@ -32,6 +32,8 @@ Moved here as they stood from CLAUDE.md (2026-11-23, the user's "Yes, all five")
   Windows VST3s and the test programs built on GitHub's Windows runner with clang-cl (`VSynthEmuVerify`), kept as
   two artifacts for 14 days; on a push to master that changes `plugin/`, JUCE or itself, and by hand. It reads no
   firmware and runs no test (BUILD_WINDOWS.md, "Built on GitHub"). A failed run's log: `gh run view <id> --log-failed`.
+  Its last step lists each file kept, its size first (v498: a table cut the sizes at the console's width). An
+  artifact's DLL reads on the Mac with `xcrun llvm-objdump -p` (exports, imports) and `xcrun llvm-size -A`.
 - `winiter.py [build dir]` (v496, in `verify.sh --full`): every `plugin/` source the CMake build compiles, syntax
   only, by its own compile line from build/plugin (a target's `build.make`, make's variables from its `flags.make`),
   with libc++'s std::array and std::string_view iterators made classes, as Microsoft's STL has them

@@ -13,7 +13,8 @@ you can run against your images and compare with the Mac's results at the end of
 GitHub can build the same, with no Visual Studio on your PC (v494). The workflow
 `.github/workflows/windows-vst3.yml` runs this page's steps 1, 2, 3, 5 and 6 and 8's build on one of GitHub's Windows
 machines, with Visual Studio 2022. It runs on each push to `master` that changes `plugin/`, JUCE or the workflow, and by hand from the
-repository's Actions tab ("Windows VST3", then "Run workflow").
+repository's Actions tab ("Windows VST3", then "Run workflow"). A run takes about 18 minutes; the first to build was
+46293509627 (v497, 2026-11-29). Its last step lists each file it kept with its size.
 
 Each run's page keeps two artifacts for 14 days, each a zip:
 
@@ -23,7 +24,8 @@ Each run's page keeps two artifacts for 14 days, each a zip:
 
 Before unzipping, right-click the zip, choose Properties and tick Unblock, or Windows marks every file inside as
 downloaded. Then copy the two `.vst3` folders as step 6 says, and choose the images as step 7 says. If the host
-reports a missing `VCRUNTIME140.dll` or `MSVCP140.dll`, install Microsoft's Visual C++ Redistributable (x64).
+reports a missing `VCRUNTIME140.dll`, `VCRUNTIME140_1.dll` or `MSVCP140.dll`, install Microsoft's Visual C++
+Redistributable (x64).
 
 The test programs run as step 8 says, from a clone of the repository, as they read `analysis\test_files\raw\` by its
 relative path. Unzip them into the clone's `build\plugin\Release\`, and step 8's commands run as written.

@@ -1546,6 +1546,25 @@ stage time (+0x6c) and the onset level (+0x58).
 - the TVA's level, pan and LFO terms (the plugin uses level 1, centre pan,
   no LFO; velocity stays a linear gain). (Done in v114.)
 
+### The Windows build built (2026-11-29, v498) {#windows-built}
+
+**The fourth run** (46293509627, fdf2f73, v497): every step green in 18m11s, on the second run's toolchain
+({#windows-iterators}). Both plugins and all 17 test programs compiled and linked; the artifacts are
+V-Synth-Emu-VST3-Windows (9863044 bytes zipped) and V-Synth-Emu-tests-Windows (70244627), kept to 2026-12-13.
+- The run's own list of what it kept gave each `.vst3` as 1240780 bytes, a ninth of the Mac's. It was a digit short:
+  the Gather step listed the files as a PowerShell table (`Select-Object FullName, Length`), which is cut at the
+  console's width, and the right-aligned sizes lost their last digit, every one. The artifact, downloaded, holds a
+  12407808-byte `V-Synth Emu.vst3` (and the FX build's, the same size). v498 prints one line a file, its size first.
+- The DLL, read with Xcode's llvm-objdump and llvm-size: PE32+ x86-64; `.text` 8916582 bytes (the Mac's arm64
+  `__text` is 6106708, with link-time optimisation, which Windows doesn't use: Platform.cmake's VSE_LTO), `.rdata`
+  2560636, `.data` 502272; it exports `GetPluginFactory`, `InitDll` and `ExitDll`, VST3's three; it imports
+  `MSVCP140.dll`, `VCRUNTIME140.dll` and `VCRUNTIME140_1.dll` (the Visual C++ Redistributable), the UCRT's
+  `api-ms-win-crt-*`, and `d2d1`, `d3d11`, `dxgi` and `dcomp` (JUCE 8's renderer). Both DLLs hold "V-Synth Emu build
+  v497 fdf2f73" and the ROM prompts. The build had no image to put in them (none is on GitHub); the plugin reads
+  them at run time.
+- [gap] Nothing has run on Windows: not the plugins in a host, not the test programs (they need the images, which
+  never go on GitHub). A PC's run of BUILD_WINDOWS.md's steps 6 to 8 is the check.
+
 ### The Windows build's includes (2026-11-29, v497) {#windows-includes}
 
 **The third run** (46287306031, bdcfca7, v496): the second run's toolchain ({#windows-iterators}). The build stopped
@@ -1572,7 +1591,8 @@ MSBuild again gave one file's error a project, so a run shows one missing header
   own: 762 of 762, the planted bit_cast without `<bit>` flagged first, in 2 s. An include adds no code, so the
   plugin is as it was. It runs in `verify.sh --full` beside winiter.py.
 - [gap] Known only from a run: what clang-cl or Microsoft's headers refuse beyond the iterators and the includes, the
-  test programs' compile, and every link.
+  test programs' compile, and every link. (The fourth run, v497's, refused nothing more: everything compiled and
+  linked, {#windows-built}.)
 
 ### The Windows build's iterators (2026-11-29, v496) {#windows-iterators}
 

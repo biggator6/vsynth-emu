@@ -738,6 +738,16 @@ A project's wave links v600 (2026-11-24, on claude/vsynth-files from vc2-mode dc
   VSynthEmuProjectTest (new, in verify.sh): slot 117 linked to preset 224 loads preset 224's settings (seen red with the
   slot taken for the preset), 11/11. The worktree needed analysis/projects linked for make_inputs.py's w358.bin.
 
+The Windows build built v498 (2026-11-29, on vc2-mode after v497; the user's "Yes, make v498"; HARDWARE_FIRMWARE.md,
+  {#windows-built}): the fourth run (46293509627, fdf2f73) built both plugins and all 17 test programs in 18m11s.
+  Its file list gave each .vst3 as 1240780 bytes: a PowerShell table cut at the console's width took every size's
+  last digit. The downloaded artifact's DLL is 12407808 bytes, .text 8916582 (the Mac's __text 6106708, with LTO),
+  exports GetPluginFactory, InitDll and ExitDll, imports the Visual C++ runtime (MSVCP140, VCRUNTIME140,
+  VCRUNTIME140_1) and JUCE 8's Direct2D, holds "V-Synth Emu build v497 fdf2f73". windows-vst3.yml's Gather step now
+  prints one line a file, its size first; BUILD_WINDOWS.md names the first good run, the time a run takes and
+  VCRUNTIME140_1.dll; TOOLS.md how to read an artifact's DLL on the Mac. [gap] Nothing run on Windows yet.
+  verify.sh not run: nothing it covers changed.
+
 The Windows build's includes v497 (2026-11-29, on vc2-mode after v496; HARDWARE_FIRMWARE.md, {#windows-includes}):
   the third run (46287306031) stopped at Vc2OscVoice.cpp's std::bit_cast, the file without <bit> (libc++'s other
   headers bring it along, Microsoft's don't). clang's modules don't find it on the Mac (libc++'s one std module
