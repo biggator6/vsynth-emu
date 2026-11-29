@@ -70,7 +70,7 @@ jobs:
         run: cmake --build build\plugin --config Release --target VSynthEmuVerify --parallel
 
       # Each file on its own line, its size first (v498): a table (Select-Object) is cut at the console's width, and
-      # the fourth run's lost every size's last digit.
+      # the fourth run's cut each eight-digit size's last digit.
       - name: Gather what was built
         run: |
           New-Item -ItemType Directory -Force out\vst3, out\tests | Out-Null

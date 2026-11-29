@@ -1553,8 +1553,12 @@ stage time (+0x6c) and the onset level (+0x58).
 V-Synth-Emu-VST3-Windows (9863044 bytes zipped) and V-Synth-Emu-tests-Windows (70244627), kept to 2026-12-13.
 - The run's own list of what it kept gave each `.vst3` as 1240780 bytes, a ninth of the Mac's. It was a digit short:
   the Gather step listed the files as a PowerShell table (`Select-Object FullName, Length`), which is cut at the
-  console's width, and the right-aligned sizes lost their last digit, every one. The artifact, downloaded, holds a
-  12407808-byte `V-Synth Emu.vst3` (and the FX build's, the same size). v498 prints one line a file, its size first.
+  console's width, and the right-aligned sizes lost their last digit, ~~every one~~ withdrawn: only the eight-digit
+  ones. The fifth run (46299354692, d77e6ad), whose list has each file on a line of its own, gives
+  `VSynthEmuArpTest.exe` 7721472, `VSynthEmuDiskImageTest.exe` 6568448 and `VSynthEmuWaveFileTest.exe` 1271296, as
+  the table did, and the eight-digit ones a digit longer than the table: the other 14 test programs 12255232 to
+  12838912. The artifact, downloaded, holds a 12407808-byte `V-Synth Emu.vst3` (and the FX build's, the same size),
+  as the fifth run's list gives it. v498 prints one line a file, its size first.
 - The DLL, read with Xcode's llvm-objdump and llvm-size: PE32+ x86-64; `.text` 8916582 bytes (the Mac's arm64
   `__text` is 6106708, with link-time optimisation, which Windows doesn't use: Platform.cmake's VSE_LTO), `.rdata`
   2560636, `.data` 502272; it exports `GetPluginFactory`, `InitDll` and `ExitDll`, VST3's three; it imports
