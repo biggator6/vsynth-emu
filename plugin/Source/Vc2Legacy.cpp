@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <bit>
 #include <cmath>
+#include <iterator>
 
 namespace {
 constexpr float k(uint32_t bits) { return std::bit_cast<float>(bits); }

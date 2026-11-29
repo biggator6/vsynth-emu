@@ -38,6 +38,13 @@ Moved here as they stood from CLAUDE.md (2026-11-23, the user's "Yes, all five")
   (HARDWARE_FIRMWARE.md {#windows-iterators}): what the Windows build would refuse in `const auto* x =
   std::ranges::find(...)`, found on the Mac. Each run first compiles a planted line that must be refused, and fails if
   it isn't; a file's errors in `build/tools/winiter/`. 35 s for 416 sources, after a plugin build.
+- `winincludes.py [build dir]` (v497, in `verify.sh --full`): each std:: name a file the build reaches uses (its
+  sources by winiter.py's `build_sources`, and the project headers they include), against the standard headers the
+  file reaches through its own includes and the project's headers (JUCE's juce_StandardHeader.h list for a JUCE
+  header), never through a standard header's own: what Microsoft's headers may not bring along
+  (HARDWARE_FIRMWARE.md {#windows-includes}). A name's header is libc++'s module map's owner of the internal header
+  named for it, or its tables' (C's names, the names several headers declare); a name no table knows fails the run,
+  and a table gets its row. Each run first flags a planted std::bit_cast without `<bit>` (`winiter.planted`). 2 s.
 - `env.sh`: the tools' paths, sourced by each; from bash or zsh (zsh, which has no BASH_SOURCE, by `$0`), and a REPO that isn't a checkout is refused rather than used (v178: from zsh REPO landed two folders up, with build/tools made there). `env_test.sh` (in `verify.sh`): sourced from both shells, from inside and outside the checkout, and with REPO given, on a copy in a scratch tree; `--plants` its two planted errors, when env.sh changes.
 - `build.sh`: all harnesses and the XtSynth CLI; the VC-2 part's checks of its voices, notes, keys, OS MIDI, the part
   whole and rom.1's kernel in `build_vc2part.sh`, which it sources (v353). `make_inputs.py`: the raw test inputs.
@@ -213,5 +220,6 @@ runners (`mutate_panel.py` by name, `mutate_files.py`, `mutate_fx.py`, `mutate_a
   plugin on Windows").
 - If `.github/workflows/windows-vst3.yml` changed (v494): its run on GitHub, which starts only with a push the user
   names; a change to `plugin/` that's pushed to master runs it too, the Windows build's check until a PC's.
-- Before a push: `verify.sh --full`, which runs `winiter.py` (v496), so what the Windows build would refuse on
-  std::array's and std::string_view's iterators is found before GitHub's run.
+- Before a push: `verify.sh --full`, which runs `winiter.py` (v496) and `winincludes.py` (v497), so what the Windows
+  build would refuse on std::array's and std::string_view's iterators, and a std:: name without its own header, is
+  found before GitHub's run.

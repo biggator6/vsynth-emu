@@ -1,6 +1,7 @@
 // The VC-2 part's conversion sets: see Vc2Sets.h (v280).  Each routine's calls in rom.4's order.
 #include "Vc2Sets.h"
 #include "Vc2ToneInput.h"
+#include <cstddef>
 
 namespace {
 using In = Vc2ToneInput;

@@ -1,5 +1,6 @@
 #include "XtFiles.h"
 #include "XtFirmware.h"
+#include <algorithm>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>

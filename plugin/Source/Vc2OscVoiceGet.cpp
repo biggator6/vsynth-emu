@@ -3,6 +3,7 @@
 #include "Vc2OscTargets.h"
 #include "Vc2OscVoiceKinds.h"
 #include "XtFloat.h"
+#include <bit>
 
 using xtf::mul;
 using xtf::sub;

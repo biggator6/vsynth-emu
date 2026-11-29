@@ -5,6 +5,7 @@
 #include "Vc2HiresoRate.h"
 #include "XtFloat.h"
 #include <algorithm>
+#include <iterator>
 
 namespace {
 constexpr int kBiquads = 3, kOnePole = 6, kDelay = 7;   // the states' places, in a channel's words

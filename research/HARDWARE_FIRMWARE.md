@@ -1546,6 +1546,34 @@ stage time (+0x6c) and the onset level (+0x58).
 - the TVA's level, pan and LFO terms (the plugin uses level 1, centre pan,
   no LFO; velocity stays a linear gain). (Done in v114.)
 
+### The Windows build's includes (2026-11-29, v497) {#windows-includes}
+
+**The third run** (46287306031, bdcfca7, v496): the second run's toolchain ({#windows-iterators}). The build stopped
+after 9m9s, in both plugins, at Vc2OscVoice.cpp's `std::bit_cast<float>(...)`: "no template named 'bit_cast' in
+namespace 'std'; did you mean '_Bit_cast'?". The file has no `<bit>`. On the Mac libc++'s other headers bring its
+`__bit/bit_cast.h` along; Microsoft's have only their own `_Bit_cast`. The test programs again never started, and
+MSBuild again gave one file's error a project, so a run shows one missing header a push.
+- clang's modules don't find this on the Mac: libc++'s module map (Xcode's SDK) holds the whole library in one
+  module, `std`, whose public headers re-export what they import (`export *`). A three-line file using std::bit_cast
+  with `<cmath>` and `<algorithm>` alone compiles with `-fmodules`, and with `-fmodules-local-submodule-visibility`.
+- `research/tools/winincludes.py` checks it another way. For each file the build reaches (762: the 416 sources and
+  the project headers they include; comments, strings, XT_*_MAIN blocks and Mac or Linux branches out), each std::
+  name it uses must have its header among the standard headers the file reaches through its own includes and the
+  project's headers (juce_StandardHeader.h's 29 for a JUCE header), never through a standard header's own. A name's
+  header is the module map's owner of the libc++ internal header named for it (986 of them: `__bit/bit_cast.h` is
+  `<bit>`'s); C's names, the names the standard declares in several headers (std::size, swap, pair...) and a few more
+  are its tables, and a name none knows fails the run. chrono's names count through `<thread>`, `<mutex>`, `<future>`
+  and `<condition_variable>`, whose own functions take its durations (PluginTest.cpp, 1548 lines, has
+  std::chrono::milliseconds with `<thread>`).
+- It found 16 files with 19 uses. std::bit_cast without `<bit>` in Vc2OscVoice.cpp and Vc2OscVoiceGet.cpp, which
+  Microsoft's headers refuse; std::pair and std::move without `<utility>`, std::begin and std::end without
+  `<iterator>`, std::size_t without `<cstddef>`, std::min and std::max without `<algorithm>`, std::error_code without
+  `<system_error>`, which Microsoft's may bring along, but the standard doesn't promise. Each file now includes its
+  own: 762 of 762, the planted bit_cast without `<bit>` flagged first, in 2 s. An include adds no code, so the
+  plugin is as it was. It runs in `verify.sh --full` beside winiter.py.
+- [gap] Known only from a run: what clang-cl or Microsoft's headers refuse beyond the iterators and the includes, the
+  test programs' compile, and every link.
+
 ### The Windows build's iterators (2026-11-29, v496) {#windows-iterators}
 
 **The second run** (46283113608, 3ae4b8a, v495): `windows-2022` (image 20261123.376.1), Visual Studio Enterprise 2022,
@@ -1573,7 +1601,8 @@ their sources, and every link, are not yet built on Windows.
   master is what starts the Windows build. Each run first compiles a planted `const auto*` on std::array's find, which
   must be refused with the switches on and taken without them, and fails if it can't see it: 416 sources in 35 s.
 - [gap] What else Microsoft's STL or clang-cl refuses that libc++ takes is known only from a run on GitHub or a PC: a
-  header libc++ includes along the way and Microsoft's doesn't, overloads on `size_t` and `uint64_t` (one type on
+  header libc++ includes along the way and Microsoft's doesn't (the third run's, v497: winincludes.py now finds these,
+  {#windows-includes}), overloads on `size_t` and `uint64_t` (one type on
   Windows), `long` at 32 bits. The next run is the first to compile the test programs and to link anything.
 
 ### The Windows build on GitHub (2026-11-29, v494) {#windows-build-on-github}

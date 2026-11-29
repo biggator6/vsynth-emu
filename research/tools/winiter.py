@@ -19,6 +19,7 @@ import shlex
 import subprocess
 import sys
 import tempfile
+from collections.abc import Callable
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
@@ -71,19 +72,27 @@ def compiles(command: list[str], src: str, switches: list[str]) -> subprocess.Co
     return subprocess.run([*command, "-fsyntax-only", "-w", *switches, src], capture_output=True, text=True)
 
 
-def planted_seen(command: list[str]) -> bool:
-    """The planted line fails with the switches and passes without; the clean line passes with them."""
+def planted(template: str, fault: str, right: str, seen: Callable[[Path, Path], bool]) -> bool:
+    """A check's own plant: `template` written as plant.cpp with `fault` and as clean.cpp with `right`, in a folder of
+    their own, and what `seen` says of the two (it must flag the plant and pass the clean). winincludes.py's too."""
     with tempfile.TemporaryDirectory() as d:
         plant, clean = Path(d, "plant.cpp"), Path(d, "clean.cpp")
-        plant.write_text(PLANT.format("const auto*"))
-        clean.write_text(PLANT.format("const auto"))
-        return (compiles(command, str(plant), SWITCHES).returncode != 0
-                and compiles(command, str(plant), []).returncode == 0
-                and compiles(command, str(clean), SWITCHES).returncode == 0)
+        plant.write_text(template.format(fault))
+        clean.write_text(template.format(right))
+        return seen(plant, clean)
 
 
-def main() -> int:
-    build = Path(sys.argv[1]) if len(sys.argv) > 1 else REPO / "build/plugin"
+def planted_seen(command: list[str]) -> bool:
+    """The planted line fails with the switches and passes without; the clean line passes with them."""
+    return planted(PLANT, "const auto*", "const auto",
+                   lambda plant, clean: compiles(command, str(plant), SWITCHES).returncode != 0
+                   and compiles(command, str(plant), []).returncode == 0
+                   and compiles(command, str(clean), SWITCHES).returncode == 0)
+
+
+def build_sources(build: Path) -> tuple[dict[str, list[str]], set[str]]:
+    """Every plugin/ source the build in `build` compiles, with its compile line (the first target's that compiles it),
+    and the targets those lines came from. winincludes.py takes its files from here too."""
     listed = [Path(p) for p in (build / "CMakeFiles/TargetDirectories.txt").read_text().split()]
     targets = [t for t in listed if (t / "build.make").exists() and (t / "flags.make").exists()]
     jobs: dict[str, list[str]] = {}
@@ -93,6 +102,12 @@ def main() -> int:
             if src not in jobs:
                 jobs[src] = command
                 used.add(t.name)
+    return jobs, used
+
+
+def main() -> int:
+    build = Path(sys.argv[1]) if len(sys.argv) > 1 else REPO / "build/plugin"
+    jobs, used = build_sources(build)
     if not jobs:
         print(f"winiter: FAILED, no plugin/ sources in {build}'s targets")
         return 1

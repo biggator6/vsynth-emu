@@ -738,6 +738,19 @@ A project's wave links v600 (2026-11-24, on claude/vsynth-files from vc2-mode dc
   VSynthEmuProjectTest (new, in verify.sh): slot 117 linked to preset 224 loads preset 224's settings (seen red with the
   slot taken for the preset), 11/11. The worktree needed analysis/projects linked for make_inputs.py's w358.bin.
 
+The Windows build's includes v497 (2026-11-29, on vc2-mode after v496; HARDWARE_FIRMWARE.md, {#windows-includes}):
+  the third run (46287306031) stopped at Vc2OscVoice.cpp's std::bit_cast, the file without <bit> (libc++'s other
+  headers bring it along, Microsoft's don't). clang's modules don't find it on the Mac (libc++'s one std module
+  re-exports), so research/tools/winincludes.py: each std:: name the build's 762 files use against the standard
+  headers their own includes and the project's headers reach (JUCE's juce_StandardHeader.h list for a JUCE header),
+  a name's header from libc++'s module map or its tables; a planted bit_cast without <bit> flagged first; 2 s. It
+  found 16 files, 19 uses (bit_cast in Vc2OscVoice.cpp and Vc2OscVoiceGet.cpp; pair, move, begin/end, size_t, min/max,
+  error_code), each now with its header, 762 of 762. winiter.py's build_sources and planted, shared by both; both in
+  verify.sh --full. Plants reached: mutate_vc2.py params 10, --legacy 65, --hireso 23, --osc 296, --sets 85,
+  --patch 8, --waves 9, --cosm 61; mutate_files.py's 29 in XtFiles.cpp, patchstore, patchsave and fileout;
+  mutate_panel.py rom4-no-tables; missed 0, each clean first. Searched too, none in the build: <windows.h>, BSD
+  types, __int128, cxxabi, aligned_alloc, POSIX calls, size_t/uint64_t overloads.
+
 The Windows build's iterators v496 (2026-11-29, on vc2-mode after v495; HARDWARE_FIRMWARE.md, {#windows-iterators}):
   the second run (46283113608, windows-2022, Visual Studio 2022's clang-cl 19.1.5) compiled JUCE and stopped at one
   line of ours, `const auto* found = std::ranges::find(<a std::array>, ...)`: Microsoft's STL has a class for

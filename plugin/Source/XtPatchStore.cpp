@@ -8,6 +8,7 @@
 #include <iterator>
 #include <mutex>
 #include <optional>
+#include <utility>
 
 namespace {
 int u16(const uint8_t* p) { return p[0] | p[1] << 8; }

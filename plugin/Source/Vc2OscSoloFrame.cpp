@@ -6,6 +6,7 @@
 #include "Vc2OscSolo.h"
 #include "Vc2OscTables.h"
 #include "XtFloat.h"
+#include <utility>
 
 namespace vc2solo {
 namespace {

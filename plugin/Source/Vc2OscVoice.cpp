@@ -7,6 +7,7 @@
 #include "Vc2OscVoiceKinds.h"
 #include "XtFloat.h"
 #include <algorithm>
+#include <bit>
 
 using xtf::add;
 using xtf::div;

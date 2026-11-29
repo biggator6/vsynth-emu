@@ -2,6 +2,7 @@
 #include "XtFwFileOut.h"
 #include "XtFwMachine.h"
 #include <cstring>
+#include <utility>
 
 namespace xtfw {
 

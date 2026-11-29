@@ -1,6 +1,7 @@
 // The VC-2 part's notes' Matrix objects: see Vc2NoteMatrix.h (v280).  Each routine's reads and writes in rom.4's order
 // where they can meet.
 #include "Vc2NoteMatrix.h"
+#include <cstddef>
 
 namespace {
 constexpr int32_t kBendCentre = 8192;                       // [FW] the channel's bend at rest

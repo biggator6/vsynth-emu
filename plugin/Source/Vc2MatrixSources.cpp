@@ -1,5 +1,6 @@
 // rom.4's Matrix sources: see Vc2MatrixSources.h (v245).  Every address is rom.4's.
 #include "Vc2MatrixSources.h"
+#include <utility>
 
 namespace {
 enum class Vc2MatrixSourceKind { Off, Controller, Bend, Aftertouch, Assign, Bipolar, Part, Keyfollow, Velocity };
