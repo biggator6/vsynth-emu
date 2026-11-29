@@ -55,11 +55,12 @@ git clone -b master https://github.com/biggator6/vsynth-emu.git C:\src\vsynth-em
 cd C:\src\vsynth-emu
 ```
 
-The code needs this page's own version (v493) or a later one: `git log --oneline -1` there shows the newest
-version. GitHub's master had v492 when v493 was written.
+The code needs this page's own version (v493) or a later one, which GitHub's master has had since 2026-11-28:
+`git log --oneline -1` there shows the newest version. The clone is all this step needs.
 
-**Commits the Mac has and GitHub doesn't yet** come over as a Git bundle, one file holding a branch and its
-history. On the Mac, in Terminal:
+**Optional, only to try a version the Mac has and GitHub doesn't:** pushing it to GitHub and pulling it in the
+clone is simplest. Without a push, a Git bundle (one file holding a branch and its history) carries it over. On
+the Mac, in Terminal:
 
 ```bash
 git -C ~/Documents/vsynth-emu bundle create ~/Desktop/vsynth-emu.bundle vc2-mode
