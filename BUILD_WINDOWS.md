@@ -12,7 +12,7 @@ you can run against your images and compare with the Mac's results at the end of
 
 GitHub can build the same, with no Visual Studio on your PC (v494). The workflow
 `.github/workflows/windows-vst3.yml` runs this page's steps 1, 2, 3, 5 and 6 and 8's build on one of GitHub's Windows
-machines. It runs on each push to `master` that changes `plugin/`, JUCE or the workflow, and by hand from the
+machines, with Visual Studio 2022. It runs on each push to `master` that changes `plugin/`, JUCE or the workflow, and by hand from the
 repository's Actions tab ("Windows VST3", then "Run workflow").
 
 Each run's page keeps two artifacts for 14 days, each a zip:
@@ -42,6 +42,8 @@ What GitHub doesn't do:
   components, both:
   - C++ Clang Compiler for Windows
   - MSBuild support for LLVM (clang-cl) toolset
+  Not Visual Studio 2026: its clang-cl (22) refuses a constructor in JUCE 8.0.7's own headers (v495). The two install
+  side by side, so a PC that has 2026 can add 2022.
 - CMake 3.22 or later. Visual Studio installs one; the "Developer PowerShell for VS 2022" has it on the path.
 - Git for Windows.
 - Your own V-Synth XT images, the same three files the Mac uses: `V-SynthXT.rom.2.bin`, `V-SynthXT.rom.4.bin` and

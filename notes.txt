@@ -738,6 +738,13 @@ A project's wave links v600 (2026-11-24, on claude/vsynth-files from vc2-mode dc
   VSynthEmuProjectTest (new, in verify.sh): slot 117 linked to preset 224 loads preset 224's settings (seen red with the
   slot taken for the preset), 11/11. The worktree needed analysis/projects linked for make_inputs.py's w358.bin.
 
+The Windows build on Visual Studio 2022 v495 (2026-11-29, on vc2-mode after v494; HARDWARE_FIRMWARE.md,
+  {#windows-build-on-github}, "The first run"): the first run (46232024494) found clang-cl in windows-latest's Visual
+  Studio 2026 and configured, then its clang-cl 22.1.3 refused JUCE 8.0.7's AudioPluginInstance constructor template
+  (juce_AudioPluginInstance.h; the Mac's Apple clang 21 takes it; JUCE 8.0.10 still has it, JUCE 9 hasn't). The
+  workflow now runs on windows-2022 with -G "Visual Studio 17 2022", as BUILD_WINDOWS.md; "What you need" says
+  not 2026. [gap]: Visual Studio 2026 needs JUCE 9 or a JUCE fix.
+
 The Windows build on GitHub v494 (2026-11-29, on vc2-mode after 34a461b; the user's "Yes, set it up"; BUILD_WINDOWS.md,
   "Built on GitHub"; HARDWARE_FIRMWARE.md, "The Windows build on GitHub"): .github/workflows/windows-vst3.yml, on a
   push to master that changes plugin/, JUCE, .gitmodules or itself, and by hand (workflow_dispatch): windows-latest

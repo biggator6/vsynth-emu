@@ -1552,10 +1552,23 @@ The user's "Yes, set it up": `.github/workflows/windows-vst3.yml` builds the Win
 GitHub's `windows-latest` runner, by BUILD_WINDOWS.md's own steps, and keeps them as artifacts (BUILD_WINDOWS.md,
 "Built on GitHub", says how to take them). It reads no firmware and runs no test: the tests need the images (the section
 below, {#plugin-on-windows}), and the images stay off GitHub. Facts it rests on, to be confirmed by its first run:
-- `windows-latest` has been Windows Server 2025 with Visual Studio 2026 since June 2026 (GitHub's changelog), so the
-  configure gives no `-G` and CMake takes the image's newest Visual Studio; `-T ClangCL` as on a PC.
-- Whether that Visual Studio has clang-cl (`Microsoft.VisualStudio.Component.VC.Llvm.Clang` and `...ClangToolset`)
-  wasn't found said anywhere: the run's own vswhere step says, and stops with that if not.
+- ~~`windows-latest` ... so the configure gives no `-G` and CMake takes the image's newest Visual Studio~~ Withdrawn
+  in v495: the image is what it was said to be, but its compiler can't build JUCE 8.0.7 (below), so the workflow runs
+  on `windows-2022` with `-G "Visual Studio 17 2022"`, BUILD_WINDOWS.md's own toolchain.
+- Whether that Visual Studio has clang-cl wasn't found said anywhere: the first run's vswhere step found it
+  (Visual Studio Enterprise 2026, `C:\Program Files\Microsoft Visual Studio\18\Enterprise`).
+
+**The first run** (46232024494, 1b80750, 2026-11-29): CMake 4.5.0, "Building for: Visual Studio 18 2026", the C and
+CXX compilers "Clang 22.1.3 with MSVC-like command-line"; the configure passed; the build stopped in both plugins'
+PluginProcessor.cpp, at JUCE's `juce_AudioPluginInstance.h`: `template <size_t numLayouts> AudioPluginInstance (const
+short channelLayoutList[numLayouts][2]) : AudioProcessor (channelLayoutList) {}`, "no matching constructor for
+initialization of 'AudioProcessor'" (the parameter is a `const short (*)[2]`, which no AudioProcessor constructor
+takes; the template is never called). The Mac's Apple clang 21 takes a miniature of it in every mode (macOS, the
+x86_64-pc-windows-msvc target with -fms-compatibility, with -fdelayed-template-parsing), so clang 22 is what refuses
+it. JUCE 8.0.8, 8.0.9 and 8.0.10 have the same constructor; JUCE 9 (9.0.6, the file in
+`juce_audio_processors_headless`) has none. [gap] Building with Visual Studio 2026, or any clang 22: JUCE 9, or
+the constructor changed in JUCE; nobody has decided. Visual Studio 2022's clang-cl is older, and is what the
+workflow and BUILD_WINDOWS.md use until then.
 - The build id needs the history: `BuildId.cmake` names a build by its newest `vNN:` commit, so the checkout fetches
   it whole (`fetch-depth: 0`).
 - The runtime is the DLL one (CMake's default, /MD): a PC without the Visual C++ Redistributable needs it.
