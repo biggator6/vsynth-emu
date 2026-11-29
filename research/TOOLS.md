@@ -28,6 +28,10 @@ Moved here as they stood from CLAUDE.md (2026-11-23, the user's "Yes, all five")
   byte, its folder there refused, an outside plain WAV in at the next slot and named to import, the patch on it, a
   patch from no project alone at 001. Its plants are `mutate_panel.py`'s kind `project`.
 - `buildid.sh`: the test, the AU and the VST3 this build made (v461: the effect build's "V-Synth Emu FX" AU and VST3 too, in `VSynthEmuFx_artefacts`), the bundles in `build/plugin`'s artefacts that it installs, against this checkout's id and git (in `verify.sh`); `~/Library`'s AU and VST3 it names by whose build they are and fails on neither, as another checkout's build may install between this run's build and its check (2026-11-22). `buildid.sh --installed`: every copy found and which build it is, the way to answer "what's installed", as any checkout's build overwrites `~/Library`'s. `buildid_test.sh`: `BuildId.cmake` on a repository of its own, then `buildid.sh` on it as a checkout with planted copies: another build's in `~/Library`'s stand-in (`PLUGINS`) passes, a wrong id in its own build's fails (in `verify.sh`).
+- `.github/workflows/windows-vst3.yml` (v494; not in `research/tools/`, as GitHub reads it from `.github/`): the
+  Windows VST3s and the test programs built on GitHub's Windows runner with clang-cl (`VSynthEmuVerify`), kept as
+  two artifacts for 14 days; on a push to master that changes `plugin/`, JUCE or itself, and by hand. It reads no
+  firmware and runs no test (BUILD_WINDOWS.md, "Built on GitHub"). A failed run's log: `gh run view <id> --log-failed`.
 - `env.sh`: the tools' paths, sourced by each; from bash or zsh (zsh, which has no BASH_SOURCE, by `$0`), and a REPO that isn't a checkout is refused rather than used (v178: from zsh REPO landed two folders up, with build/tools made there). `env_test.sh` (in `verify.sh`): sourced from both shells, from inside and outside the checkout, and with REPO given, on a copy in a scratch tree; `--plants` its two planted errors, when env.sh changes.
 - `build.sh`: all harnesses and the XtSynth CLI; the VC-2 part's checks of its voices, notes, keys, OS MIDI, the part
   whole and rom.1's kernel in `build_vc2part.sh`, which it sources (v353). `make_inputs.py`: the raw test inputs.
@@ -201,4 +205,6 @@ runners (`mutate_panel.py` by name, `mutate_files.py`, `mutate_fx.py`, `mutate_a
   `verify.sh` (the macOS build, its tests and auval), and on Windows `BUILD_WINDOWS.md`'s build and tests. A `long`
   added to the plugin's path is 32 bits on Windows: `int64_t` where it can pass 2^31 (HARDWARE_FIRMWARE.md, "The
   plugin on Windows").
+- If `.github/workflows/windows-vst3.yml` changed (v494): its run on GitHub, which starts only with a push the user
+  names; a change to `plugin/` that's pushed to master runs it too, the Windows build's check until a PC's.
 - Before a push: `verify.sh --full`.

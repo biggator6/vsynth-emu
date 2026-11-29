@@ -738,6 +738,15 @@ A project's wave links v600 (2026-11-24, on claude/vsynth-files from vc2-mode dc
   VSynthEmuProjectTest (new, in verify.sh): slot 117 linked to preset 224 loads preset 224's settings (seen red with the
   slot taken for the preset), 11/11. The worktree needed analysis/projects linked for make_inputs.py's w358.bin.
 
+The Windows build on GitHub v494 (2026-11-29, on vc2-mode after 34a461b; the user's "Yes, set it up"; BUILD_WINDOWS.md,
+  "Built on GitHub"; HARDWARE_FIRMWARE.md, "The Windows build on GitHub"): .github/workflows/windows-vst3.yml, on a
+  push to master that changes plugin/, JUCE, .gitmodules or itself, and by hand (workflow_dispatch): windows-latest
+  (Windows Server 2025 with Visual Studio 2026 since 2026-06), Git's autocrlf off and long paths on, the checkout with
+  JUCE and the whole history (BuildId.cmake's newest vNN), vswhere's check for clang-cl's two components, configure
+  with no -G and -T ClangCL, VSynthEmuVerify built in Release, the two .vst3 and the test programs kept as two
+  artifacts for 14 days, each with BUILT_FROM.txt. No firmware and no test run there. .github declared in
+  .claude/layout.json first. Not run yet: its first run is the first push of v494.
+
 The plugin ready for Windows v493 (2026-11-28, on claude/pensive-hamilton-2429dd from vc2-mode fb47deb; HARDWARE_FIRMWARE.md,
   "The plugin on Windows"; BUILD_WINDOWS.md, the steps): plugin/Platform.cmake, included after project():
   VSE_COPY_PLUGIN (both plugins' COPY_PLUGIN_AFTER_BUILD: TRUE on macOS, on Windows an option, off, as C:\Program

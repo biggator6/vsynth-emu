@@ -8,6 +8,33 @@ keep the first error and the line before it.
 This builds the two VST3s, the instrument "V-Synth Emu" and the effect "V-Synth Emu FX", and the test programs, which
 you can run against your images and compare with the Mac's results at the end of this page.
 
+## Built on GitHub
+
+GitHub can build the same, with no Visual Studio on your PC (v494). The workflow
+`.github/workflows/windows-vst3.yml` runs this page's steps 1, 2, 3, 5 and 6 and 8's build on one of GitHub's Windows
+machines. It runs on each push to `master` that changes `plugin/`, JUCE or the workflow, and by hand from the
+repository's Actions tab ("Windows VST3", then "Run workflow").
+
+Each run's page keeps two artifacts for 14 days, each a zip:
+
+- `V-Synth-Emu-VST3-Windows`: the folders `V-Synth Emu.vst3` and `V-Synth Emu FX.vst3`, and `BUILT_FROM.txt`, the
+  commit they were built from.
+- `V-Synth-Emu-tests-Windows`: the test programs of step 8.
+
+Before unzipping, right-click the zip, choose Properties and tick Unblock, or Windows marks every file inside as
+downloaded. Then copy the two `.vst3` folders as step 6 says, and choose the images as step 7 says. If the host
+reports a missing `VCRUNTIME140.dll` or `MSVCP140.dll`, install Microsoft's Visual C++ Redistributable (x64).
+
+The test programs run as step 8 says, from a clone of the repository, as they read `analysis\test_files\raw\` by its
+relative path. Unzip them into the clone's `build\plugin\Release\`, and step 8's commands run as written.
+
+What GitHub doesn't do:
+
+- It runs no test. The tests need rom.2, rom.4 and the disk image, which are Roland's and never go on GitHub, not even
+  as a secret. The build reads none of them, and the plugin holds none: it reads the images at run time.
+- It doesn't sign the plugins, which are as unsigned as your own build's (`PLUGIN_TRUST.md`).
+- The repository is public, so anyone signed in to GitHub can download a run's artifacts until they expire.
+
 ## What you need
 
 - Windows 10 or 11, 64-bit.

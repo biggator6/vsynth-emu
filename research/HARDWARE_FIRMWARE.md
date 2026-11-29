@@ -1546,6 +1546,20 @@ stage time (+0x6c) and the onset level (+0x58).
 - the TVA's level, pan and LFO terms (the plugin uses level 1, centre pan,
   no LFO; velocity stays a linear gain). (Done in v114.)
 
+### The Windows build on GitHub (2026-11-29, v494) {#windows-build-on-github}
+
+The user's "Yes, set it up": `.github/workflows/windows-vst3.yml` builds the Windows VST3s and the test programs on
+GitHub's `windows-latest` runner, by BUILD_WINDOWS.md's own steps, and keeps them as artifacts (BUILD_WINDOWS.md,
+"Built on GitHub", says how to take them). It reads no firmware and runs no test: the tests need the images (the section
+below, {#plugin-on-windows}), and the images stay off GitHub. Facts it rests on, to be confirmed by its first run:
+- `windows-latest` has been Windows Server 2025 with Visual Studio 2026 since June 2026 (GitHub's changelog), so the
+  configure gives no `-G` and CMake takes the image's newest Visual Studio; `-T ClangCL` as on a PC.
+- Whether that Visual Studio has clang-cl (`Microsoft.VisualStudio.Component.VC.Llvm.Clang` and `...ClangToolset`)
+  wasn't found said anywhere: the run's own vswhere step says, and stops with that if not.
+- The build id needs the history: `BuildId.cmake` names a build by its newest `vNN:` commit, so the checkout fetches
+  it whole (`fetch-depth: 0`).
+- The runtime is the DLL one (CMake's default, /MD): a PC without the Visual C++ Redistributable needs it.
+
 ### The plugin on Windows (2026-11-28, v493) {#plugin-on-windows}
 
 The coordinator's brief: make the plugin ready to build and test as a VST3 on Windows, where the user will clone it

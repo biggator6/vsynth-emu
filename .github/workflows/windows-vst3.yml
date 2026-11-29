@@ -1,0 +1,93 @@
+# The Windows VST3s, built on GitHub's Windows runner (v494; BUILD_WINDOWS.md, "Built on GitHub").
+#
+# It reads no firmware. The plugin reads rom.2, rom.4 and the disk image at run time, and they're Roland's: they're
+# never on GitHub, not even as a secret. So this builds the two plugins and the test programs and runs none of the
+# tests; they run on a PC that has the images (BUILD_WINDOWS.md, step 8).
+#
+# Its steps are BUILD_WINDOWS.md's: Git's settings (step 1), the clone with JUCE (2, 3), configure with clang-cl (5),
+# build (6, 8). What it makes is kept as two artifacts for 14 days: the VST3s, and the test programs.
+name: Windows VST3
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths:
+      - "plugin/**"
+      - "JUCE"
+      - ".gitmodules"
+      - ".github/workflows/windows-vst3.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-vst3-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 150
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Git's settings (BUILD_WINDOWS.md, step 1)
+        run: |
+          git config --global core.autocrlf false
+          git config --global core.longpaths true
+
+      # The whole history: BuildId.cmake names the build by its newest "vNN:" commit, which a shallow clone lacks.
+      - name: The code, JUCE and the history
+        uses: actions/checkout@v5
+        with:
+          submodules: true
+          fetch-depth: 0
+
+      # Platform.cmake takes clang-cl only (the ports' fp pragmas); this says at once if the image lacks it.
+      - name: Visual Studio's clang-cl
+        run: |
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          & $vswhere -latest -products * -property displayName
+          $vs = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Llvm.Clang Microsoft.VisualStudio.Component.VC.Llvm.ClangToolset -property installationPath
+          if (-not $vs) {
+            Write-Error "This Visual Studio lacks clang-cl: C++ Clang Compiler for Windows and MSBuild support for LLVM (clang-cl) toolset."
+            exit 1
+          }
+          "clang-cl in $vs"
+          cmake --version
+
+      # No -G: CMake takes the newest Visual Studio on the image. -T ClangCL as BUILD_WINDOWS.md, step 5.
+      - name: Configure
+        run: cmake -S plugin -B build\plugin -A x64 -T ClangCL
+
+      # VSynthEmuVerify: both plugins and every test program (BUILD_WINDOWS.md, step 8), compiled, none run.
+      - name: Build
+        run: cmake --build build\plugin --config Release --target VSynthEmuVerify --parallel
+
+      - name: Gather what was built
+        run: |
+          New-Item -ItemType Directory -Force out\vst3, out\tests | Out-Null
+          Copy-Item -Recurse "build\plugin\VSynthEmu_artefacts\Release\VST3\V-Synth Emu.vst3" out\vst3\
+          Copy-Item -Recurse "build\plugin\VSynthEmuFx_artefacts\Release\VST3\V-Synth Emu FX.vst3" out\vst3\
+          Copy-Item build\plugin\Release\*.exe out\tests\
+          git log -1 --format="%h %s" | Out-File -Encoding utf8 out\vst3\BUILT_FROM.txt
+          Copy-Item out\vst3\BUILT_FROM.txt out\tests\
+          Get-ChildItem -Recurse out | Select-Object FullName, Length
+
+      - name: Keep the VST3s
+        uses: actions/upload-artifact@v6
+        with:
+          name: V-Synth-Emu-VST3-Windows
+          path: out/vst3/
+          retention-days: 14
+          if-no-files-found: error
+
+      - name: Keep the test programs
+        uses: actions/upload-artifact@v6
+        with:
+          name: V-Synth-Emu-tests-Windows
+          path: out/tests/
+          retention-days: 14
+          if-no-files-found: error
