@@ -75,7 +75,7 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force out\vst3, out\tests | Out-Null
           Copy-Item -Recurse "build\plugin\VSynthEmu_artefacts\Release\VST3\V-Synth Emu.vst3" out\vst3\
-          Copy-Item -Recurse "build\plugin\VSynthEmuFx_artefacts\Release\VST3\V-Synth Emu FX.vst3" out\vst3\
+          Copy-Item -Recurse "build\plugin\VSynthEmuFx_artefacts\Release\VST3\V-Synth Emu VC-2.vst3" out\vst3\
           Copy-Item build\plugin\Release\*.exe out\tests\
           git log -1 --format="%h %s" | Out-File -Encoding utf8 out\vst3\BUILT_FROM.txt
           Copy-Item out\vst3\BUILT_FROM.txt out\tests\

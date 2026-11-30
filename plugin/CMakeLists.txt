@@ -31,7 +31,7 @@ juce_add_plugin(VSynthEmu
     # new plugin to every host, so sessions saved with the old one don't find it (Ystu until v186, the user's choice).
     PLUGIN_MANUFACTURER_CODE Gato
     PLUGIN_CODE             VsEm
-    FORMATS                 VST3 AU Standalone
+    FORMATS                 VST3 AU   # no Standalone from v650 (VC2_MODE_PLAN.md step 6, d-8): heard in a host
     PRODUCT_NAME            "V-Synth Emu"
 
     IS_SYNTH                TRUE
@@ -39,9 +39,8 @@ juce_add_plugin(VSynthEmu
     NEEDS_MIDI_OUTPUT       FALSE
     IS_MIDI_EFFECT          FALSE
     EDITOR_WANTS_KEYBOARD_FOCUS FALSE
-    # The Standalone's audio input, which the EXT IN OSCs play (v207): macOS asks once for the microphone
-    MICROPHONE_PERMISSION_ENABLED TRUE
-    MICROPHONE_PERMISSION_TEXT "V-Synth Emu's EXT IN oscillators play the audio input, as the V-Synth XT's do."
+    # The EXT IN OSCs' input (v207) is the host's from v650, the host asking for the microphone: the Standalone's
+    # MICROPHONE_PERMISSION_* went with it
 
     COPY_PLUGIN_AFTER_BUILD ${VSE_COPY_PLUGIN}
     # The manifest helper cannot load the ad-hoc-signed bundle on macOS 27

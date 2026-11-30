@@ -1,7 +1,7 @@
 # V-Synth VariPhrase Emulator — Architecture
 
 ## Project Goal
-A JUCE plugin (AU, VST3, Standalone) that plays samples through ports of the Roland V-Synth XT's
+A JUCE plugin (AU and VST3; the Standalone went in v650) that plays samples through ports of the Roland V-Synth XT's
 own firmware: its VariPhrase encoders and players, the OSC converters, envelopes, LFOs, pitch path,
 key assign, COSM filters, TVA and effects. The algorithms are taken from the owner's `rom.2`, read
 at run time and never shipped. `CLAUDE.md` is the working reference, and

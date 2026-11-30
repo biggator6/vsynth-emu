@@ -46,6 +46,8 @@ a plain file imported LITE), the writer then taking the file itself, v488; the e
   VSynthEmu's own sources read back from its target, with `vse_plugin_setup` (CMakeLists.txt, both targets' set-up);
   REAPER plays an instrument's track audio beside its output (HARDWARE_FIRMWARE.md, "The VC-2 heard dry in REAPER").
   From v499 the VC-2 alone (`vse_plugin_setup(VSynthEmuFx vc2)`), the instrument the V-Synth alone (PluginMode.h).
+  From v650 named "V-Synth Emu VC-2" (d-7; the codes and bundle ID kept), the old name's bundles taken out of JUCE's
+  copy folders as it installs; neither build has a Standalone (d-8).
   Checked by verify.sh's auval (from v499 each AU's parameter count its mode's) and buildid.sh.
 - `plugin/Platform.cmake` (v493; HARDWARE_FIRMWARE.md, "The plugin on Windows"; `BUILD_WINDOWS.md`): what differs by
   platform, included by CMakeLists.txt after `project()`: `VSE_COPY_PLUGIN`, both plugins' `COPY_PLUGIN_AFTER_BUILD`

@@ -5,7 +5,7 @@ integer widths that differ there, the build's copy into the system's VST3 folder
 the environment. Nothing has been compiled on Windows yet, so your first build is the first test of it. If it fails,
 keep the first error and the line before it.
 
-This builds the two VST3s, the instrument "V-Synth Emu" and the effect "V-Synth Emu FX", and the test programs, which
+This builds the two VST3s, the instrument "V-Synth Emu" and the effect "V-Synth Emu VC-2" ("V-Synth Emu FX" before v650), and the test programs, which
 you can run against your images and compare with the Mac's results at the end of this page. From v499 the instrument
 plays the V-Synth and the effect the VC-2, one mode each; the VC-2 needs rom.4 and the disk image beside rom.2.
 
@@ -19,7 +19,7 @@ repository's Actions tab ("Windows VST3", then "Run workflow"). A run takes abou
 
 Each run's page keeps two artifacts for 14 days, each a zip:
 
-- `V-Synth-Emu-VST3-Windows`: the folders `V-Synth Emu.vst3` and `V-Synth Emu FX.vst3`, and `BUILT_FROM.txt`, the
+- `V-Synth-Emu-VST3-Windows`: the folders `V-Synth Emu.vst3` and `V-Synth Emu VC-2.vst3`, and `BUILT_FROM.txt`, the
   commit they were built from.
 - `V-Synth-Emu-tests-Windows`: the test programs of step 8.
 
@@ -146,7 +146,7 @@ cmake --build build\plugin --config Release --target VSynthEmu_VST3 VSynthEmuFx_
 They come out as folders (bundles):
 
 - `build\plugin\VSynthEmu_artefacts\Release\VST3\V-Synth Emu.vst3`
-- `build\plugin\VSynthEmuFx_artefacts\Release\VST3\V-Synth Emu FX.vst3`
+- `build\plugin\VSynthEmuFx_artefacts\Release\VST3\V-Synth Emu VC-2.vst3`
 
 Copy each whole folder into `C:\Program Files\Common Files\VST3\` (Windows asks for an administrator), or add the
 `VST3` folder above to your host's plug-in paths (REAPER: Options, Preferences, Plug-ins, VST), then rescan.

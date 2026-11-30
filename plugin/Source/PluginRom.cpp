@@ -20,8 +20,8 @@ static const char* const kDiskImageName = "V-SynthXTDiskImage.bin.0.bin";
 static const char* const kDiskImageKey = "vc2DiskImagePath";
 
 // Where a new instance looks for an image, after what it names first: beside the plugin, never in its bundle, where an
-// added file breaks the signature; the plugin's own folder; the image last chosen by hand, which is how an AU, a VST3 and
-// a standalone, each in a folder of its own, share one.
+// added file breaks the signature; the plugin's own folder; the image last chosen by hand, which is how an AU and a
+// VST3, each in a folder of its own, share one.
 static void addPlaces(juce::StringArray& cand, const char* name, const char* key) {
     cand.add(juce::File::getSpecialLocation(juce::File::currentApplicationFile).getSiblingFile(name).getFullPathName());
     cand.add(appDir().getChildFile(name).getFullPathName());

@@ -10,8 +10,8 @@ namespace {
 constexpr int kMostInputs = 2;   // the bus at its widest, stereo: L and R, the chip's two slots of each pair
 }
 
-// Off, mono or stereo in: the Standalone's device decides (JUCE's player tries its channels first), a host may turn the
-// bus off.  The output as before v207, any.
+// Off, mono or stereo in: the host decides, and may turn the bus off (the Standalone's device did until v650).  The
+// output as before v207, any.
 bool VSynthEmuProcessor::isBusesLayoutSupported(const BusesLayout& layout) const {
     const juce::AudioChannelSet in = layout.getMainInputChannelSet();
     return in.isDisabled() || in == juce::AudioChannelSet::mono() || in == juce::AudioChannelSet::stereo();

@@ -738,6 +738,17 @@ A project's wave links v600 (2026-11-24, on claude/vsynth-files from vc2-mode dc
   VSynthEmuProjectTest (new, in verify.sh): slot 117 linked to preset 224 loads preset 224's settings (seen red with the
   slot taken for the preset), 11/11. The worktree needed analysis/projects linked for make_inputs.py's w358.bin.
 
+The effect named "V-Synth Emu VC-2", no Standalone v650 (2026-11-30, on vc2-mode after v499; the user's "proceed", and
+  "Start at v650" for the plugin side's numbers; HARDWARE_FIRMWARE.md {#vc2-named-no-standalone}; VC2_MODE_PLAN.md
+  step 6's d-7 and d-8): FxPlugin.cmake's PRODUCT_NAME "V-Synth Emu VC-2" (codes and bundle ID kept), the old "V-Synth
+  Emu FX" bundles taken out of JUCE's copy folders as it installs; the instrument's FORMATS VST3 AU, its microphone
+  permission (the Standalone's) gone. buildid.sh (its Standalone copy gone), buildid_test.sh, windows-vst3.yml,
+  PLUGIN_TRUST.md, BUILD_WINDOWS.md, CLAUDE.md, ARCHITECTURE.md, CODE_MAP.md, TOOLS.md by the new name; three comments.
+  verify.sh clean (auval aumf 1333 on the renamed AU); ~/Library after its build: "V-Synth Emu VC-2" AU and VST3, the
+  "V-Synth Emu FX" ones gone; the AU's name "Gato Gordo Labs: V-Synth Emu VC-2", both bundle IDs
+  com.GatoGordoLabs.VSynthEmuFx. No tone or VC-2 plant reaches the changed files; the 22 panel plants in the three
+  commented files all find their text. [gap] a REAPER session saved with the old name not opened.
+
 One mode a build v499 (2026-11-30, on vc2-mode after v498 continued; the user's "Yes, make v499"; HARDWARE_FIRMWARE.md,
   {#one-mode-a-build}; VC2_MODE_PLAN.md step 6): the instrument plays the V-Synth alone, the effect build the VC-2
   alone ("The synth only works as an instrument, the vc2 only works as an effect"). vse_plugin_setup(target mode)

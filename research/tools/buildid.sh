@@ -18,13 +18,14 @@ VST3="$PLUGINS/VST3/V-Synth Emu.vst3/Contents/MacOS/V-Synth Emu"
 BUILT="$REPO/build/plugin/VSynthEmu_artefacts/Release"     # JUCE's <target>_artefacts/<config>: verify.sh configures Release
 BUILT_AU="$BUILT/AU/V-Synth Emu.component/Contents/MacOS/V-Synth Emu"
 BUILT_VST3="$BUILT/VST3/V-Synth Emu.vst3/Contents/MacOS/V-Synth Emu"
-SA="$BUILT/Standalone/V-Synth Emu.app/Contents/MacOS/V-Synth Emu"
-# v462: the effect build's (plugin/FxPlugin.cmake), built and installed beside the instrument's
-FX_AU="$PLUGINS/Components/V-Synth Emu FX.component/Contents/MacOS/V-Synth Emu FX"
-FX_VST3="$PLUGINS/VST3/V-Synth Emu FX.vst3/Contents/MacOS/V-Synth Emu FX"
+# v462: the effect build's (plugin/FxPlugin.cmake), built and installed beside the instrument's; named "V-Synth Emu
+# VC-2" from v650 (d-7), and no Standalone (d-8)
+FX="V-Synth Emu VC-2"
+FX_AU="$PLUGINS/Components/$FX.component/Contents/MacOS/$FX"
+FX_VST3="$PLUGINS/VST3/$FX.vst3/Contents/MacOS/$FX"
 BUILT_FX="$REPO/build/plugin/VSynthEmuFx_artefacts/Release"
-BUILT_FX_AU="$BUILT_FX/AU/V-Synth Emu FX.component/Contents/MacOS/V-Synth Emu FX"
-BUILT_FX_VST3="$BUILT_FX/VST3/V-Synth Emu FX.vst3/Contents/MacOS/V-Synth Emu FX"
+BUILT_FX_AU="$BUILT_FX/AU/$FX.component/Contents/MacOS/$FX"
+BUILT_FX_VST3="$BUILT_FX/VST3/$FX.vst3/Contents/MacOS/$FX"
 TEST="$REPO/build/plugin/VSynthEmuTest"
 
 if [ "$1" = "--installed" ]; then
@@ -32,7 +33,7 @@ if [ "$1" = "--installed" ]; then
   sys=/Library/Audio/Plug-Ins
   for f in "$AU" "$VST3" "$sys/Components/V-Synth Emu.component/Contents/MacOS/V-Synth Emu" \
            "$sys"/VST3/*/"V-Synth Emu.vst3/Contents/MacOS/V-Synth Emu" \
-           "$sys/VST3/V-Synth Emu.vst3/Contents/MacOS/V-Synth Emu" "$SA" "$FX_AU" "$FX_VST3"; do
+           "$sys/VST3/V-Synth Emu.vst3/Contents/MacOS/V-Synth Emu" "$FX_AU" "$FX_VST3"; do
     [ -f "$f" ] || continue
     id=$(idOf "$f")
     echo "${id:-older than v150, no id}: $f"

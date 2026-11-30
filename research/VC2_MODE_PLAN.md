@@ -1697,12 +1697,14 @@ CLAUDE.md's "as its own mode beside the V-Synth, as the XT's [V-CARD] switches a
   now also counts each AU's parameters.)
 - [x] The docs: CLAUDE.md's rule, UI_DESIGN_VC2.md's d-15, CODE_MAP.md, TOOLS.md, HARDWARE_FIRMWARE.md's section
   ({#one-mode-a-build}). (v499)
-- [ ] The effect's new name (d-7): PRODUCT_NAME in plugin/FxPlugin.cmake, buildid.sh's and buildid_test.sh's FX names, the
+- [x] The effect's new name (d-7): PRODUCT_NAME in plugin/FxPlugin.cmake, buildid.sh's and buildid_test.sh's FX names, the
   old "V-Synth Emu FX" bundles taken out of ~/Library at the install (two AUs with one type, subtype and maker confuse a
-  host). To check: a REAPER session saved with "V-Synth Emu FX" finds the renamed plugin.
-- [ ] VST3 and AU only (d-8): the instrument's Standalone taken out of its FORMATS, none in the effect's; buildid.sh's
+  host). To check: a REAPER session saved with "V-Synth Emu FX" finds the renamed plugin. (v650; the Windows workflow
+  and the docs too; the REAPER session not yet opened, a [gap] in {#vc2-named-no-standalone}.)
+- [x] VST3 and AU only (d-8): the instrument's Standalone taken out of its FORMATS, none in the effect's; buildid.sh's
   Standalone copy with it (the one script that names it, read 2026-11-26; no code of plugin/Source asks for the
-  Standalone, only PluginExtIn.cpp's comment on its input device).
+  Standalone, only PluginExtIn.cpp's comment on its input device). (v650; its microphone permission and three comments
+  with it.)
 
 **The user's decisions** (2026-11-26, the user's answers to the recommendations; d-9 open):
 - **d-6. The other mode's parameters. Decided: each plugin keeps only its own** ("each plugin should keep only its own

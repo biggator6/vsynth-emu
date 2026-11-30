@@ -1546,6 +1546,29 @@ stage time (+0x6c) and the onset level (+0x58).
 - the TVA's level, pan and LFO terms (the plugin uses level 1, centre pan,
   no LFO; velocity stays a linear gain). (Done in v114.)
 
+### The effect named "V-Synth Emu VC-2", and no Standalone (2026-11-30, v650) {#vc2-named-no-standalone}
+
+**The user's decisions** d-7 and d-8 (2026-11-26, VC2_MODE_PLAN.md step 6), made after v499 ({#one-mode-a-build}) on
+the user's "proceed"; the plugin side's versions from v650 (the user's "Start at v650").
+- **d-7.** The effect build's PRODUCT_NAME (FxPlugin.cmake) is "V-Synth Emu VC-2", "V-Synth Emu FX" until now: the
+  name a host shows and its bundles' names. Its codes (aumf VsEf Gato, the VST3's class ID made from them) and its
+  bundle ID (com.GatoGordoLabs.VSynthEmuFx) are as they were, so a host that finds a plugin by them finds it. As the
+  effect installs, the old name's bundles are taken out of the folders JUCE copies it into (its JUCE_AU_COPY_DIR and
+  JUCE_VST3_COPY_DIR, when VSE_COPY_PLUGIN): two AUs with one type, subtype and maker are one plugin twice to a host.
+  buildid.sh and buildid_test.sh, the Windows workflow's Gather step and the docs (PLUGIN_TRUST.md, BUILD_WINDOWS.md)
+  by the new name.
+- **d-8.** The instrument's FORMATS are VST3 and AU, as the effect's were: no Standalone, and the V-Synth and the VC-2
+  are heard only in a host. Its MICROPHONE_PERMISSION_* went with it (the Standalone's own; in a plugin the host asks).
+  No code of plugin/Source asked for the Standalone; three comments named it. buildid.sh no longer names its copy.
+- **Checked.** verify.sh clean, auval aumf (1333 parameters) on the renamed AU. ~/Library's plug-in folders after its
+  build: the "V-Synth Emu VC-2" AU and VST3, the "V-Synth Emu FX" ones that were there gone. The AU's Info.plist names it
+  "Gato Gordo Labs: V-Synth Emu VC-2", both bundles com.GatoGordoLabs.VSynthEmuFx; the instrument's has no
+  NSMicrophoneUsageDescription. The build folder's own artefacts of the old name and the Standalone stay where the
+  earlier builds left them (build/, not installed, not read by buildid.sh).
+- [gap] A REAPER session saved with "V-Synth Emu FX": not opened yet. REAPER's VST list is keyed by the bundle's file
+  name (the 2026-11 note on REAPER's ini), so its VST3 may need a rescan and the session the plugin chosen again; the
+  AU by its codes. Only test sessions were saved with the old name.
+
 ### One mode a build: the V-Synth's instrument, the VC-2's effect (2026-11-30, v499) {#one-mode-a-build}
 
 **The user's decision** (2026-11-30, before a release, VC2_MODE_PLAN.md step 6): "The synth only works as an

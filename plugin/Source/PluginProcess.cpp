@@ -31,7 +31,8 @@ void VSynthEmuProcessor::processBlock(juce::AudioBuffer<float>& buffer,
     if ((xtActive_.load() || playsWaveless()) && numOut > 0) {
         synth_.setControls(xtControls());
         synth_.useBusSink(raw(Params::kFxOn) >= 0.5f);
-        // The host's transport, for Clock Source HOST (the Standalone has none: the Patch Tempo stands)
+        // The host's transport, for Clock Source HOST (a host with none, as the Standalone was until v650: the Patch
+        // Tempo stands)
         double hostBpm = 0.0, hostPpq = 0.0;
         bool hostMoving = false;
         if (auto* head = getPlayHead())

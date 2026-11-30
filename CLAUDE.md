@@ -1,6 +1,6 @@
 # V-Synth XT emulator
 
-A JUCE plugin (AU/VST3/Standalone) that plays samples through ports of the
+A JUCE plugin (AU/VST3; no Standalone from v650) that plays samples through ports of the
 Roland V-Synth XT's own firmware: its VariPhrase encoders and players, OSC
 converters, envelopes, LFOs, pitch path, key assign, COSM filters, TVA. Algorithms
 are taken from the user's rom.2 (Ghidra) and every port is checked against the

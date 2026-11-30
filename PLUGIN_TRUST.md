@@ -11,13 +11,15 @@ Only do this for files from a source you trust. These marks are what protect you
 | | macOS (for you alone) | Windows |
 |---|---|---|
 | Instrument, AU | `~/Library/Audio/Plug-Ins/Components/V-Synth Emu.component` | (no AU on Windows) |
-| Effect, AU | `~/Library/Audio/Plug-Ins/Components/V-Synth Emu FX.component` | (no AU on Windows) |
+| Effect, AU | `~/Library/Audio/Plug-Ins/Components/V-Synth Emu VC-2.component` | (no AU on Windows) |
 | Instrument, VST3 | `~/Library/Audio/Plug-Ins/VST3/V-Synth Emu.vst3` | `C:\Program Files\Common Files\VST3\V-Synth Emu.vst3` |
-| Effect, VST3 | `~/Library/Audio/Plug-Ins/VST3/V-Synth Emu FX.vst3` | `C:\Program Files\Common Files\VST3\V-Synth Emu FX.vst3` |
+| Effect, VST3 | `~/Library/Audio/Plug-Ins/VST3/V-Synth Emu VC-2.vst3` | `C:\Program Files\Common Files\VST3\V-Synth Emu VC-2.vst3` |
 
 On macOS, the same folders under `/Library` (no `~`) install for every user of the Mac. Each `.component` and
 `.vst3` is a folder (a bundle): copy and treat it whole. The project doesn't publish a Windows build yet, so the
-Windows part applies to a VST3 built on Windows from this project.
+Windows part applies to a VST3 built on Windows from this project. Until v650 the effect was named "V-Synth Emu
+FX": a build from v650 on takes that name's copies out of the folders above as it installs, and a copy anywhere else
+is best removed, as the host would list the effect twice.
 
 ## macOS
 
@@ -31,8 +33,8 @@ any you didn't install:
 
 ```bash
 cd ~/Library/Audio/Plug-Ins
-for b in "Components/V-Synth Emu.component" "Components/V-Synth Emu FX.component" \
-         "VST3/V-Synth Emu.vst3" "VST3/V-Synth Emu FX.vst3"; do
+for b in "Components/V-Synth Emu.component" "Components/V-Synth Emu VC-2.component" \
+         "VST3/V-Synth Emu.vst3" "VST3/V-Synth Emu VC-2.vst3"; do
   [ -e "$b" ] || continue
   xattr -cr "$b"
   codesign --force --deep --sign - "$b"

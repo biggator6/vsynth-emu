@@ -81,7 +81,7 @@ carry() {
     printf 'x\0V-Synth Emu build %s\0y' "$2" > "$1"
 }
 F="$B/VSynthEmuFx_artefacts/Release"   # v462: the effect build's, beside the instrument's
-FX="V-Synth Emu FX"
+FX="V-Synth Emu VC-2"   # v650 (d-7): "V-Synth Emu FX" before
 NAMES=("V-Synth Emu" "$FX")   # the products, and where this build makes each
 MADE=("$A" "$F")
 # A bundle's binary in a folder, the instrument's unless another product is named
