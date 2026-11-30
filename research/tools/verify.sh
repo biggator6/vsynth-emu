@@ -91,12 +91,17 @@ bash "$D/gitlinks_test.sh" || rc=1
 # Which build: the script on a repository of its own, then the copies this build made against git
 bash "$D/buildid_test.sh" || rc=1
 [ $BUILT = 1 ] && { bash "$D/buildid.sh" || rc=1; }
-# The AUs as a host sees them, the instrument and (v461) the effect build: the run fails unless auval succeeds and says so
+# The AUs as a host sees them, the instrument and (v461) the effect build: the run fails unless auval succeeds and says so,
+# and (v499, PluginMode.h) each publishes its own mode's parameters: the instrument the V-Synth's 763, the effect build
+# the Effects switch and the VC-2's 1332
 if [ $BUILT = 1 ]; then
-    for au in "aumu VsEm Gato" "aumf VsEf Gato"; do
-        o=$(auval -v $au 2>&1) || rc=1
-        echo "auval ${au%% *}: $(echo "$o" | grep -o "AU VALIDATION SUCCEEDED\|FAIL.*" | head -1)"
+    for au in "aumu VsEm Gato 763" "aumf VsEf Gato 1333"; do
+        read -r type sub maker want <<< "$au"
+        o=$(auval -v "$type" "$sub" "$maker" 2>&1) || rc=1
+        n=$(echo "$o" | sed -n 's/^# # # \([0-9]*\) Global Scope Parameters:.*/\1/p' | head -1)
+        echo "auval $type: $(echo "$o" | grep -o "AU VALIDATION SUCCEEDED\|FAIL.*" | head -1), ${n:-no} parameters"
         echo "$o" | grep -q "AU VALIDATION SUCCEEDED" || rc=1
+        [ "$n" = "$want" ] || { echo "auval $type: ${n:-no} parameters, not its mode's $want"; rc=1; }
     done
 fi
 exit $rc

@@ -7,8 +7,16 @@
 juce::String VSynthEmuProcessor::oscParamId(int k, const juce::String& id) { return Params::oscId(k, id); }
 
 juce::AudioProcessorValueTreeState::ParameterLayout
-VSynthEmuProcessor::createParameterLayout() {
+VSynthEmuProcessor::createParameterLayout(PluginMode mode) {
     std::vector<std::unique_ptr<juce::RangedAudioParameter>> params;
+    // The VC-2's (v499; the effect build's): the Effects switch, then rom.4's, which is sought first so the parameters
+    // are rom.4's; none of the V-Synth's, as the V-Synth's below has none of the VC-2's
+    if (mode == PluginMode::vc2) {
+        addEffectsSwitch(params);
+        vc2FindRomEarly();             // PluginRom.cpp, v451
+        vc2AddHostParameters(params);  // PluginVc2Params.cpp, v451
+        return { params.begin(), params.end() };
+    }
 
     // An envelope's time or an LFO's rate from 128 on is a note value, as the XT's knobs go on past 127: 3 to 192 clocks of 24 to the quarter
     static const char* const kNotes[17] = { "1/32", "1/16", "1/8T", "1/16.", "1/8", "1/4T", "1/8.", "1/4", "1/2T", "1/4.", "1/2", "1/1T", "1/2.", "1/1", "2/1T", "1/1.", "2/1" };
@@ -31,10 +39,7 @@ VSynthEmuProcessor::createParameterLayout() {
     addArpParams(params);   // PluginArp.cpp, v190: appended, so every other keeps its place
     addMsmParams(params);   // PluginMsm.cpp, v193: the same
     addZoneParams(params);  // PluginZones.cpp, v195: the same
-    addExtInParams(params); // PluginExtIn.cpp, v206: the same
-    vc2FindRomEarly();             // PluginRom.cpp, v451: rom.4 in first, so the VC-2's are rom.4's
-    vc2AddHostParameters(params);  // PluginVc2Params.cpp, v451: rom.4's, appended
-
+    addExtInParams(params); // PluginExtIn.cpp, v206: the same; the VC-2's after it until v499
     return { params.begin(), params.end() };
 }
 

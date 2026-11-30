@@ -18,7 +18,7 @@ kept. Top to bottom, in the drawing's own units:
 
 | Region | y | Height | Holds |
 |---|---|---|---|
-| Header | 0 | 48 | the wordmark and the build under it; the mode switch, V-SYNTH and VC-2 (VC-2 greyed until the VC-2 mode is in); the patch box (the patch's name, under it in the warning colour what the patch asks for that isn't here, else its project and where in it; ◀ ▶ and a menu of the project's patches; Browse… to load a patch or a project, v601; Save…, v602: "The patch box"); the tempo; the Effects switch; the ROM's state and the ROM… button |
+| Header | 0 | 48 | the wordmark and the build under it; the mode's name, V-SYNTH or VC-2, the build's (v499: the instrument the V-Synth, the effect build the VC-2; from v453 to v498 a switch of the two); the patch box (the patch's name, under it in the warning colour what the patch asks for that isn't here, else its project and where in it; ◀ ▶ and a menu of the project's patches; Browse… to load a patch or a project, v601; Save…, v602: "The patch box"); the tempo; the Effects switch; the ROM's state and the ROM… button |
 | Page bar | 48 | 34 | SYNTH, MODULATION, FX, PLAY, ZONES; a line saying what a click on a block does; the Keyboard switch at its right end (v201) |
 | Signal path | 82 | 52 | OSC 1, OSC 2, MOD, COSM 1, COSM 2, AMP as blocks to click, the selected one filled with the accent; MFX, CHORUS, REVERB with ON or OFF (a click opens its FX page); the Structure box |
 | Rack | 134 | 304 | 12 in from each side, 8 between: the Time Trip column (184 wide), OSC 1 and OSC 2 (310 each), and a column of COSM 1 (116 high), COSM 2 (116) and AMP (the rest) |

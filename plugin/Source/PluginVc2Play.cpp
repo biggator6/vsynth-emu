@@ -30,8 +30,8 @@ bool keepMoved(const std::vector<P>& params, std::vector<int>& last, bool base, 
 }
 } // namespace
 
-PluginVc2Play::PluginVc2Play(juce::AudioProcessorValueTreeState& apvts, PluginVc2Patch& patch)
-    : apvts_(apvts), patch_(patch) {
+PluginVc2Play::PluginVc2Play(juce::AudioProcessorValueTreeState& apvts, PluginVc2Patch& patch, PluginMode mode)
+    : patch_(patch), vc2_(mode == PluginMode::vc2) {
     for (const Vc2HostParam& h : vc2HostParams()) {
         juce::RangedAudioParameter* r = apvts.getParameter(h.paramId);
         Vc2SystemArea area {};
@@ -46,17 +46,7 @@ PluginVc2Play::PluginVc2Play(juce::AudioProcessorValueTreeState& apvts, PluginVc
     keeper_.last.assign(params_.size(), 0);
     keeper_.systemLast.assign(system_.size(), 0);
     fxOn_ = apvts.getRawParameterValue(Params::kFxOn);
-    readMode();
-    apvts_.state.addListener(this);
 }
-
-PluginVc2Play::~PluginVc2Play() { apvts_.state.removeListener(this); }
-
-void PluginVc2Play::valueTreePropertyChanged(juce::ValueTree&, const juce::Identifier& property) {
-    if (property == kPluginModeProperty) readMode();
-}
-
-void PluginVc2Play::readMode() { vc2_.store(pluginMode(apvts_.state) == PluginMode::vc2); }
 
 void PluginVc2Play::prepare(double hostRate, int maxBlock) {
     const std::lock_guard<std::mutex> hold(controlLock_);
@@ -67,7 +57,7 @@ void PluginVc2Play::prepare(double hostRate, int maxBlock) {
 
 void PluginVc2Play::tick() {
     const std::lock_guard<std::mutex> hold(controlLock_);
-    if (!vc2_.load() || !xtSynthVc2RomReady() || !xtSynthRomReady()) return;   // the part's ports read rom.2's too
+    if (!vc2_ || !xtSynthVc2RomReady() || !xtSynthRomReady()) return;   // the part's ports read rom.2's too
     keepStore();
     keepSystem();
     const Keeper& k = keeper_;   // v458: the effects given the store and the system as they stand
@@ -161,7 +151,7 @@ const PluginVc2Play::Posted* PluginVc2Play::taken() {
 
 // ─── The audio thread's block ─────────────────────────────────────────────────
 
-PluginVc2Play::Block PluginVc2Play::block() { return Block(*this, vc2_.load()); }
+PluginVc2Play::Block PluginVc2Play::block() { return Block(*this, vc2_); }
 
 PluginVc2Play::Block::Block(PluginVc2Play& owner, bool on) : owner_(owner), on_(on) {
     if (!on_) return;

@@ -41,6 +41,13 @@ void VSynthEmuProcessor::setStateInformation(const void* data, int sizeInBytes) 
     const juce::String rom = apvts.state.getProperty("romPath").toString();
     if (rom.isNotEmpty() && !xtSynthRomReady() && juce::File(rom).existsAsFile())
         openRom(juce::File(rom));
+    // v499: a mode a build, each restoring its own: the VC-2's patch (v452: none from a session before it), or the
+    // V-Synth's waves, patch and zones below.  A session saved before v499 in the other mode has that mode's, passed
+    // over
+    if (mode_ == PluginMode::vc2) {
+        vc2PatchFromState(vc2Patch_, apvts.state);
+        return;
+    }
     juce::StringArray gone;   // what the session names and isn't here now
     PluginWaveEdits::fromState(*this, apvts.state);   // v479: before the waves, whose encodes put them on
     for (int k = 0; k < 2; ++k) {
@@ -55,7 +62,6 @@ void VSynthEmuProcessor::setStateInformation(const void* data, int sizeInBytes) 
     }
     patchName_ = apvts.state.getProperty("patchName").toString();
     patchNote_ = apvts.state.getProperty("patchNote").toString();
-    vc2PatchFromState(vc2Patch_, apvts.state);   // v452: none from a session before it
     restoreZones(gone, hadSplits);   // PluginZones.cpp
     // What the session said already is left as it was; anything new goes with it, and in the status line
     juce::StringArray fresh;

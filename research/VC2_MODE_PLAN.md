@@ -1685,14 +1685,18 @@ CLAUDE.md's "as its own mode beside the V-Synth, as the XT's [V-CARD] switches a
   and rom.2 ready) and plays through `XtFxChip`, so the effect still needs both ROMs and the chip.
 
 **The work:**
-- [ ] A product per build target, set in `vse_plugin_setup`: the instrument V-Synth only, the effect VC-2 only. The test
+- [x] A product per build target, set in `vse_plugin_setup`: the instrument V-Synth only, the effect VC-2 only. The test
   build keeps both modes, so the checks that switch modes today (EditorTest, EditorVc2Test, VSynthEmuVc2PlayTest) stand.
-- [ ] The editor by the product: no V-SYNTH/VC-2 pair (its tooltip with it), only the product's pages, page bar, footer
-  and patch box.
-- [ ] The parameters, by d-6.
-- [ ] The checks: each product opens in its own mode and can't reach the other, and its parameters all have a control
-  (the editor's check per product); verify.sh's auval lines and buildid.sh as they are, for the two builds.
-- [ ] The docs: CLAUDE.md's rule, UI_DESIGN_VC2.md's d-15, CODE_MAP.md, TOOLS.md, HARDWARE_FIRMWARE.md's section.
+  (v499, the user's "Yes, make v499", 2026-11-30: VSE_PLUGIN_MODE, PluginMode.h. The tests make a processor in either
+  mode rather than switch one, as no processor switches now.)
+- [x] The editor by the product: no V-SYNTH/VC-2 pair (its tooltip with it), only the product's pages, page bar, footer
+  and patch box. (v499; the mode's name drawn where the pair was.)
+- [x] The parameters, by d-6. (v499: the V-Synth's 763; the Effects switch and rom.4's 1332.)
+- [x] The checks: each product opens in its own mode and can't reach the other, and its parameters all have a control
+  (the editor's check per product); verify.sh's auval lines and buildid.sh as they are, for the two builds. (v499; auval
+  now also counts each AU's parameters.)
+- [x] The docs: CLAUDE.md's rule, UI_DESIGN_VC2.md's d-15, CODE_MAP.md, TOOLS.md, HARDWARE_FIRMWARE.md's section
+  ({#one-mode-a-build}). (v499)
 - [ ] The effect's new name (d-7): PRODUCT_NAME in plugin/FxPlugin.cmake, buildid.sh's and buildid_test.sh's FX names, the
   old "V-Synth Emu FX" bundles taken out of ~/Library at the install (two AUs with one type, subtype and maker confuse a
   host). To check: a REAPER session saved with "V-Synth Emu FX" finds the renamed plugin.

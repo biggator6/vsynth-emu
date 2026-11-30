@@ -20,8 +20,7 @@ void VSynthEmuProcessor::addToneParams(ParamList& params, const IntText& noteVal
         Params::kTvaPanKF, "TVA Pan KF", juce::NormalisableRange<float>(-200.0f, 200.0f, 10.0f), 0.0f));
     params.push_back(std::make_unique<juce::AudioParameterInt>(Params::kTvaPanLfo, "TVA Pan LFO Depth", -63, 63, 0));
     params.push_back(std::make_unique<juce::AudioParameterInt>(Params::kMfxSend, "MFX Send Level", 0, 127, 127));
-    // The effect chip in the path.  Off by default: it hasn't been compared with a real XT yet, and it takes a share of a core
-    params.push_back(std::make_unique<juce::AudioParameterBool>(Params::kFxOn, "Effects", false));
+    addEffectsSwitch(params);   // PluginEffects.cpp: the VC-2's too (v499)
     params.push_back(std::make_unique<juce::AudioParameterInt>(Params::kTvaChoSend, "Chorus Send Level", 0, 127, 0));
     params.push_back(std::make_unique<juce::AudioParameterInt>(Params::kTvaRevSend, "Reverb Send Level", 0, 127, 0));
     params.push_back(std::make_unique<juce::AudioParameterChoice>(Params::kOutputAssign, "Output Assign", juce::StringArray{ "MULTI", "MAIN", "DIR" }, 0));

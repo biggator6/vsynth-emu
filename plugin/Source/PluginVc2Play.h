@@ -1,7 +1,7 @@
 #pragma once
 // The VC-2 mode's audio on the processor (v455; HARDWARE_FIRMWARE.md, "The VC-2 in the plugin"): which engine plays (the
-// session's mode, PluginMode.h), the VC-2's part (Vc2PartPlayer), made on the control thread once rom.4 is in and handed
-// to the audio thread, and the patch it plays.  That patch is a store: the .p02 loaded last, or a session's (PluginVc2Patch),
+// processor's mode, PluginMode.h: from v499 the build's, fixed as it's made), the VC-2's part (Vc2PartPlayer), made on
+// the control thread once rom.4 is in and handed to the audio thread, and the patch it plays.  That patch is a store: the .p02 loaded last, or a session's (PluginVc2Patch),
 // or with neither, every ID its default; the VC-2's parameters written over it as they move (vc2PatchPut), on the control
 // thread, and the store given to the part at the next block's edge.  The store written is kept as the session's, so a
 // session holds what the part played.  v457: the system's parameters the part reads (Clock Source, External In Type, the
@@ -20,10 +20,10 @@
 #include <mutex>
 #include <vector>
 
-class PluginVc2Play final : private juce::ValueTree::Listener {
+class PluginVc2Play final {
 public:
-    PluginVc2Play(juce::AudioProcessorValueTreeState& apvts, PluginVc2Patch& patch);
-    ~PluginVc2Play() override;
+    PluginVc2Play(juce::AudioProcessorValueTreeState& apvts, PluginVc2Patch& patch, PluginMode mode);
+    ~PluginVc2Play() = default;
     PluginVc2Play(const PluginVc2Play&) = delete;
     PluginVc2Play& operator=(const PluginVc2Play&) = delete;
     // Message thread (prepareToPlay): the host's rate and its longest block
@@ -57,7 +57,7 @@ public:
     };
     Block block();
     // For the checks: whether the mode is the VC-2's, the part playing (none until a tick made one), how many made
-    bool vc2() const { return vc2_.load(); }
+    bool vc2() const { return vc2_; }
     Vc2PartPlayer* player() const { return live_.load(); }
     int built() const { return built_; }
     // v456: the part as the editor sees it, any thread, every part made writing this one (Vc2PartView.h)
@@ -104,16 +104,13 @@ private:
         Vc2System system;
     };
     static constexpr int kFresh = 4, kSlot = 3;
-    void valueTreePropertyChanged(juce::ValueTree&, const juce::Identifier& property) override;
-    void valueTreeRedirected(juce::ValueTree&) override { readMode(); }
-    void readMode();
     void keepStore();
     void keepSystem();   // v457
     void post();
     const Posted* taken();   // audio thread: the newest posted since, or none
     void made();             // the part made again
-    juce::AudioProcessorValueTreeState& apvts_;
     PluginVc2Patch& patch_;
+    const bool vc2_;   // the processor's mode the VC-2's (v499: fixed as it's made)
     std::vector<Param> params_;
     std::vector<SystemParam> system_;   // v457
     Keeper keeper_;
@@ -123,7 +120,7 @@ private:
     std::array<Posted, 3> posted_ {};
     std::atomic<int> newest_ { 1 };
     int back_ = 0, front_ = 2;
-    std::atomic<bool> vc2_ { false }, inUse_ { false };
+    std::atomic<bool> inUse_ { false };
     std::atomic<Vc2PartPlayer*> live_ { nullptr };
     std::unique_ptr<Vc2PartPlayer> owned_;
     int built_ = 0;

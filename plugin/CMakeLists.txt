@@ -215,8 +215,8 @@ set_source_files_properties(Source/XtBuildId.cpp PROPERTIES INCLUDE_DIRECTORIES 
 
 # ─── JUCE Modules ────────────────────────────────────────────────────────────
 # A plugin target's set-up past its sources (v462: the instrument's and the effect build's, FxPlugin.cmake): the build
-# id first, the JUCE modules, the definitions
-function(vse_plugin_setup target)
+# id first, the JUCE modules, the definitions, and the one mode it plays (v499, PluginMode.h: vsynth or vc2)
+function(vse_plugin_setup target mode)
     add_dependencies(${target} VSynthEmuBuildId)
     target_link_libraries(${target} PRIVATE
         juce::juce_audio_utils
@@ -233,9 +233,10 @@ function(vse_plugin_setup target)
         JUCE_WEB_BROWSER=0
         JUCE_USE_CURL=0
         JUCE_VST3_CAN_REPLACE_VST2=0
+        VSE_PLUGIN_MODE=${mode}
     )
 endfunction()
-vse_plugin_setup(VSynthEmu)
+vse_plugin_setup(VSynthEmu vsynth)   # the instrument: the V-Synth (v499)
 include(FxPlugin.cmake)   # the effect build (v462), on the sources above
 
 # ─── Tests of the processor (not built by default) ───────────────────────────
@@ -271,7 +272,7 @@ vse_add_test(VSynthEmuEditorTest Tests/EditorTest.cpp Tests/EditorRackTest.cpp T
              Tests/EditorWaveSaveTest.cpp Tests/EditorKeysTest.cpp Tests/EditorPadTest.cpp
              Tests/EditorVc2Test.cpp Tests/EditorVc2TextTest.cpp Tests/EditorPatchBoxTest.cpp Tests/EditorArpTest.cpp
              Tests/TestMain.cpp Tests/TestWave.cpp Tests/EditorLearnTest.cpp Tests/LayoutControls.cpp   # MIDI learn (v463)
-             Tests/EditorLiveTest.cpp)   # the controls following MIDI's edits (v464)
+             Tests/EditorLiveTest.cpp Tests/TestNote.cpp)   # MIDI's edits followed (v464); a note heard (v499)
 # The outside input from the plugin's input bus to the EXT IN OSC (v207): the feed alone at each rate, the processor
 # against XtSynth given the input by the law, the Effects off and on
 vse_add_test(VSynthEmuExtInTest Tests/ExtInTest.cpp Tests/ExtInPluginTest.cpp Tests/TestMain.cpp)

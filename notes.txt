@@ -738,6 +738,23 @@ A project's wave links v600 (2026-11-24, on claude/vsynth-files from vc2-mode dc
   VSynthEmuProjectTest (new, in verify.sh): slot 117 linked to preset 224 loads preset 224's settings (seen red with the
   slot taken for the preset), 11/11. The worktree needed analysis/projects linked for make_inputs.py's w358.bin.
 
+One mode a build v499 (2026-11-30, on vc2-mode after v498 continued; the user's "Yes, make v499"; HARDWARE_FIRMWARE.md,
+  {#one-mode-a-build}; VC2_MODE_PLAN.md step 6): the instrument plays the V-Synth alone, the effect build the VC-2
+  alone ("The synth only works as an instrument, the vc2 only works as an effect"). vse_plugin_setup(target mode)
+  defines VSE_PLUGIN_MODE; PluginMode.h's kBuildMode; VSynthEmuProcessor(PluginMode), the build's by default, a test's
+  either. Per mode: the host parameters (the V-Synth's 763; the Effects switch and rom.4's 1332: step 6's d-6), the
+  editor's panels and pages (makeVsynth, makeVc2), the header's switch gone and the mode's name in its place, rom.4 and
+  the disk image sought by the VC-2's alone, a session's restore its own (an older session's other mode passed over),
+  and the V-Synth's unchecked reads (the EXT IN type, a re-encode as rom.2 opens) kept out of the VC-2's processor.
+  The tests make each mode's processor (the editor test two editors; a V-Synth session with a patch into the VC-2's
+  processor, a note, numbers): editor 7592/7592, vc2params 17/17, vc2patch 16/16, startoffset 128/128, rom 30/30 (a
+  V-Synth child with rom.4 beside it finds none), vc2play 137/137. auval: 763 and 1333 parameters, verify.sh now
+  failing on another count (verify_test.sh's second stub); the Effects switch's AU ID 3156561 in both. Plants:
+  mutate_panel.py's 155 names the files reach, missed 0, each kind clean first: eight moved with their code,
+  editor-vc2-mode-unsaved retired, six new (mode-layout-swapped, mode-vsynth-seeks-rom4, mode-vc2-restores-vsynth,
+  mode-vc2-reencodes, mode-vc2-extin-type, editor-mode-panels-both), all but mode-vsynth-seeks-rom4 caught by a crash.
+  verify.sh clean (fcheck as baseline, A/B identical, auval 763 and 1333). Not done: d-7 (the effect named "V-Synth Emu VC-2"), d-8 (no Standalone).
+
 The Windows build built v498 (2026-11-29, on vc2-mode after v497; the user's "Yes, make v498"; HARDWARE_FIRMWARE.md,
   {#windows-built}): the fourth run (46293509627, fdf2f73) built both plugins and all 17 test programs in 18m11s.
   Its file list gave each .vst3 as 1240780 bytes: a PowerShell table cut at the console's width took every size's

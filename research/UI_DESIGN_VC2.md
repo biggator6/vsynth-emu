@@ -397,7 +397,10 @@ Each question is kept as it was put, its recommendation first and the alternativ
 - **d-15, the mode switch's form.** Decided as recommended (the user's answer, 2026-11-22), asked as v453 was built:
   a session setting, the processor's, kept in its state as the keyboard's fold is, not a host parameter; a project
   reopens in its mode, no host switches the engine mid-note, and the parameters' list stays as it is. Or a host
-  parameter appended after every other, or the editor's own, not saved.
+  parameter appended after every other, or the editor's own, not saved. **Withdrawn in v499** (the user, 2026-11-30:
+  "The synth only works as an instrument, the vc2 only works as an effect"): no switch and no session setting; each
+  build is one mode, the instrument the V-Synth and the effect build the VC-2 (PluginMode.h; HARDWARE_FIRMWARE.md,
+  {#one-mode-a-build}), and the header shows the mode's name where the switch was.
 - **d-14, the VOCODER card's display.** Decided as recommended (2026-11-22). Recommended: the engine's bands as they play (LEGACY's 10, HIRESO's 32), the
   mic's envelope in each band and the output's, which needs `Vc2Synth` to hand them out. Or a picture of the settings
   alone (the levels and the formant warp), which needs nothing from it.

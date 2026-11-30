@@ -53,11 +53,13 @@ void law(TestChecks& check) {
                   std::to_string(startOffsetFromText(t.text)) + ", not " + std::to_string(t.samples));
 }
 
+// Each on its own mode's processor (v499: the V-Synth's and the VC-2's each have their own alone)
 void eachParameter(TestChecks& check) {
-    VSynthEmuProcessor p;
+    VSynthEmuProcessor synth(PluginMode::vsynth), vc2(PluginMode::vc2);
     const std::vector<juce::String> ids = startOffsetIds();
     check(ids.size() == 6, "there should be six Start Offsets: two V-Synth OSCs', the VC-2's two in two zones");
     for (const juce::String& id : ids) {
+        VSynthEmuProcessor& p = id.startsWith(kVc2ParamPrefix) ? vc2 : synth;
         auto* r = dynamic_cast<juce::RangedAudioParameter*>(p.apvts.getParameter(id));
         check(r != nullptr, id.toStdString() + " isn't a parameter");
         if (r == nullptr) continue;

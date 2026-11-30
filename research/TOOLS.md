@@ -5,8 +5,8 @@ Moved here as they stood from CLAUDE.md (2026-11-23, the user's "Yes, all five")
 ## Tools (`research/tools/`, paths in `env.sh`; work files in `build/tools/`)
 - `verify.sh [--full] [rev]`: the standard validation, one line each — firmware checks
   vs baseline, A/B renders vs `rev` (default HEAD), plugin build, PluginTest, the same through the chip,
-  the effects' panel, the editor's layout, Auto's classifier (`classifier_test`), auval (v461: the instrument's AU and the effect build's, `auval aumu`, `auval aumf`). Run it for every version; `--full` before a push. Every line
-  fails the run when its program fails. `verify_test.sh` (when verify.sh changes; it runs it whole): a stub auval that fails must fail the run, each AU's line (`auval aumu`, `auval aumf`, v461) saying so.
+  the effects' panel, the editor's layout, Auto's classifier (`classifier_test`), auval (v461: the instrument's AU and the effect build's, `auval aumu`, `auval aumf`; v499: each AU's published parameters its mode's, the instrument's 763 and the effect build's 1333, `PluginMode.h`). Run it for every version; `--full` before a push. Every line
+  fails the run when its program fails. `verify_test.sh` (when verify.sh changes; it runs it whole, once a stub): a stub auval that fails must fail the run, each AU's line (`auval aumu`, `auval aumf`, v461) saying so; v499, a stub that validates with 5 parameters must too, each line saying the count isn't its mode's.
 - `fcheck.sh [--update] [--full]`: every firmware harness on fixed cases against
   `fcheck_baseline.txt`, side by side. In a worktree set `PY` to the main checkout's `.venv/bin/python3`. A section is reused when its binary, command,
   ROM, disk image, inputs and the files it reads besides (`FILES=` before its `part` line: xtrecs.py, a project's waves) are those of a run that matched the baseline (`build/tools/fcheck/kept`
@@ -208,6 +208,9 @@ runners (`mutate_panel.py` by name, `mutate_files.py`, `mutate_fx.py`, `mutate_a
   `editor-vc2-box-init-` names.
 - If a `UiVc2*` file, `PluginMode.h` or a D part's `Mode` changed: `mutate_panel.py` with the 15 `editor-vc2-` names
   (v453), and the `editor-d-` ones of the D files it touched.
+- If `PluginMode.h`, a build's mode (`vse_plugin_setup`, `FxPlugin.cmake`) or a branch on the processor's mode changed
+  (`createParameterLayout`, `openRom`, `setStateInformation`, `inputBlock`, the editor's `makeVsynth` and `makeVc2`;
+  v499): `mutate_panel.py` with the five `mode-` names and `editor-mode-panels-both`, and `verify.sh` for auval's counts.
 - If `Vc2PartPlayer.*`, `PluginVc2Play.*`, `XtRateOut.*`, `XtHostInput.*`, Vc2Synth's `sink` or `patchGiven`, or
   `PluginProcess.cpp`'s VC-2 branch changed (v455): `mutate_panel.py` with the 12 `vc2play-` names (about 7 minutes), and for `Vc2PartView.h`, the view's writes or
   `UiVc2Mic.cpp` (v456) the 7 `vc2play-view-`, `-mic-`, `-carrier-`, `-chip-` names and the 17 `editor-vc2-`; for

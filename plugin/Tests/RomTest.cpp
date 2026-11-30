@@ -107,7 +107,7 @@ void twoImages(TestChecks& check, const juce::File& rom, const juce::File& work,
     const juce::File vc2 = rom.getSiblingFile("V-SynthXT.rom.4.bin"), neither = work.getChildFile("not an image.bin");
     check(vc2.existsAsFile() && neither.replaceWithText("not a firmware image"),
           "rom.4 should be beside rom.2, and the test's file written: " + vc2.getFullPathName().toStdString());
-    check(VSynthEmuProcessor().hasVc2Rom(), "rom.4 should be found beside the rom.2 an instance opened");
+    check(VSynthEmuProcessor(PluginMode::vc2).hasVc2Rom(), "rom.4 should be found beside the rom.2 an instance opened");
     check(vc2TablesIn(),
           "rom.4's tables (v199's parameters, v208's detector, LEGACY's, HIRESO's, the vocoder's, the carrier's, the "
           "tracker's, kind 6's, Auto Note's) should be in once rom.4 is");
@@ -121,28 +121,33 @@ void twoImages(TestChecks& check, const juce::File& rom, const juce::File& work,
 }
 
 // rom.4 sought at every start, with no rom.2 to find (v198; the user's "load both roms so that switching modes is
-// seamless"): a fresh run of this program, in an app folder holding rom.4 alone, has rom.4 and no rom.2.  Run before
-// this process holds either image, and its link taken out after, so the checks below still find rom.4 beside rom.2.
+// seamless"): a fresh run of this program, in an app folder holding rom.4 alone, has rom.4 and no rom.2.  From v499 the
+// VC-2's processor's start (the effect build's), the V-Synth's seeking none: a fresh run with the V-Synth's has no
+// rom.4.  Run before this process holds either image, and its link taken out after, so the checks below still find
+// rom.4 beside rom.2.
 void vc2Alone(TestChecks& check, const juce::File& rom) {
     const juce::File there = appDir().getChildFile("V-SynthXT.rom.4.bin");
     check(rom.getSiblingFile("V-SynthXT.rom.4.bin").createSymbolicLink(there, true),
           "can't link rom.4 in the app folder");
     const juce::String said = thisProgramSays({ rom.getFullPathName(), "--alone" });
+    const juce::String synth = thisProgramSays({ rom.getFullPathName(), "--alone-vsynth" });
     there.deleteFile();
     check(said.contains("rom.2 no, rom.4 yes, its tables in"),
           "rom.4 should be found at a start with no rom.2: \"" + said.trim().toStdString() + "\"");
     check(said.contains("waves: no disk image taken"),
           "with no disk image beside rom.4, none should be taken (v504): \"" + said.trim().toStdString() + "\"");
+    check(synth.contains("rom.2 no, rom.4 no"),
+          "the V-Synth's processor should seek no rom.4 (v499): \"" + synth.trim().toStdString() + "\"");
 }
 
 int romTest(const juce::File& rom, const juce::File& work) {
     TestChecks check { "rom" };
     vc2Alone(check, rom);
-    VSynthEmuProcessor playing;
+    VSynthEmuProcessor playing(PluginMode::vc2);   // the effect build's, which seeks rom.4 (v499)
     check(playing.setRomFile(rom), "the ROM should load");
     // before any other instance's search could (v451: the parameters' own, vc2FindRomEarly, now finds it from the
     // places this one keeps)
-    check(playing.hasVc2Rom(), "rom.4 should be found beside the rom.2 an instance opens, as it opens it");
+    check(playing.hasVc2Rom(), "rom.4 should be found beside the rom.2 a VC-2 instance opens, as it opens it");
     const std::string inUse = xtFwRomPath();
     const auto before = attackNote();
     const juce::File same = work.getChildFile("the same image.bin");
@@ -168,9 +173,10 @@ int romTest(const juce::File& rom, const juce::File& work) {
 } // namespace
 
 int main(int argc, char** argv) {
-    if (argc == 3 && juce::String(argv[2]) == "--alone") {   // the child, in the parent's app folder (vc2Alone)
+    const juce::String child = argc == 3 ? juce::String(argv[2]) : juce::String();
+    if (child == "--alone" || child == "--alone-vsynth") {   // the child, in the parent's app folder (vc2Alone)
         juce::ScopedJuceInitialiser_GUI init;
-        VSynthEmuProcessor p;
+        VSynthEmuProcessor p(child == "--alone" ? PluginMode::vc2 : PluginMode::vsynth);
         std::printf("rom.2 %s, rom.4 %s, its tables %s, waves: %s\n", p.hasRom() ? "yes" : "no",
                     p.hasVc2Rom() ? "yes" : "no", vc2TablesIn() ? "in" : "out", vc2WavesStatus().c_str());
         return 0;

@@ -54,7 +54,7 @@ std::map<juce::String, float> systemOf(VSynthEmuProcessor& p, bool top) {
 }
 
 void eachFile(TestChecks& check, const std::vector<DiskPatch>& patches, const juce::File& work) {
-    VSynthEmuProcessor p;
+    VSynthEmuProcessor p(PluginMode::vc2);   // the effect build's (v499)
     const auto system = systemOf(p, true);
     long wrong = 0, refused = 0, movedOthers = 0;
     for (const DiskPatch& d : patches) {
@@ -78,7 +78,7 @@ void eachFile(TestChecks& check, const std::vector<DiskPatch>& patches, const ju
 
 // A V-Synth patch, a file of text, one too short and none: refused, nothing moved
 void notOnes(TestChecks& check, const juce::File& rom, const juce::File& work) {
-    VSynthEmuProcessor p;
+    VSynthEmuProcessor p(PluginMode::vc2);   // the effect build's (v499)
     const std::vector<ImagePatch> vsynth = imagePatches(rom);
     const juce::File p00 = work.getChildFile("not/a.p00"), text = work.getChildFile("not/text.p02");
     const juce::File little = work.getChildFile("not/little.p02");
@@ -96,17 +96,17 @@ void sessions(TestChecks& check, const std::vector<DiskPatch>& patches, const ju
     if (patches.size() < 3) return;
     const juce::File file = work.getChildFile("vc2s").getChildFile(patches[1].name);
     writeTestFile(file, patches[1].bytes);
-    VSynthEmuProcessor p;
+    VSynthEmuProcessor p(PluginMode::vc2);   // the effect build's (v499)
     check(p.loadVc2Patch(file), "a patch should load for the session");
     juce::MemoryBlock state;
     p.getStateInformation(state);
-    VSynthEmuProcessor back;
+    VSynthEmuProcessor back(PluginMode::vc2);
     back.setStateInformation(state.getData(), (int)state.getSize());
     check(parameterValues(back, true) == parameterValues(p, true) && back.vc2PatchStore() == p.vc2PatchStore()
               && back.vc2PatchName() == p.vc2PatchName(),
           "a session should bring the VC-2 patch back: its parameters, store and name");
     const juce::MemoryBlock v451 = sessionBefore(sessionBefore(state, "\x01", "vc2Store"), "\x01", "vc2PatchName");
-    VSynthEmuProcessor old, had;
+    VSynthEmuProcessor old(PluginMode::vc2), had(PluginMode::vc2);
     old.setStateInformation(v451.getData(), (int)v451.getSize());
     check(parameterValues(old, true) == parameterValues(p, true) && old.vc2PatchStore().empty(),
           "a session from before v452: its parameters as saved, no store");
@@ -116,7 +116,7 @@ void sessions(TestChecks& check, const std::vector<DiskPatch>& patches, const ju
     had.setStateInformation(v451.getData(), (int)v451.getSize());
     check(had.vc2PatchStore().empty() && had.vc2PatchName().isEmpty(), "and into an instance with a patch: none kept");
     const juce::MemoryBlock v450 = sessionBefore(v451, kVc2ParamPrefix, nullptr);
-    VSynthEmuProcessor older, fresh;
+    VSynthEmuProcessor older(PluginMode::vc2), fresh(PluginMode::vc2);
     older.setStateInformation(v450.getData(), (int)v450.getSize());
     check(parameterValues(older, true) == parameterValues(fresh, true) && older.vc2PatchStore().empty(),
           "a session from before v451: the VC-2's at their defaults, no store");

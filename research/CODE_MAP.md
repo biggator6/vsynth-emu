@@ -15,7 +15,9 @@ a plain file imported LITE), the writer then taking the file itself, v488; the e
 `PluginWaveSave.cpp` (`PluginWaveEdits::save`, the session written by `xtFwWaveFile`; v491 the encode it plays); the view's windows `PluginWaveView::window`; v480: Truncate's law and cut `PluginWaveCut.cpp`, the view's drawing `UiWaveEditPaint.cpp`; v481: the events, the session's adds and deletes `PluginWaveEvents.cpp`, judged by the XT's own in the encode, and the view's Current, Next/Prev and marks `UiWaveEditEvents.cpp`). Each port's firmware check is its `XT_*_MAIN` block; `XtToneCheck`
   (`XT_TONE_MAIN`) is XtSynth's: a whole firmware tone against it.
 - The VC-2 mode's pages (v453; research/UI_DESIGN_VC2.md, HARDWARE_FIRMWARE.md "The VC-2 mode's pages in the editor"):
-  `PluginMode.h` the session's mode, the header's switch (d-15: not a host parameter); `UiVc2Kinds` the VC-2's block kinds,
+  `PluginMode.h` the session's mode, the header's switch (d-15: not a host parameter), from v499 the build's
+  (`kBuildMode`, CMake's VSE_PLUGIN_MODE: the instrument the V-Synth, the effect build the VC-2), a processor's for its
+  life, its parameters, pages and images that mode's alone (HARDWARE_FIRMWARE.md {#one-mode-a-build}); `UiVc2Kinds` the VC-2's block kinds,
   a zone's `Blocks::Model` and rom.4's ID arithmetic (a row its hex ID, OSC 2's and COSM 2's by rom.4's runs), its
   DETAILS in `UiVc2Details`, its rack `UiVc2Rack`, its SYNTH page `UiVc2SynthPage` (made again on a change of Current
   Zone), the other pages by table `UiVc2Pages` with `UiVc2VocoderPage` and `UiVc2FxPage`, the mic's checks `UiVc2Mic`, a
@@ -43,7 +45,8 @@ a plain file imported LITE), the writer then taking the file itself, v488; the e
 - `plugin/FxPlugin.cmake` (v461): the effect build, VSynthEmuFx ("V-Synth Emu FX", AU aumf VsEf Gato, VST3 Fx), on
   VSynthEmu's own sources read back from its target, with `vse_plugin_setup` (CMakeLists.txt, both targets' set-up);
   REAPER plays an instrument's track audio beside its output (HARDWARE_FIRMWARE.md, "The VC-2 heard dry in REAPER").
-  Checked by verify.sh's auval and buildid.sh.
+  From v499 the VC-2 alone (`vse_plugin_setup(VSynthEmuFx vc2)`), the instrument the V-Synth alone (PluginMode.h).
+  Checked by verify.sh's auval (from v499 each AU's parameter count its mode's) and buildid.sh.
 - `plugin/Platform.cmake` (v493; HARDWARE_FIRMWARE.md, "The plugin on Windows"; `BUILD_WINDOWS.md`): what differs by
   platform, included by CMakeLists.txt after `project()`: `VSE_COPY_PLUGIN`, both plugins' `COPY_PLUGIN_AFTER_BUILD`
   (TRUE on macOS; on Windows an option, off), MSVC proper refused for clang-cl, `VSE_LTO` (JUCE's LTO flags, macOS

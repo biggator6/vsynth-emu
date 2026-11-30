@@ -2,8 +2,9 @@
 // D, the plugin's editor from v196 (research/UI_DESIGN.md; UI steps 1 to 5): drawn at Look::width x Look::height and
 // scaled whole, its aspect kept; the header, the page bar, on SYNTH the signal path, the rack and the lower panel, on
 // each other page its own (UiPages.h), and the footer.  In the VC-2 mode (v453; research/UI_DESIGN_VC2.md) the pages
-// under the page bar are the VC-2's (Vc2SynthPage, UiVc2Pages.h), made the first time the mode is shown; the header's
-// switch chooses the mode, the session's (PluginMode.h, d-15).  VSynthEmuEditorTest draws and checks it.
+// under the page bar are the VC-2's (Vc2SynthPage, UiVc2Pages.h).  From v499 the mode is the processor's, the build's
+// (PluginMode.h), and the editor makes that mode's pages and panels alone; the header's switch (d-15) is gone.
+// VSynthEmuEditorTest draws and checks it in each mode.
 #include "PluginMode.h"
 #include "PluginProcessor.h"
 #include "UiBlocks.h"
@@ -29,8 +30,8 @@ public:
     void showEffect(int effect);   // the FX page at an effect's own page, as a click on it on the path
     int page() const { return pageBar_.chosen(); }
     void select(int block);
-    int selected() const { return vc2() ? vc2Synth_->selected() : path_.selected(); }
-    LowerPanel& lower() { return lower_; }   // the V-Synth's; the VC-2's is vc2Synth().lower()
+    int selected() const { return vc2() ? vc2Synth_->selected() : path_->selected(); }
+    LowerPanel& lower() { return *lower_; }   // the V-Synth's; the VC-2's is vc2Synth().lower()
     juce::Component* pageView(int page);     // the mode's page; none for SYNTH
     juce::Component& drawing() { return drawing_; }   // what the window scales; the checks walk it
     float scale() const { return (float)getWidth() / (float)Look::width; }
@@ -39,11 +40,10 @@ public:
     void showKeyboard(bool shown);
     bool keyboardShown() const { return footer_.isVisible(); }
     static constexpr const char* kKeyboardShown = "keyboardShown";   // the state's property
-    // The mode, the session's (d-15): its pages under the page bar, the header's and the footer's for it, SYNTH shown
-    void showMode(PluginMode mode);
+    // The mode, the processor's (v499): its pages under the page bar, the header's and the footer's for it
     PluginMode mode() const { return mode_; }
     bool vc2() const { return mode_ == PluginMode::vc2; }
-    Vc2SynthPage& vc2Synth() { return *vc2Synth_; }   // only once the VC-2 mode has been shown
+    Vc2SynthPage& vc2Synth() { return *vc2Synth_; }   // the VC-2's alone
     MidiLearn::Menus& learnMenus() { return learnMenus_; }   // v463: MIDI learn's, on every control under the editor
     void showRings() { rings_.show(drawing_); }   // v464: what the timer does for the knobs' rings, a test's at once
 
@@ -58,15 +58,16 @@ private:
     juce::Component drawing_;
     Header header_;
     PageBar pageBar_;
-    PathBar path_;
-    Rack rack_;
-    LowerPanel lower_;
+    std::unique_ptr<PathBar> path_;   // the V-Synth's SYNTH page: path, rack and lower panel (v499: its mode's alone)
+    std::unique_ptr<Rack> rack_;
+    std::unique_ptr<LowerPanel> lower_;
     Footer footer_;
     std::array<std::unique_ptr<juce::Component>, Blocks::kPages.size()> pages_;
     std::unique_ptr<Vc2SynthPage> vc2Synth_;
     std::array<std::unique_ptr<juce::Component>, Blocks::kVc2Pages.size()> vc2Pages_;
-    PluginMode mode_ = PluginMode::vsynth;
+    const PluginMode mode_;
     juce::Rectangle<int> pageArea() const;
+    void makeVsynth();
     void makeVc2();
     void timerCallback() override;
 };

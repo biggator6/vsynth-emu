@@ -153,18 +153,14 @@ void pages(LayoutCheck& l, SynthEditor& ed, TestChecks& check, const std::functi
 
 void vc2Checks(LayoutCheck& l, SynthEditor& ed, VSynthEmuProcessor& p, TestChecks& check,
                const std::function<void()>& sizes) {
-    juce::Button* vc2 = l.buttonOf("VC-2");
-    check(vc2 != nullptr && vc2->isEnabled(), "the header's VC-2 button isn't there to press");
-    if (vc2 != nullptr) vc2->onClick();
-    check(ed.vc2() && pluginMode(p.apvts.state) == PluginMode::vc2, "a press on VC-2 doesn't choose the mode");
+    // v499: the editor in its processor's mode from the start, the switch gone and the V-Synth's pages made nowhere
+    check(ed.vc2() && p.mode() == PluginMode::vc2, "the VC-2's processor should make the VC-2's editor");
+    check(l.buttonOf("VC-2") == nullptr && l.buttonOf("V-SYNTH") == nullptr, "the header's mode switch is still there");
+    check(l.panel == nullptr, "the VC-2's editor has the V-Synth's FX page");   // FxPanel, the V-Synth's alone
     PageBar* bar = l.firstOf<PageBar>([](PageBar&) { return true; });
     juce::StringArray names;
     for (const char* name : Blocks::kVc2Pages) names.add(name);
     check(bar != nullptr && bar->names() == names, "the page bar doesn't name the VC-2's pages");
-    juce::MemoryBlock saved;
-    p.getStateInformation(saved);
-    p.setStateInformation(saved.getData(), (int)saved.getSize());
-    check(pluginMode(p.apvts.state) == PluginMode::vc2, "the session doesn't keep the VC-2 mode");
     std::set<juce::String> set;
     for (const Vc2HostParam& h : vc2HostParams()) set.insert(h.paramId);
     const int was = Controls::paramValue(p.apvts, vc2HostParamId(kCurrentZone, 0, 0));

@@ -22,7 +22,9 @@ bool VSynthEmuProcessor::hasInput() const { return getTotalNumInputChannels() > 
 int VSynthEmuProcessor::inputBlock(juce::AudioBuffer<float>& buffer) {
     const int inputs = std::min({ getTotalNumInputChannels(), kMostInputs, buffer.getNumChannels() });
     for (int ch = inputs; ch < buffer.getNumChannels(); ++ch) buffer.clear(ch, 0, buffer.getNumSamples());
-    hostIn_.setType((int)std::lround(reads_.extInType->load()));
+    // The V-Synth's EXT IN OSCs' feed; the VC-2's mic is its own system's External In Type, and its build has none of
+    // the V-Synth's parameters (v499)
+    if (mode_ == PluginMode::vsynth) hostIn_.setType((int)std::lround(reads_.extInType->load()));
     return inputs;
 }
 

@@ -23,35 +23,40 @@ void addPages(std::array<std::unique_ptr<juce::Component>, N>& into, PageMaker m
         into[page]->setBounds(area);
     }
 }
-}
 
-SynthEditor::SynthEditor(VSynthEmuProcessor& p)
-    : juce::AudioProcessorEditor(&p), processor_(p), header_(p), path_(p.apvts), rack_(p), lower_(p.apvts), footer_(p) {
-    setLookAndFeel(&feel_);
-    pageBar_.onChoose = [this](int page) { showPage(page); };
-    pageBar_.keyboardSwitch().onClick = [this] { showKeyboard(pageBar_.keyboardSwitch().getToggleState()); };
-    path_.onSelect = [this](int block) { select(block); };
-    path_.onEffect = [this](int effect) { showEffect(effect); };
-    rack_.onSelect = [this](int block) { select(block); };
-    lower_.onSelect = [this](int block) { select(block); };
-    header_.onMode = [this](PluginMode mode) { showMode(mode); };
-    header_.onMic = [this] { showPage(Blocks::kVc2VocoderPage); };
-    const std::initializer_list<juce::Component*> parts = { &header_, &pageBar_, &path_, &rack_, &lower_, &footer_ };
-    for (juce::Component* c : parts) drawing_.addAndMakeVisible(c);
-    addPages(pages_, Pages::makePage, p, drawing_, pageArea());
-    drawing_.setInterceptsMouseClicks(false, true);
-    addAndMakeVisible(drawing_);
-    int y = 0;
-    for (auto [part, h] : { std::pair<juce::Component*, int> { &header_, Look::headerH }, { &pageBar_, Look::pageBarH },
-                            { &path_, Look::pathH }, { &rack_, Look::rackH }, { &lower_, Look::lowerH } }) {
+// Parts stacked down from `y`, each the drawing's width and its own height, shown in `drawing` in that order; where the
+// last one ends
+int stack(juce::Component& drawing, std::initializer_list<std::pair<juce::Component*, int>> parts, int y) {
+    for (auto [part, h] : parts) {
+        drawing.addAndMakeVisible(part);
         part->setBounds(0, y, Look::width, h);
         y += h;
     }
-    footer_.setBounds(0, Look::height - Look::footerH, Look::width, Look::footerH);
+    return y;
+}
+}
+
+// The header, the page bar and the footer, then the mode's SYNTH panels and pages over the space between (v499: the
+// processor's mode's alone)
+SynthEditor::SynthEditor(VSynthEmuProcessor& p)
+    : juce::AudioProcessorEditor(&p), processor_(p), header_(p), footer_(p), mode_(p.mode()) {
+    setLookAndFeel(&feel_);
+    pageBar_.onChoose = [this](int page) { showPage(page); };
+    pageBar_.keyboardSwitch().onClick = [this] { showKeyboard(pageBar_.keyboardSwitch().getToggleState()); };
+    header_.onMic = [this] { showPage(Blocks::kVc2VocoderPage); };
+    stack(drawing_, { { &header_, Look::headerH }, { &pageBar_, Look::pageBarH } }, 0);
+    stack(drawing_, { { &footer_, Look::footerH } }, Look::height - Look::footerH);
+    if (vc2())
+        makeVc2();
+    else
+        makeVsynth();
+    drawing_.setInterceptsMouseClicks(false, true);
+    addAndMakeVisible(drawing_);
     setResizable(true, true);
     showKeyboard(p.apvts.state.getProperty(kKeyboardShown, true));
-    select(Blocks::kFirstSelected);
-    showMode(pluginMode(p.apvts.state));
+    pageBar_.showVc2(vc2());
+    footer_.setVc2(vc2());
+    showPage(Blocks::kSynthPage);
     learnMenus_.listenTo(*this);   // v463: a right-click on any control under it, MIDI learn's menu
     startTimerHz(kRefreshHz);
 }
@@ -62,7 +67,23 @@ juce::Rectangle<int> SynthEditor::pageArea() const {
              Look::height - Look::footerH - Look::headerH - Look::pageBarH };
 }
 
-// The VC-2's pages, made the first time its mode shows: its SYNTH page and the others by its table (UiVc2Pages.h)
+// The V-Synth's: on SYNTH the signal path, the rack and the lower panel under the page bar, the first block selected,
+// and its other pages by its table (UiPages.h)
+void SynthEditor::makeVsynth() {
+    path_ = std::make_unique<PathBar>(processor_.apvts);
+    rack_ = std::make_unique<Rack>(processor_);
+    lower_ = std::make_unique<LowerPanel>(processor_.apvts);
+    path_->onSelect = [this](int block) { select(block); };
+    path_->onEffect = [this](int effect) { showEffect(effect); };
+    rack_->onSelect = [this](int block) { select(block); };
+    lower_->onSelect = [this](int block) { select(block); };
+    stack(drawing_, { { path_.get(), Look::pathH }, { rack_.get(), Look::rackH }, { lower_.get(), Look::lowerH } },
+          Look::headerH + Look::pageBarH);
+    addPages(pages_, Pages::makePage, processor_, drawing_, pageArea());
+    select(Blocks::kFirstSelected);
+}
+
+// The VC-2's: its SYNTH page and the others by its table (UiVc2Pages.h)
 void SynthEditor::makeVc2() {
     vc2Synth_ = std::make_unique<Vc2SynthPage>(processor_);
     vc2Synth_->onEffect = [this](int effect) { showEffect(effect); };
@@ -70,16 +91,6 @@ void SynthEditor::makeVc2() {
     drawing_.addChildComponent(*vc2Synth_);
     vc2Synth_->setBounds(pageArea());
     addPages(vc2Pages_, Vc2Pages::makeVc2Page, processor_, drawing_, pageArea());
-}
-
-void SynthEditor::showMode(PluginMode mode) {
-    mode_ = mode;
-    setPluginMode(processor_.apvts.state, mode);
-    if (vc2() && !vc2Synth_) makeVc2();
-    header_.setMode(mode);
-    pageBar_.showVc2(vc2());
-    footer_.setVc2(vc2());
-    showPage(Blocks::kSynthPage);
 }
 
 // The drawing as tall as what shows, the window's limits and aspect by it, and the window resized at its scale
@@ -105,12 +116,14 @@ juce::Component* SynthEditor::pageView(int page) {
     return vc2() ? vc2Pages_[(size_t)page].get() : pages_[(size_t)page].get();
 }
 
-// A page shown, the others hidden (a hidden page draws nothing): SYNTH's the path, the rack and the lower panel; the
-// other mode's all hidden
+// A page shown, the others hidden (a hidden page draws nothing): SYNTH's the path, the rack and the lower panel, or the
+// VC-2's SYNTH page; the other mode's none, made in no editor of this one (v499)
 void SynthEditor::showPage(int page) {
     pageBar_.choose(page);
     const bool synth = pageBar_.chosen() == Blocks::kSynthPage && !vc2();
-    for (juce::Component* c : std::initializer_list<juce::Component*> { &path_, &rack_, &lower_ }) c->setVisible(synth);
+    if (!vc2())
+        for (juce::Component* c : std::initializer_list<juce::Component*> { path_.get(), rack_.get(), lower_.get() })
+            c->setVisible(synth);
     for (size_t i = 0; i < pages_.size(); ++i)
         if (pages_[i]) pages_[i]->setVisible((int)i == pageBar_.chosen() && !vc2());
     if (!vc2Synth_) return;
@@ -131,9 +144,9 @@ void SynthEditor::showEffect(int effect) {
 
 void SynthEditor::select(int block) {
     if (vc2() && vc2Synth_) return vc2Synth_->select(block);
-    path_.setSelected(block);
-    rack_.setSelected(block);
-    lower_.setSelected(block);
+    path_->setSelected(block);
+    rack_->setSelected(block);
+    lower_->setSelected(block);
 }
 
 void SynthEditor::resized() {
@@ -151,9 +164,9 @@ void SynthEditor::timerCallback() {
     footer_.refresh();
     pageBar_.showLine(MidiLearn::learning(processor_));   // v463: which parameter is learning a controller
     if (!vc2()) {
-        path_.refresh();
-        rack_.refresh();
-        lower_.refresh();
+        path_->refresh();
+        rack_->refresh();
+        lower_->refresh();
         if (auto* wave = dynamic_cast<WavePage*>(pages_[(size_t)Blocks::kWavePage].get()))   // v479, while it shows
             if (wave->isVisible()) wave->refresh();
         showRings();   // v464

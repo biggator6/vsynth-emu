@@ -11,15 +11,19 @@
 #include "TestChecks.h"
 #include "TestMain.h"
 #include "TestControls.h"
+#include "TestNote.h"
 #include "TestSnapshot.h"
 #include "../Source/PluginParamIds.h"
 #include "../Source/PluginVc2Params.h"
 #include "../Source/UiBlocks.h"
 #include "../Source/UiEditor.h"
 #include "../Source/XtBuildId.h"
+#include <algorithm>
+#include <cmath>
 #include <cstdlib>
 
 namespace {
+constexpr int kNoteBlock = 512, kNoteBlocks = 8;   // a note played after the other mode's session (v499)
 
 // The drawing filling the window, scaled whole, at each size the window takes
 void sizes(LayoutCheck& l, SynthEditor& ed, TestChecks& check) {
@@ -135,16 +139,17 @@ void eachPageAndBlock(SynthEditor& ed, const std::array<const char*, N>& pages, 
     }
 }
 
-// Each page, and SYNTH with each block selected, into a folder; then the VC-2 mode's (v453)
-void snapshots(SynthEditor& ed, const juce::File& dir, TestChecks& check) {
+// Each page, and SYNTH with each block selected, into a folder; then the VC-2's editor's (v453; v499 its own)
+void snapshots(SynthEditor& ed, SynthEditor& vc2, const juce::File& dir, TestChecks& check) {
     check(dir.createDirectory().wasOk(), "can't make " + dir.getFullPathName().toStdString());
-    const auto shoot = [&](const juce::String& name) {
-        check(writeSnapshot(ed, dir.getChildFile(name + ".png")), "can't write " + name.toStdString());
+    const auto shooter = [&](SynthEditor& of) {
+        return [&](const juce::String& name) {
+            check(writeSnapshot(of, dir.getChildFile(name + ".png")), "can't write " + name.toStdString());
+        };
     };
+    const auto shoot = shooter(ed);
     eachPageAndBlock(ed, Blocks::kPages, {}, shoot);
-    ed.showMode(PluginMode::vc2);
-    eachPageAndBlock(ed, Blocks::kVc2Pages, "vc2-", shoot);
-    ed.showMode(PluginMode::vsynth);
+    eachPageAndBlock(vc2, Blocks::kVc2Pages, "vc2-", shooter(vc2));
     ed.select(Blocks::kFirstSelected);
     const juce::StringArray views = ed.lower().list().names();
     for (int v = 0; v < views.size(); ++v) {
@@ -157,9 +162,10 @@ void snapshots(SynthEditor& ed, const juce::File& dir, TestChecks& check) {
 // Every parameter with a control that has moved it, but those no editor has shown (the engine's three, unread and kept
 // for old sessions, and Scale Tune) and the Time Trip circle, left to a host's automation where the pad sends the XT's
 // controllers (v202); with `list`, the parameters no control reaches, said.  The VC-2 mode's (v451) every one, on its
-// pages (v453: no longer held apart; the 36 nothing found reads among them, faint), the set whole and in its order.  How
-// many have one.
-int coverage(LayoutCheck& l, TestChecks& check, bool list) {
+// pages (v453: no longer held apart; the 36 nothing found reads among them, faint), the set whole and in its order.  From
+// v499 each mode's processor has its own alone (PluginMode.h): the VC-2's none of the V-Synth's but the Effects switch,
+// the V-Synth's none of the VC-2's.  How many have one.
+int coverage(LayoutCheck& l, PluginMode mode, TestChecks& check, bool list) {
     const juce::StringArray unshown { "pitchShift", "timeStretch", "formantShift", "timeTrip" };
     const auto& vc2 = vc2HostParams();
     size_t vc2At = 0;
@@ -167,6 +173,8 @@ int coverage(LayoutCheck& l, TestChecks& check, bool list) {
     for (auto* r : l.params) {
         const juce::String& id = r->paramID;
         const bool isVc2 = id.startsWith(kVc2ParamPrefix);
+        check(isVc2 == (mode == PluginMode::vc2) || id == Params::kFxOn,
+              ("the " + juce::String(isVc2 ? "V-Synth" : "VC-2") + "'s processor has " + id).toStdString());
         const bool inOrder = !isVc2 || (vc2At < vc2.size() && vc2[vc2At++].paramId == id);
         check(inOrder, ("the VC-2's " + id + " out of its set's order").toStdString());
         if (l.reached.count(id) != 0) {
@@ -178,22 +186,42 @@ int coverage(LayoutCheck& l, TestChecks& check, bool list) {
             check(shownNowhere, ("no control sets " + id).toStdString());
         }
     }
-    check(vc2At == vc2.size(), "the VC-2 mode's should be its set's " + std::to_string(vc2.size()));
+    const size_t want = mode == PluginMode::vc2 ? vc2.size() : 0;
+    check(vc2At == want, "the mode's VC-2 parameters should be " + std::to_string(want));
     return have;
 }
 
+// v499: a session one mode's processor saved, given to the other's as a host would, passed over (a V-Synth session's
+// patch, zones and waves would reach parameters the VC-2's processor hasn't): a note played after it is numbers
+void otherModesSession(VSynthEmuProcessor& from, VSynthEmuProcessor& into, TestChecks& check) {
+    juce::MemoryBlock saved;
+    from.getStateInformation(saved);
+    into.setStateInformation(saved.getData(), (int)saved.getSize());
+    const std::vector<float> out = playNote(into, kNoteBlock, kNoteBlocks, 2);
+    check(std::ranges::all_of(out, [](float v) { return std::isfinite(v); }),
+          "a note after the other mode's session isn't numbers");
+}
+
+// A processor in a mode with rom.2 in, and its editor under a layout check that walks the editor's drawing (v499: a
+// mode's processor and editor each, as each build has one)
+struct ModeEditor {
+    VSynthEmuProcessor p;
+    bool romIn;
+    LayoutCheck l;
+    SynthEditor& ed;
+    ModeEditor(PluginMode mode, const juce::File& rom)
+        : p(mode), romIn(p.setRomFile(rom)), l(p), ed(dynamic_cast<SynthEditor&>(*l.ed)) {
+        l.root = &ed.drawing();
+    }
+};
+
 int editorTest(const juce::File& rom, const juce::File& work, const juce::StringArray& rest) {
     TestChecks check { "editor" };
-    // rom.4 in before the processor makes its parameters, so the VC-2's are rom.4's and not stand-ins (v453), as a
-    // host's first instance finds it beside rom.2 (vc2FindRomEarly)
-    check(xtSynthSetVc2Rom(rom.getSiblingFile("V-SynthXT.rom.4.bin").getFullPathName().toStdString()),
-          "rom.4 should load beside rom.2");
-    VSynthEmuProcessor p;
-    check(p.setRomFile(rom), "the ROM should load");
-    auto owned = std::make_unique<SynthEditor>(p);
-    SynthEditor& ed = *owned;
-    LayoutCheck l(p, std::move(owned));
-    l.root = &ed.drawing();
+    ModeEditor synth(PluginMode::vsynth, rom);   // the instrument's: the V-Synth (v499)
+    check(synth.romIn, "the ROM should load");
+    VSynthEmuProcessor& p = synth.p;
+    LayoutCheck& l = synth.l;
+    SynthEditor& ed = synth.ed;
     freshFaces(ed, check);
     sizes(l, ed, check);
     pagesAndBlocks(l, ed);
@@ -215,19 +243,32 @@ int editorTest(const juce::File& rom, const juce::File& work, const juce::String
     patternChecks(l, ed, p, check);
     learnChecks(l, ed, p, check);
     ringChecks(l, ed, p, check);
-    vc2Checks(l, ed, p, check, [&] { sizes(l, ed, check); });
-    vc2TextChecks(ed, p, check);
-    ed.showMode(PluginMode::vsynth);
-    check(!ed.vc2() && pluginMode(p.apvts.state) == PluginMode::vsynth, "the V-Synth mode doesn't come back");
+    check(!ed.vc2() && l.firstOf<Vc2SynthPage>([](Vc2SynthPage&) { return true; }) == nullptr,
+          "the V-Synth's editor has the VC-2's pages");   // v499: its mode's alone
     patchBoxChecks(l, p, rom, work, check);   // last: its patches load their own controls into the processor
-    const int reached = coverage(l, check, rest[0] == "list");
+    int reached = coverage(l, PluginMode::vsynth, check, rest[0] == "list");
+
+    // The effect build's, the VC-2's (v453; from v499 a processor and editor of its own).  rom.4 in before the processor
+    // makes its parameters, so the VC-2's are rom.4's and not stand-ins, as its first instance finds it beside rom.2
+    // (vc2FindRomEarly)
+    check(xtSynthSetVc2Rom(rom.getSiblingFile("V-SynthXT.rom.4.bin").getFullPathName().toStdString()),
+          "rom.4 should load beside rom.2");
+    ModeEditor vc2(PluginMode::vc2, rom);
+    check(vc2.romIn, "the ROM should load in the VC-2's processor");
+    vc2Checks(vc2.l, vc2.ed, vc2.p, check, [&] { sizes(vc2.l, vc2.ed, check); });
+    vc2TextChecks(vc2.ed, vc2.p, check);
+    reached += coverage(vc2.l, PluginMode::vc2, check, rest[0] == "list");
     if (rest[0] != "list" && !rest.isEmpty())
-        snapshots(ed, juce::File::getCurrentWorkingDirectory().getChildFile(rest[0]), check);
-    check(l.errors == 0, std::to_string(l.errors) + " layout errors (said above)");
-    return check.summary(std::to_string(l.states) + " states, " + std::to_string(l.checked) + " placements, " +
-                         std::to_string(reached) + " of " + std::to_string(l.params.size()) +
-                         " parameters have a control, the VC-2's " + std::to_string(vc2HostParams().size()) +
-                         " among them");
+        snapshots(ed, vc2.ed, juce::File::getCurrentWorkingDirectory().getChildFile(rest[0]), check);
+    otherModesSession(p, vc2.p, check);   // the V-Synth's, its patch box's patch in it, into the VC-2's
+    const int errors = l.errors + vc2.l.errors;
+    check(errors == 0, std::to_string(errors) + " layout errors (said above)");
+    return check.summary(std::to_string(l.states + vc2.l.states) + " states, " +
+                         std::to_string(l.checked + vc2.l.checked) + " placements, " + std::to_string(reached) +
+                         " of " + std::to_string(l.params.size() + vc2.l.params.size()) +
+                         " parameters have a control: the V-Synth's " + std::to_string(l.params.size()) +
+                         ", the VC-2's " + std::to_string(vc2.l.params.size()) + " (rom.4's " +
+                         std::to_string(vc2HostParams().size()) + " and the Effects switch)");
 }
 
 }

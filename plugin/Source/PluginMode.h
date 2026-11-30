@@ -1,20 +1,14 @@
 #pragma once
-// The instrument the plugin is (v453; research/UI_DESIGN_VC2.md, d-15, the user's answer of 2026-11-22): V-SYNTH or VC-2,
-// a session setting, the processor's, kept in its state as the keyboard's fold is and saved with it, not a host
-// parameter, so a host can't switch a whole engine mid-note and the parameters' list is as it was.  The header's switch
-// sets it; it chooses which pages the editor shows, and (once step 4.3's Vc2Synth is whole) which engine plays.  A
-// session from before v453 has none and opens on the V-Synth.
-#include <juce_data_structures/juce_data_structures.h>
+// The instrument the plugin is: V-SYNTH or VC-2.  From v453 to v498 a session setting the header's switch chose (d-15);
+// from v499 the build's (the user, 2026-11-30: the V-Synth works only as an instrument, the VC-2 only as an effect, so
+// each build is one): the instrument plays the V-Synth, the effect build (FxPlugin.cmake) the VC-2, CMake's
+// VSE_PLUGIN_MODE naming it.  A processor is made in one mode for its life, a plugin's the build's and a test's either:
+// its host parameters, its editor's pages and the firmware images it seeks are that mode's (HARDWARE_FIRMWARE.md,
+// {#one-mode-a-build}).  A session's "instrumentMode" from before v499 is passed over.
 
 enum class PluginMode { vsynth = 0, vc2 = 1 };
-inline const juce::Identifier kPluginModeProperty { "instrumentMode" };
 
-inline PluginMode pluginMode(const juce::ValueTree& state) {
-    return (int)state.getProperty(kPluginModeProperty, (int)PluginMode::vsynth) == (int)PluginMode::vc2
-               ? PluginMode::vc2
-               : PluginMode::vsynth;
-}
-
-inline void setPluginMode(juce::ValueTree& state, PluginMode mode) {
-    state.setProperty(kPluginModeProperty, (int)mode, nullptr);
-}
+#ifndef VSE_PLUGIN_MODE
+#error "VSE_PLUGIN_MODE names the build's mode, vsynth or vc2: vse_plugin_setup (CMakeLists.txt) defines it"
+#endif
+constexpr PluginMode kBuildMode = PluginMode::VSE_PLUGIN_MODE;

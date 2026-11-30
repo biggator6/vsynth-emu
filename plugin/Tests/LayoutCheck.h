@@ -61,7 +61,7 @@ struct LayoutCheck {
         if (!panels.empty()) panel = panels.front();
         if (panel) for (juce::Component* ch : panel->getChildren()) if (auto* v = dynamic_cast<juce::Viewport*>(ch)) view = v;
         for (auto* prm : p.getParameters()) if (auto* r = dynamic_cast<juce::RangedAudioParameter*>(prm)) params.push_back(r);
-        cosmTypes = p.apvts.getParameter("cosmType")->getNumSteps();
+        if (auto* cosm = p.apvts.getParameter("cosmType")) cosmTypes = cosm->getNumSteps();   // the V-Synth's (v499)
         if (auto* d = dynamic_cast<SynthEditor*>(ed.get())) {
             menus = &d->learnMenus();
             menus->showWith([](const juce::PopupMenu&, juce::Component&, std::function<void(int)>) {});
@@ -205,9 +205,9 @@ struct LayoutCheck {
         const juce::String text = b->getButtonText();
         if (text.startsWith("OSC ")) return {};   // which OSC the Time Trip column shows
         // what chooses what shows, or the editor's own, and no parameter: the FX page's buttons, the page bar's Keyboard
-        // switch (v201), the V-Synth's pad Hold (v202; v453 by its property, as the VC-2's Pad Hold is a parameter), the
-        // header's modes (v453)
-        static const juce::StringArray kChoosers { "MFX", "Chorus", "Reverb", "System", "Keyboard", "V-SYNTH", "VC-2" };
+        // switch (v201), the V-Synth's pad Hold (v202; v453 by its property, as the VC-2's Pad Hold is a parameter); the
+        // header's modes (v453) gone in v499
+        static const juce::StringArray kChoosers { "MFX", "Chorus", "Reverb", "System", "Keyboard" };
         if (kChoosers.contains(text) || b->getProperties().contains(Look::editorsOwn)) return {};
         if (b->getRadioGroupId() != 0 && b->getToggleState()) return {};   // one of a pair: the other moves it
         return [b] { b->setToggleState(!b->getToggleState(), juce::sendNotificationSync); };

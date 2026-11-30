@@ -1,5 +1,6 @@
 // The VC-2's host parameters (v451; PluginVc2Params.h), VSynthEmuArpPluginTest's part for them.  On a processor made with
-// rom.4's tables in: every parameter after the V-Synth's 763 is the set's, in its order, and each rom.4's ID's, its name
+// rom.4's tables in: every parameter after the V-Synth's 763 is the set's (from v499 the VC-2's processor's after the
+// Effects switch, the V-Synth's processor's its 763 alone), in its order, and each rom.4's ID's, its name
 // rom.4's, its range and default by rom.4's descriptor, its text at five values by rom.4's routine, and that text read
 // back to a value with that text.  The set against rom.4's own: every ID of the agreed sections that rom.4 gives a range
 // and a name that isn't a dummy's, each in its zones and COSMs.  And a fresh run of this program with no rom.4 to find:
@@ -20,7 +21,8 @@
 
 namespace {
 
-constexpr int kVSynthParams = 763;   // the parameters before the VC-2's, as v207 left them
+constexpr int kVSynthParams = 763;   // the V-Synth's parameters, as v207 left them (before the VC-2's until v499)
+constexpr int kVc2First = 1;         // the VC-2's processor's before the set: the Effects switch (v499)
 constexpr int kAgreed = 1332;        // the user's scope (2026-11-21): a patch's zones 1 and 2 and the system's
 constexpr const char* kRom4 = "V-SynthXT.rom.4.bin";
 
@@ -127,16 +129,22 @@ bool textsAsRom4(juce::RangedAudioParameter& r, int id, const Rom4Range& want) {
     return true;
 }
 
-// Each parameter of the set on `p`: rom.4's name, range, default and text
+// Each parameter of the set on the VC-2's processor `p`: rom.4's name, range, default and text.  v499: its list the
+// Effects switch and the set; the V-Synth's processor's its 763 alone, the last External In Source as v207 left it
 void eachAgainstRom4(TestChecks& check, VSynthEmuProcessor& p) {
+    const VSynthEmuProcessor synth(PluginMode::vsynth);
+    const auto& own = synth.getParameters();
+    const auto* last = own.isEmpty() ? nullptr : dynamic_cast<juce::RangedAudioParameter*>(own.getLast());
+    check(own.size() == kVSynthParams && last && last->paramID == "fxExtInSource",
+          "the V-Synth's processor should have its 763 alone, the last External In Source");
     const auto& params = p.getParameters();
-    check(params.size() == kVSynthParams + kAgreed, "the processor should have the V-Synth's 763 and the VC-2's");
-    const auto* last = dynamic_cast<juce::RangedAudioParameter*>(params[kVSynthParams - 1]);
-    check(last && last->paramID == "fxExtInSource", "the V-Synth's last should stay External In Source");
+    check(params.size() == kVc2First + kAgreed, "the VC-2's processor should have the Effects switch and the VC-2's");
+    const auto* first = params.isEmpty() ? nullptr : dynamic_cast<juce::RangedAudioParameter*>(params[0]);
+    check(first && first->paramID == "fxOn", "the VC-2's processor's first should be the Effects switch");
     long wrong = 0;
-    for (size_t k = 0; k < vc2HostParams().size() && kVSynthParams + (int)k < params.size(); ++k) {
+    for (size_t k = 0; k < vc2HostParams().size() && kVc2First + (int)k < params.size(); ++k) {
         const Vc2HostParam& h = vc2HostParams()[k];
-        auto* r = dynamic_cast<juce::RangedAudioParameter*>(params[kVSynthParams + (int)k]);
+        auto* r = dynamic_cast<juce::RangedAudioParameter*>(params[kVc2First + (int)k]);
         const Rom4Range want = rom4Range(h.id);
         const bool ok = r && r->paramID == h.paramId && r->getNormalisableRange().start == (float)want.lo
                         && r->getNormalisableRange().end == (float)want.hi
@@ -197,21 +205,23 @@ void moveAll(VSynthEmuProcessor& p) {
 }
 
 // A session keeps them: saved with every one moved, it comes back so in a new instance; and one saved before them
-// loads as it did, the V-Synth's as saved and the VC-2's at their defaults
+// loads as it did, the V-Synth's as saved and the VC-2's at their defaults.  v499: on the VC-2's processor, its
+// Effects switch moved and kept as the V-Synth's were
 void sessions(TestChecks& check, const juce::File& rom) {
-    VSynthEmuProcessor p;
+    VSynthEmuProcessor p(PluginMode::vc2);
     p.setRomFile(rom);
-    setParam(p, "patchCoarse", 5.0f);
+    setParam(p, "fxOn", 1.0f);
     moveAll(p);
     juce::MemoryBlock state;
     p.getStateInformation(state);
-    VSynthEmuProcessor back;
+    VSynthEmuProcessor back(PluginMode::vc2);
     back.setStateInformation(state.getData(), (int)state.getSize());
     check(parameterValues(back, true) == parameterValues(p, true), "a session should bring the VC-2's back as saved");
     const juce::MemoryBlock before = sessionBefore(state, kVc2ParamPrefix, nullptr);
-    VSynthEmuProcessor old, fresh;
+    VSynthEmuProcessor old(PluginMode::vc2), fresh(PluginMode::vc2);
     old.setStateInformation(before.getData(), (int)before.getSize());
-    check(parameterValues(old, false) == parameterValues(p, false), "a session from before: the V-Synth's as saved");
+    check(parameterValues(old, false) == parameterValues(p, false),
+          "a session from before: the Effects switch as saved");
     check(parameterValues(old, true) == parameterValues(fresh, true), "and the VC-2's at their defaults");
 }
 
@@ -222,7 +232,7 @@ int vc2ParamPluginTest(const juce::File& rom, const juce::File&) {
     const std::string rom4 = rom.getSiblingFile(kRom4).getFullPathName().toStdString();
     check(xtSynthSetVc2Rom(rom4), "rom.4 should load beside rom.2");
     setAgainstRom4(check);
-    VSynthEmuProcessor p;
+    VSynthEmuProcessor p(PluginMode::vc2);   // the effect build's (v499)
     eachAgainstRom4(check, p);
     childList(check, rom, false);
     childList(check, rom, true);
@@ -231,7 +241,7 @@ int vc2ParamPluginTest(const juce::File& rom, const juce::File&) {
 }
 
 int vc2ParamStandIns(const juce::File&, const juce::File&) {
-    VSynthEmuProcessor p;
+    VSynthEmuProcessor p(PluginMode::vc2);   // the effect build's, which seeks rom.4 first (v499)
     std::printf("rom.4 %s\n", vc2ParamDesc(0) ? "in" : "out");
     for (auto* base : p.getParameters())
         if (auto* r = dynamic_cast<juce::RangedAudioParameter*>(base); r && r->paramID.startsWith(kVc2ParamPrefix))

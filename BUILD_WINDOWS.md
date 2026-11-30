@@ -6,7 +6,8 @@ the environment. Nothing has been compiled on Windows yet, so your first build i
 keep the first error and the line before it.
 
 This builds the two VST3s, the instrument "V-Synth Emu" and the effect "V-Synth Emu FX", and the test programs, which
-you can run against your images and compare with the Mac's results at the end of this page.
+you can run against your images and compare with the Mac's results at the end of this page. From v499 the instrument
+plays the V-Synth and the effect the VC-2, one mode each; the VC-2 needs rom.4 and the disk image beside rom.2.
 
 ## Built on GitHub
 

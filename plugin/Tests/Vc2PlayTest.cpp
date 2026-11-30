@@ -115,14 +115,18 @@ void onePatch(TestChecks& check, const DiskPatch& patch, const juce::File& work,
                 "processBlock %.0f%% of real time\n",
                 patch.name.c_str(), r.peak, c.blocks, c.ahead, c.messages, c.inputDropped,
                 100.0 * r.seconds / ((double)kBlocks * kBlock / kRate));
-    // The session: the mode, the store the part played (the moved level in it), in a fresh processor
+    // The session: the store the part played (the moved level in it), in a fresh processor of the mode; v499: in the
+    // V-Synth's, whose build saves none, passed over, its patch not taken
     juce::MemoryBlock state;
     p->getStateInformation(state);
-    VSynthEmuProcessor again;
+    VSynthEmuProcessor again(PluginMode::vc2);
     again.setStateInformation(state.getData(), (int)state.getSize());
-    check(pluginMode(again.apvts.state) == PluginMode::vc2, name + "the session doesn't keep the VC-2 mode");
     check(again.vc2PatchStore() == p->vc2PatchStore() && p->vc2PatchStore() != read.store,
           name + "the session doesn't keep the store the part played");
+    VSynthEmuProcessor synth(PluginMode::vsynth);
+    synth.setStateInformation(state.getData(), (int)state.getSize());
+    check(synth.vc2PatchStore() != p->vc2PatchStore(),
+          name + "the V-Synth's processor took the VC-2's session's patch");
     if (other) otherRate(check, file, r, name);
     if (other) silentInput(check, *p, name);
     vc2PlaySystemChecks(check, *p, direct, name);

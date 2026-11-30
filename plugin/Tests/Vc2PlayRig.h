@@ -24,12 +24,11 @@ inline void vc2PlayImages(TestChecks& check, const juce::File& rom) {
           "the VC-2's waves should load from the disk image");
 }
 
-// A processor at `rate` in the VC-2 mode with `file` loaded, its part made
+// A processor at `rate` in the VC-2 mode (the effect build's, v499) with `file` loaded, its part made
 inline std::unique_ptr<VSynthEmuProcessor> vc2Processor(TestChecks& check, const juce::File& file, double rate) {
-    auto p = std::make_unique<VSynthEmuProcessor>();
+    auto p = std::make_unique<VSynthEmuProcessor>(PluginMode::vc2);
     p->fxManualTicks();
     p->prepareToPlay(rate, kVc2PlayBlock);
-    setPluginMode(p->apvts.state, PluginMode::vc2);
     check(p->loadVc2Patch(file), file.getFileName().toStdString() + " should load");
     p->vc2Play().tick();
     check(p->vc2Play().player() != nullptr, "the VC-2 mode should make its part");
@@ -37,9 +36,9 @@ inline std::unique_ptr<VSynthEmuProcessor> vc2Processor(TestChecks& check, const
 }
 
 // A processor at `rate` given a session's saved state as a host restores one, the control thread ticked once so its
-// part is made (the system checks' session, the render mode's `state=`)
+// part is made (the system checks' session, the render mode's `state=`); the VC-2's, as the effect build's (v499)
 inline std::unique_ptr<VSynthEmuProcessor> vc2ProcessorFromState(const juce::MemoryBlock& state, double rate) {
-    auto p = std::make_unique<VSynthEmuProcessor>();
+    auto p = std::make_unique<VSynthEmuProcessor>(PluginMode::vc2);
     p->fxManualTicks();
     p->prepareToPlay(rate, kVc2PlayBlock);
     p->setStateInformation(state.getData(), (int)state.getSize());

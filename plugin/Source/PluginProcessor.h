@@ -11,6 +11,7 @@
 #include "PluginArp.h"
 #include "PluginLoadedWave.h"
 #include "PluginMidiIn.h"
+#include "PluginMode.h"
 #include "XtSynthView.h"
 #include "PluginVc2Play.h"
 #include "PluginWaveView.h"
@@ -32,7 +33,8 @@ public:
     static juce::StringArray matrixDestNames();     // and its Dest values, 0…78
     static juce::StringArray assignValueNames();    // OFF, CC01…CC95
     static juce::String oscParamId(int k, const juce::String& id);   // OSC k's parameter (OSC 2: "osc2" before it)
-    VSynthEmuProcessor();
+    explicit VSynthEmuProcessor(PluginMode mode = kBuildMode);   // one mode for its life (v499, PluginMode.h)
+    PluginMode mode() const { return mode_; }
     ~VSynthEmuProcessor() override;
 
     // ── AudioProcessor overrides ────────────────────────────────────────────
@@ -68,7 +70,7 @@ public:
 
     // ── Parameter state ─────────────────────────────────────────────────────
     juce::AudioProcessorValueTreeState apvts;
-    static juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout();
+    static juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout(PluginMode mode);
 
     void parameterChanged(const juce::String& paramID, float newValue) override;
 
@@ -250,6 +252,7 @@ private:
     static void addOsc2Params(ParamList& params, const IntText& noteValue, const FloatText& twoPlaces,
                               const IntText& curveName);
     static void addModParams(ParamList& params);
+    static void addEffectsSwitch(ParamList& params);   // Effects on/off, both modes' (PluginEffects.cpp, v499)
     // xtControls and setControls by part (PluginControlsRead.cpp, PluginControlsWrite.cpp, PluginCosmControls.cpp,
     // PluginOsc2Controls.cpp, v190)
     float raw(const juce::String& id) const;         // a parameter's value as the synth reads it (v462: a MIDI edit's)
@@ -286,8 +289,9 @@ private:
     void takeWave(const XtWaveFile& wave, const juce::File& file, int osc);
     void unloadWave(int osc);
     juce::String patchName_, patchNote_;
+    const PluginMode mode_;     // v499: the build's, or a test's
     PluginVc2Patch vc2Patch_;   // the VC-2 patch loaded last, or a session's (v452)
-    PluginVc2Play vc2Play_ { apvts, vc2Patch_ };   // the VC-2 mode's part and the patch it plays (v455)
+    PluginVc2Play vc2Play_ { apvts, vc2Patch_, mode_ };   // the VC-2 mode's part and the patch it plays (v455)
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(VSynthEmuProcessor)
 };

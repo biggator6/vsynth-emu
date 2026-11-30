@@ -46,9 +46,9 @@ static bool firstTaken(const juce::StringArray& cand, Take take) {
 
 static bool takeVc2(const juce::File& f) { return xtSynthSetVc2Rom(f.getFullPathName().toStdString()); }
 
-// A new instance's search for rom.2.  rom.4 is sought at every start, with rom.2 or without it (vc2FindRomEarly, as the
-// parameters are made, then openRom's), so both images are in before any switch of modes (the user's decision,
-// 2026-11-14)
+// A new instance's search for rom.2.  rom.4 was sought at every start, with rom.2 or without it (vc2FindRomEarly, as
+// the parameters are made, then openRom's), so both images were in before any switch of modes (the user's decision,
+// 2026-11-14); from v499, with a mode a build, in the VC-2's alone: the V-Synth seeks rom.2 and nothing else
 void VSynthEmuProcessor::findRom() {
     if (firstTaken(romPlaces(), [this](const juce::File& f) { return openRom(f); })) return;
     setStatus("No ROM: choose V-SynthXT.rom.2.bin, or put it next to the plugin");
@@ -93,9 +93,12 @@ bool VSynthEmuProcessor::openRom(const juce::File& file) {
     apvts.state.setProperty(kRomKey, file.getFullPathName(), nullptr);
     { const std::lock_guard<std::mutex> lock(fxLock_); romFile_ = file.getFullPathName(); }
     setStatus("ROM ready");
+    if (mode_ == PluginMode::vc2) {   // v499: the VC-2's rom.4 and disk image beside it, the V-Synth's waves none
+        findVc2Rom(file);
+        return true;
+    }
     reencode(0);
     reencode(1);
-    findVc2Rom(file);
     return true;
 }
 

@@ -1546,6 +1546,46 @@ stage time (+0x6c) and the onset level (+0x58).
 - the TVA's level, pan and LFO terms (the plugin uses level 1, centre pan,
   no LFO; velocity stays a linear gain). (Done in v114.)
 
+### One mode a build: the V-Synth's instrument, the VC-2's effect (2026-11-30, v499) {#one-mode-a-build}
+
+**The user's decision** (2026-11-30, before a release, VC2_MODE_PLAN.md step 6): "The synth only works as an
+instrument, the vc2 only works as an effect", so each build is one mode. The instrument (AU `aumu VsEm Gato`, the VST3
+Instrument, the Standalone) plays the V-Synth; the effect build (`aumf VsEf Gato`, the VST3 Fx, FxPlugin.cmake) the VC-2,
+heard as an effect since v461 ("The VC-2 heard dry in REAPER"). From v453 to v498 both builds held both modes, a session
+setting the header's switch chose (UI_DESIGN_VC2.md d-15, withdrawn in place).
+- **How.** `vse_plugin_setup(target mode)` defines VSE_PLUGIN_MODE, `vsynth` or `vc2`; `PluginMode.h`'s `kBuildMode` is
+  it. A processor is made in one mode for its life, `VSynthEmuProcessor(PluginMode)`, the build's by default and a
+  test's either, and from it:
+  - its host parameters (step 6's d-6, "each plugin keeps only its own"): the V-Synth's 763 as v207 left them, or the
+    Effects switch (`fxOn`, which the VC-2's effects share, v458) and rom.4's 1332 in their order. No ID changed. JUCE
+    gives a host each parameter's ID by its ID string (no target sets JUCE_FORCE_USE_LEGACY_PARAM_IDS), so a parameter
+    keeps its host ID whatever its place. Seen in the built AUs: the Effects switch is 3156561 in both, the effect
+    build's first and in the instrument at its place in the tone's part;
+  - its editor: the V-Synth's path, rack, lower panel and pages, or the VC-2's SYNTH page and pages, and no editor makes
+    the other's. The header's V-SYNTH/VC-2 pair is gone, the mode's name drawn where it was; the page bar, the footer and
+    the patch box take the mode as the editor is made;
+  - the images it seeks: rom.2 in both (the VC-2's part reads rom.2's tables too); rom.4 and the disk image beside it in
+    the VC-2's alone, as its parameters are made (`vc2FindRomEarly`) and as rom.2 opens. A fresh run of the V-Synth's
+    with rom.4 alone in its app folder has no rom.4 (RomTest's child);
+  - a session's restore: the VC-2's patch, or the V-Synth's waves, patch and zones. A session saved before v499 in the
+    other mode (either build could save one) is passed over: nothing reads its "instrumentMode", the other mode's
+    parameters in it have no adapter, its other mode's parts aren't restored;
+  - the V-Synth's paths that read its parameters with no check (the controls' read, the EXT IN feed's type in
+    processBlock, a wave's re-encode as rom.2 opens, the zones' restore) don't run in the VC-2's processor, which hasn't
+    those parameters. Planted back in, the restore, the re-encode and the EXT IN type (`mode-vc2-restores-vsynth`,
+    `mode-vc2-reencodes`, `mode-vc2-extin-type`) are each caught by the test crashing (signal 11), as are the layouts
+    swapped (`mode-layout-swapped`); rom.4 sought by the V-Synth's (`mode-vsynth-seeks-rom4`) by RomTest's child.
+- **Checked.** VSynthEmuEditorTest makes each mode's processor and editor: 7592/7592 checks, 413 states, 77505
+  placements, 2079 of 2096 parameters with a control (the V-Synth's 763, the VC-2's 1333), each mode's processor
+  holding none of the other's; a V-Synth session with a patch box's patch in it given to the VC-2's processor, then a
+  note: numbers. vc2params: the VC-2's processor's list the Effects switch then the set, the V-Synth's its 763 alone, the
+  last External In Source. vc2play: a VC-2 session's patch not taken by the V-Synth's processor (137/137). auval: the
+  instrument publishes 763 parameters, the effect build 1333, both validating; verify.sh now fails on another count.
+  mutate_panel.py's 155 plants in the files v499 reaches: 155 caught, each kind's run passing unplanted first.
+- Not done here, decided in step 6: the effect's name, "V-Synth Emu VC-2" (d-7), and no Standalone (d-8).
+- [gap] A host's project saved before v499 with the instrument in VC-2 mode, or the effect in V-Synth mode, opened in
+  REAPER or Logic: not tried. By the IDs it should open in the build's mode with the other mode's values dropped.
+
 ### The Windows build built (2026-11-29, v498) {#windows-built}
 
 **The fourth run** (46293509627, fdf2f73, v497): every step green in 18m11s, on the second run's toolchain

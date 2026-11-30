@@ -79,7 +79,7 @@ void wavesAtStart(TestChecks& check, const juce::File& rom) {
 int wavesChild(const juce::String& mode) {
     if (mode != kQuits && mode != kWaits) return -1;
     juce::ScopedJuceInitialiser_GUI init;
-    const VSynthEmuProcessor p;
+    const VSynthEmuProcessor p(PluginMode::vc2);   // the effect build's, the one that seeks the disk image (v499)
     if (mode == kWaits) vc2WavesWait(kLoadMost);
     std::printf("waves %s\n", vc2Waves() ? "loaded" : vc2WavesTaken() ? "taken" : "not taken");
     return 0;

@@ -86,7 +86,7 @@ editor-d-unscaled|    drawing_.setTransform(juce::AffineTransform::scale(scale()
 editor-d-page-stuck|pages_[i]->setVisible((int)i == pageBar_.chosen() && !vc2());|pages_[i]->setVisible(false);|plugin/Source/UiEditor.cpp|layout
 editor-d-synth-always|c->setVisible(synth);|c->setVisible(true);|plugin/Source/UiEditor.cpp|layout
 editor-d-effect-page|fx->showPage(effect);|fx->showPage(0);|plugin/Source/UiEditor.cpp|layout
-editor-d-lower-unselected|    lower_.setSelected(block);|    ;|plugin/Source/UiEditor.cpp|layout
+editor-d-lower-unselected|    lower_->setSelected(block);|    ;|plugin/Source/UiEditor.cpp|layout
 editor-d-build-text|build_.setText(juce::String(xtBuildId()) + "  " + xtBuildTime(), juce::dontSendNotification);|build_.setText("v150", juce::dontSendNotification);|plugin/Source/UiHeader.cpp|layout
 editor-d-build-unplaced|    build_.setBounds(kLeft, 29, kModeX - kLeft - 8, 13);|    ;|plugin/Source/UiHeader.cpp|layout
 editor-d-build-narrow|build_.setBounds(kLeft, 29, kModeX - kLeft - 8, 13);|build_.setBounds(kLeft, 29, 40, 13);|plugin/Source/UiHeader.cpp|layout
@@ -135,7 +135,7 @@ patch-wave-folder|file.getParentDirectory().getSiblingFile("Wave")|file.getParen
 # The two known images (v198), by VSynthEmuRomTest: rom.4 found beside the rom.2 opened, each refused as the other's
 # image, a file of neither refused.
 rom4-not-beside|seekVc2(rom != juce::File() ? juce::StringArray(rom.getFullPathName()) : juce::StringArray());|seekVc2(juce::StringArray());|plugin/Source/PluginRom.cpp|rom-image
-rom4-not-sought|    findVc2Rom(file);\n||plugin/Source/PluginRom.cpp|rom-image
+rom4-not-sought|        findVc2Rom(file);\n||plugin/Source/PluginRom.cpp|rom-image
 rom4-not-alone|void vc2FindRomEarly() { seekVc2(romPlaces()); }|void vc2FindRomEarly() {}|plugin/Source/PluginRom.cpp|rom-image
 rom-any-image|    out.known = known == std::end(kKnown) ? nullptr : *known;|    out.known = &kVSynth;|plugin/Source/XtSynthRom.cpp|rom-image
 rom-not-the-image|    if (file->known != &image_) {|    if (false) {|plugin/Source/XtSynthRom.cpp|rom-image
@@ -207,7 +207,7 @@ extin-cutoff-other-way|    sinc_.make(0.5 * std::min(1.0, kChipRate / rate) * 0.
 extin-sinc-phase|        const float a = (float)(ph - p0);|        const float a = 0.0f;|plugin/Source/XtSinc.h|extin
 extin-no-feed|        feeds.setFeed(this);\n||plugin/Source/XtHostInput.h|extin
 extin-no-split|        const int n = std::min(to - at, hostIn_.most());|        const int n = to - at;|plugin/Source/PluginExtIn.cpp|extin
-extin-type-unset|    hostIn_.setType((int)std::lround(reads_.extInType->load()));\n||plugin/Source/PluginExtIn.cpp|extin
+extin-type-unset|    if (mode_ == PluginMode::vsynth) hostIn_.setType((int)std::lround(reads_.extInType->load()));\n||plugin/Source/PluginExtIn.cpp|extin
 extin-mono-one-side|in.getReadPointer(1, at) : l;|in.getReadPointer(1, at) : nullptr;|plugin/Source/PluginExtIn.cpp|extin
 extin-span-after-render|        hostIn_.push(l, r, n);\n        synth_.render(L + at, R + at, n);|        synth_.render(L + at, R + at, n);\n        hostIn_.push(l, r, n);|plugin/Source/PluginExtIn.cpp|extin
 extin-clear-inputs|    for (int ch = inputs; ch < buffer.getNumChannels(); ++ch)|    for (int ch = 0; ch < buffer.getNumChannels(); ++ch)|plugin/Source/PluginExtIn.cpp|extin
@@ -248,9 +248,9 @@ editor-d-beat-osc1|return Params::oscId(osc, Params::kBeatKeep); }|return Params
 editor-d-beat-cut|        beat_[(size_t)osc].setBounds(beat);|        beat_[(size_t)osc].setBounds(beat.withTrimmedLeft(beat.getWidth() / 2));|plugin/Source/UiTripColumn.cpp|layout
 # v451: the VC-2's host parameters (PluginVc2Params.cpp) against rom.4, by VSynthEmuArpPluginTest's VC-2 part; their place
 # in the layout and the search for rom.4 before it (PluginParams.cpp, PluginRom.cpp); and held apart by the editor's check
-vc2-param-not-added|    vc2AddHostParameters(params);  // PluginVc2Params.cpp, v451: rom.4's, appended|    ;|plugin/Source/PluginParams.cpp|arpplugin
-vc2-param-not-held-apart|    vc2AddHostParameters(params);  // PluginVc2Params.cpp, v451: rom.4's, appended|    ;|plugin/Source/PluginParams.cpp|layout
-vc2-param-no-early|    vc2FindRomEarly();             // PluginRom.cpp, v451: rom.4 in first, so the VC-2's are rom.4's|    ;|plugin/Source/PluginParams.cpp|arpplugin
+vc2-param-not-added|        vc2AddHostParameters(params);  // PluginVc2Params.cpp, v451|        ;|plugin/Source/PluginParams.cpp|arpplugin
+vc2-param-not-held-apart|        vc2AddHostParameters(params);  // PluginVc2Params.cpp, v451|        ;|plugin/Source/PluginParams.cpp|layout
+vc2-param-no-early|        vc2FindRomEarly();             // PluginRom.cpp, v451|        ;|plugin/Source/PluginParams.cpp|arpplugin
 vc2-param-early-beside|        if (r.isNotEmpty()) cand.add(juce::File(r).getSiblingFile(kVc2RomName).getFullPathName());|        ;|plugin/Source/PluginRom.cpp|arpplugin
 vc2-param-env-run|{ 0x395, 0x39b, 1, 13, 13 }|{ 0x395, 0x39a, 1, 13, 13 }|plugin/Source/PluginVc2Params.cpp|arpplugin
 vc2-param-scale-step|{ 0x153, 0x169, 2 }|{ 0x153, 0x169, 1 }|plugin/Source/PluginVc2Params.cpp|arpplugin
@@ -277,7 +277,7 @@ vc2-patch-refused-goes-on|        return false;\n    }\n    applyVc2Patch(|    }
 vc2-patch-store-not-kept|        vc2Patch_.store = store;|        ;|plugin/Source/PluginVc2Patch.cpp|arpplugin
 vc2-patch-name-not-kept|        vc2Patch_.name = name;|        ;|plugin/Source/PluginVc2Patch.cpp|arpplugin
 vc2-patch-not-saved|    vc2PatchToState(vc2Patch_, state);   // PluginVc2Patch.cpp, v452: the VC-2 patch's store and name|    ;|plugin/Source/PluginState.cpp|arpplugin
-vc2-patch-not-restored|    vc2PatchFromState(vc2Patch_, apvts.state);   // v452: none from a session before it|    ;|plugin/Source/PluginState.cpp|arpplugin
+vc2-patch-not-restored|        vc2PatchFromState(vc2Patch_, apvts.state);\n|\n|plugin/Source/PluginState.cpp|arpplugin
 vc2-patch-stale|    patch.store = has ? std::vector<uint8_t>(b, b + bytes.getSize()) : std::vector<uint8_t>();|    patch.store = has ? std::vector<uint8_t>(b, b + bytes.getSize()) : patch.store;|plugin/Source/PluginVc2Patch.cpp|arpplugin
 vc2-patch-name-saved|    state.setProperty(kNameKey, patch.name, nullptr);|    ;|plugin/Source/PluginVc2Patch.cpp|arpplugin
 # The VC-2 mode's pages (v453): each by VSynthEmuEditorTest, its VC-2 checks (EditorVc2Test.cpp, EditorVc2TextTest.cpp)
@@ -292,7 +292,9 @@ editor-vc2-kind-switch|s.pieces[1].a == "ON"|s.pieces[1].a == "OFF"|plugin/Sourc
 editor-vc2-text-bare|    return formats ? routine : mine;|    return routine;|plugin/Source/UiVc2Text.cpp|layout
 editor-vc2-eq-swapped|listedIn(kEqFreq, id) ? kVSynthEqFreq : kVSynthEqQ|listedIn(kEqFreq, id) ? kVSynthEqQ : kVSynthEqFreq|plugin/Source/UiVc2Text.cpp|layout
 editor-vc2-zone-stuck|    if (zone != zone_) make(zone);|    if (zone_ < 0) make(zone);|plugin/Source/UiVc2SynthPage.cpp|layout
-editor-vc2-mode-unsaved|    setPluginMode(processor_.apvts.state, mode);|    ;|plugin/Source/UiEditor.cpp|layout
+# editor-vc2-mode-unsaved retired in v499: the mode is the build's, kept in no session (PluginMode.h); its place, the
+# editor making the other mode's panels too (the V-Synth's, whose parameters the VC-2's processor hasn't)
+editor-mode-panels-both|    if (vc2())\n        makeVc2();\n    else\n        makeVsynth();|    makeVsynth();\n    if (vc2()) makeVc2();|plugin/Source/UiEditor.cpp|layout
 editor-vc2-page-names|    setNames(vc2 ? pageNames(Blocks::kVc2Pages) : pageNames(Blocks::kPages));|    setNames(pageNames(Blocks::kPages));|plugin/Source/UiPageBar.cpp|layout
 editor-vc2-mic-input|p.hasInput() ? State::ok : State::silent|State::ok|plugin/Source/UiVc2Mic.cpp|layout
 editor-vc2-path-own|    return { Vc2Blocks::path(zone), vc2Setting, effects, vc2HostParamId(0x2d3, zone, 0),|    return { Vc2Blocks::path(zone), vc2Setting, effects, vc2HostParamId(0x2d3, 0, 0),|plugin/Source/UiVc2SynthPage.cpp|layout
@@ -350,7 +352,7 @@ vc2play-no-room|    out_.prepare(hostRate, kMostAhead + kRoomSlack);|    out_.pr
 vc2play-patch-not-given|        p_->patchGiven(s->none ? nullptr : s->bytes.data());|        ;|plugin/Source/PluginVc2Play.cpp|vc2play
 vc2play-edit-not-put|        vc2PatchPut(k.work, *p.h, v);|        ;|plugin/Source/PluginVc2Play.cpp|vc2play
 vc2play-store-not-kept|    if (patch_.gen == k.gen) patch_.store = k.work;|    ;|plugin/Source/PluginVc2Play.cpp|vc2play
-vc2play-mode-unread|void PluginVc2Play::readMode() { vc2_.store(pluginMode(apvts_.state) == PluginMode::vc2); }|void PluginVc2Play::readMode() { vc2_.store(false); }|plugin/Source/PluginVc2Play.cpp|vc2play
+vc2play-mode-unread|    : patch_(patch), vc2_(mode == PluginMode::vc2) {|    : patch_(patch), vc2_(false) {|plugin/Source/PluginVc2Play.cpp|vc2play
 # v456: the part's view (Vc2PartView.h), written after each block and read by the mic's checks and the MIC IN card
 # (VSynthEmuVc2PlayTest's view checks; the editor's with no part played)
 vc2play-view-unset|    next->view = &view_;|    ;|plugin/Source/PluginVc2Play.cpp|vc2play
@@ -580,3 +582,11 @@ editor-save-no-events|XtWaveEncode { played, depth, kept.events }|XtWaveEncode {
 # the own encode's status too long for the header (ENSEMBLE's, the longest).
 editor-save-own-cut|    const bool asItsOwn = played == own && !kept.cut && kept.events.empty();|    const bool asItsOwn = played == own && kept.events.empty();|plugin/Source/PluginWaveSave.cpp|layout
 editor-status-own-long|" (its own)"|" (its own) as its file"|plugin/Source/PluginEncodes.cpp|layout
+# One mode a build (v499, PluginMode.h): each mode's layout swapped; the V-Synth's processor seeking rom.4 as its
+# parameters are made; the VC-2's restoring a session's V-Synth parts (its zones read parameters it hasn't), re-encoding
+# the V-Synth's waves as rom.2 opens, or setting the EXT IN feed's type from a parameter it hasn't.
+mode-layout-swapped|    if (mode == PluginMode::vc2) {|    if (mode != PluginMode::vc2) {|plugin/Source/PluginParams.cpp|arpplugin
+mode-vsynth-seeks-rom4|    addExtInParams(params); // PluginExtIn.cpp, v206: the same; the VC-2's after it until v499|    addExtInParams(params); vc2FindRomEarly();|plugin/Source/PluginParams.cpp|rom-image
+mode-vc2-restores-vsynth|        vc2PatchFromState(vc2Patch_, apvts.state);\n        return;\n|        vc2PatchFromState(vc2Patch_, apvts.state);\n|plugin/Source/PluginState.cpp|layout
+mode-vc2-reencodes|        findVc2Rom(file);\n        return true;\n|        findVc2Rom(file);\n|plugin/Source/PluginRom.cpp|arpplugin
+mode-vc2-extin-type|    if (mode_ == PluginMode::vsynth) hostIn_.setType(|    hostIn_.setType(|plugin/Source/PluginExtIn.cpp|vc2play

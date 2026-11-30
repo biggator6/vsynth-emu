@@ -7,11 +7,13 @@
 
 // ─── Constructor / Destructor ─────────────────────────────────────────────────
 
-VSynthEmuProcessor::VSynthEmuProcessor()
-    // Instrument: a stereo input for the EXT IN OSCs (v207; a host may turn it off), and a stereo output
+VSynthEmuProcessor::VSynthEmuProcessor(PluginMode mode)
+    // Instrument: a stereo input for the EXT IN OSCs (v207; a host may turn it off), and a stereo output.  The VC-2's
+    // mic is the same input.  The parameters the mode's (v499)
     : AudioProcessor(BusesProperties().withInput("Input", juce::AudioChannelSet::stereo(), true)
                                       .withOutput("Output", juce::AudioChannelSet::stereo(), true)),
-      apvts(*this, nullptr, "VSynthEmu", createParameterLayout())
+      apvts(*this, nullptr, "VSynthEmu", createParameterLayout(mode)),
+      mode_(mode)
 {
     for (auto& e : fxEdits_) e.store(kFxNoEdit, std::memory_order_relaxed);
     formatManager_.registerBasicFormats();   // WAV, AIFF, OGG, FLAC
