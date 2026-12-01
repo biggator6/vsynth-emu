@@ -1565,9 +1565,10 @@ the user's "proceed"; the plugin side's versions from v650 (the user's "Start at
   "Gato Gordo Labs: V-Synth Emu VC-2", both bundles com.GatoGordoLabs.VSynthEmuFx; the instrument's has no
   NSMicrophoneUsageDescription. The build folder's own artefacts of the old name and the Standalone stay where the
   earlier builds left them (build/, not installed, not read by buildid.sh).
-- [gap] A REAPER session saved with "V-Synth Emu FX": not opened yet. REAPER's VST list is keyed by the bundle's file
-  name (the 2026-11 note on REAPER's ini), so its VST3 may need a rescan and the session the plugin chosen again; the
-  AU by its codes. Only test sessions were saved with the old name.
+- ~~[gap] A REAPER session saved with "V-Synth Emu FX": not opened yet.~~ None to open (v650, continued): the user saved
+  no project with the builds before it ("just tested and closed", 2026-12-01). A REAPER project saved with the old name
+  would still be the case: REAPER's VST list is keyed by the bundle's file name (the 2026-11 note on REAPER's ini), so
+  its VST3 may need a rescan and the plugin chosen again; the AU by its codes.
 
 ### One mode a build: the V-Synth's instrument, the VC-2's effect (2026-11-30, v499) {#one-mode-a-build}
 
@@ -1606,8 +1607,10 @@ setting the header's switch chose (UI_DESIGN_VC2.md d-15, withdrawn in place).
   instrument publishes 763 parameters, the effect build 1333, both validating; verify.sh now fails on another count.
   mutate_panel.py's 155 plants in the files v499 reaches: 155 caught, each kind's run passing unplanted first.
 - Not done here, decided in step 6: the effect's name, "V-Synth Emu VC-2" (d-7), and no Standalone (d-8).
-- [gap] A host's project saved before v499 with the instrument in VC-2 mode, or the effect in V-Synth mode, opened in
-  REAPER or Logic: not tried. By the IDs it should open in the build's mode with the other mode's values dropped.
+- ~~[gap] A host's project saved before v499 with the instrument in VC-2 mode, or the effect in V-Synth mode, opened in
+  REAPER or Logic: not tried.~~ None to open (v650, continued): the user saved no project with the builds before v499
+  ("just tested and closed", 2026-12-01). By the IDs one would open in the build's mode with the other mode's values
+  dropped.
 
 ### The Windows build built (2026-11-29, v498) {#windows-built}
 

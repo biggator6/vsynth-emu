@@ -747,7 +747,9 @@ The effect named "V-Synth Emu VC-2", no Standalone v650 (2026-11-30, on vc2-mode
   verify.sh clean (auval aumf 1333 on the renamed AU); ~/Library after its build: "V-Synth Emu VC-2" AU and VST3, the
   "V-Synth Emu FX" ones gone; the AU's name "Gato Gordo Labs: V-Synth Emu VC-2", both bundle IDs
   com.GatoGordoLabs.VSynthEmuFx. No tone or VC-2 plant reaches the changed files; the 22 panel plants in the three
-  commented files all find their text. [gap] a REAPER session saved with the old name not opened.
+  commented files all find their text. [gap] a REAPER session saved with the old name not opened; answered, v650
+  continued: none was saved with the builds before v650 or before v499 (the user, 2026-12-01: "just tested and
+  closed"), so neither gap has a project to open.
 
 One mode a build v499 (2026-11-30, on vc2-mode after v498 continued; the user's "Yes, make v499"; HARDWARE_FIRMWARE.md,
   {#one-mode-a-build}; VC2_MODE_PLAN.md step 6): the instrument plays the V-Synth alone, the effect build the VC-2
