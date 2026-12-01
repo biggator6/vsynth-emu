@@ -764,7 +764,9 @@ The first release, prepared v651 (2026-12-01, on vc2-mode after ee77e3a; the use
   four bundles one at a time. Windows green, no draft made. Continued again: the user played the workflow's Windows
   build on a PC beside the real XT, "indistinguishable" (2026-12-01): RELEASE_NOTES.md says so, BUILD_WINDOWS.md's
   opening and v498's [gap] in HARDWARE_FIRMWARE.md ({#windows-built}) answered in part; the test programs still
-  not run on a PC.
+  not run on a PC. Continued: README.md at the root, the repo's front page: the user's own intro and two screenshots
+  (images/V-SynthEmu1.jpg, the instrument; V-SynthEmu2.jpg, the VC-2), what each plugin does, install, the firmware
+  images, first use, build, requirements, what isn't done, licence and the no-Roland-property notice.
 
 The effect named "V-Synth Emu VC-2", no Standalone v650 (2026-11-30, on vc2-mode after v499; the user's "proceed", and
   "Start at v650" for the plugin side's numbers; HARDWARE_FIRMWARE.md {#vc2-named-no-standalone}; VC2_MODE_PLAN.md
