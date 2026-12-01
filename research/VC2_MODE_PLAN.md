@@ -1707,7 +1707,8 @@ CLAUDE.md's "as its own mode beside the V-Synth, as the XT's [V-CARD] switches a
   Standalone, only PluginExtIn.cpp's comment on its input device). (v650; its microphone permission and three comments
   with it.)
 
-**The user's decisions** (2026-11-26, the user's answers to the recommendations; d-9 open):
+**The user's decisions** (2026-11-26, the user's answers to the recommendations; d-9 on 2026-12-01). With d-9 the step
+is done (v499, v650; 2026-12-01).
 - **d-6. The other mode's parameters. Decided: each plugin keeps only its own** ("each plugin should keep only its own
   parameters"; the recommendation): the instrument the V-Synth's, the effect rom.4's and what both use, so a host lists each
   plugin's own controls. The sessions it changes are the instrument's saved in VC-2 mode, test sessions so far: they open
@@ -1718,8 +1719,9 @@ CLAUDE.md's "as its own mode beside the V-Synth, as the XT's [V-CARD] switches a
 - **d-8. A Standalone. Decided: none** ("standalone app isn't needed at this time at all, only VST/AU"; not the
   recommendation): both plugins VST3 and AU only. The instrument's Standalone goes too (the user's "Yes, drop it",
   2026-11-26); the V-Synth and the VC-2 are then heard only in a host.
-- **d-9. The instrument's audio input** (open). The recommendation was to keep it, as the V-Synth's EXT IN OSC needs it
-  (v207). The user's question: can EXT IN simply be an oscillator, treated like a PCM type? It is one already: OSC Type
+- **d-9. The instrument's audio input. Decided: kept** (the user's "keep d-9", 2026-12-01; the recommendation): the
+  instrument's main input as v207 made it, which the EXT IN OSCs play, unchanged; the side-chain trial below not taken
+  up. The recommendation was to keep it, as the V-Synth's EXT IN OSC needs it (v207). The user's question: can EXT IN simply be an oscillator, treated like a PCM type? It is one already: OSC Type
   is ANALOG, PCM or EXT IN, the XT's three (`oscTypeNames`), and the firmware makes EXT IN a voice on the PCM converter's
   terms (level, Wave Gain, the pitch for what follows; HARDWARE_FIRMWARE.md, "The EXT IN OSC"), through the COSMs, MOD, TVA
   and effects as a PCM OSC. What differs is its player: a PCM OSC plays a stored wave, EXT IN the audio coming in as it
