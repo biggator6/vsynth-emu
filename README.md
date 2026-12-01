@@ -22,11 +22,11 @@ The result is better than I ever could have hoped.   I've been A/Bing it against
 
 This is still a work in progress.  I'm still making tweaks (mostly UI at this point), but functionally it does what I wanted it to do.  
 
-![V-Synth Emu, the instrument](images/V-SynthEmu1.jpg)
+![V-Synth Emu, the instrument](docs/images/V-SynthEmu1.jpg)
 
 The instrument, V-Synth Emu.
 
-![V-Synth Emu VC-2, the effect](images/V-SynthEmu2.jpg)
+![V-Synth Emu VC-2, the effect](docs/images/V-SynthEmu2.jpg)
 
 The effect, V-Synth Emu VC-2.
 
