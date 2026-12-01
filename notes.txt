@@ -784,6 +784,8 @@ The first release, prepared v651 (2026-12-01, on vc2-mode after ee77e3a; the use
   The zips read: the bundles and four documents only; no firmware by name, size, bytes (1,200 windows of the three
   images) or strings; Mac universal for macOS 11, Windows x86-64, every build id v653 ed78446; the documents
   ed78446's. The AU components' bundles don't verify, as every local build's; PLUGIN_TRUST.md's re-sign makes them.
+  Published 2026-12-01 (the user's "Yes, publish it"): releases/tag/v0.1.0, the latest, tag v0.1.0 at ed78446, its
+  page and zips reachable without sign-in.
 
 The effect named "V-Synth Emu VC-2", no Standalone v650 (2026-11-30, on vc2-mode after v499; the user's "proceed", and
   "Start at v650" for the plugin side's numbers; HARDWARE_FIRMWARE.md {#vc2-named-no-standalone}; VC2_MODE_PLAN.md

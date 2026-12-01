@@ -1668,6 +1668,9 @@ and the Windows VST3, with a notice that no ROM file or other Roland property is
   AU ("code has no resources but signature indicates they must be present"), which load and pass auval. PLUGIN_TRUST.md's
   steps for a downloaded copy (`xattr -cr`, `codesign --force --deep --sign -`) run on the zip's two components: both
   "valid on disk" and "satisfies its Designated Requirement".
+- **Published** (2026-12-01 20:17 UTC, the user's "Yes, publish it"; `gh release edit v0.1.0 --draft=false`):
+  https://github.com/biggator6/vsynth-emu/releases/tag/v0.1.0, not a pre-release, the repository's latest; the tag
+  v0.1.0 made at ed78446 (ls-remote). The page and the macOS zip answer without sign-in (HTTP 200, 29,360,810 bytes).
 
 ### The effect named "V-Synth Emu VC-2", and no Standalone (2026-11-30, v650) {#vc2-named-no-standalone}
 
