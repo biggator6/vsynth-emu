@@ -1575,6 +1575,13 @@ and the Windows VST3, with a notice that no ROM file or other Roland property is
   4/4 the same. [gap] Not loaded in a host on an Intel Mac, nor auval run on the x86_64 slice (auval reads only what's
   installed, and this build installs nothing). [gap] XtSinc's kernel from a sine of its own would make the converter the
   same on every platform (Windows' UCRT has its own libm too); left as it is for this release.
+- **The first run** (46565998897, f23fa64, 2026-12-01, the user's "Yes, push and run it"): the version check and the
+  Windows build green (17m24s); the macOS job's Build step ran 17 minutes, then "The hosted runner lost communication
+  with the server" (its annotation: a process that "starves it for CPU/Memory"), the job cancelled, no draft made.
+  Its build line, `cmake --build ... --parallel` with no number, is a bare `make -j` for the Makefile generator, no
+  limit (a make wrapper that logs its arguments: `-j` for `--parallel`, `-j3` for `--parallel 3`; Visual Studio's
+  `--parallel` is a core each, so Windows wasn't hit). v651, continued: as many compiles as the runner has cores,
+  and the four bundles one after another, so one two-architecture LTO link at a time.
 
 ### The effect named "V-Synth Emu VC-2", and no Standalone (2026-11-30, v650) {#vc2-named-no-standalone}
 

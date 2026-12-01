@@ -78,10 +78,17 @@ jobs:
           cmake -S plugin -B build/plugin -DCMAKE_BUILD_TYPE=Release -DVSE_COPY_PLUGIN=OFF
           "-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64" -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0
 
+      # One bundle at a time, as many compiles as the runner has cores: `--parallel` with no number is a bare `make -j`
+      # here, no limit, and the first run (46565998897) starved the runner (3 cores, 7 GB) until it was lost. Each
+      # bundle's link is link-time optimised for two architectures, so one link at a time.
       - name: Build
-        run: >
-          cmake --build build/plugin --parallel
-          --target VSynthEmu_AU VSynthEmu_VST3 VSynthEmuFx_AU VSynthEmuFx_VST3
+        run: |
+          set -euo pipefail
+          cores=$(sysctl -n hw.ncpu)
+          echo "$cores cores, $(( $(sysctl -n hw.memsize) / 1073741824 )) GB"
+          for target in VSynthEmu_AU VSynthEmu_VST3 VSynthEmuFx_AU VSynthEmuFx_VST3; do
+            cmake --build build/plugin --parallel "$cores" --target "$target"
+          done
 
       - name: Zip
         run: |

@@ -749,6 +749,9 @@ The first release, prepared v651 (2026-12-01, on vc2-mode after ee77e3a; the use
   pt.sh (new PT_BIN, PT_ARCH) 4/4 and arm64 4/4; AB_FLAGS="-arch x86_64" ab.sh (new AB_FLAGS) 1/4, the three 48 kHz
   cases -169 to -173 dB apart, identical at 44100 out: XtSinc's kernel by the system's std::sin, the ports bit for
   bit ([gap] a sine of its own). Not run on GitHub yet: the release workflow runs only by hand, after a push.
+  Continued: its first run (46565998897) lost the macOS runner 17 minutes into the build, starved: `--parallel` with
+  no number is a bare make -j (a make wrapper showed -j, and -j3 for --parallel 3); now the runner's cores, and the
+  four bundles one at a time. Windows green, no draft made.
 
 The effect named "V-Synth Emu VC-2", no Standalone v650 (2026-11-30, on vc2-mode after v499; the user's "proceed", and
   "Start at v650" for the plugin side's numbers; HARDWARE_FIRMWARE.md {#vc2-named-no-standalone}; VC2_MODE_PLAN.md
