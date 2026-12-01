@@ -1,9 +1,10 @@
 # Building V-Synth Emu on Windows (VST3)
 
-V-Synth Emu has been built and tested on macOS only. v493 made the code and the build portable to Windows: the
-integer widths that differ there, the build's copy into the system's VST3 folder, the compiler, and the tests' use of
-the environment. Nothing has been compiled on Windows yet, so your first build is the first test of it. If it fails,
-keep the first error and the line before it.
+V-Synth Emu is developed and tested on macOS. v493 made the code and the build portable to Windows: the integer
+widths that differ there, the build's copy into the system's VST3 folder, the compiler, and the tests' use of the
+environment. GitHub's Windows machines build it (below), and its VST3 has been played on a PC beside the real XT
+(2026-12-01: "indistinguishable"). The test programs haven't run on a PC yet, and a build on your own PC is the
+first by these steps: if it fails, keep the first error and the line before it.
 
 This builds the two VST3s, the instrument "V-Synth Emu" and the effect "V-Synth Emu VC-2" ("V-Synth Emu FX" before v650), and the test programs, which
 you can run against your images and compare with the Mac's results at the end of this page. From v499 the instrument

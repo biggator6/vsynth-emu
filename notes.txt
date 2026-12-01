@@ -751,7 +751,10 @@ The first release, prepared v651 (2026-12-01, on vc2-mode after ee77e3a; the use
   bit ([gap] a sine of its own). Not run on GitHub yet: the release workflow runs only by hand, after a push.
   Continued: its first run (46565998897) lost the macOS runner 17 minutes into the build, starved: `--parallel` with
   no number is a bare make -j (a make wrapper showed -j, and -j3 for --parallel 3); now the runner's cores, and the
-  four bundles one at a time. Windows green, no draft made.
+  four bundles one at a time. Windows green, no draft made. Continued again: the user played the workflow's Windows
+  build on a PC beside the real XT, "indistinguishable" (2026-12-01): RELEASE_NOTES.md says so, BUILD_WINDOWS.md's
+  opening and v498's [gap] in HARDWARE_FIRMWARE.md ({#windows-built}) answered in part; the test programs still
+  not run on a PC.
 
 The effect named "V-Synth Emu VC-2", no Standalone v650 (2026-11-30, on vc2-mode after v499; the user's "proceed", and
   "Start at v650" for the plugin side's numbers; HARDWARE_FIRMWARE.md {#vc2-named-no-standalone}; VC2_MODE_PLAN.md

@@ -50,8 +50,9 @@ remembers it, and finds rom.4 and the disk image beside it.
 ## How far it's been tested
 
 I build and test on an Apple silicon Mac. There the ports are checked against the firmware itself, run in an SH-4
-interpreter, and the effect chip against recordings from my own XT. The Intel half of the Mac build has run only under Rosetta. The Windows build is made on GitHub's
-Windows machines and hasn't been played on a Windows PC yet, so I'd like to hear how it goes there.
+interpreter, and the effect chip against recordings from my own XT. The Intel half of the Mac build has run only
+under Rosetta. The Windows build is made on GitHub's Windows machines, and I've played it on a PC beside my XT: I
+couldn't tell them apart.
 
 ## Licence and source
 

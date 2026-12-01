@@ -1670,8 +1670,10 @@ V-Synth-Emu-VST3-Windows (9863044 bytes zipped) and V-Synth-Emu-tests-Windows (7
   `api-ms-win-crt-*`, and `d2d1`, `d3d11`, `dxgi` and `dcomp` (JUCE 8's renderer). Both DLLs hold "V-Synth Emu build
   v497 fdf2f73" and the ROM prompts. The build had no image to put in them (none is on GitHub); the plugin reads
   them at run time.
-- [gap] Nothing has run on Windows: not the plugins in a host, not the test programs (they need the images, which
-  never go on GitHub). A PC's run of BUILD_WINDOWS.md's steps 6 to 8 is the check.
+- ~~[gap] Nothing has run on Windows: not the plugins in a host,~~ answered in part (2026-12-01): the user played the
+  workflow's Windows build in a host on a PC beside the real XT, "indistinguishable" (by ear, the user's words).
+  [gap] Still not run on Windows: the test programs (they need the images, which never go on GitHub). A PC's run of
+  BUILD_WINDOWS.md's step 8 is the check.
 
 ### The Windows build's includes (2026-11-29, v497) {#windows-includes}
 
