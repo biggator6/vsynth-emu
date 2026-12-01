@@ -1649,6 +1649,13 @@ and the Windows VST3, with a notice that no ROM file or other Roland property is
   limit (a make wrapper that logs its arguments: `-j` for `--parallel`, `-j3` for `--parallel 3`; Visual Studio's
   `--parallel` is a core each, so Windows wasn't hit). v651, continued: as many compiles as the runner has cores,
   and the four bundles one after another, so one two-architecture LTO link at a time.
+- **The second run** (46715987859, 2026-12-01, the user's "Yes, push and rerun"): ed78446 pushed onto GitHub's master
+  after verify.sh --full against f23fa64 (fcheck 193 of 193 sections as baseline, A/B 4/4 identical, the Windows
+  iterators and includes, every test, auval 763 and 1333), with v652, v653 and the README. Every job green: the
+  version 22 s, the Mac bundles 23m36s (the fix held: one LTO link at a time), Windows 13m53s, the draft 28 s. A draft
+  release "V-Synth Emu 0.1.0", tag v0.1.0 at ed78446: `V-Synth-Emu-0.1.0-macOS.zip` (29,360,810 bytes) and
+  `V-Synth-Emu-0.1.0-Windows-VST3.zip` (9,606,877 bytes). [gap] The zips not yet downloaded and read; not published,
+  which is the user's to do on GitHub's Releases page.
 
 ### The effect named "V-Synth Emu VC-2", and no Standalone (2026-11-30, v650) {#vc2-named-no-standalone}
 
