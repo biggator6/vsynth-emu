@@ -27,6 +27,7 @@ constexpr int kPastLibrary = 999;
 constexpr const char* kDiskImageName = "V-SynthXTDiskImage.bin.0.bin";
 constexpr const char* kRomName = "V-SynthXT.rom.2.bin";   // as a new instance seeks it in the app folder
 const juce::String kFirstCopy = "--first-copy";           // the fresh run's argument (givenAfterAnotherCopy)
+const juce::String kImageAfter = "--image-after";         // the fresh run's argument (imageAfterMiss)
 
 // A link file's bytes, as the XT writes one: "link", 4, the number; "name", 16, the name padded with spaces
 std::vector<uint8_t> linkFile(int number, const std::string& name) {
@@ -93,12 +94,19 @@ juce::File waveFile(const juce::File& project, int slot, const std::string& name
 // first copy alone.  A fresh run of this program, the app folder holding a copy of rom.2 and no disk image, given
 // rom.2 in a folder of its own with the disk image beside it, then `link`; run last, and the app folder's copy taken
 // out after, so the checks before it are as they were.
+// The app folder holding a link to rom.2 and no disk image, as the user's did, for a fresh run to take first: the
+// link, or none if it couldn't be made so
+juce::File firstCopyLinked(const juce::File& rom) {
+    const juce::File first = appDir().getChildFile(kRomName);
+    return rom.createSymbolicLink(first, true) && !first.getSiblingFile(kDiskImageName).exists() ? first : juce::File();
+}
+
 void givenAfterAnotherCopy(TestChecks& check, const juce::File& rom, const juce::File& work, const juce::File& link) {
     const juce::File chosen = work.getChildFile("Chosen").getChildFile(kRomName);
-    const juce::File first = appDir().getChildFile(kRomName);
+    const juce::File first = firstCopyLinked(rom);
     check(chosen.getParentDirectory().createDirectory() && rom.createSymbolicLink(chosen, true)
               && rom.getSiblingFile(kDiskImageName).createSymbolicLink(chosen.getSiblingFile(kDiskImageName), true)
-              && rom.createSymbolicLink(first, true) && !first.getSiblingFile(kDiskImageName).exists(),
+              && first != juce::File(),
           "the test's copies of rom.2 and the disk image should be linked, none beside the app folder's");
     const juce::String said = thisProgramSays({ chosen.getFullPathName(), kFirstCopy, link.getFullPathName() });
     first.deleteFile();
@@ -116,6 +124,37 @@ int firstCopyRun(const juce::File& chosen, const juce::File& link) {
     const bool given = p.setRomFile(chosen);
     p.loadFile(link);
     std::printf("first %s; %s; link %s: %s\n", first.c_str(), given ? "given" : "not given",
+                p.hasFileLoaded() ? "loaded" : "not loaded", p.getStatusText().toRawUTF8());
+    return 0;
+}
+
+// v653: a miss not kept.  The user's AU in REAPER followed a link before the disk image was put beside the app
+// folder's rom.2 (2026-12-01); its images' paths never changed after, so it never sought the image again, and the
+// VST3, whose paths did change, found it.  A fresh run, the app folder holding a link to rom.2 and no disk image: a
+// link misses, the disk image is put beside the app folder's copy, and the same link loaded again should find it.
+void imageAfterMiss(TestChecks& check, const juce::File& rom, const juce::File& link) {
+    const juce::File first = firstCopyLinked(rom);
+    check(first != juce::File(), "the app folder's copy of rom.2 should be linked, with no disk image beside it");
+    const juce::String said = thisProgramSays({ rom.getSiblingFile(kDiskImageName).getFullPathName(), kImageAfter,
+                                                link.getFullPathName() });
+    first.getSiblingFile(kDiskImageName).deleteFile();
+    first.deleteFile();
+    check(said.contains("before: not loaded;"),
+          "with no disk image beside the app folder's copy, the link should miss first: " + said.trim().toStdString());
+    check(said.contains("put; after: loaded"), "the disk image put beside the rom.2 after a miss should be found "
+                                               "when the link is loaded again: " + said.trim().toStdString());
+}
+
+// The fresh run (imageAfterMiss): a new instance, `link` loaded, `image` linked beside the rom.2 it took, `link` again
+int imageAfterRun(const juce::File& image, const juce::File& link) {
+    juce::ScopedJuceInitialiser_GUI init;
+    VSynthEmuProcessor p;   // takes the app folder's copy, no disk image beside it
+    p.loadFile(link);
+    const bool before = p.hasFileLoaded();
+    const juce::File beside = juce::File(juce::String(xtFwRomPath())).getSiblingFile(kDiskImageName);
+    const bool put = image.createSymbolicLink(beside, true);
+    p.loadFile(link);
+    std::printf("before: %s; %s; after: %s: %s\n", before ? "loaded" : "not loaded", put ? "put" : "not put",
                 p.hasFileLoaded() ? "loaded" : "not loaded", p.getStatusText().toRawUTF8());
     return 0;
 }
@@ -161,6 +200,7 @@ int run(const juce::File& rom, const juce::File& work) {
                         work.getChildFile("Projects"), check);   // v603
     projectInitChecks(rom, work.getChildFile("Init"), check);   // v473
     givenAfterAnotherCopy(check, rom, work, link);               // v652
+    imageAfterMiss(check, rom, link);                            // v653
     return check.summary("patch " + c->patch.name + ", slot " + std::to_string(c->own) + " linked to preset "
                          + std::to_string(c->other));
 }
@@ -169,5 +209,6 @@ int run(const juce::File& rom, const juce::File& work) {
 
 int main(int argc, char** argv) {
     if (argc == 4 && kFirstCopy == argv[2]) return firstCopyRun(juce::File(argv[1]), juce::File(argv[3]));
+    if (argc == 4 && kImageAfter == argv[2]) return imageAfterRun(juce::File(argv[1]), juce::File(argv[3]));
     return testMain(argc, argv, "VSynthEmuProjectTest", run);
 }

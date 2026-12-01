@@ -30,7 +30,8 @@ Moved here as they stood from CLAUDE.md (2026-11-23, the user's "Yes, all five")
   byte, its folder there refused, an outside plain WAV in at the next slot and named to import, the patch on it, a
   patch from no project alone at 001. v652 (`givenAfterAnotherCopy`): a fresh run of itself (`--first-copy`), its app
   folder holding a link to rom.2 and no disk image, given rom.2 in a folder of its own with the disk image beside it,
-  loads a .w00. Its plants are `mutate_panel.py`'s kind `project`.
+  loads a .w00. v653 (`imageAfterMiss`, `--image-after`): a fresh run whose link misses, the disk image then linked
+  beside the rom.2 it took, and the same link found. Its plants are `mutate_panel.py`'s kind `project`.
 - `buildid.sh`: the test, the AU and the VST3 this build made (v461: the effect build's AU and VST3 too, in `VSynthEmuFx_artefacts`, "V-Synth Emu VC-2" from v650, "V-Synth Emu FX" before; no Standalone from v650), the bundles in `build/plugin`'s artefacts that it installs, against this checkout's id and git (in `verify.sh`); `~/Library`'s AU and VST3 it names by whose build they are and fails on neither, as another checkout's build may install between this run's build and its check (2026-11-22). `buildid.sh --installed`: every copy found and which build it is, the way to answer "what's installed", as any checkout's build overwrites `~/Library`'s. `buildid_test.sh`: `BuildId.cmake` on a repository of its own, then `buildid.sh` on it as a checkout with planted copies: another build's in `~/Library`'s stand-in (`PLUGINS`) passes, a wrong id in its own build's fails (in `verify.sh`).
 - `.github/workflows/windows-vst3.yml` (v494; not in `research/tools/`, as GitHub reads it from `.github/`): the
   Windows VST3s and the test programs built on GitHub's Windows runner with clang-cl (`VSynthEmuVerify`), kept as

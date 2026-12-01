@@ -42,10 +42,12 @@ public:
     }
 
 private:
-    // The image, sought once for each set of the images' paths (imagePaths): beside each in turn
+    // The image, sought once for each set of the images' paths (imagePaths), beside each in turn, and again at each
+    // link while none is taken (v653: a miss kept for the process left the user's AU without the image put beside
+    // its rom.2 after it first looked)
     bool found(std::string* why) {
         const std::vector<std::string> beside = imagePaths();
-        if (beside != soughtBeside_) {
+        if (beside != soughtBeside_ || path_.empty()) {
             soughtBeside_ = beside;
             path_.clear();
             for (const std::string& rom : beside) {

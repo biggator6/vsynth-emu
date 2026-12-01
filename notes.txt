@@ -738,6 +738,16 @@ A project's wave links v600 (2026-11-24, on claude/vsynth-files from vc2-mode dc
   VSynthEmuProjectTest (new, in verify.sh): slot 117 linked to preset 224 loads preset 224's settings (seen red with the
   slot taken for the preset), 11/11. The worktree needed analysis/projects linked for make_inputs.py's w358.bin.
 
+The preset waves sought again after a miss v653 (2026-12-01, on vc2-mode after bef09c5, the README's after v652's
+  26f9104; the user's "I'm still having issues with the AUi in Reaper. The VSTi (v652) works fine";
+  HARDWARE_FIRMWARE.md {#presets-miss-not-kept}):
+  REAPER held the v652 AU (lsof, the installed inode); the AU and the VST3 each keep their own images and preset waves.
+  PresetWavesInUse::found kept a miss for each set of paths: the AU looked before the disk image was put in the app
+  folder (11:31) and its paths never changed after; the VST3's did, with a rom.2 chosen then. Now sought again at each
+  link while none is taken. VSynthEmuProjectTest's fresh run (imageAfterMiss, --image-after): red 58/59 with the user's
+  message, then 59/59; plant project-presets-miss-kept, and the 18 project- and save- plants 0 missed; verify.sh
+  clean.
+
 The preset waves beside every copy of the firmware v652 (2026-12-01, on vc2-mode after c9b6b0c; the user's "Yes, fix
   it"; HARDWARE_FIRMWARE.md {#presets-beside-every-copy}): in REAPER a new instance took the app folder's copy of rom.2
   first, the one then chosen (WORKING_BUILD, the disk image beside it) was the same image and not read, and the preset

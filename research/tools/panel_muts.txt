@@ -310,6 +310,8 @@ project-findwave-links|f.hasFileExtension("vpw;wav;w00")|f.hasFileExtension("vpw
 # only the first path kept, or only the first sought beside.
 project-presets-first-taken|    if (std::ranges::find(taken_, path) == taken_.end()) taken_.push_back(path);|    if (taken_.empty()) taken_.push_back(path);|plugin/Source/XtSynthRom.cpp|project
 project-presets-first-sought|    std::vector<std::string> out = xtSynthRomPaths();|    std::vector<std::string> out = xtSynthRomPaths();\n    out.resize(std::min<size_t>(out.size(), 1));|plugin/Source/PluginPresetWaves.cpp|project
+# v653: a miss not kept: a link missed, the disk image put beside the rom.2 taken, the link again (a fresh run).
+project-presets-miss-kept|        if (beside != soughtBeside_ \|\| path_.empty()) {|        if (beside != soughtBeside_) {|plugin/Source/PluginPresetWaves.cpp|project
 save-through|keepingThrough(xtArpPatchIds(xtWithMsmIds(xtPatchIds(c), c.msm), c.arp, c.arpPattern), c, store), p);|xtArpPatchIds(xtWithMsmIds(xtPatchIds(c), c.msm), c.arp, c.arpPattern), p);|plugin/Source/PluginPatchSave.cpp|project
 save-system-ids|if ((s.id >= kXtDescIds) != typed \|\| !inPatch(s)) continue;|if ((s.id >= kXtDescIds) != typed) continue;|plugin/Source/PluginPatchSave.cpp|project
 save-other-types|if (typed && !xtTypedInStoredType(store, s.id, s.zone, s.cosm)) continue;|;|plugin/Source/PluginPatchSave.cpp|project

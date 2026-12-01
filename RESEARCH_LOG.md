@@ -4502,3 +4502,6 @@ Round-2 recordings.  First build-out after that: real-time granular port
   the user's own message.
 - Found on the way: the project's own `firmware/unpacked` disk image had gone that morning (likely moved to the user's
   folder by Finder); unpacked again from the update, byte for byte the user's.
+- v653: the user's AU still gave the error while the VST3 worked. The AU loaded was v652's; the two formats keep their
+  own state, and the search kept a miss for as long as the paths didn't change. The AU had looked before the user put
+  the disk image in the app folder. Now sought again while none is taken ({#presets-miss-not-kept}).

@@ -1546,6 +1546,31 @@ stage time (+0x6c) and the onset level (+0x58).
 - the TVA's level, pan and LFO terms (the plugin uses level 1, centre pan,
   no LFO; velocity stays a linear gain). (Done in v114.)
 
+### The preset waves sought again after a miss (2026-12-01, v653) {#presets-miss-not-kept}
+
+**The user's report** (2026-12-01, REAPER started 11:23 with v652 installed): "I'm still having issues with the AUi in
+Reaper. The VSTi (v652) works fine", the AU's error the same ("no disk image with the V-Synth's preset waves beside the
+firmware").
+- **What was loaded.** REAPER's process (lsof) held the AU from `~/Library/Audio/Plug-Ins/Components`, the v652 file
+  (its inode the installed one's), in process; no other copy in `/Library`. The AU and the VST3 are two binaries, each
+  with its own copy of the process's images and preset waves.
+- **The user's folders at 11:31.** rom.4 and the disk image put into the app folder beside its copy of rom.2, and a
+  rom.2 chosen from `~/tmp` (the settings' `romPath`). The disk image was then beside the first copy each format takes.
+- **Why the AU missed.** `PresetWavesInUse::found` sought the image once for each set of the images' paths and kept the
+  answer, a miss too. The AU followed a link before 11:31 and its paths never changed after, so it never looked again;
+  the VST3's changed with the rom.2 chosen at 11:31, and it looked again and found it.
+- **The fix.** The image is sought again at each link while none is taken; a set of paths that changes is sought
+  afresh as before. One taken is kept.
+- **The check** (VSynthEmuProjectTest, `imageAfterMiss`): a fresh run, its app folder holding a link to rom.2 and no disk
+  image: a link misses, the disk image is linked beside the rom.2 taken, and the same link loaded again. Seen red
+  before the fix ("before: not loaded; put; after: not loaded: ... no disk image with the V-Synth's preset waves
+  beside the firmware"), 58 of 59; after it, 59 of 59. Its plant: `project-presets-miss-kept`; `mutate_panel.py`
+  with the 18 `project-`, `save-` and `save-as-` names, 18 planted, 0 missed, each kind clean first; `mutate_tone.py`
+  and `mutate_vc2.py --changed HEAD`: none of theirs changed. verify.sh clean (A/B 4/4, every test, auval 763 and
+  1333).
+- [gap] A file named as the disk image that isn't one is read again at each link while nothing is taken (65 MB a
+  link); none is met in the user's folders.
+
 ### The preset waves sought beside every copy of the firmware (2026-12-01, v652) {#presets-beside-every-copy}
 
 **The user's report** (2026-12-01): in REAPER the V-Synth instrument, given rom.2 from a folder that holds both images
@@ -1584,7 +1609,8 @@ image with the V-Synth's preset waves beside the firmware". It had worked with l
   places): a process that took a copy of rom.4 with no disk image beside it first wouldn't find the one beside a copy
   chosen later. Not met in the user's setup, where rom.4 comes from beside the last rom.2 chosen.
 - [gap] Not yet played in the user's REAPER: the build with v652 has to be installed and REAPER started again, since the
-  first image is kept for the process.
+  first image is kept for the process. Answered in part (2026-12-01): "The VSTi (v652) works fine"; the AUi gave the
+  same error, a miss kept for the process ({#presets-miss-not-kept}, v653).
 
 ### The first release, prepared as a draft (2026-12-01, v651) {#release-prepared}
 
