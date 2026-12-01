@@ -1654,8 +1654,20 @@ and the Windows VST3, with a notice that no ROM file or other Roland property is
   iterators and includes, every test, auval 763 and 1333), with v652, v653 and the README. Every job green: the
   version 22 s, the Mac bundles 23m36s (the fix held: one LTO link at a time), Windows 13m53s, the draft 28 s. A draft
   release "V-Synth Emu 0.1.0", tag v0.1.0 at ed78446: `V-Synth-Emu-0.1.0-macOS.zip` (29,360,810 bytes) and
-  `V-Synth-Emu-0.1.0-Windows-VST3.zip` (9,606,877 bytes). [gap] The zips not yet downloaded and read; not published,
-  which is the user's to do on GitHub's Releases page.
+  `V-Synth-Emu-0.1.0-Windows-VST3.zip` (9,606,877 bytes). Not published, which is the user's to do on GitHub's
+  Releases page.
+- **The zips read** (2026-12-01, the user's "Yes, check them"; downloaded by `gh release download` into a scratch
+  folder, nothing run from them). The macOS zip: the four bundles (`V-Synth Emu` and `V-Synth Emu VC-2`, each an AU
+  component and a VST3) and README.md, LICENSE, NOTICE.md, PLUGIN_TRUST.md; the Windows zip: the two VST3s and the
+  same four documents. No file named or sized as an image, a wave or a patch; 400 windows of 48 varied bytes from each
+  of rom.2, rom.4 and the disk image found in none of the 24 files; none of the firmware's own strings ("Encodeing
+  Error", "SAMPLE Encode", "V-Synth XT Ver.2.02", VAPP1, VAPP2, MI004) in any. The Mac binaries x86_64 and arm64,
+  minos 11.0; the Windows ones PE32+ x86-64 DLLs; every binary's build id "v653 ed78446". The documents byte for byte
+  ed78446's, README.md its RELEASE_NOTES.md. The VST3 bundles verify (ad hoc); the AU components' binaries are
+  linker-signed ad hoc and their bundles don't verify ("code object is not signed at all"), as every local build's
+  AU ("code has no resources but signature indicates they must be present"), which load and pass auval. PLUGIN_TRUST.md's
+  steps for a downloaded copy (`xattr -cr`, `codesign --force --deep --sign -`) run on the zip's two components: both
+  "valid on disk" and "satisfies its Designated Requirement".
 
 ### The effect named "V-Synth Emu VC-2", and no Standalone (2026-11-30, v650) {#vc2-named-no-standalone}
 
