@@ -133,7 +133,7 @@ port with the firmware are described in [ARCHITECTURE.md](ARCHITECTURE.md) and `
 - The Intel half of the Mac build has only run under Rosetta, not on an Intel Mac.
 - The Windows build has been played beside a real XT, but its test programs haven't run on a PC yet.
 
-## Licence
+## License
 
 GPL-3.0, in [LICENSE](LICENSE). JUCE is a submodule under the AGPLv3. The effect chip's port is checked against the ESP
 interpreter of The Usual Suspects' gearmulator (GPL-3.0). [NOTICE.md](NOTICE.md) has the credits.
