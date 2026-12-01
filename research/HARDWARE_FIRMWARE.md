@@ -1568,6 +1568,7 @@ firmware").
   with the 18 `project-`, `save-` and `save-as-` names, 18 planted, 0 missed, each kind clean first; `mutate_tone.py`
   and `mutate_vc2.py --changed HEAD`: none of theirs changed. verify.sh clean (A/B 4/4, every test, auval 763 and
   1333).
+- **In the user's REAPER** (2026-12-01, v653 c2f8677 installed, REAPER started again): "AU validated to be working".
 - [gap] A file named as the disk image that isn't one is read again at each link while nothing is taken (65 MB a
   link); none is met in the user's folders.
 
@@ -1608,9 +1609,9 @@ image with the V-Synth's preset waves beside the firmware". It had worked with l
 - [gap] The VC-2's waves (PluginRom.cpp's `seekWaves`) are still sought beside rom.4's first path (then the plugin's
   places): a process that took a copy of rom.4 with no disk image beside it first wouldn't find the one beside a copy
   chosen later. Not met in the user's setup, where rom.4 comes from beside the last rom.2 chosen.
-- [gap] Not yet played in the user's REAPER: the build with v652 has to be installed and REAPER started again, since the
-  first image is kept for the process. Answered in part (2026-12-01): "The VSTi (v652) works fine"; the AUi gave the
-  same error, a miss kept for the process ({#presets-miss-not-kept}, v653).
+- Played in the user's REAPER (2026-12-01): "The VSTi (v652) works fine"; the AUi gave the same error, a miss kept for
+  the process, fixed in v653 ({#presets-miss-not-kept}, c2f8677), after which "AU validated to be working". Closed;
+  VSynthEmuProjectTest's `givenAfterAnotherCopy` and `imageAfterMiss` guard both.
 
 ### The first release, prepared as a draft (2026-12-01, v651) {#release-prepared}
 

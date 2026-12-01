@@ -746,7 +746,8 @@ The preset waves sought again after a miss v653 (2026-12-01, on vc2-mode after b
   folder (11:31) and its paths never changed after; the VST3's did, with a rom.2 chosen then. Now sought again at each
   link while none is taken. VSynthEmuProjectTest's fresh run (imageAfterMiss, --image-after): red 58/59 with the user's
   message, then 59/59; plant project-presets-miss-kept, and the 18 project- and save- plants 0 missed; verify.sh
-  clean.
+  clean. Continued: in the user's REAPER with v653 installed, "AU validated to be working" (2026-12-01); v652's [gap]
+  closed.
 
 The preset waves beside every copy of the firmware v652 (2026-12-01, on vc2-mode after c9b6b0c; the user's "Yes, fix
   it"; HARDWARE_FIRMWARE.md {#presets-beside-every-copy}): in REAPER a new instance took the app folder's copy of rom.2
