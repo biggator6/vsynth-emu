@@ -50,6 +50,10 @@ bool xtSynthSetVc2Rom(const std::string& path, std::string* why = nullptr);
 bool xtSynthVc2RomReady();
 // The file rom.4's tables came from, empty before (v504: rom.4's own load of the VC-2's waves runs on it)
 std::string xtSynthVc2RomPath();
+// v652: every path each image was taken from, once each, the one its tables came from first: a copy of an image at
+// another path is taken with nothing read, and what sits beside it (the disk image) is sought there too
+std::vector<std::string> xtSynthRomPaths();
+std::vector<std::string> xtSynthVc2RomPaths();
 
 // Encodes planar float channels at `sampleRate`.  type: 1 SOLO, 3 BACKING,
 // 5 ENSEMBLE; depth: Encode Depth 0..127 (multi-band attack detection).

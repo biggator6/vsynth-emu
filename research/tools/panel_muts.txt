@@ -306,6 +306,10 @@ project-presets-beside|parent_path() / kDiskImageName).string());|parent_path() 
 project-presets-seek|return f.seekg(static_cast<std::streamoff>(w.at))|return f.seekg(0)|plugin/Source/PluginPresetWaves.cpp|project
 project-link-unfollowed|if (const auto link = xtWaveLinkRead(p, bytes.getSize())) return presetWaveRead(link->number, wave, why);|;|plugin/Source/PluginPatchFiles.cpp|project
 project-findwave-links|f.hasFileExtension("vpw;wav;w00")|f.hasFileExtension("vpw;wav")|plugin/Source/PluginPatchFiles.cpp|project
+# v652: the disk image sought beside every rom.2 the process was given, its first copy the app folder's (a fresh run):
+# only the first path kept, or only the first sought beside.
+project-presets-first-taken|    if (std::ranges::find(taken_, path) == taken_.end()) taken_.push_back(path);|    if (taken_.empty()) taken_.push_back(path);|plugin/Source/XtSynthRom.cpp|project
+project-presets-first-sought|    std::vector<std::string> out = xtSynthRomPaths();|    std::vector<std::string> out = xtSynthRomPaths();\n    out.resize(std::min<size_t>(out.size(), 1));|plugin/Source/PluginPresetWaves.cpp|project
 save-through|keepingThrough(xtArpPatchIds(xtWithMsmIds(xtPatchIds(c), c.msm), c.arp, c.arpPattern), c, store), p);|xtArpPatchIds(xtWithMsmIds(xtPatchIds(c), c.msm), c.arp, c.arpPattern), p);|plugin/Source/PluginPatchSave.cpp|project
 save-system-ids|if ((s.id >= kXtDescIds) != typed \|\| !inPatch(s)) continue;|if ((s.id >= kXtDescIds) != typed) continue;|plugin/Source/PluginPatchSave.cpp|project
 save-other-types|if (typed && !xtTypedInStoredType(store, s.id, s.zone, s.cosm)) continue;|;|plugin/Source/PluginPatchSave.cpp|project

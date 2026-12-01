@@ -3,16 +3,20 @@
 // follows the link to M, not to N (in Internal.prj slot n links to preset n, so a reader that took the slot for the
 // preset would pass there), the OSC holds the link's file and M's own settings, and a link loads into an OSC by itself
 // too.  A link past the library loads nothing and the patch's note says why.  The waves expected are read apart from the
-// plugin's reader: the disk image opened here, its library built, and each stream read from its bytes.
+// plugin's reader: the disk image opened here, its library built, and each stream read from its bytes.  v652: a link
+// followed in a fresh run whose instance took another copy of rom.2 first (givenAfterAnotherCopy).
 // Run: VSynthEmuProjectTest <rom.2.bin>.  Exit 0 if every check holds.
 #include "ProjectTest.h"
 #include "TestChecks.h"
 #include "TestMain.h"
 #include "TestPatches.h"
+#include "../Source/PluginAppFolder.h"
 #include "../Source/PluginPatchFiles.h"
 #include "../Source/PluginProcessor.h"
+#include "../Source/XtFirmware.h"
 #include "../Source/XtPatch.h"
 #include "../Source/XtPresetWaves.h"
+#include <cstdio>
 #include <optional>
 #include <string>
 #include <vector>
@@ -21,6 +25,8 @@ namespace {
 
 constexpr int kPastLibrary = 999;
 constexpr const char* kDiskImageName = "V-SynthXTDiskImage.bin.0.bin";
+constexpr const char* kRomName = "V-SynthXT.rom.2.bin";   // as a new instance seeks it in the app folder
+const juce::String kFirstCopy = "--first-copy";           // the fresh run's argument (givenAfterAnotherCopy)
 
 // A link file's bytes, as the XT writes one: "link", 4, the number; "name", 16, the name padded with spaces
 std::vector<uint8_t> linkFile(int number, const std::string& name) {
@@ -81,6 +87,39 @@ juce::File waveFile(const juce::File& project, int slot, const std::string& name
     return project.getChildFile("Wave").getChildFile(juce::String(slot).paddedLeft('0', 3) + " " + name + ".w00");
 }
 
+// v652: the preset waves sought beside the rom.2 an instance is given when the process took another copy of it first,
+// as the user's REAPER did (2026-12-01): a new instance takes the app folder's copy as it starts, the one the user then
+// chooses, the disk image beside it, is the same image and isn't read again, and the waves were sought beside the
+// first copy alone.  A fresh run of this program, the app folder holding a copy of rom.2 and no disk image, given
+// rom.2 in a folder of its own with the disk image beside it, then `link`; run last, and the app folder's copy taken
+// out after, so the checks before it are as they were.
+void givenAfterAnotherCopy(TestChecks& check, const juce::File& rom, const juce::File& work, const juce::File& link) {
+    const juce::File chosen = work.getChildFile("Chosen").getChildFile(kRomName);
+    const juce::File first = appDir().getChildFile(kRomName);
+    check(chosen.getParentDirectory().createDirectory() && rom.createSymbolicLink(chosen, true)
+              && rom.getSiblingFile(kDiskImageName).createSymbolicLink(chosen.getSiblingFile(kDiskImageName), true)
+              && rom.createSymbolicLink(first, true) && !first.getSiblingFile(kDiskImageName).exists(),
+          "the test's copies of rom.2 and the disk image should be linked, none beside the app folder's");
+    const juce::String said = thisProgramSays({ chosen.getFullPathName(), kFirstCopy, link.getFullPathName() });
+    first.deleteFile();
+    check(said.contains("first " + first.getFullPathName() + ";"),
+          "the fresh run's instance should take the app folder's copy of rom.2 first: " + said.trim().toStdString());
+    check(said.contains("link loaded"), "a link should find the disk image beside the rom.2 given, after another copy "
+                                        "was taken first: " + said.trim().toStdString());
+}
+
+// The fresh run (givenAfterAnotherCopy): a new instance, then `chosen` given and `link` loaded into an OSC
+int firstCopyRun(const juce::File& chosen, const juce::File& link) {
+    juce::ScopedJuceInitialiser_GUI init;
+    VSynthEmuProcessor p;   // takes the first rom.2 a new instance finds, the app folder's copy
+    const std::string first = xtFwRomPath();
+    const bool given = p.setRomFile(chosen);
+    p.loadFile(link);
+    std::printf("first %s; %s; link %s: %s\n", first.c_str(), given ? "given" : "not given",
+                p.hasFileLoaded() ? "loaded" : "not loaded", p.getStatusText().toRawUTF8());
+    return 0;
+}
+
 int run(const juce::File& rom, const juce::File& work) {
     TestChecks check { "VSynthEmuProjectTest" };
     VSynthEmuProcessor q;   // the firmware in, for the patches' and the waves' reads; later a link into its OSC 2
@@ -121,10 +160,14 @@ int run(const juce::File& rom, const juce::File& work) {
     projectSaveAsChecks(*p, project.getChildFile("Patch").getChildFile("001 Linked.p00"), rom,
                         work.getChildFile("Projects"), check);   // v603
     projectInitChecks(rom, work.getChildFile("Init"), check);   // v473
+    givenAfterAnotherCopy(check, rom, work, link);               // v652
     return check.summary("patch " + c->patch.name + ", slot " + std::to_string(c->own) + " linked to preset "
                          + std::to_string(c->other));
 }
 
 } // namespace
 
-int main(int argc, char** argv) { return testMain(argc, argv, "VSynthEmuProjectTest", run); }
+int main(int argc, char** argv) {
+    if (argc == 4 && kFirstCopy == argv[2]) return firstCopyRun(juce::File(argv[1]), juce::File(argv[3]));
+    return testMain(argc, argv, "VSynthEmuProjectTest", run);
+}

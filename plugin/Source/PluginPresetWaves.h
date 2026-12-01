@@ -1,6 +1,7 @@
 #pragma once
 // The V-Synth's preset waves a project's link (.w00) reaches, once a process (v600): the update's disk image beside rom.2,
-// then beside rom.4, where the unpacker leaves them, read the first time a link is followed with those images in, and
+// then beside rom.4, where the unpacker leaves them (v652: beside every path each was taken from, so beside the copy
+// the user chose too), read the first time a link is followed with those images in, and
 // only each wave's place kept (XtPresetWaves); a wave's stream then read from the image's file when a link asks for it.
 // Any thread but the audio thread.
 #include "XtFiles.h"

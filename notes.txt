@@ -738,6 +738,16 @@ A project's wave links v600 (2026-11-24, on claude/vsynth-files from vc2-mode dc
   VSynthEmuProjectTest (new, in verify.sh): slot 117 linked to preset 224 loads preset 224's settings (seen red with the
   slot taken for the preset), 11/11. The worktree needed analysis/projects linked for make_inputs.py's w358.bin.
 
+The preset waves beside every copy of the firmware v652 (2026-12-01, on vc2-mode after c9b6b0c; the user's "Yes, fix
+  it"; HARDWARE_FIRMWARE.md {#presets-beside-every-copy}): in REAPER a new instance took the app folder's copy of rom.2
+  first, the one then chosen (WORKING_BUILD, the disk image beside it) was the same image and not read, and the preset
+  waves were sought beside the first path alone; until v499 rom.4, found beside the chosen one, was the second place.
+  RomInUse keeps each path taken (xtSynthRomPaths, xtSynthVc2RomPaths); PluginPresetWaves seeks beside each
+  (imagePaths). VSynthEmuProjectTest's fresh run (givenAfterAnotherCopy): red 55/56 with the user's message, then
+  56/56; plants project-presets-first-taken and project-presets-first-sought, and mutate_panel.py's 63 the changed
+  files reach (project-, save-, rom-, rom4-, waves-) 0 missed; verify.sh clean. firmware/unpacked's disk image, gone at
+  09:12 that morning, unpacked again, byte for byte WORKING_BUILD's.
+
 The first release, prepared v651 (2026-12-01, on vc2-mode after ee77e3a; the user's "Yes, prepare it";
   HARDWARE_FIRMWARE.md {#release-prepared}): .github/workflows/release.yml, by hand with the version (0.1.0): the
   version and its tag checked first, windows-vst3.yml called (workflow_call; its concurrency group by the caller's

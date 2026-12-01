@@ -4489,3 +4489,16 @@ Round-2 recordings.  First build-out after that: real-time granular port
   were read and shown to give the same result at 32 bits.
 - Found on the way, said and not changed: the images' folder must have an ASCII path on Windows, and the plugin's own
   folder there is `%APPDATA%\Application Support\V-Synth Emu`.
+
+### Session 32 (2026-12-01) — v652: the disk image beside the rom.2 the user chose
+
+- The user's question: where the plugin looks for the disk image, which REAPER's V-Synth no longer found for a
+  project's wave links, given rom.2 from a folder holding both images and the disk image.
+- Read from the code and the user's files, then shown in a test: a new instance takes the first rom.2 it finds, the
+  app folder's copy; the one chosen after is the same image and isn't read, so the waves were sought beside the app
+  folder's copy alone. Until v499 rom.4, found beside the chosen one, was the second place.
+- The fix keeps every path an image is taken from and seeks the disk image beside each
+  ({#presets-beside-every-copy}). The test that shows it is a fresh run of VSynthEmuProjectTest, seen red first with
+  the user's own message.
+- Found on the way: the project's own `firmware/unpacked` disk image had gone that morning (likely moved to the user's
+  folder by Finder); unpacked again from the update, byte for byte the user's.

@@ -142,15 +142,21 @@ public:
         const std::lock_guard<std::mutex> hold(lock_);
         return loaded_;
     }
+    // v652: every path taken, the first the one loaded
+    std::vector<std::string> paths() {
+        const std::lock_guard<std::mutex> hold(lock_);
+        return taken_;
+    }
 
 private:
     const KnownImage& image_;             // the image it holds
     bool (*load_)(const char*);           // its tables from a file of it
-    std::mutex lock_;                     // one take at a time; guards the four below
+    std::mutex lock_;                     // one take at a time; guards the five below
     std::atomic<bool> ready_ { false };   // set once every table is in, and never cleared
     uint64_t digest_ = 0;                 // the image's bytes, by xtfile::fnv
     std::string loaded_;                  // the file the tables came from
     std::string lastTaken_;               // not read again: a new instance finding the same path costs nothing
+    std::vector<std::string> taken_;      // v652: each path taken, once, in the order taken (files beside a copy)
 };
 
 bool RomInUse::take(const std::string& path, std::string* why) {
@@ -172,6 +178,7 @@ bool RomInUse::take(const std::string& path, std::string* why) {
     if (loaded_.empty()) loaded_ = path;
     digest_ = file->digest;
     lastTaken_ = path;
+    if (std::ranges::find(taken_, path) == taken_.end()) taken_.push_back(path);
     ready_.store(true, std::memory_order_release);
     return true;
 }
@@ -190,3 +197,7 @@ bool xtSynthSetVc2Rom(const std::string& path, std::string* why) { return g_vc2.
 bool xtSynthVc2RomReady() { return g_vc2.ready(); }
 
 std::string xtSynthVc2RomPath() { return g_vc2.path(); }
+
+std::vector<std::string> xtSynthRomPaths() { return g_vsynth.paths(); }
+
+std::vector<std::string> xtSynthVc2RomPaths() { return g_vc2.paths(); }

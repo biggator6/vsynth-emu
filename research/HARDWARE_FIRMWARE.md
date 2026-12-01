@@ -1546,6 +1546,46 @@ stage time (+0x6c) and the onset level (+0x58).
 - the TVA's level, pan and LFO terms (the plugin uses level 1, centre pan,
   no LFO; velocity stays a linear gain). (Done in v114.)
 
+### The preset waves sought beside every copy of the firmware (2026-12-01, v652) {#presets-beside-every-copy}
+
+**The user's report** (2026-12-01): in REAPER the V-Synth instrument, given rom.2 from a folder that holds both images
+and the disk image (`~/tmp/WORKING_BUILD`), no longer found the disk image for a project's wave links (.w00): "no disk
+image with the V-Synth's preset waves beside the firmware". It had worked with loaded projects before.
+- **Where the disk image was sought** (v600, PluginPresetWaves.cpp): `V-SynthXTDiskImage.bin.0.bin` beside rom.2's path,
+  then beside rom.4's, each the path the image's tables were first loaded from in the process (`xtFwRomPath`,
+  `xtSynthVc2RomPath`). No setting names it and nothing chooses it.
+- **Why it missed.** A new instance seeks rom.2 in a fixed order (PluginRom.cpp, `romPlaces`): VSE_XT_ROM, beside the
+  plugin's bundle, the app folder (`~/Library/Application Support/V-Synth Emu`), then the one last chosen (the
+  settings' `romPath`). The user's app folder held a copy of rom.2 (Nov 4) with no disk image beside it, so every
+  process took that copy first. The one then chosen is the same image, so it's taken with nothing read
+  (`RomInUse::take`, v173) and the first path stays. The disk image was sought beside the app folder's copy alone.
+- **Why it worked before v499.** The instrument sought rom.4 too, beside each place rom.2 is sought, and found it beside
+  the settings' `romPath` in WORKING_BUILD; the disk image beside rom.4 was the second place. From v499
+  ({#one-mode-a-build}) the V-Synth's build seeks no rom.4, so that place was always empty, and the report followed
+  the first build with v499 installed (2026-11-30).
+- **The fix.** `RomInUse` keeps every path it takes, each once, in order (`xtSynthRomPaths`, `xtSynthVc2RomPaths`), and
+  the preset waves are sought beside each (`imagePaths`): rom.2's, the one loaded first, then rom.4's. A copy chosen
+  later is sought beside too, so the image beside the folder the user chose is found. Nothing read into the tables
+  changed, and the firmware's calls read the path they did.
+- **The check** (VSynthEmuProjectTest, `givenAfterAnotherCopy`): a fresh run of itself, its app folder holding a link to
+  rom.2 and no disk image, given rom.2 in a folder of its own with the disk image beside it, then a .w00 loaded. Seen
+  red before the fix with the user's words ("first <the app folder's copy>; given; link not loaded: ... no disk image
+  with the V-Synth's preset waves beside the firmware"), 55 of 56; after it, 56 of 56. Its plants:
+  `project-presets-first-taken` (only the first path kept) and `project-presets-first-sought` (only the first sought
+  beside), panel_muts.txt's kind `project`. `mutate_panel.py` with the 63 plants the changed files reach (the
+  `project-`, `save-` and `save-as-` names, the `rom-`, `rom4-` and `waves-` names, the two new): 63 planted, 0
+  missed, each kind clean first; `mutate_tone.py` and `mutate_vc2.py --changed HEAD`: no plant of theirs changed.
+  verify.sh clean (A/B 4/4 identical against c9b6b0c, every test, auval 763 and 1333).
+- **The project's own copy.** `firmware/unpacked/V-SynthXTDiskImage.bin.0.bin` had gone at 09:12:24 the same morning
+  (at 09:05 a session had compared it with a fresh unpack, the same; no Claude session ran anything between 09:06 and
+  09:16; WORKING_BUILD's folder changed in the same second, likely a Finder move). Unpacked again from
+  `firmware/extracted/` by `unpack_firmware.py`, byte for byte WORKING_BUILD's (65,536,000 bytes).
+- [gap] The VC-2's waves (PluginRom.cpp's `seekWaves`) are still sought beside rom.4's first path (then the plugin's
+  places): a process that took a copy of rom.4 with no disk image beside it first wouldn't find the one beside a copy
+  chosen later. Not met in the user's setup, where rom.4 comes from beside the last rom.2 chosen.
+- [gap] Not yet played in the user's REAPER: the build with v652 has to be installed and REAPER started again, since the
+  first image is kept for the process.
+
 ### The first release, prepared as a draft (2026-12-01, v651) {#release-prepared}
 
 **The user's** "Yes, prepare it" (2026-12-01), after the split (VC2_MODE_PLAN.md step 6, done): the Mac's AU and VST3
