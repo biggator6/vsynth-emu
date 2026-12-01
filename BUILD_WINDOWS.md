@@ -15,7 +15,8 @@ GitHub can build the same, with no Visual Studio on your PC (v494). The workflow
 `.github/workflows/windows-vst3.yml` runs this page's steps 1, 2, 3, 5 and 6 and 8's build on one of GitHub's Windows
 machines, with Visual Studio 2022. It runs on each push to `master` that changes `plugin/`, JUCE or the workflow, and by hand from the
 repository's Actions tab ("Windows VST3", then "Run workflow"). A run takes about 18 minutes; the first to build was
-46293509627 (v497, 2026-11-29). Its last step lists each file it kept with its size.
+46293509627 (v497, 2026-11-29). Its last step lists each file it kept with its size. A release
+(`.github/workflows/release.yml`, v651) runs the same build and puts its VST3s in the release's Windows zip.
 
 Each run's page keeps two artifacts for 14 days, each a zip:
 

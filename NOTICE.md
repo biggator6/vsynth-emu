@@ -7,8 +7,11 @@ published by the Free Software Foundation (`LICENSE`). It comes with no warranty
 
 ## What isn't covered
 
-- **Roland's firmware.** The firmware is Roland's copyright and isn't part of this project. The code reads tables and programs at run time
-  from your own `firmware/unpacked/V-SynthXT.rom.2.bin`, and runs some of it in an SH-4 interpreter. You need your own copy.
+- **Roland's firmware.** The firmware is Roland's copyright and isn't part of this project or its releases. The code reads tables and
+  programs at run time from your own `V-SynthXT.rom.2.bin` (and, for the VC-2, `V-SynthXT.rom.4.bin` and `V-SynthXTDiskImage.bin.0.bin`),
+  and runs some of it in an SH-4 interpreter. You need your own copy.
+- **Roland's trademarks.** Roland, V-Synth, VariPhrase, COSM and VC-2 are trademarks of Roland Corporation. This project isn't affiliated
+  with Roland, and Roland doesn't endorse it.
 - **The manuals.** These are Roland's too, and they aren't in the repository.
 
 ## What it's built with

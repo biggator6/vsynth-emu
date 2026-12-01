@@ -738,6 +738,18 @@ A project's wave links v600 (2026-11-24, on claude/vsynth-files from vc2-mode dc
   VSynthEmuProjectTest (new, in verify.sh): slot 117 linked to preset 224 loads preset 224's settings (seen red with the
   slot taken for the preset), 11/11. The worktree needed analysis/projects linked for make_inputs.py's w358.bin.
 
+The first release, prepared v651 (2026-12-01, on vc2-mode after ee77e3a; the user's "Yes, prepare it";
+  HARDWARE_FIRMWARE.md {#release-prepared}): .github/workflows/release.yml, by hand with the version (0.1.0): the
+  version and its tag checked first, windows-vst3.yml called (workflow_call; its concurrency group by the caller's
+  name), the four Mac bundles on macos-15 universal for macOS 11 on (VSE_COPY_PLUGIN an option on macOS, ON as
+  before, off there), a zip a platform with RELEASE_NOTES.md (new: no ROM files or other Roland property, Roland's
+  trademarks, the images from the XT's update 2.02 by unpack_firmware.py, install, how far tested, licence) as
+  README.md, LICENSE, NOTICE.md (all three images, the trademarks) and PLUGIN_TRUST.md, then a draft release. Checked
+  locally: the workflow's Mac configure in build/release-mac, all four bundles x86_64 arm64, minos 11.0; PT_ARCH=x86_64
+  pt.sh (new PT_BIN, PT_ARCH) 4/4 and arm64 4/4; AB_FLAGS="-arch x86_64" ab.sh (new AB_FLAGS) 1/4, the three 48 kHz
+  cases -169 to -173 dB apart, identical at 44100 out: XtSinc's kernel by the system's std::sin, the ports bit for
+  bit ([gap] a sine of its own). Not run on GitHub yet: the release workflow runs only by hand, after a push.
+
 The effect named "V-Synth Emu VC-2", no Standalone v650 (2026-11-30, on vc2-mode after v499; the user's "proceed", and
   "Start at v650" for the plugin side's numbers; HARDWARE_FIRMWARE.md {#vc2-named-no-standalone}; VC2_MODE_PLAN.md
   step 6's d-7 and d-8): FxPlugin.cmake's PRODUCT_NAME "V-Synth Emu VC-2" (codes and bundle ID kept), the old "V-Synth

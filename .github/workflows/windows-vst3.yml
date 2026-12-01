@@ -10,6 +10,7 @@ name: Windows VST3
 
 on:
   workflow_dispatch:
+  workflow_call:   # v651: release.yml's Windows half, the same build
   push:
     branches: [master]
     paths:
@@ -21,8 +22,10 @@ on:
 permissions:
   contents: read
 
+# By the workflow's name, which in a call is the caller's (v651): a release's build never cancels a push's, nor one
+# of them the other
 concurrency:
-  group: windows-vst3-${{ github.ref }}
+  group: ${{ github.workflow }}-windows-vst3-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:

@@ -51,7 +51,7 @@ a plain file imported LITE), the writer then taking the file itself, v488; the e
   Checked by verify.sh's auval (from v499 each AU's parameter count its mode's) and buildid.sh.
 - `plugin/Platform.cmake` (v493; HARDWARE_FIRMWARE.md, "The plugin on Windows"; `BUILD_WINDOWS.md`): what differs by
   platform, included by CMakeLists.txt after `project()`: `VSE_COPY_PLUGIN`, both plugins' `COPY_PLUGIN_AFTER_BUILD`
-  (TRUE on macOS; on Windows an option, off), MSVC proper refused for clang-cl, `VSE_LTO` (JUCE's LTO flags, macOS
+  (on macOS an option, on, from v651, so a release's build installs nothing; on Windows an option, off), MSVC proper refused for clang-cl, `VSE_LTO` (JUCE's LTO flags, macOS
   only). `plugin/Tests/TestEnv.h` (v493): the tests' `setenv` and `unsetenv` on Windows, by `_putenv_s`. Checked on
   macOS by verify.sh (the build, the tests, auval); on Windows by BUILD_WINDOWS.md's build and tests.
 - The plugin's own MIDI ahead of the firmware's (v462; HARDWARE_FIRMWARE.md "rom.2's MIDI paths"; research/NEXT_ISSUES.md

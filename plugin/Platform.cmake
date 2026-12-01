@@ -23,6 +23,7 @@ if(WIN32)
     endif()
     set(VSE_LTO "")
 else()
-    set(VSE_COPY_PLUGIN TRUE)
+    # On by default, as it always was here; a release's build (release.yml, v651) turns it off and installs nothing
+    option(VSE_COPY_PLUGIN "Copy the built plugins into ~/Library/Audio/Plug-Ins" ON)
     set(VSE_LTO juce::juce_recommended_lto_flags)
 endif()

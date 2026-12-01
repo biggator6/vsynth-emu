@@ -1,0 +1,150 @@
+# A release, as a draft (v651; RELEASE_NOTES.md): the Mac's AU and VST3 bundles and the Windows VST3s, built here from
+# the commit it runs on, zipped with the notes, LICENSE, NOTICE.md and PLUGIN_TRUST.md, and put on a draft release
+# v<version>. Nothing is public until the draft is published by hand, on GitHub's Releases page.
+#
+# It reads no firmware, as windows-vst3.yml says: the images are Roland's and are never on GitHub, and nothing here
+# puts them in a zip. Run by hand from the Actions tab ("Release", then "Run workflow") with the version that
+# plugin/CMakeLists.txt's project() gives the plugins.
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "The version, as plugin/CMakeLists.txt's project() has it (0.1.0)"
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  # First, so a wrong one stops the run before its builds: the version given is the plugins' own, and no release has
+  # its tag yet
+  version:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write   # a draft is seen only with it
+    steps:
+      - name: The CMakeLists
+        uses: actions/checkout@v5
+
+      - name: The version, as the plugins have it
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          has=$(sed -n 's/^project(VSynthEmu VERSION \([0-9.]*\)).*/\1/p' plugin/CMakeLists.txt)
+          if [ "$has" != "${{ inputs.version }}" ]; then
+            echo "::error::the plugins are $has (plugin/CMakeLists.txt), not ${{ inputs.version }}"
+            exit 1
+          fi
+          if gh release view "v$has" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            echo "::error::a release v$has is there already: delete its draft first, or give another version"
+            exit 1
+          fi
+          echo "v$has, at $GITHUB_SHA"
+
+  # The same build as each push's (windows-vst3.yml), its VST3s kept as the artifact V-Synth-Emu-VST3-Windows
+  windows:
+    needs: version
+    uses: ./.github/workflows/windows-vst3.yml
+
+  # Both plugins' AU and VST3, universal (Apple silicon and Intel) for macOS 11 on, installed nowhere
+  # (VSE_COPY_PLUGIN off). Zipped here with ditto, which keeps the bundles' links and permissions, as an artifact's own
+  # zip wouldn't.
+  macos:
+    needs: version
+    runs-on: macos-15
+    timeout-minutes: 180
+    steps:
+      # The whole history: BuildId.cmake names the build by its newest "vNN:" commit
+      - name: The code, JUCE and the history
+        uses: actions/checkout@v5
+        with:
+          submodules: true
+          fetch-depth: 0
+
+      - name: The tools
+        run: |
+          xcodebuild -version
+          cmake --version
+
+      - name: Configure
+        run: >
+          cmake -S plugin -B build/plugin -DCMAKE_BUILD_TYPE=Release -DVSE_COPY_PLUGIN=OFF
+          "-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64" -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0
+
+      - name: Build
+        run: >
+          cmake --build build/plugin --parallel
+          --target VSynthEmu_AU VSynthEmu_VST3 VSynthEmuFx_AU VSynthEmuFx_VST3
+
+      - name: Zip
+        run: |
+          set -euo pipefail
+          name="V-Synth-Emu-${{ inputs.version }}-macOS"
+          mkdir -p "out/$name"
+          for made in build/plugin/VSynthEmu_artefacts/Release build/plugin/VSynthEmuFx_artefacts/Release; do
+            cp -R "$made"/AU/*.component "$made"/VST3/*.vst3 "out/$name/"
+          done
+          cp RELEASE_NOTES.md "out/$name/README.md"
+          cp LICENSE NOTICE.md PLUGIN_TRUST.md "out/$name/"
+          for f in "out/$name"/*/Contents/MacOS/*; do
+            echo "$(lipo -archs "$f"), macOS $(vtool -show-build "$f" | awk '/minos/{print $2}' | sort -u | tr '\n' ' '): $f"
+          done
+          ditto -c -k --keepParent "out/$name" "out/$name.zip"
+          ls -l out/*.zip
+
+      - name: Keep the zip
+        uses: actions/upload-artifact@v6
+        with:
+          name: V-Synth-Emu-macOS
+          path: out/*.zip
+          retention-days: 14
+          if-no-files-found: error
+
+  # Both zips onto a draft release v<version> at this run's commit, the notes as its text
+  draft:
+    needs: [windows, macos]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: The notes and the licence
+        uses: actions/checkout@v5
+
+      - name: The Windows VST3s
+        uses: actions/download-artifact@v8
+        with:
+          name: V-Synth-Emu-VST3-Windows
+          path: dl/windows
+
+      - name: The macOS zip
+        uses: actions/download-artifact@v8
+        with:
+          name: V-Synth-Emu-macOS
+          path: dist
+
+      - name: The Windows zip
+        run: |
+          set -euo pipefail
+          name="V-Synth-Emu-${{ inputs.version }}-Windows-VST3"
+          mkdir -p "$name"
+          cp -R dl/windows/*.vst3 "$name/"
+          cp RELEASE_NOTES.md "$name/README.md"
+          cp LICENSE NOTICE.md PLUGIN_TRUST.md "$name/"
+          zip -r -q "dist/$name.zip" "$name"
+          ls -l dist
+
+      - name: The draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="v${{ inputs.version }}"
+          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --draft --target "$GITHUB_SHA" \
+            --title "V-Synth Emu ${{ inputs.version }}" --notes-file RELEASE_NOTES.md dist/*.zip

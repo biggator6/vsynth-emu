@@ -16,8 +16,8 @@ Only do this for files from a source you trust. These marks are what protect you
 | Effect, VST3 | `~/Library/Audio/Plug-Ins/VST3/V-Synth Emu VC-2.vst3` | `C:\Program Files\Common Files\VST3\V-Synth Emu VC-2.vst3` |
 
 On macOS, the same folders under `/Library` (no `~`) install for every user of the Mac. Each `.component` and
-`.vst3` is a folder (a bundle): copy and treat it whole. The project doesn't publish a Windows build yet, so the
-Windows part applies to a VST3 built on Windows from this project. Until v650 the effect was named "V-Synth Emu
+`.vst3` is a folder (a bundle): copy and treat it whole. A release on the project's GitHub Releases page has a zip
+for macOS and one for Windows, with these bundles in it; a copy built from the source is the same. Until v650 the effect was named "V-Synth Emu
 FX": a build from v650 on takes that name's copies out of the folders above as it installs, and a copy anywhere else
 is best removed, as the host would list the effect twice.
 

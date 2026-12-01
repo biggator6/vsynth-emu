@@ -1,0 +1,61 @@
+# V-Synth Emu
+
+Two plugins that play sound through ports of the Roland V-Synth XT's own firmware:
+
+- **V-Synth Emu**, an instrument: the V-Synth XT's synth, with its VariPhrase players, oscillators, COSM filters,
+  envelopes, LFOs and effects.
+- **V-Synth Emu VC-2**, an effect: the VC-2 Vocal Designer card. Put it on a track with a voice and play it with MIDI.
+
+## This release contains no Roland property
+
+There are no ROM files in this release, and no firmware, disk image, waves, patches, manuals or any other Roland
+property. The plugins are code I wrote from what the firmware does. They read the firmware from your own copy of it,
+at run time, and stay silent until they have it. I can't supply the images.
+
+Roland, V-Synth, VariPhrase, COSM and VC-2 are trademarks of Roland Corporation. This project isn't affiliated with
+Roland, and Roland doesn't endorse it.
+
+## What you need
+
+The three images unpacked from the V-Synth XT's system update, version 2.02 (`V-SynthXT.rom` and
+`V-SynthXTDiskImage.bin` in its "Update Files" folder). The unpacker is in the source,
+`research/ghidra_scripts/unpack_firmware.py`, and needs Python 3:
+
+```
+python3 unpack_firmware.py "V-SynthXT.rom" unpacked
+python3 unpack_firmware.py "V-SynthXTDiskImage.bin" unpacked
+```
+
+It writes `V-SynthXT.rom.0.bin` to `V-SynthXT.rom.4.bin` and `V-SynthXTDiskImage.bin.0.bin` into `unpacked`. The
+instrument needs `V-SynthXT.rom.2.bin`. The VC-2 needs that one too, with `V-SynthXT.rom.4.bin` and
+`V-SynthXTDiskImage.bin.0.bin` in the same folder.
+
+## Installing
+
+**macOS** (11 or later, Apple silicon or Intel): copy `V-Synth Emu.component` and `V-Synth Emu VC-2.component` into
+`~/Library/Audio/Plug-Ins/Components`, and the two `.vst3` bundles into `~/Library/Audio/Plug-Ins/VST3`.
+
+**Windows** (64-bit): copy the two `.vst3` folders into `C:\Program Files\Common Files\VST3`. A host that reports a
+missing `VCRUNTIME140.dll` or `MSVCP140.dll` needs Microsoft's Visual C++ Redistributable (x64). Keep the images in a
+folder whose path has no accented letters: the plugin opens them through the C library, which reads such a path wrong
+on Windows.
+
+The plugins aren't signed with an Apple or Microsoft certificate, so macOS and Windows treat a downloaded copy as
+untrusted. [PLUGIN_TRUST.md](https://github.com/biggator6/vsynth-emu/blob/master/PLUGIN_TRUST.md) has the steps to
+clear that, and how to make a host rescan.
+
+Open the plugin in your host, click **ROM...** in the editor's header and choose `V-SynthXT.rom.2.bin`. The plugin
+remembers it, and finds rom.4 and the disk image beside it.
+
+## How far it's been tested
+
+I build and test on an Apple silicon Mac. There the ports are checked against the firmware itself, run in an SH-4
+interpreter, and the effect chip against recordings from my own XT. The Intel half of the Mac build has run only under Rosetta. The Windows build is made on GitHub's
+Windows machines and hasn't been played on a Windows PC yet, so I'd like to hear how it goes there.
+
+## Licence and source
+
+GPL-3.0 ([LICENSE](https://github.com/biggator6/vsynth-emu/blob/master/LICENSE)). The source is at
+https://github.com/biggator6/vsynth-emu, with JUCE as a submodule under the AGPLv3. The effect chip's port is checked
+against the ESP interpreter of The Usual Suspects' gearmulator (GPL-3.0).
+[NOTICE.md](https://github.com/biggator6/vsynth-emu/blob/master/NOTICE.md) has the credits.

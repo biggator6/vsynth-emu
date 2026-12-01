@@ -1546,7 +1546,38 @@ stage time (+0x6c) and the onset level (+0x58).
 - the TVA's level, pan and LFO terms (the plugin uses level 1, centre pan,
   no LFO; velocity stays a linear gain). (Done in v114.)
 
+### The first release, prepared as a draft (2026-12-01, v651) {#release-prepared}
+
+**The user's** "Yes, prepare it" (2026-12-01), after the split (VC2_MODE_PLAN.md step 6, done): the Mac's AU and VST3
+and the Windows VST3, with a notice that no ROM file or other Roland property is in it (the user, 2026-11-29).
+- **What a release is.** `.github/workflows/release.yml`, run by hand with the version `project()` gives the plugins
+  (0.1.0): the version checked first, and that no release has its tag; windows-vst3.yml's build, called
+  (`workflow_call`); the four Mac bundles on macos-15, universal (arm64 and x86_64) for macOS 11 on, installing
+  nothing (`VSE_COPY_PLUGIN`, an option on macOS from v651, ON as before); a zip each, the bundles with
+  RELEASE_NOTES.md as README.md, LICENSE, NOTICE.md and PLUGIN_TRUST.md (the Mac's by `ditto`, which keeps the
+  bundles' links and permissions); a draft release v<version> at the run's commit, RELEASE_NOTES.md its text.
+  Published by hand. No firmware is read, and none can be zipped: the runners have none.
+- **The notice.** RELEASE_NOTES.md: no ROM files, firmware, disk image, waves, patches, manuals or other Roland
+  property; Roland's trademarks, no affiliation; the images from the XT's system update 2.02 by
+  `research/ghidra_scripts/unpack_firmware.py`; how far each platform is tested. NOTICE.md the same on the firmware
+  (all three images now) and the trademarks.
+- **Checked here.** The release's Mac build, locally (`build/release-mac`, the workflow's configure line): all four
+  bundles and VSynthEmuTest built, each `x86_64 arm64`, minos 11.0 in both slices (vtool), no availability error,
+  signed ad hoc (the AUs linker-signed, as the local builds'), 10 minutes with ccache.
+- **Intel, under Rosetta.** `AB_FLAGS="-arch x86_64" ab.sh HEAD` (v651: flags for the tree's XtSynth build alone):
+  1/4 identical, the three 48 kHz cases -169.3 to -173.0 dB apart from the arm64 build's, first at frames 3082 to
+  6402; the same three rendered at 44100 out, identical, byte for byte. So the ports are bit for bit the same on
+  Intel, and what differs is XtSinc, the plugin's own rate converter to the host's rate (not a port): its kernel is
+  made in double with the system's `std::sin`, whose last bit differs between the two architectures' libm, and a
+  kernel value's float rounding with it. With `-mfma` too the difference grows (-144 dB, from frame 123), so it isn't
+  the arm64 build's fused multiply-adds. The plugin end to end: `PT_BIN=build/release-mac/VSynthEmuTest
+  PT_ARCH=x86_64 pt.sh` (v651) 4/4 bit-identical against XtSynth, both in the x86_64 slice under Rosetta; `arm64`
+  4/4 the same. [gap] Not loaded in a host on an Intel Mac, nor auval run on the x86_64 slice (auval reads only what's
+  installed, and this build installs nothing). [gap] XtSinc's kernel from a sine of its own would make the converter the
+  same on every platform (Windows' UCRT has its own libm too); left as it is for this release.
+
 ### The effect named "V-Synth Emu VC-2", and no Standalone (2026-11-30, v650) {#vc2-named-no-standalone}
+
 
 **The user's decisions** d-7 and d-8 (2026-11-26, VC2_MODE_PLAN.md step 6), made after v499 ({#one-mode-a-build}) on
 the user's "proceed"; the plugin side's versions from v650 (the user's "Start at v650").
