@@ -2,7 +2,6 @@
 #include "PluginPresetWaves.h"
 #include "XtEncoded.h"
 #include "XtPresetWaves.h"
-#include <algorithm>
 #include <filesystem>
 #include <fstream>
 #include <mutex>
@@ -11,17 +10,6 @@
 namespace {
 // Where the unpacker leaves it, beside both images (research/ghidra_scripts/unpack_firmware.py; PluginRom.cpp's name)
 constexpr const char* kDiskImageName = "V-SynthXTDiskImage.bin.0.bin";
-
-// v652: every path the images were taken from, each once: rom.2's, the one its tables came from first, then rom.4's.
-// Until v652 rom.2's first path alone, and rom.4's: a host's new instance takes the first copy of rom.2 it finds (the
-// app folder's), the copy the user then chooses is the same image and isn't read, and the disk image beside the chosen
-// one was found only by way of rom.4 beside it, which from v499 the V-Synth's build never seeks.
-std::vector<std::string> imagePaths() {
-    std::vector<std::string> out = xtSynthRomPaths();
-    for (const std::string& p : xtSynthVc2RomPaths())
-        if (std::ranges::find(out, p) == out.end()) out.push_back(p);
-    return out;
-}
 
 class PresetWavesInUse {
 public:
@@ -42,11 +30,14 @@ public:
     }
 
 private:
-    // The image, sought once for each set of the images' paths (imagePaths), beside each in turn, and again at each
-    // link while none is taken (v653: a miss kept for the process left the user's AU without the image put beside
-    // its rom.2 after it first looked)
+    // The image, sought once for each set of the images' paths, beside each in turn, and again at each link while none
+    // is taken (v653: a miss kept for the process left the user's AU without the image put beside its rom.2 after it
+    // first looked).  v652: every path the images were taken from, rom.2's first, then rom.4's.  Until v652 rom.2's
+    // first path alone, and rom.4's: a host's new instance takes the first copy of rom.2 it finds (the app folder's),
+    // the copy the user then chooses is the same image and isn't read, and the disk image beside the chosen one was
+    // found only by way of rom.4 beside it, which from v499 the V-Synth's build never seeks.
     bool found(std::string* why) {
-        const std::vector<std::string> beside = imagePaths();
+        const std::vector<std::string> beside = xtImagePathsOnce(xtSynthRomPaths(), xtSynthVc2RomPaths());
         if (beside != soughtBeside_ || path_.empty()) {
             soughtBeside_ = beside;
             path_.clear();

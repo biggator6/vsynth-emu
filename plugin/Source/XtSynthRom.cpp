@@ -201,3 +201,9 @@ std::string xtSynthVc2RomPath() { return g_vc2.path(); }
 std::vector<std::string> xtSynthRomPaths() { return g_vsynth.paths(); }
 
 std::vector<std::string> xtSynthVc2RomPaths() { return g_vc2.paths(); }
+
+std::vector<std::string> xtImagePathsOnce(std::vector<std::string> first, const std::vector<std::string>& then) {
+    for (const std::string& p : then)
+        if (std::ranges::find(first, p) == first.end()) first.push_back(p);
+    return first;
+}

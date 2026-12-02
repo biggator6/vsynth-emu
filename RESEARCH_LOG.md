@@ -4505,3 +4505,9 @@ Round-2 recordings.  First build-out after that: real-time granular port
 - v653: the user's AU still gave the error while the VST3 worked. The AU loaded was v652's; the two formats keep their
   own state, and the search kept a miss for as long as the paths didn't change. The AU had looked before the user put
   the disk image in the app folder. Now sought again while none is taken ({#presets-miss-not-kept}).
+- Then the release: verify.sh --full, the push, release.yml's second run, its zips read for firmware (none), and
+  v0.1.0 published at the user's word; the records pushed after.
+- v654: the gap v652 left on the VC-2's side, its waves sought beside rom.4's first copy alone. Shown red in two fresh
+  runs of VSynthEmuRomTest (rom.4 from the app folder at the start, rom.2 or rom.4 then chosen beside the disk
+  image), then sought beside every copy of either image, the merge shared with the preset waves'
+  ({#vc2-waves-beside-every-copy}).

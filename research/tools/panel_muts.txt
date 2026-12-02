@@ -181,7 +181,14 @@ rom4-no-patchfiles|&& vc2LoadOsMidi(path) && vc2LoadPatchFiles(path)\n|&& vc2Loa
 rom4-no-system|&& vc2LoadPatchFiles(path)\n           && vc2LoadSystem(path);|&& vc2LoadPatchFiles(path);|plugin/Source/XtSynthRom.cpp|rom-image
 # v504: the VC-2's waves at the plugin's start, rom.4's own load on the disk image beside rom.4 (VSynthEmuRomTest)
 waves-not-sought|        firstTaken(cand, takeVc2);\n    }\n    seekWaves();|        firstTaken(cand, takeVc2);\n    }|plugin/Source/PluginRom.cpp|rom-image
-waves-not-beside|    juce::StringArray cand(juce::File(juce::String::fromUTF8(rom4.c_str())).getSiblingFile(kDiskImageName)\n                               .getFullPathName());|    juce::StringArray cand;|plugin/Source/PluginRom.cpp|rom-image
+waves-not-beside|xtImagePathsOnce(xtSynthVc2RomPaths(), xtSynthRomPaths()))|std::vector<std::string>{})|plugin/Source/PluginRom.cpp|rom-image
+# v654: the disk image sought beside every copy of rom.4 the process was given, then of rom.2 (fresh runs, each
+# starting with the app folder's rom.4, then given rom.2 or rom.4 from beside the image): rom.4's first alone, as
+# before v654; rom.2's unsought; rom.4's later copies unsought; the merge's second list dropped.
+waves-rom4-first-alone|xtImagePathsOnce(xtSynthVc2RomPaths(), xtSynthRomPaths())|std::vector<std::string>{ xtSynthVc2RomPath() }|plugin/Source/PluginRom.cpp|rom-image
+waves-rom2-unsought|xtImagePathsOnce(xtSynthVc2RomPaths(), xtSynthRomPaths())|xtImagePathsOnce(xtSynthVc2RomPaths(), {})|plugin/Source/PluginRom.cpp|rom-image
+waves-rom4-copies-unsought|xtImagePathsOnce(xtSynthVc2RomPaths(), xtSynthRomPaths())|xtImagePathsOnce({ xtSynthVc2RomPath() }, xtSynthRomPaths())|plugin/Source/PluginRom.cpp|rom-image
+images-then-dropped|        if (std::ranges::find(first, p) == first.end()) first.push_back(p);|        (void)p;|plugin/Source/XtSynthRom.cpp|rom-image
 waves-no-rom4-path|std::string xtSynthVc2RomPath() { return g_vc2.path(); }|std::string xtSynthVc2RomPath() { return {}; }|plugin/Source/XtSynthRom.cpp|rom-image
 waves-not-published|        ready_.store(waves_.get(), std::memory_order_release);|        ready_.store(nullptr, std::memory_order_release);|plugin/Source/Vc2WavesInUse.cpp|rom-image
 waves-not-stoppable|        const Sh4StopScope scope(stop_);\n||plugin/Source/Vc2WavesInUse.cpp|rom-image
@@ -309,7 +316,7 @@ project-findwave-links|f.hasFileExtension("vpw;wav;w00")|f.hasFileExtension("vpw
 # v652: the disk image sought beside every rom.2 the process was given, its first copy the app folder's (a fresh run):
 # only the first path kept, or only the first sought beside.
 project-presets-first-taken|    if (std::ranges::find(taken_, path) == taken_.end()) taken_.push_back(path);|    if (taken_.empty()) taken_.push_back(path);|plugin/Source/XtSynthRom.cpp|project
-project-presets-first-sought|    std::vector<std::string> out = xtSynthRomPaths();|    std::vector<std::string> out = xtSynthRomPaths();\n    out.resize(std::min<size_t>(out.size(), 1));|plugin/Source/PluginPresetWaves.cpp|project
+project-presets-first-sought|        const std::vector<std::string> beside = xtImagePathsOnce(xtSynthRomPaths(), xtSynthVc2RomPaths());|        std::vector<std::string> beside = xtImagePathsOnce(xtSynthRomPaths(), xtSynthVc2RomPaths());\n        if (beside.size() > 1) beside.resize(1);|plugin/Source/PluginPresetWaves.cpp|project
 # v653: a miss not kept: a link missed, the disk image put beside the rom.2 taken, the link again (a fresh run).
 project-presets-miss-kept|        if (beside != soughtBeside_ \|\| path_.empty()) {|        if (beside != soughtBeside_) {|plugin/Source/PluginPresetWaves.cpp|project
 save-through|keepingThrough(xtArpPatchIds(xtWithMsmIds(xtPatchIds(c), c.msm), c.arp, c.arpPattern), c, store), p);|xtArpPatchIds(xtWithMsmIds(xtPatchIds(c), c.msm), c.arp, c.arpPattern), p);|plugin/Source/PluginPatchSave.cpp|project

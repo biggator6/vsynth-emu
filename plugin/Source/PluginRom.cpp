@@ -54,15 +54,19 @@ void VSynthEmuProcessor::findRom() {
     setStatus("No ROM: choose V-SynthXT.rom.2.bin, or put it next to the plugin");
 }
 
-// The disk image the VC-2's waves load from (v504), once rom.4 is in and none is taken: beside rom.4, where the unpacker
-// leaves both, then the places.  Taken, rom.4's own load of the waves runs on it on a thread of its own
+// The disk image the VC-2's waves load from (v504), once rom.4 is in and none is taken: beside each copy of rom.4 the
+// process was given, where the unpacker leaves both, then each of rom.2's, then the places.  v654: beside rom.4's first
+// copy alone until then, so a start that took the app folder's, with no disk image there, never found the one beside a
+// copy of either image chosen later.  Taken, rom.4's own load of the waves runs on it on a thread of its own
 // (Vc2WavesInUse.h), so the start isn't held up.  Quiet: a file there that isn't a disk image with the VC-2's files is
 // passed over, and the VC-2 has no waves.
 static void seekWaves() {
     if (!xtSynthVc2RomReady() || vc2WavesTaken()) return;
     const std::string rom4 = xtSynthVc2RomPath();
-    juce::StringArray cand(juce::File(juce::String::fromUTF8(rom4.c_str())).getSiblingFile(kDiskImageName)
-                               .getFullPathName());
+    juce::StringArray cand;
+    for (const std::string& image : xtImagePathsOnce(xtSynthVc2RomPaths(), xtSynthRomPaths()))
+        cand.addIfNotAlreadyThere(juce::File(juce::String::fromUTF8(image.c_str())).getSiblingFile(kDiskImageName)
+                                      .getFullPathName());
     addPlaces(cand, kDiskImageName, kDiskImageKey);
     firstTaken(cand, [&rom4](const juce::File& f) { return vc2TakeWaves(f.getFullPathName().toStdString(), rom4); });
 }

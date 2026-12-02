@@ -143,6 +143,7 @@ void vc2Alone(TestChecks& check, const juce::File& rom) {
 int romTest(const juce::File& rom, const juce::File& work) {
     TestChecks check { "rom" };
     vc2Alone(check, rom);
+    wavesBesideChosen(check, rom);   // v654, in fresh runs of their own folders
     VSynthEmuProcessor playing(PluginMode::vc2);   // the effect build's, which seeks rom.4 (v499)
     check(playing.setRomFile(rom), "the ROM should load");
     // before any other instance's search could (v451: the parameters' own, vc2FindRomEarly, now finds it from the
@@ -181,7 +182,9 @@ int main(int argc, char** argv) {
                     p.hasVc2Rom() ? "yes" : "no", vc2TablesIn() ? "in" : "out", vc2WavesStatus().c_str());
         return 0;
     }
-    if (argc == 3)
-        if (const int said = wavesChild(argv[2]); said >= 0) return said;   // RomWavesTest.cpp's fresh runs
+    if (argc == 3)   // RomWavesTest.cpp's fresh runs
+        if (const int said = wavesChild(argv[2], juce::File::getCurrentWorkingDirectory().getChildFile(argv[1]));
+            said >= 0)
+            return said;
     return testMain(argc, argv, "rom", romTest);
 }

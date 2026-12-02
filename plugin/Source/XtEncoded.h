@@ -54,6 +54,9 @@ std::string xtSynthVc2RomPath();
 // another path is taken with nothing read, and what sits beside it (the disk image) is sought there too
 std::vector<std::string> xtSynthRomPaths();
 std::vector<std::string> xtSynthVc2RomPaths();
+// v654: `first`'s paths, then each of `then`'s not among them: where a file beside the images is sought, the preset
+// waves' disk image beside rom.2's copies first (PluginPresetWaves.cpp), the VC-2's beside rom.4's (PluginRom.cpp)
+std::vector<std::string> xtImagePathsOnce(std::vector<std::string> first, const std::vector<std::string>& then);
 
 // Encodes planar float channels at `sampleRate`.  type: 1 SOLO, 3 BACKING,
 // 5 ENSEMBLE; depth: Encode Depth 0..127 (multi-band attack detection).

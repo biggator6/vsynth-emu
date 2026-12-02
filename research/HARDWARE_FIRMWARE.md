@@ -1546,6 +1546,40 @@ stage time (+0x6c) and the onset level (+0x58).
 - the TVA's level, pan and LFO terms (the plugin uses level 1, centre pan,
   no LFO; velocity stays a linear gain). (Done in v114.)
 
+### The VC-2's waves sought beside every copy of the firmware (2026-12-01, v654) {#vc2-waves-beside-every-copy}
+
+**The gap** (v652's, {#presets-beside-every-copy}; the user's "Yes, fix it", 2026-12-01): the VC-2 effect's waves were
+sought as the V-Synth's preset waves were before v652, beside the first copy alone.
+- **Where they were sought** (v504, PluginRom.cpp's `seekWaves`): `V-SynthXTDiskImage.bin.0.bin` beside the path rom.4's
+  tables came from (`xtSynthVc2RomPath`), then the places: beside the plugin, the app folder, the setting nothing
+  offers (`vc2DiskImagePath`). It runs at the start once rom.4 is in, and again at each rom.2 or rom.4 chosen while no
+  disk image is taken; one taken is kept for the process.
+- **How it missed.** A start takes rom.4 from the first place it's found: beside each place rom.2 is sought, then
+  rom.4's own places, the app folder among them. With a copy of rom.4 in the app folder and no disk image there, and
+  no rom.2 found beside one (none in the app folder, no `romPath` kept), the start takes the app folder's copy and no
+  waves. rom.2 chosen later, in a folder with rom.4 and the disk image: rom.4 is in, so none is sought beside it, and
+  the image was sought beside the app folder's copy alone. rom.4 chosen later from there: the same image, taken with
+  nothing read (`RomInUse::take`), its path not the one loaded, so not sought beside either.
+- **The fix.** The disk image is sought beside every copy of rom.4 the process was given, the first first, then beside
+  every copy of rom.2 (`xtSynthVc2RomPaths`, `xtSynthRomPaths`, v652's), then the places. The two lists are merged by
+  one function, `xtImagePathsOnce` (XtSynthRom.cpp), which the preset waves' search now calls too, rom.2's first:
+  PluginPresetWaves.cpp's `imagePaths` (v652) moved there, its order the same. rom.4's tables and the path the waves'
+  load runs on (`xtSynthVc2RomPath`) are as they were.
+- **The check** (VSynthEmuRomTest, `wavesBesideChosen` in RomWavesTest.cpp): two fresh runs of itself, each in an app
+  folder of its own (a folder of the run's, set by VSE_APP_DIR and given back) holding a link to rom.4 alone; each
+  starts a VC-2 processor, then is given rom.2 (`setRomFile`) or rom.4 (`setVc2RomFile`) from beside the disk image,
+  and says where its rom.4 came from and whether waves are taken. Seen red before the fix in both ("start: rom.4 from
+  the app folder, no waves; chosen yes, no waves"), 30 of 32; after it, 32 of 32, and VSynthEmuProjectTest 59 of 59.
+  Its plants (panel_muts.txt, kind `rom-image`): `waves-rom4-first-alone` (the search before v654),
+  `waves-rom2-unsought`, `waves-rom4-copies-unsought`, `images-then-dropped`; `waves-not-beside` and
+  `project-presets-first-sought` moved with the code. `mutate_panel.py` with the 64 plants of the changed files and
+  the `project-`, `save-` and `save-as-` names: 64 planted, 0 missed, each kind clean first; `mutate_tone.py` and
+  `mutate_vc2.py --changed HEAD`: none of theirs changed. verify.sh clean (fcheck as baseline, A/B 4/4 identical,
+  every test, auval 763 and 1333).
+- **A hook's refusal.** lesson-checks' `cpp-no-getenv-in-product` refused `std::getenv` in `plugin/Tests/TestAppDir.h`
+  (a nested TestAppDir giving the folder before back), a test header no shipped binary includes: marked wrong
+  (e4af48b7) and logged in workflow-bugs.md. The children's folders are the run's own sub-folders instead.
+
 ### The preset waves sought again after a miss (2026-12-01, v653) {#presets-miss-not-kept}
 
 **The user's report** (2026-12-01, REAPER started 11:23 with v652 installed): "I'm still having issues with the AUi in
@@ -1606,9 +1640,11 @@ image with the V-Synth's preset waves beside the firmware". It had worked with l
   (at 09:05 a session had compared it with a fresh unpack, the same; no Claude session ran anything between 09:06 and
   09:16; WORKING_BUILD's folder changed in the same second, likely a Finder move). Unpacked again from
   `firmware/extracted/` by `unpack_firmware.py`, byte for byte WORKING_BUILD's (65,536,000 bytes).
-- [gap] The VC-2's waves (PluginRom.cpp's `seekWaves`) are still sought beside rom.4's first path (then the plugin's
+- ~~[gap] The VC-2's waves (PluginRom.cpp's `seekWaves`) are still sought beside rom.4's first path (then the plugin's
   places): a process that took a copy of rom.4 with no disk image beside it first wouldn't find the one beside a copy
-  chosen later. Not met in the user's setup, where rom.4 comes from beside the last rom.2 chosen.
+  chosen later. Not met in the user's setup, where rom.4 comes from beside the last rom.2 chosen.~~ Closed in v654
+  ({#vc2-waves-beside-every-copy}): seen red in a fresh run (a start with the app folder's rom.4, then rom.2 or rom.4
+  chosen from beside the disk image, no waves), and sought beside every copy of either image since.
 - Played in the user's REAPER (2026-12-01): "The VSTi (v652) works fine"; the AUi gave the same error, a miss kept for
   the process, fixed in v653 ({#presets-miss-not-kept}, c2f8677), after which "AU validated to be working". Closed;
   VSynthEmuProjectTest's `givenAfterAnotherCopy` and `imageAfterMiss` guard both.

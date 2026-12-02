@@ -738,6 +738,19 @@ A project's wave links v600 (2026-11-24, on claude/vsynth-files from vc2-mode dc
   VSynthEmuProjectTest (new, in verify.sh): slot 117 linked to preset 224 loads preset 224's settings (seen red with the
   slot taken for the preset), 11/11. The worktree needed analysis/projects linked for make_inputs.py's w358.bin.
 
+The VC-2's waves beside every copy of the firmware v654 (2026-12-01, on vc2-mode after 56397d2; the user's "Yes, fix
+  it", v652's [gap]; HARDWARE_FIRMWARE.md {#vc2-waves-beside-every-copy}): PluginRom.cpp's seekWaves sought the disk
+  image beside rom.4's first copy alone, so a start that took the app folder's rom.4 (no disk image there) never found
+  the one beside rom.2 or rom.4 chosen later. Now beside every copy of rom.4, then of rom.2, then the places; the merge
+  is xtImagePathsOnce (XtSynthRom.cpp), PluginPresetWaves.cpp's imagePaths moved there. VSynthEmuRomTest's
+  wavesBesideChosen (fresh runs --waves-after-rom2 and --waves-after-rom4, each its own app folder with rom.4 alone):
+  red 30/32 ("chosen yes, no waves"), then 32/32; VSynthEmuProjectTest 59/59. mutate_panel.py: the 64 plants of the
+  changed files and the project-/save- names, four new (waves-rom4-first-alone, waves-rom2-unsought,
+  waves-rom4-copies-unsought, images-then-dropped) and two moved with the code (waves-not-beside,
+  project-presets-first-sought): 64 planted, 0 missed. mutate_tone.py and mutate_vc2.py --changed: none of theirs.
+  verify.sh clean (A/B 4/4, every test, auval 763 and 1333). From v654 this repo's commits are biggator6's, with its GitHub noreply address (the user's choice,
+  2026-12-01; the earlier commits keep their names).
+
 The preset waves sought again after a miss v653 (2026-12-01, on vc2-mode after bef09c5, the README's after v652's
   26f9104; the user's "I'm still having issues with the AUi in Reaper. The VSTi (v652) works fine";
   HARDWARE_FIRMWARE.md {#presets-miss-not-kept}):
