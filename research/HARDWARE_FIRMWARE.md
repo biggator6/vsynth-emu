@@ -1581,6 +1581,40 @@ each falling back to the accent and some there (`outsideKeepsAccent`; `holdsColo
 `editor-colour-lower-details`, the one plant caught through that count, again: 39 of 39. mutate_tone.py and all 24
 mutate_vc2.py lists, --changed HEAD: none of theirs. VSynthEmuEditorTest 7879/7879 (7756 on the merged tree before).
 
+### Faster plant runs (2026-12-04, v660) {#faster-plant-runs}
+
+**The ask** (the user, 2026-12-04: "is there any way to speed up the plant run?", then "Yes, make them"): v657's
+102 WAVE page plants took 3 h, 106 s a plant, with nothing in the log until the end.
+
+**Measured first.** A plant is a rebuild of its test and a run of it. The rebuild of `VSynthEmuEditorTest` after one
+changed source took 41 s: 3 s compiling it and re-archiving the plugin's code, 38 s linking the test, as JUCE's
+`juce_recommended_lto_flags` give Release builds full link-time optimisation (`-flto`), which optimises the whole
+program again at every link. The run took 46–47 s, and the WAVE page's seven sections alone took the same 47 s: their
+encodes through the firmware are the test's time, and its other 7,500 checks almost none. So a run of the WAVE part
+alone, the first idea, saved nothing, and was taken out again (debug by measurement: one hypothesis, measured, dropped).
+
+**Now.** Three changes, the third the user's choice ("Plants' own build") between a build of their own and thin
+link-time optimisation with a cache for every build:
+- `TestChecks` (`TestChecks.h`): with `TEST_STOP_AT_FIRST` set, the first failure is said last on stderr and the
+  program ends with 1 at once (`endHere`, which `within` now shares). A caught plant's run ends at its first failed
+  check, and `mutate_panel.py`'s "caught" line, which gives the last line, now names that check, not the
+  interpreter's "sh4: stopped" (the gap logged at v655, workflow-bugs.md).
+- `Platform.cmake`'s `VSE_NO_LTO` (off unless asked) leaves JUCE's LTO flags out on macOS. `mutate_panel.py` builds
+  and runs in its own folder, `build/plugin-plants` (`panel_build.py`, `build()` moved there): `VSE_NO_LTO` on, no
+  plugin installed, configured and built whole on its first run (70 s, mostly from the compiler cache). There a
+  planted file's rebuild and relink take 4 s, and the editor test holds the same 7756/7756 in the same 47 s.
+- `mutate_panel.py` writes each plant's line to the log as the plant ends (`line_buffering`), and gives every run
+  `TEST_STOP_AT_FIRST`.
+
+The plugin as installed and `verify.sh`'s builds keep their link-time optimisation; only the plants' folder is built
+without it, which changes what a test sees no more than LTO does (the note on `VSE_LTO` in `Platform.cmake`).
+
+**The checks.** v657's 102 WAVE page plants run again through the changed runner, in `build/plugin-plants`: caught
+102, 0 missed, in 39 min 16 s, 23 s a plant against v657's 106 s (4.6 times as fast). Every caught line names the
+check that failed ("the Start Offset's line dragged to 44100 sets 44101", "the key's Start Offset and Current are one
+colour"), where v657's 102 all read "sh4: stopped". The run with nothing planted held there first, as the runner
+requires. lesson-checks' patch on the way (KWB-168, workflow-bugs.md) has its own selftest.
+
 ### Each block's own colour (2026-12-04, v658) {#block-colours}
 
 **The ask** (the user, 2026-12-04: "clicking on OSC1 would change everything related to OSC1 to its color.. OSC2 would

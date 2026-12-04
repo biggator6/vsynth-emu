@@ -4548,6 +4548,10 @@ Round-2 recordings.  First build-out after that: real-time granular port
 - Then the user: "you can build after merge with 658". v658 (Session 34's, below) merged into vc2-mode after v657,
   gated by what the merge reaches, on the user's choice; the whole tone list skipped for it, as neither version
   reaches a tone port.
+- v660, faster plant runs ({#faster-plant-runs}), measured before choosing: the WAVE page's part alone took the whole
+  test's 47 s (the firmware's encodes), so it was dropped; the cost was the 38 s link under JUCE's full LTO. The user
+  chose a build of the plants' own without it: v657's 102 plants 3 h before, 39 min after, each caught line naming its
+  check. A kit check had refused test-only code in plugin/Tests (it leaves out only a lower-case tests/): KWB-168.
 
 ### Session 34 (2026-12-04) — v658: each block's own colour
 

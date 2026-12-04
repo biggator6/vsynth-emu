@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 # mutate_panel.py [--editor] [name ...]: planted errors in the effects' panel, the values' text, the processor's wiring of them and the editor's layout (--editor: the editor- plants besides the names given),
 # each built into the test that should show it and run with its settings (VSynthEmuTest, or a test of its own: VSynthEmuEditorTest for the editor's layout, v196); about 30 s each, one at a time, and it edits
-# the sources in place while it does, restoring them.  One line each: caught, MISSED, or ERROR.  Needs build/plugin configured, and analysis/test_files.
+# the sources in place while it does, restoring them.  One line each, written as it ends: caught, MISSED, or ERROR.  Builds in its own folder (panel_build.py, v660: no link-time optimisation, nothing installed; configured and built whole on its first run), and needs analysis/test_files.
 import os, subprocess, sys
 from pathlib import Path
 import mutlist
+from panel_build import build, program   # its own build folder, without link-time optimisation (v660)
+sys.stdout.reconfigure(line_buffering=True)   # v660: each plant's line in the log as it ends, not all at the run's end
 REPO = os.path.abspath(os.path.dirname(os.path.abspath(__file__)) + '/../..')
 os.chdir(REPO)
 FP='plugin/Source/FxPanel.cpp'; PP='plugin/Source/PluginProcessor.cpp'; XV='plugin/Source/XtFxControl.cpp'; UP='plugin/Source/UiParts.h'
@@ -209,13 +211,8 @@ ENV={
  'fx-assign':{'TEST_FX':'1','TEST_BUS':'0,0,1,1'},
  'fx-mode':{'TEST_FX':'1','TEST_BUS':'0,0,2,0'},
 }
-SDK=os.environ.get('SDK','/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk')
 def binary(kind):   # the one test binary a kind's run starts (run)
     return ENV[kind].get('_bin','VSynthEmuTest')
-def build(targets):   # only those: each links the whole plugin, about 20 s, one after another (all eight: 173 s)
-    r=subprocess.run(['cmake','--build','build/plugin','--target',*targets,'-j','10'],
-                     capture_output=True,text=True,env=dict(os.environ,SDKROOT=SDK))
-    return r.stdout if r.returncode==0 else 'failed: '+r.stderr[-300:]
 # A name no plant has stops the run, as mutlist.plants does for the other runners: zsh's one word of many names, or a
 # name mistyped, planted nothing and ended "planted 0 missed 0", as a clean run reads (v657; workflow-bugs.md)
 unknown=sorted({a for a in sys.argv[1:] if not a.startswith('--')} - {m[0] for m in MUTS})
@@ -231,9 +228,9 @@ def run(kind):
             t=e.pop('_term'); g=f[:-4]+'_term'+t+'.vpw'
             subprocess.run([sys.executable,REPO+'/research/tools/vpdt_term.py',f,g,t],capture_output=True); f=g
     test=e.pop('_bin',None)   # a test binary of its own, given only the ROM
-    env=dict(os.environ)
+    env=dict(os.environ, TEST_STOP_AT_FIRST='1')   # v660: a caught plant ends at its first failure, said last
     env.update(e)
-    cmd=['build/plugin/'+test,ROM] if test else ['build/plugin/VSynthEmuTest',ROM,f,'60',m]
+    cmd=[program(test),ROM] if test else [program('VSynthEmuTest'),ROM,f,'60',m]
     return subprocess.run(cmd,capture_output=True,text=True,env=env,timeout=300)
 missed=0
 # ENV and MUTS are above; a build first, so the first error's time isn't the source's own.
