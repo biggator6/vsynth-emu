@@ -4529,3 +4529,6 @@ Round-2 recordings.  First build-out after that: real-time granular port
 - Left with the user: greying Add and Delete on LITE, and saying each edit's result on the status line (suggested,
   not chosen); a click on a ▼ putting Current on it (not the XT's way).
 - A tool fault logged in workflow-bugs.md: mutate_panel.py runs no plant and reports a clean run when no name matches.
+- v655 pushed (a761e60) after verify.sh --full. Then the user asked whether it needs a release: 0.1.1 prepared as
+  v656 ({#release-0-1-1}), the version and the release notes; no rerun of verify.sh, on the user's word that
+  nothing it covers had changed.

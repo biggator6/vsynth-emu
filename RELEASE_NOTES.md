@@ -15,6 +15,15 @@ at run time, and stay silent until they have it. I can't supply the images.
 Roland, V-Synth, VariPhrase, COSM and VC-2 are trademarks of Roland Corporation. This project isn't affiliated with
 Roland, and Roland doesn't endorse it.
 
+## What's new in 0.1.1
+
+- The VC-2 finds its waves beside any copy of the firmware you give it. In 0.1.0 it looked for the disk image only
+  beside the first copy of rom.4 it found. If that copy was in the plugin's own settings folder, with no disk image
+  there, the VC-2 had no waves, even after you chose a rom.2 that had all three images beside it.
+- The instrument's WAVE page shows an event edit as soon as you make it. Add draws a grey marker at the cursor, and
+  Delete removes the event's marker. When the encode finishes, an added event the XT accepts turns white. If the XT
+  refuses an edit, the marker goes back to how it was and the status line says why.
+
 ## What you need
 
 The three images unpacked from the V-Synth XT's system update, version 2.02 (`V-SynthXT.rom` and

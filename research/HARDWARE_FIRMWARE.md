@@ -1546,6 +1546,24 @@ stage time (+0x6c) and the onset level (+0x58).
 - the TVA's level, pan and LFO terms (the plugin uses level 1, centre pan,
   no LFO; velocity stays a linear gain). (Done in v114.)
 
+### Release 0.1.1 prepared (2026-12-03, v656) {#release-0-1-1}
+
+**The ask** (the user, 2026-12-03: "does the new version need to be pushed as a new release? (0.1.1?)", then "Yes,
+prepare 0.1.1"). The published v0.1.0 ({#release-prepared}, tag at ed78446) holds neither change since:
+v654's disk image sought beside every copy of the firmware ({#vc2-waves-beside-every-copy}) and v655's event edits
+drawn at once ({#wave-events-at-once}).
+
+**Now.** `plugin/CMakeLists.txt`'s `project()` is 0.1.1, the version release.yml's first job requires of its input,
+and release.yml's hint for that input says 0.1.1. RELEASE_NOTES.md, the release's text and each zip's README, gains
+"What's new in 0.1.1" with the two changes. Nothing else names the version: no source, test or tool reads it (a
+search for JUCE's and CMake's version names in plugin/, research/tools/ and .github/ found none). JUCE writes it into
+the bundles' Info.plist, the AU's version and the VST3's.
+
+**The check.** No rebuild or verify.sh (the user's "nothing has changed since it was last run"): verify.sh --full ran
+clean on a761e60 against 4174c4e, and the change reaches only the bundles' version fields. Those are read in the
+draft's bundles once release.yml has run. [gap] Not yet pushed, the release not yet run; both wait for the user's
+yes, and the publish for another.
+
 ### The WAVE page's event edits drawn at once (2026-12-03, v655) {#wave-events-at-once}
 
 **The ask** (the user, 2026-12-03: "can you display an event marker when 'add' is clicked so I can see where its

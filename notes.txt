@@ -738,6 +738,12 @@ A project's wave links v600 (2026-11-24, on claude/vsynth-files from vc2-mode dc
   VSynthEmuProjectTest (new, in verify.sh): slot 117 linked to preset 224 loads preset 224's settings (seen red with the
   slot taken for the preset), 11/11. The worktree needed analysis/projects linked for make_inputs.py's w358.bin.
 
+Release 0.1.1 prepared v656 (2026-12-03, on vc2-mode after a761e60; the user's "Yes, prepare 0.1.1";
+  HARDWARE_FIRMWARE.md {#release-0-1-1}): plugin/CMakeLists.txt's project() 0.1.1 and release.yml's hint for its
+  version; RELEASE_NOTES.md's "What's new in 0.1.1" (v654's waves beside any copy, v655's event edits drawn at once).
+  No source, test or tool reads the version. No rebuild or verify.sh, on the user's "nothing has changed since it was
+  last run" (verify.sh --full clean on a761e60); the bundles' versions are read in the draft. Not pushed.
+
 The WAVE page's event edits drawn at once v655 (2026-12-03, on vc2-mode after 4174c4e; the user's "can you display an
   event marker when 'add' is clicked so I can see where its writing? and remove the marker when 'delete'?";
   HARDWARE_FIRMWARE.md {#wave-events-at-once}): PluginWaveEdits::shown (PluginWaveEvents.cpp) reads the encoded wave
