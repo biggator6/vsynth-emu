@@ -52,7 +52,10 @@ a plain file imported LITE), the writer then taking the file itself, v488; the e
 - `plugin/Platform.cmake` (v493; HARDWARE_FIRMWARE.md, "The plugin on Windows"; `BUILD_WINDOWS.md`): what differs by
   platform, included by CMakeLists.txt after `project()`: `VSE_COPY_PLUGIN`, both plugins' `COPY_PLUGIN_AFTER_BUILD`
   (on macOS an option, on, from v651, so a release's build installs nothing; on Windows an option, off), MSVC proper refused for clang-cl, `VSE_LTO` (JUCE's LTO flags, macOS
-  only). `plugin/Tests/TestEnv.h` (v493): the tests' `setenv` and `unsetenv` on Windows, by `_putenv_s`. Checked on
+  only; v660 `VSE_NO_LTO`, off unless asked, leaves them out: mutate_panel.py's own build folder, `panel_build.py`).
+  `plugin/Tests/TestChecks.h`: a test's checks counted and said; v660 `testStopsAtFirst` (TEST_STOP_AT_FIRST, which
+  mutate_panel.py sets: the first failure said last and the program ended, `endHere`, shared with `within`).
+  `plugin/Tests/TestEnv.h` (v493): the tests' `setenv` and `unsetenv` on Windows, by `_putenv_s`. Checked on
   macOS by verify.sh (the build, the tests, auval); on Windows by BUILD_WINDOWS.md's build and tests.
 - The plugin's own MIDI ahead of the firmware's (v462; HARDWARE_FIRMWARE.md "rom.2's MIDI paths"; research/NEXT_ISSUES.md
   items 1 and 2), in `plugin/MidiSources.cmake`: `XtMidiEdits` (`XtMidiPort`, rom.2's OS MIDI port's numbers and its

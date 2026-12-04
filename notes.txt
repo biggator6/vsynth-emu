@@ -738,6 +738,18 @@ A project's wave links v600 (2026-11-24, on claude/vsynth-files from vc2-mode dc
   VSynthEmuProjectTest (new, in verify.sh): slot 117 linked to preset 224 loads preset 224's settings (seen red with the
   slot taken for the preset), 11/11. The worktree needed analysis/projects linked for make_inputs.py's w358.bin.
 
+Faster plant runs v660 (2026-12-04, on vc2-mode after f43144d; the user's "Yes, make them", then "Plants' own build";
+  HARDWARE_FIRMWARE.md {#faster-plant-runs}; v659 is factory-patches'): measured, a WAVE plant was 41 s of rebuild (38 s
+  of it linking the editor test under JUCE's full LTO) and 47 s of run (the WAVE sections' firmware encodes; the WAVE
+  part alone took as long, so it was dropped). TestChecks' TEST_STOP_AT_FIRST ends a test at its first failure, said
+  last (endHere, shared with within); Platform.cmake's VSE_NO_LTO; mutate_panel.py builds and runs in its own
+  build/plugin-plants (panel_build.py: no LTO, nothing installed, built whole on first use in 70 s), a relink there 4 s,
+  the editor test 7756/7756 there too; every run given TEST_STOP_AT_FIRST; each line written as its plant ends.
+  v657's 102 WAVE plants again there: caught 102, 0 missed, in 39 min 16 s (23 s a plant, against 106 s: 4.6 times as
+  fast), each caught line naming its failed check (none "sh4: stopped"). On the way, KWB-168 (the user's yes): lesson-checks leaves out layout.json's tests folder (plugin/Tests)
+  where a check leaves out tests/; cpp-no-getenv-in-product had refused TestChecks.h's switch. verify.sh clean
+  (fcheck as baseline, A/B 4/4 identical, every test, auval 763 and 1333).
+
 Each block's own colour v658 (2026-12-04, on claude/block-colours from vc2-mode 19f9d5a, in a worktree beside v657's
   session; the user's "clicking on OSC1 would change everything related to OSC1 to its color", the mock-up's palette A
   always on; HARDWARE_FIRMWARE.md {#block-colours}, UI_DESIGN.md "The look"): OSC 1 amber F5A524 (the accent), OSC 2
