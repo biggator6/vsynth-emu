@@ -111,19 +111,19 @@ void VSynthEmuProcessor::encodeWave(int osc, int choice, int depth) {
             return;
         }
         if (isOwn) xtWaveOntoEncoded(ownWave, *e);
-        juce::String refused;   // the XT's word on the event edits
+        juce::String said;   // the XT's word on the event edits: v657, what came of each new one
         {   // v479: the session's edits after the wave's own, and the wave as the synth now plays it, for the WAVE
             // page; v655: with the event edits as the XT took them, so the page never reads the wave without its verdict
             const juce::ScopedLock lock(bufferLock_);
             waveEditOnto(wave_[osc].edit, *e);
             wave_[osc].encoded = e;
-            refused = PluginWaveEdits::eventsDone(*this, osc, edit, depth, results);   // the lock is re-entrant
+            said = PluginWaveEdits::eventsDone(*this, osc, edit, depth, results);   // the lock is re-entrant
         }
         publishWaveView(osc, chans, rate, e->frames);
         synth_.setSample(e, osc);
         xtActive_.store(true);
         static const char* names[] = { "LITE", "SOLO", "", "BACKING", "", "ENSEMBLE" };
-        if (refused.isNotEmpty()) return setStatus(who + refused);
+        if (said.isNotEmpty()) return setStatus(who + said);
         // v492: "its own", short enough that a band type's fits the header's status line, as "auto" does
         setStatus(who + "Encoded as " + names[type] + (choice != 0 ? "" : own >= 0 ? " (its own)" : " (auto)"));
     });

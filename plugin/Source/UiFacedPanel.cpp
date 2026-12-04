@@ -65,8 +65,13 @@ void FacedPanel::refresh() {
 }
 
 void FacedPanel::paint(juce::Graphics& g) {
-    Look::paintPanel(g, getLocalBounds(), selected_);
+    Look::paintPanel(g, getLocalBounds(), selected_, Look::blockColour(*this));
     paintDisplay(g);
+}
+
+void FacedPanel::colourChanged() {
+    if (isColourSpecified(Look::blockColourId)) name_.setColour(juce::Label::textColourId, Look::blockColour(*this));
+    repaint();
 }
 
 void FacedPanel::mouseDown(const juce::MouseEvent& e) {

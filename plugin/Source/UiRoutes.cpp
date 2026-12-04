@@ -29,7 +29,7 @@ RoutesView::RoutesView(Controls::State& state, const Blocks::Block& b)
     for (const Controls::KnobRow& d : Blocks::kindOf(b).depths) {
         const juce::String id = d.id != nullptr ? Blocks::blockParam(b, d.id) : juce::String();
         if (id.isEmpty() || state.getParameter(id) == nullptr) continue;
-        depths_.push_back(std::make_unique<Bar>(state, id, Blocks::lfoNameOf(b) + kArrow + d.name, Look::accent));
+        depths_.push_back(std::make_unique<Bar>(state, id, Blocks::lfoNameOf(b) + kArrow + d.name));   // v658
         addAndMakeVisible(*depths_.back());
     }
     refresh();
@@ -95,11 +95,11 @@ void RoutesView::resized() {
     none_.setBounds(line);
 }
 
-// A dot before each row: the accent for its LFO's depth, the modulation's colour for a Matrix route
+// A dot before each row: the block's colour for its LFO's depth (v658), the modulation's colour for a Matrix route
 void RoutesView::paint(juce::Graphics& g) {
+    const juce::Colour own = Look::blockColour(*this);
     for (const auto* list : { &depths_, &matrix_ })
         for (const auto& bar : *list)
             if (bar->isVisible())
-                Ui::dot(g, { kDot, (float)bar->getBounds().getCentreY() }, kDot, list == &depths_ ? Look::accent
-                                                                                                 : Look::mod);
+                Ui::dot(g, { kDot, (float)bar->getBounds().getCentreY() }, kDot, list == &depths_ ? own : Look::mod);
 }

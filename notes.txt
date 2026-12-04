@@ -756,6 +756,39 @@ The factory banks from the disk image v659 (2026-12-04, on claude/factory-patche
   -first-over-loaded, -first-over-browsed, -first-vc2-name). mutate_tone.py and mutate_vc2.py --changed: none of
   theirs. verify.sh clean (fcheck as baseline, A/B 4/4, every test, auval 763 and 1333).
 
+Each block's own colour v658 (2026-12-04, on claude/block-colours from vc2-mode 19f9d5a, in a worktree beside v657's
+  session; the user's "clicking on OSC1 would change everything related to OSC1 to its color", the mock-up's palette A
+  always on; HARDWARE_FIRMWARE.md {#block-colours}, UI_DESIGN.md "The look"): OSC 1 amber F5A524 (the accent), OSC 2
+  rose FF6B8A, MOD lavender B9A3FF, COSM 1 blue 5B8CFF, COSM 2 lime A8D34B, AMP silver C9CCD2, in UiBlockColours.cpp
+  (Blocks::colourOf, Blocks::tint), held by each rack panel, each block's lower views and envelope tiles and each OSC's
+  Time Trip controls as Look::blockColourId, read by Look::blockColour where the accent was drawn (Feel's knobs,
+  switches, buttons and bars; borders, names, curves, waves, tabs, dots, chips, the lower panel's name and top line).
+  The VC-2's blocks keep the accent. VSynthEmuEditorTest's colourChecks (EditorColourTest.cpp, new): 7735/7735, the
+  placements the same 77505. The 26 editor-colour- plants: 23 caught, then the 3 missed (a toggled button, a bar's
+  fill twice: its pixels are the fill's blend) caught once the checks drew the button alone and counted the blend, 26
+  of 26. mutate_tone.py and mutate_vc2.py --changed: none of theirs. verify.sh not run, the user's "Skip verify.sh";
+  both plugins built. Merged into vc2-mode after v657 (the user's "you can build after merge with 658"), gated by
+  what the merge reaches on the user's choice "Merged reach only": the whole tone list skipped for it. On the merged
+  tree: VSynthEmuEditorTest 7756/7756 (v658's 7735 and v657's 21); every one of mutate_panel.py's 668 plants' texts
+  found but arp-said-missing's, gone since v206 (workflow-bugs.md, [gap]); the 8 plants in files v658 changed that its
+  run didn't plant (the WAVE page's ▼ colour, key and playhead, the rack's WAVE page wiring) caught 8; verify.sh
+  clean (fcheck as baseline, A/B 4/4 identical, every test, auval 763 and 1333).
+
+The WAVE page's three event helps v657 (2026-12-04, on vc2-mode after 19f9d5a; the user's "add all three ideas for
+  wave page"; HARDWARE_FIRMWARE.md {#wave-event-helps}): the event buttons (Delete, Add, Next Event, Prev Event)
+  greyed on a wave with no events, LITE among them, each button's rule a row of the page's table (kButtonDefs), the
+  wave's line saying "LITE: no events to edit" (PluginEventsShown::lite); what came of each edit new to an encode on
+  the status line (waveEventsSaid: "Event added at 1.250 s", "Event deleted at ...", the XT's refusal, "2 event edits
+  taken", "1 taken; Event Interval Too Narrow!"), by the session's count of edits already judged
+  (PluginWaveEdit::eventsJudged, dropped with the edits by waveEventsDrop); a click on a drawn ▼, in the band at the
+  wave's top, puts Current on its frame exactly (eventNear over marks(), the list paintEvents draws), the ▼ before
+  Start's line there. VSynthEmuEditorTest 7630/7630, with EditorWaveEventHelpTest.cpp (new) and drawnAtOnce's
+  phrases. mutate_panel.py: the 102 editor-wave-, -cut-, -event-, -zoom- and -key- plants, v657's 15 new and the 11
+  moved with its code among them, caught 102, 0 missed (3 h, one VSynthEmuEditorTest build and run each).
+  mutate_tone.py and mutate_vc2.py --changed: none of theirs. mutate_panel.py now stops on a name no plant has, and on
+  a run with nothing to plant (zsh's one word of names had planted nothing and passed, the third time). verify.sh
+  clean (fcheck as baseline, A/B 4/4 identical, every test, auval 763 and 1333).
+
 Release 0.1.1 prepared v656 (2026-12-03, on vc2-mode after a761e60; the user's "Yes, prepare 0.1.1";
   HARDWARE_FIRMWARE.md {#release-0-1-1}): plugin/CMakeLists.txt's project() 0.1.1 and release.yml's hint for its
   version; RELEASE_NOTES.md's "What's new in 0.1.1" (v654's waves beside any copy, v655's event edits drawn at once).

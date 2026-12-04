@@ -25,24 +25,32 @@ const std::array<std::pair<juce::String, const char*>, 8> kPointRows { {
 
 // The page's buttons in WavePage::Button's order: each its name, its width, whether it sits at the right of the wave's
 // line (the view's zoom, v484) or on the title line (from the right, after OSC 1 and OSC 2), and what it does to the
-// shown OSC's view
+// shown OSC's view, and (v657) when it can: the events' buttons only on a wave that plays events, not LITE, which
+// has none (the wave's line says so)
 struct ButtonDef {
     const char* name;
     int width;
     bool onLine;
     void (*act)(WaveEditView&);
+    bool (*usable)(const WaveEditView&);
 };
+bool always(const WaveEditView&) {
+    return true;
+}
+bool hasEvents(const WaveEditView& v) {
+    return !v.events().empty();
+}
 constexpr std::array<ButtonDef, WavePage::kButtons> kButtonDefs { {
-    { "Save Wave...", kSaveW, false, [](WaveEditView& v) { v.saveWave(); } },   // v489, the rightmost
-    { "Revert", kButtonW, false, [](WaveEditView& v) { v.revert(); } },
-    { "Truncate", kButtonW, false, [](WaveEditView& v) { v.truncate(); } },
-    { "Delete", kButtonW, false, [](WaveEditView& v) { v.deleteEvent(); } },
-    { "Add", kButtonW, false, [](WaveEditView& v) { v.addEvent(); } },
-    { "Next Event", kButtonW, false, [](WaveEditView& v) { v.toEvent(true); } },
-    { "Prev Event", kButtonW, false, [](WaveEditView& v) { v.toEvent(false); } },
-    { "-", kZoomW, true, [](WaveEditView& v) { v.zoomBy(kZoomStep); } },
-    { "+", kZoomW, true, [](WaveEditView& v) { v.zoomBy(1.0 / kZoomStep); } },
-    { "Fit", kFitW, true, [](WaveEditView& v) { v.fit(); } },
+    { "Save Wave...", kSaveW, false, [](WaveEditView& v) { v.saveWave(); }, always },   // v489, the rightmost
+    { "Revert", kButtonW, false, [](WaveEditView& v) { v.revert(); }, always },
+    { "Truncate", kButtonW, false, [](WaveEditView& v) { v.truncate(); }, always },
+    { "Delete", kButtonW, false, [](WaveEditView& v) { v.deleteEvent(); }, hasEvents },
+    { "Add", kButtonW, false, [](WaveEditView& v) { v.addEvent(); }, hasEvents },
+    { "Next Event", kButtonW, false, [](WaveEditView& v) { v.toEvent(true); }, hasEvents },
+    { "Prev Event", kButtonW, false, [](WaveEditView& v) { v.toEvent(false); }, hasEvents },
+    { "-", kZoomW, true, [](WaveEditView& v) { v.zoomBy(kZoomStep); }, always },
+    { "+", kZoomW, true, [](WaveEditView& v) { v.zoomBy(1.0 / kZoomStep); }, always },
+    { "Fit", kFitW, true, [](WaveEditView& v) { v.fit(); }, always },
 } };
 
 juce::Font keyFont() {   // the key's names'
@@ -128,9 +136,11 @@ void WavePage::showOsc(int osc) {
 }
 
 void WavePage::refresh() {
-    views_[(size_t)osc_]->refresh();
+    WaveEditView& view = *views_[(size_t)osc_];
+    view.refresh();
     setText(info_, says());
-    setText(shown_, views_[(size_t)osc_]->shown());
+    setText(shown_, view.shown());
+    for (size_t b = 0; b < kButtons; ++b) buttons_[b]->setEnabled(kButtonDefs[b].usable(view));   // v657
 }
 
 // What the wave is: its name, its length in time and samples, and what the session keeps of it besides its file (d-8)
@@ -140,6 +150,7 @@ juce::String WavePage::says() const {
     const long frames = views_[(size_t)osc_]->frames();
     const juce::String length = startOffsetText((int)std::min<long>(frames, kStartOffsetMax));
     juce::String s = processor_.getLoadedFileName(osc_) + "    " + length + ", " + juce::String(frames) + " samples";
+    if (views_[(size_t)osc_]->lite()) s << "    LITE: no events to edit";   // v657: why the event buttons are grey
     const PluginWaveEdit edit = PluginWaveEdits::edit(processor_, osc_);
     juce::StringArray kept;   // what isn't its file's (d-8)
     if (edit.cut) kept.add("its cut (Revert for the file's)");

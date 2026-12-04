@@ -1,5 +1,6 @@
 // D's lower panel (UiLowerPanel.h; UI step 3)
 #include "UiLowerPanel.h"
+#include "UiBlockColours.h"
 #include "UiLook.h"
 #include "UiParts.h"
 
@@ -7,6 +8,7 @@ namespace {
 
 constexpr int kListW = 148, kNameH = 24, kEntryH = 28, kInsetY = 10, kSplit = 12;
 constexpr int kEnvW = 392, kLfoW = 214, kColumnGap = 16;
+constexpr int kLitLineH = 2;   // the top line in the selected block's colour (v658)
 const juce::StringArray kViewNames { "SELECTED", "DETAILS", "ENVELOPES", "LFOs" };
 
 }
@@ -45,7 +47,11 @@ LowerPanel::LowerPanel(Controls::State& state, const Blocks::Path& path)
         if (Blocks::kindOf(b).dests.front() != nullptr) v.routes = std::make_unique<RoutesView>(state, b);
         v.details = std::make_unique<DetailsView>(state, b);
         for (const Column& c : v.columns())
-            if (c.view != nullptr) addChildComponent(c.view);
+            if (c.view != nullptr) {
+                Blocks::tint(*c.view, b);   // each view in its block's colour (v658)
+                addChildComponent(c.view);
+            }
+        Blocks::tint(*v.details, b);
         addChildComponent(*v.details);
     }
     const auto pick = [this](int block, int env) {
@@ -60,7 +66,6 @@ LowerPanel::LowerPanel(Controls::State& state, const Blocks::Path& path)
     addChildComponent(allLfos_);
     list_.onChoose = [this](int) { showNow(); };
     Look::panelName(name_, {});
-    name_.setColour(juce::Label::textColourId, Look::accent);
     addAndMakeVisible(list_);
     addAndMakeVisible(name_);
     showNow();
@@ -79,6 +84,8 @@ void LowerPanel::showView(View v) {
 // What is shown: the selected block's views for SELECTED or DETAILS, or an overview; everything else hidden
 void LowerPanel::showNow() {
     name_.setText(Blocks::blockName(path_[(size_t)selected_]), juce::dontSendNotification);
+    lit_ = Blocks::colourOf(path_[(size_t)selected_]);   // v658: the name and the top line in the block's colour
+    name_.setColour(juce::Label::textColourId, lit_.value_or(Look::accent));
     const View v = view();
     for (int block = 0; block < Blocks::kCount; ++block) {
         BlockViews& b = blocks_[(size_t)block];
@@ -127,7 +134,7 @@ void LowerPanel::resized() {
 
 void LowerPanel::paint(juce::Graphics& g) {
     g.fillAll(Look::lower);
-    Ui::fill(g, getLocalBounds().removeFromTop(1), Look::divider);
+    Ui::fill(g, getLocalBounds().removeFromTop(lit_ ? kLitLineH : 1), lit_.value_or(Look::divider));
     const int x = Look::inset + kListW + kSplit;
     Ui::fill(g, { x, kInsetY, 1, getHeight() - 2 * kInsetY }, Look::divider);
 }

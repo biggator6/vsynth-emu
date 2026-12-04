@@ -186,12 +186,13 @@ void OscPanel::paintDisplay(juce::Graphics& g) const {
     if (model_.draw && (face() == model_.vocoder || (face() == model_.pcm && !model_.loads)))
         return model_.draw(g, display_.reduced(10, 6), osc_, face());
     if (face() != model_.pcm) {
-        WaveDisplay::paintCycles(g, display_.reduced(10, 14).toFloat(), cycles_);
+        WaveDisplay::paintCycles(g, display_.reduced(10, 14).toFloat(), cycles_, Look::blockColour(*this));
         return;
     }
     auto inner = display_.reduced(10, 6);
     const auto name = inner.removeFromTop(kNameH);
-    if (view_ && processor_.hasFileLoaded(osc_)) WaveDisplay::paintWave(g, inner.toFloat(), *view_, loop_);
+    if (view_ && processor_.hasFileLoaded(osc_))
+        WaveDisplay::paintWave(g, inner.toFloat(), *view_, loop_, Look::blockColour(*this));
     if (view_ && lineAt_ >= 0 && view_->frames > 0) {   // the Start Offset while it's held (v479), at its share of the wave
         const float share = std::min(1.0f, (float)lineAt_ / (float)view_->frames);
         WaveDisplay::paintStartLine(g, inner.toFloat(), (float)inner.getX() + share * (float)inner.getWidth());

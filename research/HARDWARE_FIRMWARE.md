@@ -1605,6 +1605,97 @@ ROM… plays 001 and the box says "1 of 512"; ▶ gives 002; ROM… again plays 
 --changed HEAD`: none of theirs. verify.sh clean (fcheck as
 baseline, A/B 4/4, every test, auval 763 and 1333).
 
+### Each block's own colour (2026-12-04, v658) {#block-colours}
+
+**The ask** (the user, 2026-12-04: "clicking on OSC1 would change everything related to OSC1 to its color.. OSC2 would
+be a different color, etc. Arturia Pigments uses a method like this to good effect"). Mocked up first (the user's
+"Mock it up first") on the canvas https://claude.ai/artifact/WNgzWcd7GgxmzWvByywkab: D's SYNTH page in three palettes
+(A distinct, B families, C soft), every block always in its colour, and A with only the selected block coloured. The
+user chose "A, always on".
+
+**Now.** UI_DESIGN.md, "The look", has the six colours and where each is drawn. One table, `kPalette` in
+`UiBlockColours.cpp`, a colour a block in `Blocks::kPath`'s order; `Blocks::colourOf` gives a block's, none for a
+mode's own tables (the VC-2's). `Blocks::tint` sets it on a component as `Look::blockColourId`, and `Look::blockColour`
+reads the nearest one up the parents, the accent where none is. `Feel` draws a knob's arc, a switch, a button on and a
+bar with no colour of its own in it, so a rack panel's knobs follow the panel they're on with no change to them.
+Tinted: the V-Synth's rack panels (`vsynthPanels`), each block's lower views (once, as they're made; each block has
+its own) and envelope tiles, each OSC's three controls on the Time Trip column (`colourByOsc`). Drawn in it besides: a
+panel's border when selected and its name (`FacedPanel::colourChanged`), an OSC's wave and cycles (the WAVE page passes
+the accent), a COSM's curve, the envelope's curve, points and chosen tab (`Tabs`, so the page bar keeps the accent),
+the depth dots, the chips, the lower panel's name and a top line of 2 in the selected block's. Nothing changes a
+parameter or the sound, or the layout: the editor check's placements are the same 77505.
+
+**Checks.** `VSynthEmuEditorTest`'s `colourChecks` and `vc2ColourChecks` (`EditorColourTest.cpp`): every block's
+colour held by its panel, lower views and tiles and drawn by every control in them, its panel's name in it, the six
+apart, each OSC's Time Trip controls in its; drawn (on the first OSC and first COSM whose colour isn't the accent, OSC 2
+and COSM 1): each part with its colour and no pixel of the accent, alone or as a bar's blend over its field
+(`Look::barFillAlpha`); the VC-2's editor holding none and drawing the accent. 7735/7735 (7609 before). The 26
+`editor-colour-` plants (`panel_muts.txt`): 23 caught at first; the 3 missed were a toggled button's fill (the Time
+Trip column was checked whole, and another control there was in OSC 2's colour) and a bar's fill twice (a bar's
+pixels are its fill's blend over the field, neither colour), so the checks now draw the follow button alone and count
+the blend: 26 of 26. mutate_tone.py and every mutate_vc2.py list, --changed HEAD: none of theirs. verify.sh not run
+(the user's "Skip verify.sh": nothing it covers but the plugins' builds is reached by an editor-only change); both
+plugins built instead.
+
+### The WAVE page's three event helps (2026-12-04, v657) {#wave-event-helps}
+
+**The ask** (the user, 2026-12-04: "add all three ideas for wave page"): the three left open after v655
+({#wave-events-at-once}): the event buttons greyed on LITE, each edit's result on the status line, and a click on a
+▼ putting Current on it. The third is the page's own, not the XT's (as Session 33 left it); the first two keep the
+XT's law and only say more of it.
+
+**Greyed on LITE.** The page's button table (`kButtonDefs`, `UiWavePage.cpp`) gives each button a rule beside its
+action. The four event buttons (Delete, Add, Next Event, Prev Event) need a wave that plays events (`hasEvents`: the
+view's events not empty); the rest are always usable. The page's refresh sets each button from its rule, on the
+editor's timer and after each click. A LITE wave has no events (XtEncoded's type 0 has no vpdt layout, so
+`xtVpdtEvents` gives none), and neither has an OSC with no wave or one whose first encode hasn't ended: the buttons
+grey there too. On LITE the wave's line says why, "LITE: no events to edit" after the length
+(`PluginEventsShown::lite`, read with the events). The editor makes no `TooltipWindow`, so a button's tooltip would
+never show (the header's mic and the patch box's arrows set tooltips that don't), and the line says it instead. This
+closes v655's [gap]: no new edit can be made on LITE. Edits made before the type became LITE stay drawn grey, as
+they wait for a type with events.
+
+**Each edit's result said.** The session's edit keeps how many of its event edits an encode has judged
+(`PluginWaveEdit::eventsJudged`, counted from the first: the kept ones are those the XT took). `eventsDone` gives the
+status line what came of the rest, the new ones (`waveEventsSaid`, `PluginWaveEvents.cpp`):
+- one taken: "Event added at 1.250 s" or "Event deleted at ...", in Start Offset's time text;
+- one refused: the XT's message, as before;
+- several in one encode (edits made faster than the encode runs: a 30 s BACKING wave takes about 11 s): counted,
+  "2 event edits taken", or with a refusal "1 taken; Event Interval Too Narrow!";
+- an older edit refused now: said as a refusal.
+
+With nothing new, the status says what the wave encoded as, as before. The count drops to 0 with the edits
+(`waveEventsDrop`: a cut, another Encode Depth; the two places that cleared the edits now share it). It isn't in the
+session's words, so a restore's edits are new to its encode, which says "N event edits taken". The phrases are kept
+short for the header's status line, which is 96 px at half scale at the least: about 33 characters with "OSC 2: ".
+
+**A click on a ▼.** A press in the band at the wave's top where the ▼s are drawn (their height and 4 px more),
+within a ▼'s width of its middle, takes the nearest drawn ▼ (`eventNear`, `UiWaveEditEvents.cpp`). The drawn ▼s are
+those played and not deleted, and those added and not yet encoded: `marks()`, the list `paintEvents` now draws from.
+A click there puts Current on the event's frame exactly. A click anywhere else on the wave puts it on the frame under
+the pointer, which on a fitted 4 s wave is about 160 frames a pixel. So Delete after a click on a ▼ deletes that
+event, where a click beside it was refused, "Event Doesn't Exist Here!". In that band the ▼ comes before the Start
+Offset's line, whose press within 8 px would otherwise take it; the start event at frame 0 and Start's default 0 are
+always together. The line is still taken below the band.
+
+**The checks.** VSynthEmuEditorTest: drawnAtOnce's add and delete each said, on the wave whole and cut.
+`EditorWaveEventHelpTest.cpp` (new):
+- two adds in one encode say "2 event edits taken";
+- an add taken and one 1323 frames before an event in one encode say "1 taken; Event Interval Too Narrow!";
+- the event buttons are usable on the BACKING wave and greyed on the V-Synth SOLO wave cut (its own type becomes
+  LITE), with the line saying why;
+- a click 2 px right of a ▼'s middle puts Current on its event, and one under it at the wave's middle doesn't;
+- a press on the start event's ▼, with Start at 0, dragged along the band, leaves Start where it was.
+
+The first run held 7629/7630. The one failure was the start check's own precondition: an earlier WAVE page check
+leaves Start at 1 s. The check now puts Start at 0 for itself and back after, and the run holds 7630/7630.
+
+Planted errors (`mutate_panel.py`, kind layout, VSynthEmuEditorTest): all 102 of the WAVE page's editor-wave-, -cut-,
+-event-, -zoom- and -key- plants were caught, 0 missed. These include v657's 15 new ones: the buttons' rule unread or
+unset, LITE unsaid, unread or unkept, the said phrase swapped, uncounted or unsaid, the judged count unkept or
+undropped, and the ▼ unsnapped, its band unheld, or Start's line winning over it. They also include the 11 whose text
+moved with v657's code. `mutate_tone.py --changed HEAD` and `mutate_vc2.py --changed HEAD` list none of their plants.
+
 ### Release 0.1.1 prepared (2026-12-03, v656) {#release-0-1-1}
 
 **The ask** (the user, 2026-12-03: "does the new version need to be pushed as a new release? (0.1.1?)", then "Yes,

@@ -1,11 +1,14 @@
 // The WAVE page's events (UiWaveEdit.h, v481; the XT's SAMPLE Encode screen, the user's d-9): Current, the wave's
 // events drawn, Current to the one before or after it, and an event added or deleted at Current, which the XT's own
 // routines judge in the wave's encode (PluginWaveEdits::editEvent); v655 (the user's word, 2026-12-03): each edit drawn
-// the moment it's made, an add a grey ▼ and a delete's ▼ gone, until the encode plays it or the XT refuses it
+// the moment it's made, an add a grey ▼ and a delete's ▼ gone, until the encode plays it or the XT refuses it; v657, a
+// click on a ▼ puts Current on its frame
 #include "UiWaveEdit.h"
 #include "UiLook.h"
 #include "UiParts.h"
 #include <algorithm>
+#include <cmath>
+#include <optional>
 #include <utility>
 
 void WaveEditView::setCurrent(long frame) {
@@ -43,6 +46,7 @@ void WaveEditView::readEvents() {
     events_ = std::move(s.played);
     added_ = std::move(s.added);
     deleted_ = std::move(s.deleted);
+    lite_ = s.lite;   // v657
     repaint();
 }
 
@@ -51,16 +55,39 @@ juce::Point<float> WaveEditView::eventAt(long frame) const {
 }
 
 // Each event a mark at the wave's top, as the XT's ▼, but those the session deletes (v655), and each added that the
-// wave doesn't play yet a grey one; Current a thin line across the wave
+// wave doesn't play yet a grey one
+std::vector<std::pair<long, WaveEditView::Mark>> WaveEditView::marks() const {
+    std::vector<std::pair<long, Mark>> out;
+    for (const long e : events_)
+        if (!std::binary_search(deleted_.begin(), deleted_.end(), e)) out.emplace_back(e, Mark::event);
+    for (const long e : added_) out.emplace_back(e, Mark::pending);
+    return out;
+}
+
+// v657 (the user's word, 2026-12-04): a press on a ▼, or beside it by up to its width, in the band its height and a
+// few pixels more at the wave's top
+std::optional<long> WaveEditView::eventNear(juce::Point<float> pos) const {
+    constexpr float kBandBelow = 4.0f;   // the band's pixels under a ▼'s point
+    const auto w = wave();
+    if (frames_ <= 0 || pos.y < w.getY() || pos.y > w.getY() + kMarkH + kBandBelow) return std::nullopt;
+    std::optional<long> best;
+    float reach = kMarkW;
+    for (const auto& [frame, mark] : marks()) {
+        const float d = std::abs(xOf(frame) - pos.x);
+        if (d > reach) continue;
+        reach = d;
+        best = frame;
+    }
+    return best;
+}
+
+// The marks, each where it shows; Current a thin line across the wave
 void WaveEditView::paintEvents(juce::Graphics& g) const {
     const auto w = wave();
-    const auto markAt = [&](long frame, Mark m) {
+    for (const auto& [frame, mark] : marks()) {
         const auto at = eventAt(frame);
-        if (at.x >= w.getX() - kMarkW && at.x <= w.getRight() + kMarkW) paintMark(g, m, at);
-    };
-    for (const long e : events_)
-        if (!std::binary_search(deleted_.begin(), deleted_.end(), e)) markAt(e, Mark::event);
-    for (const long e : added_) markAt(e, Mark::pending);
+        if (at.x >= w.getX() - kMarkW && at.x <= w.getRight() + kMarkW) paintMark(g, mark, at);
+    }
     const float x = xOf(at(Point::current));
     Ui::fill(g, juce::Rectangle<float>(x, w.getY(), 1.0f, w.getHeight()).toNearestInt(), colourOf(Mark::current));
 }

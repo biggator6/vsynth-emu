@@ -4535,8 +4535,37 @@ Round-2 recordings.  First build-out after that: real-time granular port
 - The user said push and run it: 2ea64e7 pushed, release.yml made the draft v0.1.1 (run 47270084360). Its zips
   read by a new tool, releasecheck.py, 0.1.0's hand reading made one: clean. Its strings' own check found two
   of 0.1.0's strings outside the files the plugin reads (rom.1's version, the packed update's section names).
+- 2026-12-04: published (the user's "Yes, publish it") and the record commits pushed. Then the user took all three
+  open WAVE page ideas: v657 ({#wave-event-helps}) greys the event buttons on LITE and says why on the wave's line,
+  says each new edit's result on the status line (a count when several land in one encode), and lets a click on a ▼
+  put Current on its event exactly, so Delete then hits it. The editor makes no TooltipWindow, so the plugin's few
+  tooltips never show; the LITE reason went on the line for that reason.
+- The same zsh slip as v655 (102 plant names as one word, "planted 0 missed 0") came a third time, so
+  mutate_panel.py now refuses a name no plant has, and a run with nothing to plant (workflow-bugs.md, fixed).
+- v657's 102 WAVE plants took 3 hours, one editor test build and run each; the faster runs (the WAVE sections
+  alone, a stop at the first failed check, each line written as it comes) are left for a version of their own.
+  time-guard read the kit's own lock in a worktree as unsaved work; patched (KWB-167, the user's yes).
+- Then the user: "you can build after merge with 658". v658 (Session 34's, below) merged into vc2-mode after v657,
+  gated by what the merge reaches, on the user's choice; the whole tone list skipped for it, as neither version
+  reaches a tone port.
 
-### Session 34 (2026-12-04) — v659: the factory banks from the disk image
+### Session 34 (2026-12-04) — v658: each block's own colour
+
+- The user's question: what it would take to colour-code the editor's sections, as Arturia Pigments does: OSC 1's
+  everything in its colour, OSC 2's in another. Read from the editor: nearly all of D's amber is `Look::accent`
+  drawn by one LookAndFeel (`Feel`), the rest in about ten views, and a click on a block already runs through one
+  function (`SynthEditor::select`). One version of editor work, nothing of the sound.
+- Mocked up first, on the user's word: a canvas of D's SYNTH page in three palettes with every block in its colour,
+  and one with only the selected block coloured. The user chose palette A, always on.
+- v658 made in a worktree of its own (claude/block-colours), as v657's session was working in the main checkout
+  ({#block-colours}): a block's colour set on what holds its controls and read up the parents where the accent was.
+- The plants found two weak checks: a toggled button checked inside a column where another control already showed
+  the colour, and a bar whose pixels are a blend of its fill and the field, matching neither colour. Both fixed;
+  26 of 26 caught. A shell slip on the way: zsh passed the plant names as one word, and mutate_panel.py reported a
+  clean run of none (workflow-bugs.md has that fault already).
+- verify.sh skipped on the user's word: an editor-only change reaches none of its sound checks.
+
+### Session 35 (2026-12-04) — v659: the factory banks from the disk image
 
 - The user's question: whether reading the factory patches and waves from the user's ROMs is an issue. Answered: no
   new kind of issue. The banks are Roland's as the firmware is, read the same way, from the user's own copy at run

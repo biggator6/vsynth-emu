@@ -1,8 +1,8 @@
 #pragma once
 // Names to choose from, one chosen, a click choosing another (UI step 3): the page bar's pages, a block's envelopes, the
 // lower panel's list.  Drawn, not buttons, so no tab is taken for a control of a parameter.  Across by default, each as
-// wide as its name, the chosen one underlined in the accent; a kind laid out or drawn otherwise overrides tabs and
-// paintTab.
+// wide as its name, the chosen one underlined in the accent (a block's envelopes in the block's colour, v658); a kind
+// laid out or drawn otherwise overrides tabs and paintTab.
 #include <juce_gui_basics/juce_gui_basics.h>
 #include <functional>
 #include <vector>

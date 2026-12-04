@@ -1,15 +1,17 @@
 #pragma once
 // What the WAVE page's checks share (EditorWavePageTest.cpp, v479; EditorWaveCutTest.cpp, v480; EditorWaveZoomTest.cpp,
-// v484)
+// v484; EditorWaveEventHelpTest.cpp, v657)
 #include "EditorTest.h"
 #include "TestControls.h"
 #include "TestWave.h"
 #include "../Source/PluginParamIds.h"
 #include "../Source/UiWavePage.h"
+#include <algorithm>
 #include <chrono>
 #include <cmath>
 #include <functional>
 #include <thread>
+#include <vector>
 
 namespace WavePageTest {
 
@@ -48,6 +50,25 @@ inline WavePage* pageWithWave(SynthEditor& ed, VSynthEmuProcessor& p, const juce
     check(frames == seconds * 44100L, "the page's wave has " + std::to_string(frames) + " frames");
     return page;
 }
+
+// An event edited at a frame through the page's buttons, Current put there first (EditorWaveEventTest.cpp's, v481;
+// shared by v657's EditorWaveEventHelpTest.cpp)
+inline void clickAt(WavePage& page, WavePage::Button b, long frame) {
+    page.view(0).setCurrent(frame);
+    page.button(b).onClick();
+}
+
+inline bool has(const std::vector<long>& events, long frame) {
+    return std::ranges::find(events, frame) != events.end();
+}
+
+// v657's (EditorWaveEventHelpTest.cpp): the event buttons usable or greyed, and the wave's line saying why where
+// they're greyed; each edit's result on the status line, several in one encode counted; a click on a ▼ putting Current
+// on its event exactly, one under it not, and Start's line giving way to a ▼ on it.  On the page's BACKING wave
+// (`found` its events as the encode found them), and on a V-Synth wave cut, which plays as LITE
+void eventButtonsUsable(WavePage& page, bool usable, TestChecks& check);
+void eventEditsSaid(WavePage& page, VSynthEmuProcessor& p, const std::vector<long>& found, TestChecks& check);
+void markClicked(WavePage& page, VSynthEmuProcessor& p, const std::vector<long>& found, TestChecks& check);
 
 // A drag of `p` from its handle to the x of `frame`, released there
 inline void dragTo(WaveEditView& v, WaveEditView::Point p, long frame) {

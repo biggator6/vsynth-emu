@@ -97,6 +97,7 @@ target_sources(VSynthEmu PRIVATE
     Source/UiRack.cpp
     Source/UiTabs.cpp
     Source/UiBlockKinds.cpp
+    Source/UiBlockColours.cpp
     Source/UiDetailTables.cpp
     Source/UiWatch.cpp
     Source/UiFields.cpp
@@ -269,10 +270,12 @@ vse_add_test(VSynthEmuArpPluginTest Tests/ArpPluginTest.cpp Tests/MsmPluginTest.
 vse_add_test(VSynthEmuEditorTest Tests/EditorTest.cpp Tests/EditorRackTest.cpp Tests/EditorLowerTest.cpp
              Tests/EditorPagesTest.cpp Tests/EditorWaveTest.cpp Tests/EditorWavePageTest.cpp Tests/EditorWaveCutTest.cpp
              Tests/EditorWaveEventTest.cpp Tests/EditorWaveZoomTest.cpp Tests/EditorWavePlayTest.cpp
+             Tests/EditorWaveEventHelpTest.cpp   # the events' helps (v657)
              Tests/EditorWaveSaveTest.cpp Tests/EditorKeysTest.cpp Tests/EditorPadTest.cpp
              Tests/EditorVc2Test.cpp Tests/EditorVc2TextTest.cpp Tests/EditorPatchBoxTest.cpp Tests/EditorArpTest.cpp
              Tests/TestMain.cpp Tests/TestWave.cpp Tests/EditorLearnTest.cpp Tests/LayoutControls.cpp   # MIDI learn (v463)
-             Tests/EditorLiveTest.cpp Tests/TestNote.cpp)   # MIDI's edits followed (v464); a note heard (v499)
+             Tests/EditorLiveTest.cpp Tests/TestNote.cpp   # MIDI's edits followed (v464); a note heard (v499)
+             Tests/EditorColourTest.cpp)   # the blocks' colours (v658)
 # The outside input from the plugin's input bus to the EXT IN OSC (v207): the feed alone at each rate, the processor
 # against XtSynth given the input by the law, the Effects off and on
 vse_add_test(VSynthEmuExtInTest Tests/ExtInTest.cpp Tests/ExtInPluginTest.cpp Tests/TestMain.cpp)

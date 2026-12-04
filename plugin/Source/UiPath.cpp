@@ -1,6 +1,7 @@
 // D's signal path (UiPath.h; UI step 1; a mode's, v453)
 #include "UiPath.h"
 #include "PluginParamIds.h"
+#include "UiBlockColours.h"
 #include "UiBlockKinds.h"
 #include "UiControls.h"
 #include "UiFooter.h"
@@ -59,16 +60,32 @@ void place(std::vector<Chip>& chips, int& x, int top) {
     }
 }
 
-// How a chip is drawn: its fill, its name's colour and its setting's
+// How a chip is drawn: its fill, its name's colour and its setting's, and a stripe at its left (none: transparent)
 struct ChipColours {
     juce::Colour fill, name, setting;
+    juce::Colour stripe {};
 };
+
+constexpr float kStripeW = 3.0f;
 
 void drawChip(juce::Graphics& g, const Chip& c, const ChipColours& colours) {
     Ui::fillRounded(g, c.r.toFloat(), colours.fill, 6.0f);
+    if (!colours.stripe.isTransparent()) {
+        juce::Graphics::ScopedSaveState clip(g);
+        g.reduceClipRegion(c.r.withWidth((int)kStripeW));
+        Ui::fillRounded(g, c.r.toFloat(), colours.stripe, 6.0f);
+    }
     const auto r = c.r.reduced(kPadX, 4);
     Ui::drawText(g, c.name, r.withHeight(kNameH), { Look::sans(11.0f, "Bold"), colours.name });
     Ui::drawText(g, c.setting, r.withTrimmedTop(kNameH), { Look::sans(10.0f), colours.setting });
+}
+
+// A block's chip (v658): filled with its block's colour when selected, else that colour as a stripe at its left; a
+// block with none (the VC-2's) filled with the accent when selected, no stripe
+ChipColours blockChipColours(const Blocks::Block& b, bool selected) {
+    const auto own = Blocks::colourOf(b);
+    if (selected) return { own.value_or(Look::accent), Look::ground, Look::ground, {} };
+    return { Look::panel, Look::text, Look::label, own.value_or(juce::Colours::transparentBlack) };
 }
 
 // An effect's or the VOCODER's chip: lit when on, muted when off
@@ -152,11 +169,8 @@ void PathBar::paint(juce::Graphics& g) {
         drawChip(g, c, c.on ? ChipColours { colour, Look::ground, Look::ground }
                             : ChipColours { Look::panel, colour, Look::label });
     }
-    for (size_t i = 0; i < chips.blocks.size(); ++i) {
-        const bool sel = (int)i == selected_;
-        drawChip(g, chips.blocks[i], sel ? ChipColours { Look::accent, Look::ground, Look::ground }
-                                         : ChipColours { Look::panel, Look::text, Look::label });
-    }
+    for (size_t i = 0; i < chips.blocks.size(); ++i)
+        drawChip(g, chips.blocks[i], blockChipColours(mode_.path[i], (int)i == selected_));
     for (const auto* list : { &chips.vocoder, &chips.effects })
         for (const Chip& c : *list) drawChip(g, c, switchColours(c));
     Ui::drawText(g, "Structure", structure_.getBounds().translated(-70, 0).withWidth(64),

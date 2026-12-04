@@ -121,7 +121,7 @@ juce::Point<float> WaveEditView::handle(Point p) const {
 // ruler the Edit region's, on the wave the Start Offset's line; the nearest in reach, the later of two on one another
 // (which can be drawn off it)
 WaveEditView::Point WaveEditView::nearest(juce::Point<float> pos) const {
-    if (frames_ <= 0) return Point::none;
+    if (frames_ <= 0 || eventNear(pos)) return Point::none;   // v657: a ▼'s, for Current, not Start's line
     const auto w = wave();
     std::array<Point, 2> strip { Point::start, Point::start };
     if (pos.y < w.getY()) strip = { Point::fwdStart, Point::fwdEnd };
@@ -216,7 +216,8 @@ void WaveEditView::mouseUp(const juce::MouseEvent& e) {
     const bool bwd = dragging_ == Point::bwdStart || dragging_ == Point::bwdEnd;
     if (const size_t i = watchedOf(dragging_); i != kNone) watch_.end(i);
     else if (bwd) PluginWaveEdits::setBackward(processor_, osc_, bwd_);
-    else if (scrolling_ && !e.mouseWasDraggedSinceMouseDown()) setCurrent(frameAt(e.position.x));   // a click: Current
+    else if (scrolling_ && !e.mouseWasDraggedSinceMouseDown())   // a click: Current, on a ▼ its frame (v657)
+        setCurrent(eventNear(e.position).value_or(frameAt(e.position.x)));
     dragging_ = Point::none;
     scrolling_ = false;
 }

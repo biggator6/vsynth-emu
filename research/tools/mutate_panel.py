@@ -216,7 +216,12 @@ def build(targets):   # only those: each links the whole plugin, about 20 s, one
     r=subprocess.run(['cmake','--build','build/plugin','--target',*targets,'-j','10'],
                      capture_output=True,text=True,env=dict(os.environ,SDKROOT=SDK))
     return r.stdout if r.returncode==0 else 'failed: '+r.stderr[-300:]
+# A name no plant has stops the run, as mutlist.plants does for the other runners: zsh's one word of many names, or a
+# name mistyped, planted nothing and ended "planted 0 missed 0", as a clean run reads (v657; workflow-bugs.md)
+unknown=sorted({a for a in sys.argv[1:] if not a.startswith('--')} - {m[0] for m in MUTS})
+if unknown: sys.exit('mutate_panel: no plant named: ' + ' | '.join(unknown))
 if sys.argv[1:]: MUTS=[m for m in MUTS if m[0] in sys.argv[1:] or ('--editor' in sys.argv and m[0].startswith('editor-'))]
+if not MUTS: sys.exit('mutate_panel: nothing to plant')
 def run(kind):
     e=dict(ENV[kind]); f=e.pop('_file',W); m=e.pop('_mode','ensemble')   # a kind's own wave and Encode Type, or the chord as ENSEMBLE
     if '_preset' in e:                   # or a preset wave of the disk image, extracted

@@ -14,6 +14,7 @@
 #include <array>
 #include <functional>
 #include <memory>
+#include <optional>
 
 // The list: its names down its width, the chosen one filled
 class ViewList : public Tabs {
@@ -69,6 +70,7 @@ private:
     LfosOverview allLfos_;
     Blocks::Path path_;
     int selected_ = Blocks::kFirstSelected;
+    std::optional<juce::Colour> lit_;   // the selected block's colour (v658); none: a mode without block colours
     void showNow();
     juce::Rectangle<int> viewArea() const;
 };
