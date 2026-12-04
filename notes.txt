@@ -751,7 +751,8 @@ The WAVE page's event edits drawn at once v655 (2026-12-03, on vc2-mode after 41
   mutate_panel.py: the 72 editor-wave-, -event-, -zoom- and -key- plants, 70 caught, the two dropping Add's and
   Delete's read missed with only the whole wave checked; with the cut wave's pass
   the 12 of v655 again, 12 caught. mutate_tone.py and mutate_vc2.py --changed: none of theirs.
-  verify.sh clean (fcheck as baseline, A/B 4/4, every test, auval 763 and 1333).
+  verify.sh clean (fcheck as baseline, A/B 4/4, every test, auval 763 and 1333). Installed as v655 d4821f5 and tried
+  in the user's DAW, 2026-12-03: "working well".
 
 The VC-2's waves beside every copy of the firmware v654 (2026-12-01, on vc2-mode after 56397d2; the user's "Yes, fix
   it", v652's [gap]; HARDWARE_FIRMWARE.md {#vc2-waves-beside-every-copy}): PluginRom.cpp's seekWaves sought the disk

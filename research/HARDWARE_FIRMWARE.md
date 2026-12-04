@@ -1599,6 +1599,9 @@ since a run can't stop the page's read between the two. The first run, with only
 the page's refresh read it there anyway. Hence the cut wave's pass: with it, Editor 7609/7609, and the twelve
 plants of v655 (the eleven and `editor-event-unread`) run again, 12 caught.
 
+**In the user's DAW** (2026-12-03): v655 d4821f5 installed (AU and VST3, `buildid.sh --installed`), the DAW reopened;
+the user's word: "working well".
+
 ### The VC-2's waves sought beside every copy of the firmware (2026-12-01, v654) {#vc2-waves-beside-every-copy}
 
 **The gap** (v652's, {#presets-beside-every-copy}; the user's "Yes, fix it", 2026-12-01): the VC-2 effect's waves were
