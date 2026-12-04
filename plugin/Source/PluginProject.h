@@ -3,8 +3,20 @@
 // (NAME.prj, a VC-2's NAME.vc2) holding Patch, its patches each named by its slot ("002 HouseOfWax.p00"), and Wave
 // beside it.  A patch's project is its Patch folder's parent; a patch in a folder of any other name is browsed with
 // that folder's.  By file name, so by slot; a patch kind by its extension, a V-Synth's p00 or a VC-2's p02.  No firmware.
+#include "PluginMode.h"
 #include <juce_core/juce_core.h>
 #include <optional>
+
+// A mode's patches as the XT keeps them (v659; the first two were UiPatchBox.cpp's): their files' extension, the
+// session's key for the patch browsed, and the project the XT's internal drive holds from the factory, its bank
+struct ModePatches {
+    const char* extension;
+    const char* browsedKey;
+    const char* factoryProject;
+};
+const ModePatches& modePatches(PluginMode mode);
+// The mode's factory project where the plugin keeps it, in its own folder (appDir; PluginFactoryBank.h writes it)
+juce::File factoryProject(PluginMode mode);
 
 struct ProjectPatches {
     juce::File project;               // the project's folder, or the patches' own

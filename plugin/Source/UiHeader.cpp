@@ -1,5 +1,6 @@
 // D's header (UiHeader.h; UI step 1; the modes, v453)
 #include "UiHeader.h"
+#include "PluginFactoryBank.h"
 #include "PluginParamIds.h"
 #include "PluginVc2Params.h"
 #include "UiControls.h"
@@ -84,9 +85,10 @@ void Header::chooseRom() {
     const juce::File home = juce::File::getSpecialLocation(juce::File::userHomeDirectory);
     chooser_ = std::make_unique<juce::FileChooser>("Choose the V-Synth XT firmware image (V-SynthXT.rom.2.bin)", home,
                                                    "*.bin");
-    chooser_->launchAsync(kOpen, [this](const juce::FileChooser& fc) {
-        const juce::File file = fc.getResult();
-        if (file.existsAsFile()) processor_.setRomFile(file);
-        refresh();
-    });
+    chooser_->launchAsync(kOpen, [this](const juce::FileChooser& fc) { romChosen(fc.getResult()); });
+}
+
+void Header::romChosen(const juce::File& file) {
+    if (file.existsAsFile() && processor_.setRomFile(file)) playFactoryFirst(processor_);
+    refresh();
 }

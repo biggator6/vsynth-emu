@@ -49,6 +49,11 @@ A project is the XT's folder (`NAME.prj`, a VC-2's `NAME.vc2`) and its `Patch` f
 (`PluginProject`); a patch outside a Patch folder is browsed with its own folder's. A mode's patches are a row of one
 table (`kPatchKinds`: the V-Synth's `.p00`, the VC-2's `.p02`, each load, name, note, save and init), so the VC-2's projects browse
 the same way. The session keeps the patch browsed (`patchFile`, `vc2PatchFile`), so a reopened session browses on.
+From v659 (the user's "the plugin should load the factory patches (both v-synth and vc2) when the ROM is initially
+loaded", 2026-12-04) the mode's factory bank, the XT's Internal project the plugin writes from the disk image, is listed
+with no patch browsed: "Internal.prj, 512 patches" under the name, ◀ grey, ▶ and the menu loading from its 001; and
+ROM…'s file chosen with no patch loaded plays its 001, the box then at "Internal.prj, 1 of 512" (the user's "List and
+play 001"). A mode's extension and session key are `PluginProject`'s `modePatches`, its load `browsePatch`, from then.
 `VSynthEmuEditorTest`'s `patchBoxChecks` (`EditorPatchBoxTest.cpp`) and the `editor-d-box-` plants.
 
 ### The blocks and the lower panel

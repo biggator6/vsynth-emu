@@ -4,8 +4,10 @@
 // project; and the patch's project to browse (v601, the user's choice of 2026-11-24): ◀ and ▶ load the previous and next
 // of its patches, a click on the name opens a menu of them all, the project's name over them; and (v602) Save…, Save over
 // its file or Save As (UiPatchSave.h); and (v473) INIT, a menu under the XT's own words, INITIALIZE PATCH, whose Execute
-// runs the V-Synth's PATCH Init.  Each mode's patches are a row of one table (kPatchKinds: its file type, its load, its
-// name and note, where the session keeps the patch browsed, its save and its init: neither for the VC-2's, v474).
+// runs the V-Synth's PATCH Init.  Each mode's patches are a row of one table (kPatchKinds: its name and note, its save
+// and its init, neither for the VC-2's, v474; from v659 its file type and where the session keeps the patch browsed are
+// PluginProject.h's modePatches, its load browsePatch).  With no patch browsed (v659), the mode's factory bank is listed
+// (PluginFactoryBank.h): ◀ grey, ▶ and the menu load from its first.
 #include "PluginMode.h"
 #include "PluginProcessor.h"
 #include "PluginProject.h"

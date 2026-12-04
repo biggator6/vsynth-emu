@@ -18,6 +18,9 @@ public:
     PluginMode mode() const { return mode_; }
     // The patch's name and what it misses, the tempo, the mic and the ROM's state, as they are now (the editor's timer)
     void refresh();
+    // ROM...'s file chosen: the image opened and, with no patch loaded, the factory bank's first played (v659,
+    // PluginFactoryBank.h; a test's way in)
+    void romChosen(const juce::File& file);
     void paint(juce::Graphics&) override;
     void resized() override;
 

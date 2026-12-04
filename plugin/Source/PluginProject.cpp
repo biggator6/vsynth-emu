@@ -1,10 +1,19 @@
 // A project's patches, to browse: see PluginProject.h (v601).
 #include "PluginProject.h"
+#include "PluginAppFolder.h"
 #include <algorithm>
+#include <array>
 
 namespace {
 const juce::String kPatchFolder = "Patch";
 constexpr int kSlotDigits = 3;   // the XT's "NNN name" files
+
+// In PluginMode's order.  [FW] The factory projects' folders as the disk image holds them, and as rom.4's boot names its
+// own ("A:\Internal.vc2\", HARDWARE_FIRMWARE.md {#vc2-waves-loaded})
+constexpr std::array<ModePatches, 2> kModePatches { {
+    { "p00", "patchFile", "Internal.prj" },
+    { "p02", "vc2PatchFile", "Internal.vc2" },
+} };
 
 // A folder's patches of `extension`, by file name (hidden ones, as a Mac leaves "._" files on the XT's drive, passed over)
 juce::Array<juce::File> patchesIn(const juce::File& folder, const juce::String& extension) {
@@ -15,6 +24,10 @@ juce::Array<juce::File> patchesIn(const juce::File& folder, const juce::String& 
     return out;
 }
 } // namespace
+
+const ModePatches& modePatches(PluginMode mode) { return kModePatches[static_cast<size_t>(mode)]; }
+
+juce::File factoryProject(PluginMode mode) { return appDir().getChildFile(modePatches(mode).factoryProject); }
 
 ProjectPatches projectOf(const juce::File& patch, const juce::String& extension) {
     const juce::File folder = patch.getParentDirectory();

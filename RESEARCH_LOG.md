@@ -4535,3 +4535,22 @@ Round-2 recordings.  First build-out after that: real-time granular port
 - The user said push and run it: 2ea64e7 pushed, release.yml made the draft v0.1.1 (run 47270084360). Its zips
   read by a new tool, releasecheck.py, 0.1.0's hand reading made one: clean. Its strings' own check found two
   of 0.1.0's strings outside the files the plugin reads (rom.1's version, the packed update's section names).
+
+### Session 34 (2026-12-04) — v659: the factory banks from the disk image
+
+- The user's question: whether reading the factory patches and waves from the user's ROMs is an issue. Answered: no
+  new kind of issue. The banks are Roland's as the firmware is, read the same way, from the user's own copy at run
+  time and never distributed; the waves were read already (v600's links, v503's boot); the update's readme.pdf has no
+  licence terms; the unpacker only inflates zlib. Two points said: a session keeps the loaded patch's store, so a
+  shared session carries it, as a SysEx dump would; and the patches had no way into the plugin but a folder on disk.
+- The user's ask: load the factory patches, both modes, when the ROM first loads, and of two ways "List and play 001".
+  v659 writes the mode's Internal project from the image into the app folder once, when a ROM opens, as the XT's
+  update writes its drive; the box lists it with no patch browsed; ROM...'s choice with no patch loaded plays 001
+  ({#factory-banks}). Not at a new instance's search or a session's restore: there the plugin can't tell a new insert
+  from a restore, and every test opens the ROM with setRomFile expecting INIT.
+- Made in a worktree (claude/factory-patches), as v657's session has uncommitted work in the main checkout and v658
+  is on claude/block-colours. The worktree guard refused a grep over a folder named Source, and editing the main
+  checkout's build.md; the making line is in the worktree's own build.md.
+- Refusals: code-shape twice and template-law once, each right; placement-law took a run's log named
+  build/project_test.log for a test source, marked wrong. zsh passed 53 plant names as one word and mutate_panel.py
+  ran none and said "planted 0 missed 0" (the fault already in workflow-bugs.md); run again from bash.

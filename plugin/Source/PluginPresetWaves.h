@@ -10,3 +10,6 @@
 // Preset wave `number` (a link's) whole; false and why: no disk image with the V-Synth's library beside the firmware, no
 // such wave, or its stream unread
 bool presetWaveRead(int number, XtWaveFile& wave, std::string* why = nullptr);
+// The disk image those waves are read from, sought as a link's is (v659: the factory banks', PluginFactoryBank.h); empty,
+// and why, with none beside the firmware
+std::string presetWavesImage(std::string* why = nullptr);

@@ -29,6 +29,11 @@ public:
         return xtWaveRead(stream.data(), stream.size(), wave, why);
     }
 
+    std::string image(std::string* why) {
+        const std::lock_guard<std::mutex> hold(lock_);
+        return found(why) ? path_ : std::string();
+    }
+
 private:
     // The image, sought once for each set of the images' paths, beside each in turn, and again at each link while none
     // is taken (v653: a miss kept for the process left the user's AU without the image put beside its rom.2 after it
@@ -72,3 +77,5 @@ constinit PresetWavesInUse g_presets;
 } // namespace
 
 bool presetWaveRead(int number, XtWaveFile& wave, std::string* why) { return g_presets.read(number, wave, why); }
+
+std::string presetWavesImage(std::string* why) { return g_presets.image(why); }

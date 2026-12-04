@@ -1,5 +1,6 @@
 // D's patch box: see UiPatchBox.h (v601).
 #include "UiPatchBox.h"
+#include "PluginFactoryBank.h"
 #include "PluginPatchInit.h"
 #include "PluginPatchSave.h"
 #include "UiLook.h"
@@ -17,14 +18,12 @@ constexpr const char* kInitRun = "Execute";               // INIT's one choice, 
 constexpr auto kOpen = juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles
                        | juce::FileBrowserComponent::canSelectDirectories;
 
-// A mode's patches: what Browse… asks for, their files' extension, where the session keeps the one browsed, the load,
-// the name and note shown, the save (v602) and the project's (v603): none for the VC-2's, whose patches rom.4 writes;
-// the PATCH Init (v473): none for the VC-2's (v474, the user's "vc-2 mode doesn't need an init")
+// A mode's patches: what Browse… asks for, the name and note shown, the save (v602) and the project's (v603): none for
+// the VC-2's, whose patches rom.4 writes; the PATCH Init (v473): none for the VC-2's (v474, the user's "vc-2 mode doesn't
+// need an init").  Their files' extension and where the session keeps the one browsed are PluginProject.h's
+// modePatches, and their load browsePatch (PluginFactoryBank.h), from v659.
 struct PatchKind {
     const char* title;
-    const char* extension;
-    const char* fileProperty;
-    bool (*load)(VSynthEmuProcessor&, const juce::File&);
     juce::String (*name)(const VSynthEmuProcessor&);
     juce::String (*note)(const VSynthEmuProcessor&);
     bool (*save)(const VSynthEmuProcessor&, const juce::String&, const juce::File&, std::string*);
@@ -34,13 +33,9 @@ struct PatchKind {
 
 // In PluginMode's order
 constexpr std::array<PatchKind, 2> kPatchKinds { {
-    { "Load a V-Synth patch, or a project's folder", "p00", "patchFile",
-      [](VSynthEmuProcessor& p, const juce::File& f) { return p.loadPatch(f); },
-      [](const VSynthEmuProcessor& p) { return p.getPatchName(); },
+    { "Load a V-Synth patch, or a project's folder", [](const VSynthEmuProcessor& p) { return p.getPatchName(); },
       [](const VSynthEmuProcessor& p) { return p.getPatchNote(); }, savePatch, saveProject, initPatch },
-    { "Load a VC-2 patch, or a project's folder", "p02", "vc2PatchFile",
-      [](VSynthEmuProcessor& p, const juce::File& f) { return p.loadVc2Patch(f); },
-      [](const VSynthEmuProcessor& p) { return p.vc2PatchName(); },
+    { "Load a VC-2 patch, or a project's folder", [](const VSynthEmuProcessor& p) { return p.vc2PatchName(); },
       [](const VSynthEmuProcessor&) { return juce::String(); }, nullptr, nullptr, nullptr },
 } };
 
@@ -109,11 +104,11 @@ void PatchBox::save() {
     if (!kind.save) return;
     const juce::File folder = browsed_ != juce::File() ? browsed_.getParentDirectory() : processor_.lastPatchFolder();
     const juce::Component::SafePointer<PatchBox> box(this);
-    PatchSaving s { browsed_, folder, kind.name(processor_), kind.extension,
+    PatchSaving s { browsed_, folder, kind.name(processor_), modePatches(mode_).extension,
                     [box, save = kind.save](const juce::String& name, const juce::File& f, std::string* why) {
                         return box != nullptr && save(box->processor_, name, f, why);
                     },
-                    [box, property = kind.fileProperty](const juce::File& f) {
+                    [box, property = modePatches(mode_).browsedKey](const juce::File& f) {
                         if (box == nullptr) return;
                         box->processor_.apvts.state.setProperty(property, f.getFullPathName(), nullptr);
                         box->refresh();
@@ -126,13 +121,16 @@ void PatchBox::save() {
     showPatchSaveMenu(save_, s, chooser_);
 }
 
-// The patch the session says was browsed, and its project, listed again only when it changes
+// The patch the session says was browsed, and its project, listed again only when it changes; with none, the mode's
+// factory bank (v659), sought until it's there and while it is
 void PatchBox::followBrowsed() {
-    const juce::String path = processor_.apvts.state[patchKindOf(mode_).fileProperty].toString();
+    const ModePatches& m = modePatches(mode_);
+    const juce::String path = processor_.apvts.state[m.browsedKey].toString();
     const juce::File file = path.isEmpty() ? juce::File() : juce::File(path);
-    if (file == browsed_) return;
+    const bool bankThere = !project_.patches.isEmpty() && project_.project.isDirectory();
+    if (file == browsed_ && (file != juce::File() || bankThere)) return;
     browsed_ = file;
-    project_ = file == juce::File() ? ProjectPatches {} : projectOf(file, patchKindOf(mode_).extension);
+    project_ = file == juce::File() ? projectAt(factoryProject(mode_), m.extension) : projectOf(file, m.extension);
 }
 
 void PatchBox::refresh() {
@@ -144,11 +142,12 @@ void PatchBox::refresh() {
     // What the patch asks for that isn't here (its waves, an OSC's external input), under its name; else its project
     const juce::String note = kind.note(processor_);
     patchNote_.setText(note.isNotEmpty() ? "not here: " + note : juce::String(), juce::dontSendNotification);
-    const bool listed = project_.at.has_value();
-    const int at = project_.at.value_or(0), count = project_.patches.size();
-    const juce::String where = listed
-        ? projectName(project_) + ", " + juce::String(at + 1) + " of " + juce::String(count)
-        : juce::String("not from a project: Browse... loads a patch or a project's folder");
+    const bool listed = !project_.patches.isEmpty();   // v659: a bank none of whose patches is browsed, too
+    const int at = project_.at.value_or(-1), count = project_.patches.size();
+    const juce::String where = !listed
+        ? juce::String("not from a project: Browse... loads a patch or a project's folder")
+        : at < 0 ? projectName(project_) + ", " + juce::String(count) + " patches"
+        : projectName(project_) + ", " + juce::String(at + 1) + " of " + juce::String(count);
     projectLine_.setText(listed ? where : juce::String(), juce::dontSendNotification);
     prev_.setEnabled(listed && at > 0);
     next_.setEnabled(listed && at + 1 < count);
@@ -211,26 +210,26 @@ void PatchBox::showMenu() {
 }
 
 void PatchBox::step(int by) {
-    if (!project_.at) return;
+    if (!project_.at) {   // v659: none of the bank browsed yet, ▶ loads its first
+        if (by > 0 && !project_.patches.isEmpty()) load(project_.patches.getFirst());
+        return;
+    }
     const int to = *project_.at + by;
     if (to >= 0 && to < project_.patches.size()) load(project_.patches[to]);
 }
 
 void PatchBox::load(const juce::File& patch) {
-    const PatchKind& kind = patchKindOf(mode_);
-    if (kind.load(processor_, patch))
-        processor_.apvts.state.setProperty(kind.fileProperty, patch.getFullPathName(), nullptr);
+    browsePatch(processor_, patch);
     refresh();
 }
 
 // A patch of the mode's own, or a project's folder: its first patch, and the project to browse
 void PatchBox::choose() {
-    const PatchKind& kind = patchKindOf(mode_);
-    chooser_ = std::make_unique<juce::FileChooser>(kind.title, processor_.lastPatchFolder(),
-                                                   juce::String("*.") + kind.extension);
+    chooser_ = std::make_unique<juce::FileChooser>(patchKindOf(mode_).title, processor_.lastPatchFolder(),
+                                                   juce::String("*.") + modePatches(mode_).extension);
     chooser_->launchAsync(kOpen, [this](const juce::FileChooser& fc) {
         const juce::File chosen = fc.getResult();
-        const juce::String extension = patchKindOf(mode_).extension;
+        const juce::String extension = modePatches(mode_).extension;
         if (chosen.existsAsFile()) return load(chosen);
         if (!chosen.isDirectory()) return;
         const ProjectPatches p = projectAt(chosen, extension);

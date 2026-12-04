@@ -96,7 +96,7 @@ editor-d-note-unplaced|        patchNote_.setBounds(under);|        ;|plugin/Sou
 # The patch box's project (v601, moved with the box out of UiHeader.cpp with the three above): the arrows' steps, greys and
 # what follows the session's patch, and a project's patches by slot with a hidden file passed over.
 editor-d-box-step|const int to = *project_.at + by;|const int to = *project_.at - by;|plugin/Source/UiPatchBox.cpp|layout
-editor-d-box-unfollowed|    if (file == browsed_) return;|    if (true) return;|plugin/Source/UiPatchBox.cpp|layout
+editor-d-box-unfollowed|    if (file == browsed_ && (file != juce::File() \|\| bankThere)) return;|    if (true) return;|plugin/Source/UiPatchBox.cpp|layout
 editor-d-box-prev-grey|prev_.setEnabled(listed && at > 0);|prev_.setEnabled(listed);|plugin/Source/UiPatchBox.cpp|layout
 editor-d-box-next-grey|next_.setEnabled(listed && at + 1 < count);|next_.setEnabled(listed);|plugin/Source/UiPatchBox.cpp|layout
 editor-d-box-where|projectName(project_) + ", " + juce::String(at + 1)|projectName(project_) + ", " + juce::String(at)|plugin/Source/UiPatchBox.cpp|layout
@@ -104,6 +104,14 @@ editor-d-box-loose|ProjectPatches p { inProject ? folder.getParentDirectory() : 
 # No plant takes ignoreHiddenFiles away: on a Mac it changes nothing, as NSFileManager's enumerator (JUCE's iterator)
 # never gives a "._" file (measured 2026-11-24); it holds on the systems whose iterators do.
 editor-d-box-unsorted|    out.sort();|    ;|plugin/Source/PluginProject.cpp|layout
+# v659: the factory bank in the box with no patch browsed (unlisted, listed only with a patch of it at, kept listed once
+# taken away), ▶ from none of it, a patch loaded and not marked browsed, and ROM... playing nothing.
+editor-d-box-factory-unlisted|projectAt(factoryProject(mode_), m.extension) : projectOf|ProjectPatches {} : projectOf|plugin/Source/UiPatchBox.cpp|layout
+editor-d-box-listed-at|const bool listed = !project_.patches.isEmpty();|const bool listed = project_.at.has_value();|plugin/Source/UiPatchBox.cpp|layout
+editor-d-box-bank-stale|const bool bankThere = !project_.patches.isEmpty() && project_.project.isDirectory();|const bool bankThere = !project_.patches.isEmpty();|plugin/Source/UiPatchBox.cpp|layout
+editor-d-box-first-step|        if (by > 0 && !project_.patches.isEmpty()) load(project_.patches.getFirst());|        ;|plugin/Source/UiPatchBox.cpp|layout
+editor-d-box-load-unbrowsed|    if (loaded) p.apvts.state.setProperty(modePatches(p.mode()).browsedKey, patch.getFullPathName(), nullptr);|    ;|plugin/Source/PluginFactoryBank.cpp|layout
+editor-d-header-unplayed|if (file.existsAsFile() && processor_.setRomFile(file)) playFactoryFirst(processor_);|if (file.existsAsFile()) processor_.setRomFile(file);|plugin/Source/UiHeader.cpp|layout
 editor-d-face-early|    if (Controls::box(type_, state, names.typeId, attached_)) addAndMakeVisible(type_);|    type_.onChange = [this] { refresh(); };\n    if (Controls::box(type_, state, names.typeId, attached_)) addAndMakeVisible(type_);|plugin/Source/UiFacedPanel.cpp|layout
 editor-d-load-hidden|        c->setVisible(face() == model_.pcm);|        c->setVisible(false);|plugin/Source/UiOscPanel.cpp|layout
 editor-d-osc-one|    return Params::oscId(osc, name);|    return Params::oscId(0, name);|plugin/Source/UiOscPanel.cpp|layout
@@ -319,6 +327,17 @@ project-presets-first-taken|    if (std::ranges::find(taken_, path) == taken_.en
 project-presets-first-sought|        const std::vector<std::string> beside = xtImagePathsOnce(xtSynthRomPaths(), xtSynthVc2RomPaths());|        std::vector<std::string> beside = xtImagePathsOnce(xtSynthRomPaths(), xtSynthVc2RomPaths());\n        if (beside.size() > 1) beside.resize(1);|plugin/Source/PluginPresetWaves.cpp|project
 # v653: a miss not kept: a link missed, the disk image put beside the rom.2 taken, the link again (a fresh run).
 project-presets-miss-kept|        if (beside != soughtBeside_ \|\| path_.empty()) {|        if (beside != soughtBeside_) {|plugin/Source/PluginPresetWaves.cpp|project
+# v659: the factory banks: not written at a ROM's open, the image not given, the folders' files left out, the modes'
+# projects swapped; the ROM... choice's first played over a patch loaded by hand in either mode, or one browsed.  No
+# plant takes away writeFactoryBank's return for a bank there: the move onto it then fails, as moveFileTo deletes only
+# an empty folder, and the part goes, so the bank is the same and only the image's read more, which no check times.
+factory-unwritten|    writeFactoryBank(mode_);   // v659|    ;   // v659|plugin/Source/PluginRom.cpp|project
+factory-image-unsought|return found(why) ? path_ : std::string();|return std::string();|plugin/Source/PluginPresetWaves.cpp|project
+factory-flat|            if (!copyFolder(disk, from + "/" + e.name, dest)) return false;|            ;|plugin/Source/PluginFactoryBank.cpp|project
+factory-modes-swapped|    { "p00", "patchFile", "Internal.prj" },\n    { "p02", "vc2PatchFile", "Internal.vc2" },|    { "p00", "patchFile", "Internal.vc2" },\n    { "p02", "vc2PatchFile", "Internal.prj" },|plugin/Source/PluginProject.cpp|project
+factory-first-over-loaded|if (loaded.isNotEmpty() \|\| p.apvts.state[m.browsedKey].toString().isNotEmpty()) return false;|if (p.apvts.state[m.browsedKey].toString().isNotEmpty()) return false;|plugin/Source/PluginFactoryBank.cpp|project
+factory-first-over-browsed|if (loaded.isNotEmpty() \|\| p.apvts.state[m.browsedKey].toString().isNotEmpty()) return false;|if (loaded.isNotEmpty()) return false;|plugin/Source/PluginFactoryBank.cpp|project
+factory-first-vc2-name|p.mode() == PluginMode::vc2 ? p.vc2PatchName() : p.getPatchName();|p.getPatchName();|plugin/Source/PluginFactoryBank.cpp|project
 save-through|keepingThrough(xtArpPatchIds(xtWithMsmIds(xtPatchIds(c), c.msm), c.arp, c.arpPattern), c, store), p);|xtArpPatchIds(xtWithMsmIds(xtPatchIds(c), c.msm), c.arp, c.arpPattern), p);|plugin/Source/PluginPatchSave.cpp|project
 save-system-ids|if ((s.id >= kXtDescIds) != typed \|\| !inPatch(s)) continue;|if ((s.id >= kXtDescIds) != typed) continue;|plugin/Source/PluginPatchSave.cpp|project
 save-other-types|if (typed && !xtTypedInStoredType(store, s.id, s.zone, s.cosm)) continue;|;|plugin/Source/PluginPatchSave.cpp|project

@@ -4,7 +4,8 @@
 // preset would pass there), the OSC holds the link's file and M's own settings, and a link loads into an OSC by itself
 // too.  A link past the library loads nothing and the patch's note says why.  The waves expected are read apart from the
 // plugin's reader: the disk image opened here, its library built, and each stream read from its bytes.  v652: a link
-// followed in a fresh run whose instance took another copy of rom.2 first (givenAfterAnotherCopy).
+// followed in a fresh run whose instance took another copy of rom.2 first (givenAfterAnotherCopy).  v659: the factory
+// banks (FactoryBankTest.cpp).
 // Run: VSynthEmuProjectTest <rom.2.bin>.  Exit 0 if every check holds.
 #include "ProjectTest.h"
 #include "TestChecks.h"
@@ -201,6 +202,7 @@ int run(const juce::File& rom, const juce::File& work) {
     projectInitChecks(rom, work.getChildFile("Init"), check);   // v473
     givenAfterAnotherCopy(check, rom, work, link);               // v652
     imageAfterMiss(check, rom, link);                            // v653
+    factoryBankChecks(rom, check);                               // v659
     return check.summary("patch " + c->patch.name + ", slot " + std::to_string(c->own) + " linked to preset "
                          + std::to_string(c->other));
 }

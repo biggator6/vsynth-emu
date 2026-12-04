@@ -2,6 +2,7 @@
 // v198, with the VC-2's rom.4 beside the V-Synth's rom.2).  The images themselves, once a process, are XtSynthRom.cpp's.
 #include "PluginProcessor.h"
 #include "PluginAppFolder.h"
+#include "PluginFactoryBank.h"
 #include "PluginVc2Params.h"
 #include "Vc2WavesInUse.h"
 
@@ -97,6 +98,7 @@ bool VSynthEmuProcessor::openRom(const juce::File& file) {
     apvts.state.setProperty(kRomKey, file.getFullPathName(), nullptr);
     { const std::lock_guard<std::mutex> lock(fxLock_); romFile_ = file.getFullPathName(); }
     setStatus("ROM ready");
+    writeFactoryBank(mode_);   // v659: the mode's factory project, once (PluginFactoryBank.h); quiet, as the waves are
     if (mode_ == PluginMode::vc2) {   // v499: the VC-2's rom.4 and disk image beside it, the V-Synth's waves none
         findVc2Rom(file);
         return true;

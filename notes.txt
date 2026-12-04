@@ -738,6 +738,24 @@ A project's wave links v600 (2026-11-24, on claude/vsynth-files from vc2-mode dc
   VSynthEmuProjectTest (new, in verify.sh): slot 117 linked to preset 224 loads preset 224's settings (seen red with the
   slot taken for the preset), 11/11. The worktree needed analysis/projects linked for make_inputs.py's w358.bin.
 
+The factory banks from the disk image v659 (2026-12-04, on claude/factory-patches from 19f9d5a, in a worktree beside
+  v657's session in the main checkout; the user's "the plugin should load the factory patches (both v-synth and vc2)
+  when the ROM is initially loaded", then "List and play 001"; HARDWARE_FIRMWARE.md {#factory-banks}): when a ROM opens,
+  the mode's factory project (the image's Internal.prj, 512 .p00, 224 .w00, 3 .s00; the VC-2's Internal.vc2, 128 .p02,
+  58 .w02, 3 .s00) is written once into the app folder, through the image's FAT, into a .part folder moved into place
+  whole, never over one there (PluginFactoryBank's writeFactoryBank, from the image presetWavesImage gives). The patch
+  box lists it with no patch browsed (◀ grey, ▶ and the menu from 001; listed is now a project with patches, not a
+  patch's place in one; listed again when the bank comes or goes). ROM...'s file chosen with no patch loaded or browsed
+  plays 001 and browses it (Header::romChosen, playFactoryFirst); a new instance's search and a session's restore don't,
+  so a new instance starts on INIT with the bank listed. A mode's extension and session key one table (modePatches,
+  PluginProject.cpp) and a patch browsed one function (browsePatch), shared by the box and the 001.
+  VSynthEmuProjectTest's factoryBankChecks (FactoryBankTest.cpp, new) 89/89; VSynthEmuEditorTest's factoryBoxChecks
+  7616/7616, 77917 placements (77505 before, the project's line now drawn with no patch browsed). mutate_panel.py on
+  the files changed: 53 of 53 caught, 13 new (editor-d-box-factory-unlisted, -listed-at, -bank-stale, -first-step,
+  -load-unbrowsed, editor-d-header-unplayed; factory-unwritten, -image-unsought, -flat, -modes-swapped,
+  -first-over-loaded, -first-over-browsed, -first-vc2-name). mutate_tone.py and mutate_vc2.py --changed: none of
+  theirs. verify.sh clean (fcheck as baseline, A/B 4/4, every test, auval 763 and 1333).
+
 Release 0.1.1 prepared v656 (2026-12-03, on vc2-mode after a761e60; the user's "Yes, prepare 0.1.1";
   HARDWARE_FIRMWARE.md {#release-0-1-1}): plugin/CMakeLists.txt's project() 0.1.1 and release.yml's hint for its
   version; RELEASE_NOTES.md's "What's new in 0.1.1" (v654's waves beside any copy, v655's event edits drawn at once).

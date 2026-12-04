@@ -1546,6 +1546,65 @@ stage time (+0x6c) and the onset level (+0x58).
 - the TVA's level, pan and LFO terms (the plugin uses level 1, centre pan,
   no LFO; velocity stays a linear gain). (Done in v114.)
 
+### The factory banks from the disk image (2026-12-04, v659) {#factory-banks}
+
+**The ask** (the user, 2026-12-04: "since we're loading user ROMs to allow the plugin to run - is there an issue
+reading the factory patches/waves from the ROMs?", then "yes - and the plugin should load the factory patches (both
+v-synth and vc2) when the ROM is initially loaded", and of two ways, "List and play 001"). The waves were read already:
+the V-Synth's 224 preset waves through a project's links ({#wave-links}), the VC-2's 192 samples by rom.4's own boot
+({#vc2-waves-loaded}). The patches were not reachable: the patch box browsed only a project folder on disk.
+
+**What the image holds** (read by a scratch FAT reader, apart from `XtDiskImage`, and again by the test through it):
+the partition's root has `Internal.prj` (`Patch` 512 `.p00`, 2,765,824 bytes; `Wave` 224 `.w00` links, 8,064 bytes;
+three `.s00` at its top, 598 bytes) and `Internal.vc2` (`Patch` 128 `.p02`, 647,680 bytes; `Wave` 58 `.w02`, 2,088
+bytes; three `.s00`, 720 bytes), and the VC-1's nine files (`VC1.S10`, `VC1_I1.P10`…`VC1_I8.P10`), which nothing reads.
+No `._` file. The XT's update writes this image onto its internal drive, so Internal.prj is the drive A: project the
+XT boots into, and a Factory Reset its contents again.
+
+**The plugin does the same** (`PluginFactoryBank`). When a ROM opens (`openRom`: a new instance's search, a session's
+restore, the ROM… choice), the mode's project is written into the plugin's own folder (`appDir`,
+`~/Library/Application Support/V-Synth Emu`): `factoryProject(mode)`, `Internal.prj` for the V-Synth and
+`Internal.vc2` for the VC-2. The image is the one the preset waves are read from (`presetWavesImage`, PluginPresetWaves'
+own search beside every copy of the firmware). Each file is read through the image's FAT into a folder of its own,
+`Internal.prj.part`, which is moved into place whole. Nothing is written when the project is there, so patches saved
+into it stay, as on the XT's drive, and a project taken away whole comes back at the next ROM, as after a Factory
+Reset. A move onto a project there fails (JUCE's `moveFileTo` deletes only an empty folder), so a second process
+writing at the same moment keeps the first's. From then on the bank is a project like any other: browsed, its
+patches' links followed to the preset waves, saved into. A failure is quiet, as the preset waves' is: no disk image
+beside the firmware, no bank, the box as before.
+
+**The box** (UI_DESIGN.md {#patch-box}). With no patch browsed it lists the mode's bank: "Internal.prj, 512 patches",
+◀ grey, ▶ loading its 001, the menu all of them. Listed means a project with patches, not a patch at a place in one:
+`listed` was `project_.at.has_value()`. The bank is listed again when its folder appears, and when it goes. A mode's
+extension and session key are one table (`modePatches`, PluginProject.cpp, from UiPatchBox.cpp's), and a patch
+browsed (its load by mode and the session's mark) one function, `browsePatch`, which the box's loads and the factory's
+001 share.
+
+**001** (the user's "List and play 001"). The ROM… button's file chosen (`Header::romChosen`) with no patch loaded and
+none browsed plays the bank's 001 and browses it (`playFactoryFirst`), as the XT plays after a Factory Reset. Only
+there: a new instance that finds the ROM it remembers, and a session's restore, open the ROM too, but at that point
+the plugin can't tell a new insert from a session about to be restored, and `setRomFile` is how every test opens the
+ROM and expects INIT. So a new instance starts on INIT with the bank listed, and ▶ plays 001.
+
+**The question of copyright** (the user's first question). The banks are Roland's, as the firmware is, and are read
+the same way: from the user's own copy at run time, never in the repository or a release. The copy in the plugin's
+folder is the user's, on their machine, as the XT's internal drive holds it. A session keeps the loaded patch's store
+(`patchStore`, `vc2Store`), as it did before, so a session shared carries that patch's data, as a SysEx dump of it
+would; a wave only by its path. The update's `readme.pdf` gives no licence terms, only "(C) 2005 Roland Corp. U.S.".
+`unpack_firmware.py` inflates zlib streams; nothing is encrypted.
+
+**The check.** VSynthEmuProjectTest's `factoryBankChecks` (FactoryBankTest.cpp): each mode's bank, file for file the
+image's (512, 224, 3 and 128, 58, 3), no `.part` left; a patch changed and one deleted stay so at the next ROM, a bank
+taken away comes back; 001 played and browsed by name, read apart by `xtPatchRead` and `vc2PatchRead`; nothing played
+over a patch loaded or one browsed, in both modes. 89/89. VSynthEmuEditorTest's `factoryBoxChecks`
+(EditorPatchBoxTest.cpp): the bank away (both arrows grey) and back ("Internal.prj, 512 patches", ◀ grey, ▶ on);
+ROM… plays 001 and the box says "1 of 512"; ▶ gives 002; ROM… again plays nothing; ▶ from none browsed loads 001.
+7616/7616, 413 states, 77917 placements (77505 before: the project's line is now drawn with no patch browsed). Plants:
+13 new (6 of the box and the header, 7 of the bank) and the 40 already on the files v659 changes, 53 caught of 53
+(`mutate_panel.py`); `editor-d-box-unfollowed` follows its line's new text. `mutate_tone.py` and `mutate_vc2.py
+--changed HEAD`: none of theirs. verify.sh clean (fcheck as
+baseline, A/B 4/4, every test, auval 763 and 1333).
+
 ### Release 0.1.1 prepared (2026-12-03, v656) {#release-0-1-1}
 
 **The ask** (the user, 2026-12-03: "does the new version need to be pushed as a new release? (0.1.1?)", then "Yes,

@@ -23,3 +23,9 @@ std::optional<XtPatchFile> savedNow(const VSynthEmuProcessor& p, const juce::Str
 // and saved unchanged the init's store byte for byte, so every parameter is the firmware's; no wave, the patch browsed
 // as it was
 void projectInitChecks(const juce::File& rom, const juce::File& work, TestChecks& check);
+// The factory banks (FactoryBankTest.cpp, v659): a ROM opened in each mode writes its bank into the app folder, the
+// image's Internal.prj or Internal.vc2 byte for byte, its patches, links and settings counted, no part left beside it;
+// a bank there written over by nothing (a patch changed and one taken away stay so), one taken away whole written again;
+// the ROM... choice's first (playFactoryFirst) in each mode: 001 played and browsed in a new instance, nothing once a
+// patch is loaded, nothing with a patch loaded by hand or one browsed
+void factoryBankChecks(const juce::File& rom, TestChecks& check);

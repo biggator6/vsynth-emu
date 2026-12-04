@@ -1,12 +1,14 @@
 // The patch box's project (EditorTest.h, v601; research/UI_DESIGN.md, "The patch box"): a project of six of the image's
 // patches written in `work` last slot first, with a hidden "._" file among them as a Mac leaves on the XT's drive.  With
-// no patch browsed both arrows are grey; the first browsed (the session's property, as the box's own load sets it), ◀ is
-// grey and the project's line says where; ▶ loads each next, to the last, where ▶ greys; ◀ loads the one before.  And
-// the project's reads: its patches by slot, a patch outside a Patch folder browses its own folder, a project's folder
-// finds its Patch folder.
+// no patch browsed and no factory bank both arrows are grey (v659: with the bank, it's listed, ◀ grey and ▶ not; the
+// ROM... choice plays its 001 with no patch loaded, and nothing with one); the first browsed (the session's property, as
+// the box's own load sets it), ◀ is grey and the project's line says where; ▶ loads each next, to the last, where ▶
+// greys; ◀ loads the one before.  And the project's reads: its patches by slot, a patch outside a Patch folder browses
+// its own folder, a project's folder finds its Patch folder.
 #include "EditorTest.h"
 #include "TestPatches.h"
 #include "../Source/PluginProject.h"
+#include "../Source/UiHeader.h"
 #include "../Source/UiPatchBox.h"
 #include <algorithm>
 #include <string>
@@ -44,6 +46,49 @@ std::vector<juce::File> writeProject(const juce::File& rom, const juce::File& pr
     writeTestFile(project.getChildFile("Patch").getChildFile("._002 hidden.p00"), { 0, 5, 0, 7 });
     return files;
 }
+
+// The factory bank (v659), with no patch browsed: listed, or with it moved aside both arrows grey; the ROM... choice
+// with no patch loaded plays its 001 and the box says so, ▶ loads 002, and the choice again with 002 loaded plays nothing
+void factoryBoxChecks(LayoutCheck& l, VSynthEmuProcessor& p, const juce::File& rom, TestChecks& check) {
+    PatchBox* box = l.firstOf<PatchBox>([](PatchBox&) { return true; });
+    Header* header = l.firstOf<Header>([](Header&) { return true; });
+    juce::Button* prev = l.buttonOf("previous patch");
+    juce::Button* next = l.buttonOf("next patch");
+    if (!box || !header || !prev || !next) return check(false, "the editor should have its header and patch box");
+    const juce::File bank = factoryProject(PluginMode::vsynth);
+    const juce::File aside = bank.getSiblingFile("Internal.prj aside");
+    check(bank.moveFileTo(aside), "the factory bank should move aside");
+    box->refresh();
+    check(!prev->isEnabled() && !next->isEnabled(), "with no patch browsed and no bank both arrows should be grey");
+    check(aside.moveFileTo(bank), "the factory bank should move back");
+    box->refresh();
+    const juce::Array<juce::File> patches = projectAt(bank, "p00").patches;
+    const juce::String count = juce::String(patches.size());
+    check(!prev->isEnabled() && next->isEnabled() && saysWhere(l, *next, "Internal.prj, " + count + " patches"),
+          "with no patch browsed the box should list the factory bank, ◀ grey and ▶ not");
+    std::vector<std::string> names;   // 001's and 002's
+    for (int k = 0; k < 2 && k < patches.size(); ++k) {
+        juce::MemoryBlock bytes;
+        XtPatchFile read;
+        const bool ok = patches[k].loadFileAsData(bytes)
+                        && xtPatchRead(static_cast<const uint8_t*>(bytes.getData()), bytes.getSize(), read);
+        names.push_back(ok ? read.name : std::string());
+    }
+    check(names.size() == 2 && p.getPatchName().isEmpty(), "the bank's 001 and 002, and no patch loaded yet");
+    if (names.size() != 2) return;
+    header->romChosen(rom);
+    box->refresh();
+    check(p.getPatchName() == juce::String(names[0]) && saysWhere(l, *next, "Internal.prj, 1 of " + count),
+          "ROM... with no patch loaded should play the bank's 001, " + names[0] + ", and the box say so");
+    next->onClick();
+    header->romChosen(rom);
+    check(p.getPatchName() == juce::String(names[1]), "ROM... with 002 loaded should play nothing");
+    p.apvts.state.removeProperty(modePatches(PluginMode::vsynth).browsedKey, nullptr);   // 002 played, none browsed
+    box->refresh();
+    next->onClick();
+    check(p.getPatchName() == juce::String(names[0]) && saysWhere(l, *next, "Internal.prj, 1 of " + count),
+          "with none of the bank browsed ▶ should load its 001");
+}
 } // namespace
 
 void patchBoxChecks(LayoutCheck& l, VSynthEmuProcessor& p, const juce::File& rom, const juce::File& work,
@@ -54,8 +99,7 @@ void patchBoxChecks(LayoutCheck& l, VSynthEmuProcessor& p, const juce::File& rom
     check(box && prev && next, "the patch box should have its arrows");
     if (!box || !prev || !next) return;
     p.apvts.state.removeProperty("patchFile", nullptr);
-    box->refresh();
-    check(!prev->isEnabled() && !next->isEnabled(), "with no patch browsed both arrows should be grey");
+    factoryBoxChecks(l, p, rom, check);   // v659
 
     std::vector<std::string> names;
     const juce::File project = work.getChildFile(kProject);
