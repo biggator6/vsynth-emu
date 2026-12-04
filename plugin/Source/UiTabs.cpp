@@ -38,7 +38,7 @@ void Tabs::paintTab(juce::Graphics& g, int tab, juce::Rectangle<int> r) const {
     const bool open = tab == chosen_;
     const Ui::TextStyle look { style_.font, open ? Look::text : Look::label, juce::Justification::centred, false };
     Ui::drawText(g, names_[tab], r, look);
-    if (open) Ui::fill(g, r.withTop(r.getBottom() - kMark), Look::accent);
+    if (open) Ui::fill(g, r.withTop(r.getBottom() - kMark), Look::blockColour(*this));   // a block's own (v658)
 }
 
 void Tabs::paint(juce::Graphics& g) {

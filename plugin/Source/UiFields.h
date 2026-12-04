@@ -5,10 +5,13 @@
 //   control, where knobs would not fit;
 // - a field: a choice's box, its name over it.
 #include "UiControls.h"
+#include <optional>
 
 class Bar : public juce::Component {
 public:
-    Bar(Controls::State& state, const juce::String& id, const juce::String& name, juce::Colour fill);
+    // Its fill in `fill`; none: its block's colour (v658), the accent outside a block
+    Bar(Controls::State& state, const juce::String& id, const juce::String& name,
+        std::optional<juce::Colour> fill = std::nullopt);
     static constexpr int kHeight = 34;      // with its name over the bar
     static constexpr int kRowHeight = 20;   // with its name beside it
     void setNameWidth(int w);               // 0: the name over the bar

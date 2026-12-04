@@ -738,6 +738,19 @@ A project's wave links v600 (2026-11-24, on claude/vsynth-files from vc2-mode dc
   VSynthEmuProjectTest (new, in verify.sh): slot 117 linked to preset 224 loads preset 224's settings (seen red with the
   slot taken for the preset), 11/11. The worktree needed analysis/projects linked for make_inputs.py's w358.bin.
 
+Each block's own colour v658 (2026-12-04, on claude/block-colours from vc2-mode 19f9d5a, in a worktree beside v657's
+  session; the user's "clicking on OSC1 would change everything related to OSC1 to its color", the mock-up's palette A
+  always on; HARDWARE_FIRMWARE.md {#block-colours}, UI_DESIGN.md "The look"): OSC 1 amber F5A524 (the accent), OSC 2
+  rose FF6B8A, MOD lavender B9A3FF, COSM 1 blue 5B8CFF, COSM 2 lime A8D34B, AMP silver C9CCD2, in UiBlockColours.cpp
+  (Blocks::colourOf, Blocks::tint), held by each rack panel, each block's lower views and envelope tiles and each OSC's
+  Time Trip controls as Look::blockColourId, read by Look::blockColour where the accent was drawn (Feel's knobs,
+  switches, buttons and bars; borders, names, curves, waves, tabs, dots, chips, the lower panel's name and top line).
+  The VC-2's blocks keep the accent. VSynthEmuEditorTest's colourChecks (EditorColourTest.cpp, new): 7735/7735, the
+  placements the same 77505. The 26 editor-colour- plants: 23 caught, then the 3 missed (a toggled button, a bar's
+  fill twice: its pixels are the fill's blend) caught once the checks drew the button alone and counted the blend, 26
+  of 26. mutate_tone.py and mutate_vc2.py --changed: none of theirs. verify.sh not run, the user's "Skip verify.sh";
+  both plugins built.
+
 Release 0.1.1 prepared v656 (2026-12-03, on vc2-mode after a761e60; the user's "Yes, prepare 0.1.1";
   HARDWARE_FIRMWARE.md {#release-0-1-1}): plugin/CMakeLists.txt's project() 0.1.1 and release.yml's hint for its
   version; RELEASE_NOTES.md's "What's new in 0.1.1" (v654's waves beside any copy, v655's event edits drawn at once).

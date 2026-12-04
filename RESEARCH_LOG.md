@@ -4535,3 +4535,19 @@ Round-2 recordings.  First build-out after that: real-time granular port
 - The user said push and run it: 2ea64e7 pushed, release.yml made the draft v0.1.1 (run 47270084360). Its zips
   read by a new tool, releasecheck.py, 0.1.0's hand reading made one: clean. Its strings' own check found two
   of 0.1.0's strings outside the files the plugin reads (rom.1's version, the packed update's section names).
+
+### Session 34 (2026-12-04) — v658: each block's own colour
+
+- The user's question: what it would take to colour-code the editor's sections, as Arturia Pigments does: OSC 1's
+  everything in its colour, OSC 2's in another. Read from the editor: nearly all of D's amber is `Look::accent`
+  drawn by one LookAndFeel (`Feel`), the rest in about ten views, and a click on a block already runs through one
+  function (`SynthEditor::select`). One version of editor work, nothing of the sound.
+- Mocked up first, on the user's word: a canvas of D's SYNTH page in three palettes with every block in its colour,
+  and one with only the selected block coloured. The user chose palette A, always on.
+- v658 made in a worktree of its own (claude/block-colours), as v657's session was working in the main checkout
+  ({#block-colours}): a block's colour set on what holds its controls and read up the parents where the accent was.
+- The plants found two weak checks: a toggled button checked inside a column where another control already showed
+  the colour, and a bar whose pixels are a blend of its fill and the field, matching neither colour. Both fixed;
+  26 of 26 caught. A shell slip on the way: zsh passed the plant names as one word, and mutate_panel.py reported a
+  clean run of none (workflow-bugs.md has that fault already).
+- verify.sh skipped on the user's word: an editor-only change reaches none of its sound checks.

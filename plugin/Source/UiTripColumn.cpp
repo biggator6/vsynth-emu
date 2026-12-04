@@ -1,6 +1,7 @@
 // D's Time Trip column (UiTripColumn.h; UI step 2, its pad and switches from v202; a mode's, v453)
 #include "UiTripColumn.h"
 #include "PluginParamIds.h"
+#include "UiBlockColours.h"
 #include "UiLook.h"
 #include "UiParts.h"
 
@@ -42,6 +43,14 @@ TripColumn::TripColumn(VSynthEmuProcessor& p, const Ids& ids) : processor_(p), p
     }
     addAndMakeVisible(hold_);
     follow(0);
+}
+
+void TripColumn::colourByOsc() {
+    for (int osc = 0; osc < kOscs; ++osc) {
+        const auto i = (size_t)osc;
+        for (juce::Component* c : std::initializer_list<juce::Component*> { &follow_[i], &trip_[i], &beat_[i] })
+            Blocks::tint(*c, { Blocks::Kind::osc, osc });
+    }
 }
 
 // Hold: the editor's, not a parameter (the XT keeps it in the patch, which the plugin doesn't read); the session keeps it

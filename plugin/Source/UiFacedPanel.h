@@ -18,6 +18,7 @@ public:
 
     void paint(juce::Graphics&) override;
     void mouseDown(const juce::MouseEvent&) override;
+    void colourChanged() override;   // given its block's colour (v658): its name in it
 
 protected:
     // What the panel is: its title, and the IDs of its block's switch and Type

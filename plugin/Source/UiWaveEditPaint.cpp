@@ -93,7 +93,7 @@ void WaveEditView::paint(juce::Graphics& g) {
     PluginWaveView shown;
     shown.columns = columns_;
     const WaveDisplay::Loop loop { watch_.value(kLoop) >= 0.5f, share(at(Point::fwdStart)), share(at(Point::fwdEnd)) };
-    WaveDisplay::paintWave(g, w, shown, loop);
+    WaveDisplay::paintWave(g, w, shown, loop, Look::accent);
     paintEvents(g);   // v481: the events' marks and Current (UiWaveEditEvents.cpp)
     if (playing_ >= 0 && playing_ < frames_) {   // v485: the playhead, the wave's height
         const juce::Rectangle<float> line(xOf(playing_) - kLineW / 2.0f, w.getY(), kLineW, w.getHeight());

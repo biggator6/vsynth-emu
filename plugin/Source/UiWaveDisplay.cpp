@@ -54,7 +54,8 @@ std::vector<float> analogCycles(const AnalogSettings& s) {
     return out;
 }
 
-void paintWave(juce::Graphics& g, juce::Rectangle<float> area, const View& view, const Loop& loop) {
+void paintWave(juce::Graphics& g, juce::Rectangle<float> area, const View& view, const Loop& loop,
+               juce::Colour colour) {
     if (loop.on) {
         const float x0 = area.getX() + area.getWidth() * loop.start, x1 = area.getX() + area.getWidth() * loop.end;
         const juce::Rectangle<float> span { x0, area.getY(), std::max(1.0f, x1 - x0), area.getHeight() };
@@ -69,7 +70,7 @@ void paintWave(juce::Graphics& g, juce::Rectangle<float> area, const View& view,
         const float x = area.getX() + w * (float)i;
         bars.addRectangle(x, top, std::max(w, 1.0f), std::max(1.0f, bottom - top));
     }
-    Ui::fillPath(g, bars, Look::accent);
+    Ui::fillPath(g, bars, colour);
 }
 
 void paintStartLine(juce::Graphics& g, juce::Rectangle<float> area, float x) {
@@ -77,13 +78,14 @@ void paintStartLine(juce::Graphics& g, juce::Rectangle<float> area, float x) {
     Ui::fillRounded(g, { x - kLineW / 2.0f, area.getY(), kLineW, area.getHeight() }, Look::accent, 0.0f);
 }
 
-void paintCycles(juce::Graphics& g, juce::Rectangle<float> area, const std::vector<float>& samples) {
+void paintCycles(juce::Graphics& g, juce::Rectangle<float> area, const std::vector<float>& samples,
+                 juce::Colour colour) {
     if (samples.size() < 2) return;
     std::vector<juce::Point<float>> points;
     const float last = (float)(samples.size() - 1);
     for (size_t i = 0; i < samples.size(); ++i)
         points.push_back({ area.getX() + area.getWidth() * (float)i / last, yOf(area, samples[i]) });
-    Ui::stroke(g, Ui::polyline(points), Look::accent, juce::PathStrokeType(2.0f));
+    Ui::stroke(g, Ui::polyline(points), colour, juce::PathStrokeType(2.0f));
 }
 
 } // namespace WaveDisplay

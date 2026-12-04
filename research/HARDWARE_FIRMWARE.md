@@ -1546,6 +1546,38 @@ stage time (+0x6c) and the onset level (+0x58).
 - the TVA's level, pan and LFO terms (the plugin uses level 1, centre pan,
   no LFO; velocity stays a linear gain). (Done in v114.)
 
+### Each block's own colour (2026-12-04, v658) {#block-colours}
+
+**The ask** (the user, 2026-12-04: "clicking on OSC1 would change everything related to OSC1 to its color.. OSC2 would
+be a different color, etc. Arturia Pigments uses a method like this to good effect"). Mocked up first (the user's
+"Mock it up first") on the canvas https://claude.ai/artifact/WNgzWcd7GgxmzWvByywkab: D's SYNTH page in three palettes
+(A distinct, B families, C soft), every block always in its colour, and A with only the selected block coloured. The
+user chose "A, always on".
+
+**Now.** UI_DESIGN.md, "The look", has the six colours and where each is drawn. One table, `kPalette` in
+`UiBlockColours.cpp`, a colour a block in `Blocks::kPath`'s order; `Blocks::colourOf` gives a block's, none for a
+mode's own tables (the VC-2's). `Blocks::tint` sets it on a component as `Look::blockColourId`, and `Look::blockColour`
+reads the nearest one up the parents, the accent where none is. `Feel` draws a knob's arc, a switch, a button on and a
+bar with no colour of its own in it, so a rack panel's knobs follow the panel they're on with no change to them.
+Tinted: the V-Synth's rack panels (`vsynthPanels`), each block's lower views (once, as they're made; each block has
+its own) and envelope tiles, each OSC's three controls on the Time Trip column (`colourByOsc`). Drawn in it besides: a
+panel's border when selected and its name (`FacedPanel::colourChanged`), an OSC's wave and cycles (the WAVE page passes
+the accent), a COSM's curve, the envelope's curve, points and chosen tab (`Tabs`, so the page bar keeps the accent),
+the depth dots, the chips, the lower panel's name and a top line of 2 in the selected block's. Nothing changes a
+parameter or the sound, or the layout: the editor check's placements are the same 77505.
+
+**Checks.** `VSynthEmuEditorTest`'s `colourChecks` and `vc2ColourChecks` (`EditorColourTest.cpp`): every block's
+colour held by its panel, lower views and tiles and drawn by every control in them, its panel's name in it, the six
+apart, each OSC's Time Trip controls in its; drawn (on the first OSC and first COSM whose colour isn't the accent, OSC 2
+and COSM 1): each part with its colour and no pixel of the accent, alone or as a bar's blend over its field
+(`Look::barFillAlpha`); the VC-2's editor holding none and drawing the accent. 7735/7735 (7609 before). The 26
+`editor-colour-` plants (`panel_muts.txt`): 23 caught at first; the 3 missed were a toggled button's fill (the Time
+Trip column was checked whole, and another control there was in OSC 2's colour) and a bar's fill twice (a bar's
+pixels are its fill's blend over the field, neither colour), so the checks now draw the follow button alone and count
+the blend: 26 of 26. mutate_tone.py and every mutate_vc2.py list, --changed HEAD: none of theirs. verify.sh not run
+(the user's "Skip verify.sh": nothing it covers but the plugins' builds is reached by an editor-only change); both
+plugins built instead.
+
 ### Release 0.1.1 prepared (2026-12-03, v656) {#release-0-1-1}
 
 **The ask** (the user, 2026-12-03: "does the new version need to be pushed as a new release? (0.1.1?)", then "Yes,
