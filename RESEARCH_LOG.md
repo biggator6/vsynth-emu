@@ -4532,3 +4532,6 @@ Round-2 recordings.  First build-out after that: real-time granular port
 - v655 pushed (a761e60) after verify.sh --full. Then the user asked whether it needs a release: 0.1.1 prepared as
   v656 ({#release-0-1-1}), the version and the release notes; no rerun of verify.sh, on the user's word that
   nothing it covers had changed.
+- The user said push and run it: 2ea64e7 pushed, release.yml made the draft v0.1.1 (run 47270084360). Its zips
+  read by a new tool, releasecheck.py, 0.1.0's hand reading made one: clean. Its strings' own check found two
+  of 0.1.0's strings outside the files the plugin reads (rom.1's version, the packed update's section names).

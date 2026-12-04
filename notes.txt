@@ -743,6 +743,12 @@ Release 0.1.1 prepared v656 (2026-12-03, on vc2-mode after a761e60; the user's "
   version; RELEASE_NOTES.md's "What's new in 0.1.1" (v654's waves beside any copy, v655's event edits drawn at once).
   No source, test or tool reads the version. No rebuild or verify.sh, on the user's "nothing has changed since it was
   last run" (verify.sh --full clean on a761e60); the bundles' versions are read in the draft. Not pushed.
+  Continued (the user's "Yes, push and run it"): 2ea64e7 pushed to GitHub's master; release.yml run 47270084360, every
+  job green (Mac 28m48s, Windows 17m32s); draft "V-Synth Emu 0.1.1", tag v0.1.1 at 2ea64e7, macOS zip 29,378,117 bytes,
+  Windows 9,618,809. Read by research/tools/releasecheck.py (new; --selftest sees a planted window and string): no
+  firmware named, sized, windowed or worded in either; every build id v656 2ea64e7; Mac x86_64 and arm64 minos 11.0;
+  versions 0.1.1 (Info.plists, AU 257, the DLLs' FileVersion and ProductVersion); the documents 2ea64e7's; the AU
+  components valid after PLUGIN_TRUST.md's re-sign, the VST3s as shipped. Not published.
 
 The WAVE page's event edits drawn at once v655 (2026-12-03, on vc2-mode after 4174c4e; the user's "can you display an
   event marker when 'add' is clicked so I can see where its writing? and remove the marker when 'delete'?";

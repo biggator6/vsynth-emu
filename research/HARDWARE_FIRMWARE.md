@@ -1561,8 +1561,32 @@ the bundles' Info.plist, the AU's version and the VST3's.
 
 **The check.** No rebuild or verify.sh (the user's "nothing has changed since it was last run"): verify.sh --full ran
 clean on a761e60 against 4174c4e, and the change reaches only the bundles' version fields. Those are read in the
-draft's bundles once release.yml has run. [gap] Not yet pushed, the release not yet run; both wait for the user's
-yes, and the publish for another.
+draft's bundles once release.yml has run.
+
+**The run** (2026-12-03, the user's "Yes, push and run it"): local master fast-forwarded to 2ea64e7 and pushed onto
+GitHub's master (a761e60..2ea64e7), then release.yml with 0.1.1, run 47270084360. Every job green: the version 22 s,
+the Mac bundles 28m48s, Windows 17m32s, the draft 31 s. A draft release "V-Synth Emu 0.1.1", tag v0.1.1 at 2ea64e7,
+with `V-Synth-Emu-0.1.1-macOS.zip` (29,378,117 bytes) and `V-Synth-Emu-0.1.1-Windows-VST3.zip` (9,618,809 bytes).
+Not published, which waits for the user's word.
+
+**The zips read** (2026-12-04; `gh release download` into a fresh scratch folder, nothing run from them) by
+`releasecheck.py` (research/tools, new: 0.1.0's reading by hand, made a tool the second time it was needed; TOOLS.md).
+The macOS zip's 18 files: the four bundles (each its binary, Info.plist and PkgInfo, the VST3s their
+`_CodeSignature/CodeResources`) and README.md, LICENSE, NOTICE.md, PLUGIN_TRUST.md; the Windows zip's 6: the two
+VST3 DLLs and the same four. No file named or sized as a firmware file; 400 windows of 48 varied bytes from each of
+rom.2, rom.4 and the disk image in none; none of the firmware's strings in any. Every binary's build id "v656 2ea64e7";
+the Mac binaries x86_64 and arm64, minos 11.0; the Windows ones PE32+ x86-64 DLLs. The versions 0.1.1: each Info.plist's
+CFBundleShortVersionString and CFBundleVersion, each AU's version 257 (0x000101), each Windows DLL's FileVersion and
+ProductVersion (read apart from the tool). The documents byte for byte 2ea64e7's, README.md its RELEASE_NOTES.md. The
+signatures as 0.1.0's: the VST3 bundles verify; the AU components "code object is not signed at all" until
+PLUGIN_TRUST.md's steps (`xattr -cr`, `codesign --force --deep --sign -`), then "valid on disk" and "satisfies its
+Designated Requirement". `releasecheck.py --selftest`: a planted window and a planted string both seen.
+
+**The strings' own check.** The tool looks for each string in a firmware file first, so a search that can't fail is
+refused. Two of 0.1.0's six strings aren't in the files the plugin reads: "V-Synth XT Ver.2.02" is rom.1's (rom.2 and
+rom.4 have "V-Synth XT Version %s", now searched too), and VAPP1 and VAPP2 are section names in the update's packed
+`V-SynthXT.rom` only (Update Files). Both are still the firmware's own text, so 0.1.0's search for them stands. The
+tool reads rom.0, rom.1, rom.3 and the packed file too, for the strings and the sizes.
 
 ### The WAVE page's event edits drawn at once (2026-12-03, v655) {#wave-events-at-once}
 

@@ -1,0 +1,222 @@
+#!/usr/bin/env python3
+"""releasecheck.py <zip>... --version V --rev REV [--firmware DIR] [--update DIR] | --selftest  (v656)
+
+A release's zips read in memory, nothing in them run or unpacked to disk: what each holds; no member named or sized
+as a firmware file, a wave or a patch; none of 400 windows of 48 varied bytes from each of rom.2, rom.4 and the disk
+image in any member; none of the firmware's own strings, each first found in a firmware file (rom.0 to rom.4 and the
+disk image unpacked, in DIR, and the update's packed V-SynthXT.rom, in the update's folder), so the search can fail;
+the Mac binaries' architectures and minimum macOS, the Windows ones' machine; each binary's build id; the bundles'
+versions (Info.plist, the AU's version, moduleinfo.json) against V; the documents byte for byte REV's, README.md its
+RELEASE_NOTES.md. One line each; exit 1 on any miss. --selftest plants a window and a string in a zip made in memory
+and must see both. Written for 0.1.1 from how 0.1.0's zips were read by hand (HARDWARE_FIRMWARE.md
+{#release-prepared}).
+"""
+from __future__ import annotations   # the venv's Python is 3.9
+
+import io
+import json
+import plistlib
+import random
+import re
+import struct
+import subprocess
+import sys
+import zipfile
+from pathlib import Path
+from typing import IO
+
+import numpy as np
+
+IMAGES = ("V-SynthXT.rom.2.bin", "V-SynthXT.rom.4.bin", "V-SynthXTDiskImage.bin.0.bin")   # the plugin reads these
+OTHER_IMAGES = ("V-SynthXT.rom.0.bin", "V-SynthXT.rom.1.bin", "V-SynthXT.rom.3.bin")   # names, sizes and strings
+PACKED = ("V-SynthXT.rom",)   # the update as Roland ships it: its section names (VAPP1, VAPP2) are only here
+UPDATE = Path("firmware/extracted/VSYNTHXTv202/Update Files")
+STRINGS = (b"Encodeing Error", b"SAMPLE Encode", b"V-Synth XT Version %s", b"V-Synth XT Ver.2.02", b"VAPP1",
+           b"VAPP2", b"MI004")
+DOCS = {"README.md": "RELEASE_NOTES.md", "LICENSE": "LICENSE", "NOTICE.md": "NOTICE.md",
+        "PLUGIN_TRUST.md": "PLUGIN_TRUST.md"}
+FIRMWARE_NAMES = re.compile(r"\.(bin|rom|w00|wav|aif|aiff|p02|vpw|svd|prj)$", re.IGNORECASE)
+BUILD_ID = re.compile(rb"V-Synth Emu build ([^\x00-\x1f]*)")
+WINDOW = 48
+WINDOWS_PER_IMAGE = 400
+VARIED = 24                      # distinct byte values a window needs: no padding, no runs
+CPU = {0x01000007: "x86_64", 0x0100000C: "arm64"}
+LC_BUILD_VERSION = 0x32
+LC_VERSION_MIN_MACOSX = 0x24
+
+
+def windows_of(image: bytes, seed: int) -> set[bytes]:
+    rng = random.Random(seed)
+    found: set[bytes] = set()
+    while len(found) < WINDOWS_PER_IMAGE:
+        at = rng.randrange(0, len(image) - WINDOW)
+        w = image[at:at + WINDOW]
+        if len(set(w)) >= VARIED:
+            found.add(w)
+    return found
+
+
+def windows_in(data: bytes, windows: set[bytes], keys: np.ndarray) -> int:
+    """How many of the windows are in data: each 8-byte alignment's words against the windows' first words"""
+    hits = set()
+    for k in range(8):
+        n = (len(data) - k) // 8
+        if n <= 0:
+            continue
+        words = np.frombuffer(data, dtype="<u8", count=n, offset=k)
+        for i in np.nonzero(np.isin(words, keys))[0]:
+            at = k + 8 * int(i)
+            if data[at:at + WINDOW] in windows:
+                hits.add(data[at:at + WINDOW])
+    return len(hits)
+
+
+def mac_slices(data: bytes) -> list[str]:
+    """Each slice of a universal Mach-O: its architecture and minimum macOS"""
+    if struct.unpack_from(">I", data)[0] != 0xCAFEBABE:
+        return ["not a universal binary"]
+    out = []
+    for n in range(struct.unpack_from(">I", data, 4)[0]):
+        cpu, _, offset, _, _ = struct.unpack_from(">IiIII", data, 8 + 20 * n)
+        ncmds = struct.unpack_from("<I", data, offset + 16)[0]
+        at, minos = offset + 32, "?"
+        for _ in range(ncmds):
+            cmd, size = struct.unpack_from("<II", data, at)
+            if cmd in (LC_BUILD_VERSION, LC_VERSION_MIN_MACOSX):
+                v = struct.unpack_from("<I", data, at + (12 if cmd == LC_BUILD_VERSION else 8))[0]
+                minos = f"{v >> 16}.{(v >> 8) & 0xFF}"
+            at += size
+        out.append(f"{CPU.get(cpu, hex(cpu))} minos {minos}")
+    return out
+
+
+def pe_kind(data: bytes) -> str:
+    if data[:2] != b"MZ":
+        return "not a PE file"
+    pe = struct.unpack_from("<I", data, 0x3C)[0]
+    if data[pe:pe + 4] != b"PE\0\0":
+        return "not a PE file"
+    machine, = struct.unpack_from("<H", data, pe + 4)
+    chars, = struct.unpack_from("<H", data, pe + 22)
+    magic, = struct.unpack_from("<H", data, pe + 24)
+    kind = "PE32+" if magic == 0x20B else "PE32"
+    arch = "x86-64" if machine == 0x8664 else hex(machine)
+    return f"{kind} {arch}{' DLL' if chars & 0x2000 else ''}"
+
+
+def version_code(v: str) -> int:
+    major, minor, patch = (int(x) for x in v.split("."))
+    return (major << 16) | (minor << 8) | patch
+
+
+def versions_of(name: str, data: bytes) -> list[str]:
+    """The versions a bundle's Info.plist or moduleinfo.json gives"""
+    if name.endswith("Info.plist"):
+        p = plistlib.loads(data)
+        out = [p.get("CFBundleShortVersionString", "?"), p.get("CFBundleVersion", "?")]
+        out += [f"AU {c.get('version', '?')}" for c in p.get("AudioComponents", [])]
+        return [str(v) for v in out]
+    if name.endswith("moduleinfo.json"):
+        return [str(json.loads(data).get("Version", "?"))]
+    return []
+
+
+def binary_line(name: str, data: bytes) -> str | None:
+    """A bundle's binary: what it's built for and its build id"""
+    if "/Contents/MacOS/" in name:
+        kind = ", ".join(mac_slices(data))
+    elif "/Contents/x86_64-win/" in name:
+        kind = pe_kind(data)
+    else:
+        return None
+    bid = BUILD_ID.search(data)
+    return f"{kind}; build {bid.group(1).decode() if bid else 'none'}"
+
+
+def read_zip(name: str, source: Path | IO[bytes], version: str, rev: str | None, images: dict[str, bytes],
+             sizes: set[int], misses: list[str]) -> None:
+    windows = {img: windows_of(data, seed) for seed, (img, data) in enumerate(images.items())}
+    keys = {img: np.array([np.frombuffer(w[:8], dtype="<u8")[0] for w in ws]) for img, ws in windows.items()}
+    want = {version, str(version_code(version)), f"AU {version_code(version)}"}
+
+    def miss(line: str) -> None:
+        misses.append(f"{name}: {line}")
+        print(f"MISS {name}: {line}")
+
+    with zipfile.ZipFile(source) as z:
+        members = [m for m in z.infolist() if not m.is_dir()]
+        print(f"{name}: {len(members)} files")
+        for m in members:
+            data = z.read(m)
+            short = m.filename.split("/", 1)[-1]
+            if FIRMWARE_NAMES.search(m.filename) or len(data) in sizes:
+                miss(f"{short} named or sized as firmware ({len(data)} bytes)")
+            for img in images:
+                if (n := windows_in(data, windows[img], keys[img])) > 0:
+                    miss(f"{short} holds {n} of {img}'s windows")
+            for s in STRINGS:
+                if s in data:
+                    miss(f"{short} holds the firmware's string {s!r}")
+            if line := binary_line(m.filename, data):
+                print(f"  {short}: {line}")
+            if vs := versions_of(m.filename, data):
+                print(f"  {short}: version {', '.join(vs)}")
+                for v in vs:
+                    if v not in want:
+                        miss(f"{short} says version {v}, not {version}")
+            top = m.filename.split("/")[-1] if m.filename.count("/") <= 1 else None
+            if top in DOCS and rev is not None:
+                ours = subprocess.run(["git", "show", f"{rev}:{DOCS[top]}"], capture_output=True, check=True).stdout
+                print(f"  {top}: {'as' if ours == data else 'NOT as'} {rev}'s {DOCS[top]}")
+                if ours != data:
+                    miss(f"{top} differs from {rev}'s {DOCS[top]}")
+
+
+def selftest(images: dict[str, bytes]) -> int:
+    """A zip made in memory with one window of the first image and one of the strings: both must be seen"""
+    planted = sorted(windows_of(next(iter(images.values())), 0))[0]
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as z:
+        z.writestr("x/a.txt", b"\x01" * 1001 + planted + b"\x02" * 999)
+        z.writestr("x/b.txt", b"..." + STRINGS[0] + b"...")
+    misses: list[str] = []
+    read_zip("selftest.zip", io.BytesIO(buf.getvalue()), "0.0.1", None, images, set(), misses)
+    window = any("windows" in m for m in misses)
+    string = any("string" in m for m in misses)
+    print(f"selftest: the planted window {'seen' if window else 'NOT seen'}, "
+          f"the string {'seen' if string else 'NOT seen'}")
+    return 0 if window and string else 1
+
+
+def main() -> int:
+    args = sys.argv[1:]
+    firmware = Path(args[args.index("--firmware") + 1]) if "--firmware" in args else Path("firmware/unpacked")
+    update = Path(args[args.index("--update") + 1]) if "--update" in args else UPDATE
+    every = {}
+    for path in [firmware / n for n in IMAGES + OTHER_IMAGES] + [update / n for n in PACKED]:
+        with open(path, "rb") as f:
+            every[path.name] = f.read()
+    images = {n: every[n] for n in IMAGES}
+    sizes = {len(d) for d in every.values()}
+    for s in STRINGS:   # each must be there to be looked for
+        if not any(s in d for d in every.values()):
+            print(f"releasecheck: {s!r} is in none of the firmware files, so its search can't fail")
+            return 1
+    if "--selftest" in args:
+        return selftest(images)
+    version = args[args.index("--version") + 1]
+    rev = args[args.index("--rev") + 1]
+    zips = [Path(a) for a in args if a.endswith(".zip")]
+    if not zips:
+        print("releasecheck: no zip given")
+        return 1
+    misses: list[str] = []
+    for z in zips:
+        read_zip(z.name, z, version, rev, images, sizes, misses)
+    print(f"releasecheck: {len(zips)} zips, {len(misses)} misses; {WINDOWS_PER_IMAGE} windows of {WINDOW} bytes "
+          f"from each of {len(images)} images, {len(STRINGS)} strings, the names and sizes of {len(every)}")
+    return 1 if misses else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

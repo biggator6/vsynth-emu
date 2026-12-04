@@ -46,6 +46,13 @@ Moved here as they stood from CLAUDE.md (2026-11-23, the user's "Yes, all five")
   nowhere), each platform's zip with RELEASE_NOTES.md as README.md, LICENSE, NOTICE.md and PLUGIN_TRUST.md, and a draft
   release v<version> at the run's commit with RELEASE_NOTES.md as its text. Publishing it is by hand on GitHub. No
   firmware is read or zipped.
+- `releasecheck.py <zip>... --version V --rev REV` (v656; HARDWARE_FIRMWARE.md {#release-0-1-1}): a draft's zips
+  (`gh release download` into a fresh folder) read in memory, nothing run or unpacked: their files; none named or sized
+  as a firmware file; none of 400 windows of 48 varied bytes from each of rom.2, rom.4 and the disk image; none of the
+  firmware's strings, each found first in a firmware file (the unpacked ones and the update's packed V-SynthXT.rom,
+  whose section names are only there); the Mac binaries' slices and minimum macOS, the Windows ones' PE kind; each
+  binary's build id; Info.plist's, the AU's and moduleinfo.json's versions against V; the documents byte for byte
+  REV's. `--selftest` plants a window and a string and must see both. 0.1.0's zips were read the same way by hand.
 - `winiter.py [build dir]` (v496, in `verify.sh --full`): every `plugin/` source the CMake build compiles, syntax
   only, by its own compile line from build/plugin (a target's `build.make`, make's variables from its `flags.make`),
   with libc++'s std::array and std::string_view iterators made classes, as Microsoft's STL has them
