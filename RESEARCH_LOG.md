@@ -4548,6 +4548,10 @@ Round-2 recordings.  First build-out after that: real-time granular port
 - Then the user: "you can build after merge with 658". v658 (Session 34's, below) merged into vc2-mode after v657,
   gated by what the merge reaches, on the user's choice; the whole tone list skipped for it, as neither version
   reaches a tone port.
+- v660, faster plant runs ({#faster-plant-runs}), measured before choosing: the WAVE page's part alone took the whole
+  test's 47 s (the firmware's encodes), so it was dropped; the cost was the 38 s link under JUCE's full LTO. The user
+  chose a build of the plants' own without it: v657's 102 plants 3 h before, 39 min after, each caught line naming its
+  check. A kit check had refused test-only code in plugin/Tests (it leaves out only a lower-case tests/): KWB-168.
 
 ### Session 34 (2026-12-04) — v658: each block's own colour
 
@@ -4564,6 +4568,14 @@ Round-2 recordings.  First build-out after that: real-time granular port
   26 of 26 caught. A shell slip on the way: zsh passed the plant names as one word, and mutate_panel.py reported a
   clean run of none (workflow-bugs.md has that fault already).
 - verify.sh skipped on the user's word: an editor-only change reaches none of its sound checks.
+- After the merge (v657's session took it, f43144d) the worktree was removed on the user's word, the branch kept.
+- The user, trying the merged build: the V-Synth good, the VC-2 without colours. It had been left out on my call, not
+  theirs; on their "Yes, do v659" it became v661 ({#vc2-block-colours}), as v659 and v660 were taken by the other two
+  sessions. The VC-2's SYNTH page is made of the same parts, so the change was the colour table's test of the mode,
+  the rack's tints moved to `Rack` for both modes, and the VOCODER OSC's own saw band. code-shape counted a braced
+  initializer's groups as statements, three refusals marked wrong and logged in workflow-bugs.md, not patched. One plant
+  of 39 was missed at first: the fallback to the accent had been checked only by v658's VC-2 pass, which went with the
+  VC-2's accent, so a pass over the controls in no block took its place; 39 of 39.
 
 ### Session 35 (2026-12-04) — v659: the factory banks from the disk image
 

@@ -738,6 +738,32 @@ A project's wave links v600 (2026-11-24, on claude/vsynth-files from vc2-mode dc
   VSynthEmuProjectTest (new, in verify.sh): slot 117 linked to preset 224 loads preset 224's settings (seen red with the
   slot taken for the preset), 11/11. The worktree needed analysis/projects linked for make_inputs.py's w358.bin.
 
+The VC-2's blocks in their colours v661 (2026-12-04, on claude/vc2-colours from vc2-mode f43144d, in a worktree beside
+  v660's session; the user's "VC-2 didn't seem to get the color coding. Was it supposed to get it as well?", then "Yes,
+  do v659", numbered v661 as v659 and v660 were taken; HARDWARE_FIRMWARE.md {#vc2-block-colours}, UI_DESIGN.md "The
+  look"): Blocks::colourOf by kind and index in either mode (v658's test of a mode's own tables out), so the VC-2's
+  path, rack, lower panel, tiles and Time Trip column take the V-Synth's six colours; the rack's panels tinted by
+  Rack::add and the Time Trip column by Rack's constructor for both modes (vsynthPanels' tints out); the VC-2's VOCODER
+  OSC's saw band in its OSC's colour, a mode's own OSC drawing handed OscPanel::Drawing (area, OSC, face, colour). The
+  colour test split as it passed 250 lines: EditorColourTest.h's BlockColour::blockChecks, both modes';
+  EditorColourPanelsTest.cpp, each mode's panels drawn (the VC-2's OSC 2 on VOCODER), and a pass over every control in
+  no block, falling back to the accent (outsideKeepsAccent: v658's VC-2 pass had been the one check of it, so
+  editor-colour-fallback was the one plant missed at first). VSynthEmuEditorTest 7879/7879, placements the same 77505.
+  Plants: the 27 editor-colour- and the 12 others in the files changed, 39 of 39 caught; mutate_tone.py and every
+  mutate_vc2.py list, --changed HEAD: none of theirs.
+
+Faster plant runs v660 (2026-12-04, on vc2-mode after f43144d; the user's "Yes, make them", then "Plants' own build";
+  HARDWARE_FIRMWARE.md {#faster-plant-runs}; v659 is factory-patches'): measured, a WAVE plant was 41 s of rebuild (38 s
+  of it linking the editor test under JUCE's full LTO) and 47 s of run (the WAVE sections' firmware encodes; the WAVE
+  part alone took as long, so it was dropped). TestChecks' TEST_STOP_AT_FIRST ends a test at its first failure, said
+  last (endHere, shared with within); Platform.cmake's VSE_NO_LTO; mutate_panel.py builds and runs in its own
+  build/plugin-plants (panel_build.py: no LTO, nothing installed, built whole on first use in 70 s), a relink there 4 s,
+  the editor test 7756/7756 there too; every run given TEST_STOP_AT_FIRST; each line written as its plant ends.
+  v657's 102 WAVE plants again there: caught 102, 0 missed, in 39 min 16 s (23 s a plant, against 106 s: 4.6 times as
+  fast), each caught line naming its failed check (none "sh4: stopped"). On the way, KWB-168 (the user's yes): lesson-checks leaves out layout.json's tests folder (plugin/Tests)
+  where a check leaves out tests/; cpp-no-getenv-in-product had refused TestChecks.h's switch. verify.sh clean
+  (fcheck as baseline, A/B 4/4 identical, every test, auval 763 and 1333).
+
 The factory banks from the disk image v659 (2026-12-04, on claude/factory-patches from 19f9d5a, in a worktree beside
   v657's session in the main checkout; the user's "the plugin should load the factory patches (both v-synth and vc2)
   when the ROM is initially loaded", then "List and play 001"; HARDWARE_FIRMWARE.md {#factory-banks}): when a ROM opens,
@@ -767,7 +793,7 @@ Each block's own colour v658 (2026-12-04, on claude/block-colours from vc2-mode 
   (Blocks::colourOf, Blocks::tint), held by each rack panel, each block's lower views and envelope tiles and each OSC's
   Time Trip controls as Look::blockColourId, read by Look::blockColour where the accent was drawn (Feel's knobs,
   switches, buttons and bars; borders, names, curves, waves, tabs, dots, chips, the lower panel's name and top line).
-  The VC-2's blocks keep the accent. VSynthEmuEditorTest's colourChecks (EditorColourTest.cpp, new): 7735/7735, the
+  The VC-2's blocks keep the accent (until v661). VSynthEmuEditorTest's colourChecks (EditorColourTest.cpp, new): 7735/7735, the
   placements the same 77505. The 26 editor-colour- plants: 23 caught, then the 3 missed (a toggled button, a bar's
   fill twice: its pixels are the fill's blend) caught once the checks drew the button alone and counted the blend, 26
   of 26. mutate_tone.py and mutate_vc2.py --changed: none of theirs. verify.sh not run, the user's "Skip verify.sh";

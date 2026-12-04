@@ -110,10 +110,11 @@ void learnChecks(LayoutCheck& l, SynthEditor& ed, VSynthEmuProcessor& p, TestChe
 void liveChecks(LayoutCheck& l, SynthEditor& ed, VSynthEmuProcessor& p, TestChecks& check);
 // and (v464) a modulator as the knob's ring: a Matrix route on a held note, none with nothing added or no note
 void ringChecks(LayoutCheck& l, SynthEditor& ed, VSynthEmuProcessor& p, TestChecks& check);
-// The blocks' colours (EditorColourTest.cpp, v658): each block's held by its panel, views and their controls, the six
-// apart; drawn in it with no accent left, on an OSC, a COSM, the lower panel, a tile, a chip and the Time Trip column;
-// the VC-2's editor with none (a wave is written in `work`)
+// The blocks' colours (EditorColourTest.cpp and EditorColourPanelsTest.cpp, v658; the VC-2's v661): each block's held
+// by its panel, views and their controls, the six apart; drawn in it with no accent left, on the lower panel, a tile,
+// a chip and the Time Trip column, then each mode's panels: the V-Synth's OSC and COSM (a wave is written in `work`),
+// the VC-2's OSC on VOCODER
 void colourChecks(SynthEditor& ed, VSynthEmuProcessor& p, const juce::File& work, TestChecks& check);
-void vc2ColourChecks(SynthEditor& vc2, TestChecks& check);
+void vc2ColourChecks(SynthEditor& vc2, VSynthEmuProcessor& p, TestChecks& check);
 void patchBoxChecks(LayoutCheck& l, VSynthEmuProcessor& p, const juce::File& rom, const juce::File& work,
                     TestChecks& check);

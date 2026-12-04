@@ -175,7 +175,12 @@ void OscPanel::paintExtIn(juce::Graphics& g) const {
     auto lines = display_.reduced(10, 6);
     Ui::drawText(g, "External input, " + type, lines.removeFromTop(16), { Look::sans(11.0f), Look::label });
     Ui::drawText(g, noInputWord(), lines.removeFromTop(16), { Look::sans(11.0f), Look::warning });
-    if (model_.draw) model_.draw(g, lines, osc_, face());
+    if (model_.draw) model_.draw(g, drawingIn(lines));
+}
+
+// In the panel's block colour (v661)
+OscPanel::Drawing OscPanel::drawingIn(juce::Rectangle<int> area) const {
+    return { area, osc_, face(), Look::blockColour(*this) };
 }
 
 // A PCM OSC: its wave, the loop's span shaded, its name over it; an analog OSC: the oscillator's own cycles (v200);
@@ -184,7 +189,7 @@ void OscPanel::paintDisplay(juce::Graphics& g) const {
     Ui::fillRounded(g, display_.toFloat(), Look::field, 6.0f);
     if (face() == model_.extIn) return paintExtIn(g);
     if (model_.draw && (face() == model_.vocoder || (face() == model_.pcm && !model_.loads)))
-        return model_.draw(g, display_.reduced(10, 6), osc_, face());
+        return model_.draw(g, drawingIn(display_.reduced(10, 6)));
     if (face() != model_.pcm) {
         WaveDisplay::paintCycles(g, display_.reduced(10, 14).toFloat(), cycles_, Look::blockColour(*this));
         return;

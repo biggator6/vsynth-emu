@@ -95,7 +95,7 @@ editor-d-note-hidden|    patchNote_.setVisible(noted_);|    ;|plugin/Source/UiPa
 editor-d-note-unplaced|        patchNote_.setBounds(under);|        ;|plugin/Source/UiPatchBox.cpp|layout
 # v658: each block's own colour (UiBlockColours, research/UI_DESIGN.md "The look"), by VSynthEmuEditorTest's colourChecks
 # (EditorColourTest.cpp): the structural pass on every block, the drawn checks on the instance whose colour isn't the
-# accent, the VC-2's editor holding none and drawing the accent.
+# accent; from v661 the rack's tints one line for both modes (Rack::add), the VC-2's checks catching them too.
 editor-colour-knob|s.isEnabled() ? blockColour(s) : dim|s.isEnabled() ? accent : dim|plugin/Source/UiLook.cpp|layout
 editor-colour-switch|const juce::Colour lit = on ? blockColour(b) : track;|const juce::Colour lit = on ? accent : track;|plugin/Source/UiLook.cpp|layout
 editor-colour-button|juce::Colour fill = b.getToggleState() ? blockColour(b) : raised;|juce::Colour fill = b.getToggleState() ? accent : raised;|plugin/Source/UiLook.cpp|layout
@@ -112,16 +112,19 @@ editor-colour-depth-dots|list == &depths_ ? own : Look::mod|list == &depths_ ? L
 editor-colour-tabs|Ui::fill(g, r.withTop(r.getBottom() - kMark), Look::blockColour(*this));|Ui::fill(g, r.withTop(r.getBottom() - kMark), Look::accent);|plugin/Source/UiTabs.cpp|layout
 editor-colour-chip|if (selected) return { own.value_or(Look::accent),|if (selected) return { Look::accent,|plugin/Source/UiPath.cpp|layout
 editor-colour-stripe|Look::label, own.value_or(juce::Colours::transparentBlack) };|Look::label, {} };|plugin/Source/UiPath.cpp|layout
-editor-colour-rack-cosm|        Blocks::tint(*made.cosms[(size_t)cosm], { Blocks::Kind::cosm, cosm });\n||plugin/Source/UiRack.cpp|layout
-editor-colour-rack-amp|    Blocks::tint(*made.amp, { Blocks::Kind::amp, 0 });\n||plugin/Source/UiRack.cpp|layout
-editor-colour-trip|    made.trip->colourByOsc();\n||plugin/Source/UiRack.cpp|layout
+editor-colour-rack|    Blocks::tint(panel, { kind, index });\n||plugin/Source/UiRack.cpp|layout
+editor-colour-trip|    panels_.trip->colourByOsc();\n||plugin/Source/UiRack.cpp|layout
 editor-colour-lower-views|                Blocks::tint(*c.view, b);   // each view in its block's colour (v658)\n||plugin/Source/UiLowerPanel.cpp|layout
 editor-colour-lower-details|        Blocks::tint(*v.details, b);\n||plugin/Source/UiLowerPanel.cpp|layout
 editor-colour-lower-name|lit_.value_or(Look::accent));|Look::accent);|plugin/Source/UiLowerPanel.cpp|layout
 editor-colour-lower-line|removeFromTop(lit_ ? kLitLineH : 1), lit_.value_or(Look::divider));|removeFromTop(1), Look::divider);|plugin/Source/UiLowerPanel.cpp|layout
 editor-colour-tiles|            Blocks::tint(*curve, b);   // in its block's colour (v658)\n||plugin/Source/UiOverviews.cpp|layout
-editor-colour-vc2-leak|    if (b.model != nullptr) return std::nullopt;   // a mode's own tables (the VC-2's): no block colours\n||plugin/Source/UiBlockColours.cpp|layout
 editor-colour-palette-twice|    0xFFFF6B8A,   // the second OSC: rose|    0xFFF5A524,   // the second OSC: rose|plugin/Source/UiBlockColours.cpp|layout
+# v661: the VC-2's blocks in their colours too, by vc2ColourChecks (EditorColourPanelsTest.cpp): v658's model test planted
+# back, the VOCODER OSC's saw band and a mode's own drawing left in the accent.
+editor-colour-vc2-model|    const int at = indexOf(b.kind, b.index);|    if (b.model != nullptr) return std::nullopt;\n    const int at = indexOf(b.kind, b.index);|plugin/Source/UiBlockColours.cpp|layout
+editor-colour-vc2-vocoder|v("355") * (1.0f - noise), d.colour);|v("355") * (1.0f - noise), Look::accent);|plugin/Source/UiVc2Rack.cpp|layout
+editor-colour-vc2-drawing|    return { area, osc_, face(), Look::blockColour(*this) };|    return { area, osc_, face(), Look::accent };|plugin/Source/UiOscPanel.cpp|layout
 # The patch box's project (v601, moved with the box out of UiHeader.cpp with the three above): the arrows' steps, greys and
 # what follows the session's patch, and a project's patches by slot with a hidden file passed over.
 editor-d-box-step|const int to = *project_.at + by;|const int to = *project_.at - by;|plugin/Source/UiPatchBox.cpp|layout
