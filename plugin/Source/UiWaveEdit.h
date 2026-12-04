@@ -11,6 +11,8 @@
 #include "PluginWaveEdit.h"
 #include "UiWatch.h"
 #include <memory>
+#include <optional>
+#include <utility>
 #include <vector>
 
 class WaveEditView : public juce::Component {
@@ -33,7 +35,8 @@ public:
     // v489 (d-8's file): a file chosen beside the loaded one, the wave written to it as the XT writes one
     // (PluginWaveEdits::save), which says on the status line what came of it
     void saveWave();
-    // v481 (UiWaveEditEvents.cpp; the XT's Encode screen, d-9): Current, set by a click on the wave; the wave's events as
+    // v481 (UiWaveEditEvents.cpp; the XT's Encode screen, d-9): Current, set by a click on the wave (v657: a click on an
+    // event's ▼ puts it on the event's frame, the line at the wave's top giving way to it); the wave's events as
     // it plays them; Current to the event before or after it (the screen's 0x89516a90, 0x89516a00); an event added or
     // deleted there (PluginWaveEdits::editEvent, the XT's own routines then judging it)
     void setCurrent(long frame);
@@ -47,6 +50,9 @@ public:
     const std::vector<long>& added() const { return added_; }
     const std::vector<long>& deleted() const { return deleted_; }
     juce::Point<float> eventAt(long frame) const;
+    // v657 (the user's word, 2026-12-04): the wave plays as LITE, which has no events, so the page greys its event
+    // buttons and says why
+    bool lite() const { return lite_; }
     // v484 (the user's word, 2026-11-28): the window `wider` times as wide about its middle, as the wheel zooms about
     // the pointer; the whole wave; and the window shown, as the ruler counts it ("0.00 ms to 2.000 s of 4.000 s")
     void zoomBy(double wider);
@@ -89,6 +95,7 @@ private:
     std::unique_ptr<juce::FileChooser> chooser_;  // Save Wave's (v489)
     std::vector<long> events_;                    // the wave's events as it plays them, in frames
     std::vector<long> added_, deleted_;           // the session's edits it doesn't play yet (v655)
+    bool lite_ = false;                           // v657
     Point dragging_ = Point::none;
     bool scrolling_ = false;
     long grabbedFirst_ = 0;
@@ -107,5 +114,9 @@ private:
     void paintRuler(juce::Graphics&) const;
     void paintEvents(juce::Graphics&) const;
     void readEvents();                            // the events and the edits from the processor, drawn again (v655)
+    // v657: the ▼s drawn, each its frame and its mark (paintEvents draws them); and the frame of the one a press at
+    // `at` is on, in the marks' band at the wave's top and within reach of its middle, the nearest; none for none
+    std::vector<std::pair<long, Mark>> marks() const;
+    std::optional<long> eventNear(juce::Point<float> at) const;
     void readPlaying();                           // the playhead from the synth, its old and new columns drawn again
 };

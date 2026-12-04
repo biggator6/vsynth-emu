@@ -510,9 +510,9 @@ editor-cut-revert-keeps|    forget(p, osc);|    ;|plugin/Source/PluginWaveCut.cp
 editor-cut-unapplied|        waveCutOnto(edit, chans, rate, bits);|        ;|plugin/Source/PluginEncodes.cpp|layout
 editor-cut-unsaved|    if (edit.cut) words.add(|    if (false) words.add(|plugin/Source/PluginWaveEdit.cpp|layout
 editor-cut-bwd-wipes|        if (edit.backward) waveEditBackward(kept, edit.bwdMode, edit.bwdStart, edit.bwdEnd);|        if (edit.backward) kept = edit;|plugin/Source/PluginWaveEdit.cpp|layout
-editor-cut-button|[](WaveEditView& v) { v.truncate(); } }|[](WaveEditView&) {} }|plugin/Source/UiWavePage.cpp|layout
+editor-cut-button|[](WaveEditView& v) { v.truncate(); }, always }|[](WaveEditView&) {}, always }|plugin/Source/UiWavePage.cpp|layout
 editor-cut-region-free|        case Point::editEnd: editTo_ = within(frame, editFrom_, last); break;|        case Point::editEnd: editTo_ = within(frame, 0, last); break;|plugin/Source/UiWaveEdit.cpp|layout
-editor-cut-revert-button|[](WaveEditView& v) { v.revert(); } }|[](WaveEditView&) {} }|plugin/Source/UiWavePage.cpp|layout
+editor-cut-revert-button|[](WaveEditView& v) { v.revert(); }, always }|[](WaveEditView&) {}, always }|plugin/Source/UiWavePage.cpp|layout
 # v481: the events (XtFwEvents, the encodes' calls, PluginWaveEvents, the session's text, the page's Current and buttons),
 # by VSynthEmuEditorTest's waveEventChecks. Not planted: which refusal is said when two are (each edit is encoded on its
 # own, so one at most is refused); the results' count against the edits' (an encode that never reached the detection,
@@ -529,18 +529,18 @@ editor-event-solo-unedited|} else if (!xtFwEditEvents(c, frames, depth)) {|} els
 editor-event-uncommitted|    return !taken \|\| (c.call(kEventsCommit, {}, kStack, &events) && (int32_t)events >= 0);|    return true;|plugin/Source/XtFwEvents.cpp|layout
 editor-event-scope-none|        if (waveEventsStand(edit, depth)) screen.emplace(edit.events, results);|        ;|plugin/Source/PluginEncodes.cpp|layout
 editor-event-own-kept|isOwn && type == own && !screen;|isOwn && type == own;|plugin/Source/PluginEncodes.cpp|layout
-editor-event-refusal-unsaid|        if (refused.isNotEmpty()) return setStatus(who + refused);|        ;|plugin/Source/PluginEncodes.cpp|layout
-editor-event-depth-kept|        if (e.eventsDepth != depth) e.events.clear();|        ;|plugin/Source/PluginWaveEvents.cpp|layout
+editor-event-refusal-unsaid|        if (said.isNotEmpty()) return setStatus(who + said);|        ;|plugin/Source/PluginEncodes.cpp|layout
+editor-event-depth-kept|        if (e.eventsDepth != depth) waveEventsDrop(e);|        ;|plugin/Source/PluginWaveEvents.cpp|layout
 editor-event-any-depth|    return !edit.events.empty() && edit.eventsDepth == depth;|    return !edit.events.empty();|plugin/Source/PluginWaveEvents.cpp|layout
 editor-event-refused-kept|        if (results[i] == kEventDone) taken.push_back|        if (true) taken.push_back|plugin/Source/PluginWaveEvents.cpp|layout
 editor-event-sixteenths|frames.push_back(at / kSixteenths);|frames.push_back(at);|plugin/Source/PluginWaveEvents.cpp|layout
 editor-event-unsaved|    if (!edit.events.empty()) {   // "ev=|    if (false) {   // "ev=|plugin/Source/PluginWaveEdit.cpp|layout
 editor-event-depth-unrestored|edit.eventsDepth = said.upToFirstOccurrenceOf(":", false, false).getIntValue();|edit.eventsDepth = -1;|plugin/Source/PluginWaveEdit.cpp|layout
 editor-event-delete-restored-add|edit.events.push_back({ e.startsWithChar('+'),|edit.events.push_back({ true,|plugin/Source/PluginWaveEdit.cpp|layout
-editor-event-cut-kept|        e.events.clear();   // the encode dropped|        ;   // the encode dropped|plugin/Source/PluginWaveCut.cpp|layout
-editor-event-delete-button|[](WaveEditView& v) { v.deleteEvent(); } }|[](WaveEditView&) {} }|plugin/Source/UiWavePage.cpp|layout
-editor-event-add-button|[](WaveEditView& v) { v.addEvent(); } }|[](WaveEditView&) {} }|plugin/Source/UiWavePage.cpp|layout
-editor-event-next-is-prev|[](WaveEditView& v) { v.toEvent(true); } }|[](WaveEditView& v) { v.toEvent(false); } }|plugin/Source/UiWavePage.cpp|layout
+editor-event-cut-kept|        waveEventsDrop(e);   // the encode dropped|        ;   // the encode dropped|plugin/Source/PluginWaveCut.cpp|layout
+editor-event-delete-button|[](WaveEditView& v) { v.deleteEvent(); }, hasEvents }|[](WaveEditView&) {}, hasEvents }|plugin/Source/UiWavePage.cpp|layout
+editor-event-add-button|[](WaveEditView& v) { v.addEvent(); }, hasEvents }|[](WaveEditView&) {}, hasEvents }|plugin/Source/UiWavePage.cpp|layout
+editor-event-next-is-prev|[](WaveEditView& v) { v.toEvent(true); }, hasEvents }|[](WaveEditView& v) { v.toEvent(false); }, hasEvents }|plugin/Source/UiWavePage.cpp|layout
 editor-event-next-at|std::upper_bound(events_.begin(), events_.end(), current_)|std::lower_bound(events_.begin(), events_.end(), current_)|plugin/Source/UiWaveEditEvents.cpp|layout
 editor-event-prev-at|if (at != events_.begin()) to = *(at - 1);|if (at != events_.begin()) to = *at;|plugin/Source/UiWaveEditEvents.cpp|layout
 editor-event-add-deletes|PluginWaveEdits::editEvent(processor_, osc_, { true, (uint32_t)current_ });|PluginWaveEdits::editEvent(processor_, osc_, { false, (uint32_t)current_ });|plugin/Source/UiWaveEditEvents.cpp|layout
@@ -554,12 +554,30 @@ editor-event-added-unread|    added_ = std::move(s.added);|    ;|plugin/Source/U
 editor-event-deleted-unread|    deleted_ = std::move(s.deleted);|    ;|plugin/Source/UiWaveEditEvents.cpp|layout
 editor-event-add-unshown|    readEvents();   // v655: drawn at once|    ;   // v655: drawn at once|plugin/Source/UiWaveEditEvents.cpp|layout
 editor-event-delete-unshown|    readEvents();   // v655: gone at once|    ;   // v655: gone at once|plugin/Source/UiWaveEditEvents.cpp|layout
-editor-event-deleted-drawn|        if (!std::binary_search(deleted_.begin(), deleted_.end(), e)) markAt(e, Mark::event);|        markAt(e, Mark::event);|plugin/Source/UiWaveEditEvents.cpp|layout
-editor-event-added-undrawn|    for (const long e : added_) markAt(e, Mark::pending);|    ;|plugin/Source/UiWaveEditEvents.cpp|layout
+editor-event-deleted-drawn|        if (!std::binary_search(deleted_.begin(), deleted_.end(), e)) out.emplace_back(e, Mark::event);|        out.emplace_back(e, Mark::event);|plugin/Source/UiWaveEditEvents.cpp|layout
+editor-event-added-undrawn|    for (const long e : added_) out.emplace_back(e, Mark::pending);|    ;|plugin/Source/UiWaveEditEvents.cpp|layout
 editor-event-added-white|        case Mark::pending: return Look::dim;|        case Mark::pending: return Look::text;|plugin/Source/UiWaveEditPaint.cpp|layout
 editor-event-added-a-line|    if (m == Mark::event \|\| m == Mark::pending) {|    if (m == Mark::event) {|plugin/Source/UiWaveEditPaint.cpp|layout
 editor-event-shown-adds-only|        else after.erase((long)edit.at);|        else after.insert((long)edit.at);|plugin/Source/PluginWaveEvents.cpp|layout
 editor-event-shown-unedited|        edits = p.wave_[osc].edit.events;|        ;|plugin/Source/PluginWaveEvents.cpp|layout
+# The WAVE page's three helps (v657), by waveEventChecks and EditorWaveEventHelpTest.cpp: the event buttons greyed on
+# LITE and the line saying why; each new edit's result said, several counted, the judged ones not said again and none
+# carried past a drop; a click on a ▼ to its event, only in the ▼'s band, the ▼ before Start's line there.
+editor-event-lite-usable|    return !v.events().empty();|    return true;|plugin/Source/UiWavePage.cpp|layout
+editor-event-buttons-unset|    for (size_t b = 0; b < kButtons; ++b) buttons_[b]->setEnabled(kButtonDefs[b].usable(view));|    ;|plugin/Source/UiWavePage.cpp|layout
+editor-event-lite-unsaid|    if (views_[(size_t)osc_]->lite()) s << "    LITE: no events to edit";|    if (false) s << "    LITE: no events to edit";|plugin/Source/UiWavePage.cpp|layout
+editor-event-lite-unread|    s.lite = e && e->type == kTypeLite;|    s.lite = false;|plugin/Source/PluginWaveEvents.cpp|layout
+editor-event-lite-unkept|    lite_ = s.lite;   // v657|    ;   // v657|plugin/Source/UiWaveEditEvents.cpp|layout
+editor-event-said-swapped|"Event added at " : "Event deleted at "|"Event deleted at " : "Event added at "|plugin/Source/PluginWaveEvents.cpp|layout
+editor-event-said-one-unsaid|    if (taken < 1 \|\| edits.empty()) return {};|    if (taken < 2 \|\| edits.empty()) return {};|plugin/Source/PluginWaveEvents.cpp|layout
+editor-event-said-uncounted|    if (taken > 1) return juce::String(taken) + " event edits taken";|    if (false) return juce::String(taken) + " event edits taken";|plugin/Source/PluginWaveEvents.cpp|layout
+editor-event-said-taken-uncounted|return taken > 0 ? juce::String(taken) + " taken; " + refused : refused;|return refused;|plugin/Source/PluginWaveEvents.cpp|layout
+editor-event-said-old-new|if (results[i] == kEventDone && i >= judged) ++taken;|if (results[i] == kEventDone) ++taken;|plugin/Source/PluginWaveEvents.cpp|layout
+editor-event-judged-unkept|    e.eventsJudged = e.events.size();|    ;|plugin/Source/PluginWaveEvents.cpp|layout
+editor-event-judged-undropped|    edit.eventsJudged = 0;|    ;|plugin/Source/PluginWaveEvents.cpp|layout
+editor-event-mark-unsnapped|        setCurrent(eventNear(e.position).value_or(frameAt(e.position.x)));|        setCurrent(frameAt(e.position.x));|plugin/Source/UiWaveEdit.cpp|layout
+editor-event-mark-band-unheld|    if (frames_ <= 0 \|\| pos.y < w.getY() \|\| pos.y > w.getY() + kMarkH + kBandBelow) return std::nullopt;|    if (frames_ <= 0) return std::nullopt;|plugin/Source/UiWaveEditEvents.cpp|layout
+editor-event-mark-start-wins|    if (frames_ <= 0 \|\| eventNear(pos)) return Point::none;|    if (frames_ <= 0) return Point::none;|plugin/Source/UiWaveEdit.cpp|layout
 # The WAVE page's zoom and key (v484): the buttons' step none or the wrong way, the zoom about the left edge, Fit not
 # back to the start, + past a frame a column, the wheel about the middle, the line's readout never set or set late,
 # the line's buttons unplaced, the key unplaced or its marks undrawn, a handle drawn as another mark, two marks one
@@ -570,7 +588,7 @@ editor-zoom-left|zoomAbout(wave().getCentreX(), wider);|zoomAbout(wave().getX(),
 editor-zoom-fit-first|    first_ = 0;\n    span_ = frames_;|    span_ = frames_;|plugin/Source/UiWaveEdit.cpp|layout
 editor-zoom-least|std::max(1L, (long)w.getWidth())|std::max(1L, (long)w.getWidth() / 4)|plugin/Source/UiWaveEdit.cpp|layout
 editor-zoom-wheel-middle|zoomAbout(e.position.x, std::pow|zoomAbout(wave().getCentreX(), std::pow|plugin/Source/UiWaveEdit.cpp|layout
-editor-zoom-unsaid|    setText(shown_, views_[(size_t)osc_]->shown());|    ;|plugin/Source/UiWavePage.cpp|layout
+editor-zoom-unsaid|    setText(shown_, view.shown());|    ;|plugin/Source/UiWavePage.cpp|layout
 editor-zoom-said-late|            refresh();   // the line says|            ;   // the line says|plugin/Source/UiWavePage.cpp|layout
 editor-zoom-unplaced|        onLine_[b]->setBounds(line.removeFromRight(kButtonDefs[b].width));|        ;|plugin/Source/UiWavePage.cpp|layout
 editor-key-unplaced|    key_.setBounds(body.removeFromBottom(kKeyH));|    ;|plugin/Source/UiWavePage.cpp|layout

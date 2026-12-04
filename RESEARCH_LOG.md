@@ -4535,3 +4535,10 @@ Round-2 recordings.  First build-out after that: real-time granular port
 - The user said push and run it: 2ea64e7 pushed, release.yml made the draft v0.1.1 (run 47270084360). Its zips
   read by a new tool, releasecheck.py, 0.1.0's hand reading made one: clean. Its strings' own check found two
   of 0.1.0's strings outside the files the plugin reads (rom.1's version, the packed update's section names).
+- 2026-12-04: published (the user's "Yes, publish it") and the record commits pushed. Then the user took all three
+  open WAVE page ideas: v657 ({#wave-event-helps}) greys the event buttons on LITE and says why on the wave's line,
+  says each new edit's result on the status line (a count when several land in one encode), and lets a click on a ▼
+  put Current on its event exactly, so Delete then hits it. The editor makes no TooltipWindow, so the plugin's few
+  tooltips never show; the LITE reason went on the line for that reason.
+- The same zsh slip as v655 (102 plant names as one word, "planted 0 missed 0") came a third time, so
+  mutate_panel.py now refuses a name no plant has, and a run with nothing to plant (workflow-bugs.md, fixed).

@@ -20,6 +20,9 @@ struct PluginWaveEdit {
     // the depth drops them, as the XT's does ("the events that were modified manually will be discarded")
     std::vector<XtFwEventEdit> events;
     int eventsDepth = -1;
+    // v657: how many of `events`, from the first, an encode has judged (those kept the XT took); the rest are new to
+    // the next encode, whose verdict on them the status line says.  Not in the session's words: a restore's are new
+    size_t eventsJudged = 0;
     bool operator==(const PluginWaveEdit&) const = default;
 };
 
@@ -47,6 +50,13 @@ void waveCutOnto(const PluginWaveEdit& edit, XtWaveFile& own, int& ownType, long
 std::pair<long, long> waveLoopAfterCut(long start, long end, long from, long to);
 // Whether an encode at `depth` puts an edit's event edits on the detection's markers: some, made at that depth
 bool waveEventsStand(const PluginWaveEdit& edit, int depth);
+// v657: no event edits, as the XT discards them with the encode (a cut, another Encode Depth)
+void waveEventsDrop(PluginWaveEdit& edit);
+// v657 (the user's word, 2026-12-04): what came of the edits an encode judged for the first time (those from
+// `judged` on), short enough for the header's status line: one edit's own ("Event added at 1.250 s", "Event deleted
+// at ...", or the XT's refusal), several counted ("3 event edits taken", "2 taken; Event Interval Too Narrow!"); an
+// older edit refused now said as a refusal; empty where nothing new came of them
+juce::String waveEventsSaid(const std::vector<XtFwEventEdit>& edits, const std::vector<int>& results, size_t judged);
 // The backward loop of an edit set: its Loop Mode and region in frames; and its cut, the frames kept
 void waveEditBackward(PluginWaveEdit& edit, int mode, int start, int end);
 void waveEditCut(PluginWaveEdit& edit, long keepFrom, long keepTo);
@@ -57,6 +67,7 @@ void waveEditCut(PluginWaveEdit& edit, long keepFrom, long keepTo);
 // encode, which plays or refuses each; on LITE, which has no events, they wait for a type that has them
 struct PluginEventsShown {
     std::vector<long> played, added, deleted;   // each in order
+    bool lite = false;                          // v657: the wave plays as LITE, which has no events to edit
 };
 
 // What the WAVE page edits of an OSC's wave, through the processor (its friend); the message thread's
@@ -85,7 +96,8 @@ struct PluginWaveEdits {
     // v655 (the user's word, 2026-12-03): the events with the session's edits the wave doesn't play yet, in one read
     static PluginEventsShown shown(const VSynthEmuProcessor& p, int osc);
     // After an encode given `given` at `depth`: the session's edits as the XT took them (each one refused dropped), or
-    // none where the depth moved off theirs; the XT's message for the first refused, empty for none
+    // none where the depth moved off theirs; what came of them as the status line says it (waveEventsSaid, v657;
+    // before it, the XT's message for the first refused), empty for nothing new
     static juce::String eventsDone(VSynthEmuProcessor& p, int osc, const PluginWaveEdit& given, int depth,
                                    const std::vector<int>& results);
     // v489 (d-8's file): the wave written to `to` as the XT writes one (xtFwWaveFile): its file put in the store by the

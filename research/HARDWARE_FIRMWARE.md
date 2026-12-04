@@ -1546,6 +1546,65 @@ stage time (+0x6c) and the onset level (+0x58).
 - the TVA's level, pan and LFO terms (the plugin uses level 1, centre pan,
   no LFO; velocity stays a linear gain). (Done in v114.)
 
+### The WAVE page's three event helps (2026-12-04, v657) {#wave-event-helps}
+
+**The ask** (the user, 2026-12-04: "add all three ideas for wave page"): the three left open after v655
+({#wave-events-at-once}): the event buttons greyed on LITE, each edit's result on the status line, and a click on a
+▼ putting Current on it. The third is the page's own, not the XT's (as Session 33 left it); the first two keep the
+XT's law and only say more of it.
+
+**Greyed on LITE.** The page's button table (`kButtonDefs`, `UiWavePage.cpp`) gives each button a rule beside its
+action. The four event buttons (Delete, Add, Next Event, Prev Event) need a wave that plays events (`hasEvents`: the
+view's events not empty); the rest are always usable. The page's refresh sets each button from its rule, on the
+editor's timer and after each click. A LITE wave has no events (XtEncoded's type 0 has no vpdt layout, so
+`xtVpdtEvents` gives none), and neither has an OSC with no wave or one whose first encode hasn't ended: the buttons
+grey there too. On LITE the wave's line says why, "LITE: no events to edit" after the length
+(`PluginEventsShown::lite`, read with the events). The editor makes no `TooltipWindow`, so a button's tooltip would
+never show (the header's mic and the patch box's arrows set tooltips that don't), and the line says it instead. This
+closes v655's [gap]: no new edit can be made on LITE. Edits made before the type became LITE stay drawn grey, as
+they wait for a type with events.
+
+**Each edit's result said.** The session's edit keeps how many of its event edits an encode has judged
+(`PluginWaveEdit::eventsJudged`, counted from the first: the kept ones are those the XT took). `eventsDone` gives the
+status line what came of the rest, the new ones (`waveEventsSaid`, `PluginWaveEvents.cpp`):
+- one taken: "Event added at 1.250 s" or "Event deleted at ...", in Start Offset's time text;
+- one refused: the XT's message, as before;
+- several in one encode (edits made faster than the encode runs: a 30 s BACKING wave takes about 11 s): counted,
+  "2 event edits taken", or with a refusal "1 taken; Event Interval Too Narrow!";
+- an older edit refused now: said as a refusal.
+
+With nothing new, the status says what the wave encoded as, as before. The count drops to 0 with the edits
+(`waveEventsDrop`: a cut, another Encode Depth; the two places that cleared the edits now share it). It isn't in the
+session's words, so a restore's edits are new to its encode, which says "N event edits taken". The phrases are kept
+short for the header's status line, which is 96 px at half scale at the least: about 33 characters with "OSC 2: ".
+
+**A click on a ▼.** A press in the band at the wave's top where the ▼s are drawn (their height and 4 px more),
+within a ▼'s width of its middle, takes the nearest drawn ▼ (`eventNear`, `UiWaveEditEvents.cpp`). The drawn ▼s are
+those played and not deleted, and those added and not yet encoded: `marks()`, the list `paintEvents` now draws from.
+A click there puts Current on the event's frame exactly. A click anywhere else on the wave puts it on the frame under
+the pointer, which on a fitted 4 s wave is about 160 frames a pixel. So Delete after a click on a ▼ deletes that
+event, where a click beside it was refused, "Event Doesn't Exist Here!". In that band the ▼ comes before the Start
+Offset's line, whose press within 8 px would otherwise take it; the start event at frame 0 and Start's default 0 are
+always together. The line is still taken below the band.
+
+**The checks.** VSynthEmuEditorTest: drawnAtOnce's add and delete each said, on the wave whole and cut.
+`EditorWaveEventHelpTest.cpp` (new):
+- two adds in one encode say "2 event edits taken";
+- an add taken and one 1323 frames before an event in one encode say "1 taken; Event Interval Too Narrow!";
+- the event buttons are usable on the BACKING wave and greyed on the V-Synth SOLO wave cut (its own type becomes
+  LITE), with the line saying why;
+- a click 2 px right of a ▼'s middle puts Current on its event, and one under it at the wave's middle doesn't;
+- a press on the start event's ▼, with Start at 0, dragged along the band, leaves Start where it was.
+
+The first run held 7629/7630. The one failure was the start check's own precondition: an earlier WAVE page check
+leaves Start at 1 s. The check now puts Start at 0 for itself and back after, and the run holds 7630/7630.
+
+Planted errors (`mutate_panel.py`, kind layout, VSynthEmuEditorTest): all 102 of the WAVE page's editor-wave-, -cut-,
+-event-, -zoom- and -key- plants were caught, 0 missed. These include v657's 15 new ones: the buttons' rule unread or
+unset, LITE unsaid, unread or unkept, the said phrase swapped, uncounted or unsaid, the judged count unkept or
+undropped, and the ▼ unsnapped, its band unheld, or Start's line winning over it. They also include the 11 whose text
+moved with v657's code. `mutate_tone.py --changed HEAD` and `mutate_vc2.py --changed HEAD` list none of their plants.
+
 ### Release 0.1.1 prepared (2026-12-03, v656) {#release-0-1-1}
 
 **The ask** (the user, 2026-12-03: "does the new version need to be pushed as a new release? (0.1.1?)", then "Yes,

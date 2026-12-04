@@ -11,13 +11,16 @@
 //   Truncate drops the edits with the encode;
 // - (v655) an edit drawn the moment it's made: an add a ▼ in the key's grey, white once the encode plays it, gone if
 //   the XT refuses it; a delete's ▼ gone at once, and for good once taken; on the wave whole, which the click
-//   publishes and the page's refresh reads, and cut, whose picture waits for its encode, so the view's own read.
+//   publishes and the page's refresh reads, and cut, whose picture waits for its encode, so the view's own read;
+// - (v657) each edit's result said ("Event added at ...", "Event deleted at ..."), and EditorWaveEventHelpTest.cpp's:
+//   several counted, the event buttons usable on BACKING and greyed on LITE, a click on a ▼ to Current.
 // Encode Type and Depth are set before a load, or a session restored after them: a change of either encodes on the
 // processor's update from the message loop, which these checks don't run.
 #include "TestControls.h"
 #include "TestWave.h"
 #include "WavePageTest.h"
 #include "../Source/PluginParamIds.h"
+#include "../Source/PluginStartOffset.h"
 #include "../Source/PluginWaveEdit.h"
 #include <algorithm>
 #include <cmath>
@@ -36,13 +39,7 @@ std::string says(VSynthEmuProcessor& p) {
 
 using Mark = WaveEditView::Mark;
 
-// An event edited at a frame through the page's buttons
-void clickAt(WavePage& page, WavePage::Button b, long frame) {
-    page.view(0).setCurrent(frame);
-    page.button(b).onClick();
-}
-
-// And the encode after it waited for: the edit says "Encoding..." at once, and the encode's last act says what it came
+// An event edited at a frame through the page's buttons (clickAt, WavePageTest.h), and the encode after it waited for: the edit says "Encoding..." at once, and the encode's last act says what it came
 // to (a refusal, or what it encoded as)
 void editAt(WavePage& page, VSynthEmuProcessor& p, WavePage::Button b, long frame) {
     clickAt(page, b, frame);
@@ -63,10 +60,6 @@ juce::File writeNotes(const juce::File& folder) {
     }
     const juce::File file = folder.getChildFile("event_notes.wav");
     return writeWav(file, audio, kRate, 16) ? file : juce::File();
-}
-
-bool has(const std::vector<long>& events, long frame) {
-    return std::find(events.begin(), events.end(), frame) != events.end();
 }
 
 // The law at its edges, on an event `at` with room before it, and at the start and the end
@@ -115,6 +108,9 @@ void drawnAtOnce(WavePage& page, VSynthEmuProcessor& p, long at, TestChecks& che
     page.refresh();
     check(v.added().empty() && has(v.events(), at) && markColour(v, at) == WaveEditView::colourOf(Mark::event),
           "an event added isn't drawn as an event once encoded" + says(p));
+    const juce::String when = startOffsetText((int)at);   // v657: each edit's result said
+    check(p.getStatusText().contains("Event added at " + when),
+          "the add isn't said, at " + when.toStdString() + says(p));
     clickAt(page, WavePage::kDeleteEvent, at);
     check(has(v.deleted(), at) && markColour(v, at) != WaveEditView::colourOf(Mark::event),
           "an event deleted is still drawn");
@@ -122,6 +118,7 @@ void drawnAtOnce(WavePage& page, VSynthEmuProcessor& p, long at, TestChecks& che
     page.refresh();
     check(v.deleted().empty() && !has(v.events(), at) && markColour(v, at) != WaveEditView::colourOf(Mark::event),
           "an event deleted is drawn again once encoded" + says(p));
+    check(p.getStatusText().contains("Event deleted at " + when), "the delete isn't said" + says(p));
 }
 
 // The session encodes with its edits, a detected event's delete `detected` among them; restored at another depth it
@@ -189,6 +186,8 @@ void waveEventChecks(SynthEditor& ed, VSynthEmuProcessor& p, const juce::File& f
     WaveEditView& v = page->view(0);
     const std::vector<long> found = v.events();
     if (found.size() < 6) return;
+    eventButtonsUsable(*page, true, check);   // v657 (EditorWaveEventHelpTest.cpp)
+    markClicked(*page, p, found, check);
     v.setCurrent(0);
     page->button(WavePage::kNextEvent).onClick();
     check(v.at(WaveEditView::Point::current) == found[1], "Next from the start isn't the first attack");
@@ -206,10 +205,15 @@ void waveEventChecks(SynthEditor& ed, VSynthEmuProcessor& p, const juce::File& f
     waitFor([&] { return !saysNow(p, "Encoding"); });
     page->refresh();
     drawnAtOnce(*page, p, (found[4] + found[5]) / 2, check);
+    eventEditsSaid(*page, p, found, check);   // v657: several in one encode
     PluginWaveEdits::forget(p, 0);   // the edges from a fresh list
     addsAtTheEdges(*page, p, found[1], check);
     sessionKeepsTheEvents(*page, p, found[1], found[2], check);
     editsAnOwnWave(*page, p, folder, check);
+    // v657: the V-Synth wave cut plays as LITE (its own type, cut): the event buttons greyed, the line saying why
+    check(comesToSay(p, "Encoded as LITE"), "the cut V-Synth wave isn't LITE" + says(p));
+    page->refresh();
+    eventButtonsUsable(*page, false, check);
     for (const auto& id : { Params::kEncodeType, Params::kEncodeDepth }) {   // as the checks after these find them
         auto* prm = p.apvts.getParameter(id);
         prm->setValueNotifyingHost(prm->getDefaultValue());
