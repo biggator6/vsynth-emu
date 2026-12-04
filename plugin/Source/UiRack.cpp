@@ -1,6 +1,7 @@
 // D's rack (UiRack.h; UI step 2; a mode's panels, v453)
 #include "UiRack.h"
 #include "PluginParamIds.h"
+#include "UiBlockColours.h"
 #include "UiLook.h"
 
 namespace {
@@ -12,14 +13,22 @@ AmpPanel::Knobs vsynthAmp() {
              { "tvaRevSend", "Reverb" } };
 }
 
-// The V-Synth's panels: its OSC panels and COSM panels by index, AMP and the Time Trip column
+// The V-Synth's panels: its OSC panels and COSM panels by index, AMP and the Time Trip column, each block's panel in
+// its block's colour (v658)
 Rack::Panels vsynthPanels(VSynthEmuProcessor& p) {
     Rack::Panels made;
     made.trip = std::make_unique<TripColumn>(p);
-    for (int osc = 0; osc < Blocks::kOscs; ++osc) made.oscs[(size_t)osc] = std::make_unique<OscPanel>(p, osc);
-    for (int cosm = 0; cosm < Blocks::kCosms; ++cosm)
+    made.trip->colourByOsc();
+    for (int osc = 0; osc < Blocks::kOscs; ++osc) {
+        made.oscs[(size_t)osc] = std::make_unique<OscPanel>(p, osc);
+        Blocks::tint(*made.oscs[(size_t)osc], { Blocks::Kind::osc, osc });
+    }
+    for (int cosm = 0; cosm < Blocks::kCosms; ++cosm) {
         made.cosms[(size_t)cosm] = std::make_unique<CosmPanel>(p.apvts, cosm);
+        Blocks::tint(*made.cosms[(size_t)cosm], { Blocks::Kind::cosm, cosm });
+    }
     made.amp = std::make_unique<AmpPanel>(p.apvts);
+    Blocks::tint(*made.amp, { Blocks::Kind::amp, 0 });
     return made;
 }
 }

@@ -4542,3 +4542,25 @@ Round-2 recordings.  First build-out after that: real-time granular port
   tooltips never show; the LITE reason went on the line for that reason.
 - The same zsh slip as v655 (102 plant names as one word, "planted 0 missed 0") came a third time, so
   mutate_panel.py now refuses a name no plant has, and a run with nothing to plant (workflow-bugs.md, fixed).
+- v657's 102 WAVE plants took 3 hours, one editor test build and run each; the faster runs (the WAVE sections
+  alone, a stop at the first failed check, each line written as it comes) are left for a version of their own.
+  time-guard read the kit's own lock in a worktree as unsaved work; patched (KWB-167, the user's yes).
+- Then the user: "you can build after merge with 658". v658 (Session 34's, below) merged into vc2-mode after v657,
+  gated by what the merge reaches, on the user's choice; the whole tone list skipped for it, as neither version
+  reaches a tone port.
+
+### Session 34 (2026-12-04) — v658: each block's own colour
+
+- The user's question: what it would take to colour-code the editor's sections, as Arturia Pigments does: OSC 1's
+  everything in its colour, OSC 2's in another. Read from the editor: nearly all of D's amber is `Look::accent`
+  drawn by one LookAndFeel (`Feel`), the rest in about ten views, and a click on a block already runs through one
+  function (`SynthEditor::select`). One version of editor work, nothing of the sound.
+- Mocked up first, on the user's word: a canvas of D's SYNTH page in three palettes with every block in its colour,
+  and one with only the selected block coloured. The user chose palette A, always on.
+- v658 made in a worktree of its own (claude/block-colours), as v657's session was working in the main checkout
+  ({#block-colours}): a block's colour set on what holds its controls and read up the parents where the accent was.
+- The plants found two weak checks: a toggled button checked inside a column where another control already showed
+  the colour, and a bar whose pixels are a blend of its fill and the field, matching neither colour. Both fixed;
+  26 of 26 caught. A shell slip on the way: zsh passed the plant names as one word, and mutate_panel.py reported a
+  clean run of none (workflow-bugs.md has that fault already).
+- verify.sh skipped on the user's word: an editor-only change reaches none of its sound checks.

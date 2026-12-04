@@ -24,6 +24,7 @@ public:
     explicit TripColumn(VSynthEmuProcessor& p, const Ids& ids = vsynth());
     static constexpr const char* kPadHold = "padHold";   // the session's state property
     void follow(int osc);   // whose switches show under the pad
+    void colourByOsc();     // each OSC's button and switches in its block's colour (the V-Synth's, v658)
     TripPad& pad() { return pad_; }
     void paint(juce::Graphics&) override;
     void resized() override;

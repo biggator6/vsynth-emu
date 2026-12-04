@@ -243,6 +243,7 @@ int editorTest(const juce::File& rom, const juce::File& work, const juce::String
     patternChecks(l, ed, p, check);
     learnChecks(l, ed, p, check);
     ringChecks(l, ed, p, check);
+    colourChecks(ed, p, work, check);   // v658
     check(!ed.vc2() && l.firstOf<Vc2SynthPage>([](Vc2SynthPage&) { return true; }) == nullptr,
           "the V-Synth's editor has the VC-2's pages");   // v499: its mode's alone
     patchBoxChecks(l, p, rom, work, check);   // last: its patches load their own controls into the processor
@@ -257,6 +258,7 @@ int editorTest(const juce::File& rom, const juce::File& work, const juce::String
     check(vc2.romIn, "the ROM should load in the VC-2's processor");
     vc2Checks(vc2.l, vc2.ed, vc2.p, check, [&] { sizes(vc2.l, vc2.ed, check); });
     vc2TextChecks(vc2.ed, vc2.p, check);
+    vc2ColourChecks(vc2.ed, check);
     reached += coverage(vc2.l, PluginMode::vc2, check, rest[0] == "list");
     if (rest[0] != "list" && !rest.isEmpty())
         snapshots(ed, vc2.ed, juce::File::getCurrentWorkingDirectory().getChildFile(rest[0]), check);

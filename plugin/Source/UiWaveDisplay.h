@@ -29,10 +29,14 @@ struct Loop {
     float start = 0.0f, end = 1.0f;
     bool operator==(const Loop&) const = default;
 };
-void paintWave(juce::Graphics& g, juce::Rectangle<float> area, const View& view, const Loop& loop);
+// The wave's columns in `colour` (v658: an OSC's own on the rack, the accent on the WAVE page)
+void paintWave(juce::Graphics& g, juce::Rectangle<float> area, const View& view, const Loop& loop,
+               juce::Colour colour);
 // The Start Offset's line across a wave's area at x, in the accent (v479: the rack's display while it's held, the WAVE
 // page's always)
 void paintStartLine(juce::Graphics& g, juce::Rectangle<float> area, float x);
-void paintCycles(juce::Graphics& g, juce::Rectangle<float> area, const std::vector<float>& samples);
+// The analog oscillator's cycles in `colour` (v658: the OSC's own)
+void paintCycles(juce::Graphics& g, juce::Rectangle<float> area, const std::vector<float>& samples,
+                 juce::Colour colour);
 
 } // namespace WaveDisplay

@@ -74,11 +74,12 @@ void EnvCurve::paint(juce::Graphics& g) {
         g.drawVerticalLine(juce::roundToInt(a.getX() + a.getWidth() * (float)i / kQuarters), a.getY(), a.getBottom());
     juce::Path fill = shape();
     fill.lineTo(a.getBottomLeft());
-    Ui::fillPath(g, fill, Look::accent.withAlpha(0.12f));
-    Ui::stroke(g, shape(), Look::accent, juce::PathStrokeType(editable_ ? 2.0f : 1.5f));
+    const juce::Colour lit = Look::blockColour(*this);   // its block's (v658)
+    Ui::fillPath(g, fill, lit.withAlpha(0.12f));
+    Ui::stroke(g, shape(), lit, juce::PathStrokeType(editable_ ? 2.0f : 1.5f));
     if (!editable_) return;
     for (int i = 0; i < kPoints; ++i) {
-        Ui::dot(g, pointAt((Point)i), 2 * kDot, i == dragging_ ? Look::accent : Look::text);
+        Ui::dot(g, pointAt((Point)i), 2 * kDot, i == dragging_ ? lit : Look::text);
     }
 }
 
@@ -131,7 +132,7 @@ EnvelopeView::EnvelopeView(Controls::State& state, const Blocks::Block& b)
         for (const Controls::KnobRow& row : kBars) {
             const juce::String id = Blocks::blockParam(b, juce::String(env.prefix) + row.id);
             if (state.getParameter(id) == nullptr) continue;
-            e.bars.push_back(std::make_unique<Bar>(state, id, row.name, Look::accent));
+            e.bars.push_back(std::make_unique<Bar>(state, id, row.name));   // in its block's colour (v658)
             addChildComponent(*e.bars.back());
         }
         envs_.push_back(std::move(e));

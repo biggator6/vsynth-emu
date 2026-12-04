@@ -147,5 +147,5 @@ void CosmPanel::paintDisplay(juce::Graphics& g) const {
                                       area.getBottom() - curveAt(kind, x, a, b) * area.getHeight() };
         i == 0 ? path.startNewSubPath(pt) : path.lineTo(pt);
     }
-    Ui::stroke(g, path, Look::accent, juce::PathStrokeType(1.8f));
+    Ui::stroke(g, path, Look::blockColour(*this), juce::PathStrokeType(1.8f));
 }

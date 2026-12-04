@@ -205,11 +205,37 @@ The footer's keyboard and its zones' ranges are step 1's.
 | `label` | `A3A8B2` | a control's name |
 | `muted` | `8E949F` | hints, secondary text (5.2:1 on `panel`) |
 | `dim` | `6B717C` | arrows and marks only, never text (3.3:1) |
-| `accent` | `F5A524` | value arcs, the selected block, what is on |
+| `accent` | `F5A524` | value arcs, the selected block, what is on, where no block's own colour is (v658: below) |
 | `mod` | `46C2E0` | modulation: rings on knobs, LFO curves, Matrix routes, the Time Trip |
 | `ready` | `5FD28B` | the ROM's state when it is loaded |
 
 Zones take the accent, `mod` and `B9A3FF`, then lighter and darker steps of them for zones 4–16.
+
+**Each block's own colour** (v658; the user's palette A, always on, 2026-12-04, chosen from the mock-up's three palettes
+and two ways on the canvas https://claude.ai/artifact/WNgzWcd7GgxmzWvByywkab): each block on the V-Synth's path draws in
+its own colour where D drew the accent, so whatever belongs to OSC 1 is in one colour, OSC 2's in another.
+
+| Block | Colour | |
+|---|---|---|
+| OSC 1 | `F5A524` | amber, the accent |
+| OSC 2 | `FF6B8A` | rose |
+| MOD | `B9A3FF` | lavender (zone 3's too) |
+| COSM 1 | `5B8CFF` | blue |
+| COSM 2 | `A8D34B` | lime |
+| AMP | `C9CCD2` | silver |
+
+Each is 3:1 or more on `panel`; none is `mod`, `ready` or `warning`. One table by the path's order
+(`UiBlockColours.cpp`, `Blocks::colourOf`), given to the component that holds a block's controls as its colour
+`Look::blockColourId` (`Blocks::tint`): each rack panel, each block's views in the lower panel (SELECTED's envelope, LFO
+and routes, DETAILS), its envelopes' tiles on ENVELOPES, and on the Time Trip column each OSC's follow button, Trip and
+Beat Keep. What draws reads it from the nearest holder (`Look::blockColour`), the accent where there is none: a knob's
+arc, a switch on and its power dot, a button on, a bar given no colour of its own, a panel's border when selected and
+its name, the envelope's curve, its chosen tab and its points, the LFO depth's dots, a COSM's curve and an OSC's wave
+and cycles. On the path a block's chip is filled with its colour when selected, else has a stripe of it at its left;
+the lower panel's name and its top line take the selected block's. Modulation stays `mod` (rings, LFO shapes, Matrix
+routes and their bars, loops); the header, page bar, effects, the other pages and the WAVE page keep the accent. The
+VC-2's blocks have none (a mode's own tables, `Blocks::Model`) and draw as before. `VSynthEmuEditorTest`'s
+`colourChecks` (`EditorColourTest.cpp`).
 
 Type: a sans for names (Inter in the mock-up), a monospaced face for values (JetBrains Mono). Until they are built in,
 the system's sans and its monospaced face stand in. Sizes: the wordmark 15 bold, spaced 0.12; page names 12 bold, spaced

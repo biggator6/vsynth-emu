@@ -40,6 +40,8 @@ juce::Font mono(float size);
 // A switch (Feel::drawToggleButton): its pill's width, the gap before its text, and the text's face, which it cuts with
 // dots and never squeezes (v202: the layout check measures a switch's text by them)
 inline constexpr float switchPillW = 26.0f, switchGap = 8.0f;
+// A bar's fill over its field, enabled and not (UiFields.h's Bar; v658: named, so the colour checks see its blend)
+inline constexpr float barFillAlpha = 0.6f, barFillAlphaOff = 0.25f;
 juce::Font switchFont();
 // A label of text alone in a face and colour: no border, no clicks, squeezed to 80% before it is cut
 void setTextLook(juce::Label& l, const juce::Font& font, juce::Colour colour,
@@ -48,8 +50,14 @@ void setTextLook(juce::Label& l, const juce::Font& font, juce::Colour colour,
 // A label's text now, in the colour that says what it means (a state: ready or not, a name or none)
 void showText(juce::Label& l, const juce::String& words, juce::Colour colour);
 
-// A rack panel's frame: its face and its border, the accent when its block is selected
-void paintPanel(juce::Graphics& g, juce::Rectangle<int> bounds, bool selected);
+// A block's own colour (v658, UiBlockColours.h), set on the component that holds the block's controls (a rack panel,
+// a block's views in the lower panel): what it holds draws in it where it drew the accent
+inline constexpr int blockColourId = 0x7a5c0001;
+// The colour a control draws in: its block's, from the nearest component that holds one, else the accent
+juce::Colour blockColour(const juce::Component& c);
+
+// A rack panel's frame: its face and its border, `lit` (its block's colour, v658) when its block is selected
+void paintPanel(juce::Graphics& g, juce::Rectangle<int> bounds, bool selected, juce::Colour lit = accent);
 // A rack panel's name, a label (so the layout's check sees it whole)
 void panelName(juce::Label& l, const juce::String& name);
 // A control's name, over or beside a bar or a box, as a knob's is under it (UI step 3)

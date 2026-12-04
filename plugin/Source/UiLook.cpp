@@ -23,10 +23,16 @@ void setTextLook(juce::Label& l, const juce::Font& font, juce::Colour colour, ju
     l.setInterceptsMouseClicks(false, false);
 }
 
-void paintPanel(juce::Graphics& g, juce::Rectangle<int> bounds, bool selected) {
+juce::Colour blockColour(const juce::Component& c) {
+    for (const juce::Component* holder = &c; holder != nullptr; holder = holder->getParentComponent())
+        if (holder->isColourSpecified(blockColourId)) return holder->findColour(blockColourId);
+    return accent;
+}
+
+void paintPanel(juce::Graphics& g, juce::Rectangle<int> bounds, bool selected, juce::Colour lit) {
     const auto r = bounds.toFloat().reduced(0.5f);
     Ui::fillRounded(g, r, panel, (float)radius);
-    g.setColour(selected ? accent : edge);
+    g.setColour(selected ? lit : edge);
     g.drawRoundedRectangle(r, (float)radius, 1.0f);
 }
 
@@ -110,7 +116,7 @@ void Feel::drawRotarySlider(juce::Graphics& g, int x, int y, int w, int h, float
                      side >= big ? 4.0f : 3.0f };
     const float at = start + pos * (end - start), from = start + zeroOf(s) * (end - start);
     arc(g, k, start, end, track);
-    arc(g, k, juce::jmin(from, at), juce::jmax(from, at), s.isEnabled() ? accent : dim);
+    arc(g, k, juce::jmin(from, at), juce::jmax(from, at), s.isEnabled() ? blockColour(s) : dim);
     modRing(g, s, k, start, end);
     if (side >= big) {
         Ui::dot(g, k.c, 2.0f * (k.r - 7.0f), divider);
@@ -131,8 +137,11 @@ juce::Rectangle<float> fillUp(juce::Rectangle<float> r, float pos, juce::Slider&
     return r.withTop(juce::jmin(from, pos)).withBottom(juce::jmax(from, pos));
 }
 
+// A bar's fill: its own colour where it was given one (a Matrix route's, a zone's), else its block's (v658)
 juce::Colour fillColour(juce::Slider& s) {
-    return s.findColour(juce::Slider::trackColourId).withAlpha(s.isEnabled() ? 0.6f : 0.25f);
+    constexpr int own = juce::Slider::trackColourId;
+    const juce::Colour fill = s.isColourSpecified(own) ? s.findColour(own) : blockColour(s);
+    return fill.withAlpha(s.isEnabled() ? barFillAlpha : barFillAlphaOff);
 }
 
 // A bar (UiFields.h): a field, its fill in the bar's track colour, its value's text on it
@@ -180,16 +189,18 @@ void Feel::drawLinearSlider(juce::Graphics& g, int x, int y, int w, int h, float
     d->draw(g, juce::Rectangle<int>(x, y, w, h).toFloat(), pos, s);
 }
 
-// A switch: a pill, the accent when on, then its text; or, with the power property, a dot alone
+// A switch: a pill, its block's colour when on (the accent outside a block), then its text; or, with the power
+// property, a dot alone
 void Feel::drawToggleButton(juce::Graphics& g, juce::ToggleButton& b, bool, bool) {
     const bool on = b.getToggleState();
+    const juce::Colour lit = on ? blockColour(b) : track;
     auto r = b.getLocalBounds().toFloat();
     if (b.getProperties()[power]) {
-        Ui::dot(g, r.getCentre(), 14.0f, on ? accent : track);
+        Ui::dot(g, r.getCentre(), 14.0f, lit);
         return;
     }
     const auto pill = r.removeFromLeft(switchPillW).withSizeKeepingCentre(switchPillW, 14.0f);
-    Ui::fillRounded(g, pill, on ? accent : track, 7.0f);
+    Ui::fillRounded(g, pill, lit, 7.0f);
     const float knobX = on ? pill.getRight() - 7.0f : pill.getX() + 7.0f;
     Ui::dot(g, { knobX, pill.getCentreY() }, 10.0f, on ? ground : label);
     Ui::drawText(g, b.getButtonText(), r.withTrimmedLeft(switchGap).toNearestInt(),
@@ -200,9 +211,9 @@ juce::Font switchFont() {
     return sans(11.0f, "Semibold");
 }
 
-// A button: `raised` on a panel, the accent when it is on
+// A button: `raised` on a panel, its block's colour when it is on (the accent outside a block)
 void Feel::drawButtonBackground(juce::Graphics& g, juce::Button& b, const juce::Colour&, bool highlighted, bool down) {
-    juce::Colour fill = b.getToggleState() ? accent : raised;
+    juce::Colour fill = b.getToggleState() ? blockColour(b) : raised;
     if (highlighted || down) fill = fill.brighter(down ? 0.15f : 0.08f);
     Ui::fillRounded(g, b.getLocalBounds().toFloat(), b.isEnabled() ? fill : panel, 4.0f);
 }

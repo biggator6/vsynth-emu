@@ -93,6 +93,35 @@ editor-d-build-narrow|build_.setBounds(kLeft, 29, kModeX - kLeft - 8, 13);|build
 editor-d-browse-unplaced|    browse_.setBounds(box.removeFromRight(kBrowseW).withSizeKeepingCentre(kBrowseW, kButtonH));|    box.removeFromRight(kBrowseW);|plugin/Source/UiPatchBox.cpp|layout
 editor-d-note-hidden|    patchNote_.setVisible(noted_);|    ;|plugin/Source/UiPatchBox.cpp|layout
 editor-d-note-unplaced|        patchNote_.setBounds(under);|        ;|plugin/Source/UiPatchBox.cpp|layout
+# v658: each block's own colour (UiBlockColours, research/UI_DESIGN.md "The look"), by VSynthEmuEditorTest's colourChecks
+# (EditorColourTest.cpp): the structural pass on every block, the drawn checks on the instance whose colour isn't the
+# accent, the VC-2's editor holding none and drawing the accent.
+editor-colour-knob|s.isEnabled() ? blockColour(s) : dim|s.isEnabled() ? accent : dim|plugin/Source/UiLook.cpp|layout
+editor-colour-switch|const juce::Colour lit = on ? blockColour(b) : track;|const juce::Colour lit = on ? accent : track;|plugin/Source/UiLook.cpp|layout
+editor-colour-button|juce::Colour fill = b.getToggleState() ? blockColour(b) : raised;|juce::Colour fill = b.getToggleState() ? accent : raised;|plugin/Source/UiLook.cpp|layout
+editor-colour-bar|s.isColourSpecified(own) ? s.findColour(own) : blockColour(s);|s.isColourSpecified(own) ? s.findColour(own) : accent;|plugin/Source/UiLook.cpp|layout
+editor-colour-fallback|        if (holder->isColourSpecified(blockColourId)) return holder->findColour(blockColourId);\n    return accent;|        if (holder->isColourSpecified(blockColourId)) return holder->findColour(blockColourId);\n    return text;|plugin/Source/UiLook.cpp|layout
+editor-colour-border|Look::paintPanel(g, getLocalBounds(), selected_, Look::blockColour(*this));|Look::paintPanel(g, getLocalBounds(), selected_);|plugin/Source/UiFacedPanel.cpp|layout
+editor-colour-name|    if (isColourSpecified(Look::blockColourId)) name_.setColour(juce::Label::textColourId, Look::blockColour(*this));\n||plugin/Source/UiFacedPanel.cpp|layout
+editor-colour-cycles|cycles_, Look::blockColour(*this));|cycles_, Look::accent);|plugin/Source/UiOscPanel.cpp|layout
+editor-colour-wave|*view_, loop_, Look::blockColour(*this));|*view_, loop_, Look::accent);|plugin/Source/UiOscPanel.cpp|layout
+editor-colour-cosm-curve|Ui::stroke(g, path, Look::blockColour(*this), juce::PathStrokeType(1.8f));|Ui::stroke(g, path, Look::accent, juce::PathStrokeType(1.8f));|plugin/Source/UiCosmPanel.cpp|layout
+editor-colour-env-curve|const juce::Colour lit = Look::blockColour(*this);   // its block's (v658)|const juce::Colour lit = Look::accent;|plugin/Source/UiEnvelope.cpp|layout
+editor-colour-env-bars|std::make_unique<Bar>(state, id, row.name));|std::make_unique<Bar>(state, id, row.name, Look::accent));|plugin/Source/UiEnvelope.cpp|layout
+editor-colour-depth-dots|list == &depths_ ? own : Look::mod|list == &depths_ ? Look::accent : Look::mod|plugin/Source/UiRoutes.cpp|layout
+editor-colour-tabs|Ui::fill(g, r.withTop(r.getBottom() - kMark), Look::blockColour(*this));|Ui::fill(g, r.withTop(r.getBottom() - kMark), Look::accent);|plugin/Source/UiTabs.cpp|layout
+editor-colour-chip|if (selected) return { own.value_or(Look::accent),|if (selected) return { Look::accent,|plugin/Source/UiPath.cpp|layout
+editor-colour-stripe|Look::label, own.value_or(juce::Colours::transparentBlack) };|Look::label, {} };|plugin/Source/UiPath.cpp|layout
+editor-colour-rack-cosm|        Blocks::tint(*made.cosms[(size_t)cosm], { Blocks::Kind::cosm, cosm });\n||plugin/Source/UiRack.cpp|layout
+editor-colour-rack-amp|    Blocks::tint(*made.amp, { Blocks::Kind::amp, 0 });\n||plugin/Source/UiRack.cpp|layout
+editor-colour-trip|    made.trip->colourByOsc();\n||plugin/Source/UiRack.cpp|layout
+editor-colour-lower-views|                Blocks::tint(*c.view, b);   // each view in its block's colour (v658)\n||plugin/Source/UiLowerPanel.cpp|layout
+editor-colour-lower-details|        Blocks::tint(*v.details, b);\n||plugin/Source/UiLowerPanel.cpp|layout
+editor-colour-lower-name|lit_.value_or(Look::accent));|Look::accent);|plugin/Source/UiLowerPanel.cpp|layout
+editor-colour-lower-line|removeFromTop(lit_ ? kLitLineH : 1), lit_.value_or(Look::divider));|removeFromTop(1), Look::divider);|plugin/Source/UiLowerPanel.cpp|layout
+editor-colour-tiles|            Blocks::tint(*curve, b);   // in its block's colour (v658)\n||plugin/Source/UiOverviews.cpp|layout
+editor-colour-vc2-leak|    if (b.model != nullptr) return std::nullopt;   // a mode's own tables (the VC-2's): no block colours\n||plugin/Source/UiBlockColours.cpp|layout
+editor-colour-palette-twice|    0xFFFF6B8A,   // the second OSC: rose|    0xFFF5A524,   // the second OSC: rose|plugin/Source/UiBlockColours.cpp|layout
 # The patch box's project (v601, moved with the box out of UiHeader.cpp with the three above): the arrows' steps, greys and
 # what follows the session's patch, and a project's patches by slot with a hidden file passed over.
 editor-d-box-step|const int to = *project_.at + by;|const int to = *project_.at - by;|plugin/Source/UiPatchBox.cpp|layout

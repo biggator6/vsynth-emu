@@ -1,5 +1,6 @@
 // ENVELOPES and LFOs (UiOverviews.h; UI step 3)
 #include "UiOverviews.h"
+#include "UiBlockColours.h"
 #include "UiEnvelope.h"
 #include "UiLfo.h"
 #include "UiLook.h"
@@ -43,6 +44,7 @@ EnvelopesOverview::EnvelopesOverview(Controls::State& state, const Blocks::Path&
         for (const Blocks::EnvName& e : Blocks::kindOf(b).envs) {
             if (e.name == nullptr) continue;
             auto curve = std::make_unique<EnvCurve>(state, b, e, false);
+            Blocks::tint(*curve, b);   // in its block's colour (v658)
             auto& clicked = curve->onClick;
             add(std::move(curve), clicked, Blocks::blockName(b) + " " + e.name, block, env++);
         }
