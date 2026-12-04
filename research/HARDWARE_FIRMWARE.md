@@ -1605,6 +1605,13 @@ ROM… plays 001 and the box says "1 of 512"; ▶ gives 002; ROM… again plays 
 --changed HEAD`: none of theirs. verify.sh clean (fcheck as
 baseline, A/B 4/4, every test, auval 763 and 1333).
 
+**Merged, and tried** (the user's "Yes, merge it", then "factory patches now load by default. done", 2026-12-04).
+vc2-mode (f43144d: v657's WAVE helps, v658's block colours) merged into claude/factory-patches as b066759, conflicts in
+the docs alone, both sides kept; vc2-mode then fast-forwarded to the branch. The merged tree: VSynthEmuEditorTest 7763/7763 (7609,
+v659's 7, vc2-mode's 147), VSynthEmuProjectTest 89/89; v659's 53 plants caught again; the whole tone list
+(`mutate_tone.py`, CLAUDE.md's gate before a merge) 1196 caught of 1196, 0 errors; verify.sh clean. Installed (AU,
+VST3 and the VC-2 effect's, `buildid.sh --installed`: v659 b066759), and in the user's DAW the factory patches load.
+
 ### Each block's own colour (2026-12-04, v658) {#block-colours}
 
 **The ask** (the user, 2026-12-04: "clicking on OSC1 would change everything related to OSC1 to its color.. OSC2 would

@@ -4583,3 +4583,7 @@ Round-2 recordings.  First build-out after that: real-time granular port
 - Refusals: code-shape twice and template-law once, each right; placement-law took a run's log named
   build/project_test.log for a test source, marked wrong. zsh passed 53 plant names as one word and mutate_panel.py
   ran none and said "planted 0 missed 0" (the fault already in workflow-bugs.md); run again from bash.
+- The user said merge it. vc2-mode had v657 and v658 by then, so it was merged into the branch (b066759) and moved
+  to it: the sources merged by git alone, the four docs' new entries kept both, newest first. The whole tone list ran
+  as CLAUDE.md asks before a merge (1196 of 1196), with v659's plants and verify.sh. The user tried the merged build:
+  "factory patches now load by default. done".

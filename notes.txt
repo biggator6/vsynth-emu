@@ -755,6 +755,10 @@ The factory banks from the disk image v659 (2026-12-04, on claude/factory-patche
   -load-unbrowsed, editor-d-header-unplayed; factory-unwritten, -image-unsought, -flat, -modes-swapped,
   -first-over-loaded, -first-over-browsed, -first-vc2-name). mutate_tone.py and mutate_vc2.py --changed: none of
   theirs. verify.sh clean (fcheck as baseline, A/B 4/4, every test, auval 763 and 1333).
+  Merged: vc2-mode (v657, v658) into the branch as b066759 (the user's "Yes, merge it"; docs' conflicts alone, both
+  sides kept), vc2-mode then fast-forwarded to the branch; the merged tree's editor 7763/7763, project 89/89, v659's 53 plants
+  caught, the whole tone list 1196 of 1196, verify.sh clean. Installed as v659 b066759, and the user's word: "factory
+  patches now load by default. done".
 
 Each block's own colour v658 (2026-12-04, on claude/block-colours from vc2-mode 19f9d5a, in a worktree beside v657's
   session; the user's "clicking on OSC1 would change everything related to OSC1 to its color", the mock-up's palette A
