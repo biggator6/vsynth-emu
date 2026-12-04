@@ -258,7 +258,7 @@ int editorTest(const juce::File& rom, const juce::File& work, const juce::String
     check(vc2.romIn, "the ROM should load in the VC-2's processor");
     vc2Checks(vc2.l, vc2.ed, vc2.p, check, [&] { sizes(vc2.l, vc2.ed, check); });
     vc2TextChecks(vc2.ed, vc2.p, check);
-    vc2ColourChecks(vc2.ed, check);
+    vc2ColourChecks(vc2.ed, vc2.p, check);   // v661
     reached += coverage(vc2.l, PluginMode::vc2, check, rest[0] == "list");
     if (rest[0] != "list" && !rest.isEmpty())
         snapshots(ed, vc2.ed, juce::File::getCurrentWorkingDirectory().getChildFile(rest[0]), check);

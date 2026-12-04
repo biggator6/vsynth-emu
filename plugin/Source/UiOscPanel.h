@@ -25,6 +25,12 @@ public:
     // none); an OSC's own ID of a row; its switch's and Type's rows, the PCM line's (Vari, Playback Mode, Tempo Sync) and
     // External In Type's ID; whether a PCM OSC loads a file (the V-Synth's); the analog cycles' settings now; and what a
     // display draws that isn't D's (a PCM wave it doesn't load, the VOCODER OSC's carrier)
+    // What a mode's own drawing is given: the display's area, the OSC, its face and the panel's block colour (v661)
+    struct Drawing {
+        juce::Rectangle<int> area;
+        int osc = 0, face = 0;
+        juce::Colour colour;
+    };
     struct Model {
         const Face* faces = nullptr;
         int count = 0, pcm = 1, extIn = 2, vocoder = -1;
@@ -34,7 +40,7 @@ public:
         juce::String extInType;
         bool loads = true;
         std::function<WaveDisplay::AnalogSettings(int osc)> analog;
-        std::function<void(juce::Graphics&, juce::Rectangle<int>, int osc, int face)> draw;
+        std::function<void(juce::Graphics&, const Drawing&)> draw;
     };
     OscPanel(VSynthEmuProcessor& p, int osc);   // the V-Synth's
     OscPanel(VSynthEmuProcessor& p, int osc, Model model);
@@ -86,5 +92,6 @@ private:
     void faceShown() override;
     void paintDisplay(juce::Graphics&) const override;
     void paintExtIn(juce::Graphics&) const;
+    Drawing drawingIn(juce::Rectangle<int> area) const;   // a mode's own drawing there, of this OSC now
     void chooseWave();
 };

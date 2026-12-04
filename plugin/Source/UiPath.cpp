@@ -80,8 +80,8 @@ void drawChip(juce::Graphics& g, const Chip& c, const ChipColours& colours) {
     Ui::drawText(g, c.setting, r.withTrimmedTop(kNameH), { Look::sans(10.0f), colours.setting });
 }
 
-// A block's chip (v658): filled with its block's colour when selected, else that colour as a stripe at its left; a
-// block with none (the VC-2's) filled with the accent when selected, no stripe
+// A block's chip (v658; the VC-2's too, v661): filled with its block's colour when selected, else that colour as a
+// stripe at its left; a block with none filled with the accent when selected, no stripe
 ChipColours blockChipColours(const Blocks::Block& b, bool selected) {
     const auto own = Blocks::colourOf(b);
     if (selected) return { own.value_or(Look::accent), Look::ground, Look::ground, {} };

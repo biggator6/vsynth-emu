@@ -114,22 +114,23 @@ void paintBand(juce::Graphics& g, juce::Rectangle<float> r, float high, float lo
 }
 
 // What the VC-2's OSC display draws that D's doesn't: the VOCODER OSC's carrier, the saw's band by its LPF and level and
-// the noise's by its HPF, LPF and level, each by its share of the balance; a PCM wave, by its number, its name and
-// picture waiting for the VC-2's wave library; under EXTIN's words, that the mic's cycles wait for Vc2Synth's view
-void paintVc2Display(juce::AudioProcessorValueTreeState& s, int zone, juce::Graphics& g, juce::Rectangle<int> r,
-                     int osc, int face) {
+// the noise's by its HPF, LPF and level, each by its share of the balance, the saw's in the OSC's colour and the noise's
+// in the modulation's (v661); a PCM wave, by its number, its name and picture waiting for the VC-2's wave library;
+// under EXTIN's words, that the mic's cycles wait for Vc2Synth's view
+void paintVc2Display(juce::AudioProcessorValueTreeState& s, int zone, juce::Graphics& g, const OscPanel::Drawing& d) {
     const Ui::TextStyle word { Look::sans(10.0f), Look::muted };
-    if (face == kVocoder) {
-        const auto v = [&](const char* row) { return (float)zoneOscValue(s, zone, osc, row) / kMaxValue; };
+    auto r = d.area;
+    if (d.face == kVocoder) {
+        const auto v = [&](const char* row) { return (float)zoneOscValue(s, zone, d.osc, row) / kMaxValue; };
         const float noise = v("35f");
         const auto area = r.toFloat();
-        paintBand(g, area, 0.0f, v("354"), v("355") * (1.0f - noise), Look::accent);
+        paintBand(g, area, 0.0f, v("354"), v("355") * (1.0f - noise), d.colour);
         paintBand(g, area, v("357"), v("356"), v("358") * noise, Look::mod);
         Ui::drawText(g, "SAW / NOISE", r.removeFromTop(14), word);
         return;
     }
-    if (face == kPcm) {
-        const juce::String number = Controls::currentText(s, Vc2Blocks::param(zone, Kind::osc, osc, "2fe"));
+    if (d.face == kPcm) {
+        const juce::String number = Controls::currentText(s, Vc2Blocks::param(zone, Kind::osc, d.osc, "2fe"));
         Ui::drawText(g, "Wave " + number, r.removeFromTop(16), { Look::sans(11.0f), Look::label });
         Ui::drawText(g, "Its name and picture wait for the VC-2's wave library (step 4.3)", r.removeFromTop(16), word);
         return;
@@ -152,9 +153,7 @@ OscPanel::Model oscModel(VSynthEmuProcessor& p, int zone) {
     m.loads = false;
     auto& s = p.apvts;
     m.analog = [&s, zone](int osc) { return analogOf(s, zone, osc); };
-    m.draw = [&s, zone](juce::Graphics& g, juce::Rectangle<int> r, int osc, int face) {
-        paintVc2Display(s, zone, g, r, osc, face);
-    };
+    m.draw = [&s, zone](juce::Graphics& g, const OscPanel::Drawing& d) { paintVc2Display(s, zone, g, d); };
     return m;
 }
 

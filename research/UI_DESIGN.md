@@ -212,7 +212,7 @@ The footer's keyboard and its zones' ranges are step 1's.
 Zones take the accent, `mod` and `B9A3FF`, then lighter and darker steps of them for zones 4–16.
 
 **Each block's own colour** (v658; the user's palette A, always on, 2026-12-04, chosen from the mock-up's three palettes
-and two ways on the canvas https://claude.ai/artifact/WNgzWcd7GgxmzWvByywkab): each block on the V-Synth's path draws in
+and two ways on the canvas https://claude.ai/artifact/WNgzWcd7GgxmzWvByywkab): each block on a mode's path draws in
 its own colour where D drew the accent, so whatever belongs to OSC 1 is in one colour, OSC 2's in another.
 
 | Block | Colour | |
@@ -234,8 +234,10 @@ its name, the envelope's curve, its chosen tab and its points, the LFO depth's d
 and cycles. On the path a block's chip is filled with its colour when selected, else has a stripe of it at its left;
 the lower panel's name and its top line take the selected block's. Modulation stays `mod` (rings, LFO shapes, Matrix
 routes and their bars, loops); the header, page bar, effects, the other pages and the WAVE page keep the accent. The
-VC-2's blocks have none (a mode's own tables, `Blocks::Model`) and draw as before. `VSynthEmuEditorTest`'s
-`colourChecks` (`EditorColourTest.cpp`).
+VC-2's blocks take the same colours (v661, the user's "Yes, do v659", 2026-12-04: a block's colour is its kind's and
+index's in either mode): its rack, lower panel, tiles, chips and Time Trip column as the V-Synth's, the rack's tinted
+in one place for both (`Rack::add`), and its VOCODER OSC's saw band in the OSC's colour, the noise band still `mod`.
+`VSynthEmuEditorTest`'s `colourChecks` and `vc2ColourChecks` (`EditorColourTest.cpp`, `EditorColourPanelsTest.cpp`).
 
 Type: a sans for names (Inter in the mock-up), a monospaced face for values (JetBrains Mono). Until they are built in,
 the system's sans and its monospaced face stand in. Sizes: the wordmark 15 bold, spaced 0.12; page names 12 bold, spaced

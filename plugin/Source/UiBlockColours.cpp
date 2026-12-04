@@ -20,8 +20,8 @@ constexpr std::array<juce::uint32, kCount> kPalette {
 
 }
 
+// By the block's kind and index alone, so a mode's own tables (the VC-2's) share the V-Synth's colours (v661)
 std::optional<juce::Colour> colourOf(const Block& b) {
-    if (b.model != nullptr) return std::nullopt;   // a mode's own tables (the VC-2's): no block colours
     const int at = indexOf(b.kind, b.index);
     if (at < 0) return std::nullopt;
     return juce::Colour(kPalette[(size_t)at]);

@@ -738,6 +738,20 @@ A project's wave links v600 (2026-11-24, on claude/vsynth-files from vc2-mode dc
   VSynthEmuProjectTest (new, in verify.sh): slot 117 linked to preset 224 loads preset 224's settings (seen red with the
   slot taken for the preset), 11/11. The worktree needed analysis/projects linked for make_inputs.py's w358.bin.
 
+The VC-2's blocks in their colours v661 (2026-12-04, on claude/vc2-colours from vc2-mode f43144d, in a worktree beside
+  v660's session; the user's "VC-2 didn't seem to get the color coding. Was it supposed to get it as well?", then "Yes,
+  do v659", numbered v661 as v659 and v660 were taken; HARDWARE_FIRMWARE.md {#vc2-block-colours}, UI_DESIGN.md "The
+  look"): Blocks::colourOf by kind and index in either mode (v658's test of a mode's own tables out), so the VC-2's
+  path, rack, lower panel, tiles and Time Trip column take the V-Synth's six colours; the rack's panels tinted by
+  Rack::add and the Time Trip column by Rack's constructor for both modes (vsynthPanels' tints out); the VC-2's VOCODER
+  OSC's saw band in its OSC's colour, a mode's own OSC drawing handed OscPanel::Drawing (area, OSC, face, colour). The
+  colour test split as it passed 250 lines: EditorColourTest.h's BlockColour::blockChecks, both modes';
+  EditorColourPanelsTest.cpp, each mode's panels drawn (the VC-2's OSC 2 on VOCODER), and a pass over every control in
+  no block, falling back to the accent (outsideKeepsAccent: v658's VC-2 pass had been the one check of it, so
+  editor-colour-fallback was the one plant missed at first). VSynthEmuEditorTest 7879/7879, placements the same 77505.
+  Plants: the 27 editor-colour- and the 12 others in the files changed, 39 of 39 caught; mutate_tone.py and every
+  mutate_vc2.py list, --changed HEAD: none of theirs.
+
 Each block's own colour v658 (2026-12-04, on claude/block-colours from vc2-mode 19f9d5a, in a worktree beside v657's
   session; the user's "clicking on OSC1 would change everything related to OSC1 to its color", the mock-up's palette A
   always on; HARDWARE_FIRMWARE.md {#block-colours}, UI_DESIGN.md "The look"): OSC 1 amber F5A524 (the accent), OSC 2
@@ -745,7 +759,7 @@ Each block's own colour v658 (2026-12-04, on claude/block-colours from vc2-mode 
   (Blocks::colourOf, Blocks::tint), held by each rack panel, each block's lower views and envelope tiles and each OSC's
   Time Trip controls as Look::blockColourId, read by Look::blockColour where the accent was drawn (Feel's knobs,
   switches, buttons and bars; borders, names, curves, waves, tabs, dots, chips, the lower panel's name and top line).
-  The VC-2's blocks keep the accent. VSynthEmuEditorTest's colourChecks (EditorColourTest.cpp, new): 7735/7735, the
+  The VC-2's blocks keep the accent (until v661). VSynthEmuEditorTest's colourChecks (EditorColourTest.cpp, new): 7735/7735, the
   placements the same 77505. The 26 editor-colour- plants: 23 caught, then the 3 missed (a toggled button, a bar's
   fill twice: its pixels are the fill's blend) caught once the checks drew the button alone and counted the blend, 26
   of 26. mutate_tone.py and mutate_vc2.py --changed: none of theirs. verify.sh not run, the user's "Skip verify.sh";

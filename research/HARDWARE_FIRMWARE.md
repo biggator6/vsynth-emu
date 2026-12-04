@@ -1546,6 +1546,41 @@ stage time (+0x6c) and the onset level (+0x58).
 - the TVA's level, pan and LFO terms (the plugin uses level 1, centre pan,
   no LFO; velocity stays a linear gain). (Done in v114.)
 
+### The VC-2's blocks in their colours (2026-12-04, v661) {#vc2-block-colours}
+
+**The ask.** The user, trying v658 in the merged build: "Vsynth looks good. VC-2 didn't seem to get the color coding.
+Was it supposed to get it as well?" It wasn't: v658 left the VC-2's blocks in the accent, my call, never put to the
+user. Asked whether to give them the same colours, the user: "Yes, do v659". The number was v661: v659 is the
+factory-patches session's 4ef060a and v660 the WAVE session's faster plants, in the main checkout.
+
+**Now.** A block's colour is its kind's and index's in either mode: `Blocks::colourOf` without v658's test of a
+mode's own tables, so the VC-2's OSC 1 is amber, its OSC 2 rose, and so on, as the V-Synth's. The VC-2's SYNTH page is
+made of the same parts (`PathBar`, `Rack`, `LowerPanel` from `Vc2Blocks::path(zone)`), so its chips, lower views and
+tiles took their colours with that alone. The rack's panels are tinted where `Rack` adds them (`Rack::add`) and the Time
+Trip column's OSC controls by `Rack`'s constructor, one place for both modes' racks; `vsynthPanels` no longer tints, and
+`Vc2Rack::panels` never needed to. One thing the VC-2 drew itself in the accent on a block: its VOCODER OSC's saw band
+(`paintVc2Display`, `UiVc2Rack.cpp`). A mode's own OSC drawing is now handed the panel's colour with its area, OSC and
+face as one `OscPanel::Drawing` (code-shape refused a seventh parameter, rightly), and the saw band is drawn in it; the
+noise band stays `mod`. The VC-2's other pages (VOCODER's bands, its effects' curves) keep the accent, as the V-Synth's
+other pages do. No parameter, sound or layout changed: the editor check's placements are the same 77505.
+
+**Checks.** `EditorColourTest.cpp` was 252 lines, so it was split as it took the VC-2's: the checks both modes share
+(`EditorColourTest.h`'s `BlockColour::blockChecks`: every block held and drawn by its controls, the Time Trip column,
+an OSC's lower panel, tiles, chip and Time Trip button drawn in its colour; the mode's own lower panel, the VC-2's
+`vc2Synth().lower()`), and each mode's panels drawn (`EditorColourPanelsTest.cpp`: the V-Synth's OSC on ANALOG and on
+PCM with a wave and COSM on a curve, as v658's, one `panelDrawn` with its settings put back after; the VC-2's OSC 2 on
+VOCODER, the saw band at its top level and cutoff, no noise). `vc2ColourChecks` now runs them on the VC-2's editor in
+place of v658's "holds none". The plants: the 27 `editor-colour-` (v658's `-rack-cosm`, `-rack-amp` and `-vc2-leak` out,
+`-rack` and `-trip` on `Rack::add` and the constructor's line, and v661's `-vc2-model` (the model test planted back),
+`-vc2-vocoder` and `-vc2-drawing`) and the 12 other plants in the files changed (`editor-d-`, `editor-wave-rack-`,
+`editor-vc2-`): 38 of 39 caught at first. The one missed, `editor-colour-fallback` (a control in no block falling back
+to the text colour, not the accent), was caught by v658's VC-2 pass alone, which went with the VC-2's accent; so
+`blockChecks` now also passes over the controls in no block (the header, the effects' pages, a mode's other pages),
+each falling back to the accent and some there (`outsideKeepsAccent`; `holdsColour`'s count is one helper,
+`drawnOtherThan`, both use): caught ("110 controls in no block draw in other than the accent"), with
+`editor-colour-lower-details`, the one plant caught through that count, again: 39 of 39. mutate_tone.py and all 24
+mutate_vc2.py lists, --changed HEAD: none of theirs. VSynthEmuEditorTest 7879/7879 (7756 on the merged tree before).
+
 ### Each block's own colour (2026-12-04, v658) {#block-colours}
 
 **The ask** (the user, 2026-12-04: "clicking on OSC1 would change everything related to OSC1 to its color.. OSC2 would
@@ -1556,7 +1591,7 @@ user chose "A, always on".
 
 **Now.** UI_DESIGN.md, "The look", has the six colours and where each is drawn. One table, `kPalette` in
 `UiBlockColours.cpp`, a colour a block in `Blocks::kPath`'s order; `Blocks::colourOf` gives a block's, none for a
-mode's own tables (the VC-2's). `Blocks::tint` sets it on a component as `Look::blockColourId`, and `Look::blockColour`
+mode's own tables (the VC-2's; until v661, which gave the VC-2's blocks the same colours, {#vc2-block-colours}). `Blocks::tint` sets it on a component as `Look::blockColourId`, and `Look::blockColour`
 reads the nearest one up the parents, the accent where none is. `Feel` draws a knob's arc, a switch, a button on and a
 bar with no colour of its own in it, so a rack panel's knobs follow the panel they're on with no change to them.
 Tinted: the V-Synth's rack panels (`vsynthPanels`), each block's lower views (once, as they're made; each block has

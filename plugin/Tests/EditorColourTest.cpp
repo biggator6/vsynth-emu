@@ -1,27 +1,32 @@
-// VSynthEmuEditorTest's checks of the blocks' colours (EditorTest.h; v658, research/UI_DESIGN.md "The look"): every
-// block on the V-Synth's path holds its own colour on its rack panel, its lower views and its envelopes' tiles, and
-// every control in them draws in it, the six told apart; drawn, once on each template's instance whose colour isn't the
-// accent, its parts show its colour and none of the accent; the path's chip filled with it or striped; the VC-2's
-// editor holds none
-#include "EditorTest.h"
-#include "TestControls.h"
-#include "TestWave.h"
-#include "../Source/PluginParamIds.h"
+// VSynthEmuEditorTest's checks of the blocks' colours that hold in either mode's editor (EditorColourTest.h; v658,
+// research/UI_DESIGN.md "The look"; the VC-2's too, v661): every block on the path holds its own colour on its rack
+// panel, its lower views and its envelopes' tiles, and every control in them draws in it, the six told apart; drawn,
+// on an OSC whose colour isn't the accent, its lower panel, its tiles, its chip filled or striped and the Time Trip
+// column's button following it show its colour and none of the accent; a control in no block keeps the accent.  The
+// panels' drawings: EditorColourPanelsTest.cpp
+#include "EditorColourTest.h"
 #include "../Source/UiBlockColours.h"
 #include "../Source/UiLook.h"
 #include "../Source/UiLowerPanel.h"
 #include "../Source/UiPath.h"
 #include "../Source/UiRack.h"
+#include "../Source/UiVc2SynthPage.h"
 #include <algorithm>
 #include <map>
 #include <set>
 
 namespace {
 
-constexpr int kNear = 6;               // how far a drawn pixel may be from a colour, in each channel, to be it
-constexpr int kPartsPerOsc = 3;        // an OSC's on the Time Trip column: its follow button, Trip and Beat Keep
-constexpr float kAnalogType = 0.0f;    // OSC Type's ANALOG (Params::kOscTypePcm is its PCM)
-constexpr float kResponseType = 0.0f;  // COSM Type's first, whose display is its response's curve
+using BlockColour::drawnOwn;
+using BlockColour::holdersOf;
+
+constexpr int kNear = 6;          // how far a drawn pixel may be from a colour, in each channel, to be it
+constexpr int kPartsPerOsc = 3;   // an OSC's on the Time Trip column: its follow button, Trip and Beat Keep
+
+// The lower panel of the editor's mode: the VC-2's on its SYNTH page, the V-Synth's its own (UiEditor.h)
+LowerPanel& lowerOf(SynthEditor& ed) {
+    return ed.vc2() ? ed.vc2Synth().lower() : ed.lower();
+}
 
 // The controls under a component that draw in a colour: knobs, bars, switches and buttons
 std::vector<juce::Component*> coloured(juce::Component& root) {
@@ -50,28 +55,33 @@ juce::Component* panelOf(SynthEditor& ed, int block) {
     return (size_t)b.index < panels.size() ? panels[(size_t)b.index] : nullptr;
 }
 
-// What holds a block's controls: its rack panel (first, where it has one), its lower views and its envelopes' tiles
-std::vector<juce::Component*> holdersOf(SynthEditor& ed, int block) {
-    std::vector<juce::Component*> out;
-    if (juce::Component* panel = panelOf(ed, block)) out.push_back(panel);
-    LowerPanel& lower = ed.lower();
-    const std::initializer_list<juce::Component*> views { lower.envelopes(block), lower.lfo(block), lower.routes(block),
-                                                          &lower.details(block) };
-    std::ranges::copy_if(views, std::back_inserter(out), [](juce::Component* v) { return v != nullptr; });
-    Overview& tiles = lower.allEnvelopes();
-    for (int t = 0; t < tiles.tiles(); ++t)
-        if (tiles.blockOf(t) == block) out.push_back(&tiles.drawing(t));
-    return out;
+// How many of the controls draw in other than a colour
+std::ptrdiff_t drawnOtherThan(const std::vector<juce::Component*>& controls, juce::Colour want) {
+    return std::ranges::count_if(controls, [want](juce::Component* c) { return Look::blockColour(*c) != want; });
 }
 
 // A holder given its block's colour, and every control in it drawing in that colour
 void holdsColour(juce::Component& holder, juce::Colour want, const juce::String& where, TestChecks& check) {
     check(holder.isColourSpecified(Look::blockColourId) && holder.findColour(Look::blockColourId) == want,
           (where + " isn't given its block's colour").toStdString());
-    const auto controls = coloured(holder);
-    const auto other = [want](juce::Component* c) { return Look::blockColour(*c) != want; };
-    const auto off = std::ranges::count_if(controls, other);
+    const auto off = drawnOtherThan(coloured(holder), want);
     check(off == 0, (where + ": " + juce::String((int)off) + " controls draw in another colour").toStdString());
+}
+
+// Whether a component or a parent of it is given a block's colour
+bool inABlock(const juce::Component& c) {
+    for (const juce::Component* at = &c; at != nullptr; at = at->getParentComponent())
+        if (at->isColourSpecified(Look::blockColourId)) return true;
+    return false;
+}
+
+// The controls in no block (the header, the effects' pages, a mode's other pages) keep D's accent, and there are some
+void outsideKeepsAccent(SynthEditor& ed, TestChecks& check) {
+    auto controls = coloured(ed.drawing());
+    std::erase_if(controls, [](juce::Component* c) { return inABlock(*c); });
+    check(!controls.empty(), "the editor has no control outside the blocks");
+    const auto off = drawnOtherThan(controls, Look::accent);
+    check(off == 0, std::to_string(off) + " controls in no block draw in other than the accent");
 }
 
 // A rack panel's name in its block's colour
@@ -136,67 +146,6 @@ Counts countsIn(juce::Component& c, juce::Colour own) {
     return { pixelsOf(shot, own), pixelsOf(shot, Look::accent) + pixelsOf(shot, accentBar) };
 }
 
-// Drawn in its block's colour with none of the accent left
-void drawnOwn(juce::Component& c, juce::Colour own, const juce::String& what, TestChecks& check) {
-    const Counts d = countsIn(c, own);
-    check(d.own > 0, (what + " isn't drawn in its block's colour").toStdString());
-    check(d.accent == 0, (what + " still draws " + juce::String(d.accent) + " pixels in the accent").toStdString());
-}
-
-// The block a kind's drawing is checked on: its first whose colour isn't the accent, so a part left in the accent
-// shows (the first OSC's colour is the accent); -1 if none
-int drawnBlockOf(Blocks::Kind kind) {
-    const auto it = std::ranges::find_if(Blocks::kPath, [kind](const Blocks::Block& b) {
-        return b.kind == kind && Blocks::colourOf(b) != std::optional<juce::Colour>(Look::accent);
-    });
-    return it == Blocks::kPath.end() ? -1 : (int)std::distance(Blocks::kPath.begin(), it);
-}
-
-// A parameter set for a check and put back as it was found after it
-void withParam(VSynthEmuProcessor& p, const juce::String& id, float value, const std::function<void()>& during) {
-    auto* param = p.apvts.getParameter(id);
-    const float was = param != nullptr ? param->convertFrom0to1(param->getValue()) : 0.0f;
-    setParam(p, id, value);
-    during();
-    setParam(p, id, was);
-}
-
-// An OSC's panel drawn, the OSC on and selected: on ANALOG its cycles, on PCM a wave loaded; its knobs, its switch and
-// its border with them
-void oscDrawn(SynthEditor& ed, VSynthEmuProcessor& p, const juce::File& work, int block, TestChecks& check) {
-    const Blocks::Block& b = Blocks::kPath[(size_t)block];
-    const juce::Colour own = *Blocks::colourOf(b);
-    auto& panel = dynamic_cast<OscPanel&>(*holdersOf(ed, block).front());
-    const juce::String type = Params::oscId(b.index, Params::kOscType), name = Blocks::blockName(b);
-    ed.select(block);
-    withParam(p, Params::oscId(b.index, Params::kOscSwitch), 1.0f, [&] {
-        withParam(p, type, kAnalogType, [&] {
-            panel.refresh();
-            drawnOwn(panel, own, name + "'s panel on ANALOG", check);
-        });
-        withParam(p, type, (float)Params::kOscTypePcm, [&] {
-            p.loadFile(writeTestWave(work, 1), b.index);
-            panel.refresh();
-            drawnOwn(panel, own, name + "'s panel on PCM with a wave", check);
-        });
-    });
-    panel.refresh();
-}
-
-// A COSM's panel drawn, the COSM on and selected, on a type whose display is a curve
-void cosmDrawn(SynthEditor& ed, VSynthEmuProcessor& p, int block, TestChecks& check) {
-    const Blocks::Block& b = Blocks::kPath[(size_t)block];
-    auto& panel = dynamic_cast<CosmPanel&>(*holdersOf(ed, block).front());
-    ed.select(block);
-    withParam(p, Params::cosmId(b.index, "Switch"), 1.0f, [&] {
-        withParam(p, Params::cosmId(b.index, "Type"), kResponseType, [&] {
-            panel.refresh();
-            drawnOwn(panel, *Blocks::colourOf(b), Blocks::blockName(b) + "'s panel", check);
-        });
-    });
-    panel.refresh();
-}
-
 // The block's lower views, its envelopes' tiles, its chip on the path (filled, then striped) and, for an OSC, the Time
 // Trip column following it
 void viewsDrawn(SynthEditor& ed, int block, TestChecks& check) {
@@ -204,9 +153,10 @@ void viewsDrawn(SynthEditor& ed, int block, TestChecks& check) {
     const juce::Colour own = *Blocks::colourOf(b);
     const juce::String name = Blocks::blockName(b);
     ed.select(block);
-    ed.lower().showView(LowerPanel::View::selected);
-    drawnOwn(ed.lower(), own, name + "'s lower panel", check);
-    const juce::Image top = ed.lower().createComponentSnapshot({ ed.lower().getWidth(), 1 }, true, 1.0f);
+    LowerPanel& lower = lowerOf(ed);
+    lower.showView(LowerPanel::View::selected);
+    drawnOwn(lower, own, name + "'s lower panel", check);
+    const juce::Image top = lower.createComponentSnapshot({ lower.getWidth(), 1 }, true, 1.0f);
     check(pixelsOf(top, own) == top.getWidth(), (name + "'s lower panel's top line isn't its colour").toStdString());
     for (juce::Component* h : holdersOf(ed, block))
         if (dynamic_cast<EnvCurve*>(h) != nullptr) drawnOwn(*h, own, name + "'s envelope tile", check);
@@ -227,26 +177,44 @@ void viewsDrawn(SynthEditor& ed, int block, TestChecks& check) {
 
 }
 
-void colourChecks(SynthEditor& ed, VSynthEmuProcessor& p, const juce::File& work, TestChecks& check) {
+namespace BlockColour {
+
+std::vector<juce::Component*> holdersOf(SynthEditor& ed, int block) {
+    std::vector<juce::Component*> out;
+    if (juce::Component* panel = panelOf(ed, block)) out.push_back(panel);
+    LowerPanel& lower = lowerOf(ed);
+    const std::initializer_list<juce::Component*> views { lower.envelopes(block), lower.lfo(block), lower.routes(block),
+                                                          &lower.details(block) };
+    std::ranges::copy_if(views, std::back_inserter(out), [](juce::Component* v) { return v != nullptr; });
+    Overview& tiles = lower.allEnvelopes();
+    for (int t = 0; t < tiles.tiles(); ++t)
+        if (tiles.blockOf(t) == block) out.push_back(&tiles.drawing(t));
+    return out;
+}
+
+void drawnOwn(juce::Component& c, juce::Colour own, const juce::String& what, TestChecks& check) {
+    const Counts d = countsIn(c, own);
+    check(d.own > 0, (what + " isn't drawn in its block's colour").toStdString());
+    check(d.accent == 0, (what + " still draws " + juce::String(d.accent) + " pixels in the accent").toStdString());
+}
+
+std::optional<int> drawnBlockOf(Blocks::Kind kind) {
+    const auto it = std::ranges::find_if(Blocks::kPath, [kind](const Blocks::Block& b) {
+        return b.kind == kind && Blocks::colourOf(b) != std::optional<juce::Colour>(Look::accent);
+    });
+    if (it == Blocks::kPath.end()) return std::nullopt;
+    return (int)std::distance(Blocks::kPath.begin(), it);
+}
+
+void blockChecks(SynthEditor& ed, TestChecks& check) {
     ed.showPage(Blocks::kSynthPage);
     everyBlockHolds(ed, check);
     tripHolds(ed, check);
-    const int osc = drawnBlockOf(Blocks::Kind::osc), cosm = drawnBlockOf(Blocks::Kind::cosm);
-    check(osc >= 0 && cosm >= 0, "no OSC or no COSM has a colour other than the accent");
-    if (osc < 0 || cosm < 0) return;
-    oscDrawn(ed, p, work, osc, check);
-    cosmDrawn(ed, p, cosm, check);
-    viewsDrawn(ed, osc, check);
+    outsideKeepsAccent(ed, check);
+    const auto osc = drawnBlockOf(Blocks::Kind::osc);
+    check(osc.has_value(), "no OSC has a colour other than the accent");
+    if (osc) viewsDrawn(ed, *osc, check);
     ed.select(Blocks::kFirstSelected);
 }
 
-void vc2ColourChecks(SynthEditor& vc2, TestChecks& check) {
-    const auto all = LayoutCheck::allOf<juce::Component>(vc2.drawing());
-    const auto holds = [](juce::Component* c) { return c->isColourSpecified(Look::blockColourId); };
-    const auto held = std::ranges::count_if(all, holds);
-    check(held == 0, "the VC-2's editor holds " + std::to_string(held) + " block colours; its blocks keep the accent");
-    const auto controls = coloured(vc2.drawing());
-    const auto other = [](juce::Component* c) { return Look::blockColour(*c) != Look::accent; };
-    const auto off = std::ranges::count_if(controls, other);
-    check(off == 0, "the VC-2's editor has " + std::to_string(off) + " controls drawing in other than the accent");
 }

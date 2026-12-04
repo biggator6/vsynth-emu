@@ -13,22 +13,14 @@ AmpPanel::Knobs vsynthAmp() {
              { "tvaRevSend", "Reverb" } };
 }
 
-// The V-Synth's panels: its OSC panels and COSM panels by index, AMP and the Time Trip column, each block's panel in
-// its block's colour (v658)
+// The V-Synth's panels: its OSC panels and COSM panels by index, AMP and the Time Trip column
 Rack::Panels vsynthPanels(VSynthEmuProcessor& p) {
     Rack::Panels made;
     made.trip = std::make_unique<TripColumn>(p);
-    made.trip->colourByOsc();
-    for (int osc = 0; osc < Blocks::kOscs; ++osc) {
-        made.oscs[(size_t)osc] = std::make_unique<OscPanel>(p, osc);
-        Blocks::tint(*made.oscs[(size_t)osc], { Blocks::Kind::osc, osc });
-    }
-    for (int cosm = 0; cosm < Blocks::kCosms; ++cosm) {
+    for (int osc = 0; osc < Blocks::kOscs; ++osc) made.oscs[(size_t)osc] = std::make_unique<OscPanel>(p, osc);
+    for (int cosm = 0; cosm < Blocks::kCosms; ++cosm)
         made.cosms[(size_t)cosm] = std::make_unique<CosmPanel>(p.apvts, cosm);
-        Blocks::tint(*made.cosms[(size_t)cosm], { Blocks::Kind::cosm, cosm });
-    }
     made.amp = std::make_unique<AmpPanel>(p.apvts);
-    Blocks::tint(*made.amp, { Blocks::Kind::amp, 0 });
     return made;
 }
 }
@@ -51,8 +43,11 @@ void AmpPanel::resized() {
 
 Rack::Rack(VSynthEmuProcessor& p) : Rack(vsynthPanels(p)) {}
 
+// Either mode's panels, each block's in its block's colour and the Time Trip column's in its OSCs' (v658; here for
+// both modes, v661)
 Rack::Rack(Panels panels) : panels_(std::move(panels)) {
     addAndMakeVisible(*panels_.trip);
+    panels_.trip->colourByOsc();
     for (int osc = 0; osc < Blocks::kOscs; ++osc) add(*panels_.oscs[(size_t)osc], Blocks::Kind::osc, osc);
     for (int cosm = 0; cosm < Blocks::kCosms; ++cosm) add(*panels_.cosms[(size_t)cosm], Blocks::Kind::cosm, cosm);
     add(*panels_.amp, Blocks::Kind::amp, 0);
@@ -63,6 +58,7 @@ void Rack::add(FacedPanel& panel, Blocks::Kind kind, int index) {
     panel.onSelect = [this, kind, index] {
         if (onSelect) onSelect(Blocks::indexOf(kind, index));
     };
+    Blocks::tint(panel, { kind, index });
     addAndMakeVisible(panel);
 }
 

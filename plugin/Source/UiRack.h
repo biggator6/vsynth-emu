@@ -1,8 +1,8 @@
 #pragma once
 // D's rack (research/UI_DESIGN.md, "The rack"; UI step 2): the Time Trip column, an OSC panel for each OSC, and a column
 // of a COSM panel for each COSM over AMP.  A click on a panel's name selects its block, as the path's does, and the
-// selected block's panel has the accent's border.  Its panels are a mode's (v453): the V-Synth's, or the VC-2's for a
-// zone (UiVc2Rack.h), laid out the same.
+// selected block's panel has its block colour's border (v658).  Its panels are a mode's (v453): the V-Synth's, or the
+// VC-2's for a zone (UiVc2Rack.h), laid out the same, each given its block's colour here, in either mode (v661).
 #include "PluginProcessor.h"
 #include "UiBlocks.h"
 #include "UiCosmPanel.h"
