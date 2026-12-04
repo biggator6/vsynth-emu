@@ -51,6 +51,14 @@ bool waveEventsStand(const PluginWaveEdit& edit, int depth);
 void waveEditBackward(PluginWaveEdit& edit, int mode, int start, int end);
 void waveEditCut(PluginWaveEdit& edit, long keepFrom, long keepTo);
 
+// The WAVE page's events (v655): the wave's as it plays them, in frames, and the session's event edits it doesn't play
+// yet: the frames added that it lacks and the deleted that it holds, the edits put on its events in order (an add then
+// its delete is neither). An encode leaves the edits it took, which the wave then plays, so these wait on the next
+// encode, which plays or refuses each; on LITE, which has no events, they wait for a type that has them
+struct PluginEventsShown {
+    std::vector<long> played, added, deleted;   // each in order
+};
+
 // What the WAVE page edits of an OSC's wave, through the processor (its friend); the message thread's
 class VSynthEmuProcessor;
 struct PluginWaveEdits {
@@ -74,6 +82,8 @@ struct PluginWaveEdits {
     // as it plays them, in frames, the start and the end among them
     static void editEvent(VSynthEmuProcessor& p, int osc, const XtFwEventEdit& edit);
     static std::vector<long> events(const VSynthEmuProcessor& p, int osc);
+    // v655 (the user's word, 2026-12-03): the events with the session's edits the wave doesn't play yet, in one read
+    static PluginEventsShown shown(const VSynthEmuProcessor& p, int osc);
     // After an encode given `given` at `depth`: the session's edits as the XT took them (each one refused dropped), or
     // none where the depth moved off theirs; the XT's message for the first refused, empty for none
     static juce::String eventsDone(VSynthEmuProcessor& p, int osc, const PluginWaveEdit& given, int depth,

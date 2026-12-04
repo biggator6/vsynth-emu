@@ -738,6 +738,21 @@ A project's wave links v600 (2026-11-24, on claude/vsynth-files from vc2-mode dc
   VSynthEmuProjectTest (new, in verify.sh): slot 117 linked to preset 224 loads preset 224's settings (seen red with the
   slot taken for the preset), 11/11. The worktree needed analysis/projects linked for make_inputs.py's w358.bin.
 
+The WAVE page's event edits drawn at once v655 (2026-12-03, on vc2-mode after 4174c4e; the user's "can you display an
+  event marker when 'add' is clicked so I can see where its writing? and remove the marker when 'delete'?";
+  HARDWARE_FIRMWARE.md {#wave-events-at-once}): PluginWaveEdits::shown (PluginWaveEvents.cpp) reads the encoded wave
+  and the session's event edits together under the lock and gives the events played, the frames added that it lacks
+  and the deleted that it holds. The view reads it on Add, on Delete and with each new view: an add a grey ▼ (the key's
+  "Added, not yet encoded", Mark::pending), a deleted ▼ not drawn; the encode settles both (a taken add white, a
+  refused one gone with the XT's word). PluginEncodes.cpp gives the XT's verdict on the edits (eventsDone) under the
+  lock with the wave, so the page never reads the new wave with a refused add. LITE keeps its edits unjudged, so its
+  grey ▼ stays ([gap], undecided). VSynthEmuEditorTest's drawnAtOnce, on the BACKING wave whole and cut to all but its
+  last sample (a cut wave's view waits for its encode, so only the view's own read draws it at once): 7609/7609.
+  mutate_panel.py: the 72 editor-wave-, -event-, -zoom- and -key- plants, 70 caught, the two dropping Add's and
+  Delete's read missed with only the whole wave checked; with the cut wave's pass
+  the 12 of v655 again, 12 caught. mutate_tone.py and mutate_vc2.py --changed: none of theirs.
+  verify.sh clean (fcheck as baseline, A/B 4/4, every test, auval 763 and 1333).
+
 The VC-2's waves beside every copy of the firmware v654 (2026-12-01, on vc2-mode after 56397d2; the user's "Yes, fix
   it", v652's [gap]; HARDWARE_FIRMWARE.md {#vc2-waves-beside-every-copy}): PluginRom.cpp's seekWaves sought the disk
   image beside rom.4's first copy alone, so a start that took the app folder's rom.4 (no disk image there) never found

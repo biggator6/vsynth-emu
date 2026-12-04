@@ -41,6 +41,12 @@ public:
     void toEvent(bool after);
     void addEvent();
     void deleteEvent();
+    // v655 (the user's word, 2026-12-03): each edit drawn at once, before the encode judges it (PluginEventsShown):
+    // the frames added, each a grey ▼ until the wave plays it, and the deleted, whose ▼ isn't drawn; and where an
+    // event's ▼ is drawn about, as paintMark takes it
+    const std::vector<long>& added() const { return added_; }
+    const std::vector<long>& deleted() const { return deleted_; }
+    juce::Point<float> eventAt(long frame) const;
     // v484 (the user's word, 2026-11-28): the window `wider` times as wide about its middle, as the wheel zooms about
     // the pointer; the whole wave; and the window shown, as the ruler counts it ("0.00 ms to 2.000 s of 4.000 s")
     void zoomBy(double wider);
@@ -48,7 +54,8 @@ public:
     juce::String shown() const;
     // Each kind of mark on the wave, in the page's key's order (UiWaveEditPaint.cpp): its colour, the kind a point is,
     // a mark drawn as the view draws it about `centre` (a handle, a line, an event's ▼), and the key's name for it
-    enum class Mark { loop, backward, edit, start, event, current, playing, kMarks };   // playing: v485
+    // playing: v485; pending (v655): an event added that the wave doesn't play yet
+    enum class Mark { loop, backward, edit, start, event, pending, current, playing, kMarks };
     // v485 (the user's word, 2026-11-28): where the newest note plays in this OSC's wave, in frames, as the editor's
     // timer last read it from the synth (XtSynthView::frame); -1 for none
     long playing() const { return playing_; }
@@ -81,6 +88,7 @@ private:
     long playing_ = -1;                           // the playhead (v485)
     std::unique_ptr<juce::FileChooser> chooser_;  // Save Wave's (v489)
     std::vector<long> events_;                    // the wave's events as it plays them, in frames
+    std::vector<long> added_, deleted_;           // the session's edits it doesn't play yet (v655)
     Point dragging_ = Point::none;
     bool scrolling_ = false;
     long grabbedFirst_ = 0;
@@ -98,5 +106,6 @@ private:
     void paintPoints(juce::Graphics&) const;
     void paintRuler(juce::Graphics&) const;
     void paintEvents(juce::Graphics&) const;
+    void readEvents();                            // the events and the edits from the processor, drawn again (v655)
     void readPlaying();                           // the playhead from the synth, its old and new columns drawn again
 };

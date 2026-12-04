@@ -8,7 +8,10 @@
 // - a saved session encodes with its edits; another Encode Depth drops them, as the XT's does, on an encode and on an
 //   edit;
 // - a V-Synth SOLO wave's own events give way to the detection's once it's edited, its edit on SOLO's own encode;
-//   Truncate drops the edits with the encode.
+//   Truncate drops the edits with the encode;
+// - (v655) an edit drawn the moment it's made: an add a ▼ in the key's grey, white once the encode plays it, gone if
+//   the XT refuses it; a delete's ▼ gone at once, and for good once taken; on the wave whole, which the click
+//   publishes and the page's refresh reads, and cut, whose picture waits for its encode, so the view's own read.
 // Encode Type and Depth are set before a load, or a session restored after them: a change of either encodes on the
 // processor's update from the message loop, which these checks don't run.
 #include "TestControls.h"
@@ -31,11 +34,18 @@ std::string says(VSynthEmuProcessor& p) {
     return ": " + p.getStatusText().toStdString();
 }
 
-// An event edited at a frame through the page's buttons, and the encode after it waited for: the edit says
-// "Encoding..." at once, and the encode's last act says what it came to (a refusal, or what it encoded as)
-void editAt(WavePage& page, VSynthEmuProcessor& p, WavePage::Button b, long frame) {
+using Mark = WaveEditView::Mark;
+
+// An event edited at a frame through the page's buttons
+void clickAt(WavePage& page, WavePage::Button b, long frame) {
     page.view(0).setCurrent(frame);
     page.button(b).onClick();
+}
+
+// And the encode after it waited for: the edit says "Encoding..." at once, and the encode's last act says what it came
+// to (a refusal, or what it encoded as)
+void editAt(WavePage& page, VSynthEmuProcessor& p, WavePage::Button b, long frame) {
+    clickAt(page, b, frame);
     waitFor([&] { return !saysNow(p, "Encoding"); });
     page.refresh();
 }
@@ -64,6 +74,7 @@ void addsAtTheEdges(WavePage& page, VSynthEmuProcessor& p, long at, TestChecks& 
     editAt(page, p, WavePage::kAddEvent, at - 1323);
     check(saysNow(p, "Event Interval Too Narrow!") && !has(page.view(0).events(), at - 1323),
           "an event 1323 before the next isn't refused as too narrow" + says(p));
+    check(page.view(0).added().empty(), "a refused event is still drawn as added (v655)");
     editAt(page, p, WavePage::kAddEvent, at - 1324);
     check(has(page.view(0).events(), at - 1324), "an event 1324 before the next isn't taken" + says(p));
     editAt(page, p, WavePage::kAddEvent, at - 1324 - 1323);   // the law sees the one just added
@@ -81,6 +92,36 @@ void addsAtTheEdges(WavePage& page, VSynthEmuProcessor& p, long at, TestChecks& 
     const auto kept = PluginWaveEdits::edit(p, 0).events;
     check(kept.size() == 2 && kept[0].at == (uint32_t)(at - 1324) && kept[1].at == 221,
           "the session keeps " + std::to_string(kept.size()) + " edits, not the two taken");
+}
+
+// v655: the colour drawn at a frame's ▼, near its top a pixel left of its middle (inside it, clear of its edges, and
+// where a line on the frame isn't), Current moved off it first
+juce::Colour markColour(WaveEditView& v, long frame) {
+    v.setCurrent(0);
+    const juce::Image shot = v.createComponentSnapshot(v.getLocalBounds());
+    const auto at = (v.eventAt(frame) - juce::Point<float>(1.0f, 2.0f)).toInt();
+    return shot.getPixelAt(at.x, at.y);
+}
+
+// v655 (the user's word, 2026-12-03): an event added at `at`, clear of the others, drawn grey at once and white once
+// encoded; then deleted, its ▼ gone at once and gone once encoded
+void drawnAtOnce(WavePage& page, VSynthEmuProcessor& p, long at, TestChecks& check) {
+    WaveEditView& v = page.view(0);
+    v.fit();
+    clickAt(page, WavePage::kAddEvent, at);
+    check(has(v.added(), at) && markColour(v, at) == WaveEditView::colourOf(Mark::pending),
+          "an event added isn't drawn at once in the key's grey");
+    waitFor([&] { return !saysNow(p, "Encoding"); });
+    page.refresh();
+    check(v.added().empty() && has(v.events(), at) && markColour(v, at) == WaveEditView::colourOf(Mark::event),
+          "an event added isn't drawn as an event once encoded" + says(p));
+    clickAt(page, WavePage::kDeleteEvent, at);
+    check(has(v.deleted(), at) && markColour(v, at) != WaveEditView::colourOf(Mark::event),
+          "an event deleted is still drawn");
+    waitFor([&] { return !saysNow(p, "Encoding"); });
+    page.refresh();
+    check(v.deleted().empty() && !has(v.events(), at) && markColour(v, at) != WaveEditView::colourOf(Mark::event),
+          "an event deleted is drawn again once encoded" + says(p));
 }
 
 // The session encodes with its edits, a detected event's delete `detected` among them; restored at another depth it
@@ -159,6 +200,12 @@ void waveEventChecks(SynthEditor& ed, VSynthEmuProcessor& p, const juce::File& f
     const long between = (found[3] + found[4]) / 2;
     editAt(*page, p, WavePage::kAddEvent, between);
     check(has(v.events(), between), "an event added between two isn't there" + says(p));
+    drawnAtOnce(*page, p, (found[4] + found[5]) / 2, check);   // whole: the click publishes it, the refresh reads
+    // Cut, its picture waits for the encode (encodeWave), so only the view's own read draws the edit at once (v655)
+    check(PluginWaveEdits::truncate(p, 0, 0, v.frames() - 2, 1), "the cut of all but the last sample is refused");
+    waitFor([&] { return !saysNow(p, "Encoding"); });
+    page->refresh();
+    drawnAtOnce(*page, p, (found[4] + found[5]) / 2, check);
     PluginWaveEdits::forget(p, 0);   // the edges from a fresh list
     addsAtTheEdges(*page, p, found[1], check);
     sessionKeepsTheEvents(*page, p, found[1], found[2], check);

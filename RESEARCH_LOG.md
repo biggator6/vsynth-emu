@@ -4511,3 +4511,21 @@ Round-2 recordings.  First build-out after that: real-time granular port
   runs of VSynthEmuRomTest (rom.4 from the app folder at the start, rom.2 or rom.4 then chosen beside the disk
   image), then sought beside every copy of either image, the merge shared with the preset waves'
   ({#vc2-waves-beside-every-copy}).
+
+### Session 33 (2026-12-03) — v655: the WAVE page's event edits drawn at once
+
+- The user's question: how the WAVE page's event editing should work, as it didn't seem to add or delete events at
+  the cursor. Read from the code and rom.2's law ({#wave-events}, {#wave-edit-read}): Add and Delete go to the XT's
+  own routines in the next encode. A delete must be exactly on an event's frame, so a click beside one is refused
+  ("Event Doesn't Exist Here!"). An add within 30 ms of an event is refused as too narrow. LITE has no events, and
+  there the edits do nothing with no word. Each refusal was said on the status line alone, and nothing on the wave
+  changed until the encode ended.
+- The user's ask: a marker where Add writes, and the marker gone on Delete. v655 draws each edit at once, an add as a
+  grey ▼ and a delete's ▼ gone, until the encode plays or refuses it ({#wave-events-at-once}). On the way, the
+  encode's verdict on the edits moved under the wave's lock, so the page can't draw a refused add as waiting.
+- The plants found a weak check: with the wave whole, the page's refresh after the click reads the edit anyway (the
+  encode publishes the view before it starts), so dropping the view's own read went unseen (70 of 72). A cut wave's
+  view waits for its encode, so the check now runs on a cut wave too.
+- Left with the user: greying Add and Delete on LITE, and saying each edit's result on the status line (suggested,
+  not chosen); a click on a ▼ putting Current on it (not the XT's way).
+- A tool fault logged in workflow-bugs.md: mutate_panel.py runs no plant and reports a clean run when no name matches.

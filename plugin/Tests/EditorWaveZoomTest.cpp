@@ -43,10 +43,12 @@ void zooms(WavePage& page, WaveEditView& v, TestChecks& check) {
           "Fit doesn't bring the wave back");
 }
 
-// The marks told apart by colour: the loop's handles, the Edit region's, Start, Current and the playhead (v485) each
-// their own (an event's ▼ shares the Edit region's white; the backward loop is the loop's, faint)
+// The marks told apart by colour: the loop's handles, the Edit region's, Start, Current, the playhead (v485) and an
+// event added not yet encoded (v655) each their own (an event's ▼ shares the Edit region's white, so the added one's
+// is told from it; the backward loop is the loop's, faint)
 void coloursApart(TestChecks& check) {
-    const std::array<Mark, 5> apart { Mark::loop, Mark::edit, Mark::start, Mark::current, Mark::playing };
+    const std::array<Mark, 6> apart { Mark::loop,    Mark::edit,    Mark::start,
+                                      Mark::current, Mark::playing, Mark::pending };
     for (size_t i = 0; i < apart.size(); ++i)
         for (size_t j = i + 1; j < apart.size(); ++j)
             check(WaveEditView::colourOf(apart[i]) != WaveEditView::colourOf(apart[j]),

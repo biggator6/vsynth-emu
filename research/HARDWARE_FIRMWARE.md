@@ -1546,6 +1546,59 @@ stage time (+0x6c) and the onset level (+0x58).
 - the TVA's level, pan and LFO terms (the plugin uses level 1, centre pan,
   no LFO; velocity stays a linear gain). (Done in v114.)
 
+### The WAVE page's event edits drawn at once (2026-12-03, v655) {#wave-events-at-once}
+
+**The ask** (the user, 2026-12-03: "can you display an event marker when 'add' is clicked so I can see where its
+writing? and remove the marker when 'delete'?"). Until now the page drew only the events the encoded wave plays
+(`PluginWaveEdits::events`, {#wave-events}), read again when the encode's new view came. An Add or Delete changed
+nothing on the page until the encode ended, a second or more later. If the XT refused the edit, the status line said so,
+and that was the only sign. A delete away from an event's exact frame ("Event Doesn't Exist Here!", the XT's law in
+{#wave-edit-read}) looked the same as one still encoding.
+
+**Now.** `PluginWaveEdits::shown` (`PluginWaveEvents.cpp`) reads the encoded wave and the session's event edits
+together under the processor's lock. It puts the edits on the wave's events in order (an add inserts its frame, a delete
+removes it, so an add then its delete is neither) and gives what the wave plays, the frames added that it lacks, and the
+deleted that it holds (`PluginEventsShown`). The view (`UiWaveEditEvents.cpp`) reads it when Add or Delete is pressed
+and with each new view of the wave. Each frame added is drawn as a ▼ in `Look::dim`, the key's "Added, not yet
+encoded" (`Mark::pending`, beside Event), and a deleted event's ▼ isn't drawn. The encode then settles both. A taken
+add is among the events the wave plays, its ▼ white. A refused one is dropped from the session by `eventsDone`, its
+grey ▼ gone, with the XT's message on the status line. A taken delete is gone from the wave. A refused one is back. Next
+and Prev still walk the events the wave plays, as they did.
+
+**The verdict under the wave's lock** (`PluginEncodes.cpp`). The encode job set the wave (`encoded`) under the lock, then
+published the view, then gave the XT's verdict on the edits (`eventsDone`, which drops the refused). The view reads
+again only when a new view is published (`waveViewGen`), so a read between the publish and the verdict would have drawn
+a refused add grey and kept it there until the next encode. The verdict is now given inside the lock with the wave (the
+lock is a `juce::CriticalSection`, re-entrant), so a read sees the old wave with the old edits or the new wave with the
+judged edits, never one without the other. What the job then says and does is unchanged.
+
+**LITE**, which has no events (`xtSynthEncode` returns before the detection): the edits are kept unjudged, as before
+(`eventsDone` returns without dropping them when the encode didn't reach the detection), so an add on a LITE wave stays
+grey. This is accurate: the session keeps the edit and the wave doesn't play it, which the page's line already says
+("the session keeps N event edits"). [gap] Add and Delete on LITE still give no word of why nothing will play them. The
+XT's Encode screen offers no LITE. Suggested to the user on 2026-12-03, not yet decided.
+
+**The check.** `VSynthEmuEditorTest`'s `waveEventChecks` (`EditorWaveEventTest.cpp`) gains `drawnAtOnce`. It runs on
+the BACKING notes wave at depth 100, with an event added halfway between its fourth and fifth attacks, 0.25 s from
+each. At once, before its encode, the frame is in `added()` and its ▼ is drawn in the key's grey. The pixel is read one
+left of the ▼'s middle near its top, inside it and off any line on the frame, with Current moved away. Once encoded it
+is in `events()` and drawn white. It is then deleted: at once in `deleted()` and not drawn white, and once encoded gone
+from the events and not drawn white. It runs twice, on the wave whole and then cut to all but its last sample
+(`PluginWaveEdits::truncate`, the frames where they were). The two differ in who reads at the click. On the whole wave
+the edit's encode publishes the wave's view before it starts (`encodeWave`), and the page's refresh after the button
+reads it again, `shown` with it. A cut wave's view waits for its encode, so only the view's own read in Add and Delete
+draws the edit at once. A refused add (1323 frames before an attack) is not in `added()` after its encode.
+`coloursApart` (`EditorWaveZoomTest.cpp`) holds the added mark's colour apart from the others, the event's white among
+them through the Edit region's. The key check holds its name inside the key.
+
+**The plants.** Eleven new `editor-event-` plants (`panel_muts.txt`): the played, added and deleted lists unread, Add's
+and Delete's read dropped, a deleted event drawn, the added undrawn, drawn white, drawn as a line, a delete read as an
+add, the edits unread. `editor-event-unread` moved with the refresh's read. Not planted: the verdict under the lock,
+since a run can't stop the page's read between the two. The first run, with only the whole wave checked, caught 70 of
+72 and missed the two that drop Add's and Delete's read (`editor-event-add-unshown`, `editor-event-delete-unshown`):
+the page's refresh read it there anyway. Hence the cut wave's pass: with it, Editor 7609/7609, and the twelve
+plants of v655 (the eleven and `editor-event-unread`) run again, 12 caught.
+
 ### The VC-2's waves sought beside every copy of the firmware (2026-12-01, v654) {#vc2-waves-beside-every-copy}
 
 **The gap** (v652's, {#presets-beside-every-copy}; the user's "Yes, fix it", 2026-12-01): the VC-2 effect's waves were

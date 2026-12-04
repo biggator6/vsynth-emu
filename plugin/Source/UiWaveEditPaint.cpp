@@ -22,6 +22,7 @@ juce::Colour WaveEditView::colourOf(Mark m) {
         case Mark::edit: return Look::text;
         case Mark::start: return Look::accent;   // as WaveDisplay::paintStartLine draws it, on the rack's display too
         case Mark::event: return Look::text;
+        case Mark::pending: return Look::dim;   // v655: grey until the encode plays it, white then
         case Mark::current: return Look::label;
         case Mark::playing: return Look::ready;   // v485: green, nothing else on the wave is
         case Mark::kMarks: break;
@@ -46,8 +47,8 @@ WaveEditView::Mark WaveEditView::markOf(Point p) {
 
 const char* WaveEditView::nameOf(Mark m) {
     static constexpr std::array<const char*, (size_t)Mark::kMarks> kNames {
-        "Loop Start, End", "Backward loop", "Edit region: Truncate keeps it", "Start Offset", "Event", "Current",
-        "Playing"
+        "Loop Start, End", "Backward loop", "Edit region: Truncate keeps it", "Start Offset", "Event",
+        "Added, not yet encoded", "Current", "Playing"
     };
     return m == Mark::kMarks ? "" : kNames[(size_t)m];
 }
@@ -59,7 +60,7 @@ void WaveEditView::paintMark(juce::Graphics& g, Mark m, juce::Point<float> centr
         Ui::fillRounded(g, juce::Rectangle<float>(kHandleW, kStrip - 4.0f).withCentre(centre), c, kHandleRadius);
         return;
     }
-    if (m == Mark::event) {
+    if (m == Mark::event || m == Mark::pending) {   // v655: an added one as an event, in its own colour
         juce::Path mark;
         const float top = centre.y - kMarkH / 2.0f;
         mark.addTriangle(centre.x - kMarkW / 2.0f, top, centre.x + kMarkW / 2.0f, top, centre.x, top + kMarkH);

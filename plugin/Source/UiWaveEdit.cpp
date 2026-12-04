@@ -54,7 +54,7 @@ void WaveEditView::refresh() {
             editFrom_ = at(Point::fwdStart);
             editTo_ = at(Point::fwdEnd);
         }
-        events_ = PluginWaveEdits::events(processor_, osc_);   // v481: as the wave last encoded plays them
+        readEvents();   // v481: as the wave last encoded plays them; v655: with the edits it doesn't play yet
         madeSpan_ = -1;
         repaint();
     }

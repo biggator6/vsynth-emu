@@ -5,9 +5,21 @@
 #include "PluginProcessor.h"
 #include "PluginWaveEdit.h"
 
+#include <algorithm>
+#include <iterator>
+#include <set>
+
 namespace {
 constexpr int kSixteenths = 16;   // a vpdt's positions are in 1/16 sample
+
+// The events an encoded wave plays, in frames, in order; none for none
+std::vector<long> framesOf(const std::shared_ptr<const XtEncoded>& e) {
+    std::vector<long> frames;
+    if (!e) return frames;
+    for (const int32_t at : xtVpdtEvents(e->vpdt, e->type, e->channels)) frames.push_back(at / kSixteenths);
+    return frames;
 }
+} // namespace
 
 bool waveEventsStand(const PluginWaveEdit& edit, int depth) {
     return !edit.events.empty() && edit.eventsDepth == depth;
@@ -31,10 +43,30 @@ std::vector<long> PluginWaveEdits::events(const VSynthEmuProcessor& p, int osc) 
         const juce::ScopedLock lock(p.bufferLock_);
         e = p.wave_[osc].encoded;
     }
-    std::vector<long> frames;
-    if (!e) return frames;
-    for (const int32_t at : xtVpdtEvents(e->vpdt, e->type, e->channels)) frames.push_back(at / kSixteenths);
-    return frames;
+    return framesOf(e);
+}
+
+// The wave and its edits read together: the encode sets the one and the XT's word on the other under the lock (v655)
+PluginEventsShown PluginWaveEdits::shown(const VSynthEmuProcessor& p, int osc) {
+    std::shared_ptr<const XtEncoded> e;
+    std::vector<XtFwEventEdit> edits;
+    {
+        const juce::ScopedLock lock(p.bufferLock_);
+        e = p.wave_[osc].encoded;
+        edits = p.wave_[osc].edit.events;
+    }
+    PluginEventsShown s;
+    s.played = framesOf(e);
+    std::set<long> after(s.played.begin(), s.played.end());
+    for (const XtFwEventEdit& edit : edits) {
+        if (edit.add) after.insert((long)edit.at);
+        else after.erase((long)edit.at);
+    }
+    std::vector<long> before(s.played);   // the vpdt's in order already; sorted for the differences all the same
+    std::sort(before.begin(), before.end());
+    std::set_difference(after.begin(), after.end(), before.begin(), before.end(), std::back_inserter(s.added));
+    std::set_difference(before.begin(), before.end(), after.begin(), after.end(), std::back_inserter(s.deleted));
+    return s;
 }
 
 juce::String PluginWaveEdits::eventsDone(VSynthEmuProcessor& p, int osc, const PluginWaveEdit& given, int depth,

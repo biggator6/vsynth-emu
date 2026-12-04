@@ -545,7 +545,21 @@ editor-event-next-at|std::upper_bound(events_.begin(), events_.end(), current_)|
 editor-event-prev-at|if (at != events_.begin()) to = *(at - 1);|if (at != events_.begin()) to = *at;|plugin/Source/UiWaveEditEvents.cpp|layout
 editor-event-add-deletes|PluginWaveEdits::editEvent(processor_, osc_, { true, (uint32_t)current_ });|PluginWaveEdits::editEvent(processor_, osc_, { false, (uint32_t)current_ });|plugin/Source/UiWaveEditEvents.cpp|layout
 editor-event-kept-unsaid|    if (!edit.events.empty()) kept.add(|    if (false) kept.add(|plugin/Source/UiWavePage.cpp|layout
-editor-event-unread|        events_ = PluginWaveEdits::events(processor_, osc_);|        ;|plugin/Source/UiWaveEdit.cpp|layout
+editor-event-unread|        readEvents();   // v481|        ;   // v481|plugin/Source/UiWaveEdit.cpp|layout
+# The WAVE page's event edits drawn at once (v655), by waveEventChecks' drawnAtOnce and the zoom checks' colours: an add a
+# grey ▼ until encoded, a delete's ▼ gone. Not planted: the XT's verdict set under the wave's lock (PluginEncodes.cpp), as
+# a run can't stop the page's read between the two; the differences' sort (the vpdt's events are in order already).
+editor-event-played-unread|    events_ = std::move(s.played);|    ;|plugin/Source/UiWaveEditEvents.cpp|layout
+editor-event-added-unread|    added_ = std::move(s.added);|    ;|plugin/Source/UiWaveEditEvents.cpp|layout
+editor-event-deleted-unread|    deleted_ = std::move(s.deleted);|    ;|plugin/Source/UiWaveEditEvents.cpp|layout
+editor-event-add-unshown|    readEvents();   // v655: drawn at once|    ;   // v655: drawn at once|plugin/Source/UiWaveEditEvents.cpp|layout
+editor-event-delete-unshown|    readEvents();   // v655: gone at once|    ;   // v655: gone at once|plugin/Source/UiWaveEditEvents.cpp|layout
+editor-event-deleted-drawn|        if (!std::binary_search(deleted_.begin(), deleted_.end(), e)) markAt(e, Mark::event);|        markAt(e, Mark::event);|plugin/Source/UiWaveEditEvents.cpp|layout
+editor-event-added-undrawn|    for (const long e : added_) markAt(e, Mark::pending);|    ;|plugin/Source/UiWaveEditEvents.cpp|layout
+editor-event-added-white|        case Mark::pending: return Look::dim;|        case Mark::pending: return Look::text;|plugin/Source/UiWaveEditPaint.cpp|layout
+editor-event-added-a-line|    if (m == Mark::event \|\| m == Mark::pending) {|    if (m == Mark::event) {|plugin/Source/UiWaveEditPaint.cpp|layout
+editor-event-shown-adds-only|        else after.erase((long)edit.at);|        else after.insert((long)edit.at);|plugin/Source/PluginWaveEvents.cpp|layout
+editor-event-shown-unedited|        edits = p.wave_[osc].edit.events;|        ;|plugin/Source/PluginWaveEvents.cpp|layout
 # The WAVE page's zoom and key (v484): the buttons' step none or the wrong way, the zoom about the left edge, Fit not
 # back to the start, + past a frame a column, the wheel about the middle, the line's readout never set or set late,
 # the line's buttons unplaced, the key unplaced or its marks undrawn, a handle drawn as another mark, two marks one
