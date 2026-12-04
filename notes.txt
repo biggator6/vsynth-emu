@@ -749,6 +749,8 @@ Release 0.1.1 prepared v656 (2026-12-03, on vc2-mode after a761e60; the user's "
   firmware named, sized, windowed or worded in either; every build id v656 2ea64e7; Mac x86_64 and arm64 minos 11.0;
   versions 0.1.1 (Info.plists, AU 257, the DLLs' FileVersion and ProductVersion); the documents 2ea64e7's; the AU
   components valid after PLUGIN_TRUST.md's re-sign, the VST3s as shipped. Not published.
+  Published 2026-12-04 13:32 UTC (the user's "Yes, publish it"): https://github.com/biggator6/vsynth-emu/releases/tag/
+  v0.1.1, the latest, tag at 2ea64e7; the page and both zips reachable without sign-in (HTTP 200, the sizes whole).
 
 The WAVE page's event edits drawn at once v655 (2026-12-03, on vc2-mode after 4174c4e; the user's "can you display an
   event marker when 'add' is clicked so I can see where its writing? and remove the marker when 'delete'?";

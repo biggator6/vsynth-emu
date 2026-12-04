@@ -1588,6 +1588,11 @@ rom.4 have "V-Synth XT Version %s", now searched too), and VAPP1 and VAPP2 are s
 `V-SynthXT.rom` only (Update Files). Both are still the firmware's own text, so 0.1.0's search for them stands. The
 tool reads rom.0, rom.1, rom.3 and the packed file too, for the strings and the sizes.
 
+**Published** (2026-12-04 13:32:15 UTC, the user's "Yes, publish it"; `gh release edit v0.1.1 --draft=false`):
+https://github.com/biggator6/vsynth-emu/releases/tag/v0.1.1, not a pre-release, the repository's latest (0.1.0 before
+it); the tag v0.1.1 at 2ea64e7 (ls-remote). Without sign-in the page and both zips answer HTTP 200, the zips whole
+(29,378,117 and 9,618,809 bytes).
+
 ### The WAVE page's event edits drawn at once (2026-12-03, v655) {#wave-events-at-once}
 
 **The ask** (the user, 2026-12-03: "can you display an event marker when 'add' is clicked so I can see where its
