@@ -21,6 +21,7 @@ VSynthEmuProcessor::VSynthEmuProcessor(PluginMode mode)
 
     for (const auto& id : Params::encodeParamIds())
         apvts.addParameterListener(id, this);
+    bindControlReads();   // before anything reads the controls (PluginControlsRead.cpp, v664)
     findRom();
 }
 

@@ -1546,6 +1546,63 @@ stage time (+0x6c) and the onset level (+0x58).
 - the TVA's level, pan and LFO terms (the plugin uses level 1, centre pan,
   no LFO; velocity stays a linear gain). (Done in v114.)
 
+### The V-Synth's controls read by parameters looked up once (2026-12-05, v664) {#controls-read-once}
+
+**The fault** (found reading the project for a clean-up, the user's request of 2026-12-05). processBlock makes
+`xtControls()` every block in the V-Synth mode, and until now each of its about 740 reads was
+`apvts.getRawParameterValue(juce::String)`, a search by the ID's text, with many of the IDs built first
+(`cosmId(k, "Cutoff")`, `oscId(1, id)`, `id + "Hpf"`): heap allocations on the audio thread, every block. The VC-2's
+side already kept its parameters' raw values (PluginVc2Play.cpp); the V-Synth's did not.
+
+**The check first.** `controlsRead` (ControlsReadTest.cpp, among VSynthEmuMidiTest's checks) counts what one
+`currentControls()` allocates and frees, by the program's own operator new and delete (TestAllocations.h, moved from
+Vc2PlayRun.cpp as it stood, so both programs count the one way). Red before the fix for that reason: "midi: the
+controls' read should allocate nothing: 2134 news and deletes", 39/40.
+
+**The fix.** `ControlReads` (PluginControlReads.h): the readers take the same parameters in the same order whatever
+the values, so the constructor runs them once by name, keeping each parameter's raw value in the order read
+(`bindControlReads`, the V-Synth mode's alone), and every `xtControls()` after is a `Run` by that list, which takes the
+next of it for each read. A reader still names each parameter; a name that has to be built is given as a function,
+which only a run by name calls. `controlsByName()` is the read as it was, kept for the tests, and
+`controlReadsInOrder()` says whether the list is the by-name lookups in their order, every one found. A read past the
+list's end takes a zero and is counted, not memory that isn't the list's. Effects on/off and the Time Trip knob,
+processBlock's own two reads by name, went into `BlockReads` beside OSC Type (moved from PluginProcessor.h).
+
+**The readers as tables.** The first form kept the readers' statements and gave them the run. The kit refused it:
+code-shape, "readOsc2Controls (line 5) holds 86 statements (limit 50)", and template-law on the renamed lines, "the
+same statements with other names". So (the user's "Yes, use tables") each long reader is now rows of
+`ControlReads::Field<R>`: a parameter's name, a field of the record R, and how the value becomes the field's, read by
+one loop (`Run::takeAll`), into XtSynth::Controls, an OSC's own controls, the analog OSC's (one table for both OSCs),
+the MOD's, a COSM's, a Side Band Filter's band, an envelope's velocity. The rows were made from the old readers' text
+by a script, not retyped: OSC 1 38 rows, analog 13, MOD 5, tone 73, OSC 2 65, a COSM 107, a band 2 + 1 + 12, an
+envelope's velocity 6; the Scale Tune, Matrix, assign, arpeggio, MSM and zone loops stayed loops. The write side
+(setControls) is as it was.
+
+**Each row keeps its line's conversion**, named in the header: `knob` (rounded), `kf` (a keyfollow's step of 10),
+`kfTenth` (that as a patch stores it), `cut` ((int), no rounding), `tenThousands`, `tenths` and `toCent` (snapped to
+the parameter's step first), `atHalf` (>= 0.5), `overHalf` (> 0.5), `zeroKnob`, `anyKnob`, `hundredth`. Seen on the
+way and left as it is: OSC 1 cuts thirteen values that OSC 2 rounds (the pitch envelope's five, the LFO's seven and
+the Original Key). They are whole-number parameters, so both give the same, but it is a difference in the code.
+
+**Measured** (VSynthEmuMidiTest, this Mac, Release): one read 0 news and deletes where it was 2134; 13.5 µs by the
+list against 106 µs by name. 45/45: the allocation count at the defaults and at drawn settings, the list in order, the
+read by the list equal to the read by name at six settings drawn over every V-Synth parameter's range (each draw
+reaching the controls), and a MIDI edit not yet handed on read the same by both.
+
+**Plants** (mutate_panel.py): four new, kind midi, all caught: `controls-read-by-name` (2528 news and deletes),
+`controls-read-list-short` and `controls-read-list-reordered` (the list not the readers' lookups in order),
+`controls-read-id-built` (2264). Fifteen moved with the code to the rows or the run and caught again:
+`midi-not-read` (now on `Run::raw`), `arp-switch-unread`, `msm-read-dropped`, `msm-read-swapped`,
+`zone-read-swapped`, `patch-vari-read`, `patch-vari2-read`, `patch-start-read`, `patch-start2-read`, `send-swap`,
+`assign-off`, `mode-off`, `patch-reader-velocity`, `patch-playback-read`, `patch-playback2-read`. Then the 54 other
+plants on the files this version changed: 73 planted in all, 0 missed. mutate_tone.py and mutate_vc2.py --changed HEAD:
+none of theirs. winincludes 777/777, winiter 425/425.
+
+**verify.sh** clean: fcheck as baseline, A/B 4/4 identical, every plugintest render bit-identical to XtSynth's (the
+plugin's parameters through the new read), patch apply 512 patches, 1558 zones and 450125 checks with 0 failed (each
+patch's controls onto the parameters by the untouched write side and read back by the tables, field by field), every
+test, auval 763 and 1333 parameters.
+
 ### Release 0.1.2 prepared (2026-12-04, v663) {#release-0-1-2}
 
 **The ask** (the user, 2026-12-04: "if verify runs clean, push and prepare a release"). The published v0.1.1

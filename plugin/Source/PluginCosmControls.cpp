@@ -1,82 +1,89 @@
 // COSM 1's and COSM 2's controls from and to the parameters.  Moved as they stood from xtControls and setControls (v190).
+// The read a table of rows from v664 (ControlReads::Field, PluginControlReads.h), each named by the end of its ID.
 #include "PluginProcessor.h"
 #include "PluginParamIds.h"
 
-void VSynthEmuProcessor::readCosmControls(XtSynth::Controls& c) const {
+namespace {
+using namespace ControlReads;   // the rows' conversions by their names
+using Cosm = XtSynth::Controls::Cosm;
+using SideBand = Cosm::SideBand;
+using CosmEnv = XtSynth::Controls::CosmEnv;
+
+// A COSM's own settings, every type's, and its LFO
+const Field<Cosm> kCosmFields[] = {
+    { "Switch", &Cosm::on, atHalf }, { "Type", &Cosm::type }, { "ResoOwn", &Cosm::resoOwn },
+    { "CutoffOwn", &Cosm::cutoffOwn }, { "Filter", &Cosm::filter }, { "Cutoff", &Cosm::cutoff },
+    { "Reso", &Cosm::reso }, { "CutoffKF", &Cosm::kf, kf }, { "CutoffEnv", &Cosm::cutoffEnv },
+    { "CutoffLfo", &Cosm::cutoffLfo }, { "ResoEnv", &Cosm::resoEnv }, { "ResoLfo", &Cosm::resoLfo },
+    { "DualType", &Cosm::dualType }, { "Dual1Freq", &Cosm::freq1 }, { "Dual1KF", &Cosm::kf1, kf },
+    { "Dual1Q", &Cosm::q1 }, { "Dual1Lfo", &Cosm::lfo1 }, { "Dual1Env", &Cosm::env1 }, { "Dual2Freq", &Cosm::freq2 },
+    { "Dual2KF", &Cosm::kf2, kf }, { "Dual2Q", &Cosm::q2 }, { "Dual2Lfo", &Cosm::lfo2 }, { "Dual2Env", &Cosm::env2 },
+    { "TbCutoff", &Cosm::tbCutoff }, { "TbKF", &Cosm::tbKf, kf }, { "TbLfo", &Cosm::tbLfo },
+    { "TbEnv", &Cosm::tbEnv }, { "TbQ", &Cosm::tbQ }, { "TbQFollow", &Cosm::tbQFollow }, { "TbHpf", &Cosm::tbHpf },
+    { "TbHpfKF", &Cosm::tbHpfKf, kf }, { "TbHpfLfo", &Cosm::tbHpfLfo }, { "TbHpfEnv", &Cosm::tbHpfEnv },
+    { "TbGain", &Cosm::tbGain }, { "CombOctave", &Cosm::combOctave }, { "CombDetune", &Cosm::combDetune },
+    { "CombDetuneLfo", &Cosm::combDetuneLfo }, { "CombDetuneEnv", &Cosm::combDetuneEnv },
+    { "CombTone", &Cosm::combTone }, { "CombToneLfo", &Cosm::combToneLfo }, { "CombToneEnv", &Cosm::combToneEnv },
+    { "ResType", &Cosm::resType }, { "ResSize", &Cosm::resSize }, { "ResSizeKF", &Cosm::resSizeKf, kf },
+    { "ResSizeLfo", &Cosm::resSizeLfo }, { "ResSizeEnv", &Cosm::resSizeEnv }, { "ResBalance", &Cosm::resBalance },
+    { "ResBalanceLfo", &Cosm::resBalanceLfo }, { "ResBalanceEnv", &Cosm::resBalanceEnv },
+    { "FsDepth", &Cosm::fsDepth }, { "FsDepthKF", &Cosm::fsDepthKf, kf }, { "FsDepthLfo", &Cosm::fsDepthLfo },
+    { "FsDepthEnv", &Cosm::fsDepthEnv }, { "FsBalance", &Cosm::fsBalance }, { "FsBalanceLfo", &Cosm::fsBalanceLfo },
+    { "FsBalanceEnv", &Cosm::fsBalanceEnv }, { "LofiBit", &Cosm::lofiBit }, { "LofiRate", &Cosm::lofiRate },
+    { "LofiFilter", &Cosm::lofiFilter }, { "LofiFilterKF", &Cosm::lofiFilterKf, kf },
+    { "LofiFilterLfo", &Cosm::lofiFilterLfo }, { "LofiFilterEnv", &Cosm::lofiFilterEnv },
+    { "LofiBalance", &Cosm::lofiBalance }, { "LofiBalanceLfo", &Cosm::lofiBalanceLfo },
+    { "LofiBalanceEnv", &Cosm::lofiBalanceEnv }, { "CompAttack", &Cosm::compAttack },
+    { "CompSustain", &Cosm::compSustain }, { "CompLevel", &Cosm::compLevel }, { "LimThreshold", &Cosm::limThreshold },
+    { "LimRatio", &Cosm::limRatio }, { "LimAttack", &Cosm::limAttack }, { "LimRelease", &Cosm::limRelease },
+    { "LimLevel", &Cosm::limLevel }, { "WsType", &Cosm::wsType }, { "WsLevel", &Cosm::wsLevel },
+    { "WsDrive", &Cosm::wsDrive }, { "WsDriveLfo", &Cosm::wsDriveLfo }, { "WsDriveEnv", &Cosm::wsDriveEnv },
+    { "WsTone", &Cosm::wsTone }, { "WsToneKF", &Cosm::wsToneKf, kf }, { "WsToneLfo", &Cosm::wsToneLfo },
+    { "WsToneEnv", &Cosm::wsToneEnv }, { "OdType", &Cosm::odType }, { "OdLevel", &Cosm::odLevel },
+    { "OdDrive", &Cosm::odDrive }, { "OdDriveLfo", &Cosm::odDriveLfo }, { "OdDriveEnv", &Cosm::odDriveEnv },
+    { "OdTone", &Cosm::odTone }, { "OdToneKF", &Cosm::odToneKf, kf }, { "OdToneLfo", &Cosm::odToneLfo },
+    { "OdToneEnv", &Cosm::odToneEnv }, { "AmpType", &Cosm::ampType }, { "AmpBass", &Cosm::ampBass },
+    { "AmpMiddle", &Cosm::ampMiddle }, { "AmpTreble", &Cosm::ampTreble }, { "AmpLevel", &Cosm::ampLevel },
+    { "AmpGain", &Cosm::ampGain }, { "AmpGainLfo", &Cosm::ampGainLfo }, { "AmpGainEnv", &Cosm::ampGainEnv },
+    { "SpkType", &Cosm::spkType }, { "LfoWave", &Cosm::lfoWave }, { "LfoRate", &Cosm::lfoRate },
+    { "LfoOffset", &Cosm::lfoOffset }, { "LfoDelay", &Cosm::lfoDelay }, { "LfoFadeMode", &Cosm::lfoFadeMode },
+    { "LfoFade", &Cosm::lfoFade }, { "LfoKeySync", &Cosm::lfoKeySync, atHalf },
+};
+
+// A Side Band Filter's band: what only the first has, what only the second, and what both have
+const Field<SideBand> kFirstBandFields[] = { { "Hpf", &SideBand::hpf }, { "SubDetune", &SideBand::subDetune } };
+const Field<SideBand> kSecondBandFields[] = { { "Q", &SideBand::q } };
+const Field<SideBand> kBandFields[] = {
+    { "Lpf", &SideBand::lpf }, { "LpfKF", &SideBand::lpfKf, kf }, { "Octave", &SideBand::octave },
+    { "Detune", &SideBand::detune }, { "DetuneLfo", &SideBand::detuneLfo }, { "DetuneOwn", &SideBand::detuneOwn },
+    { "DetuneEnv", &SideBand::detuneEnv }, { "Width", &SideBand::width }, { "WidthKF", &SideBand::widthKf, kf },
+    { "WidthLfo", &SideBand::widthLfo }, { "WidthOwn", &SideBand::widthOwn }, { "WidthEnv", &SideBand::widthEnv },
+};
+
+// A COSM envelope's nine knobs, in the order of Params::kCosmEnvKnobs, which names them
+int CosmEnv::* const kEnvKnobs[9] = { &CosmEnv::attack,   &CosmEnv::decay,   &CosmEnv::sustain,
+                                      &CosmEnv::release,  &CosmEnv::velCurve, &CosmEnv::velSens,
+                                      &CosmEnv::aSens,    &CosmEnv::dSens,    &CosmEnv::rSens };
+}  // namespace
+
+void VSynthEmuProcessor::readCosmControls(XtSynth::Controls& c, ControlReads::Run& r) const {
     for (int k = 0; k < 2; ++k) {
-        using Params::cosmId;
-        XtSynth::Controls::Cosm& m = c.cosm[k];
-        m.on        = raw(cosmId(k, "Switch")) >= 0.5f;
-        m.type      = knob(cosmId(k, "Type"));
-        m.resoOwn   = knob(cosmId(k, "ResoOwn"));
-        m.cutoffOwn = knob(cosmId(k, "CutoffOwn"));
-        m.filter    = knob(cosmId(k, "Filter"));
-        m.cutoff    = knob(cosmId(k, "Cutoff"));
-        m.reso      = knob(cosmId(k, "Reso"));
-        m.kf        = kf(cosmId(k, "CutoffKF"));
-        m.cutoffEnv = knob(cosmId(k, "CutoffEnv"));
-        m.cutoffLfo = knob(cosmId(k, "CutoffLfo"));
-        m.resoEnv   = knob(cosmId(k, "ResoEnv"));
-        m.resoLfo   = knob(cosmId(k, "ResoLfo"));
-        m.dualType  = knob(cosmId(k, "DualType"));
-        m.freq1 = knob(cosmId(k, "Dual1Freq")); m.kf1 = kf(cosmId(k, "Dual1KF")); m.q1 = knob(cosmId(k, "Dual1Q"));
-        m.lfo1  = knob(cosmId(k, "Dual1Lfo"));  m.env1 = knob(cosmId(k, "Dual1Env"));
-        m.freq2 = knob(cosmId(k, "Dual2Freq")); m.kf2 = kf(cosmId(k, "Dual2KF")); m.q2 = knob(cosmId(k, "Dual2Q"));
-        m.lfo2  = knob(cosmId(k, "Dual2Lfo"));  m.env2 = knob(cosmId(k, "Dual2Env"));
-        m.tbCutoff = knob(cosmId(k, "TbCutoff")); m.tbKf = kf(cosmId(k, "TbKF")); m.tbLfo = knob(cosmId(k, "TbLfo"));
-        m.tbEnv = knob(cosmId(k, "TbEnv")); m.tbQ = knob(cosmId(k, "TbQ")); m.tbQFollow = knob(cosmId(k, "TbQFollow"));
-        m.tbHpf = knob(cosmId(k, "TbHpf")); m.tbHpfKf = kf(cosmId(k, "TbHpfKF")); m.tbHpfLfo = knob(cosmId(k, "TbHpfLfo"));
-        m.tbHpfEnv = knob(cosmId(k, "TbHpfEnv")); m.tbGain = knob(cosmId(k, "TbGain"));
-        m.combOctave = knob(cosmId(k, "CombOctave")); m.combDetune = knob(cosmId(k, "CombDetune"));
-        m.combDetuneLfo = knob(cosmId(k, "CombDetuneLfo")); m.combDetuneEnv = knob(cosmId(k, "CombDetuneEnv"));
-        m.combTone = knob(cosmId(k, "CombTone")); m.combToneLfo = knob(cosmId(k, "CombToneLfo")); m.combToneEnv = knob(cosmId(k, "CombToneEnv"));
-        m.resType = knob(cosmId(k, "ResType")); m.resSize = knob(cosmId(k, "ResSize")); m.resSizeKf = kf(cosmId(k, "ResSizeKF"));
-        m.resSizeLfo = knob(cosmId(k, "ResSizeLfo")); m.resSizeEnv = knob(cosmId(k, "ResSizeEnv")); m.resBalance = knob(cosmId(k, "ResBalance"));
-        m.resBalanceLfo = knob(cosmId(k, "ResBalanceLfo")); m.resBalanceEnv = knob(cosmId(k, "ResBalanceEnv"));
-        m.fsDepth = knob(cosmId(k, "FsDepth")); m.fsDepthKf = kf(cosmId(k, "FsDepthKF")); m.fsDepthLfo = knob(cosmId(k, "FsDepthLfo"));
-        m.fsDepthEnv = knob(cosmId(k, "FsDepthEnv")); m.fsBalance = knob(cosmId(k, "FsBalance"));
-        m.fsBalanceLfo = knob(cosmId(k, "FsBalanceLfo")); m.fsBalanceEnv = knob(cosmId(k, "FsBalanceEnv"));
-        m.lofiBit = knob(cosmId(k, "LofiBit")); m.lofiRate = knob(cosmId(k, "LofiRate")); m.lofiFilter = knob(cosmId(k, "LofiFilter"));
-        m.lofiFilterKf = kf(cosmId(k, "LofiFilterKF")); m.lofiFilterLfo = knob(cosmId(k, "LofiFilterLfo"));
-        m.lofiFilterEnv = knob(cosmId(k, "LofiFilterEnv")); m.lofiBalance = knob(cosmId(k, "LofiBalance"));
-        m.lofiBalanceLfo = knob(cosmId(k, "LofiBalanceLfo")); m.lofiBalanceEnv = knob(cosmId(k, "LofiBalanceEnv"));
-        m.compAttack = knob(cosmId(k, "CompAttack")); m.compSustain = knob(cosmId(k, "CompSustain")); m.compLevel = knob(cosmId(k, "CompLevel"));
-        m.limThreshold = knob(cosmId(k, "LimThreshold")); m.limRatio = knob(cosmId(k, "LimRatio")); m.limAttack = knob(cosmId(k, "LimAttack"));
-        m.limRelease = knob(cosmId(k, "LimRelease")); m.limLevel = knob(cosmId(k, "LimLevel"));
-        m.wsType = knob(cosmId(k, "WsType")); m.wsLevel = knob(cosmId(k, "WsLevel")); m.wsDrive = knob(cosmId(k, "WsDrive"));
-        m.wsDriveLfo = knob(cosmId(k, "WsDriveLfo")); m.wsDriveEnv = knob(cosmId(k, "WsDriveEnv")); m.wsTone = knob(cosmId(k, "WsTone"));
-        m.wsToneKf = kf(cosmId(k, "WsToneKF")); m.wsToneLfo = knob(cosmId(k, "WsToneLfo")); m.wsToneEnv = knob(cosmId(k, "WsToneEnv"));
-        m.odType = knob(cosmId(k, "OdType")); m.odLevel = knob(cosmId(k, "OdLevel")); m.odDrive = knob(cosmId(k, "OdDrive"));
-        m.odDriveLfo = knob(cosmId(k, "OdDriveLfo")); m.odDriveEnv = knob(cosmId(k, "OdDriveEnv")); m.odTone = knob(cosmId(k, "OdTone"));
-        m.odToneKf = kf(cosmId(k, "OdToneKF")); m.odToneLfo = knob(cosmId(k, "OdToneLfo")); m.odToneEnv = knob(cosmId(k, "OdToneEnv"));
-        m.ampType = knob(cosmId(k, "AmpType")); m.ampBass = knob(cosmId(k, "AmpBass")); m.ampMiddle = knob(cosmId(k, "AmpMiddle"));
-        m.ampTreble = knob(cosmId(k, "AmpTreble")); m.ampLevel = knob(cosmId(k, "AmpLevel")); m.ampGain = knob(cosmId(k, "AmpGain"));
-        m.ampGainLfo = knob(cosmId(k, "AmpGainLfo")); m.ampGainEnv = knob(cosmId(k, "AmpGainEnv"));
-        m.spkType = knob(cosmId(k, "SpkType"));
+        Cosm& m = c.cosm[k];
+        r.takeAll(m, kCosmFields, [k](const juce::String& end) { return Params::cosmId(k, end.toRawUTF8()); });
         for (int t = 0; t < 2; ++t) {
-            XtSynth::Controls::Cosm::SideBand& b = m.sb[t];
-            const juce::String id = cosmId(k, "Sb") + juce::String(t + 1);
-            if (t == 0) { b.hpf = knob(id + "Hpf"); b.subDetune = knob(id + "SubDetune"); }
-            else b.q = knob(id + "Q");
-            b.lpf = knob(id + "Lpf"); b.lpfKf = kf(id + "LpfKF"); b.octave = knob(id + "Octave");
-            b.detune = knob(id + "Detune"); b.detuneLfo = knob(id + "DetuneLfo"); b.detuneOwn = knob(id + "DetuneOwn"); b.detuneEnv = knob(id + "DetuneEnv");
-            b.width = knob(id + "Width"); b.widthKf = kf(id + "WidthKF"); b.widthLfo = knob(id + "WidthLfo");
-            b.widthOwn = knob(id + "WidthOwn"); b.widthEnv = knob(id + "WidthEnv");
+            const auto band = [k, t](const juce::String& end) {
+                return Params::cosmId(k, "Sb") + juce::String(t + 1) + end;
+            };
+            if (t == 0) r.takeAll(m.sb[t], kFirstBandFields, band);
+            else r.takeAll(m.sb[t], kSecondBandFields, band);
+            r.takeAll(m.sb[t], kBandFields, band);
         }
         for (int ab = 0; ab < 2; ++ab) {
-            XtSynth::Controls::CosmEnv& e = ab == 0 ? m.envA : m.envB;
-            const juce::String id = cosmId(k, ab == 0 ? "EnvA" : "EnvB");
-            int* const f[9] = { &e.attack, &e.decay, &e.sustain, &e.release, &e.velCurve, &e.velSens, &e.aSens, &e.dSens, &e.rSens };
-            for (int i = 0; i < 9; ++i) *f[i] = knob(id + Params::kCosmEnvKnobs[i]);
-            e.timeKF = kf(id + "TimeKF");
+            CosmEnv& e = ab == 0 ? m.envA : m.envB;
+            const auto env = [k, ab](const char* end) { return Params::cosmId(k, ab == 0 ? "EnvA" : "EnvB") + end; };
+            for (int i = 0; i < 9; ++i) e.*kEnvKnobs[i] = r.knob([&] { return env(Params::kCosmEnvKnobs[i]); });
+            e.timeKF = r.kf([&] { return env("TimeKF"); });
         }
-        m.lfoWave     = knob(cosmId(k, "LfoWave"));
-        m.lfoRate     = knob(cosmId(k, "LfoRate"));
-        m.lfoOffset   = knob(cosmId(k, "LfoOffset"));
-        m.lfoDelay    = knob(cosmId(k, "LfoDelay"));
-        m.lfoFadeMode = knob(cosmId(k, "LfoFadeMode"));
-        m.lfoFade     = knob(cosmId(k, "LfoFade"));
-        m.lfoKeySync  = raw(cosmId(k, "LfoKeySync")) >= 0.5f;
     }
 }
 

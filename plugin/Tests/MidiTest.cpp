@@ -11,6 +11,7 @@
 // and reaching the firmware no more; the map kept by a saved session; one controller a parameter; Forget; the editor's
 // own controllers never learnt.
 // Run: VSynthEmuMidiTest <rom.2.bin>.  Exit 0 if every check holds.
+#include "ControlsReadTest.h"
 #include "TestChecks.h"
 #include "TestControls.h"
 #include "TestMain.h"
@@ -182,6 +183,7 @@ int midiTest(const juce::File& rom, const juce::File&) {
     laterWins(check, rom);
     patchDrops(check, rom);
     learnt(check, rom);
+    controlsRead(check, rom);   // ControlsReadTest.cpp, v664
     return check.summary();
 }
 }  // namespace

@@ -3,11 +3,6 @@
 #include "PluginProcessor.h"
 #include "PluginParamIds.h"
 
-VSynthEmuProcessor::BlockReads::BlockReads(juce::AudioProcessorValueTreeState& s)
-    : oscType(s.getRawParameterValue(Params::kOscType)),
-      osc2Switch(s.getRawParameterValue(Params::oscId(1, Params::kOscSwitch))),
-      extInType(s.getRawParameterValue("fxExtInType")) {}
-
 // An analog or EXT IN OSC needs the firmware image but no sample: OSC 1's Type anything but PCM, or OSC 2 on
 bool VSynthEmuProcessor::playsWaveless() const {
     if (!xtSynthRomReady()) return false;

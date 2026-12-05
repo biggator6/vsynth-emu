@@ -60,6 +60,7 @@ target_sources(VSynthEmu PRIVATE
     Source/PluginWaveSave.cpp
     Source/PluginParamsCosm.cpp
     Source/PluginParamsTone.cpp
+    Source/PluginControlReads.cpp
     Source/PluginControlsRead.cpp
     Source/PluginControlsWrite.cpp
     Source/PluginCosmControls.cpp
@@ -284,13 +285,13 @@ vse_add_test(VSynthEmuOutputTest Tests/OutputTest.cpp Tests/TestMain.cpp Tests/T
 # The VC-2 mode's audio (v455): the processor against the part driven directly, bit for bit, nothing allocated; the
 # part's view (v456) and the system's parameters (v457)
 vse_add_test(VSynthEmuVc2PlayTest Tests/Vc2PlayTest.cpp Tests/Vc2PlayRun.cpp Tests/Vc2PlayTime.cpp Tests/Vc2PlayView.cpp
-             Tests/Vc2PlaySystem.cpp Tests/Vc2PlayFx.cpp Tests/Vc2PlayRender.cpp Tests/TestMain.cpp Tests/TestWave.cpp)
+             Tests/Vc2PlaySystem.cpp Tests/Vc2PlayFx.cpp Tests/Vc2PlayRender.cpp Tests/TestAllocations.cpp Tests/TestMain.cpp Tests/TestWave.cpp)
 # A project's own files (v600 on): a link to a preset wave followed to the wave it names; the PATCH Init (v473); the
 # factory banks (v659)
 vse_add_test(VSynthEmuProjectTest Tests/ProjectTest.cpp Tests/ProjectSaveTest.cpp Tests/ProjectSaveAsTest.cpp
              Tests/ProjectInitTest.cpp Tests/FactoryBankTest.cpp Tests/TestMain.cpp Tests/TestWave.cpp)
 # The plugin's MIDI ahead of the firmware's (v462): rom.2's edits of the patch from MIDI onto the parameters
-vse_add_test(VSynthEmuMidiTest Tests/MidiTest.cpp Tests/TestMain.cpp)
+vse_add_test(VSynthEmuMidiTest Tests/MidiTest.cpp Tests/ControlsReadTest.cpp Tests/TestAllocations.cpp Tests/TestMain.cpp)
 # What verify.sh builds, in one make: the plugin's links and the tests' run side by side
 add_custom_target(VSynthEmuVerify)
 add_dependencies(VSynthEmuVerify VSynthEmu_All VSynthEmuFx_All VSynthEmuTest VSynthEmuTeardownTest VSynthEmuWaveFileTest

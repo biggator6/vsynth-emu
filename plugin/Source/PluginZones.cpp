@@ -85,8 +85,8 @@ void VSynthEmuProcessor::addZoneParams(ParamList& params) {
     }
 }
 
-void VSynthEmuProcessor::readZoneControls(XtSynth::Controls& c) const {
-    for (int z = 0; z < kXtZones; ++z) c.zoneUpper[z] = knob(kZoneIds[(size_t)z]);
+void VSynthEmuProcessor::readZoneControls(XtSynth::Controls& c, ControlReads::Run& r) const {
+    for (int z = 0; z < kXtZones; ++z) c.zoneUpper[z] = r.knob(kZoneIds[(size_t)z]);   // by the run (v664)
 }
 
 void VSynthEmuProcessor::writeZoneControls(const XtSynth::Controls& c) {

@@ -9,6 +9,7 @@
 #include "XtFiles.h"
 #include "XtFxControl.h"
 #include "PluginArp.h"
+#include "PluginControlReads.h"
 #include "PluginLoadedWave.h"
 #include "PluginMidiIn.h"
 #include "PluginMode.h"
@@ -102,6 +103,10 @@ public:
     juce::File lastPatchFolder() const;
     std::vector<uint8_t> keptStore() const;   // the loaded patch's store, kept in the session (PluginZones.cpp); a save's
     XtSynth::Controls currentControls() const { return xtControls(); }
+    // The same by each ID's own lookup, as every read was before v664, and whether the list xtControls reads by is
+    // those lookups in their order: the tests' (PluginControlsRead.cpp)
+    XtSynth::Controls controlsByName() const;
+    bool controlReadsInOrder() const;
     // What zones 2…16 of the patch loaded last play, a line each, the first zone 1's and empty; none without a patch
     // (PluginZones.cpp, v195).  Message thread
     juce::StringArray zonePlays() const;
@@ -167,14 +172,10 @@ private:
     bool playsWaveless() const;
     void playMidi(const juce::AudioBuffer<float>& buffer, const juce::MidiBuffer& midi, int inputs, float* L, float* R);
     void renderSpan(const juce::AudioBuffer<float>& in, int inputs, float* L, float* R, int from, int to);
-    // The parameters those read each block, looked up once (PluginRender.cpp)
-    struct BlockReads {
-        explicit BlockReads(juce::AudioProcessorValueTreeState& s);
-        std::atomic<float>* oscType;
-        std::atomic<float>* osc2Switch;
-        std::atomic<float>* extInType;
-    };
+    // The parameters those read each block, and the ones xtControls reads in its readers' order, each looked up once
+    // (PluginControlReads.h, v664)
     const BlockReads reads_ { apvts };
+    std::vector<ControlReads::Raw> controlReads_;
     std::atomic<bool> xtActive_ { false };      // the XT voices own the output
     std::vector<float> scratch_;                // right channel for a mono output bus
     int tripKnob_ = 0;                          // the Time Trip knob as XtSynth last had it
@@ -241,6 +242,8 @@ private:
     int  activeVoices_ = 0;
 
     XtSynth::Controls xtControls() const;
+    XtSynth::Controls readControls(ControlReads::Run& r) const;   // every reader below, in xtControls' order
+    void bindControlReads();                                       // controlReads_, once, by a run by name
     void setControls(const XtSynth::Controls& c);
     // The parameters' layout by part, in the order a host has always seen them (PluginParams*.cpp, v190)
     using ParamList = std::vector<std::unique_ptr<juce::RangedAudioParameter>>;
@@ -256,13 +259,11 @@ private:
     // xtControls and setControls by part (PluginControlsRead.cpp, PluginControlsWrite.cpp, PluginCosmControls.cpp,
     // PluginOsc2Controls.cpp, v190)
     float raw(const juce::String& id) const;         // a parameter's value as the synth reads it (v462: a MIDI edit's)
-    int knob(const juce::String& id) const;          // a parameter's value, rounded
-    int kf(const juce::String& id) const;            // a keyfollow's, to its step of 10
-    void readOscControls(XtSynth::Controls& c) const;
-    void readCosmControls(XtSynth::Controls& c) const;
-    void readToneControls(XtSynth::Controls& c) const;
-    void readOsc2Controls(XtSynth::Controls& c) const;
-    void readEnvVelocity(XtSynth::Controls& c) const;
+    void readOscControls(XtSynth::Controls& c, ControlReads::Run& r) const;
+    void readCosmControls(XtSynth::Controls& c, ControlReads::Run& r) const;
+    void readToneControls(XtSynth::Controls& c, ControlReads::Run& r) const;
+    void readOsc2Controls(XtSynth::Controls& c, ControlReads::Run& r) const;
+    void readEnvVelocity(XtSynth::Controls& c, ControlReads::Run& r) const;
     void set(const juce::String& id, float v);       // as a host's automation would, and only if it has moved
     void writeOscControls(const XtSynth::Controls& c);
     void writeCosmControls(const XtSynth::Controls& c);
@@ -270,19 +271,19 @@ private:
     void writeOsc2Controls(const XtSynth::Controls& c);
     // The arpeggio's ten settings, after every other parameter, and its pattern (PluginArp.cpp, v190)
     static void addArpParams(ParamList& params);
-    void readArpControls(XtSynth::Controls& c) const;
+    void readArpControls(XtSynth::Controls& c, ControlReads::Run& r) const;
     void writeArpControls(const XtSynth::Controls& c);
     void restoreArpPattern();                        // a session's, or the XT's default (setStateInformation)
     ArpPatternWords arpWords_;
     // The Multi Step Modulator's 98 settings, after the arpeggio's (PluginMsm.cpp, v193); and a patch's controls, which
     // stop it as the XT's patch load does
     static void addMsmParams(ParamList& params);
-    void readMsmControls(XtSynth::Controls& c) const;
+    void readMsmControls(XtSynth::Controls& c, ControlReads::Run& r) const;
     void writeMsmControls(const XtSynth::Controls& c);
     // The zones' sixteen Range Upper keys, after the MSM's (PluginZones.cpp, v195)
     static void addZoneParams(ParamList& params);
     static void addExtInParams(ParamList& params);   // PluginExtIn.cpp, v206: External In Type and Source
-    void readZoneControls(XtSynth::Controls& c) const;
+    void readZoneControls(XtSynth::Controls& c, ControlReads::Run& r) const;
     void writeZoneControls(const XtSynth::Controls& c);
     void setPatchControls(const XtSynth::Controls& c);
     void waveToParameters(const XtWaveFile& wave, int osc);

@@ -738,6 +738,20 @@ A project's wave links v600 (2026-11-24, on claude/vsynth-files from vc2-mode dc
   VSynthEmuProjectTest (new, in verify.sh): slot 117 linked to preset 224 loads preset 224's settings (seen red with the
   slot taken for the preset), 11/11. The worktree needed analysis/projects linked for make_inputs.py's w358.bin.
 
+The V-Synth's controls read by parameters looked up once v664 (2026-12-05, on claude/v664-control-reads from vc2-mode
+  758427a; the user's "proceed" and "Yes, use tables"; HARDWARE_FIRMWARE.md {#controls-read-once}): every block's
+  xtControls looked up each of its about 740 parameters by its ID's text and built many of the IDs first, 2134 news and
+  deletes a read on the audio thread (the check first: VSynthEmuMidiTest's controlsRead, red 39/40 for that). Now the
+  constructor runs the readers once by name and keeps each parameter's raw value in order (ControlReads,
+  PluginControlReads.h); a read takes the next of the list. The long readers are tables of rows (parameter, field,
+  conversion), made from their old text by a script, as the kit's code-shape and template-law asked of the first form;
+  each row keeps its line's conversion; the write side untouched. 0 news and deletes, 13.5 µs a read against 106 µs by
+  name; 45/45. The tests' allocation count moved to TestAllocations.h for both programs. Plants: 4 new and 15 moved
+  with the code, then the 54 others on the files changed: 73 caught, 0 missed. mutate_tone.py and mutate_vc2.py
+  --changed HEAD: none of theirs. winincludes 777/777, winiter 425/425. verify.sh clean (fcheck as baseline, A/B 4/4
+  identical, every plugintest bit-identical, patch apply 512 patches and 450125 checks with 0 failed, every test,
+  auval 763 and 1333). Not merged into vc2-mode: that waits for the whole tone list and the user's word.
+
 Release 0.1.2 prepared v663 (2026-12-04, on vc2-mode b2b8efd; the user's "if verify runs clean, push and prepare a
   release"; HARDWARE_FIRMWARE.md {#release-0-1-2}): plugin/CMakeLists.txt's project() 0.1.2, release.yml's input hint
   0.1.2, RELEASE_NOTES.md's "What's new in 0.1.2" (the factory banks, the block colours, the WAVE page's event helps).

@@ -108,8 +108,8 @@ void VSynthEmuProcessor::addMsmParams(ParamList& params) {
 }
 
 // Audio thread, each block: every setting to the field the firmware's loaders read its ID into (xtMsmField)
-void VSynthEmuProcessor::readMsmControls(XtSynth::Controls& c) const {
-    for (const MsmParam& p : kMsmParams) *xtMsmField(c.msm, p.fwId) = knob(p.spec.id);
+void VSynthEmuProcessor::readMsmControls(XtSynth::Controls& c, ControlReads::Run& r) const {
+    for (const MsmParam& p : kMsmParams) *xtMsmField(c.msm, p.fwId) = r.knob(p.spec.id);   // by the run (v664)
 }
 
 void VSynthEmuProcessor::writeMsmControls(const XtSynth::Controls& c) {

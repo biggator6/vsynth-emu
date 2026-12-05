@@ -1,44 +1,11 @@
 // VSynthEmuVc2PlayTest's run (Vc2PlayRig.h; v455's moved here in v458, so the dry runs and the effects run are one): the
 // host's MIDI and input through the processor's processBlock, beside the part driven directly, and what processBlock
-// allocated, counted by this program's own operator new and delete.
+// allocated, counted by this program's own operator new and delete (TestAllocations.h, v664).
+#include "TestAllocations.h"
 #include "Vc2PlayDirect.h"
 #include "Vc2PlayRig.h"
-#include <atomic>
 #include <chrono>
 #include <cmath>
-#include <cstdlib>
-#include <new>
-
-namespace {
-// What the operators below count: the news and deletes made on a thread while it counts (processBlock's own calls)
-struct Allocations {
-    static std::atomic<long>& made() {
-        static std::atomic<long> n { 0 };
-        return n;
-    }
-    static bool& counting() {
-        thread_local bool on = false;
-        return on;
-    }
-    static void* taken(std::size_t n) {
-        if (counting()) ++made();
-        void* p = std::malloc(n != 0 ? n : 1);
-        if (p == nullptr) std::abort();
-        return p;
-    }
-    static void given(void* p) noexcept {
-        if (counting() && p != nullptr) ++made();
-        std::free(p);
-    }
-};
-} // namespace
-
-void* operator new(std::size_t n) { return Allocations::taken(n); }
-void* operator new[](std::size_t n) { return Allocations::taken(n); }
-void operator delete(void* p) noexcept { Allocations::given(p); }
-void operator delete[](void* p) noexcept { Allocations::given(p); }
-void operator delete(void* p, std::size_t) noexcept { Allocations::given(p); }
-void operator delete[](void* p, std::size_t) noexcept { Allocations::given(p); }
 
 namespace {
 constexpr int kBlock = kVc2PlayBlock;

@@ -28,14 +28,14 @@ RANGE='row.value.setRange(p.low, p.high, 1.0);'
 MUTS=[
  # The editor's layout by VSynthEmuEditorTest, and TEST_FX_PANEL (v196: the plants on today's editor went with its
  # files; D's are panel_muts.txt's editor- lines)
- ('patch-vari-read',CR,'    c.vari         = raw(Params::kVari) > 0.5f;','    c.vari         = true;','patch'),   # raw: v462
- ('patch-vari2-read',O2,'        o.vari = raw(oscId(1, Params::kVari)) > 0.5f;','        o.vari = true;','patch'),
+ ('patch-vari-read',CR,'{ Params::kVari, &Controls::vari, overHalf }','{ Params::kVari, &Controls::vari, [](float) { return true; } }','patch'),   # its row: v664
+ ('patch-vari2-read',CR,'{ Params::kVari, &Osc::vari, overHalf }','{ Params::kVari, &Osc::vari, [](float) { return true; } }','patch'),
  ('patch-vari-write',CW,'    set(Params::kVari, c.vari ? 1 : 0);','    ;','patch'),
  ('lite-own',EN,'own = w.ownType == 0 || w.ownType == 1','own = w.ownType == 1','lite'),
  ('lite-choice',EN,'kTypeOfChoice[] = { 1, 3, 5, 0 };','kTypeOfChoice[] = { 1, 3, 5, 5 };','lite-pick'),
  ('lite-riff',PF,' || !std::memcmp(head + i, "vpsc", 4)) return true;',') return true;','lite'),   # isVSynthWave, moved in v600
- ('patch-start-read',CR,'    c.startOffset  = knob(Params::kStartOffset);','    c.startOffset  = 0;','patch'),
- ('patch-start2-read',O2,'        o.startOffset = knob2(Params::kStartOffset);','        o.startOffset = 0;','patch'),
+ ('patch-start-read',CR,'{ Params::kStartOffset, &Controls::startOffset }','{ Params::kStartOffset, &Controls::startOffset, [](float) { return 0; } }','patch'),
+ ('patch-start2-read',CR,'{ Params::kStartOffset, &Osc::startOffset }','{ Params::kStartOffset, &Osc::startOffset, [](float) { return 0; } }','patch'),
  ('patch-start-write',CW,'    set(Params::kStartOffset, (float)startOffsetParam(c.startOffset));','    ;','patch'),
  ('patch-start2-write',CW,'        set(oscId(1, Params::kStartOffset), (float)startOffsetParam(c.osc2.startOffset));','        ;','patch'),
  ('editor-row-gap',UP,'rowGap = 4','rowGap = -8','layout'),
@@ -130,9 +130,9 @@ MUTS=[
  ('no-clock',PE,'c.outsideClock(synth_.fxClockSix());',';','fx-host'),
  ('no-clock-source',PE,'c.set(0x41, synth_.fxClockSix() ? 1 : 0);',';','fx-host'),
  ('no-tempo',PE,'c.set(0x11d, synth_.fxPatchTempo());',';','fx-tempo'),
- ('send-swap',CR,'c.chorusSend   = knob(Params::kTvaChoSend);','c.chorusSend   = knob(Params::kTvaRevSend);','fx-bus'),
- ('assign-off',CR,'c.outputAssign = knob(Params::kOutputAssign);',';','fx-assign'),
- ('mode-off',CR,'c.parallel     = knob(Params::kOutputMode) != 0;',';','fx-mode'),
+ ('send-swap',CR,'{ Params::kTvaChoSend, &Controls::chorusSend }','{ Params::kTvaRevSend, &Controls::chorusSend }','fx-bus'),
+ ('assign-off',CR,' { Params::kOutputAssign, &Controls::outputAssign },','','fx-assign'),
+ ('mode-off',CR,'{ Params::kOutputMode, &Controls::parallel, anyKnob },','','fx-mode'),
  ('engine-level',PR,'buffer.applyGain(0.125f);',';','rom'),
  ('rom-project-kept',PS,'        openRom(juce::File(rom));','        setRomFile(juce::File(rom));','rom'),
  ('rom-read-again',XR,'if (ready() && path == lastTaken_) return true;',';','rom'),
@@ -142,7 +142,7 @@ MUTS=[
  ('patch-writer-mono',CW,'set(Params::kMonoPoly, c.mono ? 0 : 1);','set(Params::kMonoPoly, c.mono ? 1 : 0);','patch'),
  ('patch-writer-cosm2',CC,'set(cosmId(k, "Cutoff"), m.cutoff);','set(cosmId(0, "Cutoff"), m.cutoff);','patch'),
  ('patch-writer-velocity',CW,'set(oscId(k, kEnvs[e] + "VelSens"), v[e]->sens);',';','patch'),
- ('patch-reader-velocity',CR,'v[e]->timeKF = kf(Params::oscId(k, kEnvs[e] + "TimeKF"));',';','patch'),
+ ('patch-reader-velocity',CR,' { "TimeKF", &EnvVelocity::timeKF, kf },','','patch'),
  ('patch-scale-range',PO,'juce::String("Scale Tune ") + names[i], -100, 100, 0)','juce::String("Scale Tune ") + names[i], -64, 63, 0)','patch'),
  ('patch-fx-params',PP,'if (!knob) { setFxParam(fx.id, fx.value); continue; }','if (!knob) continue;','patch'),
  ('patch-fx-knobs',PP,'if (auto* p = apvts.getParameter(knob)) p->setValueNotifyingHost(p->convertTo0to1((float)fx.value));',';','patch'),
@@ -168,8 +168,8 @@ MUTS=[
   'cpu.stepLimit = 20000000000ull;','steps'),
  ('step-no-wave',FM,'auto M = std::make_unique<Machine>(rom, samples);',
   'auto M = std::make_unique<Machine>(rom);','switches'),
- ('patch-playback-read',CR,'    c.playbackMode = knob(Params::kPlaybackMode);','    c.playbackMode = 0;','patch'),
- ('patch-playback2-read',O2,'        o.playbackMode = knob2(Params::kPlaybackMode);','        o.playbackMode = 0;','patch'),
+ ('patch-playback-read',CR,'{ Params::kPlaybackMode, &Controls::playbackMode }','{ Params::kPlaybackMode, &Controls::playbackMode, [](float) { return 0; } }','patch'),
+ ('patch-playback2-read',CR,'{ Params::kPlaybackMode, &Osc::playbackMode }','{ Params::kPlaybackMode, &Osc::playbackMode, [](float) { return 0; } }','patch'),
  ('patch-playback-write',CW,'    set(Params::kPlaybackMode, c.playbackMode);','    ;','patch'),
  ('patch-playback2-write',O2,'        set(oscId(1, Params::kPlaybackMode), o.playbackMode);','        ;','patch'),
  ('patch-own-events-osc',EN,'ownEvents ? &ownWave.events : nullptr,','nullptr,','solo-own'),

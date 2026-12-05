@@ -30,7 +30,7 @@ void VSynthEmuProcessor::processBlock(juce::AudioBuffer<float>& buffer,
     // ── The XT's own players: one voice per note, sample-accurate MIDI (PluginRender.cpp) ───────
     if ((xtActive_.load() || playsWaveless()) && numOut > 0) {
         synth_.setControls(xtControls());
-        synth_.useBusSink(raw(Params::kFxOn) >= 0.5f);
+        synth_.useBusSink(midi_.edits.read(reads_.fxOn) >= 0.5f);   // looked up once, as the controls are (v664)
         // The host's transport, for Clock Source HOST (a host with none, as the Standalone was until v650: the Patch
         // Tempo stands)
         double hostBpm = 0.0, hostPpq = 0.0;
@@ -41,7 +41,7 @@ void VSynthEmuProcessor::processBlock(juce::AudioBuffer<float>& buffer,
                 if (const auto ppq = info->getPpqPosition()) { hostPpq = *ppq; hostMoving = info->getIsPlaying(); }
             }
         synth_.hostClock(hostBpm, hostMoving, hostPpq);
-        const int trip = (int)raw(Params::kTripPad);
+        const int trip = (int)midi_.edits.read(reads_.tripPad);
         if (trip != tripKnob_) { tripKnob_ = trip; synth_.timeTripKnob(trip); }
         float* L = buffer.getWritePointer(0);
         float* R = numOut > 1 ? buffer.getWritePointer(1) : nullptr;

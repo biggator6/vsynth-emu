@@ -24,7 +24,7 @@ arp-text-real|{ realText, realValue } },|kPlain },|plugin/Source/PluginArp.cpp|a
 arp-text-step|juce::String stepText(int v) { return juce::String(v + 1); }|juce::String stepText(int v) { return juce::String(v); }|plugin/Source/PluginSetting.cpp|arpplugin
 arp-text-sign|return v >= 0 ? "+" + juce::String(v)|return v > 0 ? "+" + juce::String(v)|plugin/Source/PluginSetting.cpp|arpplugin
 arp-not-added|    addArpParams(params);|    ;|plugin/Source/PluginParams.cpp|arpplugin
-arp-switch-unread|    c.arp.on = knob(idOf(kXtArpSwitchId)) != 0;|    c.arp.on = false;|plugin/Source/PluginArp.cpp|arpplugin
+arp-switch-unread|    c.arp.on = r.knob(idOf(kXtArpSwitchId)) != 0;|    c.arp.on = false;|plugin/Source/PluginArp.cpp|arpplugin
 arp-pattern-unread|    c.arpPattern = arpWords_.load();|    ;|plugin/Source/PluginArp.cpp|arpplugin
 arp-switch-unwritten|    set(idOf(kXtArpSwitchId), c.arp.on ? 1.0f : 0.0f);|    ;|plugin/Source/PluginArp.cpp|arpplugin
 arp-pattern-unwritten|    setArpPattern(c.arpPattern);|    ;|plugin/Source/PluginArp.cpp|arpplugin
@@ -45,9 +45,9 @@ msm-keysync-default|"KeySync", "Key Sync", Kind::Choice, 0, 2, 1,|"KeySync", "Ke
 msm-text-endpoint|Kind::Number, 0, 15, 15, nullptr, { stepText, stepValue } },|Kind::Number, 0, 15, 15, nullptr, kPlain },|plugin/Source/PluginMsm.cpp|arpplugin
 msm-dest-names|{ "CSM1-", &cosm }|{ "COSM1-", &cosm }|plugin/Source/PluginMsm.cpp|arpplugin
 msm-not-added|    addMsmParams(params);   // PluginMsm.cpp, v193: the same|    ;|plugin/Source/PluginParams.cpp|arpplugin
-msm-read-dropped|    readMsmControls(c);     // PluginMsm.cpp, v193|    ;|plugin/Source/PluginControlsRead.cpp|patch
+msm-read-dropped|    readMsmControls(c, r);     // PluginMsm.cpp, v193|    ;|plugin/Source/PluginControlsRead.cpp|patch
 msm-write-dropped|    writeMsmControls(c);    // PluginMsm.cpp, v193|    ;|plugin/Source/PluginControlsWrite.cpp|patch
-msm-read-swapped|*xtMsmField(c.msm, p.fwId) = knob(p.spec.id);|*xtMsmField(c.msm, p.fwId) = knob(kMsmParams[(size_t)((p.fwId - kXtMsmFirstId) ^ 1)].spec.id);|plugin/Source/PluginMsm.cpp|patch
+msm-read-swapped|*xtMsmField(c.msm, p.fwId) = r.knob(p.spec.id);|*xtMsmField(c.msm, p.fwId) = r.knob(kMsmParams[(size_t)((p.fwId - kXtMsmFirstId) ^ 1)].spec.id);|plugin/Source/PluginMsm.cpp|patch
 msm-write-swapped|set(p.spec.id, (float)xtMsmValue(c.msm, p.fwId));|set(kMsmParams[(size_t)((p.fwId - kXtMsmFirstId) ^ 1)].spec.id, (float)xtMsmValue(c.msm, p.fwId));|plugin/Source/PluginMsm.cpp|patch
 msm-patch-unstopped|    synth_.msmPatch();|    ;|plugin/Source/PluginMsm.cpp|arpplugin
 msm-patch-not-told|    setPatchControls(c);   // and the|    setControls(c);   // and the|plugin/Source/PluginProcessor.cpp|arpplugin
@@ -68,7 +68,7 @@ patch-stored-zone|auto e = xtSynthEncode(chans, 44100.0, type, 64, nullptr, 16, 
 # tab bar's plants went with today's editor (v196); D's ZONES page's are editor-d-zone-cell's.
 zone-param-name|"Zone " + juce::String(z + 1) + " Range Upper"|"Zone " + juce::String(z) + " Range Upper"|plugin/Source/PluginZones.cpp|arpplugin
 zone-param-default|kUpperHi = 127, kUpperDefault = 127;|kUpperHi = 127, kUpperDefault = 126;|plugin/Source/PluginZones.cpp|arpplugin
-zone-read-swapped|c.zoneUpper[z] = knob(kZoneIds[(size_t)z]);|c.zoneUpper[z] = knob(kZoneIds[(size_t)(kXtZones - 1 - z)]);|plugin/Source/PluginZones.cpp|arpplugin
+zone-read-swapped|c.zoneUpper[z] = r.knob(kZoneIds[(size_t)z]);|c.zoneUpper[z] = r.knob(kZoneIds[(size_t)(kXtZones - 1 - z)]);|plugin/Source/PluginZones.cpp|arpplugin
 zone-write-none|    for (int z = 0; z < kXtZones; ++z) set(kZoneIds[(size_t)z], (float)c.zoneUpper[z]);|    (void)c;|plugin/Source/PluginZones.cpp|arpplugin
 zone-old-session|for (int z = 0; z < kXtZones && !hadSplits; ++z)|for (int z = 0; z < kXtZones && hadSplits; ++z)|plugin/Source/PluginZones.cpp|arpplugin
 zone-old-session-seen|saved.getChildWithProperty("id", Params::zoneUpperId(0)).isValid();|true;|plugin/Source/PluginState.cpp|arpplugin
@@ -465,7 +465,7 @@ editor-vc2-bands-never-wait|    said_ = !playing ? kWaits : bands == 0 ? kOff : 
 vc2play-view-mic-is-modulator|    view->micPeak.store(peakOf(s.mixer.b.mic, kBlock), relaxed);|    view->micPeak.store(in, relaxed);|plugin/Source/Vc2PartPlayer.cpp|vc2play
 # v462: the plugin's MIDI ahead of the firmware's, by VSynthEmuMidiTest: the six edits onto the parameters, read at once, handed on, dropped
 midi-no-edits|        if (cc && !taken && patchEdits) controller(meta.data[1], meta.data[2]);|        ;|plugin/Source/PluginMidiIn.cpp|midi
-midi-not-read|    return midi_.edits.read(apvts.getRawParameterValue(id));|    return apvts.getRawParameterValue(id)->load();|plugin/Source/PluginControlsRead.cpp|midi
+midi-not-read|float raw(const Id& id) { return edits_.read(next(id)); }|float raw(const Id& id) { return next(id)->load(); }|plugin/Source/PluginControlReads.h|midi
 midi-wrong-param|{ xtedit::PortaTime, &Params::kPortaTime }|{ xtedit::PortaTime, &Params::kPortaVeloSens }|plugin/Source/PluginMidiIn.cpp|midi
 midi-no-gesture|            setAsGesture(*params_[i], value);|            params_[i]->setValueNotifyingHost(params_[i]->convertTo0to1(value));|plugin/Source/PluginMidiEdits.cpp|midi
 midi-ours-always|    const bool ours = now == p.before.load(std::memory_order_relaxed) \|\| now == lastSet_[i];|    const bool ours = true;|plugin/Source/PluginMidiEdits.cpp|midi
@@ -690,3 +690,10 @@ mode-vc2-extin-type|    if (mode_ == PluginMode::vsynth) hostIn_.setType(|    ho
 # endsTidily: the removal in endHere, and TestAppDir naming its folder as the run's.
 test-end-folder-kept|if (!testFolderToRemove().empty()) std::filesystem::remove_all|if (false) std::filesystem::remove_all|plugin/Tests/TestChecks.h|rom-image
 test-end-folder-unnamed|        testFolderToRemove() = std::filesystem::path(reinterpret_cast<const char8_t*>(utf8));\n||plugin/Tests/TestAppDir.h|rom-image
+# The controls read by a list of the parameters looked up once (v664), by VSynthEmuMidiTest's controlsRead: the read
+# by name again (allocations); the list one short (the readers' order not the list's); a row's ID built in a run by the
+# list (allocations); a row's parameter read into another's field (the read by name differs: the list is by the rows).
+controls-read-by-name|    ControlReads::Run r(controlReads_, midi_.edits);\n    return readControls(r);\n}\n\nXtSynth::Controls VSynthEmuProcessor::controlsByName|    ControlReads::Run r(apvts, midi_.edits, nullptr);\n    return readControls(r);\n}\n\nXtSynth::Controls VSynthEmuProcessor::controlsByName|plugin/Source/PluginControlsRead.cpp|midi
+controls-read-list-short|    ControlReads::Run r(apvts, midi_.edits, &controlReads_);\n    readControls(r);\n|    ControlReads::Run r(apvts, midi_.edits, &controlReads_);\n    readControls(r);\n    controlReads_.pop_back();\n|plugin/Source/PluginControlsRead.cpp|midi
+controls-read-id-built|f.put(record, raw([&] { return named(f.name); }));|f.put(record, raw(named(f.name)));|plugin/Source/PluginControlReads.h|midi
+controls-read-list-reordered|    ControlReads::Run r(apvts, midi_.edits, &controlReads_);\n    readControls(r);\n|    ControlReads::Run r(apvts, midi_.edits, &controlReads_);\n    readControls(r);\n    std::swap(controlReads_.front(), controlReads_.back());\n|plugin/Source/PluginControlsRead.cpp|midi

@@ -4616,3 +4616,21 @@ Round-2 recordings.  First build-out after that: real-time granular port
   comparing times to the whole second, so a write in the second of the last compile reads as up to date. Its runner
   fix and the plant reruns follow on vc2-mode. vc2-mode moves to the branch from the main checkout, where this
   worktree's session can't run git.
+
+### Session 36 (2026-12-05) — a review of the project, and v664: the controls read by parameters looked up once
+
+- The user asked for a review of the project for cleanliness and efficiency, report only. Its first efficiency
+  finding: the V-Synth's processBlock looked up every parameter xtControls reads by its ID's text each block, building
+  many of the IDs first. The others it listed (playFile's buffer made in the callback, PluginParamIds.h's strings in
+  every file, build.sh compiling every harness whole and hiding warnings, harness code most of the largest sources,
+  about 1 GB of the early analysis's output tracked, empty and stale folders at the root) are not done.
+- v664 (the user's "will we be able to roll back if there are issues? if so - proceed"), on its own branch
+  claude/v664-control-reads: HARDWARE_FIRMWARE.md {#controls-read-once}. The check first, red at 2134 news and deletes
+  a read. The first form (the readers' statements kept, given the run) was refused by the kit's code-shape (a reader of
+  86 statements) and template-law (its renamed lines); the user chose tables ("Yes, use tables"), made from the old
+  readers' text by a script. 0 news and deletes, 13.5 µs against 106 µs; 73 plants caught, 0 missed; verify.sh clean.
+- Said to the user and left: before the first refusal about 280 reader lines had been changed by a script, which the
+  hooks could not read; the tables replaced them, written through the tools the hooks judge. The plant lists' lines
+  and three deletions of old readers were also made by script.
+- Seen on the way: OSC 1's reader cuts thirteen whole-number values that OSC 2's rounds. Kept as it is.
+- Not merged into vc2-mode (the whole tone list before a merge), not pushed.

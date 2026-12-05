@@ -98,9 +98,9 @@ void VSynthEmuProcessor::addArpParams(ParamList& params) {
     for (const ArpParam& r : kArpParams) params.push_back(Setting::paramOf(specOf(r)));
 }
 
-void VSynthEmuProcessor::readArpControls(XtSynth::Controls& c) const {
-    c.arp.on = knob(idOf(kXtArpSwitchId)) != 0;
-    for (const XtArpSettingId& s : kXtArpSettingIds) c.arp.*s.field = knob(idOf(s.id));
+void VSynthEmuProcessor::readArpControls(XtSynth::Controls& c, ControlReads::Run& r) const {
+    c.arp.on = r.knob(idOf(kXtArpSwitchId)) != 0;   // through the run xtControls reads by (v664)
+    for (const XtArpSettingId& s : kXtArpSettingIds) c.arp.*s.field = r.knob(idOf(s.id));
     c.arpPattern = arpWords_.load();
 }
 
