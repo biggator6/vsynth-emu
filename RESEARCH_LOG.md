@@ -4595,7 +4595,13 @@ Round-2 recordings.  First build-out after that: real-time granular port
 - Refusals: code-shape twice and template-law once, each right; placement-law took a run's log named
   build/project_test.log for a test source, marked wrong. zsh passed 53 plant names as one word and mutate_panel.py
   ran none and said "planted 0 missed 0" (the fault already in workflow-bugs.md); run again from bash.
-- The user said merge it. vc2-mode had v657 and v658 by then, so it was merged into the branch (b066759) and moved
-  to it: the sources merged by git alone, the four docs' new entries kept both, newest first. The whole tone list ran
-  as CLAUDE.md asks before a merge (1196 of 1196), with v659's plants and verify.sh. The user tried the merged build:
-  "factory patches now load by default. done".
+- The user said merge it. vc2-mode had v657 and v658 by then, so it was merged into the branch (b066759): the sources
+  merged by git alone, the four docs' new entries kept both, newest first. The whole tone list ran as CLAUDE.md asks
+  before a merge (1196 of 1196), with v659's plants and verify.sh. The user tried the merged build: "factory patches
+  now load by default. done".
+- vc2-mode moved on again while those gates ran (v660, v661), so it was merged in a second time (a51e72a) and gated
+  again: the tone list 1196 of 1196, verify.sh clean. But on v660's quicker plant runner, v659's rom4-not-beside was
+  missed in two full runs, while caught alone and in a run that recorded each build. v660's session traced it to make
+  comparing times to the whole second, so a write in the second of the last compile reads as up to date. Its runner
+  fix and the plant reruns follow on vc2-mode. vc2-mode moves to the branch from the main checkout, where this
+  worktree's session can't run git.

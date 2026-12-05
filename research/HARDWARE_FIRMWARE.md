@@ -1676,10 +1676,24 @@ baseline, A/B 4/4, every test, auval 763 and 1333).
 
 **Merged, and tried** (the user's "Yes, merge it", then "factory patches now load by default. done", 2026-12-04).
 vc2-mode (f43144d: v657's WAVE helps, v658's block colours) merged into claude/factory-patches as b066759, conflicts in
-the docs alone, both sides kept; vc2-mode then fast-forwarded to the branch. The merged tree: VSynthEmuEditorTest 7763/7763 (7609,
-v659's 7, vc2-mode's 147), VSynthEmuProjectTest 89/89; v659's 53 plants caught again; the whole tone list
-(`mutate_tone.py`, CLAUDE.md's gate before a merge) 1196 caught of 1196, 0 errors; verify.sh clean. Installed (AU,
-VST3 and the VC-2 effect's, `buildid.sh --installed`: v659 b066759), and in the user's DAW the factory patches load.
+the docs alone, both sides kept. Its tree: VSynthEmuEditorTest 7763/7763 (7609, v659's 7, vc2-mode's 147),
+VSynthEmuProjectTest 89/89; v659's 53 plants caught again; the whole tone list (`mutate_tone.py`, CLAUDE.md's gate
+before a merge) 1196 caught of 1196, 0 errors; verify.sh clean. Installed (AU, VST3 and the VC-2 effect's,
+`buildid.sh --installed`: v659 b066759), and in the user's DAW the factory patches load.
+
+vc2-mode had moved on while those gates ran (057d907: v660's faster plant runs, v661's VC-2 block colours), so it was
+merged in again as a51e72a: the sources by git alone, the four docs' conflicts both sides kept, newest first. vc2-mode
+fast-forwards to the branch from the main checkout. Its tree: VSynthEmuEditorTest 7886/7886, VSynthEmuProjectTest
+89/89; the whole tone list 1196 of 1196, 0 errors; verify.sh clean (fcheck as baseline, A/B 4/4, every test, auval 763
+and 1333); installed as v661 a51e72a (the build id names the newest version in the tree). v659's 53 plants, now on
+v660's runner (build/plugin-plants, no LTO, TEST_STOP_AT_FIRST): 52 caught, and rom4-not-beside missed in two full
+runs. It was caught alone, after the four rom search plants, and in a full run that recorded each build. Taken as the
+runner's fault, found by v660's session: /usr/bin/make (GNU make 3.81) compares times to the whole second, and v660's
+cycle of a few seconds can write a plant or a restore in the second its object was last compiled, so make keeps the old
+object and the test runs without the plant. Here the plant before it, rom-not-kept on the same file, runs a quick test:
+in the recorded run its object was compiled at 20:30:34.164 and rom4-not-beside written at 20:30:35.057, under a second
+apart. v660's session fixes `panel_build.build()` on vc2-mode ("v660, continued") and runs v657's, v659's and v661's
+plants again with it. mode-vc2-reencodes is caught by a crash (-11) in all three runs, not by a failed check.
 
 ### Each block's own colour (2026-12-04, v658) {#block-colours}
 
