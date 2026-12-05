@@ -15,3 +15,8 @@ int testMain(int argc, char** argv, const char* name, const TestRunWith& run);
 // This program again, `args` after its path, in this one's environment (its app folder too), for what only a fresh
 // process shows: all it says, stdout and stderr, or "didn't start"
 juce::String thisProgramSays(const juce::StringArray& args);
+
+// A run that ends at its first failure (TEST_STOP_AT_FIRST, v660) goes past every destructor, TestAppDir's too: its app
+// folder must go all the same (v662).  A fresh run of this program, made to fail so, and its folder looked for after
+struct TestChecks;
+void endsTidily(TestChecks& check, const juce::File& rom);

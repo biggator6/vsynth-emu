@@ -54,7 +54,12 @@ a plain file imported LITE), the writer then taking the file itself, v488; the e
   (on macOS an option, on, from v651, so a release's build installs nothing; on Windows an option, off), MSVC proper refused for clang-cl, `VSE_LTO` (JUCE's LTO flags, macOS
   only; v660 `VSE_NO_LTO`, off unless asked, leaves them out: mutate_panel.py's own build folder, `panel_build.py`).
   `plugin/Tests/TestChecks.h`: a test's checks counted and said; v660 `testStopsAtFirst` (TEST_STOP_AT_FIRST, which
-  mutate_panel.py sets: the first failure said last and the program ended, `endHere`, shared with `within`).
+  mutate_panel.py sets: the first failure said last and the program ended, `endHere`, shared with `within`); v662
+  `testFolderToRemove`, the run's app folder, which `endHere` takes away before it ends the program.
+  `plugin/Tests/TestAppDir.h`: VSE_APP_DIR for the whole run in a fresh temporary folder; v662 names it as the run's
+  folder (`testFolderToRemove`). `plugin/Tests/TestMain.cpp`: every test program's main, `thisProgramSays`; v662
+  `endsTidily`, a fresh run as `--ends-at-first` that fails under TEST_STOP_AT_FIRST and must leave no folder (run by
+  VSynthEmuRomTest; plants test-end-folder-kept, test-end-folder-unnamed).
   `plugin/Tests/TestEnv.h` (v493): the tests' `setenv` and `unsetenv` on Windows, by `_putenv_s`. Checked on
   macOS by verify.sh (the build, the tests, auval); on Windows by BUILD_WINDOWS.md's build and tests.
 - The plugin's own MIDI ahead of the firmware's (v462; HARDWARE_FIRMWARE.md "rom.2's MIDI paths"; research/NEXT_ISSUES.md

@@ -686,3 +686,7 @@ mode-vsynth-seeks-rom4|    addExtInParams(params); // PluginExtIn.cpp, v206: the
 mode-vc2-restores-vsynth|        vc2PatchFromState(vc2Patch_, apvts.state);\n        return;\n|        vc2PatchFromState(vc2Patch_, apvts.state);\n|plugin/Source/PluginState.cpp|layout
 mode-vc2-reencodes|        findVc2Rom(file);\n        return true;\n|        findVc2Rom(file);\n|plugin/Source/PluginRom.cpp|arpplugin
 mode-vc2-extin-type|    if (mode_ == PluginMode::vsynth) hostIn_.setType(|    hostIn_.setType(|plugin/Source/PluginExtIn.cpp|vc2play
+# A run ended at its first failure (TEST_STOP_AT_FIRST) takes its app folder away (v662), by VSynthEmuRomTest's
+# endsTidily: the removal in endHere, and TestAppDir naming its folder as the run's.
+test-end-folder-kept|if (!testFolderToRemove().empty()) std::filesystem::remove_all|if (false) std::filesystem::remove_all|plugin/Tests/TestChecks.h|rom-image
+test-end-folder-unnamed|        testFolderToRemove() = std::filesystem::path(reinterpret_cast<const char8_t*>(utf8));\n||plugin/Tests/TestAppDir.h|rom-image

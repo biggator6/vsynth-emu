@@ -142,6 +142,7 @@ void vc2Alone(TestChecks& check, const juce::File& rom) {
 
 int romTest(const juce::File& rom, const juce::File& work) {
     TestChecks check { "rom" };
+    endsTidily(check, rom);   // v662: the harness's end at a first failure, checked once, in this test's fresh runs
     vc2Alone(check, rom);
     wavesBesideChosen(check, rom);   // v654, in fresh runs of their own folders
     VSynthEmuProcessor playing(PluginMode::vc2);   // the effect build's, which seeks rom.4 (v499)

@@ -4557,6 +4557,10 @@ Round-2 recordings.  First build-out after that: real-time granular port
   pointed at the runner: /usr/bin/make compares times to the whole second (measured on a two-line Makefile), and a
   plant's cycle of seconds could write a plant or restore in its object's second. The build now waits into the next
   second; a selftest shows both cases. The user's push waited for the three lists the runner had run: 191 of 191.
+  Pushed as 3a476fd with a missing <iterator> that verify.sh --full found; the push's Windows build succeeded.
+- v662 ({#test-end-tidy}): the other cost of v660's quick end, its _Exit skipping TestAppDir's destructor, so each
+  caught plant left its app folder behind (292 MB for the editor test). A fresh run made to fail checks it; endHere
+  now takes the run's folder away.
 
 ### Session 34 (2026-12-04) — v658: each block's own colour
 

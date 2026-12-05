@@ -1546,6 +1546,26 @@ stage time (+0x6c) and the onset level (+0x58).
 - the TVA's level, pan and LFO terms (the plugin uses level 1, centre pan,
   no LFO; velocity stays a linear gain). (Done in v114.)
 
+### A run ended at its first failure leaves no app folder (2026-12-04, v662) {#test-end-tidy}
+
+**The fault** (v660's, workflow-bugs.md): under TEST_STOP_AT_FIRST a failing check ends the program by `std::_Exit`,
+past every destructor ({#faster-plant-runs}), TestAppDir's among them. So every caught plant left its run's app folder
+in JUCE's temporary folder, `~/Library/Caches/<test program>/vse-plugintest(N)`: 174 folders and 292 MB for
+VSynthEmuEditorTest by the end of v660's and v661's runs, 28 for VSynthEmuArpPluginTest, 14 for the project test. No
+run read another's (each takes a name not yet there), but nothing took them away.
+
+**The check first.** `endsTidily` (TestMain.cpp), run once from VSynthEmuRomTest: this program again as
+`--ends-at-first` under TEST_STOP_AT_FIRST, where `testMain` makes a TestAppDir, says its folder, and fails its one
+check; then the folder must be gone. Before the fix it was red for that reason ("rom: a run ended at its first failure
+should leave no app folder (v662): .../VSynthEmuRomTest/vse-plugintest(28)", 33/34), every other check holding.
+
+**The fix.** TestAppDir names its folder as the run's (`testFolderToRemove`, TestChecks.h; cleared by its destructor),
+and `endHere` takes it away (`std::filesystem::remove_all`, an error ignored) before `_Exit`. VSynthEmuRomTest 34/34.
+Plants (kind rom-image): test-end-folder-kept (the removal skipped) and test-end-folder-unnamed (the folder not named),
+both caught. A crash still leaves its folder, as before v660. verify.sh clean (rom 34/34, every test, A/B 4/4,
+auval 763 and 1333). The folders already left, 512 of them and 1.8 GB by then (381 the editor test's, most from the
+day's plant runs), removed once by hand, their links into the firmware taken as links.
+
 ### Plant builds a second apart (2026-12-04, v660, continued) {#plant-builds-apart}
 
 **The fault.** v659's 53 plants, on its merge a51e72a through v660's runner ({#faster-plant-runs}), missed

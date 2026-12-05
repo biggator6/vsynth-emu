@@ -2,8 +2,17 @@
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
+#include <filesystem>
 #include <future>
 #include <string>
+#include <system_error>
+
+// The folder a run takes away as it ends at once (TestChecks::endHere), past the destructor of the TestAppDir that
+// made it (v662): its app folder, named by TestAppDir as the run starts; empty for none
+inline std::filesystem::path& testFolderToRemove() {
+    static std::filesystem::path folder;
+    return folder;
+}
 
 // A planted error's run (mutate_panel.py sets TEST_STOP_AT_FIRST, v660): the first failure ends the program, so a caught
 // plant's run takes no longer than its first failed check, and that check is its last line on stderr.  Read once.
@@ -23,10 +32,13 @@ struct TestChecks {
         if (testStopsAtFirst()) endHere(what);
         std::fprintf(stderr, "%s: %s\n", name, what.c_str());
     }
-    // `what` said as a failure, the last line, and the program ended with 1 at once, past every destructor
+    // `what` said as a failure, the last line, and the program ended with 1 at once, past every destructor: the run's
+    // app folder taken away first, as its own destructor would have (v662)
     [[noreturn]] void endHere(const std::string& what) const {
         std::fprintf(stderr, "%s: %s\n", name, what.c_str());
         std::fflush(nullptr);
+        std::error_code ignored;   // a folder that won't go is no reason to keep the run
+        if (!testFolderToRemove().empty()) std::filesystem::remove_all(testFolderToRemove(), ignored);
         std::_Exit(1);
     }
     int summary(const std::string& also = {}) const {   // `also`, said after the count

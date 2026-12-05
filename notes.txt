@@ -738,6 +738,15 @@ A project's wave links v600 (2026-11-24, on claude/vsynth-files from vc2-mode dc
   VSynthEmuProjectTest (new, in verify.sh): slot 117 linked to preset 224 loads preset 224's settings (seen red with the
   slot taken for the preset), 11/11. The worktree needed analysis/projects linked for make_inputs.py's w358.bin.
 
+A run ended at its first failure leaves no app folder v662 (2026-12-04, on vc2-mode 3a476fd; the user's "Yes, do
+  v662"; HARDWARE_FIRMWARE.md {#test-end-tidy}): TEST_STOP_AT_FIRST's _Exit (v660) skipped TestAppDir's destructor, so
+  each caught plant left its app folder in ~/Library/Caches/<test>/ (VSynthEmuEditorTest 174, 292 MB). The check first:
+  endsTidily (TestMain.cpp, run by VSynthEmuRomTest) runs the program as --ends-at-first, failing under
+  TEST_STOP_AT_FIRST, and looks for its folder after: red before (33/34, the folder left), 34/34 after. TestAppDir names
+  its folder as the run's (testFolderToRemove, TestChecks.h) and endHere removes it before _Exit. Plants
+  test-end-folder-kept and test-end-folder-unnamed caught; mutate_tone.py and mutate_vc2.py --changed HEAD: none of
+  theirs; winincludes and winiter clean; verify.sh clean. The 512 folders already left (1.8 GB) removed once.
+
 v661, continued (2026-12-04, on vc2-mode ce25d85): verify.sh --full before the push found EditorColourTest.cpp using
   std::back_inserter and std::distance without <iterator> (winincludes, the Windows build's check; v658's and v661's
   file), so it includes it: winincludes.py 771 of 771, VSynthEmuEditorTest built. Every other check of that run passed.
