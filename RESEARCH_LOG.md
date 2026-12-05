@@ -4561,6 +4561,8 @@ Round-2 recordings.  First build-out after that: real-time granular port
 - v662 ({#test-end-tidy}): the other cost of v660's quick end, its _Exit skipping TestAppDir's destructor, so each
   caught plant left its app folder behind (292 MB for the editor test). A fresh run made to fail checks it; endHere
   now takes the run's folder away.
+- v663 ({#release-0-1-2}): release 0.1.2 prepared, as 0.1.1 was: the version in project() and the workflow's hint,
+  the notes' three user-facing changes since 0.1.1.
 
 ### Session 34 (2026-12-04) — v658: each block's own colour
 

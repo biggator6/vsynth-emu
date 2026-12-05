@@ -1546,6 +1546,24 @@ stage time (+0x6c) and the onset level (+0x58).
 - the TVA's level, pan and LFO terms (the plugin uses level 1, centre pan,
   no LFO; velocity stays a linear gain). (Done in v114.)
 
+### Release 0.1.2 prepared (2026-12-04, v663) {#release-0-1-2}
+
+**The ask** (the user, 2026-12-04: "if verify runs clean, push and prepare a release"). The published v0.1.1
+({#release-0-1-1}, tag at 2ea64e7) holds none of v657 to v662. Of those the user sees v657's WAVE page event helps
+({#wave-event-helps}), v658's and v661's block colours ({#block-colours}, {#vc2-block-colours}) and v659's factory
+banks ({#factory-banks}); v660 ({#faster-plant-runs}, {#plant-builds-apart}) and v662 ({#test-end-tidy}) are tools and
+tests only.
+
+**Now**, as for 0.1.1: `plugin/CMakeLists.txt`'s `project()` is 0.1.2, the version release.yml's first job requires of
+its input, and release.yml's hint for that input says 0.1.2. RELEASE_NOTES.md, the release's text and each zip's
+README, gains "What's new in 0.1.2" with the three changes. Nothing else names the version (`git grep` for 0.1.1 found
+these two lines, the notes' own 0.1.1 section and releasecheck.py's history). The number is 0.1.2 as 0.1.1 was: new
+features and no change to what a saved session or patch holds.
+
+**The check.** verify.sh on v662's tree clean (b2b8efd's), fcheck.sh --full run after it for the rest of verify.sh
+--full, whose two Windows checks were run by hand on the same tree (winincludes 771/771, winiter 422/422). The version
+change reaches only the bundles' version fields, read in the draft's bundles once release.yml has run.
+
 ### A run ended at its first failure leaves no app folder (2026-12-04, v662) {#test-end-tidy}
 
 **The fault** (v660's, workflow-bugs.md): under TEST_STOP_AT_FIRST a failing check ends the program by `std::_Exit`,

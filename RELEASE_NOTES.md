@@ -15,6 +15,20 @@ at run time, and stay silent until they have it. I can't supply the images.
 Roland, V-Synth, VariPhrase, COSM and VC-2 are trademarks of Roland Corporation. This project isn't affiliated with
 Roland, and Roland doesn't endorse it.
 
+## What's new in 0.1.2
+
+- The factory patches are there from the start. When the disk image is beside the firmware, the first time either
+  plugin opens the firmware it copies the XT's factory bank out of the image into its settings folder: Internal.prj
+  for the instrument (512 patches), Internal.vc2 for the VC-2 (128 patches). Until you open a patch of your own, the
+  patch box lists that bank, and its next arrow loads patch 001. Choosing ROM... with no patch loaded plays 001, as the
+  XT does after a factory reset.
+- Each block has its own colour. OSC 1, OSC 2, MOD, COSM 1, COSM 2 and AMP each have one, and what belongs to a block
+  is drawn in it: its rack panel, its lower panel, its envelope tiles and its controls on the Time Trip column. The
+  VC-2's blocks have the same colours.
+- The instrument's WAVE page says more about event edits. On a wave with no events, such as a LITE wave, the event
+  buttons are greyed and the wave's line says so. The status line says what came of each edit ("Event added at
+  1.250 s") or why the XT refused it. A click on an event's marker moves the cursor to that event.
+
 ## What's new in 0.1.1
 
 - The VC-2 finds its waves beside any copy of the firmware you give it. In 0.1.0 it looked for the disk image only
