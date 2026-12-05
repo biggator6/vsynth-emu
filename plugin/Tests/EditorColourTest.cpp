@@ -12,6 +12,7 @@
 #include "../Source/UiRack.h"
 #include "../Source/UiVc2SynthPage.h"
 #include <algorithm>
+#include <iterator>
 #include <map>
 #include <set>
 

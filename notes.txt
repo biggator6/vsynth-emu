@@ -738,6 +738,10 @@ A project's wave links v600 (2026-11-24, on claude/vsynth-files from vc2-mode dc
   VSynthEmuProjectTest (new, in verify.sh): slot 117 linked to preset 224 loads preset 224's settings (seen red with the
   slot taken for the preset), 11/11. The worktree needed analysis/projects linked for make_inputs.py's w358.bin.
 
+v661, continued (2026-12-04, on vc2-mode ce25d85): verify.sh --full before the push found EditorColourTest.cpp using
+  std::back_inserter and std::distance without <iterator> (winincludes, the Windows build's check; v658's and v661's
+  file), so it includes it: winincludes.py 771 of 771, VSynthEmuEditorTest built. Every other check of that run passed.
+
 Plant builds a second apart v660, continued (2026-12-04, on vc2-mode 777c0b8; HARDWARE_FIRMWARE.md
   {#plant-builds-apart}): v659's rom4-not-beside, missed in two full runs on a51e72a through v660's runner, was the
   runner's fault. /usr/bin/make compares file times to the whole second (a source 2 ms newer is "up to date"), and in
