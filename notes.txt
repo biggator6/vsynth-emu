@@ -757,6 +757,11 @@ The V-Synth's controls read by parameters looked up once v664 (2026-12-05, on cl
   having passed the 44 names as one, and was run again from a bash script). vc2-mode fast-forwarded from 758427a to
   this record's commit (the branch moved by git fetch . without a checkout: git-guard refuses a checkout beside the
   untracked folders). Not pushed.
+  Pushed 2026-12-05 on the user's "Full verify, push": verify.sh --full clean on d611c63 (fcheck as baseline, 774
+  checks, 193 of 193 sections run; A/B 4/4 identical; every plugintest bit-identical; every test; windows iterators
+  425/425, includes 777/777; patch apply 450125 checks 0 failed; build id v664 d611c63 in every bundle; auval 763 and
+  1333), then vc2-mode pushed onto GitHub's master, 758427a..d611c63 (ls-remote: d611c63); local master
+  fast-forwarded to it. The push's Windows VST3 run is 47584491406, started, not read here.
 
 Release 0.1.2 prepared v663 (2026-12-04, on vc2-mode b2b8efd; the user's "if verify runs clean, push and prepare a
   release"; HARDWARE_FIRMWARE.md {#release-0-1-2}): plugin/CMakeLists.txt's project() 0.1.2, release.yml's input hint
