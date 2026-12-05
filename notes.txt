@@ -751,6 +751,12 @@ The V-Synth's controls read by parameters looked up once v664 (2026-12-05, on cl
   --changed HEAD: none of theirs. winincludes 777/777, winiter 425/425. verify.sh clean (fcheck as baseline, A/B 4/4
   identical, every plugintest bit-identical, patch apply 512 patches and 450125 checks with 0 failed, every test,
   auval 763 and 1333). Not merged into vc2-mode: that waits for the whole tone list and the user's word.
+  Merged 2026-12-05 on the user's "seems ok. go ahead and merge" (after trying the installed v664 fc380c6): the whole
+  tone list first (mutate_tone.py: planted 1196, missed 0, errors 0), then the VC-2 play test's plants, whose
+  allocation count moved (mutate_panel.py's 44 of kind vc2play: 44 caught, 0 missed; a first try planted nothing, zsh
+  having passed the 44 names as one, and was run again from a bash script). vc2-mode fast-forwarded from 758427a to
+  this record's commit (the branch moved by git fetch . without a checkout: git-guard refuses a checkout beside the
+  untracked folders). Not pushed.
 
 Release 0.1.2 prepared v663 (2026-12-04, on vc2-mode b2b8efd; the user's "if verify runs clean, push and prepare a
   release"; HARDWARE_FIRMWARE.md {#release-0-1-2}): plugin/CMakeLists.txt's project() 0.1.2, release.yml's input hint
