@@ -1579,6 +1579,12 @@ binaries x86_64 and arm64, minos 11.0; the Windows ones PE32+ x86-64 DLLs. The v
 each AU's 258 (0x000102), and each Windows DLL's FileVersion and ProductVersion (read apart from the tool). The
 documents byte for byte 4be7fb3's, README.md its RELEASE_NOTES.md.
 
+**Published** (2026-12-05 11:49:19 UTC, the user's "Yes, publish it"; `gh release edit v0.1.2 --draft=false --latest`,
+whose first try timed out before it reached GitHub, the draft unchanged, so it was run again):
+https://github.com/biggator6/vsynth-emu/releases/tag/v0.1.2, not a pre-release, the repository's latest (0.1.1 before
+it); the tag v0.1.2 at 4be7fb3 (ls-remote). Without sign-in the page and both zips answer HTTP 200, the zips whole
+(29,483,814 and 9,634,958 bytes).
+
 ### A run ended at its first failure leaves no app folder (2026-12-04, v662) {#test-end-tidy}
 
 **The fault** (v660's, workflow-bugs.md): under TEST_STOP_AT_FIRST a failing check ends the program by `std::_Exit`,

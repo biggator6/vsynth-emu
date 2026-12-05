@@ -743,7 +743,8 @@ Release 0.1.2 prepared v663 (2026-12-04, on vc2-mode b2b8efd; the user's "if ver
   0.1.2, RELEASE_NOTES.md's "What's new in 0.1.2" (the factory banks, the block colours, the WAVE page's event helps).
   verify.sh clean on v662, then fcheck.sh --full for the rest of verify.sh --full (its Windows checks by hand). Pushed
   (3a476fd..4be7fb3); release.yml with 0.1.2, run 47479787742, all green: a draft v0.1.2 at 4be7fb3, its two zips read
-  clean by releasecheck.py (0 misses, build v663 4be7fb3, versions 0.1.2). Not published.
+  clean by releasecheck.py (0 misses, build v663 4be7fb3, versions 0.1.2). Published 2026-12-05 on the user's "Yes,
+  publish it": the latest release, tag v0.1.2 at 4be7fb3, the page and both zips HTTP 200 without sign-in.
 
 A run ended at its first failure leaves no app folder v662 (2026-12-04, on vc2-mode 3a476fd; the user's "Yes, do
   v662"; HARDWARE_FIRMWARE.md {#test-end-tidy}): TEST_STOP_AT_FIRST's _Exit (v660) skipped TestAppDir's destructor, so
