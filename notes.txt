@@ -738,6 +738,15 @@ A project's wave links v600 (2026-11-24, on claude/vsynth-files from vc2-mode dc
   VSynthEmuProjectTest (new, in verify.sh): slot 117 linked to preset 224 loads preset 224's settings (seen red with the
   slot taken for the preset), 11/11. The worktree needed analysis/projects linked for make_inputs.py's w358.bin.
 
+Plant builds a second apart v660, continued (2026-12-04, on vc2-mode 777c0b8; HARDWARE_FIRMWARE.md
+  {#plant-builds-apart}): v659's rom4-not-beside, missed in two full runs on a51e72a through v660's runner, was the
+  runner's fault. /usr/bin/make compares file times to the whole second (a source 2 ms newer is "up to date"), and in
+  build/plugin-plants a plant's cycle takes seconds, so a plant or a restore could share a second with its object's
+  compile and be skipped. panel_build.build() now waits into the next whole second after each build;
+  panel_build.py --selftest shows the same-second write missed and the waited one built, and fails with the wait out.
+  build/plugin-plants cleaned once. v659's 53, v657's 102 and v661's 39 again, 191 plants: caught 191, 0 missed, in 80 min
+  49 s; mode-vc2-reencodes caught by a crash (-11), as before.
+
 The VC-2's blocks in their colours v661 (2026-12-04, on claude/vc2-colours from vc2-mode f43144d, in a worktree beside
   v660's session; the user's "VC-2 didn't seem to get the color coding. Was it supposed to get it as well?", then "Yes,
   do v659", numbered v661 as v659 and v660 were taken; HARDWARE_FIRMWARE.md {#vc2-block-colours}, UI_DESIGN.md "The

@@ -4552,6 +4552,11 @@ Round-2 recordings.  First build-out after that: real-time granular port
   test's 47 s (the firmware's encodes), so it was dropped; the cost was the 38 s link under JUCE's full LTO. The user
   chose a build of the plants' own without it: v657's 102 plants 3 h before, 39 min after, each caught line naming its
   check. A kit check had refused test-only code in plugin/Tests (it leaves out only a lower-case tests/): KWB-168.
+- v660, continued ({#plant-builds-apart}): the runner's quickness had a cost. v659's merge gate missed rom4-not-beside
+  in full runs only. Run in the main checkout without v659 it was caught, and v659 adds no other way to rom.4, which
+  pointed at the runner: /usr/bin/make compares times to the whole second (measured on a two-line Makefile), and a
+  plant's cycle of seconds could write a plant or restore in its object's second. The build now waits into the next
+  second; a selftest shows both cases. The user's push waited for the three lists the runner had run: 191 of 191.
 
 ### Session 34 (2026-12-04) — v658: each block's own colour
 

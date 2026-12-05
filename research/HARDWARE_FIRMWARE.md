@@ -1546,6 +1546,32 @@ stage time (+0x6c) and the onset level (+0x58).
 - the TVA's level, pan and LFO terms (the plugin uses level 1, centre pan,
   no LFO; velocity stays a linear gain). (Done in v114.)
 
+### Plant builds a second apart (2026-12-04, v660, continued) {#plant-builds-apart}
+
+**The fault.** v659's 53 plants, on its merge a51e72a through v660's runner ({#faster-plant-runs}), missed
+rom4-not-beside in two full runs, though it was caught alone and after the four rom search plants
+({#factory-banks}). The folder's make, /usr/bin/make (GNU make 3.81, Unix Makefiles in build/plugin and
+build/plugin-plants alike), compares file times to the whole second. Measured on a two-line Makefile: a source written
+2 ms after its target was built gives "make: `out' is up to date". Before v660 a plant's cycle took about 41 s, the
+link-time optimised link, so no write landed in the second of the build before it. In v660's folder a cycle takes a
+few seconds, and a caught run under TEST_STOP_AT_FIRST less. A plant or a restore could then share a second with its
+object's compile or its test's link. make kept the old object, and the test ran without the plant (a false MISSED) or
+with the plant before it (a false caught). In the factory-patches session's recorded run, rom-not-kept's compile of
+PluginRom.cpp.o was at 20:30:34.164 and rom4-not-beside written at 20:30:35.057. A folder that ran under the fault can
+also keep a planted object for good, where a restore shared its object's second, until that source changes again.
+
+**The fix.** `panel_build.build()` ends with `past_this_second()`: it waits until the clock is in a later whole second
+than the build's end, so every later plant and restore is newer than every file that build wrote (at most 1 s a
+build). `panel_build.py --selftest` runs the folder's make on a two-line Makefile: two writes in one second, the second
+missed (the fault, seen red), then two writes with the wait between, both built. With the wait taken out the selftest
+fails ("after the wait built False"). The main checkout's build/plugin-plants was cleaned once before the reruns (the
+factory-patches session's point), leaving only juceaide's objects, which no plant touches.
+
+**The reruns**, on vc2-mode 777c0b8 (v657 to v661) with the fixed runner: the three lists v660's runner had run, v659's
+53, v657's 102 WAVE page plants (v660's own proof) and v661's 39, each name once, 191 plants: caught 191, 0 missed, in
+80 min 49 s (25 s a plant). rom4-not-beside: "rom.4 should be found beside the rom.2 a VC-2 instance opens, as it opens
+it". mode-vc2-reencodes is still caught by a crash (-11), as in all its runs before, not by a failed check.
+
 ### The VC-2's blocks in their colours (2026-12-04, v661) {#vc2-block-colours}
 
 **The ask.** The user, trying v658 in the merged build: "Vsynth looks good. VC-2 didn't seem to get the color coding.
