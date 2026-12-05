@@ -741,7 +741,9 @@ A project's wave links v600 (2026-11-24, on claude/vsynth-files from vc2-mode dc
 Release 0.1.2 prepared v663 (2026-12-04, on vc2-mode b2b8efd; the user's "if verify runs clean, push and prepare a
   release"; HARDWARE_FIRMWARE.md {#release-0-1-2}): plugin/CMakeLists.txt's project() 0.1.2, release.yml's input hint
   0.1.2, RELEASE_NOTES.md's "What's new in 0.1.2" (the factory banks, the block colours, the WAVE page's event helps).
-  verify.sh clean on v662, then fcheck.sh --full for the rest of verify.sh --full (its Windows checks by hand).
+  verify.sh clean on v662, then fcheck.sh --full for the rest of verify.sh --full (its Windows checks by hand). Pushed
+  (3a476fd..4be7fb3); release.yml with 0.1.2, run 47479787742, all green: a draft v0.1.2 at 4be7fb3, its two zips read
+  clean by releasecheck.py (0 misses, build v663 4be7fb3, versions 0.1.2). Not published.
 
 A run ended at its first failure leaves no app folder v662 (2026-12-04, on vc2-mode 3a476fd; the user's "Yes, do
   v662"; HARDWARE_FIRMWARE.md {#test-end-tidy}): TEST_STOP_AT_FIRST's _Exit (v660) skipped TestAppDir's destructor, so

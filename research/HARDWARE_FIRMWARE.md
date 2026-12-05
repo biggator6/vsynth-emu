@@ -1564,6 +1564,21 @@ features and no change to what a saved session or patch holds.
 --full, whose two Windows checks were run by hand on the same tree (winincludes 771/771, winiter 422/422). The version
 change reaches only the bundles' version fields, read in the draft's bundles once release.yml has run.
 
+**The run** (2026-12-04): fcheck.sh --full as baseline, 193 of 193 sections run; vc2-mode pushed onto GitHub's master
+(3a476fd..4be7fb3), local master fast-forwarded to it; the push's Windows VST3 run 47479772686 green. release.yml with
+0.1.2, run 47479787742: every job green, the version 21 s, the Mac bundles 27m03s, Windows 18m59s, the draft 26 s. A
+draft release "V-Synth Emu 0.1.2", tag v0.1.2 at 4be7fb3, not a pre-release, with `V-Synth-Emu-0.1.2-macOS.zip`
+(29,483,814 bytes) and `V-Synth-Emu-0.1.2-Windows-VST3.zip` (9,634,958 bytes). Not published, which waits for the
+user's word.
+
+**The zips read** (`gh release download` into a fresh scratch folder, nothing run from them) by `releasecheck.py`
+(`--selftest` first: the planted window and string both seen): 2 zips, 0 misses. The macOS zip's 18 files and the
+Windows zip's 6, as 0.1.1's; none of 400 windows of 48 bytes from each of rom.2, rom.4 and the disk image, none of the 7
+strings, no file named or sized as one of the 7 firmware files. Every binary's build id "v663 4be7fb3"; the Mac
+binaries x86_64 and arm64, minos 11.0; the Windows ones PE32+ x86-64 DLLs. The versions 0.1.2: each Info.plist's two,
+each AU's 258 (0x000102), and each Windows DLL's FileVersion and ProductVersion (read apart from the tool). The
+documents byte for byte 4be7fb3's, README.md its RELEASE_NOTES.md.
+
 ### A run ended at its first failure leaves no app folder (2026-12-04, v662) {#test-end-tidy}
 
 **The fault** (v660's, workflow-bugs.md): under TEST_STOP_AT_FIRST a failing check ends the program by `std::_Exit`,
