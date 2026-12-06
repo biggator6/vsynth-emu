@@ -748,6 +748,9 @@ The file played without the firmware allocates nothing a block v665 (2026-12-06,
   done: PluginParamIds.h's names as inline const, measured the larger (the VST3 10,823,952 bytes as it stands,
   11,680,512 inline), the header as it was; .clang-tidy untracked still (clang-tidy isn't installed here to run it
   first). once-only's refusal over build.nosync (ea8daeee, wrong) put right in design/shape.json's exclude.
+  Merged into vc2-mode 2026-12-06 (the user's "proceed with these cleanup items"): the whole tone list first
+  (mutate_tone.py: planted 1196, missed 0, errors 0), then vc2-mode fast-forwarded from db88602 to this note's
+  commit (git fetch . claude/v665-cleanup:vc2-mode). Not pushed; master and GitHub's master stay d611c63.
 
 The V-Synth's controls read by parameters looked up once v664 (2026-12-05, on claude/v664-control-reads from vc2-mode
   758427a; the user's "proceed" and "Yes, use tables"; HARDWARE_FIRMWARE.md {#controls-read-once}): every block's
