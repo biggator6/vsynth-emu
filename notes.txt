@@ -738,6 +738,16 @@ A project's wave links v600 (2026-11-24, on claude/vsynth-files from vc2-mode dc
   VSynthEmuProjectTest (new, in verify.sh): slot 117 linked to preset 224 loads preset 224's settings (seen red with the
   slot taken for the preset), 11/11. The worktree needed analysis/projects linked for make_inputs.py's w358.bin.
 
+The LFO's check out of its port v667 (2026-12-06, on claude/v665-cleanup; the user's "Harness code - sibling file is
+  'beside'.. approved"; HARDWARE_FIRMWARE.md {#checks-beside-the-ports}): XtLfo.cpp's XT_LFO_MAIN block is
+  XtLfoCheck.cpp (the old copy out first; XtLfo.cpp 404 lines to 328), build.sh's xt_lfo line taking it where the tree
+  has it. The kit's hooks judge a moved block as new code (code-shape's one statement a line, template-law's names),
+  so the check is in functions (the firmware's note-on, a tick of both, the compare, a case) with the cases and what
+  they compare as they were. xt_lfo's output byte for byte as before the move, 25 cases identical; an error planted
+  in a scratch copy of the port (the offset added the wrong way) gives 6 DIFFERENT and exit 3. Still in their ports:
+  XtAnalog (2070 lines of check), XtCosm (1841), XtOsc (526), XtSynth (450, the CLI), XtFirmware (229), XtFiles
+  (181), XtEnvelope (100), XtSoloEncoder (81), XtMultiBandPlayer (79), XtSoloVoice (56).
+
 The suite's references against today's engine v666 (2026-12-06, on claude/v665-cleanup; the user's "create a current
   analysis with spectrograms, etc.."; HARDWARE_FIRMWARE.md {#suite-by-xtsynth}): analysis/render_suite.py renders the
   20 references' cases with the XtSynth command line (build/tools/ab/new, after ab.sh) in place of the legacy

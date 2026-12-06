@@ -1546,6 +1546,16 @@ stage time (+0x6c) and the onset level (+0x58).
 - the TVA's level, pan and LFO terms (the plugin uses level 1, centre pan,
   no LFO; velocity stays a linear gain). (Done in v114.)
 
+### The ports' checks in files beside them (2026-12-06, from v667) {#checks-beside-the-ports}
+
+A port's firmware check is taken out of the port's file into `<Port>Check.cpp` beside it, whole inside its
+`XT_*_MAIN` (the user, 2026-12-06: a sibling file is "beside"), as `XtPatchStoreCheck.cpp` already was. `build.sh`
+names the new file where the tree has it, so an older revision still builds. A moved block is new code to the kit's
+hooks, so it is written in functions of one statement a line; what proves the move is the check's output byte for
+byte as before, and an error planted in the port seen DIFFERENT by the moved check.
+
+- v667, `XtLfo.cpp` to `XtLfoCheck.cpp`: `xt_lfo`'s 25 cases identical, its output as before; the port 404 lines to 328.
+
 ### The suite's references against today's engine (2026-12-06, v666) {#suite-by-xtsynth}
 
 The 20 references of `analysis/test_files/sustained` were last scored at v47, with the legacy engine's renderer
