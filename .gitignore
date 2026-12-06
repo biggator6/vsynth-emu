@@ -1,6 +1,6 @@
 # Roland firmware — copyrighted, never commit
 firmware/
-Vsynth_software/
+Vsynth_Software/
 .venv/
 analysis/projects/
 analysis/test_files/fx/

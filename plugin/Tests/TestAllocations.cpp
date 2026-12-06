@@ -1,5 +1,6 @@
 // The program's own operator new and delete, counting for TestAllocations.h (moved from Vc2PlayRun.cpp, v664).
 #include "TestAllocations.h"
+#include <cstdint>
 #include <cstdlib>
 #include <new>
 
@@ -26,6 +27,30 @@ void given(void* p) noexcept {
     std::free(p);
 }
 } // namespace
+
+#if defined(__APPLE__)
+// macOS's allocator calls this, when set, at every malloc, calloc, realloc and free (libmalloc's stack logging hook)
+using MallocLogger = void(uint32_t, uintptr_t, uintptr_t, uintptr_t, uintptr_t, uint32_t);
+extern "C" MallocLogger* malloc_logger;
+
+namespace {
+void heapEvent(uint32_t, uintptr_t, uintptr_t, uintptr_t, uintptr_t, uint32_t) {
+    if (Allocations::counting()) ++Allocations::heapEvents();
+}
+} // namespace
+
+bool Allocations::watchHeap(bool on) {
+    malloc_logger = on ? heapEvent : nullptr;
+    return true;
+}
+#else
+bool Allocations::watchHeap(bool) { return false; }
+#endif
+
+std::atomic<long>& Allocations::heapEvents() {
+    static std::atomic<long> n { 0 };
+    return n;
+}
 
 void* operator new(std::size_t n) { return taken(n); }
 void* operator new[](std::size_t n) { return taken(n); }

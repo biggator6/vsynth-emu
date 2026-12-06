@@ -1546,6 +1546,34 @@ stage time (+0x6c) and the onset level (+0x58).
 - the TVA's level, pan and LFO terms (the plugin uses level 1, centre pan,
   no LFO; velocity stays a linear gain). (Done in v114.)
 
+### The file played without the firmware allocates nothing a block (2026-12-06, v665) {#file-block-allocates-nothing}
+
+The second efficiency finding of research/CLEANUP_REPORT_2026-12-05.md, on the user's "proceed with these cleanup
+items". `playFile` (PluginProcess.cpp), the path processBlock takes with no image, made a `juce::AudioBuffer` each
+block for the file's mono mix: one malloc and one free a block on the audio thread. With rom.2 loaded the path never
+runs.
+
+- The check first, in `VSynthEmuOutputTest` (OutputTest.cpp). Its first form counted news and deletes
+  (TestAllocations.h) and was green on the old code: a `juce::AudioBuffer`'s memory is malloc's, which the program's
+  operator new never sees. So `Allocations::watchHeap` (TestAllocations.cpp) counts the allocator's own calls, by
+  macOS's `malloc_logger`, while a thread counts; `watchHeap(false)` ends it before the program's threads end (left
+  set, the test ended with status 1 and no line: a thread's teardown frees memory through it). On another system
+  `watchHeap` says it can't and the check is not made. Red on the old code for the reason: "the file's blocks should
+  allocate nothing: 78 mallocs and frees" (39 blocks after the note's, 2 each).
+- The fix: the mono block is the processor's `scratch_` (sized in prepareToPlay, as the mono output's right channel
+  is), referred to by a `juce::AudioBuffer` that owns nothing. 6/6.
+- v664's and the VC-2 play test's counts are still news and deletes; what `watchHeap` would say of them is not known.
+- Plant `output-file-allocates` (panel_muts.txt, a new kind `output` in mutate_panel.py): caught.
+- Not done, and why: the report's third finding, PluginParamIds.h's 136 `static const juce::String` as
+  `inline const` for one copy in the plugin. Measured, it is the larger: the VST3's binary 10,823,952 bytes as it
+  stands, 11,680,512 with `inline` (the VC-2's 10,495,024 and 11,351,424); why was not looked
+  into (a guess: a file's unused static copies are dropped, an inline one is not). The header is as it was.
+- `.gitignore` names `Vsynth_Software/` as the folder is spelt (it was `Vsynth_software/`, right only on a file
+  system that ignores case); `git check-ignore` still gives the folder.
+- On the way: once-only refused an edit as repeating ab.sh's checkout of HEAD under `build.nosync/` (the build folder
+  since 2026-12-02; the hook leaves out `build/**`): refusal ea8daeee, marked wrong, workflow-bugs.md; put right by
+  `build.nosync/**` in design/shape.json's `exclude` (the user's "Yes, patch it"; no hook file changed).
+
 ### The V-Synth's controls read by parameters looked up once (2026-12-05, v664) {#controls-read-once}
 
 **The fault** (found reading the project for a clean-up, the user's request of 2026-12-05). processBlock makes

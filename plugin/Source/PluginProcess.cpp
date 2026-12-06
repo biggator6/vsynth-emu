@@ -86,7 +86,10 @@ void VSynthEmuProcessor::playFile(juce::AudioBuffer<float>& buffer, const juce::
 
     // ── Fill a mono source block from the file buffer ─────────────────────────
     // Mix file channels down to mono, then fan back out to every output.
-    juce::AudioBuffer<float> monoIn(1, numSamples);
+    // In the processor's scratch_, not a buffer made each block (v665): no allocation here
+    if ((int)scratch_.size() < numSamples) scratch_.resize((size_t)numSamples);   // normally sized in prepareToPlay
+    float* mono = scratch_.data();
+    juce::AudioBuffer<float> monoIn(&mono, 1, numSamples);   // refers to scratch_, owns nothing
     monoIn.clear();
 
     int remaining = numSamples;

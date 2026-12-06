@@ -9,6 +9,13 @@ struct Allocations {
     static bool& counting();
     // The count since the last take, and none after
     static long take() { return made().exchange(0); }
+    // Every call of the allocator itself while counting, malloc's and free's as well as new's and delete's (v665: a
+    // juce::AudioBuffer's memory is malloc's, which made() never sees).  Counted only where the system's allocator
+    // says its calls: watchHeap() starts it and says whether it can (macOS), so a check that needs it can say so.
+    // watchHeap(false) ends it, which a program does before its threads end: a thread's own teardown frees memory.
+    static bool watchHeap(bool on = true);
+    static std::atomic<long>& heapEvents();
+    static long takeHeap() { return heapEvents().exchange(0); }
 };
 
 // A stretch of this thread counted: from its making to its end

@@ -738,6 +738,17 @@ A project's wave links v600 (2026-11-24, on claude/vsynth-files from vc2-mode dc
   VSynthEmuProjectTest (new, in verify.sh): slot 117 linked to preset 224 loads preset 224's settings (seen red with the
   slot taken for the preset), 11/11. The worktree needed analysis/projects linked for make_inputs.py's w358.bin.
 
+The file played without the firmware allocates nothing a block v665 (2026-12-06, on claude/v665-cleanup from vc2-mode
+  db88602; the user's "proceed with these cleanup items"; HARDWARE_FIRMWARE.md {#file-block-allocates-nothing}):
+  playFile made a juce::AudioBuffer each block, one malloc and one free on the audio thread (a path rom.2 loaded
+  never takes). The check first, in VSynthEmuOutputTest: counting news and deletes it was green on the old code (the
+  buffer's memory is malloc's), so TestAllocations counts the allocator's own calls too (watchHeap, macOS's
+  malloc_logger); then red, 78 mallocs and frees in 39 blocks; the mono block is now the processor's scratch_; 6/6.
+  Plant output-file-allocates (a new kind output) caught. .gitignore's Vsynth_Software/ spelt as the folder. Not
+  done: PluginParamIds.h's names as inline const, measured the larger (the VST3 10,823,952 bytes as it stands,
+  11,680,512 inline), the header as it was; .clang-tidy untracked still (clang-tidy isn't installed here to run it
+  first). once-only's refusal over build.nosync (ea8daeee, wrong) put right in design/shape.json's exclude.
+
 The V-Synth's controls read by parameters looked up once v664 (2026-12-05, on claude/v664-control-reads from vc2-mode
   758427a; the user's "proceed" and "Yes, use tables"; HARDWARE_FIRMWARE.md {#controls-read-once}): every block's
   xtControls looked up each of its about 740 parameters by its ID's text and built many of the IDs first, 2134 news and

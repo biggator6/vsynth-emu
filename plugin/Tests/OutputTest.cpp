@@ -3,6 +3,7 @@
 // spreads through its mix and stays in its effects' feedback until they're reset; step 4.3's v349 found a way for the
 // VC-2's voices to make one (VC2_MODE_PLAN.md, step 4.5's "A NaN sample to the host").
 // Run: VSynthEmuOutputTest <rom.2.bin> (not read: the processor runs with no image).  Exit 0 if every check holds.
+#include "TestAllocations.h"
 #include "TestChecks.h"
 #include "TestMain.h"
 #include "TestWave.h"
@@ -60,8 +61,15 @@ int run(const juce::File&, const juce::File& work) {
     midi.addEvent(juce::MidiMessage::noteOn(1, 60, (juce::uint8)100), 0);
     int notNumbers = 0;
     double peak = 0;
+    const bool heapWatched = Allocations::watchHeap();
+    long made = 0;   // the allocator's calls in the blocks after the note's (v665)
     for (int b = 0; b < kBlocks; ++b) {
-        p.processBlock(buf, midi);
+        Allocations::takeHeap();
+        {
+            const CountingAllocations counting;
+            p.processBlock(buf, midi);
+        }
+        made += b > 0 ? Allocations::takeHeap() : 0;
         midi.clear();
         for (int ch = 0; ch < buf.getNumChannels(); ++ch) {
             const float* x = buf.getReadPointer(ch);
@@ -71,8 +79,11 @@ int run(const juce::File&, const juce::File& work) {
             }
         }
     }
+    Allocations::watchHeap(false);
     check(notNumbers == 0, std::to_string(notNumbers) + " samples out weren't finite numbers");
     check(peak > kHeardAtLeast, "the wave's own samples should still come out (peak " + std::to_string(peak) + ")");
+    if (heapWatched)   // counted where the system's allocator says its calls (macOS)
+        check(made == 0, "the file's blocks should allocate nothing: " + std::to_string(made) + " mallocs and frees");
     return check.summary(std::to_string(odd) + " of the wave's samples not numbers");
 }
 

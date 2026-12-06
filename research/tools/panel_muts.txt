@@ -697,3 +697,5 @@ controls-read-by-name|    ControlReads::Run r(controlReads_, midi_.edits);\n    
 controls-read-list-short|    ControlReads::Run r(apvts, midi_.edits, &controlReads_);\n    readControls(r);\n|    ControlReads::Run r(apvts, midi_.edits, &controlReads_);\n    readControls(r);\n    controlReads_.pop_back();\n|plugin/Source/PluginControlsRead.cpp|midi
 controls-read-id-built|f.put(record, raw([&] { return named(f.name); }));|f.put(record, raw(named(f.name)));|plugin/Source/PluginControlReads.h|midi
 controls-read-list-reordered|    ControlReads::Run r(apvts, midi_.edits, &controlReads_);\n    readControls(r);\n|    ControlReads::Run r(apvts, midi_.edits, &controlReads_);\n    readControls(r);\n    std::swap(controlReads_.front(), controlReads_.back());\n|plugin/Source/PluginControlsRead.cpp|midi
+# v665: the file played with no image allocates nothing a block, by VSynthEmuOutputTest's count of the allocator's calls
+output-file-allocates|juce::AudioBuffer<float> monoIn(&mono, 1, numSamples);|(void)mono;\n    juce::AudioBuffer<float> monoIn(1, numSamples);|plugin/Source/PluginProcess.cpp|output

@@ -193,6 +193,7 @@ ENV={
  'extin':{'_bin':'VSynthEmuExtInTest'},   # the outside input to the EXT IN OSC, the feed and the processor (v207)
  'project':{'_bin':'VSynthEmuProjectTest'},   # a project's own files: its wave links (v600), a patch saved (v602)
  'midi':{'_bin':'VSynthEmuMidiTest'},   # the plugin's MIDI ahead of the firmware's: its edits of the patch (v462)
+ 'output':{'_bin':'VSynthEmuOutputTest'},   # the file played with no image: every sample a number, nothing allocated (v665)
  'vc2play':{'_bin':'VSynthEmuVc2PlayTest'},   # the VC-2 mode's audio against the part driven directly (v455)
  'patch':{'TEST_PATCH_APPLY':'1'},
  'solo-own':{'TEST_PLAYBACK':'3','TEST_NOTE2':'64,30000','_preset':'270','_term':'8','_mode':'auto'},   # encoded again on its own events: a terminator too short to reach its last event
