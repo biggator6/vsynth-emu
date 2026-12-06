@@ -738,6 +738,14 @@ A project's wave links v600 (2026-11-24, on claude/vsynth-files from vc2-mode dc
   VSynthEmuProjectTest (new, in verify.sh): slot 117 linked to preset 224 loads preset 224's settings (seen red with the
   slot taken for the preset), 11/11. The worktree needed analysis/projects linked for make_inputs.py's w358.bin.
 
+The two unbuilt tool blocks deleted v669 (2026-12-06, on claude/v665-cleanup; the user's "Delete them"):
+  XtSoloVoice.cpp's XT_SOLO_MAIN (xt_solo, the SOLO player on EmuSolo.java's inputs, v44) and XtMultiBandPlayer.cpp's
+  XT_MBPLAYER_MAIN (xt_mbplay, on EmuBacking.java's), neither a firmware check and neither built by any script; in
+  history at 886137a. The ports 870 lines to 812 and 1342 to 1261. XtSoloVoice's trace member stays, with nothing
+  setting it now. mutate_tone.py --changed HEAD: planted 246, missed 0, errors 0; mutate_vc2.py --changed HEAD none
+  of its; verify.sh clean (A/B 4/4 identical, every plugintest bit-identical, patch apply 450125 checks 0 failed,
+  auval 763 and 1333). research/ghidra_scripts/README.md's "native xt_solo CLI" is that history now.
+
 The old analysis output out of the tree v668 (2026-12-06, on claude/v665-cleanup; the user's "Yes, remove it", after
   v666's current analysis): git rm of analysis/results' 53 and analysis/plugin_outputs' 45 run folders of the legacy
   engine (the baselines, lpc, pv and hybrid_v1 to v47) and analysis/'s seven loose comparison PNGs, 1660 files; their
