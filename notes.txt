@@ -738,6 +738,15 @@ A project's wave links v600 (2026-11-24, on claude/vsynth-files from vc2-mode dc
   VSynthEmuProjectTest (new, in verify.sh): slot 117 linked to preset 224 loads preset 224's settings (seen red with the
   slot taken for the preset), 11/11. The worktree needed analysis/projects linked for make_inputs.py's w358.bin.
 
+The old analysis output out of the tree v668 (2026-12-06, on claude/v665-cleanup; the user's "Yes, remove it", after
+  v666's current analysis): git rm of analysis/results' 53 and analysis/plugin_outputs' 45 run folders of the legacy
+  engine (the baselines, lpc, pv and hybrid_v1 to v47) and analysis/'s seven loose comparison PNGs, 1660 files; their
+  report pages and the untracked folders on disk went with them. Kept: the scripts, test_files, projects,
+  plugin_outputs/RECORDING_GUIDE.md, results/.gitignore, and v666's run on disk (xt_v665, not in git). analysis/ on
+  disk 2.6 GB to 92 MB. The history still holds every file (v47's scores: git show 672c1d6~1:analysis/results/
+  hybrid_v47/batch_20261029_222958.json), so a clone is as large as before. ARCHITECTURE.md, RECORDING_GUIDE.md and
+  older notes name runs that are now only in history. No code changed.
+
 The LFO's check out of its port v667 (2026-12-06, on claude/v665-cleanup; the user's "Harness code - sibling file is
   'beside'.. approved"; HARDWARE_FIRMWARE.md {#checks-beside-the-ports}): XtLfo.cpp's XT_LFO_MAIN block is
   XtLfoCheck.cpp (the old copy out first; XtLfo.cpp 404 lines to 328), build.sh's xt_lfo line taking it where the tree

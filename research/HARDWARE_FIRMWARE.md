@@ -1575,6 +1575,10 @@ shows it: the reference is a plain 220 Hz tone, SOLO at Formant 0 keeps the 440 
 sine cases say nothing about the ports until the references' patch is known. Output on disk, not in git:
 `analysis/plugin_outputs/xt_v665`, `analysis/results/xt_v665`.
 
+v668 (the user's "Yes, remove it", 2026-12-06): the legacy engine's runs (results' 53 folders, plugin_outputs' 45, the
+seven loose PNGs, 1660 files) are out of the tree and off the disk, in history only; a document that names one of
+them (ARCHITECTURE.md's score history, notes.txt) points at history.
+
 ### The file played without the firmware allocates nothing a block (2026-12-06, v665) {#file-block-allocates-nothing}
 
 The second efficiency finding of research/CLEANUP_REPORT_2026-12-05.md, on the user's "proceed with these cleanup
