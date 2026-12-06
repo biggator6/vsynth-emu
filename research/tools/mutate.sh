@@ -128,7 +128,11 @@ elif [ "$PORT" = midi ]; then      # rom.2's edits of the patch from MIDI agains
 elif [[ "$PORT" =~ ^vc2 ]]; then   # rom.4's ports, on rom.4 (mutate_vc2ports.sh, v220)
     vc2Port "$PORT"
 elif [ "$PORT" = enc ]; then       # XtSoloEncoder, on the xt_enc waves of fcheck's baseline; [cases] is not used
-    F=XtSoloEncoder.cpp; D=XT_ENCODER_MAIN; L=("$S/XtFirmware.cpp" "$S/XtMultiBandPlayer.cpp" "$S/XtSoloVoice.cpp" "$S/Sh4Interp.cpp"); EXTRA=(-ffp-contract=off)
+    F=XtSoloEncoder.cpp
+    D=XT_ENCODER_MAIN
+    EXTRA=(-ffp-contract=off)
+    L=("$S/XtSoloEncoderCheck.cpp" "$S/XtFirmware.cpp" "$S/XtMultiBandPlayer.cpp" "$S/XtSoloVoice.cpp")   # its check, v670
+    L+=("$S/Sh4Interp.cpp")
 elif [[ "$PORT" =~ ^(files|$FILEPORTS)$ ]]; then
     # XtFiles, or with PORT=wavefile XtWaveFile (a wave's chunks), with PORT=diskimage XtDiskImage (the firmware's disk
     # image), with PORT=patchstore XtPatchStore (the store's layout), against fcheck's baseline of xt_files; [cases] is

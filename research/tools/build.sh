@@ -127,10 +127,10 @@ source "$REPO/research/tools/build_midi.sh"   # xt_midi, rom.2's edits of the pa
 cc -DXT_OSC_MAIN XtOsc.cpp XtEnvelope.cpp "${FW[@]}" XtMultiBandPlayer.cpp "${SH4[@]}" -o "$O/xt_osc" &
 [ -f XtCosm.cpp ] && cc -DXT_COSM_MAIN XtCosm.cpp XtOsc.cpp XtEnvelope.cpp "${SH4[@]}" -o "$O/xt_cosm" &
 cc -DXT_LFO_MAIN XtLfo.cpp $( [ -f XtLfoCheck.cpp ] && echo XtLfoCheck.cpp ) "${SH4[@]}" -o "$O/xt_lfo" &   # its check's own file from v667
-cc -DXT_ENV_MAIN XtEnvelope.cpp "${SH4[@]}" -o "$O/xt_env" &
+cc -DXT_ENV_MAIN XtEnvelope.cpp $( [ -f XtEnvelopeCheck.cpp ] && echo XtEnvelopeCheck.cpp ) "${SH4[@]}" -o "$O/xt_env" &   # v670
 cc -ffp-contract=off -DXT_FW_MAIN "${FW[@]}" "${SH4[@]}" XtMultiBandPlayer.cpp XtSoloVoice.cpp -o "$O/xt_fw" &
-cc -ffp-contract=off -DXT_ENCODER_MAIN XtSoloEncoder.cpp "${FW[@]}" XtMultiBandPlayer.cpp XtSoloVoice.cpp \
-   "${SH4[@]}" -o "$O/xt_enc" &
+cc -ffp-contract=off -DXT_ENCODER_MAIN $( [ -f XtSoloEncoderCheck.cpp ] && echo XtSoloEncoderCheck.cpp ) "${FW[@]}" \
+   XtSoloEncoder.cpp XtMultiBandPlayer.cpp XtSoloVoice.cpp "${SH4[@]}" -o "$O/xt_enc" &
 [ -f XtAnalog.cpp ] && cc -DXT_ANALOG_MAIN XtAnalog.cpp XtOsc.cpp XtCosm.cpp XtEnvelope.cpp "${FW[@]}" \
    XtMultiBandPlayer.cpp XtSoloVoice.cpp "${SH4[@]}" -o "$O/xt_analog" &
 cc -DXT_SYNTH_MAIN XtSynth.cpp XtSoloEncoder.cpp XtSoloVoice.cpp XtLinearPlayer.cpp XtLitePlayer.cpp XtMultiBandPlayer.cpp XtEnvelope.cpp XtLfo.cpp XtOsc.cpp \

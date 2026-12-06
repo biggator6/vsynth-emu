@@ -1555,6 +1555,13 @@ hooks, so it is written in functions of one statement a line; what proves the mo
 byte as before, and an error planted in the port seen DIFFERENT by the moved check.
 
 - v667, `XtLfo.cpp` to `XtLfoCheck.cpp`: `xt_lfo`'s 25 cases identical, its output as before; the port 404 lines to 328.
+- v670, `XtEnvelope.cpp` to `XtEnvelopeCheck.cpp` (405 lines to 303) and `XtSoloEncoder.cpp` to
+  `XtSoloEncoderCheck.cpp` (1228 to 1145): `xt_env`'s and `xt_enc`'s output as before on fcheck's cases. What checks
+  share is `XtCheckCalls.h` (`xtCheckCall`, `xtCheckFloat`, `xtCheckInt`), which a new check starts from.
+- v669: `XtSoloVoice.cpp`'s `xt_solo` and `XtMultiBandPlayer.cpp`'s `xt_mbplay` were tools no script built, not
+  checks: deleted (the user's "Delete them"), in history at 886137a.
+- Still in their ports: `XtAnalog` (2070 lines of check), `XtCosm` (1841), `XtOsc` (526), `XtSynth` (450, the
+  command line `ab.sh` builds), `XtFirmware` (229), `XtFiles` (181).
 
 ### The suite's references against today's engine (2026-12-06, v666) {#suite-by-xtsynth}
 

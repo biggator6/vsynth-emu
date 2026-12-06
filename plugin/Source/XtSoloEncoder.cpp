@@ -19,7 +19,7 @@
 // Reference: research/HARDWARE_FIRMWARE.md ("The XT's own SOLO encoder,
 // emulated"; "The SOLO encoder against the firmware's", v112; "The SOLO encoder's
 // stereo mode", v113).  Its check is
-// XT_ENCODER_MAIN below (xt_enc in fcheck).
+// XtSoloEncoderCheck.cpp (XT_ENCODER_MAIN: xt_enc in fcheck; its own file from v670).
 
 #include "XtSoloEncoder.h"
 #include "XtSwitches.h"
@@ -1143,86 +1143,3 @@ std::vector<XtRecord> xtSoloEncode(const int16_t* x, int n, int channels, std::v
     std::fesetround(saved);
     return out;
 }
-
-#ifdef XT_ENCODER_MAIN
-#include "XtFirmware.h"
-#include <cstdio>
-#include <string>
-// xt_enc <rom.2.bin> <samp.bin (int16 LE)> [stereo] : prints "start len info"
-// (1/16 sample).  "stereo": interleaved L/R, in the XT's stereo mode.
-// xt_enc <rom.2.bin> cmp <samp.bin[:2]> ... : against the firmware's encoder (rom.2
-// run in the interpreter), every record of each wave; :2 is stereo, the firmware's
-// mode 3.  A wave the firmware has no result for (it reads outside memory: see
-// spreadDrift) is said so, and the port's records still have to tile it.  Records can
-// hide a filter's rounding, so its memory is compared too (xtSoloEncode's trace): said
-// only when it differs.
-static std::vector<int16_t> readWave(const char* path, int channels) {
-    std::vector<int16_t> x;
-    FILE* f = std::fopen(path, "rb");
-    if (!f) return x;
-    int16_t s[2];
-    while (std::fread(s, 2, (size_t)channels, f) == (size_t)channels) x.insert(x.end(), s, s + channels);
-    std::fclose(f);
-    return x;
-}
-// From 0 with no gap, nothing going backward, up to the end of the wave at least.
-static bool tiles(const std::vector<XtRecord>& r, int n) {
-    if (r.empty()) return true;
-    if (r[0].start16 != 0) return false;
-    for (size_t i = 0; i < r.size(); ++i) {
-        if (r[i].len16 < 0) return false;
-        if (i + 1 < r.size() && r[i + 1].start16 != r[i].start16 + r[i].len16) return false;
-    }
-    return r.back().start16 + r.back().len16 >= n * 16;
-}
-static void compareWave(const std::string& spec) {
-    const size_t colon = spec.rfind(":2");
-    const bool stereo = colon != std::string::npos && colon + 2 == spec.size();
-    const std::string path = stereo ? spec.substr(0, colon) : spec;
-    const int channels = stereo ? 2 : 1;
-    const std::vector<int16_t> x = readWave(path.c_str(), channels);
-    if (x.empty()) { std::printf("enc %s: cannot read\n", spec.c_str()); return; }
-    const int frames = (int)x.size() / channels;
-    std::vector<uint64_t> portMem, fwMem;
-    const std::vector<XtRecord> port = xtSoloEncode(x.data(), frames, channels, &portMem);
-    std::vector<XtRecord> fw;
-    const char* tile = tiles(port, frames) ? "" : ", PORT DOES NOT TILE THE WAVE";
-    if (!xtFwSoloEncode(x.data(), frames, fw, channels, &fwMem)) {
-        std::printf("enc %s: firmware has no result, port %zu records%s\n", spec.c_str(), port.size(), tile);
-        return;
-    }
-    size_t diff = 0, first = port.size();
-    const size_t both = std::min(port.size(), fw.size());
-    for (size_t i = both; i-- > 0;)
-        if (port[i].start16 != fw[i].start16 || port[i].len16 != fw[i].len16 || port[i].info != fw[i].info) { ++diff; first = i; }
-    if (diff == 0 && port.size() == fw.size()) {
-        size_t step = 0;
-        while (step < portMem.size() && step < fwMem.size() && portMem[step] == fwMem[step]) ++step;
-        std::string mem;
-        if (step < portMem.size() || step < fwMem.size())
-            mem = ", MEMORY DIFFERENT from step " + std::to_string(step) + " (port " + std::to_string(portMem.size()) + " steps, firmware " + std::to_string(fwMem.size()) + ")";
-        std::printf("enc %s: %zu records identical%s%s\n", spec.c_str(), fw.size(), mem.c_str(), tile);
-        return;
-    }
-    if (first == port.size()) first = both;
-    std::printf("enc %s: port %zu, firmware %zu records, %zu different, first at %zu", spec.c_str(), port.size(), fw.size(), diff, first);
-    if (first < both)
-        std::printf(": port %d %d 0x%x, firmware %d %d 0x%x", port[first].start16, port[first].len16, port[first].info, fw[first].start16, fw[first].len16, fw[first].info);
-    std::printf("%s\n", tile);
-}
-int main(int argc, char** argv) {
-    if (argc < 3) { std::fprintf(stderr, "usage: %s V-SynthXT.rom.2.bin samp.bin [stereo] | cmp samp.bin[:2] ...\n", argv[0]); return 1; }
-    if (!xtLoadTables(argv[1])) { std::fprintf(stderr, "cannot read the low-pass table from %s\n", argv[1]); return 1; }
-    if (std::string(argv[2]) == "cmp") {
-        if (!xtFwOpen(argv[1])) return 1;
-        for (int a = 3; a < argc; ++a) { compareWave(argv[a]); std::fflush(stdout); }
-        return 0;
-    }
-    const int channels = argc > 3 && std::string(argv[3]) == "stereo" ? 2 : 1;
-    const std::vector<int16_t> x = readWave(argv[2], channels);
-    if (x.empty()) return 1;
-    for (const XtRecord& r : xtSoloEncode(x.data(), (int)x.size() / channels, channels))
-        std::printf("%d\t%d\t%d\n", r.start16, r.len16, r.info);
-    return 0;
-}
-#endif

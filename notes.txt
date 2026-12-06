@@ -738,6 +738,17 @@ A project's wave links v600 (2026-11-24, on claude/vsynth-files from vc2-mode dc
   VSynthEmuProjectTest (new, in verify.sh): slot 117 linked to preset 224 loads preset 224's settings (seen red with the
   slot taken for the preset), 11/11. The worktree needed analysis/projects linked for make_inputs.py's w358.bin.
 
+The envelope's and the SOLO encoder's checks out of their ports v670 (2026-12-06, on claude/v665-cleanup; the user's
+  "proceed with the envelope and encoder harnesses"; HARDWARE_FIRMWARE.md {#checks-beside-the-ports}):
+  XtEnvelope.cpp's XT_ENV_MAIN block is XtEnvelopeCheck.cpp (the port 405 lines to 303) and XtSoloEncoder.cpp's
+  XT_ENCODER_MAIN block XtSoloEncoderCheck.cpp (1228 to 1145), the old copies out first, each in functions as the
+  kit's hooks ask. What two checks need is XtCheckCalls.h: xtCheckCall (a firmware call that says which one failed),
+  xtCheckFloat, xtCheckInt (an argument by from_chars, where the blocks used atoi, which lesson-checks refuses: an
+  argument that is not a number now gets the usage line); XtLfoCheck.cpp takes the first two in place of its own.
+  build.sh's xt_env and xt_enc lines and mutate.sh's PORT=enc take the new files. Before and after on fcheck's cases
+  (xt_env conv and its six envelopes, xt_enc cmp on 279 waves, the records of two, the usage lines): the output byte
+  for byte the same; xt_lfo's too.
+
 The two unbuilt tool blocks deleted v669 (2026-12-06, on claude/v665-cleanup; the user's "Delete them"):
   XtSoloVoice.cpp's XT_SOLO_MAIN (xt_solo, the SOLO player on EmuSolo.java's inputs, v44) and XtMultiBandPlayer.cpp's
   XT_MBPLAYER_MAIN (xt_mbplay, on EmuBacking.java's), neither a firmware check and neither built by any script; in

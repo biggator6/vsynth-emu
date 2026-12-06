@@ -4,7 +4,7 @@
 // comes every clockTicks ticks, some of them late, so that the time between clocks moves.
 #ifdef XT_LFO_MAIN
 #include "XtLfo.h"
-#include "Sh4Interp.h"
+#include "XtCheckCalls.h"
 #include <bit>
 #include <cstdio>
 #include <cstring>
@@ -35,14 +35,12 @@ constexpr uint32_t kRam = 0x8C000000, kLfo = kRam, kPrm = kRam + 0x200, kSp = kR
 
 // The float the firmware's LFO holds at an offset
 float lfoFloat(Sh4& c, uint32_t offset) {
-    return std::bit_cast<float>(c.rd32(kLfo + offset));
+    return xtCheckFloat(c, kLfo + offset);
 }
 
-// A firmware call that must not fail: says which one did
+// A firmware call on the check's stack that must not fail
 bool fw(Sh4& c, uint32_t at, std::initializer_list<uint32_t> args, const char* what) {
-    if (c.call(at, args, kSp)) return true;
-    std::fprintf(stderr, "%s: %s\n", what, c.error().c_str());
-    return false;
+    return xtCheckCall(c, at, args, kSp, what);
 }
 
 // The firmware's LFO made and its note-on run with the case's settings; the seed its constructor drew
