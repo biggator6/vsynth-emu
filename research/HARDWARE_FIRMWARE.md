@@ -1546,6 +1546,25 @@ stage time (+0x6c) and the onset level (+0x58).
 - the TVA's level, pan and LFO terms (the plugin uses level 1, centre pan,
   no LFO; velocity stays a linear gain). (Done in v114.)
 
+### The suite's references against today's engine (2026-12-06, v666) {#suite-by-xtsynth}
+
+The 20 references of `analysis/test_files/sustained` were last scored at v47, with the legacy engine's renderer
+(`analysis/variphrase_render`, its sources removed in v191). `analysis/render_suite.py` now renders them with the
+XtSynth command line (`build/tools/ab/new`, the tree's own build by `ab.sh`), each case as knob values from the ports'
+laws: Time by `xtOscTime` (speed 1 + knob/20: 2x +20, 4x +60, half −10), Formant by `xtOscFormant` (the "max" cases
+the knob's end, 63; +4 st 21), pitch by the key against Original Key 60, SOLO Energy 28; the voice and the sine SOLO,
+the chord ENSEMBLE, the drum BACKING. These are the suite's assumptions about how the references were made, not
+settings read from the XT.
+
+Scored by `batch_test.py` (metric v6), v665's source: 76.8 of 100, as v47's 76.8. By source: the chord's three within
+0.6 of v47's (87.1 to 89.5), the voice's seven 0.8 to 4.3 lower (70.4 to 86.8), the drum's four 0.7 to 4.4 higher
+(76.9 to 84.8). The sine's six moved far both ways (formant ±max +23.5 and +16.7, pitch +7 +19.2, pitch −12 −37.2,
+the two Time cases −10): the legacy renderer routed a sine its own way, and the sine references were already marked
+suspect (ARCHITECTURE.md: their formant an octave low with the Formant knob at 0, a re-record pending). The −12 case
+shows it: the reference is a plain 220 Hz tone, SOLO at Formant 0 keeps the 440 Hz peak over a 220 Hz pitch. So the
+sine cases say nothing about the ports until the references' patch is known. Output on disk, not in git:
+`analysis/plugin_outputs/xt_v665`, `analysis/results/xt_v665`.
+
 ### The file played without the firmware allocates nothing a block (2026-12-06, v665) {#file-block-allocates-nothing}
 
 The second efficiency finding of research/CLEANUP_REPORT_2026-12-05.md, on the user's "proceed with these cleanup

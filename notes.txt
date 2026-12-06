@@ -738,6 +738,15 @@ A project's wave links v600 (2026-11-24, on claude/vsynth-files from vc2-mode dc
   VSynthEmuProjectTest (new, in verify.sh): slot 117 linked to preset 224 loads preset 224's settings (seen red with the
   slot taken for the preset), 11/11. The worktree needed analysis/projects linked for make_inputs.py's w358.bin.
 
+The suite's references against today's engine v666 (2026-12-06, on claude/v665-cleanup; the user's "create a current
+  analysis with spectrograms, etc.."; HARDWARE_FIRMWARE.md {#suite-by-xtsynth}): analysis/render_suite.py renders the
+  20 references' cases with the XtSynth command line (build/tools/ab/new, after ab.sh) in place of the legacy
+  renderer removed in v191, each case as knobs from the ports' laws; batch_test.py then scores them: 76.8 of 100 at
+  v665's source, as v47's 76.8 (chord, voice and drum within 4.4 a case; the sine's six far off both ways, their
+  references already marked suspect). Run: .venv/bin/python3 analysis/render_suite.py analysis/plugin_outputs/<name>,
+  then batch_test.py --ref-dir analysis/test_files --plugin-dir that --output analysis/results/<name>. Output on
+  disk (plugin_outputs/xt_v665, results/xt_v665), not in git. No plugin code changed.
+
 The file played without the firmware allocates nothing a block v665 (2026-12-06, on claude/v665-cleanup from vc2-mode
   db88602; the user's "proceed with these cleanup items"; HARDWARE_FIRMWARE.md {#file-block-allocates-nothing}):
   playFile made a juce::AudioBuffer each block, one malloc and one free on the audio thread (a path rom.2 loaded
