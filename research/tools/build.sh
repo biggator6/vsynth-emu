@@ -100,7 +100,7 @@ cc -ffp-contract=off -DXT_FW_MAIN "${FW[@]}" "${SH4[@]}" XtMultiBandPlayer.cpp X
    $( [ -f XtFirmwareCheck.cpp ] && echo XtFirmwareCheck.cpp XtFirmwareCompare.cpp ) &   # the program's own files, v672
 cc -ffp-contract=off -DXT_ENCODER_MAIN $( [ -f XtSoloEncoderCheck.cpp ] && echo XtSoloEncoderCheck.cpp ) "${FW[@]}" \
    XtSoloEncoder.cpp XtMultiBandPlayer.cpp XtSoloVoice.cpp "${SH4[@]}" -o "$O/xt_enc" &
-[ -f XtAnalog.cpp ] && cc -DXT_ANALOG_MAIN XtAnalog.cpp XtOsc.cpp XtCosm.cpp XtEnvelope.cpp "${FW[@]}" \
+[ -f XtAnalog.cpp ] && cc -DXT_ANALOG_MAIN XtAnalog.cpp "${ANAK[@]}" XtOsc.cpp XtCosm.cpp XtEnvelope.cpp "${FW[@]}" \
    XtMultiBandPlayer.cpp XtSoloVoice.cpp "${SH4[@]}" -o "$O/xt_analog" &
 cc -DXT_SYNTH_MAIN XtSynth.cpp XtSoloEncoder.cpp XtSoloVoice.cpp XtLinearPlayer.cpp XtLitePlayer.cpp XtMultiBandPlayer.cpp XtEnvelope.cpp XtLfo.cpp XtOsc.cpp \
    $( [ -f XtCosm.cpp ] && echo XtCosm.cpp ) $( [ -f XtAnalog.cpp ] && echo XtAnalog.cpp ) "${FW[@]}" \

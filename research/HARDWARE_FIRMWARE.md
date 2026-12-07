@@ -1611,7 +1611,28 @@ byte as before, and an error planted in the port seen DIFFERENT by the moved che
   (14 exit 3; the one in the section's pitch helper is reached by neither, exit 0; the Frequency Shifter's
   crashes both alike). The kit's hooks refused the move as it stood (functions over 50 statements, like runs,
   repeats inside the moved text): patched on the user's "Patch the hooks" (KWB-170, `workflow-bugs.md`).
-- Still in its port: `XtAnalog` (2070 lines of check).
+- v676, `XtAnalog.cpp`'s `xt_analog` (3749 lines to 1679), the last: one `main` of about 2050 lines whose passes
+  share its variables. Its 89 declarations are the members of `XtAnalogCheckRig` (`XtAnalogCheckRig.h`) under the
+  same names and in main's order (each address still follows from the ones before), its 47 lambdas member
+  functions of `XtAnalogCheck` (`XtAnalogCheck.h`) and its statements 22 passes run from a table in main's order;
+  the lines as they stood, put together by a script. The files: `XtAnalogCheck.cpp` (main, the converter),
+  `XtAnalogVoiceCheck.cpp` and `XtAnalogVoiceCaseCheck.cpp` (one voice), `XtAnalogToneCheck.cpp` and
+  `XtAnalogToneCaseCheck.cpp` (both voices in a tone), `XtAnalogOrderCheck.cpp` (the note-ons' order, X-MOD),
+  `XtAnalogModCheck.cpp`, `XtAnalogStructCheck.cpp` and `XtAnalogStructCaseCheck.cpp` (the Structure Types),
+  `XtAnalogPcmCheck.cpp` and `XtAnalogPcmCaseCheck.cpp` (PCM on OSC 2), `XtAnalogFlagCheck.cpp` (the stereo
+  flag). The port gave up what the check reached inside it: the calibration's system parameters' IDs are
+  `XtAnalogSys.h` (out of XtAnalog.cpp's own namespace), and the check reads and sets a value by `xtAnalogSys` and
+  `xtAnalogSetSys` where it wrote the port's table. Changed with it: the two loops that run the LA waveforms on
+  other Tones and Tone KFs are one function, `laTones`, drawing the same random numbers; the cases' count that is
+  not a number is exit 2; XT_ANALOG_ONLY and XT_ANALOG_SEED through `XtSwitches.h`; the denormals by
+  `xtf::flushDenormals`; a failed system update says its address too; the check object is on the heap (main's
+  static waves and voices are its members). `build.sh` (ANAK in `build_lists.sh`) and `mutate.sh`'s four analog
+  ports take the files. Proof: the output byte for byte as before on 300 and 3000 cases, the PCM pass alone, the
+  usage line, and with XT_ANALOG_SEED=777, a run that ends in exit 3 with its lines of differences (see below),
+  the same from both; and planted errors under the old program and the new (the commit's message has the count).
+- Seen on the way, not looked into: at XT_ANALOG_SEED=777 and 200 cases xt_analog reports differences (exit 3),
+  from the program as it stood before this version as well. The baseline's seed, 12345, is clean.
+- Every port's check is now in files beside it.
 
 ### The suite's references against today's engine (2026-12-06, v666) {#suite-by-xtsynth}
 

@@ -762,6 +762,15 @@ xt_cosm's check out of XtCosm.cpp v675 (2026-12-07, on claude/v665-cleanup; the 
   (1196 planted, 0 missed, 0 errors) and vc2-mode fast-forwarded to v674 (09a5f34), the tree verify.sh passed at
   v674. The kit's hooks patched on the way, on the user's word: KWB-169 (lesson-checks, a moved line hit twice) and
   KWB-170 (code-shape, template-law, once-only: moved code cut into parts stands), workflow-bugs.md.
+xt_analog's check out of XtAnalog.cpp v676 (2026-12-07, on claude/v665-cleanup; the same word of the user's;
+  HARDWARE_FIRMWARE.md {#checks-beside-the-ports}): the XT_ANALOG_MAIN block, one main of about 2050 lines, is
+  XtAnalogCheckRig (XtAnalogCheckRig.h: main's variables as members, in main's order) and XtAnalogCheck
+  (XtAnalogCheck.h: main's lambdas as member functions, its statements as 22 passes run from a table), in
+  XtAnalogCheck.cpp and eleven XtAnalog*Check.cpp files by pass; XtAnalog.cpp 3749 lines to 1679. The calibration's
+  system parameters' IDs are XtAnalogSys.h, and the check reads and sets them by xtAnalogSys and xtAnalogSetSys.
+  The LA Tones' two loops are one function; a cases' count that is not a number is exit 2; the switches through
+  XtSwitches.h. Every port's check is now beside it. Seen, not looked into: XT_ANALOG_SEED=777 at 200 cases ends
+  in exit 3, before this version too. KWB-170 continued: dispatch-once takes a moved switch (workflow-bugs.md).
   mutate_tone.py --changed HEAD (XtSynth.cpp's): planted 187, missed 0, errors 0; mutate_vc2.py --changed HEAD none of
   its. verify.sh clean (fcheck as baseline, A/B 4/4 identical, the plugin and its tests built with PluginTest's change,
   every plugintest bit-identical, patch apply 450125 checks 0 failed, auval 763 and 1333).

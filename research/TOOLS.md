@@ -100,7 +100,7 @@ Moved here as they stood from CLAUDE.md (2026-11-23, the user's "Yes, all five")
   and its cases in the binding, note-on, start values, block copy, update and
   buffer allocator.
 - `mutate.sh <name> <old> <new> [cases] [pattern]`: builds xt_cosm with one
-  deliberate error in XtCosm.cpp (its check's files, `XtCosm*Check.cpp` from v675, beside it; `PORT=analog`: xt_analog, XtAnalog.cpp;
+  deliberate error in XtCosm.cpp (its check's files, `XtCosm*Check.cpp` from v675, beside it; xt_analog's, `XtAnalog*Check.cpp` from v676, with each analog port; `PORT=analog`: xt_analog, XtAnalog.cpp;
   `PORT=analogcosm`: xt_analog, XtCosm.cpp; `PORT=analogband`: xt_analog, XtMultiBandPlayer.cpp;
   `PORT=analogfw`: xt_analog, XtFirmware.cpp; `PORT=tone`: xt_tone, XtSynth.cpp;
   `PORT=tonecosm`: xt_tone, XtCosm.cpp; `PORT=toneanalog`: xt_tone, XtAnalog.cpp;

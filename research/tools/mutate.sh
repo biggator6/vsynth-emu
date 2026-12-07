@@ -196,6 +196,11 @@ else
         [ -f "$f" ] && L+=("$f")
     done
 fi
+if [ "${D:-}" = XT_ANALOG_MAIN ]; then   # xt_analog's check, out of XtAnalog.cpp (v676), whichever port is planted
+    for f in "$S"/XtAnalog*Check.cpp; do
+        [ -f "$f" ] && L+=("$f")
+    done
+fi
 # The machine XtFirmware's routines run on (v175) and the interpreter's setup they call (its own file from v197) are
 # built wherever they are, the setup unless a port lists it; the tone port has both among its PARTS
 if [ -z "$TF" ] && { [ "$F" = XtFirmware.cpp ] || [[ " ${L[*]} " == *"/XtFirmware.cpp "* ]]; }; then
