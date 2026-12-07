@@ -1612,9 +1612,13 @@ includes 781 of 781 files. The tool's fault is left as it is (a worktree under `
 GitHub's master (2668c91..85b38b5, ls-remote 85b38b5), local master and vc2-mode fast-forwarded to it; the push's
 Windows VST3 run is 47925122493, started, not read here.
 
-**Left for the user's word:** release.yml run by hand with 0.1.3 (a draft; a start from here was refused by the
-session's permission check, so it is the user's to start or allow), the draft's zips read by releasecheck.py, and
-publishing.
+**The run** (2026-12-07, the user's "Try it again"). The push's Windows VST3 run 47925122493 green. release.yml with
+0.1.3, run 47926187546: every job green; a draft release, tag v0.1.3 at 85b38b5, not a pre-release, with
+`V-Synth-Emu-0.1.3-macOS.zip` (29,664,291 bytes) and `V-Synth-Emu-0.1.3-Windows-VST3.zip` (9,669,834 bytes). The zips
+read by releasecheck.py (`--version 0.1.3 --rev 85b38b5`, its selftest first: the planted window and string seen):
+2 zips, 0 misses; no firmware by name, size, bytes or strings; every binary's build v679 85b38b5; the Mac binaries
+x86_64 and arm64, minos 11.0, the Windows ones PE32+ x86-64 DLLs; each Info.plist's versions 0.1.3; the documents as
+85b38b5's, README.md its RELEASE_NOTES.md. Not published, which waits for the user's word.
 
 ### Save Wave in a project: the next slot, and the OSC on what was saved (2026-12-07, v678) {#wave-save-slot}
 

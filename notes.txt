@@ -777,7 +777,9 @@ Release 0.1.3 prepared v679 (2026-12-07, on claude/v665-cleanup; the user's "pre
   Pushed 2026-12-07 on the user's "Full verify, then push": verify.sh --full clean on 85b38b5 in a clean worktree
   (build/wt-v679; fcheck as baseline, 193 of 193 sections; windows iterators 427/427 and includes 781/781 run by hand,
   the tools finding no sources under the build link's resolved path), GitHub's master 2668c91..85b38b5, local master
-  and vc2-mode with it; Windows VST3 run 47925122493 started. release.yml still not run.
+  and vc2-mode with it; Windows VST3 run 47925122493 green. release.yml with 0.1.3 on the user's "Try it again", run
+  47926187546, all green: a draft v0.1.3 at 85b38b5, its two zips read clean by releasecheck.py (0 misses, build v679
+  85b38b5, versions 0.1.3). Not published: waits for the user's word.
 Save Wave in a project: the next slot, and the OSC on what was saved v678 (2026-12-07, on claude/v665-cleanup; the
   user's "Yes, fix it"; HARDWARE_FIRMWARE.md {#wave-save-slot}): the WAVE page's Save Wave... offered "NNN name
   edit.wav" beside a project's wave, the original's slot, which a patch's load found first, and left the OSC on the
