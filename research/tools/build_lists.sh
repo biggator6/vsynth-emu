@@ -4,6 +4,8 @@
 FW=(XtFirmware.cpp $( [ -f XtFwMachine.cpp ] && echo XtFwMachine.cpp ))   # the routines and their machine (v175 on)
 FW+=($( [ -f XtFwEncode.cpp ] && echo XtFwEncode.cpp XtFwEvents.cpp ))   # the encodes, out of XtFirmware.cpp (v481)
 SH4=(Sh4Interp.cpp $( [ -f Sh4Setup.cpp ] && echo Sh4Setup.cpp ))   # the interpreter and its setup (v197 on)
+# the XtSynth command line, out of XtSynth.cpp (v674)
+SYNK=($( [ -f XtSynthCli.cpp ] && echo XtSynthCli.cpp XtSynthCliKnobs.cpp XtSynthCliCosm.cpp ))
 # xt_osc's check, out of XtOsc.cpp (v673)
 OSCK=($( [ -f XtOscCheck.cpp ] && echo XtOscCheck.cpp XtOscPitchCheck.cpp XtOscPortaCheck.cpp ))
 # V-Synth's files: patches, a wave's chunks, and the firmware's disk image (its own file from v177 on); the patch store's

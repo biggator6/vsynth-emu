@@ -20,6 +20,7 @@ have() {
 }
 # synth <source dir> <binary> [more clang++ flags]
 synth() { (cd "$1" && cc "${@:3}" XtSynth.cpp $(have XtSynthRom.cpp) \
+           $(have XtSynthCli.cpp XtSynthCliKnobs.cpp XtSynthCliCosm.cpp) \
            XtSoloEncoder.cpp XtSoloVoice.cpp XtMultiBandPlayer.cpp XtEnvelope.cpp XtLfo.cpp XtOsc.cpp \
            $(have XtLinearPlayer.cpp XtLitePlayer.cpp XtCosm.cpp XtAnalog.cpp) XtFirmware.cpp $(have XtFwMachine.cpp) \
            $(have XtSynthArp.cpp XtArpeggio.cpp XtArpeggioStep.cpp XtArpeggioMotifs.cpp XtTempoTicks.cpp) \

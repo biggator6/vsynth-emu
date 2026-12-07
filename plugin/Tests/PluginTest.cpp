@@ -1151,12 +1151,7 @@ int main(int argc, char** argv) {
                 auto& b = m.sb[t];
                 m.on = true;
                 m.type = 5 + t;
-                if (t == 0)
-                    std::sscanf(e, "%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d", &b.hpf, &b.lpf, &b.lpfKf, &b.subDetune, &b.octave, &b.detune,
-                                &b.detuneLfo, &b.detuneOwn, &b.detuneEnv, &b.width, &b.widthKf, &b.widthLfo, &b.widthOwn, &b.widthEnv);
-                else
-                    std::sscanf(e, "%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d", &b.q, &b.lpf, &b.lpfKf, &b.octave, &b.detune, &b.detuneLfo,
-                                &b.detuneOwn, &b.detuneEnv, &b.width, &b.widthKf, &b.widthLfo, &b.widthOwn, &b.widthEnv);
+                xtSideBandFromText(e, t, b);   // XtSynthKnobText.h, as the XtSynth command line reads it (v674)
                 const std::string id = "Sb" + std::to_string(t + 1);
                 auto sbSet = [&](const char* name, int v) { set((id + name).c_str(), v); };
                 set("Switch", 1); set("Type", m.type);

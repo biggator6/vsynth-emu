@@ -1581,8 +1581,18 @@ byte as before, and an error planted in the port seen DIFFERENT by the moved che
   functions of their own (the kit's limit of 50 statements a function, and a repeat it found). `build.sh`'s lists
   of sources are `build_lists.sh` (it was at its 300 lines). `xt_osc`'s output byte for byte as before; an error
   planted in each of 18 checked routines gives the same output from the program as it was and as it is.
-- Still in their ports: `XtAnalog` (2070 lines of check), `XtCosm` (1841), `XtSynth` (450, the command line
-  `ab.sh` builds).
+- v674, `XtSynth.cpp`'s command line, `xt_synth`, not a check but the program `ab.sh` and `build.sh` build (1163
+  lines to 712): one `main`, now the class `XtSynthCli` (`XtSynthCli.h`), a function a part in main's order, in
+  `XtSynthCli.cpp` (the settings' list, main, the arguments and the wave, the events, the render),
+  `XtSynthCliKnobs.cpp` (the knobs by group) and `XtSynthCliCosm.cpp` (the COSMs'). Main's lines as they stood but
+  for: 15 switches read through `XtSwitches.h` (`xtSwitchInt`: XT_WAVE1, XT_OSC1OFF, XT_TVA_ON, XT_STRUCT, XT_TEMPO,
+  XT_TUNE2, XT_KEY2, XT_VELOCITY and both OSCs' XT_ROBOT, XT_VARI, XT_START, XT_PLAYBACK), where a text that is not
+  a number now leaves the knob as it was (atoi read it as 0); XT_ANALOG's and XT_ANALOG2's text read by one function,
+  and both OSCs' play switches by one; a Side Band Filter's text read by `xtSideBandFromText` (`XtSynthKnobText.h`),
+  which `PluginTest`'s TEST_SBF now calls too in place of its own copy. `ab.sh` and `build.sh` take the new files
+  where the tree has them. The old program against the new over 47 settings that reach every part: 47 distinct
+  renders, each the same bytes from both.
+- Still in their ports: `XtAnalog` (2070 lines of check), `XtCosm` (1841).
 
 ### The suite's references against today's engine (2026-12-06, v666) {#suite-by-xtsynth}
 

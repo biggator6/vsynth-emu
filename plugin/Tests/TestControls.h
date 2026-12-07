@@ -1,6 +1,7 @@
 #pragma once
 #include "../Source/PluginProcessor.h"
 #include "../Source/PluginVc2Params.h"
+#include "../Source/XtSynthKnobText.h"   // a knob group from a settings text, as PluginTest's TEST_SBF reads one (v674)
 #include <map>
 
 // A parameter set to a value in its own range, as a host sets one: the tests' one way to move a control.

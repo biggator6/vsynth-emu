@@ -738,6 +738,22 @@ A project's wave links v600 (2026-11-24, on claude/vsynth-files from vc2-mode dc
   VSynthEmuProjectTest (new, in verify.sh): slot 117 linked to preset 224 loads preset 224's settings (seen red with the
   slot taken for the preset), 11/11. The worktree needed analysis/projects linked for make_inputs.py's w358.bin.
 
+The XtSynth command line out of XtSynth.cpp v674 (2026-12-06, on claude/v665-cleanup; the user's "Yes, XtSynth";
+  HARDWARE_FIRMWARE.md {#checks-beside-the-ports}): the XT_SYNTH_MAIN block, one main, is the class XtSynthCli
+  (XtSynthCli.h), a function a part, in XtSynthCli.cpp (the settings' list, main, the arguments and the wave, the
+  events, the render), XtSynthCliKnobs.cpp (the knobs by group) and XtSynthCliCosm.cpp (the COSMs'); XtSynth.cpp 1163
+  lines to 712. Main's lines as they stood, put together by a script, written through the Write tool and compared
+  with the script's text, but for: 15 switches read by xtSwitchInt (a text that is not a number leaves the knob as it
+  was, where atoi gave 0), one reader for XT_ANALOG and XT_ANALOG2, one for both OSCs' play switches, and a Side Band
+  Filter's text by xtSideBandFromText (XtSynthKnobText.h), which PluginTest's TEST_SBF calls too (TestControls.h
+  includes it, PluginTest.cpp being past its line limit). ab.sh's synth and build.sh's xt_synth (SYNK in
+  build_lists.sh) take the new files. ab.sh HEAD 4/4 identical; the old program against the new over 47 settings
+  reaching every part: 47 distinct renders, each the same bytes. A fault of lesson-checks found on the way (a moved
+  line hit twice is exempt once) is in workflow-bugs.md, not patched.
+  mutate_tone.py --changed HEAD (XtSynth.cpp's): planted 187, missed 0, errors 0; mutate_vc2.py --changed HEAD none of
+  its. verify.sh clean (fcheck as baseline, A/B 4/4 identical, the plugin and its tests built with PluginTest's change,
+  every plugintest bit-identical, patch apply 450125 checks 0 failed, auval 763 and 1333).
+
 xt_osc's check out of XtOsc.cpp v673 (2026-12-06, on claude/v665-cleanup; the user's "Yes, carry on";
   HARDWARE_FIRMWARE.md {#checks-beside-the-ports}): the XT_OSC_MAIN block, one main of sixteen checks, is the class
   XtOscCheck (XtOscCheck.h), a function a check, in XtOscCheck.cpp (main, the hooks, powf, the VariPhrase converter,
