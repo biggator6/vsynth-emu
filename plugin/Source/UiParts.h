@@ -71,9 +71,10 @@ namespace Ui {
         }
         return p;
     }
-    // The cards' titles: 11 pt bold, spaced out
+    // The cards' titles: 11 pt bold, spaced out. The legacy metrics are what Font(height, style) gave it, which JUCE 8
+    // deprecates (v681): the default sans-serif's name comes of an empty one, as that constructor set it
     inline juce::Font titleFont() {
-        juce::Font f(11.0f, juce::Font::bold);
+        juce::Font f(juce::FontOptions(11.0f, juce::Font::bold).withMetricsKind(juce::TypefaceMetricsKind::legacy));
         f.setExtraKerningFactor(0.08f);
         return f;
     }

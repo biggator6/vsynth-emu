@@ -1546,6 +1546,29 @@ stage time (+0x6c) and the onset level (+0x58).
 - the TVA's level, pan and LFO terms (the plugin uses level 1, centre pan,
   no LFO; velocity stays a linear gain). (Done in v114.)
 
+### The build's Font and fopen warnings (2026-12-07, v681) {#font-fopen-warnings}
+
+**The ask** (the user, 2026-12-07, reading release 0.1.3's build: "'Font' is deprecated: Use the constructor that takes
+a FontOptions argument" and Windows' "'fopen' is deprecated ... use _CRT_SECURE_NO_WARNINGS"; "Yes, fix both after the
+release"). Warnings, not errors: the build of v679 had 0 errors.
+
+**Font.** 89 of the Mac build's warnings were one line, `titleFont()` in `UiParts.h` (the cards' titles), once for each
+file that includes it: `juce::Font(11.0f, juce::Font::bold)`, a constructor JUCE 8 deprecates. JUCE's own source says
+what it ran (`juce_Font.cpp`, `legacyArgs`): `FontOptions{height, style}.withMetricsKind(TypefaceMetricsKind::legacy)`,
+the default sans-serif's name put for an empty one. `FontOptions` alone has the portable metrics, another height for the
+same number, so the line is now `juce::Font(juce::FontOptions(11.0f, juce::Font::bold).withMetricsKind(legacy))`; the
+name is filled the same by `Font(FontOptions)` (`SharedFontInternal`'s constructor). The same options, so the same text.
+
+**fopen.** Microsoft's headers mark the standard `fopen` deprecated for their own `fopen_s`, a warning at each of its
+21 lines in 16 files (the ports' reads of the firmware, the harnesses' inputs). `Platform.cmake`'s WIN32 block now has
+`add_compile_definitions(_CRT_SECURE_NO_WARNINGS)`, before JUCE is added, so JUCE's sources take it too. No code changed.
+
+**The check.** The Mac build: 0 "'Font' is deprecated" lines (89 before), 0 errors. verify.sh clean: fcheck as
+baseline, A/B 4/4 identical, every plugintest bit-identical, editor 7897/7897, patch apply 450125 checks 0 failed,
+auval 763 and 1333. Not seen: the Windows define, which only a Windows build reads (the next push's Windows VST3 run);
+the titles' pixels were not compared, the editor test checks placements, and the claim of the same text is from JUCE's
+source. The other warnings (about 2,400: sign and float conversions, float compares, shadowed names) are as they were.
+
 ### xt_analog's PCM case hands OSC 2's mask to the MOD (2026-12-07, v680) {#pcm-case-mask}
 
 **The ask** (the user, 2026-12-07: "look into the seed 777 finding"): v676 saw xt_analog exit 3 at XT_ANALOG_SEED=777

@@ -24,6 +24,9 @@ if(WIN32)
             "the ports' #pragma clang fp contract(off), which keeps the firmware's arithmetic bit for bit.")
     endif()
     set(VSE_LTO "")
+    # fopen is standard C and what the ports read the firmware with; Microsoft's headers call it deprecated for their
+    # own fopen_s, a warning on each of its lines (v681)
+    add_compile_definitions(_CRT_SECURE_NO_WARNINGS)
 else()
     # On by default, as it always was here; a release's build (release.yml, v651) turns it off and installs nothing
     option(VSE_COPY_PLUGIN "Copy the built plugins into ~/Library/Audio/Plug-Ins" ON)
