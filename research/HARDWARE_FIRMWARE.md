@@ -1560,8 +1560,9 @@ byte as before, and an error planted in the port seen DIFFERENT by the moved che
   share is `XtCheckCalls.h` (`xtCheckCall`, `xtCheckFloat`, `xtCheckInt`), which a new check starts from.
 - v669: `XtSoloVoice.cpp`'s `xt_solo` and `XtMultiBandPlayer.cpp`'s `xt_mbplay` were tools no script built, not
   checks: deleted (the user's "Delete them"), in history at 886137a.
+- v671, `XtFiles.cpp` to `XtFilesCheck.cpp` (247 lines to 66): `xt_files`' output in every mode as before.
 - Still in their ports: `XtAnalog` (2070 lines of check), `XtCosm` (1841), `XtOsc` (526), `XtSynth` (450, the
-  command line `ab.sh` builds), `XtFirmware` (229), `XtFiles` (181).
+  command line `ab.sh` builds), `XtFirmware` (229).
 
 ### The suite's references against today's engine (2026-12-06, v666) {#suite-by-xtsynth}
 

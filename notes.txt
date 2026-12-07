@@ -738,6 +738,16 @@ A project's wave links v600 (2026-11-24, on claude/vsynth-files from vc2-mode dc
   VSynthEmuProjectTest (new, in verify.sh): slot 117 linked to preset 224 loads preset 224's settings (seen red with the
   slot taken for the preset), 11/11. The worktree needed analysis/projects linked for make_inputs.py's w358.bin.
 
+xt_files' own check out of XtFiles.cpp v671 (2026-12-06, on claude/v665-cleanup; the user's "Yes, carry on";
+  HARDWARE_FIRMWARE.md {#checks-beside-the-ports}): the XT_FILES_MAIN block (the preset waves' tally and their compare
+  with the whole-wave routines, the wave, patch and extract modes, main) is XtFilesCheck.cpp, as it stood but for the
+  arguments' numbers (from_chars in place of strtol and atol: a patch range that is not hex reads as 0, an extract
+  number that is not one ends with exit 1) and main's image name in a function; XtFiles.cpp 247 lines to 66. build.sh's
+  VF list and mutate.sh's files and filesfw lists take the new file. xt_files' lines, its first-difference run and its
+  wave, patch and extract modes: the output byte for byte as before. mutate_files.py: planted 102, missed 0, errors 0;
+  mutate_tone.py and mutate_vc2.py --changed HEAD: none of theirs. verify.sh clean (fcheck as baseline, A/B 4/4
+  identical, every plugintest bit-identical, patch apply 450125 checks 0 failed, auval 763 and 1333).
+
 The envelope's and the SOLO encoder's checks out of their ports v670 (2026-12-06, on claude/v665-cleanup; the user's
   "proceed with the envelope and encoder harnesses"; HARDWARE_FIRMWARE.md {#checks-beside-the-ports}):
   XtEnvelope.cpp's XT_ENV_MAIN block is XtEnvelopeCheck.cpp (the port 405 lines to 303) and XtSoloEncoder.cpp's
