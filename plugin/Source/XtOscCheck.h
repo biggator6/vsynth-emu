@@ -7,8 +7,8 @@
 #pragma once
 #include "Sh4Interp.h"
 #include "XtCheckCalls.h"
+#include "XtCheckRig.h"
 #include "XtOsc.h"
-#include <bit>
 #include <cstdint>
 
 // The interpreter's memory as the check lays it out
@@ -20,38 +20,16 @@ inline constexpr uint32_t V = ram + 0x10000, ENV = ram + 0x18000, LFO = ram + 0x
 inline constexpr uint32_t RO = ram + 0x20200, RS = ram + 0x20300;           // a pitch ramp and its settings
 } // namespace xtoscrig
 
-// A float read from the interpreter's memory, and one written to it
-struct XtOscFloatAt {
-    Sh4& c;
-    float operator()(uint32_t at) const { return xtCheckFloat(c, at); }
-};
-struct XtOscFloatTo {
-    Sh4& c;
-    void operator()(uint32_t at, float x) const { c.wr32(at, std::bit_cast<uint32_t>(x)); }
-};
-// Whether two floats are the same bits
-struct XtOscSameBits {
-    bool operator()(float a, float b) const { return std::bit_cast<uint32_t>(a) == std::bit_cast<uint32_t>(b); }
-};
-// The check's random numbers, 16 bits each
-struct XtOscRandom {
-    uint32_t& seed;
-    uint32_t operator()() const {
-        seed = seed * 1103515245u + 12345u;
-        return (seed >> 8) & 0xffff;
-    }
-};
-
 struct XtOscCheck {
     Sh4 c;
     int mtx = 0;             // what the matrix fetch (0x894d96d0) returns: the case's modulation
     int32_t nowMs = 0;       // what the system clock (0x89301940) returns, once keys() hooks it
     uint32_t seed = 12345;
     long different = 0;      // over every part
-    XtOscFloatAt f32{ c };
-    XtOscFloatTo wf{ c };
-    XtOscSameBits bitsEq;
-    XtOscRandom rnd{ seed };
+    XtCheckFloatAt f32{ c };   // XtCheckRig.h, where these stand from v675
+    XtCheckFloatTo wf{ c };
+    XtCheckSameBits bitsEq;
+    XtCheckRandom rnd{ seed };
 
     // The memory mapped, and the matrix fetch and the controller getters hooked, once the ROM is loaded
     void hooks();

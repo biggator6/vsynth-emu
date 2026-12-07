@@ -1592,7 +1592,26 @@ byte as before, and an error planted in the port seen DIFFERENT by the moved che
   which `PluginTest`'s TEST_SBF now calls too in place of its own copy. `ab.sh` and `build.sh` take the new files
   where the tree has them. The old program against the new over 47 settings that reach every part: 47 distinct
   renders, each the same bytes from both.
-- Still in their ports: `XtAnalog` (2070 lines of check), `XtCosm` (1841).
+- v675, `XtCosm.cpp`'s `xt_cosm` (3596 lines to 1754): one `main` of 1830 lines, now the class `XtCosmCheck`
+  (`XtCosmCheck.h`), for each COSM type a function for its converter's cases and one for its notes, in main's order
+  from a table, with the type's random settings, its block written as its converter leaves it and its compare with
+  the firmware's object as members where main had lambdas (the type's stereo notes use them too). The files:
+  `XtCosmCheck.cpp` (main, the TVF and Dynamic TVF), `XtCosmDualTbCheck.cpp`, `XtCosmCombResCheck.cpp`,
+  `XtCosmSbfCheck.cpp`, `XtCosmFsLofiCheck.cpp`, `XtCosmDynamicsCheck.cpp` (the Compressor, the Limiter),
+  `XtCosmDriveCheck.cpp` (Wave Shape, OD/Dist), `XtCosmAmpCheck.cpp` (the Amp and Speaker Simulators) and
+  `XtCosmStereoCheck.cpp`. The cases' lines are main's as they stood, put together by a script. Changed with it:
+  the cases' count that is not a number is exit 2 with a line (atoi read it as 0, or its leading digits);
+  XT_COSM_TRACE through `XtSwitches.h` (a text that is not a number traces no note, where atoi traced note 0); the
+  denormals flushed by `xtf::flushDenormals` (`XtFloat.h`) in place of main's own block; `pitchOf` with its ranges
+  as a table, the same random numbers drawn. What xt_osc's and xt_cosm's rigs share (a float read and written, the
+  same bits, the random numbers) is `XtCheckRig.h`, out of `XtOscCheck.h`. `build.sh` (COSMK in `build_lists.sh`)
+  and `mutate.sh`'s cosm port take the new files. Proof: the output byte for byte as before on 300 and 3000
+  cases, the trace of one note and the usage line; and an error planted in each of 16 sections of the port (a `mul`
+  made `add`) run under the old program and the new at 200 cases: the same output and exit from both for all 16
+  (14 exit 3; the one in the section's pitch helper is reached by neither, exit 0; the Frequency Shifter's
+  crashes both alike). The kit's hooks refused the move as it stood (functions over 50 statements, like runs,
+  repeats inside the moved text): patched on the user's "Patch the hooks" (KWB-170, `workflow-bugs.md`).
+- Still in its port: `XtAnalog` (2070 lines of check).
 
 ### The suite's references against today's engine (2026-12-06, v666) {#suite-by-xtsynth}
 

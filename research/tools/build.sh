@@ -93,7 +93,7 @@ source "$REPO/research/tools/build_midi.sh"   # xt_midi, rom.2's edits of the pa
    $( [ -f Vc2ToneMathCheck.cpp ] && echo Vc2ToneMath.cpp Vc2ToneMathCheck.cpp XtOsc.cpp XtEnvelope.cpp ) \
    "${SH4[@]}" -o "$O/xt_vc2libm" &
 cc -DXT_OSC_MAIN XtOsc.cpp "${OSCK[@]}" XtEnvelope.cpp "${FW[@]}" XtMultiBandPlayer.cpp "${SH4[@]}" -o "$O/xt_osc" &
-[ -f XtCosm.cpp ] && cc -DXT_COSM_MAIN XtCosm.cpp XtOsc.cpp XtEnvelope.cpp "${SH4[@]}" -o "$O/xt_cosm" &
+[ -f XtCosm.cpp ] && cc -DXT_COSM_MAIN XtCosm.cpp "${COSMK[@]}" XtOsc.cpp XtEnvelope.cpp "${SH4[@]}" -o "$O/xt_cosm" &
 cc -DXT_LFO_MAIN XtLfo.cpp $( [ -f XtLfoCheck.cpp ] && echo XtLfoCheck.cpp ) "${SH4[@]}" -o "$O/xt_lfo" &   # its check's own file from v667
 cc -DXT_ENV_MAIN XtEnvelope.cpp $( [ -f XtEnvelopeCheck.cpp ] && echo XtEnvelopeCheck.cpp ) "${SH4[@]}" -o "$O/xt_env" &   # v670
 cc -ffp-contract=off -DXT_FW_MAIN "${FW[@]}" "${SH4[@]}" XtMultiBandPlayer.cpp XtSoloVoice.cpp -o "$O/xt_fw" \

@@ -192,6 +192,9 @@ elif [ "$PORT" = analogfw ]; then
     L=("$S/XtOsc.cpp" "$S/XtCosm.cpp" "$S/XtAnalog.cpp" "$S/XtEnvelope.cpp" "$S/XtMultiBandPlayer.cpp" "$S/XtSoloVoice.cpp" "$S/Sh4Interp.cpp")
 else
     F=XtCosm.cpp; D=XT_COSM_MAIN; L=("$S/XtOsc.cpp" "$S/XtEnvelope.cpp" "$S/Sh4Interp.cpp")
+    for f in "$S"/XtCosm*Check.cpp; do   # xt_cosm's check, out of XtCosm.cpp (v675)
+        [ -f "$f" ] && L+=("$f")
+    done
 fi
 # The machine XtFirmware's routines run on (v175) and the interpreter's setup they call (its own file from v197) are
 # built wherever they are, the setup unless a port lists it; the tone port has both among its PARTS

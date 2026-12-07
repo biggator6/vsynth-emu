@@ -750,6 +750,18 @@ The XtSynth command line out of XtSynth.cpp v674 (2026-12-06, on claude/v665-cle
   build_lists.sh) take the new files. ab.sh HEAD 4/4 identical; the old program against the new over 47 settings
   reaching every part: 47 distinct renders, each the same bytes. A fault of lesson-checks found on the way (a moved
   line hit twice is exempt once) is in workflow-bugs.md, not patched.
+xt_cosm's check out of XtCosm.cpp v675 (2026-12-07, on claude/v665-cleanup; the user's "once the run comes back
+  clean - proceed with next items"; HARDWARE_FIRMWARE.md {#checks-beside-the-ports}): the XT_COSM_MAIN block, one
+  main of 1830 lines, is the class XtCosmCheck (XtCosmCheck.h), a function a type's converter and one its notes, in
+  XtCosmCheck.cpp (main, the TVF), XtCosmDualTbCheck.cpp, XtCosmCombResCheck.cpp, XtCosmSbfCheck.cpp,
+  XtCosmFsLofiCheck.cpp, XtCosmDynamicsCheck.cpp, XtCosmDriveCheck.cpp, XtCosmAmpCheck.cpp and
+  XtCosmStereoCheck.cpp; XtCosm.cpp 3596 lines to 1754. The cases' lines as they stood, by a script, each file
+  judged by the kit's write hooks as it went in. Changed: a cases' count that is not a number is exit 2;
+  XT_COSM_TRACE through XtSwitches.h; xtf::flushDenormals for main's own block; pitchOf's ranges as a table. What
+  the rigs share is XtCheckRig.h (out of XtOscCheck.h). Before it, on the user's "Yes, merge": the whole tone list
+  (1196 planted, 0 missed, 0 errors) and vc2-mode fast-forwarded to v674 (09a5f34), the tree verify.sh passed at
+  v674. The kit's hooks patched on the way, on the user's word: KWB-169 (lesson-checks, a moved line hit twice) and
+  KWB-170 (code-shape, template-law, once-only: moved code cut into parts stands), workflow-bugs.md.
   mutate_tone.py --changed HEAD (XtSynth.cpp's): planted 187, missed 0, errors 0; mutate_vc2.py --changed HEAD none of
   its. verify.sh clean (fcheck as baseline, A/B 4/4 identical, the plugin and its tests built with PluginTest's change,
   every plugintest bit-identical, patch apply 450125 checks 0 failed, auval 763 and 1333).

@@ -8,6 +8,10 @@ SH4=(Sh4Interp.cpp $( [ -f Sh4Setup.cpp ] && echo Sh4Setup.cpp ))   # the interp
 SYNK=($( [ -f XtSynthCli.cpp ] && echo XtSynthCli.cpp XtSynthCliKnobs.cpp XtSynthCliCosm.cpp ))
 # xt_osc's check, out of XtOsc.cpp (v673)
 OSCK=($( [ -f XtOscCheck.cpp ] && echo XtOscCheck.cpp XtOscPitchCheck.cpp XtOscPortaCheck.cpp ))
+# xt_cosm's check, out of XtCosm.cpp (v675); mutate.sh's cosm port takes the same list
+COSMK=($( [ -f XtCosmCheck.cpp ] && echo XtCosmCheck.cpp XtCosmDualTbCheck.cpp XtCosmCombResCheck.cpp \
+   XtCosmSbfCheck.cpp XtCosmFsLofiCheck.cpp XtCosmDynamicsCheck.cpp XtCosmDriveCheck.cpp XtCosmAmpCheck.cpp \
+   XtCosmStereoCheck.cpp ))
 # V-Synth's files: patches, a wave's chunks, and the firmware's disk image (its own file from v177 on); the patch store's
 # layout and xt_files' checks of patches and of a wave's own chunks (their own files from v187 on); the preset waves a
 # project's link reaches, and their check (v600); a patch's save by the firmware's routines, and its check (v602); the
