@@ -82,6 +82,10 @@ void wavePlayChecks(SynthEditor& ed, VSynthEmuProcessor& p, const juce::File& fo
 // Its Save Wave (EditorWaveSaveTest.cpp, v489): the session's loops and Truncate written as the XT writes a wave, read
 // back, and the saved file loaded back
 void waveSaveChecks(SynthEditor& ed, VSynthEmuProcessor& p, const juce::File& folder, TestChecks& check);
+// Save Wave in a project (EditorWaveSaveSlotTest.cpp, v678): a project's wave offered its folder's next slot, a wave at
+// no slot beside itself; a cut wave saved there, the OSC then on the saved file with the kept frames; a save whose OSC
+// has another file since leaves it there
+void waveSaveSlotChecks(SynthEditor& ed, VSynthEmuProcessor& p, const juce::File& folder, TestChecks& check);
 // The footer's keyboard (EditorKeysTest.cpp, v201): a key's press, drag and release as their notes, a press sounding
 // through processBlock, and the fold
 void keyChecks(LayoutCheck& l, SynthEditor& ed, VSynthEmuProcessor& p, TestChecks& check);

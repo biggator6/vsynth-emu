@@ -23,4 +23,7 @@ struct PluginLoadedWave {
     // last encoded with them, as the synth plays it; both under the processor's bufferLock_
     PluginWaveEdit           edit;
     std::shared_ptr<const XtEncoded> encoded;
+    // v678: a Save Wave that went, the file it wrote and the file it was taken from, for the message thread to put the
+    // OSC on (PluginWaveEdits::loadSaved); under bufferLock_
+    juce::File saved, savedFrom;
 };

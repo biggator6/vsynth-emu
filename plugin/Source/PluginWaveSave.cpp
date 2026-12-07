@@ -2,12 +2,14 @@
 #include "PluginWaveEdit.h"
 #include "PluginParamIds.h"
 #include "PluginProcessor.h"
+#include "PluginProject.h"
 #include "XtFwWaveFile.h"
 #include <array>
 
 namespace {
 // Where the session keeps each OSC's file (PluginProcessor.cpp's loads)
 const std::array<const char*, 2> kFileKeys { "loadedFilePath", "loadedFilePath2" };
+const juce::String kEdited = " edit", kWav = "wav";   // what Save Wave… offers: the wave's name with " edit", a .wav
 
 // The loops the wave plays, in its frames: the forward loop the OSC's Loop Start and End (percents) as XtSynth reads
 // them, the backward loop the session's or the wave's own (`bwd`), else the forward's
@@ -54,12 +56,35 @@ void PluginWaveEdits::save(VSynthEmuProcessor& p, int osc, const juce::File& to)
     juce::MemoryBlock bytes;
     if (!from.loadFileAsData(bytes)) return p.setStatus(who + "couldn't read " + from.getFileName());
     std::vector<uint8_t> wave((const uint8_t*)bytes.getData(), (const uint8_t*)bytes.getData() + bytes.getSize());
-    p.addEncode([&p, wave = std::move(wave), edits, to, name, who](const std::atomic<bool>&) {
+    p.addEncode([&p, wave = std::move(wave), edits, to, from, osc, name, who](const std::atomic<bool>&) {
         std::vector<uint8_t> file;
         std::string why;
         if (!xtFwWaveFile(wave, file, &why, edits)) return p.setStatus(who + juce::String(why));
         if (!to.replaceWithData(file.data(), file.size()))
             return p.setStatus(who + "couldn't write " + to.getFileName());
+        {
+            const juce::ScopedLock lock(p.bufferLock_);
+            p.wave_[osc].saved = to;
+            p.wave_[osc].savedFrom = from;
+        }
         p.setStatus(name + ": Saved " + to.getFileName());
+        p.triggerAsyncUpdate();   // the OSC on the saved file, on the message thread (loadSaved)
     });
+}
+
+juce::File PluginWaveEdits::offered(const juce::File& from) {
+    if (slotOfFile(from)) return nextSlotFile(from.getParentDirectory(), patchNameOfFile(from) + kEdited, kWav);
+    return from.getSiblingFile(from.getFileNameWithoutExtension() + kEdited + "." + kWav);
+}
+
+void PluginWaveEdits::loadSaved(VSynthEmuProcessor& p) {
+    for (int osc = 0; osc < static_cast<int>(kFileKeys.size()); ++osc) {
+        juce::File to, from;
+        {
+            const juce::ScopedLock lock(p.bufferLock_);
+            std::swap(to, p.wave_[osc].saved);
+            std::swap(from, p.wave_[osc].savedFrom);
+        }
+        if (to.existsAsFile() && fileOf(p, osc) == from) p.loadFile(to, osc);
+    }
 }

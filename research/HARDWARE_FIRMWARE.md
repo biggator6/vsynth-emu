@@ -1546,6 +1546,28 @@ stage time (+0x6c) and the onset level (+0x58).
 - the TVA's level, pan and LFO terms (the plugin uses level 1, centre pan,
   no LFO; velocity stays a linear gain). (Done in v114.)
 
+### Save Wave in a project: the next slot, and the OSC on what was saved (2026-12-07, v678) {#wave-save-slot}
+
+The user's "Yes, fix it" (2026-12-07) to the fault {#patch-save-waves} left: the WAVE page's Save Wave… offered the
+loaded file's name with " edit" beside it, which in a project's Wave folder is the original's slot ("005 Line edit.wav"
+beside "005 Line.wav": `findWave` takes the shorter name, the original), and left the OSC on the file it had, so a
+patch saved next named the unedited wave. No firmware in it.
+
+**Now** (`PluginWaveSave.cpp`): `PluginWaveEdits::offered`, what the save dialog offers (`WaveEditView::saveWave`): a
+file at a slot its folder's next free slot (`nextSlotFile`, one past the highest any file holds), named for the wave
+with " edit" ("006 Line edit.wav"); any other file " edit" beside it, as v489's. A save that went hands its file, and
+the file it was taken from, to the message thread (the processor's async update, `handleAsyncUpdate`), where
+`PluginWaveEdits::loadSaved` loads it on the OSC if the OSC's file is still the one it was taken from: the saved file
+holds the session's Truncate, loops and encode, so the session's edits go with the load (`loadFile`'s
+`PluginWaveEdits::forget`), the wave cut once, not twice. The status line then says the load's encode, after "Saved".
+
+**The check** (`EditorWaveSaveSlotTest.cpp`, in `VSynthEmuEditorTest`): a wave at no slot offered beside itself; the
+same wave as "005 Line.wav" in a project's Wave folder offered "006 Line edit.wav"; truncated and saved there, the OSC
+on the saved file, no cut kept, the kept frames played; a second save with another file loaded before the message
+thread's turn leaves that file. Red first (2 of 7897: the offer "005 Line edit.wav", the OSC on "005 Line.wav"), 7897
+of 7897 now. The message thread's turn is taken by calling `loadSaved`, as the async update does: the test programs
+run no message loop, so no check reaches the async update's own line.
+
 ### A patch saved in a project takes its waves with it (2026-12-07, v677) {#patch-save-waves}
 
 The user's report (2026-12-07): a patch that starts with a wave on an OSC, its wave changed, saves without the new
@@ -1583,7 +1605,7 @@ planted 4, missed 0.
 
 **Not done:** the WAVE page's Save Wave… still offers the loaded file's name with " edit" beside it, which in a
 project's Wave folder is the original's slot (`findWave` takes the shorter name, the original), and leaves the OSC on
-the file it had; a save's wave copied before a patch's write that then fails stays in the folder; the VC-2's patches
+the file it had (done in v678, {#wave-save-slot}); a save's wave copied before a patch's write that then fails stays in the folder; the VC-2's patches
 (rom.4 writes them) have no wave of this kind.
 
 ### The ports' checks in files beside them (2026-12-06, from v667) {#checks-beside-the-ports}

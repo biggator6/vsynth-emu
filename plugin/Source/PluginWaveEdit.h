@@ -108,6 +108,13 @@ struct PluginWaveEdits {
     // saying what came of it.  Refused with no file to save from
     static void save(VSynthEmuProcessor& p, int osc, const juce::File& to);
     static juce::File fileOf(const VSynthEmuProcessor& p, int osc);   // the file it saves from, as the session keeps it
+    // v678: the file Save Wave… offers for a wave saved from `from`: a file at a slot (a project's wave) its folder's
+    // next free slot, named for it with " edit", so it is the original's slot no more; any other " edit" beside it
+    static juce::File offered(const juce::File& from);
+    // v678, on the message thread (the processor's async update, which a save that went triggers): each OSC whose file
+    // is still the one a save was taken from loads the saved file, which holds the session's edits, so the OSC plays
+    // what was saved and a patch saved next names it
+    static void loadSaved(VSynthEmuProcessor& p);
     // None kept, as a new wave comes (a file loaded, a patch's waves); and the session's words for them, both ways, by
     // the state's properties "waveEdit" and "waveEdit2" (a restore puts them back before it loads the waves)
     static void forget(VSynthEmuProcessor& p, int osc);

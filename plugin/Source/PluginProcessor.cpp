@@ -259,6 +259,7 @@ void VSynthEmuProcessor::reencode(int osc) {   // the encode itself is in Plugin
 void VSynthEmuProcessor::handleAsyncUpdate() {
     for (int k = 0; k < 2; ++k)
         if (wave_[k].reencode.exchange(false)) reencode(k);
+    PluginWaveEdits::loadSaved(*this);   // v678: a Save Wave that went, its file put on the OSC
 }
 
 // ─── Parameters ───────────────────────────────────────────────────────────────

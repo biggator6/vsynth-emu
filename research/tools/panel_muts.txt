@@ -703,3 +703,9 @@ save-waves-project|if (patches.getFileName() != kPatchFolder) return savePatch(p
 save-waves-loose|if (patches.getFileName() != kPatchFolder) return savePatch(p, name, file, why);|;|plugin/Source/PluginProjectSave.cpp|project
 save-waves-held|if (const auto held = slotHeld(waves, wave)) {|if (const auto held = std::optional<int>()) {|plugin/Source/PluginProjectSave.cpp|project
 save-waves-plain-load|else if (plain[k]) loadFile(files[k], k, false);|else if (false) loadFile(files[k], k, false);|plugin/Source/PluginProcessor.cpp|project
+# v678: Save Wave in a project, by VSynthEmuEditorTest's waveSaveSlotChecks
+editor-save-slot-offered|    if (slotOfFile(from)) return nextSlotFile(|    if (false) return nextSlotFile(|plugin/Source/PluginWaveSave.cpp|layout
+editor-save-slot-named|nextSlotFile(from.getParentDirectory(), patchNameOfFile(from) + kEdited, kWav)|nextSlotFile(from.getParentDirectory(), patchNameOfFile(from), kWav)|plugin/Source/PluginWaveSave.cpp|layout
+editor-save-not-handed|            p.wave_[osc].saved = to;|            ;|plugin/Source/PluginWaveSave.cpp|layout
+editor-save-switch-moved|        if (to.existsAsFile() && fileOf(p, osc) == from) p.loadFile(to, osc);|        if (to.existsAsFile()) p.loadFile(to, osc);|plugin/Source/PluginWaveSave.cpp|layout
+editor-save-switch-edit-kept|        if (to.existsAsFile() && fileOf(p, osc) == from) p.loadFile(to, osc);|        if (to.existsAsFile() && fileOf(p, osc) == from) p.loadFile(to, osc, false);|plugin/Source/PluginWaveSave.cpp|layout

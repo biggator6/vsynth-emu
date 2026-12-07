@@ -762,6 +762,16 @@ xt_cosm's check out of XtCosm.cpp v675 (2026-12-07, on claude/v665-cleanup; the 
   (1196 planted, 0 missed, 0 errors) and vc2-mode fast-forwarded to v674 (09a5f34), the tree verify.sh passed at
   v674. The kit's hooks patched on the way, on the user's word: KWB-169 (lesson-checks, a moved line hit twice) and
   KWB-170 (code-shape, template-law, once-only: moved code cut into parts stands), workflow-bugs.md.
+Save Wave in a project: the next slot, and the OSC on what was saved v678 (2026-12-07, on claude/v665-cleanup; the
+  user's "Yes, fix it"; HARDWARE_FIRMWARE.md {#wave-save-slot}): the WAVE page's Save Wave... offered "NNN name
+  edit.wav" beside a project's wave, the original's slot, which a patch's load found first, and left the OSC on the
+  old file, so a patch saved next named the unedited wave. PluginWaveEdits::offered: a file at a slot is offered its
+  folder's next free slot, named " edit"; any other " edit" beside it as before. A save that went hands its file to
+  the message thread (the processor's async update), where PluginWaveEdits::loadSaved loads it on the OSC if the OSC
+  still has the file it was taken from, the session's edits going with it (they are in the file). EditorWaveSaveSlotTest
+  .cpp (VSynthEmuEditorTest): red first (2 of 7897), 7897 of 7897 now. The async update's own line no check reaches:
+  the test programs run no message loop, so the test calls loadSaved as it does.
+
 A patch saved in a project takes its waves with it v677 (2026-12-07, on claude/v665-cleanup; the user's report: a
   patch that starts with a wave, its wave changed, saves without the new one; their answer "Save over / Save As";
   HARDWARE_FIRMWARE.md {#patch-save-waves}): v602's save kept each OSC's Wave Number as the loaded patch held it and

@@ -184,7 +184,7 @@ void WaveEditView::revert() {
 
 void WaveEditView::saveWave() {
     const juce::File from = PluginWaveEdits::fileOf(processor_, osc_);
-    const juce::File suggested = from.getSiblingFile(from.getFileNameWithoutExtension() + " edit.wav");
+    const juce::File suggested = PluginWaveEdits::offered(from);
     chooser_ = std::make_unique<juce::FileChooser>("Save the wave as the XT writes one", suggested, "*.wav");
     const int flags = juce::FileBrowserComponent::saveMode | juce::FileBrowserComponent::canSelectFiles |
                       juce::FileBrowserComponent::warnAboutOverwriting;
