@@ -1618,7 +1618,12 @@ Windows VST3 run is 47925122493, started, not read here.
 read by releasecheck.py (`--version 0.1.3 --rev 85b38b5`, its selftest first: the planted window and string seen):
 2 zips, 0 misses; no firmware by name, size, bytes or strings; every binary's build v679 85b38b5; the Mac binaries
 x86_64 and arm64, minos 11.0, the Windows ones PE32+ x86-64 DLLs; each Info.plist's versions 0.1.3; the documents as
-85b38b5's, README.md its RELEASE_NOTES.md. Not published, which waits for the user's word.
+85b38b5's, README.md its RELEASE_NOTES.md.
+
+**Published** (2026-12-07 22:28:05 UTC, the user's "Yes, publish it"; `gh release edit v0.1.3 --draft=false --latest`):
+https://github.com/biggator6/vsynth-emu/releases/tag/v0.1.3, not a pre-release, the repository's latest (0.1.2 before
+it); the tag v0.1.3 at 85b38b5 (ls-remote). Without sign-in the page and both zips answer HTTP 200, the zips at their
+sizes (29,664,291 and 9,669,834 bytes).
 
 ### Save Wave in a project: the next slot, and the OSC on what was saved (2026-12-07, v678) {#wave-save-slot}
 
