@@ -1561,8 +1561,17 @@ byte as before, and an error planted in the port seen DIFFERENT by the moved che
 - v669: `XtSoloVoice.cpp`'s `xt_solo` and `XtMultiBandPlayer.cpp`'s `xt_mbplay` were tools no script built, not
   checks: deleted (the user's "Delete them"), in history at 886137a.
 - v671, `XtFiles.cpp` to `XtFilesCheck.cpp` (247 lines to 66): `xt_files`' output in every mode as before.
+- v672, `XtFirmware.cpp`'s `xt_fw` (763 lines to 550): main, its table of modes and the modes that write a file in
+  `XtFirmwareCheck.cpp`, the modes that play a note both ways (soloplay, solocmp, bandcmp) in `XtFirmwareCompare.cpp`,
+  what both need in `XtFirmwareCheck.h` (a wave from the command line, a note's changes by frame, the tally). The
+  block was one `main` of if-chains, so it is rewritten in functions, not copied. What changed with it: an argument
+  that is not a number, or a channel count that is not 1 or 2, ends with exit 1 and a line (was read as 0, a
+  channel count of 0 a crash); a file that can't be written whole is exit 1 (the writes were unchecked); `XT_ROUND`
+  is read by `xtSwitchNearest` (`XtSwitches.h`) as the ports read it, not by `getenv`; load, play and soloplay write
+  their file once at the end. On fcheck's inputs, 13 solocmp and 7 bandcmp cases' lines and the other six modes'
+  lines and files: byte for byte as before.
 - Still in their ports: `XtAnalog` (2070 lines of check), `XtCosm` (1841), `XtOsc` (526), `XtSynth` (450, the
-  command line `ab.sh` builds), `XtFirmware` (229).
+  command line `ab.sh` builds).
 
 ### The suite's references against today's engine (2026-12-06, v666) {#suite-by-xtsynth}
 

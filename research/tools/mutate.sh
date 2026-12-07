@@ -77,7 +77,11 @@ if [ -n "$TF" ]; then   # XtSynth's wiring, against xt_tone (the rest built once
     [[ "$PORT" == wire* ]] && ARGS=("$C" "${SEED:-2024}") && C=msm
     [ "${TONE_MODE:-}" = extin ] && ARGS=("$C" "${SEED:-2024}" "$WORK/inputs") && C=extin
 elif [ "$PORT" = solo ]; then      # XtSoloVoice, on the solocmp cases of fcheck's baseline; [cases] is not used
-    F=XtSoloVoice.cpp; D=XT_FW_MAIN; L=("$S/XtFirmware.cpp" "$S/XtMultiBandPlayer.cpp" "$S/Sh4Interp.cpp"); EXTRA=(-ffp-contract=off)
+    F=XtSoloVoice.cpp
+    D=XT_FW_MAIN
+    L=("$S/XtFirmware.cpp" "$S/XtFirmwareCheck.cpp" "$S/XtFirmwareCompare.cpp")   # the program's own files, v672
+    L+=("$S/XtMultiBandPlayer.cpp" "$S/Sh4Interp.cpp")
+    EXTRA=(-ffp-contract=off)
 elif [ "$PORT" = fx ]; then        # XtFxChip against the reference; [cases] is its samples per type, and XT_FX_STOP stops at the first difference
     F=XtFxChip.cpp
     fxParts XtFxControl XtFxUnit XtFxImage XtFxValueText XtFxInput XtExtIn

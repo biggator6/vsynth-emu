@@ -738,6 +738,20 @@ A project's wave links v600 (2026-11-24, on claude/vsynth-files from vc2-mode dc
   VSynthEmuProjectTest (new, in verify.sh): slot 117 linked to preset 224 loads preset 224's settings (seen red with the
   slot taken for the preset), 11/11. The worktree needed analysis/projects linked for make_inputs.py's w358.bin.
 
+xt_fw's program out of XtFirmware.cpp v672 (2026-12-06, on claude/v665-cleanup; the user's "Yes, carry on";
+  HARDWARE_FIRMWARE.md {#checks-beside-the-ports}): the XT_FW_MAIN block, one main of if-chains, is XtFirmwareCheck.cpp
+  (main, the table of modes, solo, import, load, encode, play), XtFirmwareCompare.cpp (soloplay, solocmp, bandcmp) and
+  XtFirmwareCheck.h (the wave from the command line, a note's changes by frame, the tally of firmware against port),
+  rewritten in functions as the kit's hooks ask; XtFirmware.cpp 763 lines to 550, the modes' command lines still
+  listed at its end. Changed with it: an argument that is not a number, or channels not 1 or 2, is exit 1 with a line
+  (was 0, and 0 channels a crash); a file not written whole is exit 1; XT_ROUND is read by xtSwitchNearest, as the
+  ports read it (lesson-checks refuses getenv); load, play and soloplay write their file once. build.sh's xt_fw line
+  and mutate.sh's PORT=solo list take the new files. 13 solocmp and 7 bandcmp cases and the six other modes on
+  fcheck's inputs: lines and files byte for byte as before. The 18 solo plants of
+  tone_muts.txt through the new files: planted 18, missed 0, errors 0; mutate_tone.py and mutate_vc2.py --changed
+  HEAD: none of theirs. verify.sh clean (fcheck as baseline with 38 of 193 sections run, A/B 4/4 identical, every
+  plugintest bit-identical, patch apply 450125 checks 0 failed, auval 763 and 1333).
+
 xt_files' own check out of XtFiles.cpp v671 (2026-12-06, on claude/v665-cleanup; the user's "Yes, carry on";
   HARDWARE_FIRMWARE.md {#checks-beside-the-ports}): the XT_FILES_MAIN block (the preset waves' tally and their compare
   with the whole-wave routines, the wave, patch and extract modes, main) is XtFilesCheck.cpp, as it stood but for the
