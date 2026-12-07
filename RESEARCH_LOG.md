@@ -4634,3 +4634,12 @@ Round-2 recordings.  First build-out after that: real-time granular port
   and three deletions of old readers were also made by script.
 - Seen on the way: OSC 1's reader cuts thirteen whole-number values that OSC 2's rounds. Kept as it is.
 - Not merged into vc2-mode (the whole tone list before a merge), not pushed.
+
+### Session 37 (2026-12-07) — v679: release 0.1.3 prepared
+
+- The user asked for the latest version prepared for a release. The published 0.1.2 (tag at 4be7fb3, v663) holds none
+  of v664 to v678; GitHub's master, local master and vc2-mode were all at v678 (2668c91).
+- v679 ({#release-0-1-3}): as 0.1.2 was: the version in project() and the workflow's hint, the notes' three
+  user-facing changes since 0.1.2 (v677's patch save with its waves, v678's Save Wave slot, v664's and v665's audio
+  thread without allocations).
+- Left for the user's word: the push, release.yml's run with 0.1.3, the draft's zips read, publishing.

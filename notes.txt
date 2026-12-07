@@ -762,6 +762,11 @@ xt_cosm's check out of XtCosm.cpp v675 (2026-12-07, on claude/v665-cleanup; the 
   (1196 planted, 0 missed, 0 errors) and vc2-mode fast-forwarded to v674 (09a5f34), the tree verify.sh passed at
   v674. The kit's hooks patched on the way, on the user's word: KWB-169 (lesson-checks, a moved line hit twice) and
   KWB-170 (code-shape, template-law, once-only: moved code cut into parts stands), workflow-bugs.md.
+Release 0.1.3 prepared v679 (2026-12-07, on claude/v665-cleanup; the user's "prepare the latest version for a
+  release"; HARDWARE_FIRMWARE.md {#release-0-1-3}): plugin/CMakeLists.txt's project() 0.1.3, release.yml's input hint
+  0.1.3, RELEASE_NOTES.md's "What's new in 0.1.3" (a patch's save with its waves, Save Wave's next slot, the audio
+  thread without allocations). The plugin built here with it (cmake --build build/plugin, exit 0): the four
+  installed bundles' CFBundleShortVersionString and CFBundleVersion 0.1.3. verify.sh --full not run for it. Not pushed, release.yml not run: both wait for the user's word.
 Save Wave in a project: the next slot, and the OSC on what was saved v678 (2026-12-07, on claude/v665-cleanup; the
   user's "Yes, fix it"; HARDWARE_FIRMWARE.md {#wave-save-slot}): the WAVE page's Save Wave... offered "NNN name
   edit.wav" beside a project's wave, the original's slot, which a patch's load found first, and left the OSC on the

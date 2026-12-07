@@ -15,6 +15,17 @@ at run time, and stay silent until they have it. I can't supply the images.
 Roland, V-Synth, VariPhrase, COSM and VC-2 are trademarks of Roland Corporation. This project isn't affiliated with
 Roland, and Roland doesn't endorse it.
 
+## What's new in 0.1.3
+
+- A patch saved in a project takes its waves with it. Save and Save As... in a project's Patch folder now put each
+  OSC's wave in the project too: a wave from outside is copied in at the next free slot, and the patch names the wave
+  it plays now. Before, a patch whose wave you had changed came back with the wave it started with. A plain WAV that a
+  save put in a project loads with the patch as well, where it used to come back as "no wave".
+- Save Wave... in a project offers the next free slot. It used to offer the original's slot, so a patch could find
+  the unedited wave first. After a save the OSC plays the saved file, so a patch saved next names the edited wave.
+- The instrument does less on the audio thread. Reading its controls each block no longer allocates memory (about an
+  eighth of the time it took), and neither does playing a file before the firmware is loaded. The sound is the same.
+
 ## What's new in 0.1.2
 
 - The factory patches are there from the start. When the disk image is beside the firmware, the first time either

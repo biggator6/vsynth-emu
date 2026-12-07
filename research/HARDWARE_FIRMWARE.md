@@ -1546,6 +1546,28 @@ stage time (+0x6c) and the onset level (+0x58).
 - the TVA's level, pan and LFO terms (the plugin uses level 1, centre pan,
   no LFO; velocity stays a linear gain). (Done in v114.)
 
+### Release 0.1.3 prepared (2026-12-07, v679) {#release-0-1-3}
+
+**The ask** (the user, 2026-12-07: "prepare the latest version for a release"). The published v0.1.2
+({#release-0-1-2}, tag at 4be7fb3) holds none of v664 to v678. Of those the user sees v677's patch save with its waves
+({#patch-save-waves}) and v678's Save Wave slot ({#wave-save-slot}); v664 (the controls read by parameters looked up
+once) and v665 (the file played without the firmware) take the allocations off the audio thread, the sound the same;
+v666 to v676 are the analysis, tools and the ports' checks moved beside them ({#checks-beside-the-ports}), nothing a
+bundle holds differently.
+
+**Now**, as for 0.1.2: `plugin/CMakeLists.txt`'s `project()` is 0.1.3, the version release.yml's first job requires of
+its input, and release.yml's hint for that input says 0.1.3. RELEASE_NOTES.md, the release's text and each zip's
+README, gains "What's new in 0.1.3" with the three changes. Nothing else names the version (`git grep` for 0.1.2 found
+these two lines, the notes' own 0.1.2 section and the 0.1.2 records). The number is 0.1.3 as 0.1.2 was: fixes and no
+change to what a saved session or patch holds.
+
+**The check.** The version change reaches only the bundles' version fields: the plugin configured and built here with
+it (the measure in notes.txt's entry), and read in the draft's bundles by releasecheck.py once release.yml has run.
+verify.sh was clean on v678's tree (its commit); verify.sh --full, the rule before a push, was not run for this version.
+
+**Left for the user's word:** the push of v679 onto GitHub's master (GitHub's master is at v678, 2668c91), release.yml
+run by hand with 0.1.3 (a draft), the draft's zips read by releasecheck.py, and publishing.
+
 ### Save Wave in a project: the next slot, and the OSC on what was saved (2026-12-07, v678) {#wave-save-slot}
 
 The user's "Yes, fix it" (2026-12-07) to the fault {#patch-save-waves} left: the WAVE page's Save Wave… offered the
