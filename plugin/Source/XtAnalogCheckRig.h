@@ -141,6 +141,18 @@ struct XtAnalogCheckRig {
         float curA = 1, curF = 1, curWalk = 1, curG = 0, curGain = 0;
     };
     PcmVoice pv[2];
+    // pcmCase's own values, one note's (v680): its steps take them by a structured binding
+    struct PcmCase {
+        int g = 0, osc1 = 0;
+        const PcmWave* wave[2] = {};
+        Case k1{};
+        bool analog1 = false, modOn = false;
+        float eOut[9] = {}, lOut[3] = {};
+        bool atk[2] = {};
+        XtAnalogBlock pb1{};
+    };
+    PcmCase pc;
+    struct PcmTargets { float ratio = 1, formant = 1, walk = 1, energy = 0, gain = 0; };   // a PCM OSC's, from its knobs
     long pn = 0, pd = 0, pb = 0, pm = 0, pm2 = 0, pbl = 0, pOut2 = 0;
     double pMax = 0;
     long pByType[6] = {};

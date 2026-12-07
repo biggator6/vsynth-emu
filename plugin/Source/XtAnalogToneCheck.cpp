@@ -84,6 +84,14 @@ bool XtAnalogCheck::modConvert(const XtModParams& p, uint32_t B, XtModBlock& b) 
     return c.call(0x894e0920, { MI, B }, sp);
 }
 
+void XtAnalogCheck::drawAttacks(bool (&atk)[2]) {
+    const uint32_t ampEnv[2] = { 4, 8 };
+    for (int n = 0; n < 2; ++n) {
+        atk[n] = rnd() & 1;
+        wf(envAt(ampEnv[n]) + 0x1c, atk[n] ? 25.0f : 0.0f); wf(envAt(ampEnv[n]) + 0x2c, 0.0f);
+    }
+}
+
 bool XtAnalogCheck::modSame(uint32_t O, const XtMod& m) {
     bool ok = c.rd32(O) == m.type() && c.rd32(O + 0x38) == m.stereoCode() && (uint32_t)c.rd8(O + 0x34) == (m.type() & 0xff);
     for (int i = 0; i < 3; ++i) ok = ok && same(f32(O + 4 + 4 * (uint32_t)i), m.target(i)) && same(f32(O + 0x18 + 4 * (uint32_t)i), m.current(i));

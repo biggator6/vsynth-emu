@@ -70,6 +70,7 @@ struct XtAnalogCheck : XtAnalogCheckRig {
     bool modConvert(const XtModParams& p, uint32_t B, XtModBlock& b);
     bool modSame(uint32_t O, const XtMod& m);
     bool modLinesSame(int tone);
+    void drawAttacks(bool (&atk)[2]);   // each OSC's amp envelope's attack, 0 or 25, as a note's draws it (v680)
     bool toneCase(int g);
     bool orderCase(int g);
     bool xmCase(int g);
@@ -85,6 +86,17 @@ struct XtAnalogCheck : XtAnalogCheckRig {
     void pcmInput(const PcmKnobs& k, const PcmWave& W, int osc, bool loop = false, bool robot = false);
     void pcmLoop(const PcmWave& W, const XtLoop& l);
     bool pcmCase(int g);
+    // pcmCase's steps, in its order (v680), on the values of pc
+    void pcmDraw();
+    PcmTargets pcmTargets(int n, bool start);
+    bool pcmValuesSame(int n, const char* where, int blk);
+    bool pcmBind();
+    bool pcmNoteOns();
+    bool pcmModOn();
+    bool pcmBlocks();                // XtAnalogPcmBlockCheck.cpp, with the two below
+    bool pcmUpdate(int blk);
+    int pcmBlock(int blk);           // 0 on, 1 the note stopped at a read outside memory, -1 an error
+    bool pcmStop();
 };
 
 // The passes in the order main runs them, which the random sequence, the hooks and the voices' states depend on

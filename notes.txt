@@ -762,11 +762,22 @@ xt_cosm's check out of XtCosm.cpp v675 (2026-12-07, on claude/v665-cleanup; the 
   (1196 planted, 0 missed, 0 errors) and vc2-mode fast-forwarded to v674 (09a5f34), the tree verify.sh passed at
   v674. The kit's hooks patched on the way, on the user's word: KWB-169 (lesson-checks, a moved line hit twice) and
   KWB-170 (code-shape, template-law, once-only: moved code cut into parts stands), workflow-bugs.md.
+xt_analog's PCM case hands OSC 2's mask to the MOD v680 (2026-12-07, on claude/v665-cleanup; the user's "look into
+  the seed 777 finding"; HARDWARE_FIRMWARE.md {#pcm-case-mask}): v676's exit 3 at XT_ANALOG_SEED=777 was the check's
+  fault. The PCM case never set the MOD's mask (+0x44) to OSC 2's while its sync flag was set, as XtSynth's Osc1 step
+  and the firmware's render do, so a mask the structure pass left (0x80001000, the firmware's 0) stayed: case 0's MOD
+  state and case 30's mix. The block now sets it, 0 for a PCM OSC. pcmCase is in steps for that line (code-shape:
+  185 statements), the blocks in XtAnalogPcmBlockCheck.cpp, its values in PcmCase and PcmTargets, the attacks' draw
+  one drawAttacks with the tone case's. Seed 777 exit 3 to 0; v678's bytes on the other runs; ten more seeds clean.
 Release 0.1.3 prepared v679 (2026-12-07, on claude/v665-cleanup; the user's "prepare the latest version for a
   release"; HARDWARE_FIRMWARE.md {#release-0-1-3}): plugin/CMakeLists.txt's project() 0.1.3, release.yml's input hint
   0.1.3, RELEASE_NOTES.md's "What's new in 0.1.3" (a patch's save with its waves, Save Wave's next slot, the audio
   thread without allocations). The plugin built here with it (cmake --build build/plugin, exit 0): the four
   installed bundles' CFBundleShortVersionString and CFBundleVersion 0.1.3. verify.sh --full not run for it. Not pushed, release.yml not run: both wait for the user's word.
+  Pushed 2026-12-07 on the user's "Full verify, then push": verify.sh --full clean on 85b38b5 in a clean worktree
+  (build/wt-v679; fcheck as baseline, 193 of 193 sections; windows iterators 427/427 and includes 781/781 run by hand,
+  the tools finding no sources under the build link's resolved path), GitHub's master 2668c91..85b38b5, local master
+  and vc2-mode with it; Windows VST3 run 47925122493 started. release.yml still not run.
 Save Wave in a project: the next slot, and the OSC on what was saved v678 (2026-12-07, on claude/v665-cleanup; the
   user's "Yes, fix it"; HARDWARE_FIRMWARE.md {#wave-save-slot}): the WAVE page's Save Wave... offered "NNN name
   edit.wav" beside a project's wave, the original's slot, which a patch's load found first, and left the OSC on the

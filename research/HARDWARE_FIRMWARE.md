@@ -1546,6 +1546,41 @@ stage time (+0x6c) and the onset level (+0x58).
 - the TVA's level, pan and LFO terms (the plugin uses level 1, centre pan,
   no LFO; velocity stays a linear gain). (Done in v114.)
 
+### xt_analog's PCM case hands OSC 2's mask to the MOD (2026-12-07, v680) {#pcm-case-mask}
+
+**The ask** (the user, 2026-12-07: "look into the seed 777 finding"): v676 saw xt_analog exit 3 at XT_ANALOG_SEED=777
+and 200 cases, from the program before it too ({#checks-beside-the-ports}).
+
+**What differed.** Only the PCM pass: case 0 (OSC 1 off, the MOD off) "MOD state" on every block, and case 30 (OSC 1
+PCM, the MOD on) the mix with both OSCs the same; the pass counted 10879 differences (the MOD's state each block
+among them) and 147 of 10680 blocks.
+A print of the MOD's fields (a scratch copy of the check) gave one field apart: the mask (+0x44), the firmware's 0 and
+the check's XtMod 0x80001000, the sync flag (+0x40) 1 on both. The structure pass before it had left the flag set and
+that mask; the PCM pass keeps the same MOD object note after note, as the firmware keeps MODO.
+
+**Why.** While the MOD's flag is set the tone's render hands OSC 2's mask to the MOD every block; XtSynth does it in
+its Osc1 step (`XtSynthBlock.cpp`: `if (v.mod.syncOn()) v.mod.setMask(mask2)`), the firmware's render writes it, and a
+PCM OSC's mask is 0. The structure pass's case does the same; the PCM case did not, so the old mask stayed in the
+check's copy, and on an OSC SYNC note (case 30) the MOD held OSC 1 by it. The port and XtSynth were right; the
+baseline's seed never left the flag set going into the PCM pass.
+
+**The fix**, in the check: the PCM case's block sets the MOD's mask to 0 (OSC 2's) while its flag is set, as
+XtSynth's step. To take that line, `pcmCase` (185 statements, which code-shape refuses to grow) is in steps:
+`pcmCase` (one note's values in `pc`, a `PcmCase`), `pcmDraw`, `pcmBind`, `pcmTargets` (a `PcmTargets`),
+`pcmValuesSame`, `pcmNoteOns`, `pcmModOn`, `pcmStop` in `XtAnalogPcmCaseCheck.cpp`, and `pcmBlocks`, `pcmUpdate`,
+`pcmBlock` in `XtAnalogPcmBlockCheck.cpp`; the steps open with a structured binding of `pc`, so the lines read as they
+stood. The amp envelopes' attacks, which the tone case drew in the same lines, are one `drawAttacks`.
+
+**Proof.** The steps without the fix against v678's program: the same bytes and exits at 300 and 3000 cases, the PCM
+pass alone, the usage line and seed 777 (exit 3 on both). With the fix: seed 777 exit 0 (the PCM pass 0 different,
+its only line changed), the other four runs the same bytes as v678's, and seeds 1, 2, 3, 42, 99, 123, 555, 1000, 2024
+and 31337 at 200 cases every pass 0 different. Six planted errors (no list plants into xt_analog's ports), under
+v678's check and the new, at the default seed and seed 777: the MOD's sync hold (its mask's test turned over), RING,
+ENV RING and FM, and the PCM player's scale, exit 3 from both at both seeds; one in the PCM player's error integration
+reached by neither at the default seed, and at seed 777 "caught" by the old only through its false PCM failure.
+mutate_tone.py and mutate_vc2.py --changed HEAD: none of
+theirs (their plants are in the ports, which did not change).
+
 ### Release 0.1.3 prepared (2026-12-07, v679) {#release-0-1-3}
 
 **The ask** (the user, 2026-12-07: "prepare the latest version for a release"). The published v0.1.2
@@ -1565,8 +1600,21 @@ change to what a saved session or patch holds.
 it (the measure in notes.txt's entry), and read in the draft's bundles by releasecheck.py once release.yml has run.
 verify.sh was clean on v678's tree (its commit); verify.sh --full, the rule before a push, was not run for this version.
 
-**Left for the user's word:** the push of v679 onto GitHub's master (GitHub's master is at v678, 2668c91), release.yml
-run by hand with 0.1.3 (a draft), the draft's zips read by releasecheck.py, and publishing.
+**The push** (2026-12-07, the user's "Full verify, then push"). verify.sh --full on v679 (85b38b5) in a clean worktree
+of it, `build/wt-v679`, since another session's uncommitted v680 edits were in the main checkout: fcheck as baseline
+(774 checks, 193 of 193 sections run), A/B 4/4 identical, every plugintest bit-identical, every test (editor 7897/7897,
+VSynthEmuProjectTest 100/100, patch apply 450125 checks 0 failed), build id v679 85b38b5 in the test, the AU and the
+VST3 built there, auval 763 and 1333 (the effect's on the installed bundle the main checkout built, v679 85b38b5+6170).
+Its exit was 1 for winiter.py and winincludes.py alone, "no plugin/ sources": winiter's REPO is its file's path
+resolved, `build.nosync/wt-v679`, and the build's lines name `build/wt-v679`, so a worktree under the `build` link
+matches no source. Both run by hand with REPO as the build names it: windows iterators 427 of 427 sources, windows
+includes 781 of 781 files. The tool's fault is left as it is (a worktree under `build/` only). Then 85b38b5 pushed onto
+GitHub's master (2668c91..85b38b5, ls-remote 85b38b5), local master and vc2-mode fast-forwarded to it; the push's
+Windows VST3 run is 47925122493, started, not read here.
+
+**Left for the user's word:** release.yml run by hand with 0.1.3 (a draft; a start from here was refused by the
+session's permission check, so it is the user's to start or allow), the draft's zips read by releasecheck.py, and
+publishing.
 
 ### Save Wave in a project: the next slot, and the OSC on what was saved (2026-12-07, v678) {#wave-save-slot}
 
@@ -1716,6 +1764,8 @@ byte as before, and an error planted in the port seen DIFFERENT by the moved che
   the same from both; and planted errors under the old program and the new (the commit's message has the count).
 - Seen on the way, not looked into: at XT_ANALOG_SEED=777 and 200 cases xt_analog reports differences (exit 3),
   from the program as it stood before this version as well. The baseline's seed, 12345, is clean.
+  **Answered in v680** ({#pcm-case-mask}): a fault of the check, not of a port; the PCM case never handed OSC 2's mask
+  to the MOD.
 - Every port's check is now in files beside it.
 
 ### The suite's references against today's engine (2026-12-06, v666) {#suite-by-xtsynth}

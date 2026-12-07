@@ -48,11 +48,7 @@ bool XtAnalogCheck::toneCase(int g) {
         if (!c.call(0x894f7070, { TN, tb[n], (uint32_t)n }, sp)) { std::fprintf(stderr, "binding: %s\n", c.error().c_str()); return false; }
     }
     oscIdx = 0;
-    const uint32_t ampEnv[2] = { 4, 8 };
-    for (int n = 0; n < 2; ++n) {
-        atk[n] = rnd() & 1;
-        wf(envAt(ampEnv[n]) + 0x1c, atk[n] ? 25.0f : 0.0f); wf(envAt(ampEnv[n]) + 0x2c, 0.0f);
-    }
+    drawAttacks(atk);
     auto ratioOf = [&](int n) {
         const uint32_t Vn = tv[n], e = (uint32_t)n * 4;
         return xtPitchTarget(f32(Vn + 8), eOut[e + 1], f32(Vn + 0x1c), lOut[n + 1], f32(Vn + 0x34), f32(Vn + 0xc));
