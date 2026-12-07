@@ -22,8 +22,20 @@ std::optional<int> copyFiles(const juce::File& from, const juce::File& to, const
     return files.size();
 }
 
-// Each PCM OSC's wave from outside the project, copied in at the next free slot; a wave in the project's own folder at
-// its own slot.  The slots each OSC's Wave Number takes; none (and why) if a wave won't copy
+// The slot `waves` holds `wave` at already, as a file of its name past the slot and its bytes; none if it holds none
+std::optional<int> slotHeld(const juce::File& waves, const juce::File& wave) {
+    juce::Array<juce::File> files;
+    if (waves.isDirectory())
+        waves.findChildFiles(files, juce::File::findFiles | juce::File::ignoreHiddenFiles, false,
+                             "* " + patchNameOfFile(wave) + wave.getFileExtension());
+    for (const juce::File& f : files)
+        if (slotOfFile(f) && f.hasIdenticalContentTo(wave)) return slotOfFile(f);
+    return std::nullopt;
+}
+
+// Each PCM OSC's wave from outside the project, copied in at the next free slot, or at the slot the folder holds it at
+// already (v677); a wave in the project's own folder at its own slot.  The slots each OSC's Wave Number takes; none
+// (and why) if a wave won't copy
 std::optional<PatchWaveSlots> wavesIn(const VSynthEmuProcessor& p, const juce::File& ownWaves, const juce::File& waves,
                                       ProjectSaved& report, std::string* why) {
     PatchWaveSlots slots;
@@ -34,6 +46,10 @@ std::optional<PatchWaveSlots> wavesIn(const VSynthEmuProcessor& p, const juce::F
         if (o.oscType != kPcm || !wave.existsAsFile()) continue;
         if (ownWaves != juce::File() && wave.isAChildOf(ownWaves)) {
             slots[osc] = slotOfFile(wave);
+            continue;
+        }
+        if (const auto held = slotHeld(waves, wave)) {
+            slots[osc] = held;
             continue;
         }
         const juce::File to = nextSlotFile(waves, patchNameOfFile(wave), wave.getFileExtension().substring(1));
@@ -74,4 +90,16 @@ bool saveProject(const VSynthEmuProcessor& p, const juce::File& patch, const juc
     if (!report.patch.replaceWithData(bytes.data(), bytes.size())) return fail(why, "the patch can't be written");
     if (!fromProject) report.patches = 1;
     return true;
+}
+
+bool savePatchInProject(const VSynthEmuProcessor& p, const juce::String& name, const juce::File& file,
+                        std::string* why) {
+    const juce::File patches = file.getParentDirectory();
+    if (patches.getFileName() != kPatchFolder) return savePatch(p, name, file, why);
+    const juce::File waves = patches.getSiblingFile(kWaveFolder);
+    ProjectSaved report;
+    const auto slots = wavesIn(p, waves, waves, report, why);
+    std::vector<uint8_t> bytes;
+    if (!slots || !patchFileOf(p, name, *slots, bytes, why)) return false;
+    return file.replaceWithData(bytes.data(), bytes.size()) || fail(why, "the patch can't be written");
 }

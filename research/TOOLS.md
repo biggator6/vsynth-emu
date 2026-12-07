@@ -29,7 +29,9 @@ Moved here as they stood from CLAUDE.md (2026-11-23, the user's "Yes, all five")
   unchanged are their files; a value of each kind moved lands alone; a name; Save As's next slot and name. Needs
   the disk image beside the ROM. v603 (`ProjectSaveAsTest.cpp`): a project saved unchanged is its files byte for
   byte, its folder there refused, an outside plain WAV in at the next slot and named to import, the patch on it, a
-  patch from no project alone at 001. v652 (`givenAfterAnotherCopy`): a fresh run of itself (`--first-copy`), its app
+  patch from no project alone at 001. v677 (`ProjectSaveWavesTest.cpp`): a patch of a project saved over with its wave
+  changed has the wave in the project at the next slot and its number on it, no second copy on a second save, plays
+  it loaded again, keeps a project's own wave's slot, and outside a project copies nothing. v652 (`givenAfterAnotherCopy`): a fresh run of itself (`--first-copy`), its app
   folder holding a link to rom.2 and no disk image, given rom.2 in a folder of its own with the disk image beside it,
   loads a .w00. v653 (`imageAfterMiss`, `--image-after`): a fresh run whose link misses, the disk image then linked
   beside the rom.2 it took, and the same link found. v659 (`FactoryBankTest.cpp`): each mode's factory bank written
@@ -229,7 +231,7 @@ runners (`mutate_panel.py` by name, `mutate_files.py`, `mutate_fx.py`, `mutate_a
 - If `XtFwPatchFile.cpp`, `XtPatchSaveCheck.cpp` or `XtPatchStore.cpp` changed (v602): `mutate_files.py` with the
   `patchsave` names (and the `patchstore` ones for `XtPatchStore.cpp`). If `PluginPatchSave.cpp`, `UiPatchSave.cpp`,
   `PluginPresetWaves.cpp` or `PluginPatchFiles.cpp` changed: `mutate_panel.py` with the `project-`, `save-` and
-  `save-as-` names; for `PluginProjectSave.cpp` (v603) the `projsave-` ones, for `PluginProject.cpp` the box's and
+  `save-as-` names; for `PluginProjectSave.cpp` (v603) the `projsave-` ones and (v677) the four `save-waves-`, for `PluginProject.cpp` the box's and
   `save-as-`, `save-slot-any-file`. If `XtPatchIds.cpp` changed: `mutate_tone.py` with the three `tonepatchids` names (a new file
   `--changed` can't see until it's committed).
 - If `UiPatchBox.cpp` or `PluginProject.cpp` changed (v601): `mutate_panel.py` with the `editor-d-box-` names and the

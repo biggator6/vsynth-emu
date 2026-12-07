@@ -289,7 +289,7 @@ vse_add_test(VSynthEmuVc2PlayTest Tests/Vc2PlayTest.cpp Tests/Vc2PlayRun.cpp Tes
 # A project's own files (v600 on): a link to a preset wave followed to the wave it names; the PATCH Init (v473); the
 # factory banks (v659)
 vse_add_test(VSynthEmuProjectTest Tests/ProjectTest.cpp Tests/ProjectSaveTest.cpp Tests/ProjectSaveAsTest.cpp
-             Tests/ProjectInitTest.cpp Tests/FactoryBankTest.cpp Tests/TestMain.cpp Tests/TestWave.cpp)
+             Tests/ProjectSaveWavesTest.cpp Tests/ProjectInitTest.cpp Tests/FactoryBankTest.cpp Tests/TestMain.cpp Tests/TestWave.cpp)
 # The plugin's MIDI ahead of the firmware's (v462): rom.2's edits of the patch from MIDI onto the parameters
 vse_add_test(VSynthEmuMidiTest Tests/MidiTest.cpp Tests/ControlsReadTest.cpp Tests/TestAllocations.cpp Tests/TestMain.cpp)
 # What verify.sh builds, in one make: the plugin's links and the tests' run side by side

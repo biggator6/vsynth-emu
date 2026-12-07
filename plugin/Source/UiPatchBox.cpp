@@ -34,7 +34,7 @@ struct PatchKind {
 // In PluginMode's order
 constexpr std::array<PatchKind, 2> kPatchKinds { {
     { "Load a V-Synth patch, or a project's folder", [](const VSynthEmuProcessor& p) { return p.getPatchName(); },
-      [](const VSynthEmuProcessor& p) { return p.getPatchNote(); }, savePatch, saveProject, initPatch },
+      [](const VSynthEmuProcessor& p) { return p.getPatchNote(); }, savePatchInProject, saveProject, initPatch },
     { "Load a VC-2 patch, or a project's folder", [](const VSynthEmuProcessor& p) { return p.vc2PatchName(); },
       [](const VSynthEmuProcessor&) { return juce::String(); }, nullptr, nullptr, nullptr },
 } };

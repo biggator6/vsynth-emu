@@ -196,7 +196,7 @@ void VSynthEmuProcessor::applyPatch(const std::string& name, const std::vector<u
     // Its waves first, for what they say of themselves
     juce::File files[2];
     XtWaveFile waves[2];
-    bool found[2] = {};
+    bool found[2] = {}, plain[2] = {};
     juce::StringArray notes;
     for (int k = 0; k < 2; ++k) {
         XtSynth::OscControls& o = k ? c.osc2 : static_cast<XtSynth::OscControls&>(c);
@@ -204,8 +204,12 @@ void VSynthEmuProcessor::applyPatch(const std::string& name, const std::vector<u
         if (o.oscType != 1 || number <= 0) continue;
         files[k] = findWave(waveFolder, number);
         std::string why;
-        if (files[k].existsAsFile() && readVSynthWave(files[k], waves[k], &why)) { found[k] = true; xtWaveOntoControls(waves[k], o); }
-        else notes.add("no wave " + juce::String(number) + (why.empty() ? juce::String() : ": " + juce::String(why)));
+        const bool there = files[k].existsAsFile();
+        found[k] = there && readVSynthWave(files[k], waves[k], &why);
+        plain[k] = there && !found[k] && !isVSynthWave(files[k]);   // a plain file a save put in the project (v677)
+        const juce::String said = why.empty() ? juce::String() : ": " + juce::String(why);
+        if (found[k]) xtWaveOntoControls(waves[k], o);
+        else if (!plain[k]) notes.add("no wave " + juce::String(number) + said);
     }
     setPatchControls(c);   // and the Multi Step Modulator stopped, as the XT's patch load does (PluginMsm.cpp, v193)
     for (int k = 0; k < 2; ++k)
@@ -219,6 +223,7 @@ void VSynthEmuProcessor::applyPatch(const std::string& name, const std::vector<u
     for (int k = 0; k < 2; ++k) {
         PluginWaveEdits::forget(*this, k);   // a patch's wave is a wave of its own: no edit kept (v479)
         if (found[k]) takeWave(waves[k], files[k], k);
+        else if (plain[k]) loadFile(files[k], k, false);   // played as the plugin plays a plain file, the patch's settings kept
         else unloadWave(k);
     }
     loadZones(store, waveFolder, notes);

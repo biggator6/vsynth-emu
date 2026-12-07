@@ -199,6 +199,8 @@ int run(const juce::File& rom, const juce::File& work) {
     projectSaveChecks(q, rom, work.getChildFile("Saves"), check);   // v602
     projectSaveAsChecks(*p, project.getChildFile("Patch").getChildFile("001 Linked.p00"), rom,
                         work.getChildFile("Projects"), check);   // v603
+    projectSaveWavesChecks(*p, project.getChildFile("Patch").getChildFile("001 Linked.p00"),
+                           work.getChildFile("Waves"), check);   // v677
     projectInitChecks(rom, work.getChildFile("Init"), check);   // v473
     givenAfterAnotherCopy(check, rom, work, link);               // v652
     imageAfterMiss(check, rom, link);                            // v653

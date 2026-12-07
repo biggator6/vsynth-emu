@@ -762,6 +762,19 @@ xt_cosm's check out of XtCosm.cpp v675 (2026-12-07, on claude/v665-cleanup; the 
   (1196 planted, 0 missed, 0 errors) and vc2-mode fast-forwarded to v674 (09a5f34), the tree verify.sh passed at
   v674. The kit's hooks patched on the way, on the user's word: KWB-169 (lesson-checks, a moved line hit twice) and
   KWB-170 (code-shape, template-law, once-only: moved code cut into parts stands), workflow-bugs.md.
+A patch saved in a project takes its waves with it v677 (2026-12-07, on claude/v665-cleanup; the user's report: a
+  patch that starts with a wave, its wave changed, saves without the new one; their answer "Save over / Save As";
+  HARDWARE_FIRMWARE.md {#patch-save-waves}): v602's save kept each OSC's Wave Number as the loaded patch held it and
+  copied no wave, so the patch came back with the wave it started with; only Save Project As... set one. The patch
+  box's Save and Save As... are now savePatchInProject (PluginProjectSave): in a project's Patch folder each PCM OSC's
+  wave goes by wavesIn, as a project's save takes it (the folder's own at its slot, an outside one copied in at the
+  next free slot, one the folder holds already at that slot: slotHeld, so no second copy), the Wave Number on it; in
+  any other folder as before. Found with it: applyPatch read a patch's wave as a V-Synth wave only, so a plain WAV a
+  save had put in a project came back "no wave N"; a plain file at the slot now loads as the plugin loads one.
+  ProjectSaveWavesTest.cpp (VSynthEmuProjectTest): red first on the old save (7 of 9), 100 of 100 now; its 4 plants
+  caught. Not done: Save Wave...'s offered name in a project (the original's slot), and it leaves the OSC on the
+  old file.
+
 xt_analog's check out of XtAnalog.cpp v676 (2026-12-07, on claude/v665-cleanup; the same word of the user's;
   HARDWARE_FIRMWARE.md {#checks-beside-the-ports}): the XT_ANALOG_MAIN block, one main of about 2050 lines, is
   XtAnalogCheckRig (XtAnalogCheckRig.h: main's variables as members, in main's order) and XtAnalogCheck

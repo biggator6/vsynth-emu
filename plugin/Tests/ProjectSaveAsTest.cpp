@@ -39,12 +39,6 @@ std::vector<uint8_t> storeOf(const juce::File& patch) {
     return read.store;
 }
 
-// The OSC 2 Wave Number of the patch a project saved
-int savedOsc2Wave(const juce::File& patch) {
-    const std::vector<uint8_t> store = storeOf(patch);
-    return store.empty() ? -1 : xtPatchWaveNumber(store, 0, 1);
-}
-
 // The link test's project's one wave, a link, and its slot
 int linkSlot(const juce::File& project) {
     juce::Array<juce::File> waves;
@@ -52,6 +46,11 @@ int linkSlot(const juce::File& project) {
     return waves.size() == 1 ? slotOfFile(waves.getFirst()).value_or(-1) : -1;
 }
 } // namespace
+
+int savedWave(const juce::File& patch, int osc) {
+    const std::vector<uint8_t> store = storeOf(patch);
+    return store.empty() ? -1 : xtPatchWaveNumber(store, 0, osc);
+}
 
 void projectSaveAsChecks(VSynthEmuProcessor& p, const juce::File& patch, const juce::File& rom,
                          const juce::File& work, TestChecks& check) {
@@ -89,8 +88,8 @@ void projectSaveAsChecks(VSynthEmuProcessor& p, const juce::File& patch, const j
               + std::to_string(r.waves) + " waves, to import " + r.toImport.joinIntoString(", ").toStdString()
               + "; OSC 2 holds " + p.apvts.state["loadedFilePath2"].toString().toStdString() + ", type "
               + std::to_string(p.currentControls().osc2.oscType));
-    check(savedOsc2Wave(r.patch) == slot, "the saved patch's OSC 2 should play the outside wave's slot, "
-                                              + std::to_string(slot) + ": " + std::to_string(savedOsc2Wave(r.patch)));
+    check(savedWave(r.patch, 1) == slot, "the saved patch's OSC 2 should play the outside wave's slot, "
+                                              + std::to_string(slot) + ": " + std::to_string(savedWave(r.patch, 1)));
 
     VSynthEmuProcessor fresh;   // a patch from no project
     fresh.setRomFile(rom);

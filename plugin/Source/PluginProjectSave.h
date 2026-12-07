@@ -20,3 +20,12 @@ struct ProjectSaved {
 // there yet.  False (and why) for a folder that's there, a file that can't be copied or written, or a failed save
 bool saveProject(const VSynthEmuProcessor& p, const juce::File& patch, const juce::File& dest, ProjectSaved& report,
                  std::string* why = nullptr);
+
+// A patch saved over its file or as another (v677; the patch box's Save and Save As…): in a project's Patch folder,
+// each PCM OSC's wave goes with it as a project's save takes one (a wave from outside copied into the project's Wave
+// folder at the next free slot, or left at the slot the folder holds it at already; a wave of the folder at its own),
+// the saved patch's Wave Number on it, so the patch loaded again plays the wave it was saved with.  In a folder of any
+// other name it is savePatch's: no wave copied, each Wave Number the loaded patch's.  False (and why) as savePatch's,
+// or a wave that won't copy
+bool savePatchInProject(const VSynthEmuProcessor& p, const juce::String& name, const juce::File& file,
+                        std::string* why = nullptr);

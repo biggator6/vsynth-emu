@@ -699,3 +699,7 @@ controls-read-id-built|f.put(record, raw([&] { return named(f.name); }));|f.put(
 controls-read-list-reordered|    ControlReads::Run r(apvts, midi_.edits, &controlReads_);\n    readControls(r);\n|    ControlReads::Run r(apvts, midi_.edits, &controlReads_);\n    readControls(r);\n    std::swap(controlReads_.front(), controlReads_.back());\n|plugin/Source/PluginControlsRead.cpp|midi
 # v665: the file played with no image allocates nothing a block, by VSynthEmuOutputTest's count of the allocator's calls
 output-file-allocates|juce::AudioBuffer<float> monoIn(&mono, 1, numSamples);|(void)mono;\n    juce::AudioBuffer<float> monoIn(1, numSamples);|plugin/Source/PluginProcess.cpp|output
+save-waves-project|if (patches.getFileName() != kPatchFolder) return savePatch(p, name, file, why);|if (true) return savePatch(p, name, file, why);|plugin/Source/PluginProjectSave.cpp|project
+save-waves-loose|if (patches.getFileName() != kPatchFolder) return savePatch(p, name, file, why);|;|plugin/Source/PluginProjectSave.cpp|project
+save-waves-held|if (const auto held = slotHeld(waves, wave)) {|if (const auto held = std::optional<int>()) {|plugin/Source/PluginProjectSave.cpp|project
+save-waves-plain-load|else if (plain[k]) loadFile(files[k], k, false);|else if (false) loadFile(files[k], k, false);|plugin/Source/PluginProcessor.cpp|project

@@ -1546,6 +1546,46 @@ stage time (+0x6c) and the onset level (+0x58).
 - the TVA's level, pan and LFO terms (the plugin uses level 1, centre pan,
   no LFO; velocity stays a linear gain). (Done in v114.)
 
+### A patch saved in a project takes its waves with it (2026-12-07, v677) {#patch-save-waves}
+
+The user's report (2026-12-07): a patch that starts with a wave on an OSC, its wave changed, saves without the new
+wave; a patch that starts with none, in a new project, saves properly. Their answer to which save: Save over and
+Save As. No firmware in it: the files' side of {#patch-saved} and {#project-saved}.
+
+**The cause.** v602's save (`savePatch`) kept each OSC's Wave Number as the loaded patch's store held it, and copied
+no wave; only Save Project As… (v603, `wavesIn`) copied a wave in and set its number. A patch loaded again finds its
+waves by those numbers in the Wave folder beside its Patch folder (`applyPatch`, `findWave`), so a patch saved over
+with another wave on an OSC came back with the wave it started with. A new project is Save Project As…, which is why
+that case worked.
+
+**The save now** (`savePatchInProject`, `PluginProjectSave.cpp`, the patch box's Save and Save As…): for a file in a
+folder named Patch, each PCM OSC's wave goes as a project's save takes one, by the same `wavesIn`: a wave of the
+project's own Wave folder at its own slot; a wave from outside copied in at the next free slot; and, new for both
+saves, an outside wave the folder holds already (a file of its name past the slot, the same bytes: `slotHeld`) at that
+slot, so a second save makes no second copy. The patch's Wave Number is set to the slot (`patchFileOf`'s slots). A
+file in a folder of any other name saves as v602's did: no wave copied, the store's numbers. A plain WAV is not named
+as one the XT must import, as Save Project As…'s report names it: the save's menu has no report.
+
+**Found with it: a plain file in a project never loaded.** `applyPatch` read a patch's wave by `readVSynthWave` alone,
+so a plain WAV a save had copied in (v603's too) came back as "no wave N". A file at the slot that is no V-Synth wave
+(`isVSynthWave`) is now loaded as the plugin loads a plain file (`loadFile`, the patch's settings kept), and the
+patch's note doesn't name it missing. Zones 2…16 still take V-Synth waves only (`PluginZones.cpp`).
+
+**The check** (`ProjectSaveWavesTest.cpp`, in `VSynthEmuProjectTest`, on a copy of the link test's project, whose
+patch plays its link's wave on OSC 1): a plain WAV from outside put on the OSC and the patch saved over: the file in
+the copy's Wave folder at the link's slot plus one, the patch's Wave Number on it; saved again, no second copy; the
+patch loaded again plays that file; saved as another patch from there, the wave's own slot; with the link back on the
+OSC, a save into a folder that is no project's keeps the loaded patch's number and copies nothing, and a save over
+gives the link's slot. Red first, on the save as it was: 7 of the 9 checks failed, "the saved patch should play the
+changed wave's slot: 117 against 118" among them. 100 of 100 checks hold now. Plants (`panel_muts.txt`, kind
+`project`): `save-waves-project` (the save as it was), `save-waves-loose`, `save-waves-held`, `save-waves-plain-load`:
+planted 4, missed 0.
+
+**Not done:** the WAVE page's Save Wave… still offers the loaded file's name with " edit" beside it, which in a
+project's Wave folder is the original's slot (`findWave` takes the shorter name, the original), and leaves the OSC on
+the file it had; a save's wave copied before a patch's write that then fails stays in the folder; the VC-2's patches
+(rom.4 writes them) have no wave of this kind.
+
 ### The ports' checks in files beside them (2026-12-06, from v667) {#checks-beside-the-ports}
 
 A port's firmware check is taken out of the port's file into `<Port>Check.cpp` beside it, whole inside its
