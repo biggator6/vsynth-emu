@@ -1570,8 +1570,19 @@ byte as before, and an error planted in the port seen DIFFERENT by the moved che
   is read by `xtSwitchNearest` (`XtSwitches.h`) as the ports read it, not by `getenv`; load, play and soloplay write
   their file once at the end. On fcheck's inputs, 13 solocmp and 7 bandcmp cases' lines and the other six modes'
   lines and files: byte for byte as before.
-- Still in their ports: `XtAnalog` (2070 lines of check), `XtCosm` (1841), `XtOsc` (526), `XtSynth` (450, the
-  command line `ab.sh` builds).
+- v673, `XtOsc.cpp`'s `xt_osc` (1226 lines to 699): one `main` of sixteen checks, now a function each of
+  `XtOscCheck` (`XtOscCheck.h`), in `XtOscCheck.cpp` (main, the hooks, powf, the VariPhrase converter, exp2, velocity,
+  the level slots, the gain target), `XtOscPitchCheck.cpp` (pitch10, the pitch slots, the pitch target, a note's
+  tuning, the bend) and `XtOscPortaCheck.cpp` (the portamento's settings, the pitch ramp, the key state, the legato
+  ramp, the key-follow key). The cases' lines are main's as they stood, put together by a script from the block, not
+  retyped: what main held as locals (the interpreter `c`, `mtx`, the random sequence, `f32`, `wf`, `bitsEq`) are
+  the class's members under the same names, and the parts run from a table in main's order, which the random
+  sequence and the hooks depend on. New: the ramp's constructor call and the legato ramp's random settings as
+  functions of their own (the kit's limit of 50 statements a function, and a repeat it found). `build.sh`'s lists
+  of sources are `build_lists.sh` (it was at its 300 lines). `xt_osc`'s output byte for byte as before; an error
+  planted in each of 18 checked routines gives the same output from the program as it was and as it is.
+- Still in their ports: `XtAnalog` (2070 lines of check), `XtCosm` (1841), `XtSynth` (450, the command line
+  `ab.sh` builds).
 
 ### The suite's references against today's engine (2026-12-06, v666) {#suite-by-xtsynth}
 

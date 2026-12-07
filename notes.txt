@@ -738,6 +738,23 @@ A project's wave links v600 (2026-11-24, on claude/vsynth-files from vc2-mode dc
   VSynthEmuProjectTest (new, in verify.sh): slot 117 linked to preset 224 loads preset 224's settings (seen red with the
   slot taken for the preset), 11/11. The worktree needed analysis/projects linked for make_inputs.py's w358.bin.
 
+xt_osc's check out of XtOsc.cpp v673 (2026-12-06, on claude/v665-cleanup; the user's "Yes, carry on";
+  HARDWARE_FIRMWARE.md {#checks-beside-the-ports}): the XT_OSC_MAIN block, one main of sixteen checks, is the class
+  XtOscCheck (XtOscCheck.h), a function a check, in XtOscCheck.cpp (main, the hooks, powf, the VariPhrase converter,
+  exp2, velocity, the level slots, the gain target), XtOscPitchCheck.cpp (pitch10, the pitch slots, the pitch target,
+  a note's tuning, the bend) and XtOscPortaCheck.cpp (the portamento's settings, the pitch ramp, the key state, the
+  legato ramp, the key-follow key); XtOsc.cpp 1226 lines to 699. The cases' lines are main's as they stood, put
+  together from the block by a script and judged by the kit's write hooks on that text; main's locals are the class's
+  members under the same names, the parts run from a table in main's order. New code: the ramp's constructor call and
+  the legato ramp's settings as functions (the kit's 50 statements a function), the parts' table, the members.
+  build.sh's lists of sources are build_lists.sh, sourced by it (build.sh was at its 300 lines; 268 now), with OSCK
+  for xt_osc; the same 41 programs built. xt_osc's output byte for byte as before. An error
+  planted in each of 18 checked routines, through the program as it was and as it is: the same output from both
+  (16 seen by the exit code; the key-follow key's never changes a result on the check's cases, and powf's count
+  was never in the exit code, kept so). mutate_tone.py --changed HEAD (XtOsc.cpp's): planted 95, missed 0, errors 0;
+  mutate_vc2.py --changed HEAD none of its. verify.sh clean (fcheck as baseline, A/B 4/4 identical, every plugintest
+  bit-identical, patch apply 450125 checks 0 failed, auval 763 and 1333).
+
 xt_fw's program out of XtFirmware.cpp v672 (2026-12-06, on claude/v665-cleanup; the user's "Yes, carry on";
   HARDWARE_FIRMWARE.md {#checks-beside-the-ports}): the XT_FW_MAIN block, one main of if-chains, is XtFirmwareCheck.cpp
   (main, the table of modes, solo, import, load, encode, play), XtFirmwareCompare.cpp (soloplay, solocmp, bandcmp) and

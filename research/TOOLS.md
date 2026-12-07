@@ -72,7 +72,8 @@ Moved here as they stood from CLAUDE.md (2026-11-23, the user's "Yes, all five")
   and a table gets its row. Each run first flags a planted std::bit_cast without `<bit>` (`winiter.planted`). 2 s.
 - `env.sh`: the tools' paths, sourced by each; from bash or zsh (zsh, which has no BASH_SOURCE, by `$0`), and a REPO that isn't a checkout is refused rather than used (v178: from zsh REPO landed two folders up, with build/tools made there). `env_test.sh` (in `verify.sh`): sourced from both shells, from inside and outside the checkout, and with REPO given, on a copy in a scratch tree; `--plants` its two planted errors, when env.sh changes.
 - `build.sh`: all harnesses and the XtSynth CLI; the VC-2 part's checks of its voices, notes, keys, OS MIDI, the part
-  whole and rom.1's kernel in `build_vc2part.sh`, which it sources (v353). `make_inputs.py`: the raw test inputs.
+  whole and rom.1's kernel in `build_vc2part.sh`, which it sources (v353). Its lists of which sources each program is made from
+  (FW, SH4, OSCK, VF, SARP, V4) are `build_lists.sh`, which it sources (v673). `make_inputs.py`: the raw test inputs.
   `XT_SANITIZE=1 build.sh [src] [out]` (v550, about 2 minutes) builds the same programs from the same lists under
   clang's AddressSanitizer and UndefinedBehaviorSanitizer (`-fsanitize=address,undefined -fsanitize-recover=address
   -fno-omit-frame-pointer -O1 -g`) and libc++'s bounds (`_LIBCPP_HARDENING_MODE_EXTENSIVE`, which sees an index
