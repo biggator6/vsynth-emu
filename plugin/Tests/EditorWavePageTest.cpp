@@ -7,13 +7,16 @@
 //   share can't hold them all); a loop is held to 16 frames at the least;
 // - a drag of the backward loop's end keeps the edit in the session and reaches the wave the synth plays, and a saved
 //   session brings it back on its own encode;
+// - v688: Start Offset's Start and Fine knobs on the points' card, a drag, typed values and STEP (startKnobs);
 // - the wheel narrows the window about the frame under the pointer;
 // - the rack's OSC display draws the Start Offset's line while that parameter's gesture runs, and not after.
 #include "TestControls.h"
 #include "TestWave.h"
 #include "WavePageTest.h"
 #include "../Source/PluginParamIds.h"
+#include "../Source/PluginStartOffset.h"
 #include "../Source/PluginWaveEdit.h"
+#include "../Source/UiLook.h"
 #include "../Source/UiOscPanel.h"
 #include <random>
 
@@ -76,6 +79,54 @@ void dragsBackwardLoop(WaveEditView& v, VSynthEmuProcessor& p, TestChecks& check
           "a saved session's wave doesn't play its backward loop's edit");
 }
 
+// v688: Start Offset coarse and fine (StartKnobs) on OSC 1's 2 s wave: Start's whole turn the wave's frames; a Fine drag
+// up of 25 pixels moving Start 25 samples, Start following; "250 ms" typed on Start and "12345" on Fine; "3 s", past
+// the wave, refused and the value kept; a host's value past the wave shown as it is; in STEP, Fine counting events
+void startKnobs(WavePage& page, VSynthEmuProcessor& p, TestChecks& check) {
+    constexpr int kFrom = 1000, kPixels = 25, kTypedMs = 250, kTypedCount = 12345, kPast = 500;
+    constexpr float kStep = 2.0f;   // Playback Mode's STEP [FW]
+    page.refresh();
+    StartKnobs& s = page.start(0);
+    LearnSlider& coarse = s.coarse().dial();
+    LearnSlider& fine = s.fine().dial();
+    const auto start = [&p] { return juce::roundToInt(p.apvts.getRawParameterValue(Params::kStartOffset)->load()); };
+    check(s.units() == kWaveFrames && juce::roundToInt(coarse.getMaximum()) == kWaveFrames - 1,
+          "start: Start's whole turn the wave's frames, to " + std::to_string(coarse.getMaximum()));
+    setParam(p, Params::kStartOffset, (float)kFrom);
+    const auto centre = fine.getLocalBounds().getCentre().toFloat();
+    LayoutCheck::dragFrom(fine, centre, centre.translated(0.0f, -(float)kPixels));
+    check(start() == kFrom + kPixels, "start: a Fine drag up 25 pixels to " + std::to_string(start()));
+    check(juce::roundToInt(coarse.getValue()) == start(), "start: Start following Fine");
+    coarse.mouseDoubleClick(LayoutCheck::mouseAt(coarse, centre, centre));
+    juce::TextEditor& field = s.typedCoarse().field();
+    check(field.isVisible() && field.getText() == startOffsetText(start()),
+          "start: a double-click opening Start's field");
+    field.setText(juce::String(kTypedMs) + " ms");
+    field.onReturnKey();
+    check(start() == kTypedMs * 44100 / 1000, "start: \"250 ms\" typed setting " + std::to_string(start()));
+    s.typedFine().open();
+    s.typedFine().field().setText(juce::String(kTypedCount));
+    s.typedFine().field().onReturnKey();
+    check(start() == kTypedCount, "start: \"12345\" typed on Fine setting " + std::to_string(start()));
+    s.typedCoarse().open();
+    field.setText("3 s");
+    field.onReturnKey();
+    const bool warned = field.findColour(juce::TextEditor::textColourId) == Look::warning;
+    check(field.isVisible() && start() == kTypedCount && warned, "start: \"3 s\", past the wave, refused, kept");
+    field.onEscapeKey();
+    setParam(p, Params::kStartOffset, (float)(kWaveFrames + kPast));
+    check(juce::roundToInt(coarse.getValue()) == kWaveFrames + kPast && start() == kWaveFrames + kPast,
+          "start: a host's Start past the wave shown as it is, not clamped");
+    setParam(p, Params::kPlaybackMode, kStep);
+    page.refresh();
+    check(s.countsEvents() && s.units() == (long)page.view(0).events().size()
+              && fine.getTextFromValue(3.0).startsWith("event"),
+          "start: in STEP, Fine counting the wave's events");
+    setParam(p, Params::kPlaybackMode, 0.0f);
+    setParam(p, Params::kStartOffset, 0.0f);
+    page.refresh();
+}
+
 void wheelNarrows(WaveEditView& v, TestChecks& check) {
     const auto at = v.handle(Point::start).withX(v.xOf(kWaveFrames / 4));
     const long under = v.frameAt(at.x);
@@ -109,6 +160,7 @@ void wavePageChecks(SynthEditor& ed, VSynthEmuProcessor& p, const juce::File& fo
     dragsStartOffset(v, p, check);
     dragsForwardLoop(v, p, check);
     dragsBackwardLoop(v, p, check);
+    startKnobs(*page, p, check);
     wheelNarrows(v, check);
     rackDrawsStartLine(ed, p, check);
 }

@@ -16,6 +16,9 @@ public:
     int made() const { return (int)controls_.size(); }   // fewer than its rows: a row named no parameter
     int dimmed() const { return dimmed_; }               // the VC-2's that nothing found reads, drawn faint (d-6)
     juce::Component* control(const juce::String& id) const;   // a row's control, or none (v453)
+    // v688: a control made elsewhere for the parameter `id`, put in the flow at `at`, `cells` across and `height` high
+    // (the WAVE page's Start Offset, StartKnobs)
+    void insert(size_t at, std::unique_ptr<juce::Component> c, const juce::String& id, int cells, int height);
     int heightFor(int width) const;                       // the height its rows take across a width
     void resized() override;
 

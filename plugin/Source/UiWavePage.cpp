@@ -16,9 +16,10 @@ constexpr int kSaveW = 100;   // Save Wave's, the title line's widest (v489)
 constexpr float kSwatchW = 10.0f, kSwatchGap = 6.0f, kItemGap = 18.0f;   // the key's
 constexpr double kZoomStep = 2.0;   // - widens the window twice over, + narrows it to half
 constexpr int kOscsGroup = 1005;   // the OSC buttons' radio group, after the FX page's 1004
-// The points' card: each row an OSC's own parameter, made for each OSC by index (Params::oscId), and its name
-const std::array<std::pair<juce::String, const char*>, 8> kPointRows { {
-    { Params::kStartOffset, "Start" }, { Params::kLoop, "Loop" }, { Params::kLoopMode, "Loop Mode" },
+// The points' card: each row an OSC's own parameter, made for each OSC by index (Params::oscId), and its name; Start
+// Offset its own two knobs in front of them (v688, StartKnobs)
+const std::array<std::pair<juce::String, const char*>, 7> kPointRows { {
+    { Params::kLoop, "Loop" }, { Params::kLoopMode, "Loop Mode" },
     { Params::kLoopStart, "Loop Start" }, { Params::kLoopEnd, "Loop End" }, { Params::kPlaybackMode, "Playback" },
     { Params::kEncodeType, "Encode" }, { Params::kEncodeDepth, "Depth" },   // v481: the events' depth, as the XT's screen
 } };
@@ -120,6 +121,11 @@ WavePage::WavePage(VSynthEmuProcessor& p) : processor_(p) {
         ControlGrid::Rows rows;
         for (const auto& [row, name] : kPointRows) rows.push_back({ Params::oscId(osc, row), name });
         points_[(size_t)osc] = Pages::gridCard(p.apvts, "OSC " + juce::String(osc + 1) + " POINTS", rows);
+        auto start = std::make_unique<StartKnobs>(p.apvts, osc);
+        starts_[(size_t)osc] = start.get();
+        auto& grid = dynamic_cast<ControlGrid&>(*points_[(size_t)osc]->body());   // gridCard's body is its grid
+        grid.insert(0, std::move(start), Params::oscId(osc, Params::kStartOffset), StartKnobs::kCells,
+                    StartKnobs::height());
         addChildComponent(*points_[(size_t)osc]);
     }
     showOsc(0);
@@ -138,6 +144,7 @@ void WavePage::showOsc(int osc) {
 void WavePage::refresh() {
     WaveEditView& view = *views_[(size_t)osc_];
     view.refresh();
+    starts_[(size_t)osc_]->setWave(view.frames(), (long)view.events().size());   // v688: Start's whole turn
     setText(info_, says());
     setText(shown_, view.shown());
     for (size_t b = 0; b < kButtons; ++b) buttons_[b]->setEnabled(kButtonDefs[b].usable(view));   // v657

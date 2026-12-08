@@ -2,19 +2,20 @@
 #include "UiTypedValue.h"
 #include "UiLook.h"
 #include <optional>
+#include <utility>
 
 namespace {
 constexpr float kFontSize = 11.0f;
+} // namespace
 
-// The text as a number: digits, with a sign or a point, and nothing else; none for any other text
-std::optional<double> numberOf(const juce::String& text) {
+std::optional<double> TypedValue::number(const juce::String& text) {
     const juce::String t = text.trim();
     if (!t.containsOnly("+-.0123456789") || !t.containsAnyOf("0123456789")) return std::nullopt;
     return t.getDoubleValue();
 }
-} // namespace
 
-TypedValue::TypedValue(juce::Component& owner, LearnSlider& slider) : slider_(slider) {
+TypedValue::TypedValue(juce::Component& owner, LearnSlider& slider, Parse parse, Place place)
+    : slider_(slider), parse_(parse ? std::move(parse) : Parse(&TypedValue::number)), place_(std::move(place)) {
     field_.setComponentID("typedValue");
     field_.setFont(Look::mono(kFontSize));
     field_.setJustification(juce::Justification::centred);
@@ -30,7 +31,7 @@ TypedValue::TypedValue(juce::Component& owner, LearnSlider& slider) : slider_(sl
 
 // Over the slider, its value's text selected, ready for a number
 void TypedValue::open() {
-    field_.setBounds(slider_.getBounds());
+    field_.setBounds(place_ ? place_() : slider_.getBounds());
     field_.setColour(juce::TextEditor::textColourId, Look::text);
     field_.setText(slider_.getTextFromValue(slider_.getValue()), juce::dontSendNotification);
     field_.applyColourToAllText(Look::text);
@@ -41,7 +42,7 @@ void TypedValue::open() {
 
 // The number typed to the slider, as a drag to it would set it; refused, the field kept, if it is no number in range
 void TypedValue::commit() {
-    const std::optional<double> number = numberOf(field_.getText());
+    const std::optional<double> number = parse_(field_.getText());
     const juce::Range<double> range = slider_.getRange();
     if (!number || *number < range.getStart() || *number > range.getEnd()) {
         field_.setColour(juce::TextEditor::textColourId, Look::warning);

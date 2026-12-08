@@ -1546,6 +1546,51 @@ stage time (+0x6c) and the onset level (+0x58).
 - the TVA's level, pan and LFO terms (the plugin uses level 1, centre pan,
   no LFO; velocity stays a linear gain). (Done in v114.)
 
+### Start Offset coarse and fine on the WAVE page (2026-12-08, v688) {#start-coarse-fine}
+
+**The ask:** the user's UI list for the next release: "start point - needs coarse/fine control, currently too coarse
+for sample editing". The POINTS card's Start was one knob over the parameter's whole range, 0 to 16,777,215 samples,
+whatever the wave's length: about 67,000 samples a pixel of drag. Their choice of three: a Coarse and a Fine control
+setting the same Start, both typed into.
+
+**The control:** `StartKnobs` (UiStartKnobs.cpp), two knobs at the front of each OSC's POINTS card, both on the OSC's
+one Start Offset parameter (one `juce::ParameterAttachment`, a drag one gesture, a typed value a whole one):
+- Start: its whole turn the shown wave, its frames; where Playback Mode is STEP or EVENT, which count Start Offset in
+  events ([FW] FIRMWARE_FACTS.md, "Start Offset", v152), the wave's events. Its text the parameter's own, the time.
+- Fine: a pixel of drag a frame (an event): its drag's whole extent as many pixels as the range has units. Its text the
+  count, "12345 smp" or "event 3".
+- Their range always holds the parameter's value: a Start past the wave's end (a patch's, a host's) is shown as it is,
+  never clamped by the dials, and nothing is sent back for it.
+- A double-click on either opens v686's field (TypedValue) across the knob at its dial's middle. Start reads Start
+  Offset's own law (`startOffsetFromText`: ms if bare, "s", "smp"), refusing text with no number or a sign, which that
+  law would read as 0; Fine reads a count, its unit or none. Past the range, refused in the warning colour.
+- With no wave the range is the parameter's own, as before.
+- Made from the existing parts: `Knob` gains an unattached kind (its owner binds the dial, `Knob(name, dialSize)`;
+  `dial()` gives its LearnSlider), `TypedValue` a parser and a place (`TypedValue::number` the default, so v686's
+  bars are as they were), `ControlGrid::insert` a control made elsewhere put in a grid's flow. The WAVE page refreshes
+  each knob's wave on the editor's timer (`StartKnobs::setWave`).
+
+**The check:** EditorWavePageTest.cpp's `startKnobs`, in VSynthEmuEditorTest, on OSC 1's 2 s wave (88,200 frames):
+- Start's maximum 88,199, the wave's last frame;
+- from 1000, a Fine drag up of 25 pixels sets 1025, and Start follows;
+- a double-click opens Start's field with its time; "250 ms" sets 11025; "12345" on Fine sets 12345;
+- "3 s" on Start, past the wave, refused: the field kept in the warning colour, the value 12345;
+- a host's Start of 88,700, past the wave, shown on the dial as 88,700 and the parameter left there;
+- in STEP, Fine counting the wave's events ("event 3").
+- 9 checks; the editor 7925/7925 (7916 before), every control of every page still its parameter's.
+- Plants: 8 new `editor-start-` (Start across the parameter's whole range; Fine's default drag; a value past the wave
+  clamped; Start typed as a bare number; STEP not counting events; the wave never given; the dials not following; a
+  typed value never set), each caught by its own check; the 22 panel plants of the other files changed (UiKnob,
+  UiTypedValue, UiControlGrid, UiWavePage) caught but one, `editor-d-learn-knob-drags`, an ERROR: it made Knob's dial
+  a plain juce::Slider, which no longer builds now that `dial()` gives the LearnSlider. Withdrawn in place, as v686
+  withdrew the bar's: the compiler holds the knob to LearnSlider, and `editor-d-learn-press-drags`, in
+  LearnSlider::mouseDown, guards a right-click that drags (run again: caught).
+- `mutate_tone.py` and `mutate_vc2.py --changed HEAD`: none (editor files only).
+- verify.sh clean: A/B 4/4 identical, every plugintest bit-identical, restore 7/7, editor 7925/7925, vc2play
+  137/137, patch apply 0 failed, checktest 2 cases, auval 763 and 1333 parameters, exit 0; the installed plugin this
+  tree's.
+- Not seen drawn: the snapshot switch can't open a field. The knobs' places are the editor's layout checks'.
+
 ### Effects on by default (2026-12-08, v687) {#effects-default-on}
 
 **The ask:** the first item of the user's UI list for the next release: "Default effects to 'on', currently they

@@ -196,6 +196,13 @@ a knob a cell (64) and a box or a switch two, a row as high as its tallest (`Con
   edits) made again by the XT's own Encode on the stored wave where the file's own isn't it.
   v492: a wave cut is saved encoded again as it plays, its own encode not kept; a wave played as its own says
   "Encoded as X (its own)", short enough for the header's status line with ENSEMBLE, the longest.
+  v688 (the user's UI list for the next release, 2026-12-08: "start point - needs coarse/fine control, currently too
+  coarse for sample editing"): the points' card's Start Offset is two knobs at its front, Start and Fine
+  (`StartKnobs`, two cells of the grid), both on the one parameter. Start's whole turn is the shown wave (its frames;
+  its events where Playback Mode is STEP or EVENT, which count Start Offset in events), in Start Offset's time; Fine
+  moves a frame (an event) a pixel of drag, its text the count ("12345 smp", "event 3"). A double-click on either opens
+  a field across the knob to type in: Start in Start Offset's own law (a time, ms if bare, or "smp"), Fine a count;
+  past the wave, refused in the warning colour. A value past the wave (a patch's, a host's) is shown as it is.
 
 The footer's keyboard and its zones' ranges are step 1's.
 

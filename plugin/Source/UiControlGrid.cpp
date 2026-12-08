@@ -3,6 +3,7 @@
 #include "UiLook.h"
 #include "UiVc2Kinds.h"
 #include "UiVc2Text.h"
+#include <algorithm>
 
 namespace {
 
@@ -47,6 +48,17 @@ ControlGrid::ControlGrid(Controls::State& state, const Rows& rows) {
         cells_.push_back(cells);
         heights_.push_back(height);
     }
+}
+
+void ControlGrid::insert(size_t at, std::unique_ptr<juce::Component> c, const juce::String& id, int cells,
+                         int height) {
+    const size_t i = std::min(at, controls_.size());
+    addAndMakeVisible(*c);
+    controls_.insert(controls_.begin() + (std::ptrdiff_t)i, std::move(c));
+    ids_.insert(ids_.begin() + (std::ptrdiff_t)i, id);
+    cells_.insert(cells_.begin() + (std::ptrdiff_t)i, cells);
+    heights_.insert(heights_.begin() + (std::ptrdiff_t)i, height);
+    resized();
 }
 
 juce::Component* ControlGrid::control(const juce::String& id) const {

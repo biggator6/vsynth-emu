@@ -762,6 +762,14 @@ xt_cosm's check out of XtCosm.cpp v675 (2026-12-07, on claude/v665-cleanup; the 
   (1196 planted, 0 missed, 0 errors) and vc2-mode fast-forwarded to v674 (09a5f34), the tree verify.sh passed at
   v674. The kit's hooks patched on the way, on the user's word: KWB-169 (lesson-checks, a moved line hit twice) and
   KWB-170 (code-shape, template-law, once-only: moved code cut into parts stands), workflow-bugs.md.
+Start Offset coarse and fine v688 (2026-12-08, on claude/zone-edit; the user's UI list, "start point - needs
+  coarse/fine control"; HARDWARE_FIRMWARE.md {#start-coarse-fine}): the WAVE page's POINTS card's Start is two knobs
+  on the one parameter (StartKnobs): Start across the shown wave (its events in STEP and EVENT), Fine a frame a pixel,
+  each typed on a double-click (Start in the time law, Fine a count; past the wave refused); a value past the wave
+  shown, never clamped. Knob's unattached kind, TypedValue's parser and place, ControlGrid::insert. Check: startKnobs
+  (9; the editor 7925/7925). Plants: 8 editor-start- and 21 others caught; editor-d-learn-knob-drags withdrawn (the
+  dial held to LearnSlider by the compiler). mutate_tone.py and mutate_vc2.py --changed none. verify.sh clean. Not
+  merged, not pushed.
 Effects on by default v687 (2026-12-08, on claude/zone-edit; the user's UI list, "Default effects to 'on'";
   HARDWARE_FIRMWARE.md {#effects-default-on}): addEffectsSwitch's default on, both builds; a session saved with it off
   still opens off. The tests comparing with a reference that has no chip switch it off first (TestControls.h's

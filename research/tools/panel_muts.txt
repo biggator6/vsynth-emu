@@ -493,7 +493,10 @@ editor-d-learn-attached-unmarked|    MidiLearn::attach(control, id);\n    return
 # to LearnSlider. What it guarded, a right-click that drags, is LearnSlider::mouseDown's, planted by
 # editor-d-learn-press-drags.  Its text was: LearnSlider bar_ { juce::Slider::LinearBar -> juce::Slider bar_ { …
 editor-d-learn-press-drags|    menuPress_ = e.mods.isPopupMenu();|    menuPress_ = false;|plugin/Source/UiMidiLearn.cpp|layout
-editor-d-learn-knob-drags|    LearnSlider dial_ { juce::Slider::RotaryVerticalDrag|    juce::Slider dial_ { juce::Slider::RotaryVerticalDrag|plugin/Source/UiKnob.h|layout
+# editor-d-learn-knob-drags withdrawn (v688), as editor-d-learn-bar-drags was: it made Knob's dial a plain juce::Slider;
+# Knob::dial() gives the LearnSlider (StartKnobs types on it, TypedValue), so that dial no longer builds (its run an
+# ERROR), and the compiler holds the knob to LearnSlider. A right-click that drags is LearnSlider::mouseDown's,
+# planted by editor-d-learn-press-drags.  Its text was: LearnSlider dial_ { juce::Slider::RotaryVerticalDrag -> juce::Slider dial_ { …
 editor-d-learn-switch-toggles|    if (auto* b = dynamic_cast<juce::Button*>(&control)) b->setState(juce::Button::buttonNormal);|    ;|plugin/Source/UiMidiLearn.cpp|layout
 editor-d-learn-not-listening|    learnMenus_.listenTo(*this);|    ;|plugin/Source/UiEditor.cpp|layout
 editor-d-learn-no-forget|    if (const int cc = learnt.controllerOf(index); cc >= 0) m.addItem(forget, "Forget CC " + juce::String(cc));|    ;|plugin/Source/UiMidiLearn.cpp|layout
@@ -758,3 +761,15 @@ editor-zone-mark|            if (zone == markedZone()) markBand(g, r);   // v684
 # forced to the new default instead of the value it was saved with.
 effects-default-off|std::make_unique<juce::AudioParameterBool>(Params::kFxOn, "Effects", true)|std::make_unique<juce::AudioParameterBool>(Params::kFxOn, "Effects", false)|plugin/Source/PluginEffects.cpp|restore
 effects-restore-forced-on|    apvts.replaceState(saved);|    apvts.replaceState(saved);\n    apvts.getParameter(Params::kFxOn)->setValueNotifyingHost(1.0f);|plugin/Source/PluginState.cpp|restore
+# v688: the WAVE page's Start Offset, coarse and fine (StartKnobs; EditorWavePageTest.cpp's startKnobs): Start's turn
+# the parameter's whole range, not the wave's; Fine a default drag; a value past the wave clamped on the dials; Start
+# typed as a bare number; STEP not counting events; the wave never given; Fine and Start not following the parameter;
+# a typed value never set.
+editor-start-span-whole|    const double span = units_ > 0 ? (double)(units_ - 1) : (double)kStartOffsetMax;|    const double span = (double)kStartOffsetMax;|plugin/Source/UiStartKnobs.cpp|layout
+editor-start-fine-coarse|    fine_.dial().setMouseDragSensitivity((int)std::min(top, (double)std::numeric_limits<int>::max()));|    ;|plugin/Source/UiStartKnobs.cpp|layout
+editor-start-clamped|    const double top = std::max({ span, (double)v, 1.0 });|    const double top = std::max(span, 1.0);|plugin/Source/UiStartKnobs.cpp|layout
+editor-start-typed-number|      coarseTyped_(coarse_, coarse_.dial(), typedStart,|      coarseTyped_(coarse_, coarse_.dial(), {},|plugin/Source/UiStartKnobs.cpp|layout
+editor-start-events-ignored|    return std::lround(playback_.load()) >= kFirstEventMode;|    return false;|plugin/Source/UiStartKnobs.cpp|layout
+editor-start-wave-unread|    starts_[(size_t)osc_]->setWave(view.frames(), (long)view.events().size());   // v688: Start's whole turn|    ;|plugin/Source/UiWavePage.cpp|layout
+editor-start-not-following|    for (Knob* k : { &coarse_, &fine_ }) k->dial().setValue(v, juce::sendNotificationSync);|    ;|plugin/Source/UiStartKnobs.cpp|layout
+editor-start-typed-unset|        attachment_.setValueAsCompleteGesture(v);   // a typed value, or the wheel|        ;|plugin/Source/UiStartKnobs.cpp|layout

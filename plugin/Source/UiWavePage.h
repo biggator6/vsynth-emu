@@ -2,13 +2,14 @@
 // D's WAVE page (v479; research/UI_DESIGN.md, "The pages", WAVE; the user's choice of 2026-11-27, as the XT's SAMPLE
 // mode is apart from its patch): the wave's card, OSC 1 and OSC 2 on its title line, a line of what the wave is and
 // what the session keeps of it besides its file, and the chosen OSC's wave to edit (WaveEditView); under it the chosen
-// OSC's points' card, its Start Offset, Loop, Loop Mode, Loop Start, Loop End, Playback Mode, and the events' Encode
+// OSC's points' card, its Start Offset (v688: Start and Fine, StartKnobs), Loop, Loop Mode, Loop Start, Loop End, Playback Mode, and the events' Encode
 // Type and Depth (v481) from their IDs.  v484 (the user's word, 2026-11-28): -, + and Fit at the right of the wave's
 // line with the window it shows, and a key under the wave naming each mark in the colour it's drawn.  Each
 // OSC's view and card are made once, by index, and only the chosen one shows.
 #include "PluginProcessor.h"
 #include "UiCard.h"
 #include "UiParts.h"
+#include "UiStartKnobs.h"
 #include "UiWaveEdit.h"
 #include <array>
 #include <memory>
@@ -45,6 +46,7 @@ public:
     juce::String said() const { return info_.getText(); }    // the wave's line, for the checks
     juce::String shownText() const { return shown_.getText(); }   // the window it shows (v484)
     WaveKey& key() { return key_; }
+    StartKnobs& start(int osc) { return *starts_[(size_t)osc]; }   // v688: an OSC's Start and Fine, in its card
     void refresh();                                         // the editor's timer, while the page shows
     void resized() override;
 
@@ -59,5 +61,6 @@ private:
     WaveKey key_;
     std::array<std::unique_ptr<WaveEditView>, kOscs> views_;
     std::array<std::unique_ptr<Card>, kOscs> points_;
+    std::array<StartKnobs*, kOscs> starts_ {};   // v688: each in its card's grid, which owns it
     juce::String says() const;
 };
