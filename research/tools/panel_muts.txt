@@ -784,3 +784,16 @@ editor-sight-undrawn|    paintEdges(g);   // v689: the points off the window mar
 editor-sight-press-ignored|    if (pressedEdge(e.position)) return;   // v689: a point off the window brought into view|    ;|plugin/Source/UiWaveEdit.cpp|layout
 editor-sight-not-shown|    first_ = std::clamp(at(p) - span_ / 2, 0L, std::max(0L, frames_ - span_));|    ;|plugin/Source/UiWaveEditSight.cpp|layout
 editor-sight-in-window-marked|    return f >= first_ + span_ ? 1 : 0;|    return 1;|plugin/Source/UiWaveEditSight.cpp|layout
+# v690: the WAVE page's NEXT NOTE (UiNextEvent.cpp, PluginNextEvent.h, XtSynth::setStepCount, XtSynthView::steps,
+# PluginEventsShown::steps; EditorWaveStepTest.cpp): forward not moving; Current asking for the first step; back from the
+# first not wrapping; the ask never taken; the count never set; the count never read back; no steps read; EVENT naming
+# C4 whatever Current's step; the buttons usable in RETRIGGER.
+editor-next-forward-still|[](int next, int steps, int) { return (next + 1) % steps; }|[](int next, int steps, int) { return next % steps; }|plugin/Source/UiNextEvent.cpp|layout
+editor-next-current-first|[](int, int, int atCurrent) { return atCurrent; }|[](int, int, int) { return 0; }|plugin/Source/UiNextEvent.cpp|layout
+editor-next-back-unwrapped|[](int next, int steps, int) { return (next + steps - 1) % steps; }|[](int next, int, int) { return next > 0 ? next - 1 : 0; }|plugin/Source/UiNextEvent.cpp|layout
+editor-next-untaken|        nextEvent_.take([this](int osc, int count) { synth_.setStepCount(osc, count); });   // v690, before the notes|        ;|plugin/Source/PluginProcess.cpp|layout
+editor-next-unset|    stepCount[panelZone][osc] = (uint16_t)std::clamp(count, 0, (int)UINT16_MAX);|    ;|plugin/Source/XtSynthZones.cpp|layout
+editor-next-unread|    for (int k = 0; k < kOscs; ++k) steps_[k].store(s.stepCount[s.panelZone][k], std::memory_order_relaxed);   // v690|    ;|plugin/Source/XtSynthView.cpp|layout
+editor-next-no-steps|        if (e->vpno[(size_t)i] < s.played.size()) s.steps.push_back(s.played[e->vpno[(size_t)i]]);|        ;|plugin/Source/PluginWaveEvents.cpp|layout
+editor-next-event-c4|kFirstKey + stepOf(view_.current())|kFirstKey|plugin/Source/UiNextEvent.cpp|layout
+editor-next-usable-always|    for (auto& b : buttons_) b->setEnabled(mode == kStepMode && n > 0);|    for (auto& b : buttons_) b->setEnabled(n > 0);|plugin/Source/UiNextEvent.cpp|layout

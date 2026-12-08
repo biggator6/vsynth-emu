@@ -52,6 +52,7 @@ void VSynthEmuProcessor::processBlock(juce::AudioBuffer<float>& buffer,
             if ((int)scratch_.size() < numSamples) scratch_.resize((size_t)numSamples);   // normally sized in prepareToPlay
             R = scratch_.data();
         }
+        nextEvent_.take([this](int osc, int count) { synth_.setStepCount(osc, count); });   // v690, before the notes
         takeFromEditor([this](const juce::MidiMessage& m) { toSynth(m); });   // the editor's, at the block's start (v201)
         playMidi(buffer, host, numIn, L, R);   // the host's at their frames, the input's spans between (v207)
         modView_.take(synth_);                  // v464: the newest note's sums, for the knobs' rings

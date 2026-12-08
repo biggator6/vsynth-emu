@@ -762,6 +762,14 @@ xt_cosm's check out of XtCosm.cpp v675 (2026-12-07, on claude/v665-cleanup; the 
   (1196 planted, 0 missed, 0 errors) and vc2-mode fast-forwarded to v674 (09a5f34), the tree verify.sh passed at
   v674. The kit's hooks patched on the way, on the user's word: KWB-169 (lesson-checks, a moved line hit twice) and
   KWB-170 (code-shape, template-law, once-only: moved code cut into parts stands), workflow-bugs.md.
+Which step the next note plays v690 (2026-12-08, on claude/zone-edit; the user's UI list, "return to zero or event
+  forward/back when editing events in step or event mode"; HARDWARE_FIRMWARE.md {#next-note}): NEXT NOTE in the WAVE
+  page's POINTS card (UiNextEvent.cpp): in STEP "Plays step 4 of 12" with |<, <, >, Current, each asking through
+  PluginNextEvent into XtSynth::setStepCount (the panel zone's stepCount, 0x89cf7210's), read back by
+  XtSynthView::steps; in EVENT the key for Current's step; greyed otherwise, saying why. Not the XT's. Check:
+  EditorWaveStepTest.cpp, each button then a note in its step (9; the editor 7938/7938). xt_tone 400 cases 0 different.
+  Plants: 9 editor-next- and 64 others caught; mutate_tone.py --changed 24 caught. verify.sh clean. Not merged, not
+  pushed.
 The WAVE page's points kept in sight when zoomed v689 (2026-12-08, on claude/zone-edit; the user's UI list and their
   word, the handles "disappear when zoomed into the wave"; HARDWARE_FIRMWARE.md {#points-in-sight}): the wheel on a
   handle zooms about the handle, kept in place; a point the window leaves marked at the wave's edge in its row and

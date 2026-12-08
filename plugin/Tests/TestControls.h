@@ -11,6 +11,12 @@ inline void setParam(VSynthEmuProcessor& p, const juce::String& id, float value)
     prm->setValueNotifyingHost(prm->convertTo0to1(value));
 }
 
+// A parameter's value in its own range, as setParam takes it (v690: a check's set-up to put back after)
+inline float paramValue(VSynthEmuProcessor& p, const juce::String& id) {
+    auto* prm = p.apvts.getParameter(id);
+    return prm->convertFrom0to1(prm->getValue());
+}
+
 // The Effects switch off, as every processor started with it before v687 made it on by default: for a check of the
 // sound round the chip (against XtSynth or the VC-2's part driven directly, which have none)
 inline void effectsOff(VSynthEmuProcessor& p) {

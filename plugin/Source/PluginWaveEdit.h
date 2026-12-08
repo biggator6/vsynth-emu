@@ -68,6 +68,9 @@ void waveEditCut(PluginWaveEdit& edit, long keepFrom, long keepTo);
 struct PluginEventsShown {
     std::vector<long> played, added, deleted;   // each in order
     bool lite = false;                          // v657: the wave plays as LITE, which has no events to edit
+    // v690: the steps STEP and EVENT play, each from one bound to the next, in frames: the wave's vpno's events, its count
+    // of them (XtEncoded::vpno, vpnoCount); none, or one, for a wave they play as RETRIGGER
+    std::vector<long> steps;
 };
 
 // What the WAVE page edits of an OSC's wave, through the processor (its friend); the message thread's

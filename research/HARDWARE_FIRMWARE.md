@@ -1546,6 +1546,52 @@ stage time (+0x6c) and the onset level (+0x58).
 - the TVA's level, pan and LFO terms (the plugin uses level 1, centre pan,
   no LFO; velocity stays a linear gain). (Done in v114.)
 
+### Which step the next note plays: the WAVE page's NEXT NOTE (2026-12-08, v690) {#next-note}
+
+**The ask:** the user's UI list for the next release: "return to zero or event forward/back when editing events in
+step or event mode, otherwise have to cycle through all events to get back to the one you're editing". Their choice of
+three: controls for which event the next note plays (not the editor's Current, which Prev and Next Event move already).
+
+**How the XT picks a step** (XtSynth::waveEvents, from v152; FIRMWARE_FACTS.md, "Start Offset"): STEP plays from one of
+the wave's `vpno` events to the next, the index the zone's and OSC's count of notes started (0x89cf7210, `stepCount`,
+every note-on of the zone adding one, both OSCs) modulo the list's count less one, so each note plays the next step and
+the steps go round. EVENT's index is the key from C4 (60) up, the list rounded up to octaves. A wave with fewer than two
+plays STEP as RETRIGGER; LITE has none.
+
+**The change:** not the XT's, which has no such control.
+- `XtSynth::setStepCount` (XtSynthZones.cpp) sets the panel zone's count for an OSC, which the next note there takes.
+- `PluginNextEvent` (PluginNextEvent.h): the editor's ask, an atomic an OSC, taken by the audio thread at a block's
+  start before its notes (PluginProcess.cpp), nothing locked or allocated.
+- `XtSynthView::steps`: the count read back for the editor, with the playhead after each block.
+- `PluginEventsShown::steps`: the steps' bounds in frames, the wave's vpno's events among the page's events
+  (`WaveEditView::steps`).
+- `NextEvent` (UiNextEvent.cpp), NEXT NOTE in the POINTS card after Playback Mode: |<, <, >, Current (each a row of
+  one table: its name, what it does, the count it asks for), its name and a line. In STEP, "Plays step 4 of 12"; < and
+  > wrap; Current asks for the step Current is in. In EVENT the buttons grey and the line names the key that plays
+  Current's step (C4 the first). In RETRIGGER and LEGATO grey, "STEP and EVENT play its steps"; with no steps, "No
+  steps: plays as RETRIGGER".
+- Not handled: a SOLO wave with Vari off plays on the linear player, which takes samples, not steps (XtSynth::eventPlay);
+  NEXT NOTE still offers its steps there.
+
+**The check:** EditorWaveStepTest.cpp, in VSynthEmuEditorTest, on the BACKING notes wave (`writeNotes`, moved from
+EditorWaveEventTest.cpp into WavePageTest.h, 4 s of notes half a second apart), Playback Mode STEP. Each button, a block
+for its ask, the line, then a held note, the step it plays found from its playhead among the steps' bounds:
+- > from step 1: "Plays step 2 of n", the note in step 2;
+- Current in step 4, Current: the note in step 4;
+- |<: step 1; |< then <: the last step, wrapping;
+- EVENT, Current in step 3: "Current's step on D4", and D4's note plays step 3;
+- RETRIGGER: the buttons greyed, the line saying why.
+- 9 checks; the editor 7938/7938. `paramValue` (TestControls.h), a parameter's value to put back, made of the play
+  check's copy the kit's template-law found; `toDefaults` (TestMidi.h) the settings after.
+- `xt_tone` at 400 cases, seed 2024: 0 different on every line, the 512 patches' 1,588,560 values too.
+- Plants: 9 new `editor-next-` (forward not moving; Current asking for step 1; back not wrapping; the ask never taken;
+  the count never set; the count never read back; no steps read; EVENT naming C4 whatever Current's step; the buttons
+  usable in RETRIGGER), each caught by its own check; the 64 other panel plants of the files changed (the WAVE page's,
+  the processor's, the view's, the zones'), all caught; `mutate_tone.py --changed` 24 planted, 0 missed.
+  `mutate_vc2.py --changed`: none.
+- verify.sh clean: A/B 4/4 identical, every plugintest bit-identical, restore 7/7, editor 7938/7938, vc2play 137/137,
+  patch apply 0 failed, checktest 2 cases, auval 763 and 1333 parameters, exit 0; the installed plugin this tree's.
+
 ### The WAVE page's points kept in sight when zoomed (2026-12-08, v689) {#points-in-sight}
 
 **The ask:** the user's UI list for the next release: "drag handles to start point, loop points, edit points". The

@@ -81,6 +81,8 @@ PluginEventsShown PluginWaveEdits::shown(const VSynthEmuProcessor& p, int osc) {
     PluginEventsShown s;
     s.played = framesOf(e);
     s.lite = e && e->type == kTypeLite;   // v657: why the page's event buttons are grey
+    for (int i = 0; e && !s.lite && i < e->vpnoCount && i < (int)e->vpno.size(); ++i)   // v690: STEP's and EVENT's steps
+        if (e->vpno[(size_t)i] < s.played.size()) s.steps.push_back(s.played[e->vpno[(size_t)i]]);
     std::set<long> after(s.played.begin(), s.played.end());
     for (const XtFwEventEdit& edit : edits) {
         if (edit.add) after.insert((long)edit.at);

@@ -237,6 +237,7 @@ int editorTest(const juce::File& rom, const juce::File& work, const juce::String
     waveEventChecks(ed, p, work, check);
     waveZoomChecks(ed, p, work, check);
     wavePlayChecks(ed, p, work, check);
+    waveStepChecks(ed, p, work, check);   // v690
     waveSaveChecks(ed, p, work, check);
     waveSaveSlotChecks(ed, p, work, check);   // v678
     keyChecks(l, ed, p, check);

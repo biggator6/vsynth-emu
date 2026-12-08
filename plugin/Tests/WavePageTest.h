@@ -10,6 +10,7 @@
 #include <chrono>
 #include <cmath>
 #include <functional>
+#include <numbers>
 #include <thread>
 #include <vector>
 
@@ -74,6 +75,22 @@ void markClicked(WavePage& page, VSynthEmuProcessor& p, const std::vector<long>&
 inline void dragTo(WaveEditView& v, WaveEditView::Point p, long frame) {
     const auto from = v.handle(p);
     LayoutCheck::dragFrom(v, from, { v.xOf(frame), from.y });
+}
+
+// 4 s of notes half a second apart, each from near silence (a 220 Hz sine falling to 1/150 by the next): attacks the
+// detection finds, where TestWave.h's line of notes, never quieter than 0.6 of its peak, has none at depth 100
+// (EditorWaveEventTest.cpp's, v481; shared by v690's EditorWaveStepTest.cpp)
+inline juce::File writeNotes(const juce::File& folder) {
+    constexpr int kRate = 44100;
+    constexpr int kFrames = 4 * kRate;
+    juce::AudioBuffer<float> audio(1, kFrames);
+    for (int i = 0; i < kFrames; ++i) {
+        const double t = (double)i / kRate;
+        const double env = std::exp(-10.0 * std::fmod(t, 0.5));
+        audio.setSample(0, i, (float)(0.5 * env * std::sin(2.0 * std::numbers::pi * 220.0 * t)));
+    }
+    const juce::File file = folder.getChildFile("event_notes.wav");
+    return writeWav(file, audio, kRate, 16) ? file : juce::File();
 }
 
 } // namespace WavePageTest

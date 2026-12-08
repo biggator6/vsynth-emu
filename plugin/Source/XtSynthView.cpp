@@ -20,6 +20,7 @@ void XtSynthView::take(const XtSynth& s) {
         const bool held = !v.releasing, newestHeld = newest != nullptr && !newest->releasing;
         if (newest == nullptr || (held && !newestHeld) || (held == newestHeld && v.age > newest->age)) newest = &v;
     }
+    for (int k = 0; k < kOscs; ++k) steps_[k].store(s.stepCount[s.panelZone][k], std::memory_order_relaxed);   // v690
     frame_[0].store(newest != nullptr ? xtWaveFrameOf(*newest) : -1, std::memory_order_relaxed);
     frame_[1].store(newest != nullptr ? xtWaveFrameOf(newest->osc2) : -1, std::memory_order_relaxed);
     sounding_.store(newest != nullptr, std::memory_order_release);

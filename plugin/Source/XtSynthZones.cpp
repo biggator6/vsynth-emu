@@ -24,6 +24,13 @@ void XtSynth::setZones(std::shared_ptr<const Zones> z) {
     zonesPending = true;
 }
 
+// v690: not the XT's (it has no such control): the editor's choice of the event the next note plays, the count a note
+// takes and adds one to (0x894e4940), so STEP plays it modulo the wave's steps (waveEvents)
+void XtSynth::setStepCount(int osc, int count) {
+    if (osc < 0 || osc > 1) return;
+    stepCount[panelZone][osc] = (uint16_t)std::clamp(count, 0, (int)UINT16_MAX);
+}
+
 void XtSynth::pickUpSample() {
     std::unique_lock<std::mutex> g(swapLock, std::try_to_lock);
     if (!g.owns_lock() || !(swapPending[0] || swapPending[1] || zonesPending)) return;

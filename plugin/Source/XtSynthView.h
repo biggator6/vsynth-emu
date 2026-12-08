@@ -24,10 +24,13 @@ public:
     int msm(int dest) const { return msm_[dest].load(std::memory_order_relaxed); }
     // v485, the WAVE page's playhead: where in OSC 1's or 2's wave the newest note plays, in frames; -1 for none
     int32_t frame(int osc) const { return frame_[osc].load(std::memory_order_relaxed); }
+    // v690, the WAVE page's NEXT NOTE: the panel's zone's STEP count for OSC 1 or 2, which the next note there takes
+    int steps(int osc) const { return steps_[osc].load(std::memory_order_relaxed); }
 
 private:
     static constexpr int kOscs = 2;
     std::atomic<int32_t> frame_[kOscs] { -1, -1 };
+    std::atomic<int> steps_[kOscs] { 0, 0 };
     std::atomic<bool> sounding_ { false };
     std::atomic<int16_t> mx_[kXtMatrixSlots] {};
     std::atomic<int16_t> msm_[kXtMsmDests] {};

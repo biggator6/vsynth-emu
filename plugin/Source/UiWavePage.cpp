@@ -5,6 +5,7 @@
 #include "PluginWaveEdit.h"
 #include "UiLook.h"
 #include "UiPages.h"
+#include <algorithm>
 #include <cmath>
 
 namespace {
@@ -23,6 +24,13 @@ const std::array<std::pair<juce::String, const char*>, 7> kPointRows { {
     { Params::kLoopStart, "Loop Start" }, { Params::kLoopEnd, "Loop End" }, { Params::kPlaybackMode, "Playback" },
     { Params::kEncodeType, "Encode" }, { Params::kEncodeDepth, "Depth" },   // v481: the events' depth, as the XT's screen
 } };
+
+// v690: where NEXT NOTE goes in a points' grid: after Playback Mode's row, Start's two knobs in front of the rows
+size_t nextNoteAt() {
+    using Row = std::pair<juce::String, const char*>;
+    const auto playback = std::ranges::find(kPointRows, Params::kPlaybackMode, &Row::first);
+    return (size_t)(playback - kPointRows.begin()) + 2;
+}
 
 // The page's buttons in WavePage::Button's order: each its name, its width, whether it sits at the right of the wave's
 // line (the view's zoom, v484) or on the title line (from the right, after OSC 1 and OSC 2), and what it does to the
@@ -126,6 +134,9 @@ WavePage::WavePage(VSynthEmuProcessor& p) : processor_(p) {
         auto& grid = dynamic_cast<ControlGrid&>(*points_[(size_t)osc]->body());   // gridCard's body is its grid
         grid.insert(0, std::move(start), Params::oscId(osc, Params::kStartOffset), StartKnobs::kCells,
                     StartKnobs::height());
+        auto next = std::make_unique<NextEvent>(p, osc, *views_[(size_t)osc]);   // v690: after Playback Mode
+        nexts_[(size_t)osc] = next.get();
+        grid.insert(nextNoteAt(), std::move(next), {}, NextEvent::kCells, NextEvent::height());
         addChildComponent(*points_[(size_t)osc]);
     }
     showOsc(0);
@@ -145,6 +156,7 @@ void WavePage::refresh() {
     WaveEditView& view = *views_[(size_t)osc_];
     view.refresh();
     starts_[(size_t)osc_]->setWave(view.frames(), (long)view.events().size());   // v688: Start's whole turn
+    nexts_[(size_t)osc_]->refresh();   // v690: the step the next note plays
     setText(info_, says());
     setText(shown_, view.shown());
     for (size_t b = 0; b < kButtons; ++b) buttons_[b]->setEnabled(kButtonDefs[b].usable(view));   // v657

@@ -208,6 +208,13 @@ a knob a cell (64) and a box or a switch two, a row as high as its tallest (`Con
   point the window leaves (Start Offset, the loops' and the Edit region's ends) is marked at the wave's edge on its
   side, an arrow 7 by 11 pointing out, in its handle's row and its mark's colour; a press on it moves the window, as
   wide as it is, to put the point in its middle (the nearest the window, where two share an arrow).
+  v690 (the user's UI list: "return to zero or event forward/back when editing events in step or event mode"): NEXT
+  NOTE in the points' card after Playback Mode (`NextEvent`, three cells, a knob's height): four buttons, |< (the first
+  step), < and > (the step before and after, wrapping), Current (the step Current is in), over its name "Next note" and
+  a line. In STEP the line says which step the next note plays ("Plays step 4 of 12"), each button asking the synth for
+  that count. In EVENT the buttons are grey and the line names the key that plays Current's step ("Current's step on
+  E4": C4 the first, a step a key up). In RETRIGGER and LEGATO grey with "STEP and EVENT play its steps"; on a wave with
+  no steps (LITE) "No steps: plays as RETRIGGER". Not the XT's: it has no such control.
 
 The footer's keyboard and its zones' ranges are step 1's.
 

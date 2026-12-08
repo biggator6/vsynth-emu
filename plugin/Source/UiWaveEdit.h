@@ -40,7 +40,10 @@ public:
     // it plays them; Current to the event before or after it (the screen's 0x89516a90, 0x89516a00); an event added or
     // deleted there (PluginWaveEdits::editEvent, the XT's own routines then judging it)
     void setCurrent(long frame);
+    long current() const { return current_; }
     const std::vector<long>& events() const { return events_; }
+    // v690: the steps STEP and EVENT play, each from one bound to the next, in frames (PluginEventsShown::steps)
+    const std::vector<long>& steps() const { return steps_; }
     void toEvent(bool after);
     void addEvent();
     void deleteEvent();
@@ -101,6 +104,7 @@ private:
     std::unique_ptr<juce::FileChooser> chooser_;  // Save Wave's (v489)
     std::vector<long> events_;                    // the wave's events as it plays them, in frames
     std::vector<long> added_, deleted_;           // the session's edits it doesn't play yet (v655)
+    std::vector<long> steps_;                     // v690: STEP's and EVENT's steps' bounds
     bool lite_ = false;                           // v657
     Point dragging_ = Point::none;
     bool scrolling_ = false;

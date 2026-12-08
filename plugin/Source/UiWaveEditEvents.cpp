@@ -47,6 +47,7 @@ void WaveEditView::readEvents() {
     added_ = std::move(s.added);
     deleted_ = std::move(s.deleted);
     lite_ = s.lite;   // v657
+    steps_ = std::move(s.steps);   // v690
     repaint();
 }
 

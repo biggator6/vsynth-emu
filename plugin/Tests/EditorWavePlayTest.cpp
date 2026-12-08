@@ -61,7 +61,7 @@ void follows(WavePage& page, VSynthEmuProcessor& p, const std::string& kind, Tes
 
 void wavePlayChecks(SynthEditor& ed, VSynthEmuProcessor& p, const juce::File& folder, TestChecks& check) {
     const juce::String osc2 = Params::oscId(1, Params::kOscSwitch);
-    const float osc2Was = p.apvts.getParameter(osc2)->convertFrom0to1(p.apvts.getParameter(osc2)->getValue());
+    const float osc2Was = paramValue(p, osc2);
     setParam(p, osc2, 0.0f);
     setParam(p, Params::kStartOffset, 0.0f);
     for (const Case& c : kCases) {

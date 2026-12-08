@@ -61,6 +61,8 @@ public:
     void setZones(std::shared_ptr<const Zones> z);
     uint32_t zonesTaken() const { return taken; }   // audio thread: the gen of the last set it took (XtZones::gen), 0 none
     void takeHandOver() { pickUpSample(); }   // audio thread: what was sent, taken now (v683: a move before its controls)
+    // Audio thread (v690, the WAVE page's NEXT NOTE): the panel's zone's STEP count for an OSC, as the next note takes it
+    void setStepCount(int osc, int count);
     XtExtInput input;   // audio thread: what the EXT IN OSCs play, pushed as the effect chip returns it (XtExtIn.h, v203)
     // Audio thread: whether a note on zone 1 would sound (a sample, or an analog
     // waveform the port plays).
