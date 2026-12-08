@@ -65,6 +65,7 @@ int Footer::zones() const {
 void Footer::refresh() {
     juce::String now = Controls::currentText(processor_.apvts, monoPolyId());
     for (int zone = 0; zone < zones(); ++zone) now << '|' << Controls::paramValue(processor_.apvts, upperId(zone));
+    now << '#' << markedZone();   // v684: the panel's zone, marked on its keys
     if (now == shown_) return;
     shown_ = now;
     repaint();
@@ -140,6 +141,12 @@ void Footer::paint(juce::Graphics& g) {
     paintKeys(g);
 }
 
+// The panel's zone's band outlined in the text's colour, outside its fill (v684)
+void Footer::markBand(juce::Graphics& g, juce::Rectangle<float> band) {
+    constexpr float kMarkW = 1.0f, kRadius = 2.0f;
+    Ui::outlineRounded(g, band.expanded(kMarkW), Look::text, kRadius, kMarkW);
+}
+
 // Each zone's keys, from the one past the zone before it to its Range Upper, as the XT finds a note's zone
 void Footer::paintZones(juce::Graphics& g, juce::Rectangle<float> band, float keyW) const {
     const int highKey = kLowKey + kKeys - 1;
@@ -152,6 +159,7 @@ void Footer::paintZones(juce::Graphics& g, juce::Rectangle<float> band, float ke
             const float x1 = band.getX() + (whiteIndexOf(to) + 1.0f) * keyW;
             const juce::Rectangle<float> r { x0, band.getY(), juce::jmax(2.0f, x1 - x0 - 2.0f), band.getHeight() };
             Ui::fillRounded(g, r, zoneColour(zone), 2.0f);
+            if (zone == markedZone()) markBand(g, r);   // v684: the panel's zone
         }
         lower = upper + 1;
     }

@@ -36,8 +36,7 @@ ArpPatternView::ArpPatternView(VSynthEmuProcessor& p)
 
 ArpPatternView::ArpPatternView(VSynthEmuProcessor& p, Source source)
     : source_(std::move(source)), end_(p.apvts, { source_.endPointId }, [this] { repaint(); }) {
-    pattern_.referTo(p.apvts.state.getPropertyAsValue(source_.property, nullptr));
-    pattern_.addListener(this);
+    Ui::followProperty(pattern_, p.apvts.state, source_.property, *this);
 }
 
 ArpPatternView::~ArpPatternView() {

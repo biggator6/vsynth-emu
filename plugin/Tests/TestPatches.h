@@ -5,7 +5,9 @@
 #include "TestChecks.h"
 #include "../Source/PluginProcessor.h"
 #include "../Source/XtFiles.h"
+#include "../Source/XtPatch.h"
 #include <juce_core/juce_core.h>
+#include <algorithm>
 #include <memory>
 #include <string>
 #include <vector>
@@ -67,6 +69,35 @@ inline std::string idsMoved(const std::vector<uint8_t>& was, const std::vector<u
 inline void writeTestFile(const juce::File& file, const std::vector<uint8_t>& bytes) {
     file.getParentDirectory().createDirectory();
     file.replaceWithData(bytes.data(), bytes.size());
+}
+
+// The image's first kit of more than two zones that opens on another zone than zone 1 (its Current Zone, v683); none
+// if the image has none.  The zone switch's checks' and the editor's (v684)
+inline const ImagePatch* kitOffZone1(const std::vector<ImagePatch>& patches) {
+    const auto kit = std::ranges::find_if(patches, [](const ImagePatch& m) {
+        return xtPatchZones(m.store) > 2 && currentZoneOf(m.store) != 0;
+    });
+    return kit == patches.end() ? nullptr : &*kit;
+}
+
+// `patch`'s file in `folder`/Patch, and each wave its zones name in `folder`/Wave, from the disk image beside the ROM:
+// a project of the image's patch in a run's own folder (v683, v684)
+inline juce::File patchOnDisk(const juce::File& rom, const ImagePatch& patch, const juce::File& folder) {
+    XtDiskImage disk;
+    disk.open(rom.getSiblingFile("V-SynthXTDiskImage.bin.0.bin").getFullPathName().toStdString());
+    juce::StringArray wanted;   // each wave's file name begins with its number, three digits, and a space
+    for (int z = 0; z < kXtZones; ++z)
+        for (int k = 0; k < 2; ++k)
+            if (const int number = xtPatchWaveNumber(patch.store, z, k); number > 0)
+                wanted.addIfNotAlreadyThere(juce::String(number).paddedLeft('0', 3) + " ");
+    for (const XtDiskImage::Entry& e : disk.list("Internal.prj/Wave")) {
+        const juce::String name(e.name);
+        const bool named = std::ranges::any_of(wanted, [&name](const juce::String& w) { return name.startsWith(w); });
+        if (!e.isDir && named) writeTestFile(folder.getChildFile("Wave/" + name), disk.read(e));
+    }
+    const juce::File file = folder.getChildFile("Patch/kit.p00");
+    writeTestFile(file, patch.file);
+    return file;
 }
 
 // A processor with the ROM, `patch` loaded into it from `file` (written there first), its load checked

@@ -44,6 +44,7 @@ SynthEditor::SynthEditor(VSynthEmuProcessor& p)
     pageBar_.onChoose = [this](int page) { showPage(page); };
     pageBar_.keyboardSwitch().onClick = [this] { showKeyboard(pageBar_.keyboardSwitch().getToggleState()); };
     header_.onMic = [this] { showPage(Blocks::kVc2VocoderPage); };
+    pageBar_.zoneSelector().onSelect = [this](int zone) { PluginZonePanel::select(processor_, zone); };   // v684
     stack(drawing_, { { &header_, Look::headerH }, { &pageBar_, Look::pageBarH } }, 0);
     stack(drawing_, { { &footer_, Look::footerH } }, Look::height - Look::footerH);
     if (vc2())
@@ -57,6 +58,7 @@ SynthEditor::SynthEditor(VSynthEmuProcessor& p)
     pageBar_.showVc2(vc2());
     footer_.setVc2(vc2());
     showPage(Blocks::kSynthPage);
+    if (!vc2()) showZone();   // v684: from the first frame, not the timer's first tick
     learnMenus_.listenTo(*this);   // v463: a right-click on any control under it, MIDI learn's menu
     startTimerHz(kRefreshHz);
 }
@@ -157,6 +159,10 @@ void SynthEditor::paint(juce::Graphics& g) {
     g.fillAll(Look::ground);
 }
 
+void SynthEditor::showZone() {
+    pageBar_.zoneSelector().show(processor_.panelZone(), !PluginZonePanel::busy(processor_), kZoneSwitchBusy);
+}
+
 // What the header, the path, the rack, the lower panel and the footer show, each repainting only what moved; in the
 // VC-2 mode its SYNTH page's, and the VOCODER page's checks while it shows
 void SynthEditor::timerCallback() {
@@ -164,6 +170,7 @@ void SynthEditor::timerCallback() {
     footer_.refresh();
     pageBar_.showLine(MidiLearn::learning(processor_));   // v463: which parameter is learning a controller
     if (!vc2()) {
+        showZone();
         path_->refresh();
         rack_->refresh();
         lower_->refresh();

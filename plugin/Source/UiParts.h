@@ -29,6 +29,19 @@ namespace Ui {
         g.setColour(c);
         g.fillRect(r);
     }
+    // A rounded rectangle's outline in a colour: a panel's border, the footer's mark on the panel's zone (v684, one place
+    // for it)
+    inline void outlineRounded(juce::Graphics& g, juce::Rectangle<float> r, juce::Colour c, float radius, float width) {
+        g.setColour(c);
+        g.drawRoundedRectangle(r, radius, width);
+    }
+    // `value` following the processor's state property `id`, its changes told to `listener`: a page hearing what the
+    // processor keeps there (the arpeggio's pattern, a patch's zones, the panel's zone; v684, one place for it)
+    inline void followProperty(juce::Value& value, juce::ValueTree& state, const juce::Identifier& id,
+                               juce::Value::Listener& listener) {
+        value.referTo(state.getPropertyAsValue(id, nullptr));
+        value.addListener(&listener);
+    }
     // Text over as many lines as it takes, up to `lines`, in a style's font and colour from the top left: what a zone
     // plays, the VC-2's status and what waits (v453, one place for it)
     inline void drawWrapped(juce::Graphics& g, const juce::String& t, juce::Rectangle<int> r, const TextStyle& s,

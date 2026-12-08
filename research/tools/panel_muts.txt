@@ -33,7 +33,7 @@ arp-pattern-unrestored|    restoreArpPattern();   // v190: a session before it h
 arp-old-session-kept|    XtArpPattern p = xtArpDefaultPattern();|    XtArpPattern p = arpWords_.load();|plugin/Source/PluginArp.cpp|arpplugin
 arp-default-empty|    return xtArpInitPattern();|    return XtArpPattern {};|plugin/Source/PluginArp.cpp|arpplugin
 arp-words-half|for (size_t i = 0; i < kWords; ++i)|for (size_t i = 0; i < kWords / 2; ++i)|plugin/Source/PluginArp.cpp|arpplugin
-arp-patch-tone-only|xtWithPatchArp(store, xtPatchControls(store, zone, xtControls()))|xtPatchControls(store, zone, xtControls())|plugin/Source/PluginProcessor.cpp|patch
+arp-patch-tone-only|xtWithPatchArp(store, xtPatchControls(store, zone, xtControls()))|xtPatchControls(store, zone, xtControls())|plugin/Source/PluginPatchApply.cpp|patch
 arp-said-missing|    // The arpeggio is done too: XtSynth plays it (v189), and loadPatch puts it on the plugin's parameters (v190); and the\n    // Multi Step Modulator (v193)|    if (p(0x42e)) m.push_back("arpeggio");|plugin/Source/XtPatch.cpp|arpplugin
 # The Multi Step Modulator's plugin side (v193): its parameters, by VSynthEmuArpPluginTest's MSM checks (MsmPluginTest.cpp);
 # their read and write, by PluginTest's patch apply; a patch's load not stopping it; a track's IDs, by D's editor check
@@ -50,16 +50,16 @@ msm-write-dropped|    writeMsmControls(c);    // PluginMsm.cpp, v193|    ;|plugi
 msm-read-swapped|*xtMsmField(c.msm, p.fwId) = r.knob(p.spec.id);|*xtMsmField(c.msm, p.fwId) = r.knob(kMsmParams[(size_t)((p.fwId - kXtMsmFirstId) ^ 1)].spec.id);|plugin/Source/PluginMsm.cpp|patch
 msm-write-swapped|set(p.spec.id, (float)xtMsmValue(c.msm, p.fwId));|set(kMsmParams[(size_t)((p.fwId - kXtMsmFirstId) ^ 1)].spec.id, (float)xtMsmValue(c.msm, p.fwId));|plugin/Source/PluginMsm.cpp|patch
 msm-patch-unstopped|    synth_.msmPatch();|    ;|plugin/Source/PluginMsm.cpp|arpplugin
-msm-patch-not-told|    setPatchControls(c);   // and the|    setControls(c);   // and the|plugin/Source/PluginProcessor.cpp|arpplugin
+msm-patch-not-told|    setPatchControls(c);   // and the|    setControls(c);   // and the|plugin/Source/PluginPatchApply.cpp|arpplugin
 msm-editor-one-track|kXtMsmTrackIds * t + i; }|kXtMsmTrackIds * 0 * t + i; }|plugin/Source/PluginMsm.cpp|layout
 # A patch's zones (v154), moved from mutate_panel.py's MUTS with loadZones and restoreZones to PluginZones.cpp (v195), by
 # PluginTest's patch apply. zones-one is withdrawn: loadZones has no branch for a patch of one zone, which loads its own zones.
-zones-store|apvts.state.setProperty("patchStore", juce::Base64::toBase64(store.data(), store.size()), nullptr);|;|plugin/Source/PluginZones.cpp|patch
-zones-restore|        loadZones(store, juce::File(apvts.state.getProperty("patchWaves").toString()), notes);|        ;|plugin/Source/PluginZones.cpp|patch
-zones-set|        synth_.setZones(withWaves);|        ;|plugin/Source/PluginZones.cpp|patch
-zones-wave-settings|            xtWaveOntoControls(w, o);\n            want.push_back({ z, k, number });|            want.push_back({ z, k, number });|plugin/Source/PluginZones.cpp|patch
-zones-wave-tuning|            xtWaveOntoEncoded(w, *e);\n            enc[number] = std::move(e);|            enc[number] = std::move(e);|plugin/Source/PluginZones.cpp|patch
-zones-note|notes.add(juce::String(zones) + " zones, zone 1 on the panel");|(void)notes;|plugin/Source/PluginZones.cpp|patch
+zones-store|p.apvts.state.setProperty("patchStore", juce::Base64::toBase64(store.data(), store.size()), nullptr);|;|plugin/Source/PluginZones.cpp|patch
+zones-restore|        loadZones(p, store, juce::File(p.apvts.state.getProperty("patchWaves").toString()), zone ? panel : 0, notes,|        if (false) loadZones(p, store, juce::File(p.apvts.state.getProperty("patchWaves").toString()), zone ? panel : 0, notes,|plugin/Source/PluginZones.cpp|patch
+zones-set|        post(p, withWaves);|        ;|plugin/Source/PluginZones.cpp|patch
+zones-wave-settings|            if (left == kept.end()) xtWaveOntoControls(w, o);|            ;|plugin/Source/PluginZones.cpp|patch
+zones-wave-tuning|            xtWaveOntoEncoded(w, *e);\n            enc[path] = std::move(e);|            enc[path] = std::move(e);|plugin/Source/PluginZones.cpp|patch
+zones-note|notes.add(juce::String(zones) + " zones, zone " + juce::String(panel + 1) + " on the panel");|(void)notes;|plugin/Source/PluginZones.cpp|patch
 zones-wave-number|            const int number = xtPatchWaveNumber(store, z, k);|            const int number = xtPatchWaveNumber(store, z, 0);|plugin/Source/PluginZones.cpp|patch
 zones-wave-zone|            const int number = xtPatchWaveNumber(store, z, k);|            const int number = xtPatchWaveNumber(store, 0, k);|plugin/Source/PluginZones.cpp|patch
 patch-stored-zone|auto e = xtSynthEncode(chans, 44100.0, type, 64, nullptr, 16, &w.events, &w.vpdt);|auto e = xtSynthEncode(chans, 44100.0, type, 64, nullptr, 16, &w.events);|plugin/Source/PluginZones.cpp|patch
@@ -72,7 +72,7 @@ zone-read-swapped|c.zoneUpper[z] = r.knob(kZoneIds[(size_t)z]);|c.zoneUpper[z] =
 zone-write-none|    for (int z = 0; z < kXtZones; ++z) set(kZoneIds[(size_t)z], (float)c.zoneUpper[z]);|    (void)c;|plugin/Source/PluginZones.cpp|arpplugin
 zone-old-session|for (int z = 0; z < kXtZones && !hadSplits; ++z)|for (int z = 0; z < kXtZones && hadSplits; ++z)|plugin/Source/PluginZones.cpp|arpplugin
 zone-old-session-seen|saved.getChildWithProperty("id", Params::zoneUpperId(0)).isValid();|true;|plugin/Source/PluginState.cpp|arpplugin
-zone-plays-past-count|plays.add(z ? playsOf(set->ctl[z], store, z, files) : juce::String());|plays.add(z < zones ? playsOf(set->ctl[z], store, z, files) : juce::String());|plugin/Source/PluginZones.cpp|arpplugin
+zone-plays-past-count|plays.add(z == set.panel ? juce::String() : playsOf(set.ctl[z], store, z, here[(size_t)z]));|plays.add(z == set.panel \|\| z >= xtPatchZones(store) ? juce::String() : playsOf(set.ctl[z], store, z, here[(size_t)z]));|plugin/Source/PluginZones.cpp|arpplugin
 zone-init-sounds|    if (!zones) c.on = c.osc2.on = false;\n||plugin/Source/XtSynthZones.cpp|arpplugin
 zone-pick-patch|    for (int i = 0; i < kXtZones; ++i) c.zoneUpper[i] = p(0x124 + i);   // the zones' Range Upper keys (v195)\n||plugin/Source/XtPatch.cpp|arpplugin
 
@@ -370,13 +370,13 @@ factory-modes-swapped|    { "p00", "patchFile", "Internal.prj" },\n    { "p02", 
 factory-first-over-loaded|if (loaded.isNotEmpty() \|\| p.apvts.state[m.browsedKey].toString().isNotEmpty()) return false;|if (p.apvts.state[m.browsedKey].toString().isNotEmpty()) return false;|plugin/Source/PluginFactoryBank.cpp|project
 factory-first-over-browsed|if (loaded.isNotEmpty() \|\| p.apvts.state[m.browsedKey].toString().isNotEmpty()) return false;|if (loaded.isNotEmpty()) return false;|plugin/Source/PluginFactoryBank.cpp|project
 factory-first-vc2-name|p.mode() == PluginMode::vc2 ? p.vc2PatchName() : p.getPatchName();|p.getPatchName();|plugin/Source/PluginFactoryBank.cpp|project
-save-through|keepingThrough(xtArpPatchIds(xtWithMsmIds(xtPatchIds(c), c.msm), c.arp, c.arpPattern), c, store), p);|xtArpPatchIds(xtWithMsmIds(xtPatchIds(c), c.msm), c.arp, c.arpPattern), p);|plugin/Source/PluginPatchSave.cpp|project
+save-through|            for (int id : { kCosmSwitch, kCosmType }) ids.erase(id + (k ? kXtCosm2Ids : 0));|            ;|plugin/Source/PluginPatchSave.cpp|project
 save-system-ids|if ((s.id >= kXtDescIds) != typed \|\| !inPatch(s)) continue;|if ((s.id >= kXtDescIds) != typed) continue;|plugin/Source/PluginPatchSave.cpp|project
 save-other-types|if (typed && !xtTypedInStoredType(store, s.id, s.zone, s.cosm)) continue;|;|plugin/Source/PluginPatchSave.cpp|project
 save-every-value|if (storeRead(store, s) != value) changed.push_back(s);|changed.push_back(s);|plugin/Source/PluginPatchSave.cpp|project
 save-name|ids[kNameFirst + k] = static_cast<int>(padded[k]);|ids[kNameFirst + k] = static_cast<int>(padded[0]);|plugin/Source/PluginPatchSave.cpp|project
 save-cosm-zone|(cosm ? s.cosm : s.zone) = high;|s.zone = high;|plugin/Source/PluginPatchSave.cpp|project
-save-effects-typed|setChanged(store, merged(tone, effectIds(p, store, true)), true, why);|setChanged(store, tone, true, why);|plugin/Source/PluginPatchSave.cpp|project
+save-effects-typed|panelInto(store, tone, zone, first, [&] { return effectIds(p, store, true); }, why);|panelInto(store, tone, zone, first, [&] { return XtPatchIds {}; }, why);|plugin/Source/PluginPatchSave.cpp|project
 save-as-slot|juce::String(last + 1).paddedLeft('0', kSlotDigits)|juce::String(last).paddedLeft('0', kSlotDigits)|plugin/Source/PluginProject.cpp|project
 save-as-name|return slotOfFile(file) ? n.substring(kSlotDigits + 1) : n;|return n;|plugin/Source/PluginProject.cpp|project
 editor-d-box-unsaving|    save_.setVisible(patchKindOf(mode_).save != nullptr);|    save_.setVisible(false);|plugin/Source/UiPatchBox.cpp|layout
@@ -502,7 +502,7 @@ editor-d-ring-slot|{ OscLevel + dO, os + xtmsm::OscLevel }|{ OscTime + dO, os + 
 editor-d-ring-stale|    if (at == reach_.end() \|\| !view.sounding()) return 0;|    if (at == reach_.end()) return 0;|plugin/Source/UiModRings.cpp|layout
 editor-d-ring-not-taken|        modView_.take(synth_);                  // v464|        ;   // v464|plugin/Source/PluginProcess.cpp|layout
 editor-d-watch-deaf|            values_[at] = v;\n|            (void)v;\n|plugin/Source/UiWatch.cpp|layout
-editor-d-ring-held-first|        if (!v.active) continue;|        if (!v.active \|\| !v.releasing) continue;|plugin/Source/XtSynthView.cpp|layout
+editor-d-ring-held-first|        if (!v.active \|\| v.zone != s.panelZone) continue;|        if (!v.active \|\| v.zone != s.panelZone \|\| !v.releasing) continue;|plugin/Source/XtSynthView.cpp|layout
 # v468: the arpeggio pattern's card, edited by the XT's Pattern Edit (VSynthEmuEditorTest's EditorArpTest.cpp)
 editor-d-arp-unsaved|               [&p](const XtArpPattern& edited) { p.setArpPattern(edited); } },|               [](const XtArpPattern&) {} },|plugin/Source/UiPlayPage.cpp|layout
 editor-d-arp-cursor-swapped|                setCursor({ line, step });\n                press_ = { Press::On::cell, line, at.y, 0 };|                setCursor({ step % XtArpPattern::kLines, line });\n                press_ = { Press::On::cell, line, at.y, 0 };|plugin/Source/UiArpPattern.cpp|layout
@@ -702,7 +702,7 @@ output-file-allocates|juce::AudioBuffer<float> monoIn(&mono, 1, numSamples);|(vo
 save-waves-project|if (patches.getFileName() != kPatchFolder) return savePatch(p, name, file, why);|if (true) return savePatch(p, name, file, why);|plugin/Source/PluginProjectSave.cpp|project
 save-waves-loose|if (patches.getFileName() != kPatchFolder) return savePatch(p, name, file, why);|;|plugin/Source/PluginProjectSave.cpp|project
 save-waves-held|if (const auto held = slotHeld(waves, wave)) {|if (const auto held = std::optional<int>()) {|plugin/Source/PluginProjectSave.cpp|project
-save-waves-plain-load|else if (plain[k]) loadFile(files[k], k, false);|else if (false) loadFile(files[k], k, false);|plugin/Source/PluginProcessor.cpp|project
+save-waves-plain-load|else if (plain[k]) loadFile(files[k], k, false);|else if (false) loadFile(files[k], k, false);|plugin/Source/PluginPatchApply.cpp|project
 # v678: Save Wave in a project, by VSynthEmuEditorTest's waveSaveSlotChecks
 editor-save-slot-offered|    if (slotOfFile(from)) return nextSlotFile(|    if (false) return nextSlotFile(|plugin/Source/PluginWaveSave.cpp|layout
 editor-save-slot-named|nextSlotFile(from.getParentDirectory(), patchNameOfFile(from) + kEdited, kWav)|nextSlotFile(from.getParentDirectory(), patchNameOfFile(from), kWav)|plugin/Source/PluginWaveSave.cpp|layout
@@ -729,3 +729,12 @@ switch-quiet|    if (zones_.switching.load()) return;|    if (false) return;|plu
 switch-load-zone|    const int panel = zone ? *zone : currentZoneOf(patch.store);|    const int panel = zone ? *zone : 0;|plugin/Source/PluginPatchFiles.cpp|arpplugin
 switch-save-zone|effectIds(p, store, false)), currentZoneIds(zone));|effectIds(p, store, false)), currentZoneIds(0));|plugin/Source/PluginPatchSave.cpp|arpplugin
 switch-session-zone|        const int panel = p.apvts.state.getProperty("panelZone", 0);|        const int panel = 0;|plugin/Source/PluginZones.cpp|arpplugin
+# The panel's zone in the editor, by VSynthEmuEditorTest's zoneChecks (EditorZoneTest.cpp, v684): ‹ asking for the zone
+# after, the selector never shown the panel's zone, its arrows free while waves encode, a cell's press lost, no ring on
+# the panel's cell, no mark on the footer's keys.
+editor-zone-arrow|    before_.onClick = [this] { ask(-1); };|    before_.onClick = [this] { ask(1); };|plugin/Source/UiZoneSelector.cpp|layout
+editor-zone-show|    pageBar_.zoneSelector().show(processor_.panelZone(), !PluginZonePanel::busy(processor_), kZoneSwitchBusy);|    ;|plugin/Source/UiEditor.cpp|layout
+editor-zone-greyed|    before_.setEnabled(free && zone > 0);\n    after_.setEnabled(free && zone < kXtZones - 1);|    before_.setEnabled(zone > 0);\n    after_.setEnabled(zone < kXtZones - 1);|plugin/Source/UiZoneSelector.cpp|layout
+editor-zone-pick|    if (onPick) onPick(zone_);|    ;|plugin/Source/UiZonesPage.cpp|layout
+editor-zone-ring|    Look::paintPanel(g, getLocalBounds(), lit && lit(zone_), Footer::zoneColour(zone_));|    Look::paintPanel(g, getLocalBounds(), false, Footer::zoneColour(zone_));|plugin/Source/UiZonesPage.cpp|layout
+editor-zone-mark|            if (zone == markedZone()) markBand(g, r);   // v684: the panel's zone|            ;|plugin/Source/UiFooter.cpp|layout

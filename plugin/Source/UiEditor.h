@@ -34,6 +34,7 @@ public:
     LowerPanel& lower() { return *lower_; }   // the V-Synth's; the VC-2's is vc2Synth().lower()
     juce::Component* pageView(int page);     // the mode's page; none for SYNTH
     juce::Component& drawing() { return drawing_; }   // what the window scales; the checks walk it
+    void refresh() { timerCallback(); }   // what the timer shows, now: the checks', which run no message loop (v684)
     float scale() const { return (float)getWidth() / (float)Look::width; }
     // The footer's keyboard shown, or folded away with the window shorter by its height at the scale it is drawn (v201,
     // the user's choice); kept in the session's state, so the editor opens as it was left
@@ -70,4 +71,5 @@ private:
     void makeVsynth();
     void makeVc2();
     void timerCallback() override;
+    void showZone();   // v684: the page bar's selector on the panel's zone, free or not, the V-Synth mode's
 };

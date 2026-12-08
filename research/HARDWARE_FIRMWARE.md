@@ -1546,6 +1546,64 @@ stage time (+0x6c) and the onset level (+0x58).
 - the TVA's level, pan and LFO terms (the plugin uses level 1, centre pan,
   no LFO; velocity stays a linear gain). (Done in v114.)
 
+### Zones 2–16 edited, its third part: the editor's selector (2026-12-08, v684) {#zone-selector}
+
+**The ask:** the plan's third version, the user's "Page bar + ZONES" (2026-12-07).
+
+**The editor** (research/UI_DESIGN.md, "The window" and "The pages"):
+- `‹ ZONE nn ›` at the page bar's right end, left of the Keyboard switch (`ZoneSelector`, UiZoneSelector.cpp), in the
+  zone's colour (`Footer::zoneColour`). It is the V-Synth mode's alone: the VC-2 has its two zones' chips (d-3).
+- An arrow asks `PluginZonePanel::select` for the zone before or after; there is none past zone 1 or zone 16. The
+  editor's timer shows the panel's zone, and while `busy` both arrows are off, the zone is greyed, and the reason
+  (`kZoneSwitchBusy`) is their tooltip.
+- On the ZONES page, a press on a cell, off its bar, switches the panel to its zone. `ZonesPage::Mode` gains `select`,
+  `selected` and `selectedProperty`, which the VC-2's mode leaves empty. The cell asks whether it is the panel's as it
+  paints (`ZoneCell::lit`), ringed in its colour by `Look::paintPanel`'s selected border. The page hears a switch through
+  the state's `panelZone`.
+- The footer outlines the panel's zone's band over its keys (`Footer::markBand`), and its refresh compares that zone too.
+- `SynthEditor::refresh()` runs the timer's work now, for the checks, which run no message loop.
+
+**Made one, as the kit's template-law found copies:**
+- `Ui::followProperty`: a `juce::Value` hooked to a state property and listened to, which UiArpPattern.cpp and the
+  ZONES page each wrote by hand.
+- `Ui::outlineRounded`: `Look::paintPanel`'s border and the footer's mark.
+- The tests' `patchOnDisk` and `kitOffZone1` moved into TestPatches.h, out of ZoneSwitchTest.cpp, for the editor's
+  checks too.
+
+**Found, and owed by v682 and v683** [gap, closed here]: their gates ran only the plants they added, not the older
+plants of the files they changed (CLAUDE.md, "Each version": the plants of what changed). Twelve of panel_muts.txt's
+plants named text those versions rewrote or moved, and would have planted nothing (ERROR):
+- `arp-patch-tone-only`, `msm-patch-not-told` and `save-waves-plain-load`: applyPatch, now in PluginPatchApply.cpp;
+- `zones-restore`, `-set`, `-wave-settings`, `-wave-tuning`, `-note` and `zone-plays-past-count`: PluginZones.cpp;
+- `save-through` and `save-effects-typed`: PluginPatchSave.cpp;
+- `editor-d-ring-held-first`: XtSynthView.cpp, from v682.
+
+Each moved to the code as it stands, planting the same fault. Then every panel plant whose file changed since v681
+(2cc82e4) was run, 100 with v684's own.
+
+**The checks.**
+- `EditorZoneTest.cpp` (VSynthEmuEditorTest's `zoneChecks`, after the patch box's checks, which want no patch loaded):
+  13 checks. They use the image's first kit that opens off zone 1, VA KIT.
+  - The selector is greyed while the kit's waves encode, then on zone 16 and free.
+  - Each arrow is hit at its painted centre through the drawing's hit test (the editor's window isn't shown in a test),
+    and ‹ switches the panel to zone 15. The footer is drawn anew with it.
+  - Zone 1's cell is hit off its bar, and its press switches the panel to zone 1.
+  - That cell's top edge is drawn in zone 1's colour, and zone 16's in the panel edge's.
+  - VSynthEmuEditorTest: 7910/7910.
+- Plants: every panel_muts.txt plant whose file changed since v681, 100, by name (seven test programs: `arpplugin` 26,
+  `layout` 39 with v684's six `editor-zone-`, `patch` 11, `project` 11, `midi` 5, `extin` 1, `output` 1). 99 caught,
+  1 ERROR: `zones-store`'s text was then part of `p.apvts.state…`, so its plant left `p.;`. With the `p.` in it, it was
+  caught.
+- verify.sh clean: fcheck as baseline, A/B 4/4 identical, every plugintest bit-identical, editor 7910/7910, zone switch
+  30/30, project 100/100, patch apply 450125 checks 0 failed, auval 763 and 1333 parameters.
+- After it, seen drawn with the user's patch 002 (JB's NuGrand, 16 zones, Current Zone zone 1), copied into the
+  scratchpad. The ZONES page's ring, the selector and the footer's mark were as designed. The SYNTH page's hint was cut
+  short beside the selector ("…routes ope…"), which no check reads, as it is painted text. It now reads "Click a block:
+  its envelopes, LFO and routes open below" and fits. The selector also shows the panel's zone from the editor's first
+  frame (`showZone`), not from the timer's first tick. The editor test then held 7910/7910 again, and `editor-zone-show`,
+  moved into `showZone`, and `editor-zone-greyed` were caught again. The plugin was rebuilt and installed from this tree.
+- `mutate_tone.py` and `mutate_vc2.py --changed HEAD`: none of theirs, as no tone or VC-2 file changed.
+
 ### Zones 2–16 edited, its second part: the processor's switch, a patch on its Current Zone, the session (2026-12-08, v683) {#zone-switch}
 
 **The ask:** the plan's second version (v682's {#zone-panel}): the panel follows the zone the user picks, the patch's

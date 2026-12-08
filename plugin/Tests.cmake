@@ -37,7 +37,8 @@ vse_add_test(VSynthEmuEditorTest Tests/EditorTest.cpp Tests/EditorRackTest.cpp T
              Tests/EditorVc2Test.cpp Tests/EditorVc2TextTest.cpp Tests/EditorPatchBoxTest.cpp Tests/EditorArpTest.cpp
              Tests/TestMain.cpp Tests/TestWave.cpp Tests/EditorLearnTest.cpp Tests/LayoutControls.cpp   # MIDI learn (v463)
              Tests/EditorLiveTest.cpp Tests/TestNote.cpp   # MIDI's edits followed (v464); a note heard (v499)
-             Tests/EditorColourTest.cpp Tests/EditorColourPanelsTest.cpp)   # the blocks' colours (v658, v661)
+             Tests/EditorColourTest.cpp Tests/EditorColourPanelsTest.cpp   # the blocks' colours (v658, v661)
+             Tests/EditorZoneTest.cpp)   # the panel's zone (v684)
 # The outside input from the plugin's input bus to the EXT IN OSC (v207): the feed alone at each rate, the processor
 # against XtSynth given the input by the law, the Effects off and on
 vse_add_test(VSynthEmuExtInTest Tests/ExtInTest.cpp Tests/ExtInPluginTest.cpp Tests/TestMain.cpp)

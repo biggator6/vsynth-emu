@@ -20,6 +20,7 @@
 class VSynthEmuProcessor;
 
 constexpr int kCurrentZoneId = 0x123;   // [FW 0x89790338 "Current Zone"; 0x897a167c: offset 0x14, 4 bits, 0…15]
+inline constexpr const char* kZoneSwitchBusy = "the waves are still encoding";   // why a switch is refused (busy)
 
 // A zone's OSC wave as the panel left it, or as a patch's load found it (its file alone, the buffer empty): what the
 // processor's own wave holds that the zones' set doesn't.  Message thread

@@ -135,7 +135,7 @@ bool PluginZonePanel::select(VSynthEmuProcessor& p, int zone, juce::String* why)
     if (zone == was) return true;
     if (!xtSynthRomReady()) return refused(why, "a zone needs the firmware image");
     p.handleUpdateNowIfNeeded();   // an Encode Type or Depth change still waiting for the message loop, acted on first
-    if (busy(p)) return refused(why, "the waves are still encoding");
+    if (busy(p)) return refused(why, kZoneSwitchBusy);
     std::vector<uint8_t> store = p.keptStore();
     const uint8_t none = 0;   // with no patch loaded, the firmware's default patch, as a save makes it
     if (store.empty() && !xtFwPatchStore(&none, 0, store)) return refused(why, "the firmware's default patch failed");

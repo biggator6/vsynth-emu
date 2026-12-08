@@ -41,5 +41,8 @@ private:
     void press(juce::Point<float> at);   // the held key let go, and the key under `at` pressed
     void letGo();
     void paintZones(juce::Graphics&, juce::Rectangle<float> band, float keyW) const;
+    // v684: the zone whose keys are marked, the panel's; none in the VC-2 mode
+    int markedZone() const { return vc2_ ? -1 : processor_.panelZone(); }
+    static void markBand(juce::Graphics&, juce::Rectangle<float> band);
     void paintKeys(juce::Graphics&) const;
 };

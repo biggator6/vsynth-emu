@@ -24,8 +24,13 @@ public:
     ZoneCell(Controls::State& state, int zone, const juce::String& upperId);
     Bar& upper() { return upper_; }
     void show(const XtZoneKeys& keys, const juce::String& plays);   // its keys and what it plays, drawn under the bar
+    // v684: a press on it, off its bar, as its mode takes one (the V-Synth's: the panel to its zone), and its ring in its
+    // colour while `lit` says its zone is the selected one, asked as it paints
+    std::function<void(int zone)> onPick;
+    std::function<bool(int zone)> lit;
     void paint(juce::Graphics&) override;
     void resized() override;
+    void mouseDown(const juce::MouseEvent&) override;
 
 private:
     int zone_;
@@ -36,11 +41,16 @@ private:
 class ZonesPage : public juce::Component, private juce::Value::Listener {
 public:
     // A mode's page (v453): each zone's Range Upper, the session's property a patch's zones come in by, and what a zone
-    // plays, from what the processor says of the patch's zones; the V-Synth's by default, the VC-2's (UiVc2Pages.cpp)
+    // plays, from what the processor says of the patch's zones; the V-Synth's by default, the VC-2's (UiVc2Pages.cpp).
+    // v684: a zone picked on its cell, the zone selected, and the property it changes by: the V-Synth's panel, none the
+    // VC-2's
     struct Mode {
         std::function<juce::String(int zone)> upperId;
         juce::Identifier property;
         std::function<juce::String(VSynthEmuProcessor&, int zone)> plays;
+        std::function<void(VSynthEmuProcessor&, int zone)> select = {};
+        std::function<int(VSynthEmuProcessor&)> selected = {};
+        juce::Identifier selectedProperty = {};
     };
     explicit ZonesPage(VSynthEmuProcessor& p);
     ZonesPage(VSynthEmuProcessor& p, Mode mode);
@@ -57,6 +67,7 @@ private:
     ZoneKeys* keys_ = nullptr;
     std::array<std::unique_ptr<ZoneCell>, kXtZones> cells_;
     juce::Value plays_;   // the processor's "zonePlays", to hear a patch's zones come in
+    juce::Value selected_;   // v684: the mode's selected zone's property, to hear a switch
     Watch splits_;        // the sixteen Range Uppers
     void refresh();
     void valueChanged(juce::Value&) override { refresh(); }

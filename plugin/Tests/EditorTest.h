@@ -120,5 +120,9 @@ void ringChecks(LayoutCheck& l, SynthEditor& ed, VSynthEmuProcessor& p, TestChec
 // the VC-2's OSC on VOCODER
 void colourChecks(SynthEditor& ed, VSynthEmuProcessor& p, const juce::File& work, TestChecks& check);
 void vc2ColourChecks(SynthEditor& vc2, VSynthEmuProcessor& p, TestChecks& check);
+// The panel's zone (EditorZoneTest.cpp, v684): the page bar's selector and a ZONES page cell hit where they are drawn,
+// each switching the panel, the selector greyed while waves encode, the panel's cell ringed, the footer's mark moved
+void zoneChecks(LayoutCheck& l, SynthEditor& ed, VSynthEmuProcessor& p, const juce::File& rom, const juce::File& work,
+                TestChecks& check);
 void patchBoxChecks(LayoutCheck& l, VSynthEmuProcessor& p, const juce::File& rom, const juce::File& work,
                     TestChecks& check);

@@ -62,25 +62,6 @@ std::optional<ModZone> modZoneOf(const std::vector<ImagePatch>& patches) {
     return std::nullopt;
 }
 
-// The kit's file in `folder`/Patch, and each wave its zones name in `folder`/Wave, from the disk image beside the ROM
-juce::File kitOnDisk(const juce::File& rom, const ImagePatch& kit, const juce::File& folder) {
-    XtDiskImage disk;
-    disk.open(rom.getSiblingFile("V-SynthXTDiskImage.bin.0.bin").getFullPathName().toStdString());
-    juce::StringArray wanted;   // each wave's file name begins with its number, three digits, and a space
-    for (int z = 0; z < kXtZones; ++z)
-        for (int k = 0; k < 2; ++k)
-            if (const int number = xtPatchWaveNumber(kit.store, z, k); number > 0)
-                wanted.addIfNotAlreadyThere(juce::String(number).paddedLeft('0', 3) + " ");
-    for (const XtDiskImage::Entry& e : disk.list("Internal.prj/Wave")) {
-        const juce::String name(e.name);
-        const bool named = std::ranges::any_of(wanted, [&name](const juce::String& w) { return name.startsWith(w); });
-        if (!e.isDir && named) writeTestFile(folder.getChildFile("Wave/" + name), disk.read(e));
-    }
-    const juce::File file = folder.getChildFile("Patch/kit.p00");
-    writeTestFile(file, kit.file);
-    return file;
-}
-
 // A processor with the ROM and `file` loaded, its waves encoded; none, and why said, if it won't load or encode in time
 std::unique_ptr<VSynthEmuProcessor> loaded(const juce::File& rom, const juce::File& file) {
     auto p = std::make_unique<VSynthEmuProcessor>();
@@ -201,14 +182,12 @@ int zoneSwitchTest(const juce::File& rom, const juce::File& work) {
     const std::vector<ImagePatch> patches = imagePatches(rom);
     check(!patches.empty(), "the image's patches should read");
     currentZones(patches);
-    const auto kit = std::ranges::find_if(patches, [](const ImagePatch& m) {
-        return xtPatchZones(m.store) > 2 && currentZoneOf(m.store) != 0;
-    });
-    if (kit == patches.end()) {
+    const ImagePatch* kit = kitOffZone1(patches);
+    if (kit == nullptr) {
         check(false, "a kit of the image's that opens on another zone than zone 1");
         return check.summary();
     }
-    const juce::File file = kitOnDisk(rom, *kit, work.getChildFile("ZoneSwitch"));
+    const juce::File file = patchOnDisk(rom, *kit, work.getChildFile("ZoneSwitch"));
     const int a = currentZoneOf(kit->store), b = 0;   // the kit's own zone, and zone 1
     check(p.loadPatch(file) && p.panelZone() == a, kit->name + " should open on its Current Zone");
     juce::String why;
@@ -218,7 +197,7 @@ int zoneSwitchTest(const juce::File& rom, const juce::File& work) {
     const std::optional<ModZone> mod = modZoneOf(patches);
     check(mod.has_value(), "a patch with a zone off the panel that plays through a MOD type");
     if (mod) {
-        const juce::File modFile = kitOnDisk(rom, *mod->patch, work.getChildFile("ZoneSwitchMod"));
+        const juce::File modFile = patchOnDisk(rom, *mod->patch, work.getChildFile("ZoneSwitchMod"));
         std::printf("zone switch: %s's zone %d through its MOD\n", mod->patch->name.c_str(), mod->zone + 1);
         renders(check, rom, modFile, currentZoneOf(mod->patch->store), mod->zone);
     }

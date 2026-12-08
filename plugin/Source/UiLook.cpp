@@ -32,8 +32,7 @@ juce::Colour blockColour(const juce::Component& c) {
 void paintPanel(juce::Graphics& g, juce::Rectangle<int> bounds, bool selected, juce::Colour lit) {
     const auto r = bounds.toFloat().reduced(0.5f);
     Ui::fillRounded(g, r, panel, (float)radius);
-    g.setColour(selected ? lit : edge);
-    g.drawRoundedRectangle(r, (float)radius, 1.0f);
+    Ui::outlineRounded(g, r, selected ? lit : edge, (float)radius, 1.0f);
 }
 
 void panelName(juce::Label& l, const juce::String& name) {

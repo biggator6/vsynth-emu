@@ -19,7 +19,7 @@ kept. Top to bottom, in the drawing's own units:
 | Region | y | Height | Holds |
 |---|---|---|---|
 | Header | 0 | 48 | the wordmark and the build under it; the mode's name, V-SYNTH or VC-2, the build's (v499: the instrument the V-Synth, the effect build the VC-2; from v453 to v498 a switch of the two); the patch box (the patch's name, under it in the warning colour what the patch asks for that isn't here, else its project and where in it; ◀ ▶ and a menu of the project's patches; Browse… to load a patch or a project, v601; Save…, v602: "The patch box"); the tempo; the Effects switch; the ROM's state and the ROM… button |
-| Page bar | 48 | 34 | SYNTH, MODULATION, FX, PLAY, ZONES; a line saying what a click on a block does; the Keyboard switch at its right end (v201) |
+| Page bar | 48 | 34 | SYNTH, MODULATION, FX, PLAY, ZONES; a line saying what a click on a block does; the Keyboard switch at its right end (v201); left of it, the V-Synth mode's, the panel's zone (v684, `UiZoneSelector`): ‹ ZONE 03 › (120 wide) in the zone's colour, as the XT shows its zone at its screen's top right and SHIFT + cursor moves it; an arrow asks for the zone before or after (none past zone 1 or zone 16), and while a switch would be refused (a wave encoding) both arrows are off, the zone greyed and the reason their tooltip |
 | Signal path | 82 | 52 | OSC 1, OSC 2, MOD, COSM 1, COSM 2, AMP as blocks to click, the selected one filled with the accent; MFX, CHORUS, REVERB with ON or OFF (a click opens its FX page); the Structure box |
 | Rack | 134 | 304 | 12 in from each side, 8 between: the Time Trip column (184 wide), OSC 1 and OSC 2 (310 each), and a column of COSM 1 (116 high), COSM 2 (116) and AMP (the rest) |
 | Lower panel | 438 | 272 | the list (148 wide): SELECTED, DETAILS, ENVELOPES, LFOs; then the chosen view |
@@ -150,7 +150,9 @@ a knob a cell (64) and a box or a switch two, a row as high as its tallest (`Con
 - **ZONES:** the keys' card: the 128 keys with each zone's range in its colour (the footer's), as a note picks its zone,
   its number on it, the C keys named every other octave (`UiZoneStrip`); and the
   zones' card, a cell for each of the sixteen made by index: its colour and name, its Range Upper as a bar in its colour,
-  its keys, and what it plays (the panel for zone 1, the patch's as the processor says, or no patch, silent).
+  its keys, and what it plays (the panel for the panel's zone, the patch's as the processor says, or no patch, silent).
+  A press on a cell, off its bar, switches the panel to its zone (v684), and the panel's cell is ringed in its colour.
+  The footer outlines the panel's zone's band over its keys.
 - **FX:** the Effects panel (`FxPanel`), in D's palette (`Look::cards`, which `FxPanel`, its `Ui::Page` of cards and its
   `Ui::Segmented` page buttons are given), so its cards, boxes, buttons, switches and sliders are drawn in D's look. A
   click on MFX, CHORUS or REVERB on the path opens the FX page at that effect's own page.
@@ -358,7 +360,10 @@ Every control is made from its parameter's ID, so a new parameter needs a row in
   rows, its left cards level with its list, and its page buttons both ways; an OSC's display (v200, `EditorWaveTest.cpp`):
   each analog waveform drawn as the oscillator plays it at the settings as they stand, no two alike but X-MOD and SAW on
   OSC 2, a square's picture moved by its Pulse Width, and a loaded wave's view holding the file's own lowest and highest
-  samples, replaced by a newer wave's; the footer's keyboard (v201, `EditorKeysTest.cpp`): a white key's and a black
+  samples, replaced by a newer wave's; the panel's zone (v684, `EditorZoneTest.cpp`, on the image's first kit that opens
+  off zone 1): the selector greyed while its waves encode, then on its Current Zone, each arrow and a ZONES cell hit at
+  their painted points through the drawing's own hit test and switching the panel, the panel's cell drawn ringed in its
+  colour and another not, the footer drawn anew; the footer's keyboard (v201, `EditorKeysTest.cpp`): a white key's and a black
   key's click as their notes, a press lower on a key louder, a drag across keys letting each go, a press sounding
   through processBlock, and the fold: the window shorter by the footer, the layout holding, an editor on the folded
   session opening folded, and back; the Time Trip pad (v202, `EditorPadTest.cpp`): a click at the centre, the top right

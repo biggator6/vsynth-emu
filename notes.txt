@@ -762,6 +762,14 @@ xt_cosm's check out of XtCosm.cpp v675 (2026-12-07, on claude/v665-cleanup; the 
   (1196 planted, 0 missed, 0 errors) and vc2-mode fast-forwarded to v674 (09a5f34), the tree verify.sh passed at
   v674. The kit's hooks patched on the way, on the user's word: KWB-169 (lesson-checks, a moved line hit twice) and
   KWB-170 (code-shape, template-law, once-only: moved code cut into parts stands), workflow-bugs.md.
+The editor's zone selector v684 (2026-12-08, on claude/zone-edit; the plan's third version; HARDWARE_FIRMWARE.md
+  {#zone-selector}): ‹ ZONE nn › at the page bar's right end in the zone's colour (UiZoneSelector), greyed while waves
+  encode; a ZONES cell's press selecting its zone, the panel's cell ringed; the footer's mark on the panel's zone.
+  Ui::followProperty and Ui::outlineRounded made of copies; patchOnDisk and kitOffZone1 in TestPatches.h. Checks:
+  EditorZoneTest (13, the editor 7910/7910). Owed by v682 and v683: 12 panel plants named text they had moved; moved
+  to the code, and every panel plant of a file changed since v681 run (100): all caught, zones-store once its text took
+  the `p.` in. verify.sh clean. Seen drawn with the user's patch 002 (a scratch copy): the SYNTH hint was cut short
+  beside the selector and is now "Click a block: its envelopes, LFO and routes open below". Not merged, not pushed.
 The processor's zone switch v683 (2026-12-08, on claude/zone-edit; the plan's second version; HARDWARE_FIRMWARE.md
   {#zone-switch}): PluginZonePanel::select, the panel's values into the zone it leaves (the set, each OSC's record, the
   kept store with Current Zone 0x123 through the save's panelIntoStore), that zone's own onto the parameters and its

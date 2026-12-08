@@ -3,6 +3,7 @@
 #include "PluginParamIds.h"
 #include "UiFooter.h"
 #include "UiLook.h"
+#include "UiParts.h"
 #include "UiZoneStrip.h"
 
 namespace {
@@ -24,8 +25,18 @@ juce::String vsynthPlays(VSynthEmuProcessor& p, int zone) {
     return zone < plays.size() && plays[zone].isNotEmpty() ? plays[zone] : juce::String("no patch, silent");
 }
 
+// v684: a cell's press switches the panel to its zone (PluginZonePanel.h), and the panel's cell is ringed
+void vsynthSelect(VSynthEmuProcessor& p, int zone) {
+    PluginZonePanel::select(p, zone);
+}
+
+int vsynthSelected(VSynthEmuProcessor& p) {
+    return p.panelZone();
+}
+
 ZonesPage::Mode vsynthZones() {
-    return { [](int zone) { return Params::zoneUpperId(zone); }, "zonePlays", vsynthPlays };
+    return { [](int zone) { return Params::zoneUpperId(zone); }, "zonePlays", vsynthPlays, vsynthSelect, vsynthSelected,
+             "panelZone" };
 }
 
 }
@@ -51,9 +62,14 @@ void ZoneCell::show(const XtZoneKeys& keys, const juce::String& plays) {
     repaint();
 }
 
-// Its colour and name over its bar; under it its keys, and what it plays in up to three lines
+void ZoneCell::mouseDown(const juce::MouseEvent&) {
+    if (onPick) onPick(zone_);
+}
+
+// Its colour and name over its bar, ringed in its colour while selected; under it its keys, and what it plays in up to
+// three lines
 void ZoneCell::paint(juce::Graphics& g) {
-    Look::paintPanel(g, getLocalBounds(), false);
+    Look::paintPanel(g, getLocalBounds(), lit && lit(zone_), Footer::zoneColour(zone_));
     auto r = getLocalBounds().reduced(10, 8);
     auto name = r.removeFromTop(kNameH);
     Ui::dot(g, name.withWidth(kDotW).toFloat().getCentre(), (float)kDotW, Footer::zoneColour(zone_));
@@ -80,14 +96,17 @@ ZonesPage::ZonesPage(VSynthEmuProcessor& p, Mode mode)
     for (int z = 0; z < kXtZones; ++z) {
         cells_[(size_t)z] = std::make_unique<ZoneCell>(p.apvts, z, mode_.upperId(z));
         zonesCard_->addAndMakeVisible(*cells_[(size_t)z]);
+        if (mode_.select) cells_[(size_t)z]->onPick = [this](int zone) { mode_.select(processor_, zone); };
+        if (mode_.selected) cells_[(size_t)z]->lit = [this](int zone) { return mode_.selected(processor_) == zone; };
     }
-    plays_.referTo(p.apvts.state.getPropertyAsValue(mode_.property, nullptr));
-    plays_.addListener(this);
+    Ui::followProperty(plays_, p.apvts.state, mode_.property, *this);
+    if (mode_.selectedProperty.isValid()) Ui::followProperty(selected_, p.apvts.state, mode_.selectedProperty, *this);
     refresh();
 }
 
 ZonesPage::~ZonesPage() {
     plays_.removeListener(this);
+    selected_.removeListener(this);
 }
 
 // The splits from their parameters onto the map and the cells, with what each zone plays (none while the page is being
@@ -97,7 +116,7 @@ void ZonesPage::refresh() {
     for (int z = 0; z < kXtZones; ++z) keys_->upper[z] = juce::roundToInt(splits_.value((size_t)z));
     keys_->repaint();
     for (int z = 0; z < kXtZones; ++z)
-        cells_[(size_t)z]->show(xtZoneKeys(keys_->upper, z), mode_.plays(processor_, z));
+        cells_[(size_t)z]->show(xtZoneKeys(keys_->upper, z), mode_.plays(processor_, z));   // and drawn again
 }
 
 // The keys across the top, then the zones' cells in two rows of eight
