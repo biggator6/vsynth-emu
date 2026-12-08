@@ -8,6 +8,7 @@
 #include "TestMain.h"
 #include "TestPatches.h"
 #include "TestWave.h"
+#include "../Source/PluginParamIds.h"
 #include "../Source/PluginProcessor.h"
 #include "../Source/XtFiles.h"
 #include "../Source/XtPatch.h"
@@ -100,8 +101,21 @@ void effectsWithoutRom(TestChecks& check, const juce::File& rom, const juce::Fil
           "effects whose driver won't start should say so: \"" + p.getStatusText().toStdString() + "\"");
 }
 
+// v687: Effects on in a new instance (the user's word, 2026-12-08), and a session saved with them off opening off, as
+// the host saved it
+void effectsDefault(TestChecks& check, const juce::File& rom) {
+    const auto effects = [](VSynthEmuProcessor& p) { return p.apvts.getRawParameterValue(Params::kFxOn)->load(); };
+    VSynthEmuProcessor fresh;
+    check(effects(fresh) >= 0.5f, "a new instance should start with Effects on");
+    const juce::MemoryBlock off = saved(rom, [](VSynthEmuProcessor& p) { setParam(p, Params::kFxOn, 0.0f); });
+    VSynthEmuProcessor q;
+    q.setStateInformation(off.getData(), (int)off.getSize());
+    check(effects(q) < 0.5f, "a session saved with Effects off should open with them off");
+}
+
 int restoreTest(const juce::File& rom, const juce::File& work) {
     TestChecks check { "restore" };
+    effectsDefault(check, rom);
     waveGone(check, rom, work);
     zonesWithoutWaves(check, rom, work);
     effectsWithoutRom(check, rom, work);   // last: it leaves the process's tables read from a file that's gone

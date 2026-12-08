@@ -762,6 +762,15 @@ xt_cosm's check out of XtCosm.cpp v675 (2026-12-07, on claude/v665-cleanup; the 
   (1196 planted, 0 missed, 0 errors) and vc2-mode fast-forwarded to v674 (09a5f34), the tree verify.sh passed at
   v674. The kit's hooks patched on the way, on the user's word: KWB-169 (lesson-checks, a moved line hit twice) and
   KWB-170 (code-shape, template-law, once-only: moved code cut into parts stands), workflow-bugs.md.
+Effects on by default v687 (2026-12-08, on claude/zone-edit; the user's UI list, "Default effects to 'on'";
+  HARDWARE_FIRMWARE.md {#effects-default-on}): addEffectsSwitch's default on, both builds; a session saved with it off
+  still opens off. The tests comparing with a reference that has no chip switch it off first (TestControls.h's
+  effectsOff, romWithoutEffects): PluginTest's render and patch apply, the VC-2 rig's vc2Processor, the MSM's two
+  renders and the zone switch's loaded. Check: RestoreTest's effectsDefault (restore 7/7). Plants: effects-default-off
+  and effects-restore-forced-on (kind restore, new) and 16 others, 18 caught. Found: verify.sh's checkTest showed a
+  test's last line only, hiding msmplugin's and zone switch's failures behind "zone project: 9/9"; now checktest.sh, a
+  failure named and its output kept, checktest_test.sh in verify.sh (red on the old, green on the new). mutate_tone.py
+  and mutate_vc2.py --changed none. verify.sh clean. Not merged, not pushed.
 A zone's Range Upper typed v686 (2026-12-08, on claude/zone-edit; the user's "Yes, add it"; HARDWARE_FIRMWARE.md
   {#typed-range-upper}): a double-click on a ZONES page Range Upper bar opens a field over it (TypedValue), Return sets
   the key number, a number past 0…127 or text refused (never clamped; the field kept in the warning colour), Escape

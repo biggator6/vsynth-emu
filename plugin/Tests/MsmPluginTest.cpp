@@ -164,6 +164,7 @@ float apart(const std::vector<float>& a, const std::vector<float>& b) {
 void msmHeard(TestChecks& check, const juce::File& rom) {
     const auto withMsm = [&rom](bool on) {
         VSynthEmuProcessor p;
+        effectsOff(p);   // v687: against XtSynth, which has no chip
         p.setRomFile(rom);
         const Knob knobs[] = { { "oscType", 0 }, { "ampAttack", 0 }, { "ampRelease", 0 },
                                { "msmSwitch", on ? 1.0f : 0.0f }, { "msm1Grid", 0 } };
@@ -210,6 +211,7 @@ MsmPatch runningPatch(TestChecks& check, const std::vector<MsmPatch>& patches) {
 void msmStoppedByPatch(TestChecks& check, const juce::File& rom, const MsmPatch& m) {
     const auto run = [&](bool told) {
         VSynthEmuProcessor p;
+        effectsOff(p);   // v687: against XtSynth, which has no chip
         p.setRomFile(rom);
         p.applyPatch(m.name, m.store, 0, juce::File());
         const XtSynth::Controls c = p.currentControls();

@@ -754,3 +754,7 @@ editor-zone-greyed|    before_.setEnabled(free && zone > 0);\n    after_.setEnab
 editor-zone-pick|    if (onPick) onPick(zone_);|    ;|plugin/Source/UiZonesPage.cpp|layout
 editor-zone-ring|    Look::paintPanel(g, getLocalBounds(), lit && lit(zone_), Footer::zoneColour(zone_));|    Look::paintPanel(g, getLocalBounds(), false, Footer::zoneColour(zone_));|plugin/Source/UiZonesPage.cpp|layout
 editor-zone-mark|            if (zone == markedZone()) markBand(g, r);   // v684: the panel's zone|            ;|plugin/Source/UiFooter.cpp|layout
+# v687: Effects on by default (RestoreTest's effectsDefault): the default left off, and a restored session's switch
+# forced to the new default instead of the value it was saved with.
+effects-default-off|std::make_unique<juce::AudioParameterBool>(Params::kFxOn, "Effects", true)|std::make_unique<juce::AudioParameterBool>(Params::kFxOn, "Effects", false)|plugin/Source/PluginEffects.cpp|restore
+effects-restore-forced-on|    apvts.replaceState(saved);|    apvts.replaceState(saved);\n    apvts.getParameter(Params::kFxOn)->setValueNotifyingHost(1.0f);|plugin/Source/PluginState.cpp|restore

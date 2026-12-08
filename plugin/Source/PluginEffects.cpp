@@ -10,9 +10,9 @@ bool VSynthEmuProcessor::effectsWanted() const { return apvts.getRawParameterVal
 // The Effects switch, in the V-Synth's tone part where a host has always seen it, and the one parameter the VC-2's
 // layout has beside rom.4's (v499): its effects heard while it's on, as the V-Synth's (PluginVc2Play.h, v458)
 void VSynthEmuProcessor::addEffectsSwitch(ParamList& params) {
-    // The effect chip in the path.  Off by default: it hasn't been compared with a real XT yet, and it takes a share of
-    // a core
-    params.push_back(std::make_unique<juce::AudioParameterBool>(Params::kFxOn, "Effects", false));
+    // The effect chip in the path.  On by default from v687 (the user's word, 2026-12-08; off before, as it takes a share
+    // of a core): a new instance sounds as the XT does, and a session saved with it off still opens with it off
+    params.push_back(std::make_unique<juce::AudioParameterBool>(Params::kFxOn, "Effects", true));
 }
 
 // The plugin's effect parameters, each the firmware's ID.

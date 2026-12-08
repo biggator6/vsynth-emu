@@ -2,6 +2,7 @@
 // VSynthEmuVc2PlayTest's set-up, its check's and its timing mode's (v455): the images and the VC-2's waves in, and a
 // processor in the VC-2 mode with a .p02 loaded and its part made.
 #include "TestChecks.h"
+#include "TestControls.h"
 #include "TestPatches.h"
 #include "../Source/PluginProcessor.h"
 #include "../Source/Vc2WavesInUse.h"
@@ -27,6 +28,7 @@ inline void vc2PlayImages(TestChecks& check, const juce::File& rom) {
 // A processor at `rate` in the VC-2 mode (the effect build's, v499) with `file` loaded, its part made
 inline std::unique_ptr<VSynthEmuProcessor> vc2Processor(TestChecks& check, const juce::File& file, double rate) {
     auto p = std::make_unique<VSynthEmuProcessor>(PluginMode::vc2);
+    effectsOff(*p);   // v687: against the part driven directly, which has no chip; the effects' run turns them on
     p->fxManualTicks();
     p->prepareToPlay(rate, kVc2PlayBlock);
     check(p->loadVc2Patch(file), file.getFileName().toStdString() + " should load");

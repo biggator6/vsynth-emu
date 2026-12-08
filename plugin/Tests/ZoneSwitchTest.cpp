@@ -64,6 +64,7 @@ std::optional<ModZone> modZoneOf(const std::vector<ImagePatch>& patches) {
 // A processor with the ROM and `file` loaded, its waves encoded; none, and why said, if it won't load or encode in time
 std::unique_ptr<VSynthEmuProcessor> loaded(const juce::File& rom, const juce::File& file) {
     auto p = std::make_unique<VSynthEmuProcessor>();
+    effectsOff(*p);   // v687: its renders compared with each other's, round the chip as before
     p->setRomFile(rom);
     if (!p->loadPatch(file)) {
         std::fprintf(stderr, "zone switch: %s won't load: %s\n", file.getFileName().toRawUTF8(),

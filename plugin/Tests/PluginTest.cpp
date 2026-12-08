@@ -112,7 +112,7 @@ static int romSearchTest(const juce::File& rom, const juce::File& appDir, const 
 // TEST_PATCH_DIR: a folder of .p00 besides, not in verify.sh.
 static int patchApplyTest(const juce::File& rom) {
     VSynthEmuProcessor p;
-    if (!p.setRomFile(rom)) { std::fprintf(stderr, "ROM rejected\n"); return 1; }
+    if (!romWithoutEffects(p, rom)) return 1;   // v687: renders against XtSynth, which has no chip
     int checks = 0, failed = 0;
     const auto check = [&](bool ok, const juce::String& what) { ++checks; if (!ok && ++failed <= 20) std::fprintf(stderr, "patch apply: %s\n", what.toRawUTF8()); };
     XtDiskImage disk;
@@ -307,7 +307,7 @@ static int patchApplyTest(const juce::File& rom) {
         juce::MemoryBlock state;
         p.getStateInformation(state);
         VSynthEmuProcessor q;
-        check(q.setRomFile(rom), "the ROM again");
+        check(romWithoutEffects(q, rom), "the ROM again");
         q.setStateInformation(state.getData(), (int)state.getSize());
         check(q.getPatchName() == p.getPatchName(), "the patch's name comes back");
         check(q.hasFileLoaded(0) && q.getLoadedFileName(0) == waveName, "the wave comes back");
@@ -322,7 +322,7 @@ static int patchApplyTest(const juce::File& rom) {
     // synth keeps from note to note (the free-running LFOs, the random pitch's generator, the LFOs' seeds) has moved on in this one.
     {
         VSynthEmuProcessor p;
-        check(p.setRomFile(rom), "the ROM for the zones");
+        check(romWithoutEffects(p, rom), "the ROM for the zones");
         p.prepareToPlay(rate, block);
         std::vector<uint8_t> zoneFile;
         XtPatchFile zp;
@@ -475,7 +475,7 @@ static int patchApplyTest(const juce::File& rom) {
             juce::MemoryBlock state;
             p.getStateInformation(state);
             VSynthEmuProcessor q;
-            check(q.setRomFile(rom), "the ROM again");
+            check(romWithoutEffects(q, rom), "the ROM again");
             q.prepareToPlay(rate, block);
             q.setStateInformation(state.getData(), (int)state.getSize());
             check(ready(q), "a saved session's zones should encode");
@@ -489,7 +489,7 @@ static int patchApplyTest(const juce::File& rom) {
             // that was on another zone plays zone 1
             {
                 VSynthEmuProcessor r;
-                check(r.setRomFile(rom), "the ROM once more");
+                check(romWithoutEffects(r, rom), "the ROM once more");
                 r.prepareToPlay(rate, block);
                 check(r.loadPatch(zoneFileOnDisk) && ready(r) && r.loadPatch(patchFile) && ready(r), "a patch of one zone after one of zones");
                 check(r.patchZones() == 1, "a patch of one zone leaves no zones of the last");
@@ -592,7 +592,7 @@ int main(int argc, char** argv) {
     const int block = 512;
 
     VSynthEmuProcessor p;
-    if (!p.setRomFile(juce::File(argv[1]))) { std::fprintf(stderr, "ROM rejected: %s\n", p.getStatusText().toRawUTF8()); return 1; }
+    if (!romWithoutEffects(p, juce::File(argv[1]))) return 1;   // v687: against XtSynth, no chip; TEST_FX's below
     p.prepareToPlay(rate, block);
     // TEST_SNAPSHOT=file.png: the editor, D, drawn offscreen (TEST_SNAPSHOT_PAGE=n: that page, 0 SYNTH, 1 MODULATION,
     // 2 FX, 3 PLAY, 4 ZONES; TEST_SNAPSHOT_BLOCK=n: SYNTH with block n selected, 0 OSC 1 to 5 AMP; TEST_SNAPSHOT_SIZE=WxH:

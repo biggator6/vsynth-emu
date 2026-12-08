@@ -47,13 +47,7 @@ bash "$D/ab.sh" "${1:-HEAD}" || rc=1
       && echo "$o" | grep -q "the wave's own vpdt: ${wm##*:}" && n=$((n+1))
   done
   echo "stored waves, plugintest: $n/6 bit-identical"; [ $n = 6 ] || rc=1; }
-# A test of this build, run in the checkout: its last line, and the run fails as it does.  VAR=value first goes to its
-# environment.
-checkTest() {
-    local o
-    o=$(cd "$REPO" && env "$@" 2>&1) || rc=1
-    echo "$o" | tail -1
-}
+source "$D/checktest.sh"   # checkTest, a test of this build run in the checkout (v687: its own file, and its test)
 if [ $BUILT = 1 ]; then
     # PluginTest's own modes: the effects' panel, the ROM search (the editor's layout is VSynthEmuEditorTest's, v196)
     for mode in TEST_FX_PANEL TEST_ROM_SEARCH; do
@@ -88,6 +82,8 @@ echo "classifier: $(echo "$o" | tail -1)"
 bash "$D/env_test.sh" || rc=1
 # A fresh clone can fill its gitlinks (JUCE): each has its URL in .gitmodules
 bash "$D/gitlinks_test.sh" || rc=1
+# checkTest names a test that failed behind a clean last line, and keeps its output (v687)
+bash "$D/checktest_test.sh" || rc=1
 # Which build: the script on a repository of its own, then the copies this build made against git
 bash "$D/buildid_test.sh" || rc=1
 [ $BUILT = 1 ] && { bash "$D/buildid.sh" || rc=1; }

@@ -1546,6 +1546,58 @@ stage time (+0x6c) and the onset level (+0x58).
 - the TVA's level, pan and LFO terms (the plugin uses level 1, centre pan,
   no LFO; velocity stays a linear gain). (Done in v114.)
 
+### Effects on by default (2026-12-08, v687) {#effects-default-on}
+
+**The ask:** the first item of the user's UI list for the next release: "Default effects to 'on', currently they
+default to 'off'." The Effects switch had been off by default since it came in (v136), because the chip had not
+been compared with a real XT then and it takes a share of a core.
+
+**The change:**
+- `addEffectsSwitch` (PluginEffects.cpp) gives the switch's default as on. It's the one place both builds add it, so
+  the instrument and the VC-2 effect both start with Effects on.
+- A session a host saved holds the switch's value, so a session saved with it off still opens with it off;
+  `replaceState` sets it from the session. Only a new instance, or a host's reset to defaults, gets the new default.
+- With the switch on and the chip not running (no ROM yet), the sound still goes round the chip: `XtSynthBus`'s sink
+  is set only once the chip runs, so a new instance before its ROM is found plays dry, not silent.
+
+**The tests:** every test written before v687 started with the switch off. Those that compare the plugin's sound with
+a reference that has no chip now say so, through `TestControls.h`'s `effectsOff` (the switch off) and
+`romWithoutEffects` (off, then the ROM, the refusal said on stderr):
+- PluginTest's main render (every `plugintest` run of verify.sh against XtSynth; `TEST_FX` still turns the switch on
+  where it always did, after `fxManualTicks`), and patch apply's five processors (against XtSynth with the wave's
+  tuning, the patch's zones, a saved session's zones and zone 1 after a patch of zones).
+- The VC-2 rig's `vc2Processor` (Vc2PlayRig.h), against the part driven directly; the effects run (`withEffects`)
+  turns the switch on at its block, as before. `vc2ProcessorFromState` takes the session's value.
+- MsmPluginTest's `msmHeard` and `msmStoppedByPatch` (against XtSynth) and ZoneSwitchTest's `loaded` (renders
+  compared with each other's: with the chip on its own control thread they aren't repeatable).
+- Seen first with the default changed and nothing else: every `plugintest` 0 bit-identical, vc2play 132/137 (the five
+  patches' samples differing from the part's own), patch apply 4 failed, and in VSynthEmuArpPluginTest msmplugin
+  9216/9217 (ElectroEvils' stop off by 0.004496) and zone switch three renders apart (-12 to -22 dBFS). With the tests
+  saying so: plugintest 4/4, vc2play 137/137 (loudest peak 0.165604, as before), patch apply 0 failed, msmplugin
+  9217/9217, zone switch 30/30.
+- verify.sh hid the last two: `checkTest` printed a test's last line, VSynthEmuArpPluginTest's "zone project: 9/9
+  checks hold", and only the run's exit 1 said anything failed. `checkTest` is now its own file (`checktest.sh`): a
+  failed run also says FAILED with its test's name and keeps its whole output
+  (`build/tools/verify_failed_<n>_<test>.log`). `checktest_test.sh`, in verify.sh, holds it to that on a stand-in test
+  of two sections whose last line reads clean: red on the old `checkTest` (no FAILED line, nothing kept), green on
+  the new (workflow-bugs.md).
+- PluginTest.cpp is 1543 lines and its main 815 statements, past the kit's limits; each change there kept its lines
+  and statements (a call replaced by `romWithoutEffects`), so no line was added to it.
+
+**The check:** RestoreTest.cpp's `effectsDefault`, in VSynthEmuRestoreTest: a new processor's Effects switch on, and a
+session saved with it off (RestoreTest's `saved`, getStateInformation's bytes) opening off in a new processor. restore
+7/7.
+- Plants (`mutate_panel.py`'s new kind `restore`, VSynthEmuRestoreTest): `effects-default-off` (the default left off)
+  and `effects-restore-forced-on` (a restored session's switch forced to the new default), both caught by their own
+  check. With them the eight other plants of PluginEffects.cpp, and two each of patch apply's and vc2play's to show
+  the tests' set-up still catches: 14 planted, 0 missed. Then two each of the MSM's and the zone switch's
+  (`msm-patch-unstopped`, `msm-patch-not-told`, `switch-take-first`, `switch-quiet`), through the sites changed: 4
+  caught.
+- `mutate_tone.py` and `mutate_vc2.py`: none of theirs (no port changed).
+- verify.sh clean: A/B 4/4 identical, every plugintest bit-identical, restore 7/7, editor 7916/7916, vc2play 137/137,
+  patch apply 0 failed, checktest 2 cases, auval 763 and 1333 parameters, exit 0; the installed plugin this tree's.
+  verify_test.sh, as verify.sh changed: a failed auval and an AU of the wrong parameter count each fail the run.
+
 ### A zone's Range Upper typed (2026-12-08, v686) {#typed-range-upper}
 
 **The ask:** the user asked how a zone's range is set, then whether a value can be typed instead of dragged. It

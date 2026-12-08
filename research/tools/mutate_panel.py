@@ -188,6 +188,7 @@ ENV={
  'steps':{'_bin':'VSynthEmuStepTest'},   # firmware routines that loop, on the ways the plugin runs them
  'disk':{'_bin':'VSynthEmuDiskImageTest'},   # the firmware's disk image reader on damaged images (v177)
  'teardown':{'_bin':'VSynthEmuTeardownTest'},   # processors closed mid-encode, in the firmware and in Auto's classifier (v185)
+ 'restore':{'_bin':'VSynthEmuRestoreTest'},   # a session reopened: parts gone said, Effects' default and saved value (v687)
  'arp':{'_bin':'VSynthEmuArpTest'},   # XtSynth's arpeggiator heard: its router, ticks and what it sends (v189)
  'arpplugin':{'_bin':'VSynthEmuArpPluginTest'},   # its parameters, a patch's, a session's, through the processor (v190)
  'extin':{'_bin':'VSynthEmuExtInTest'},   # the outside input to the EXT IN OSC, the feed and the processor (v207)
