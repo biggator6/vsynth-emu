@@ -5,6 +5,8 @@
 //   control, where knobs would not fit;
 // - a field: a choice's box, its name over it.
 #include "UiControls.h"
+#include "UiTypedValue.h"
+#include <memory>
 #include <optional>
 
 class Bar : public juce::Component {
@@ -16,6 +18,10 @@ public:
     static constexpr int kRowHeight = 20;   // with its name beside it
     void setNameWidth(int w);               // 0: the name over the bar
     juce::Slider& slider() { return bar_; }
+    // v686: its value typed over it on a double-click (UiTypedValue.h), for a bar whose text is its number; none until
+    // asked for
+    void allowTyping();
+    TypedValue* typed() { return typed_.get(); }
     void resized() override;
 
 private:
@@ -23,6 +29,7 @@ private:
     juce::Label name_;
     Controls::State::SliderAttachment attachment_;
     int nameW_ = 0;
+    std::unique_ptr<TypedValue> typed_;
 };
 
 class Field : public juce::Component {

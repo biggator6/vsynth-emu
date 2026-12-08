@@ -35,6 +35,13 @@ void LearnSlider::mouseUp(const juce::MouseEvent& e) {
     if (!menu) juce::Slider::mouseUp(e);
 }
 
+void LearnSlider::mouseDoubleClick(const juce::MouseEvent& e) {
+    if (onDoubleClick)
+        onDoubleClick();
+    else
+        juce::Slider::mouseDoubleClick(e);
+}
+
 namespace MidiLearn {
 
 void attach(juce::Component& control, const juce::String& id) { control.getProperties().set(kLearnId, id); }

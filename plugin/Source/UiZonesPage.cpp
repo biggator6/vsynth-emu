@@ -54,6 +54,7 @@ void ZoneKeys::paint(juce::Graphics& g) {
 ZoneCell::ZoneCell(Controls::State& state, int zone, const juce::String& upperId)
     : zone_(zone), upper_(state, upperId, "Range Upper", Footer::zoneColour(zone)) {
     addAndMakeVisible(upper_);
+    upper_.allowTyping();   // v686: a key number typed on a double-click
 }
 
 void ZoneCell::show(const XtZoneKeys& keys, const juce::String& plays) {

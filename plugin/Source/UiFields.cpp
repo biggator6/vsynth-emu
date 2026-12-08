@@ -18,6 +18,10 @@ Bar::Bar(Controls::State& state, const juce::String& id, const juce::String& nam
     if (name.isNotEmpty()) addAndMakeVisible(name_);   // none: a bar in a row whose columns are named over it
 }
 
+void Bar::allowTyping() {
+    if (!typed_) typed_ = std::make_unique<TypedValue>(*this, bar_);
+}
+
 void Bar::setNameWidth(int w) {
     nameW_ = w;
     resized();

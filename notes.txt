@@ -762,6 +762,13 @@ xt_cosm's check out of XtCosm.cpp v675 (2026-12-07, on claude/v665-cleanup; the 
   (1196 planted, 0 missed, 0 errors) and vc2-mode fast-forwarded to v674 (09a5f34), the tree verify.sh passed at
   v674. The kit's hooks patched on the way, on the user's word: KWB-169 (lesson-checks, a moved line hit twice) and
   KWB-170 (code-shape, template-law, once-only: moved code cut into parts stands), workflow-bugs.md.
+A zone's Range Upper typed v686 (2026-12-08, on claude/zone-edit; the user's "Yes, add it"; HARDWARE_FIRMWARE.md
+  {#typed-range-upper}): a double-click on a ZONES page Range Upper bar opens a field over it (TypedValue), Return sets
+  the key number, a number past 0…127 or text refused (never clamped; the field kept in the warning colour), Escape
+  leaves it. LearnSlider's onDoubleClick; Bar::allowTyping, on for those bars alone. Check: typedUpper (6; the editor
+  7916/7916). Plants: 5 editor-typed- and the 7 others of its files caught; editor-d-learn-bar-drags withdrawn (a
+  plain-Slider bar no longer builds), editor-d-learn-press-drags in its place, caught. verify.sh clean. Not merged,
+  not pushed.
 A project's save carries every zone's waves v685 (2026-12-08, on claude/zone-edit; the plan's last version;
   HARDWARE_FIRMWARE.md {#zone-project-waves}): wavesIn gives a slot to each zone's PCM OSC the panel left with a wave
   of its own (PluginZonePanel::keptWave), patchFileOf writes each zone's slots at its zone (ZoneWaveSlots); slotIn the

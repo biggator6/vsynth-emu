@@ -7,6 +7,7 @@
 //   in its colour and another cell not.
 #include "EditorTest.h"
 #include "TestPatches.h"
+#include "../Source/PluginParamIds.h"
 #include "../Source/PluginZonePanel.h"
 #include "../Source/UiFooter.h"
 #include "../Source/UiLook.h"
@@ -34,6 +35,37 @@ bool bordered(juce::Component& cell, juce::Colour colour) {
     const juce::Colour got = drawn.getPixelAt(drawn.getWidth() / 2, 0);
     return std::abs(got.getRed() - colour.getRed()) <= kNear && std::abs(got.getGreen() - colour.getGreen()) <= kNear
            && std::abs(got.getBlue() - colour.getBlue()) <= kNear;
+}
+
+// v686: a zone's Range Upper typed, on one bar of the template (its zone a parameter): a double-click at its painted
+// centre opening the field over it with its value; a key number set by Return; one past 127 and text refused, the value
+// as it was and the field kept in the warning colour; Escape closing it unchanged
+void typedUpper(TestChecks& check, SynthEditor& ed, VSynthEmuProcessor& p, ZoneCell& cell, int zone) {
+    constexpr int kTyped = 40;
+    juce::Slider& bar = cell.upper().slider();
+    TypedValue* typed = cell.upper().typed();
+    if (typed == nullptr) return check(false, "zones: a Range Upper that can be typed");
+    juce::TextEditor& field = typed->field();
+    const juce::Point<int> centre = bar.getLocalBounds().getCentre();
+    check(hits(ed, bar, centre), "zones: a Range Upper hit at its centre");
+    bar.mouseDoubleClick(LayoutCheck::mouseAt(bar, centre.toFloat(), centre.toFloat()));
+    check(field.isVisible() && field.getBounds() == bar.getBounds()
+              && field.getText() == bar.getTextFromValue(bar.getValue()),
+          "zones: a double-click opening the field over the bar, its value in it");
+    const auto upper = [&p, zone] { return p.apvts.getRawParameterValue(Params::zoneUpperId(zone))->load(); };
+    field.setText(juce::String(kTyped));
+    field.onReturnKey();
+    check(!field.isVisible() && upper() == (float)kTyped, "zones: a typed key number set by Return");
+    for (const char* refused : { "128", "high" }) {
+        typed->open();
+        field.setText(refused);
+        field.onReturnKey();
+        check(field.isVisible() && upper() == (float)kTyped
+                  && field.findColour(juce::TextEditor::textColourId) == Look::warning,
+              std::string("zones: \"") + refused + "\" refused, the value as it was");
+    }
+    field.onEscapeKey();
+    check(!field.isVisible() && upper() == (float)kTyped, "zones: Escape closing the field, the value as it was");
 }
 
 bool sameImage(const juce::Image& a, const juce::Image& b) {
@@ -79,5 +111,6 @@ void zoneChecks(LayoutCheck& l, SynthEditor& ed, VSynthEmuProcessor& p, const ju
     check(p.panelZone() == b, "zones: a cell's press switching the panel to its zone");
     check(bordered(cell, Footer::zoneColour(b)), "zones: the panel's cell ringed in its colour");
     check(bordered(page->cell(a), Look::edge), "zones: another cell not ringed");
+    typedUpper(check, ed, p, cell, b);
     ed.showPage(Blocks::kSynthPage);
 }

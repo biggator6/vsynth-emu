@@ -1546,6 +1546,44 @@ stage time (+0x6c) and the onset level (+0x58).
 - the TVA's level, pan and LFO terms (the plugin uses level 1, centre pan,
   no LFO; velocity stays a linear gain). (Done in v114.)
 
+### A zone's Range Upper typed (2026-12-08, v686) {#typed-range-upper}
+
+**The ask:** the user asked how a zone's range is set, then whether a value can be typed instead of dragged. It
+couldn't: the ZONES page's Range Upper is a bar with no text box, and its double-click did nothing. The user's "Yes,
+add it".
+
+**The control:**
+- `TypedValue` (UiTypedValue.cpp) is a text field over a slider. A double-click opens it with the slider's value text
+  selected.
+- Return sets the number typed through the slider, as a drag would, so the parameter's attachment makes one gesture
+  of it. Escape, or a click away, leaves the value as it was.
+- Text that is no number, or a number outside the slider's range, is refused: the field stays, its text in the warning
+  colour. It isn't clamped. JUCE's own parameter text parsing would clamp a 200 to 127 without saying so, so the
+  typed number is read and held to the slider's range first. That's for a bar whose text is its number, which a
+  Range Upper's is (the number as the firmware's routine gives it, {#zone-panel}'s ZONES page).
+- `LearnSlider` (MIDI learn's slider) gives a double-click to `onDoubleClick` when it has one, and to the slider's own
+  handling otherwise.
+- `Bar::allowTyping` asks for it on one bar. The ZONES page's sixteen Range Upper bars have it, and no other bar does.
+
+**The check:** EditorZoneTest.cpp's `typedUpper`, in VSynthEmuEditorTest, on zone 1's bar. It walks one bar of the
+template.
+- The bar is hit at its painted centre, and a double-click there opens the field over it holding its value.
+- 40 and Return set Zone 1 Range Upper to 40.
+- "128" and "high" are each refused: the value stays 40, and the field stays open in the warning colour.
+- Escape closes the field with the value as it was.
+- 6 checks; the editor 7916/7916.
+- Plants: the panel plants of the files changed since v685, 12, with the new five `editor-typed-` (no field on a
+  double-click, the slider's own double-click in its place, a number out of range set, text set as 0, the ZONES bars
+  not given typing). 11 caught, 1 ERROR: `editor-d-learn-bar-drags` made Bar's slider a plain `juce::Slider`, which no
+  longer builds now that Bar's typing hooks LearnSlider's double-click. It is withdrawn in place: the compiler holds
+  the bar to LearnSlider. What it guarded, a right-click that drags, is `LearnSlider::mouseDown`'s, and no plant
+  planted there; `editor-d-learn-press-drags` does now, and was caught.
+- `mutate_tone.py` and `mutate_vc2.py --changed HEAD`: none of theirs (editor files only).
+- verify.sh clean: A/B 4/4 identical, every plugintest bit-identical, editor 7916/7916, zone switch 30/30, zone
+  project 9/9, project 100/100, patch apply 0 failed, auval 763 and 1333 parameters; the installed plugin this tree's.
+- Not seen drawn: the snapshot switch can't open the field. Its place is checked instead: the field's bounds are the
+  bar's.
+
 ### Zones 2–16 edited, its last part: a project's save carries every zone's waves (2026-12-08, v685) {#zone-project-waves}
 
 **The ask:** the plan's fourth version. A zone given a wave of its own while it was the panel, then left, plays that

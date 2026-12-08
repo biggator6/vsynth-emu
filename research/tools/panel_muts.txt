@@ -488,7 +488,11 @@ midi-learn-not-loaded|    midi_.learn.fromText(apvts.state.getProperty("midiMap"
 # v463: MIDI learn in the editor, by VSynthEmuEditorTest: every control marked by its maker, a right-click moving nothing, the menu, the map
 editor-d-learn-knob-unmarked|    MidiLearn::attach(dial_, id);   // v463|    ;   // v463|plugin/Source/UiKnob.cpp|layout
 editor-d-learn-attached-unmarked|    MidiLearn::attach(control, id);\n    return std::make_unique|    return std::make_unique|plugin/Source/UiControls.h|layout
-editor-d-learn-bar-drags|    LearnSlider bar_ { juce::Slider::LinearBar|    juce::Slider bar_ { juce::Slider::LinearBar|plugin/Source/UiFields.h|layout
+# editor-d-learn-bar-drags withdrawn (v686): it made Bar's slider a plain juce::Slider; Bar's typing (Bar::allowTyping)
+# hooks LearnSlider's double-click, so that slider no longer builds (its run an ERROR), and the compiler holds the bar
+# to LearnSlider. What it guarded, a right-click that drags, is LearnSlider::mouseDown's, planted by
+# editor-d-learn-press-drags.  Its text was: LearnSlider bar_ { juce::Slider::LinearBar -> juce::Slider bar_ { …
+editor-d-learn-press-drags|    menuPress_ = e.mods.isPopupMenu();|    menuPress_ = false;|plugin/Source/UiMidiLearn.cpp|layout
 editor-d-learn-knob-drags|    LearnSlider dial_ { juce::Slider::RotaryVerticalDrag|    juce::Slider dial_ { juce::Slider::RotaryVerticalDrag|plugin/Source/UiKnob.h|layout
 editor-d-learn-switch-toggles|    if (auto* b = dynamic_cast<juce::Button*>(&control)) b->setState(juce::Button::buttonNormal);|    ;|plugin/Source/UiMidiLearn.cpp|layout
 editor-d-learn-not-listening|    learnMenus_.listenTo(*this);|    ;|plugin/Source/UiEditor.cpp|layout
@@ -733,6 +737,14 @@ switch-session-zone|        const int panel = p.apvts.state.getProperty("panelZo
 # slot, the zone's slot not written into the saved patch.
 project-zone-waves|    const juce::File wave = own ? oscWaveFile(p, osc) : PluginZonePanel::keptWave(p, zone, osc);|    const juce::File wave = own ? oscWaveFile(p, osc) : juce::File();|plugin/Source/PluginProjectSave.cpp|arpplugin
 project-zone-slots|        if (other != zone) set = setChanged(store, waveIds(slots[(size_t)other]), false, other, why);|        if (false) set = setChanged(store, waveIds(slots[(size_t)other]), false, other, why);|plugin/Source/PluginPatchSave.cpp|arpplugin
+# A bar's value typed, by VSynthEmuEditorTest's zoneChecks (EditorZoneTest.cpp's typedUpper, v686): no field on a
+# double-click, the slider's own double-click in its place, a number out of range or text set (clamped or read as 0),
+# the ZONES page's bars not given typing.
+editor-typed-open|    slider_.onDoubleClick = [this] { open(); };|    ;|plugin/Source/UiTypedValue.cpp|layout
+editor-typed-learn-double|        onDoubleClick();\n    else|        juce::Slider::mouseDoubleClick(e);\n    else|plugin/Source/UiMidiLearn.cpp|layout
+editor-typed-range|    if (!number \|\| *number < range.getStart() \|\| *number > range.getEnd()) {|    if (!number) {|plugin/Source/UiTypedValue.cpp|layout
+editor-typed-text|    if (!t.containsOnly("+-.0123456789") \|\| !t.containsAnyOf("0123456789")) return std::nullopt;|    if (false) return std::nullopt;|plugin/Source/UiTypedValue.cpp|layout
+editor-typed-on|    upper_.allowTyping();   // v686: a key number typed on a double-click|    ;|plugin/Source/UiZonesPage.cpp|layout
 # The panel's zone in the editor, by VSynthEmuEditorTest's zoneChecks (EditorZoneTest.cpp, v684): ‹ asking for the zone
 # after, the selector never shown the panel's zone, its arrows free while waves encode, a cell's press lost, no ring on
 # the panel's cell, no mark on the footer's keys.

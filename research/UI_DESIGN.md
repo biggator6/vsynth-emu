@@ -152,6 +152,10 @@ a knob a cell (64) and a box or a switch two, a row as high as its tallest (`Con
   zones' card, a cell for each of the sixteen made by index: its colour and name, its Range Upper as a bar in its colour,
   its keys, and what it plays (the panel for the panel's zone, the patch's as the processor says, or no patch, silent).
   A press on a cell, off its bar, switches the panel to its zone (v684), and the panel's cell is ringed in its colour.
+  A double-click on a Range Upper bar opens a field over it with its key number to type (v686, `UiTypedValue`): Return
+  sets it, Escape or a click away leaves it; a number past 0…127 or text is refused, never clamped, the field kept
+  with its text in the warning colour. Bar's typing is asked for per bar (`Bar::allowTyping`), for a bar whose text is
+  its number; only these have it.
   The footer outlines the panel's zone's band over its keys.
 - **FX:** the Effects panel (`FxPanel`), in D's palette (`Look::cards`, which `FxPanel`, its `Ui::Page` of cards and its
   `Ui::Segmented` page buttons are given), so its cards, boxes, buttons, switches and sliders are drawn in D's look. A

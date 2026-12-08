@@ -11,13 +11,16 @@
 
 class VSynthEmuProcessor;
 
-// A slider a right-click doesn't move: the press is the menu's
+// A slider a right-click doesn't move: the press is the menu's.  v686: a double-click is onDoubleClick's when it has one
+// (a bar's typed value, UiTypedValue.h), the slider's own otherwise
 class LearnSlider : public juce::Slider {
 public:
     using juce::Slider::Slider;
+    std::function<void()> onDoubleClick;
     void mouseDown(const juce::MouseEvent& e) override;
     void mouseDrag(const juce::MouseEvent& e) override;
     void mouseUp(const juce::MouseEvent& e) override;
+    void mouseDoubleClick(const juce::MouseEvent& e) override;
 
 private:
     bool menuPress_ = false;   // this press is a right-click's
