@@ -4643,3 +4643,25 @@ Round-2 recordings.  First build-out after that: real-time granular port
   user-facing changes since 0.1.2 (v677's patch save with its waves, v678's Save Wave slot, v664's and v665's audio
   thread without allocations).
 - Left for the user's word: the push, release.yml's run with 0.1.3, the draft's zips read, publishing.
+
+### Session 38 (2026-12-07 to 2026-12-08) — v682 to v685: zones 2–16 edited
+
+- The user asked whether a patch's zones can be edited in the UI. Only the splits could. They asked for a plan, named
+  their patch 002 (JB's NuGrand, 16 zones) as a test patch, and took the plan's three choices: the panel follows the
+  zone, as on the XT; the zone is the patch's Current Zone (ID 0x123, from the name table, its descriptor and the
+  manual); the selector at the page bar's right end and on the ZONES page.
+- v682 ({#zone-panel}): XtSynth's panel, the zone the parameters are, with a move that keeps every voice; xt_tone's
+  zone case with the panel on each zone. v683 ({#zone-switch}): the processor's switch, a patch opening on its Current
+  Zone (41 of the image's 512 open elsewhere than zone 1), a save writing the panel at its zone, the session. v684
+  ({#zone-selector}): the editor's ‹ ZONE nn ›, the ZONES page's press and ring, the footer's mark. v685
+  ({#zone-project-waves}): a project's save carrying every zone's waves.
+- Found on the way, each measured: JUCE calls a parameter's listeners on its first write, unchanged, which left a
+  re-encode flag for a message loop tests don't run; a switch before the processor's first block rendered −18 dBFS
+  apart, the move taken after `hostClock`; ProjectSaveTest opened every patch on zone 1, so 41 saved a new Current
+  Zone; v682's and v683's gates had left twelve panel plants unrun whose text they had moved (workflow-bugs.md:
+  mutate_panel.py has no `--changed`) [gap]; the SYNTH page's hint was cut short beside the selector, seen only when
+  drawn with patch 002 (a scratch copy; the tests use the image's kits, not the user's folder).
+- Left as said in {#zone-switch}: a zone's WAVE page edits not in a saved session, a plain-file wave on a zone the panel
+  left not after a reload, the controls' one-block wait for a move unreachable by a test, host automation acting on
+  the panel's zone. Found and not chased: v681's xt_tone at 400 cases, seed 2024, differs in Playback Mode [gap].
+- On claude/zone-edit, 0ad3e6c. Not merged into vc2-mode (the whole tone list first), not pushed.
