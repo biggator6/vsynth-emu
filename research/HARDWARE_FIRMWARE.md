@@ -1546,6 +1546,39 @@ stage time (+0x6c) and the onset level (+0x58).
 - the TVA's level, pan and LFO terms (the plugin uses level 1, centre pan,
   no LFO; velocity stays a linear gain). (Done in v114.)
 
+### Zones 2–16 edited, its last part: a project's save carries every zone's waves (2026-12-08, v685) {#zone-project-waves}
+
+**The ask:** the plan's fourth version. A zone given a wave of its own while it was the panel, then left, plays that
+wave: its record keeps the file (v683). A project's save copied only the panel's two OSCs' waves, so that zone's wave
+stayed outside the project, and its Wave Number in the saved patch was the store's.
+
+**The save:**
+- `wavesIn` (PluginProjectSave.cpp) gives a slot to each zone's PCM OSC. The panel's OSCs play the processor's own
+  files, as before. A zone the panel left with a wave of its own plays `PluginZonePanel::keptWave`, its OSCs as the
+  store holds them, which each switch keeps current. A zone the panel never left keeps the store's Wave Numbers, its
+  waves the project's own, copied whole.
+- One function gives a wave its slot, as before: `slotIn`. A wave in the project's own folder keeps its own slot.
+  One from outside takes the slot the folder holds it at already, or is copied in at the next free slot (v677).
+- `patchFileOf` takes `ZoneWaveSlots`, a `PatchWaveSlots` for each zone. It writes the panel's slots with its own IDs
+  at its zone, then each other zone's at that zone (`waveIds`, `setChanged`). `savePatchInProject` gives the same.
+
+**The check:** `ZoneProjectTest.cpp` (VSynthEmuArpPluginTest), 9/9, on VA KIT (`kitOffZone1`) as a project in the
+run's folder.
+- Zone 1, the panel, is given a SOLO wave from outside the project (`writeSoloWave`), OSC 1 on PCM.
+- The panel goes back to zone 16, and the project is saved as a new one.
+- The wave is copied into the new project's Wave folder, and the saved patch's zone 1 OSC 1 Wave Number is its slot.
+- The saved patch, loaded and switched to zone 1, plays it.
+- On the way: `writeSoloWave` doesn't make its folder. Into one not yet there it wrote nothing, and the wave never
+  loaded. That was found by a print, not a check, so the test now makes the folder and checks the wave is on the OSC.
+- `encodesDone` (TestPatches.h) became the one wait for encodes, for the zone switch's, the editor's and this check.
+- Plants: every panel_muts.txt plant whose file changed since v684, 23, by name. Among them are the new
+  `project-zone-waves` (a zone's wave given no slot) and `project-zone-slots` (no other zone's slots written), and
+  `projsave-slot`, moved into `slotIn`. All caught.
+- `mutate_tone.py` and `mutate_vc2.py --changed HEAD`: none of theirs.
+- verify.sh clean: fcheck as baseline, A/B 4/4 identical, every plugintest bit-identical, editor 7910/7910, zone switch
+  30/30, zone project 9/9, project 100/100, patch apply 450125 checks 0 failed, auval 763 and 1333 parameters. The
+  installed plugin is this tree's.
+
 ### Zones 2–16 edited, its third part: the editor's selector (2026-12-08, v684) {#zone-selector}
 
 **The ask:** the plan's third version, the user's "Page bar + ZONES" (2026-12-07).

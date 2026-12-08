@@ -127,6 +127,14 @@ bool panelInto(std::vector<uint8_t>& store, const XtPatchIds& tone, int zone, co
 XtPatchIds currentZoneIds(int zone) {
     return { { kCurrentZoneId, zone } };
 }
+
+// Each OSC's Wave Number `slots` gives, as the maps' IDs (v685, one place for the panel's and each other zone's)
+XtPatchIds waveIds(const PatchWaveSlots& slots) {
+    XtPatchIds ids;
+    for (size_t osc = 0; osc < slots.size(); ++osc)
+        if (slots[osc]) ids[kWaveNumber + kOscStride * static_cast<int>(osc)] = *slots[osc];
+    return ids;
+}
 } // namespace
 
 bool panelIntoStore(const VSynthEmuProcessor& p, std::vector<uint8_t>& store, int zone, int current,
@@ -140,22 +148,22 @@ juce::File oscWaveFile(const VSynthEmuProcessor& p, int osc) {
 }
 
 bool patchFileOf(const VSynthEmuProcessor& p, const juce::String& name, std::vector<uint8_t>& file, std::string* why) {
-    return patchFileOf(p, name, PatchWaveSlots {}, file, why);
+    return patchFileOf(p, name, ZoneWaveSlots {}, file, why);
 }
 
-bool patchFileOf(const VSynthEmuProcessor& p, const juce::String& name, const PatchWaveSlots& slots,
+bool patchFileOf(const VSynthEmuProcessor& p, const juce::String& name, const ZoneWaveSlots& slots,
                  std::vector<uint8_t>& file, std::string* why) {
     if (!xtSynthRomReady()) return fail(why, "a patch needs the firmware image");
     std::vector<uint8_t> store = p.keptStore();
     const uint8_t none = 0;   // with no patch loaded, the firmware's default patch under no file's bytes
     if (store.empty() && !xtFwPatchStore(&none, 0, store)) return fail(why, "the firmware's default patch failed");
     const int zone = p.panelZone();   // v683: the panel's own IDs at its zone, and the patch opens on it
-    XtPatchIds tone = panelIds(p, store, zone);
-    for (size_t osc = 0; osc < slots.size(); ++osc)
-        if (slots[osc]) tone[kWaveNumber + kOscStride * static_cast<int>(osc)] = *slots[osc];
+    const XtPatchIds tone = merged(waveIds(slots[(size_t)zone]), panelIds(p, store, zone));   // its slots first
     // The first bank first, the types among it; then the typed values, by the types the store now holds
     const XtPatchIds first = merged(merged(nameIds(name), effectIds(p, store, false)), currentZoneIds(zone));
-    const bool set = panelInto(store, tone, zone, first, [&] { return effectIds(p, store, true); }, why);
+    bool set = panelInto(store, tone, zone, first, [&] { return effectIds(p, store, true); }, why);
+    for (int other = 0; set && other < kXtZones; ++other)   // v685: each other zone's own waves, at its zone
+        if (other != zone) set = setChanged(store, waveIds(slots[(size_t)other]), false, other, why);
     return set && xtFwPatchFile(store, file, why);
 }
 

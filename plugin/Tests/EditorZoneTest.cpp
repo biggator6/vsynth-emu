@@ -18,7 +18,6 @@
 
 namespace {
 
-constexpr int kWaitMs = 50, kWaitTries = 2400;   // up to two minutes for the kit's waves
 constexpr int kOffBar = 6;                        // a cell's press this far above its bottom, under its bar and text
 constexpr int kNear = 8;                          // a drawn colour's channels within this of the colour asked for
 
@@ -58,8 +57,7 @@ void zoneChecks(LayoutCheck& l, SynthEditor& ed, VSynthEmuProcessor& p, const ju
     check(p.loadPatch(patchOnDisk(rom, *kit, work.getChildFile("EditorZones"))), "zones: the kit should load");
     ed.refresh();
     check(!sel.before().isEnabled() && !sel.after().isEnabled(), "zones: the selector greyed while the waves encode");
-    for (int i = 0; i < kWaitTries && PluginZonePanel::busy(p); ++i)
-        std::this_thread::sleep_for(std::chrono::milliseconds(kWaitMs));
+    encodesDone(p);
     ed.refresh();
     const int a = currentZoneOf(kit->store);
     check(sel.zone() == a && sel.before().isEnabled(), "zones: the selector on the kit's Current Zone, free");

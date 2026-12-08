@@ -762,6 +762,12 @@ xt_cosm's check out of XtCosm.cpp v675 (2026-12-07, on claude/v665-cleanup; the 
   (1196 planted, 0 missed, 0 errors) and vc2-mode fast-forwarded to v674 (09a5f34), the tree verify.sh passed at
   v674. The kit's hooks patched on the way, on the user's word: KWB-169 (lesson-checks, a moved line hit twice) and
   KWB-170 (code-shape, template-law, once-only: moved code cut into parts stands), workflow-bugs.md.
+A project's save carries every zone's waves v685 (2026-12-08, on claude/zone-edit; the plan's last version;
+  HARDWARE_FIRMWARE.md {#zone-project-waves}): wavesIn gives a slot to each zone's PCM OSC the panel left with a wave
+  of its own (PluginZonePanel::keptWave), patchFileOf writes each zone's slots at its zone (ZoneWaveSlots); slotIn the
+  one rule of a wave's slot; encodesDone one wait in TestPatches.h. Check: ZoneProjectTest 9/9. The 23 panel plants
+  of the files it changed caught (project-zone-waves, -slots new; projsave-slot moved). verify.sh clean. Not merged,
+  not pushed.
 The editor's zone selector v684 (2026-12-08, on claude/zone-edit; the plan's third version; HARDWARE_FIRMWARE.md
   {#zone-selector}): ‹ ZONE nn › at the page bar's right end in the zone's colour (UiZoneSelector), greyed while waves
   encode; a ZONES cell's press selecting its zone, the panel's cell ringed; the footer's mark on the panel's zone.

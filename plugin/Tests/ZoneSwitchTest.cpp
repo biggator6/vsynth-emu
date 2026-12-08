@@ -28,7 +28,6 @@
 namespace {
 
 constexpr int kBlock = 480, kBlocks = 60, kSwitchAt = 30, kChannels = 2;   // 10 ms blocks at 48 kHz
-constexpr int kWaitMs = 50, kWaitTries = 2400;                             // up to two minutes for the kit's waves
 constexpr float kEdit = 50.0f, kEditApart = 10.0f;                         // the Time KF an edit sets, %
 const juce::String kEditId = Params::oscId(0, Params::kOscTimeKF);         // OSC 1's Time KF: a zone's own
 
@@ -71,9 +70,7 @@ std::unique_ptr<VSynthEmuProcessor> loaded(const juce::File& rom, const juce::Fi
                      p->getStatusText().toRawUTF8());
         return nullptr;
     }
-    for (int i = 0; i < kWaitTries && PluginZonePanel::busy(*p); ++i)
-        std::this_thread::sleep_for(std::chrono::milliseconds(kWaitMs));
-    if (!PluginZonePanel::busy(*p)) return p;
+    if (encodesDone(*p)) return p;
     std::fprintf(stderr, "zone switch: still encoding: zones ready %d, status \"%s\"\n", (int)p->zonesReady(),
                  p->getStatusText().toRawUTF8());
     return nullptr;
@@ -163,9 +160,7 @@ void editKept(TestChecks& check, const juce::File& rom, const juce::File& file, 
     r.setRomFile(rom);
     r.setStateInformation(state.getData(), (int)state.getSize());
     check(r.panelZone() == a, "a session's panel on its zone");
-    for (int i = 0; i < kWaitTries && PluginZonePanel::busy(r); ++i)
-        std::this_thread::sleep_for(std::chrono::milliseconds(kWaitMs));
-    check(PluginZonePanel::select(r, b) && paramOf(r, kEditId) == edit, "the edit in a session");
+    check(encodesDone(r) && PluginZonePanel::select(r, b) && paramOf(r, kEditId) == edit, "the edit in a session");
     const juce::MemoryBlock old = sessionBefore(state, "\x01", "panelZone");   // no parameter's ID starts so
     VSynthEmuProcessor s;
     s.setRomFile(rom);

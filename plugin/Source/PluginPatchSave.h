@@ -5,6 +5,7 @@
 // So a patch saved unchanged is its file byte for byte and an edited one carries its edits, while the zones not on the
 // panel, which a zone switch wrote into the store as the panel left them (v683), and each OSC's Wave Number stay the
 // store's.  The panel's at its own zone, and Current Zone that zone (v683; zone 1 before).  Message thread.
+#include "XtSynthControls.h"
 #include <juce_core/juce_core.h>
 #include <array>
 #include <cstdint>
@@ -16,13 +17,16 @@ class VSynthEmuProcessor;
 
 // Each OSC's Wave Number, where a save gives it one of its own (v603: a project's save, an outside wave at its new slot)
 using PatchWaveSlots = std::array<std::optional<int>, 2>;
+// The same for each zone (v685: a zone the panel left may play a wave of its own), the panel's at its zone
+using ZoneWaveSlots = std::array<PatchWaveSlots, kXtZones>;
 
 // The wave file OSC `osc` plays, as the processor keeps it (its loadedFilePath); none for none (v603)
 juce::File oscWaveFile(const VSynthEmuProcessor& p, int osc);
 
-// The patch as a .p00's bytes, named `name` (its first 12 characters, padded with spaces), each OSC's Wave Number the
-// store's but where `slots` gives one; false (and why) with no firmware or a firmware routine that fails
-bool patchFileOf(const VSynthEmuProcessor& p, const juce::String& name, const PatchWaveSlots& slots,
+// The patch as a .p00's bytes, named `name` (its first 12 characters, padded with spaces), each zone's OSCs' Wave
+// Numbers the store's but where `slots` gives one (v685: every zone's; the panel's at its zone); false (and why) with no
+// firmware or a firmware routine that fails
+bool patchFileOf(const VSynthEmuProcessor& p, const juce::String& name, const ZoneWaveSlots& slots,
                  std::vector<uint8_t>& file, std::string* why = nullptr);
 bool patchFileOf(const VSynthEmuProcessor& p, const juce::String& name, std::vector<uint8_t>& file,
                  std::string* why = nullptr);

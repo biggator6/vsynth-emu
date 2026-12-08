@@ -8,7 +8,9 @@
 #include "../Source/XtPatch.h"
 #include <juce_core/juce_core.h>
 #include <algorithm>
+#include <chrono>
 #include <memory>
+#include <thread>
 #include <string>
 #include <vector>
 
@@ -78,6 +80,15 @@ inline const ImagePatch* kitOffZone1(const std::vector<ImagePatch>& patches) {
         return xtPatchZones(m.store) > 2 && currentZoneOf(m.store) != 0;
     });
     return kit == patches.end() ? nullptr : &*kit;
+}
+
+// Until no wave encodes on `p` (PluginZonePanel::busy: a patch's zones', an OSC's), up to two minutes; whether it got
+// there.  The zone switch's checks' and the editor's (v683 to v685, one place for it)
+inline bool encodesDone(const VSynthEmuProcessor& p) {
+    constexpr int kWaitMs = 50, kWaitTries = 2400;
+    for (int i = 0; i < kWaitTries && PluginZonePanel::busy(p); ++i)
+        std::this_thread::sleep_for(std::chrono::milliseconds(kWaitMs));
+    return !PluginZonePanel::busy(p);
 }
 
 // `patch`'s file in `folder`/Patch, and each wave its zones name in `folder`/Wave, from the disk image beside the ROM:

@@ -73,6 +73,9 @@ struct PluginZonePanel {
     // Whether a switch would be refused now: a patch's zones' waves or an OSC's wave being encoded (an Encode Type or
     // Depth change still waiting for the message loop, select acts on first)
     static bool busy(const VSynthEmuProcessor& p);
+    // The file zone `zone`'s OSC `osc` plays as the panel left it (v685: for a project's save); none for the panel's
+    // own zone (the processor's waves), a zone the panel never left (the store's Wave Numbers name its waves), or none
+    static juce::File keptWave(const VSynthEmuProcessor& p, int zone, int osc);
 
 private:   // the switch's steps (PluginZonePanel.cpp)
     static XtSynth::Zones postedOr(VSynthEmuProcessor& p, const std::vector<uint8_t>& store);

@@ -391,7 +391,7 @@ editor-vc2-box-init-given|juce::String(); }, nullptr, nullptr, nullptr },|juce::
 projsave-system|copyFiles(own, dest, "*.s00");|copyFiles(own, dest, "*.none");|plugin/Source/PluginProjectSave.cpp|project
 projsave-exists|if (dest.exists()) return fail(why, "the project's folder is there already");|;|plugin/Source/PluginProjectSave.cpp|project
 projsave-outside|if (o.oscType != kPcm \|\| !wave.existsAsFile()) continue;|if (true) continue;|plugin/Source/PluginProjectSave.cpp|project
-projsave-slot|        slots[osc] = slotOfFile(to);|        ;|plugin/Source/PluginProjectSave.cpp|project
+projsave-slot|    slot = slotOfFile(to);|    ;|plugin/Source/PluginProjectSave.cpp|project
 projsave-import|if (!isVSynthWave(wave)) report.toImport.add(to.getFileName());|;|plugin/Source/PluginProjectSave.cpp|project
 projsave-alone|"001 " + name + ".p00"|"002 " + name + ".p00"|plugin/Source/PluginProjectSave.cpp|project
 save-loop-kept|            ids.erase(kLoopSwitch + kOscStride * osc);|            ;|plugin/Source/PluginPatchSave.cpp|project
@@ -729,6 +729,10 @@ switch-quiet|    if (zones_.switching.load()) return;|    if (false) return;|plu
 switch-load-zone|    const int panel = zone ? *zone : currentZoneOf(patch.store);|    const int panel = zone ? *zone : 0;|plugin/Source/PluginPatchFiles.cpp|arpplugin
 switch-save-zone|effectIds(p, store, false)), currentZoneIds(zone));|effectIds(p, store, false)), currentZoneIds(0));|plugin/Source/PluginPatchSave.cpp|arpplugin
 switch-session-zone|        const int panel = p.apvts.state.getProperty("panelZone", 0);|        const int panel = 0;|plugin/Source/PluginZones.cpp|arpplugin
+# A zone's own wave in a project's save, by VSynthEmuArpPluginTest's ZoneProjectTest (v685): the zone's wave not given a
+# slot, the zone's slot not written into the saved patch.
+project-zone-waves|    const juce::File wave = own ? oscWaveFile(p, osc) : PluginZonePanel::keptWave(p, zone, osc);|    const juce::File wave = own ? oscWaveFile(p, osc) : juce::File();|plugin/Source/PluginProjectSave.cpp|arpplugin
+project-zone-slots|        if (other != zone) set = setChanged(store, waveIds(slots[(size_t)other]), false, other, why);|        if (false) set = setChanged(store, waveIds(slots[(size_t)other]), false, other, why);|plugin/Source/PluginPatchSave.cpp|arpplugin
 # The panel's zone in the editor, by VSynthEmuEditorTest's zoneChecks (EditorZoneTest.cpp, v684): ‹ asking for the zone
 # after, the selector never shown the panel's zone, its arrows free while waves encode, a cell's press lost, no ring on
 # the panel's cell, no mark on the footer's keys.

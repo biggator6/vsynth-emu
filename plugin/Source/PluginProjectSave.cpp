@@ -4,6 +4,7 @@
 #include "PluginPatchSave.h"
 #include "PluginProcessor.h"
 #include "PluginProject.h"
+#include "XtPatch.h"
 
 using xtfile::fail;
 
@@ -33,33 +34,45 @@ std::optional<int> slotHeld(const juce::File& waves, const juce::File& wave) {
     return std::nullopt;
 }
 
-// Each PCM OSC's wave from outside the project, copied in at the next free slot, or at the slot the folder holds it at
-// already (v677); a wave in the project's own folder at its own slot.  The slots each OSC's Wave Number takes; none
-// (and why) if a wave won't copy
-std::optional<PatchWaveSlots> wavesIn(const VSynthEmuProcessor& p, const juce::File& ownWaves, const juce::File& waves,
-                                      ProjectSaved& report, std::string* why) {
-    PatchWaveSlots slots;
+// The slot `wave` takes: a wave in the project's own folder at its own slot; one from outside at the slot the folder
+// holds it at already, or copied in at the next free slot (v677).  False (and why) if it won't copy
+bool slotIn(const juce::File& wave, const juce::File& ownWaves, const juce::File& waves, ProjectSaved& report,
+            std::optional<int>& slot, std::string* why) {
+    if (ownWaves != juce::File() && wave.isAChildOf(ownWaves)) {
+        slot = slotOfFile(wave);
+        return true;
+    }
+    if (const auto held = slotHeld(waves, wave)) {
+        slot = held;
+        return true;
+    }
+    const juce::File to = nextSlotFile(waves, patchNameOfFile(wave), wave.getFileExtension().substring(1));
+    if (!waves.createDirectory() || !wave.copyFileTo(to)) return fail(why, "a wave won't copy into the project");
+    ++report.waves;
+    slot = slotOfFile(to);
+    if (!isVSynthWave(wave)) report.toImport.add(to.getFileName());
+    return true;
+}
+
+// Each PCM OSC's wave its slot: the panel's, the processor's own; each other zone's the panel left with a wave of its
+// own (v685, PluginZonePanel::keptWave), its OSCs as the store holds them, which the switch kept current.  A zone the
+// panel never left keeps the store's.  The slots each Wave Number takes; none (and why) if a wave won't copy
+std::optional<ZoneWaveSlots> wavesIn(const VSynthEmuProcessor& p, const juce::File& ownWaves, const juce::File& waves,
+                                     ProjectSaved& report, std::string* why) {
+    ZoneWaveSlots slots;
+    const int panel = p.panelZone();
     const XtSynth::Controls c = p.currentControls();
-    for (size_t osc = 0; osc < slots.size(); ++osc) {
-        const XtSynth::OscControls& o = osc ? c.osc2 : c;
-        const juce::File wave = oscWaveFile(p, static_cast<int>(osc));
-        if (o.oscType != kPcm || !wave.existsAsFile()) continue;
-        if (ownWaves != juce::File() && wave.isAChildOf(ownWaves)) {
-            slots[osc] = slotOfFile(wave);
-            continue;
+    const std::vector<uint8_t> store = p.keptStore();
+    for (int zone = 0; zone < kXtZones; ++zone) {
+        const bool own = zone == panel;
+        if (!own && store.empty()) continue;   // no patch: no other zone has a wave
+        const XtSynth::Controls zc = own ? c : xtPatchControls(store, zone, c);
+        for (int osc = 0; osc < 2; ++osc) {
+            const XtSynth::OscControls& o = osc ? zc.osc2 : zc;
+            const juce::File wave = own ? oscWaveFile(p, osc) : PluginZonePanel::keptWave(p, zone, osc);
+            if (o.oscType != kPcm || !wave.existsAsFile()) continue;
+            if (!slotIn(wave, ownWaves, waves, report, slots[(size_t)zone][(size_t)osc], why)) return std::nullopt;
         }
-        if (const auto held = slotHeld(waves, wave)) {
-            slots[osc] = held;
-            continue;
-        }
-        const juce::File to = nextSlotFile(waves, patchNameOfFile(wave), wave.getFileExtension().substring(1));
-        if (!waves.createDirectory() || !wave.copyFileTo(to)) {
-            fail(why, "a wave won't copy into the project");
-            return std::nullopt;
-        }
-        ++report.waves;
-        slots[osc] = slotOfFile(to);
-        if (!isVSynthWave(wave)) report.toImport.add(to.getFileName());
     }
     return slots;
 }

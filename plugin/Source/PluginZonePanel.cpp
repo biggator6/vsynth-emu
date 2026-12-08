@@ -124,6 +124,11 @@ void PluginZonePanel::arrive(VSynthEmuProcessor& p, const XtSynth::Zones& set, i
     p.activeVoices_ = 0;
 }
 
+juce::File PluginZonePanel::keptWave(const VSynthEmuProcessor& p, int zone, int osc) {
+    const PluginZoneWave& w = p.zones_.wave[(size_t)zone][(size_t)osc];
+    return zone != p.zones_.panel.load() && w.kept ? w.file : juce::File();
+}
+
 bool PluginZonePanel::busy(const VSynthEmuProcessor& p) {
     return !p.zones_.ready.load() || p.encodePool_.getNumJobs() > 0;
 }
