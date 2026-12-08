@@ -58,6 +58,12 @@ public:
     void zoomBy(double wider);
     void fit();
     juce::String shown() const;
+    // v689 (the user's word, 2026-12-08: the handles "disappear when zoomed into the wave"; UiWaveEditSight.cpp): the
+    // wheel on a handle zooms about the handle, kept where it is; a point the window leaves is marked at the wave's edge
+    // on its side, in its handle's row and its mark's colour.  Where a point's edge mark is drawn, none while the point
+    // is in the window; the window moved, as wide as it is, to put a point in its middle (a press on its edge mark)
+    std::optional<juce::Point<float>> edgeMark(Point p) const;
+    void showPoint(Point p);
     // Each kind of mark on the wave, in the page's key's order (UiWaveEditPaint.cpp): its colour, the kind a point is,
     // a mark drawn as the view draws it about `centre` (a handle, a line, an event's ▼), and the key's name for it
     // playing: v485; pending (v655): an event added that the wave doesn't play yet
@@ -109,6 +115,15 @@ private:
     void place(Point p, long frame);
     void setLoopEnd(size_t i, long frame, long frames);
     void zoomAbout(float x, double wider);
+    // v689 (UiWaveEditSight.cpp): the x the wheel zooms about, a handle's where the pointer is on one; a point's side of
+    // the window (-1 before it, 1 past it, 0 in it); the point off the window whose edge mark a press at `pos` is on,
+    // the nearest the window of those there; a press there taken, the point shown (true), or none; the edge marks drawn
+    static constexpr float kEdgeW = 7.0f, kEdgeH = 11.0f;   // an edge mark's arrow
+    float zoomCentre(juce::Point<float> pos) const;
+    int sideOf(Point p) const;
+    std::optional<Point> edgeAt(juce::Point<float> pos) const;
+    bool pressedEdge(juce::Point<float> pos);
+    void paintEdges(juce::Graphics&) const;
     void makeColumns();
     void paintPoints(juce::Graphics&) const;
     void paintRuler(juce::Graphics&) const;

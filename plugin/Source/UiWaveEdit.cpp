@@ -194,6 +194,7 @@ void WaveEditView::saveWave() {
 }
 
 void WaveEditView::mouseDown(const juce::MouseEvent& e) {
+    if (pressedEdge(e.position)) return;   // v689: a point off the window brought into view
     dragging_ = nearest(e.position);
     scrolling_ = dragging_ == Point::none && frames_ > 0;
     grabbedFirst_ = first_;
@@ -227,7 +228,8 @@ void WaveEditView::mouseWheelMove(const juce::MouseEvent& e, const juce::MouseWh
     if (frames_ <= 0) return;
     if (wheel.deltaX != 0.0f)
         first_ = within(first_ - (long)std::lround(wheel.deltaX * kPanPerDelta * (float)span_), 0, frames_ - span_);
-    if (wheel.deltaY != 0.0f) zoomAbout(e.position.x, std::pow(2.0, -(double)wheel.deltaY * kZoomPerDelta));
+    if (wheel.deltaY != 0.0f)   // v689: about a handle the pointer is on, so it stays in the window
+        zoomAbout(zoomCentre(e.position), std::pow(2.0, -(double)wheel.deltaY * kZoomPerDelta));
     repaint();
 }
 

@@ -203,6 +203,11 @@ a knob a cell (64) and a box or a switch two, a row as high as its tallest (`Con
   moves a frame (an event) a pixel of drag, its text the count ("12345 smp", "event 3"). A double-click on either opens
   a field across the knob to type in: Start in Start Offset's own law (a time, ms if bare, or "smp"), Fine a count;
   past the wave, refused in the warning colour. A value past the wave (a patch's, a host's) is shown as it is.
+  v689 (the user's word, 2026-12-08: the handles "disappear when zoomed into the wave"): the wheel on a handle (within
+  its reach, in its row) zooms about the handle, so it stays where it is; elsewhere about the pointer, as before. A
+  point the window leaves (Start Offset, the loops' and the Edit region's ends) is marked at the wave's edge on its
+  side, an arrow 7 by 11 pointing out, in its handle's row and its mark's colour; a press on it moves the window, as
+  wide as it is, to put the point in its middle (the nearest the window, where two share an arrow).
 
 The footer's keyboard and its zones' ranges are step 1's.
 

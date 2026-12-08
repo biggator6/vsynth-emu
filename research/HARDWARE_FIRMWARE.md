@@ -1546,6 +1546,46 @@ stage time (+0x6c) and the onset level (+0x58).
 - the TVA's level, pan and LFO terms (the plugin uses level 1, centre pan,
   no LFO; velocity stays a linear gain). (Done in v114.)
 
+### The WAVE page's points kept in sight when zoomed (2026-12-08, v689) {#points-in-sight}
+
+**The ask:** the user's UI list for the next release: "drag handles to start point, loop points, edit points". The
+handles were draggable already (v479, v480); asked what was wrong with them, the user: "the handles seem to work, but
+disappear when zoomed into the wave (necessary when doing fine editing)".
+
+**What happened:** the wheel zoomed about the pointer's frame (v484). A handle a few pixels from the pointer is that
+many pixels' worth of frames away at the zoom it started from, and the zoom multiplies its distance from the pointer:
+on a 2 s wave on about 1,150 columns, 6 pixels is about 460 frames, and at a frame a column the handle is 460 columns
+off. Nothing showed where it had gone. No handle in the window was ever left undrawn: the ruler draws over nothing.
+
+**The change** (UiWaveEditSight.cpp, the view's):
+- The wheel on a handle (in its row, within its reach of 8 pixels, `nearest`) zooms about the handle's own x, so the
+  handle stays where it is (`zoomCentre`); elsewhere about the pointer, as before.
+- A point the window leaves (Start Offset, the forward and backward loops' ends, the Edit region's ends) is marked at
+  the wave's edge on its side: an arrow 7 by 11 pointing out, in its handle's row and its mark's colour
+  (`edgeMark`, `paintEdges`, drawn after the handles).
+- A press on an arrow moves the window, as wide as it is, to put the point in its middle (`pressedEdge`, `showPoint`);
+  where two points share an arrow (both loop ends past the window), the one nearest the window.
+
+**The check** (EditorWaveZoomTest.cpp), red first on the user's report:
+- `wheelKeepsHandle`: on the 2 s wave, the forward loop's start at 22,050, the wheel 6 pixels right of its handle,
+  three notches to a frame a column. Before the change: "the wheel at the loop's start handle left it at frame 22050,
+  the window 22215 to 23367" (the editor 7925/7926). The check frozen (freeze.mjs), the change made: kept where it was.
+- `edgesMarked`, at that zoom: the loop's end, past the window, marked on the right and drawn in the Loop colour; the
+  Start Offset, before it, on the left; the loop's start, in it, unmarked; a press on the end's arrow bringing it into
+  the window at the same zoom.
+- 4 checks; the editor 7929/7929.
+- Plants: 7 new `editor-sight-` (the wheel about the pointer; no marks; a mark on the wrong side; the marks undrawn; a
+  press on one not taken; the window not moved; a point in the window marked), each caught by its own check; the 22
+  others of the files changed caught, `editor-zoom-wheel-middle` moved to the wheel's new call. `editor-sight-no-edges`
+  was first written with its `||` unescaped, which split the line, and was left out of the run picked by file; written
+  `\|\|`, run alone, caught (workflow-bugs.md).
+- `mutate_tone.py` and `mutate_vc2.py --changed HEAD`: none.
+- One editor run printed "sh4 detect: stopped": an encode stopped by its thread's flag (v168) as a check closed it,
+  seen before in v657's and the 658 merge's runs; the run clean.
+- verify.sh clean: A/B 4/4 identical, every plugintest bit-identical, restore 7/7, editor 7929/7929, vc2play
+  137/137, patch apply 0 failed, checktest 2 cases, auval 763 and 1333 parameters, exit 0; the installed plugin this
+  tree's.
+
 ### Start Offset coarse and fine on the WAVE page (2026-12-08, v688) {#start-coarse-fine}
 
 **The ask:** the user's UI list for the next release: "start point - needs coarse/fine control, currently too coarse

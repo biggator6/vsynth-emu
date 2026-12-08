@@ -645,7 +645,7 @@ editor-zoom-in-out|[](WaveEditView& v) { v.zoomBy(1.0 / kZoomStep); }|[](WaveEdi
 editor-zoom-left|zoomAbout(wave().getCentreX(), wider);|zoomAbout(wave().getX(), wider);|plugin/Source/UiWaveEdit.cpp|layout
 editor-zoom-fit-first|    first_ = 0;\n    span_ = frames_;|    span_ = frames_;|plugin/Source/UiWaveEdit.cpp|layout
 editor-zoom-least|std::max(1L, (long)w.getWidth())|std::max(1L, (long)w.getWidth() / 4)|plugin/Source/UiWaveEdit.cpp|layout
-editor-zoom-wheel-middle|zoomAbout(e.position.x, std::pow|zoomAbout(wave().getCentreX(), std::pow|plugin/Source/UiWaveEdit.cpp|layout
+editor-zoom-wheel-middle|zoomAbout(zoomCentre(e.position), std::pow|zoomAbout(wave().getCentreX(), std::pow|plugin/Source/UiWaveEdit.cpp|layout
 editor-zoom-unsaid|    setText(shown_, view.shown());|    ;|plugin/Source/UiWavePage.cpp|layout
 editor-zoom-said-late|            refresh();   // the line says|            ;   // the line says|plugin/Source/UiWavePage.cpp|layout
 editor-zoom-unplaced|        onLine_[b]->setBounds(line.removeFromRight(kButtonDefs[b].width));|        ;|plugin/Source/UiWavePage.cpp|layout
@@ -773,3 +773,14 @@ editor-start-events-ignored|    return std::lround(playback_.load()) >= kFirstEv
 editor-start-wave-unread|    starts_[(size_t)osc_]->setWave(view.frames(), (long)view.events().size());   // v688: Start's whole turn|    ;|plugin/Source/UiWavePage.cpp|layout
 editor-start-not-following|    for (Knob* k : { &coarse_, &fine_ }) k->dial().setValue(v, juce::sendNotificationSync);|    ;|plugin/Source/UiStartKnobs.cpp|layout
 editor-start-typed-unset|        attachment_.setValueAsCompleteGesture(v);   // a typed value, or the wheel|        ;|plugin/Source/UiStartKnobs.cpp|layout
+# v689: the WAVE page's points kept in sight when zoomed (UiWaveEditSight.cpp; EditorWaveZoomTest.cpp's
+# wheelKeepsHandle and edgesMarked): the wheel about the pointer, not the handle; no edge marks; a mark on the wrong
+# side; the marks not drawn; a press on a mark not taken; the window not moved to the point; a point in the window
+# marked.
+editor-sight-wheel-pointer|    return held == Point::none ? pos.x : xOf(at(held));|    return pos.x;|plugin/Source/UiWaveEditSight.cpp|layout
+editor-sight-no-edges|    if (frames_ <= 0 \|\| side == 0) return std::nullopt;|    return std::nullopt;|plugin/Source/UiWaveEditSight.cpp|layout
+editor-sight-wrong-side|    const float x = side < 0 ? w.getX() + kEdgeW / 2.0f : w.getRight() - kEdgeW / 2.0f;|    const float x = side > 0 ? w.getX() + kEdgeW / 2.0f : w.getRight() - kEdgeW / 2.0f;|plugin/Source/UiWaveEditSight.cpp|layout
+editor-sight-undrawn|    paintEdges(g);   // v689: the points off the window marked at its edges (UiWaveEditSight.cpp)|    ;|plugin/Source/UiWaveEditPaint.cpp|layout
+editor-sight-press-ignored|    if (pressedEdge(e.position)) return;   // v689: a point off the window brought into view|    ;|plugin/Source/UiWaveEdit.cpp|layout
+editor-sight-not-shown|    first_ = std::clamp(at(p) - span_ / 2, 0L, std::max(0L, frames_ - span_));|    ;|plugin/Source/UiWaveEditSight.cpp|layout
+editor-sight-in-window-marked|    return f >= first_ + span_ ? 1 : 0;|    return 1;|plugin/Source/UiWaveEditSight.cpp|layout

@@ -92,6 +92,7 @@ target_sources(VSynthEmu PRIVATE
     Source/UiZoneSelector.cpp       # v684: the panel's zone at the page bar's right end
     Source/UiTypedValue.cpp         # v686: a bar's value typed
     Source/UiStartKnobs.cpp         # v688: the WAVE page's Start Offset, coarse and fine
+    Source/UiWaveEditSight.cpp      # v689: the WAVE page's points kept in sight when zoomed
     Source/UiPath.cpp
     Source/UiFooter.cpp
     Source/UiEditor.cpp

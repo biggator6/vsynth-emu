@@ -100,6 +100,7 @@ void WaveEditView::paint(juce::Graphics& g) {
         Ui::fill(g, line.toNearestInt(), colourOf(Mark::playing));
     }
     paintPoints(g);
+    paintEdges(g);   // v689: the points off the window marked at its edges (UiWaveEditSight.cpp)
     paintRuler(g);
 }
 

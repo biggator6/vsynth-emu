@@ -762,6 +762,13 @@ xt_cosm's check out of XtCosm.cpp v675 (2026-12-07, on claude/v665-cleanup; the 
   (1196 planted, 0 missed, 0 errors) and vc2-mode fast-forwarded to v674 (09a5f34), the tree verify.sh passed at
   v674. The kit's hooks patched on the way, on the user's word: KWB-169 (lesson-checks, a moved line hit twice) and
   KWB-170 (code-shape, template-law, once-only: moved code cut into parts stands), workflow-bugs.md.
+The WAVE page's points kept in sight when zoomed v689 (2026-12-08, on claude/zone-edit; the user's UI list and their
+  word, the handles "disappear when zoomed into the wave"; HARDWARE_FIRMWARE.md {#points-in-sight}): the wheel on a
+  handle zooms about the handle, kept in place; a point the window leaves marked at the wave's edge in its row and
+  colour, a press there bringing it into view at the same zoom (UiWaveEditSight.cpp). Check: wheelKeepsHandle, red
+  first (the handle at 22050, the window 22215 to 23367), then green; edgesMarked (the editor 7929/7929). Plants: 7
+  editor-sight- and 22 others caught (editor-zoom-wheel-middle moved). mutate_tone.py and mutate_vc2.py --changed none.
+  verify.sh clean. Not merged, not pushed.
 Start Offset coarse and fine v688 (2026-12-08, on claude/zone-edit; the user's UI list, "start point - needs
   coarse/fine control"; HARDWARE_FIRMWARE.md {#start-coarse-fine}): the WAVE page's POINTS card's Start is two knobs
   on the one parameter (StartKnobs): Start across the shown wave (its events in STEP and EVENT), Fine a frame a pixel,

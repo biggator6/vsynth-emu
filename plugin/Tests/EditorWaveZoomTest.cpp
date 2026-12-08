@@ -4,6 +4,8 @@
 // - the key names every mark, each name whole, and each mark is drawn in the colour the view draws it with, and the
 //   forward loop's handles on the wave in the key's colour (the view drawn into an image); the marks to tell apart
 //   each their own colour.
+// - v689: the wheel at a handle keeps it where it is to a frame a column; the points the window leaves marked at its
+//   edges in their colours, the one in it not, and a press on a mark bringing its point into view at the same zoom.
 // The wheel zooms through the same routine as the buttons (WaveEditView::zoomAbout; wavePageChecks' wheel check).
 #include "WavePageTest.h"
 #include <array>
@@ -78,12 +80,58 @@ void keyDrawn(WavePage& page, WaveEditView& v, TestChecks& check) {
               "the forward loop's handle isn't the key's Loop colour");
 }
 
+// v689 (the user's word, 2026-12-08: the handles "disappear when zoomed into the wave"): the wheel at the forward
+// loop's start handle, zoomed in to a frame a column, keeps the handle in the window where it was
+void wheelKeepsHandle(WavePage& page, WaveEditView& v, TestChecks& check) {
+    constexpr long kLoopAt = kWaveFrames / 4;
+    constexpr float kOff = 6.0f;   // the pointer this far right of the handle, within its reach
+    constexpr int kNotches = 3;    // past a frame a column on a 2-second wave
+    press(page, WavePage::kFit);
+    WavePageTest::dragTo(v, Point::fwdStart, kLoopAt);
+    const auto handle = v.handle(Point::fwdStart);
+    const auto at = handle.translated(kOff, 0.0f);
+    juce::MouseWheelDetails wheel {};
+    wheel.deltaY = 1.0f;
+    for (int n = 0; n < kNotches; ++n)
+        v.mouseWheelMove(LayoutCheck::mouseAt(v, at, at), wheel);
+    const long f = v.at(Point::fwdStart);
+    const bool shown = f >= v.first() && f < v.first() + v.span();
+    check(shown && std::abs(v.xOf(f) - handle.x) <= 1.0f,
+          "the wheel at the loop's start handle left it at frame " + std::to_string(f) + ", the window " +
+              std::to_string(v.first()) + " to " + std::to_string(v.first() + v.span()));
+}
+
+// v689: at that zoom the points the window leaves are marked at its edges: the loop's end, past it, on the right in
+// the Loop colour (drawn), the Start Offset, before it, on the left, and the loop's start, in it, not; a press on the
+// loop end's mark brings it into view at the same zoom
+void edgesMarked(WavePage& page, WaveEditView& v, VSynthEmuProcessor& p, TestChecks& check) {
+    setParam(p, Params::kStartOffset, 0.0f);
+    const long span = v.span();
+    const float middle = v.xOf(v.first() + span / 2);
+    const auto end = v.edgeMark(Point::fwdEnd), start = v.edgeMark(Point::start);
+    check(!v.edgeMark(Point::fwdStart) && end && start && end->x > middle && start->x < middle,
+          "the points off the window marked at its edges on their sides, the one in it not");
+    if (end) {
+        const juce::Image shot = v.createComponentSnapshot(v.getLocalBounds());
+        check(drawnIn(shot, *end, WaveEditView::colourOf(Mark::loop)),
+              "the loop end's edge mark isn't the Loop colour");
+        LayoutCheck::pressAt(v, *end);
+        v.mouseUp(LayoutCheck::mouseAt(v, *end, *end));
+    }
+    const long f = v.at(Point::fwdEnd);
+    check(f >= v.first() && f < v.first() + v.span() && v.span() == span,
+          "a press on the loop end's mark brings it into view, the zoom kept");
+    press(page, WavePage::kFit);
+}
+
 } // namespace
 
 void waveZoomChecks(SynthEditor& ed, VSynthEmuProcessor& p, const juce::File& folder, TestChecks& check) {
     auto* page = WavePageTest::pageWithWave(ed, p, folder, kWaveSeconds, check);
     if (page == nullptr) return;
     zooms(*page, page->view(0), check);
+    wheelKeepsHandle(*page, page->view(0), check);
+    edgesMarked(*page, page->view(0), p, check);
     keyDrawn(*page, page->view(0), check);
     coloursApart(check);
 }
