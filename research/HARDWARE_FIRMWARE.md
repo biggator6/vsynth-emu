@@ -1569,6 +1569,11 @@ auval 763 and 1333. Not seen: the Windows define, which only a Windows build rea
 the titles' pixels were not compared, the editor test checks placements, and the claim of the same text is from JUCE's
 source. The other warnings (about 2,400: sign and float conversions, float compares, shadowed names) are as they were.
 
+**Merged into vc2-mode** (2026-12-07, the user's "Yes, merge"): the whole tone list on v681's tree (f17e25b): planted
+1196, missed 0, errors 0. No VC-2 list's plant reaches v680's or v681's files (`mutate_vc2.py --changed 85b38b5`:
+none). vc2-mode fast-forwarded 85b38b5 → f17e25b (v680, v679's two records, v681). Not pushed: GitHub's master and
+local master at 85b38b5.
+
 ### xt_analog's PCM case hands OSC 2's mask to the MOD (2026-12-07, v680) {#pcm-case-mask}
 
 **The ask** (the user, 2026-12-07: "look into the seed 777 finding"): v676 saw xt_analog exit 3 at XT_ANALOG_SEED=777

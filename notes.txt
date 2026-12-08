@@ -766,7 +766,8 @@ The build's Font and fopen warnings v681 (2026-12-07, on claude/v665-cleanup; th
   release"; HARDWARE_FIRMWARE.md {#font-fopen-warnings}): UiParts.h's titleFont by FontOptions with the legacy metrics
   the deprecated Font(height, style) gave it (89 warnings, one line), and _CRT_SECURE_NO_WARNINGS for the Windows build
   (Platform.cmake) for fopen's. The Mac build 0 Font warnings, 0 errors; verify.sh clean. The Windows define unseen
-  until a Windows run. Not merged into vc2-mode, not pushed.
+  until a Windows run. Merged into vc2-mode on the user's "Yes, merge": the whole tone list on f17e25b (planted 1196,
+  missed 0, errors 0), no VC-2 plant reached; vc2-mode fast-forwarded 85b38b5 → f17e25b. Not pushed.
 xt_analog's PCM case hands OSC 2's mask to the MOD v680 (2026-12-07, on claude/v665-cleanup; the user's "look into
   the seed 777 finding"; HARDWARE_FIRMWARE.md {#pcm-case-mask}): v676's exit 3 at XT_ANALOG_SEED=777 was the check's
   fault. The PCM case never set the MOD's mask (+0x44) to OSC 2's while its sync flag was set, as XtSynth's Osc1 step
