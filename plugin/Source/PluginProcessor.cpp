@@ -95,11 +95,7 @@ void VSynthEmuProcessor::waveToParameters(const XtWaveFile& wave, int osc) {
 
 // A V-Synth wave's audio into OSC `osc`.  What the wave says of itself goes with it to each encode.
 void VSynthEmuProcessor::takeWave(const XtWaveFile& wave, const juce::File& file, int osc) {
-    juce::AudioBuffer<float> audio(wave.channels, (int)wave.frames);
-    for (int c = 0; c < wave.channels; ++c) {
-        float* d = audio.getWritePointer(c);
-        for (long i = 0; i < wave.frames; ++i) d[i] = (float)wave.pcm[(size_t)(i * wave.channels + c)] / 32768.0f;
-    }
+    juce::AudioBuffer<float> audio = waveAudio(wave);   // PluginPatchFiles.cpp (v683: shared with a zone switch)
     {
         juce::CriticalSection::ScopedLockType lock(bufferLock_);
         LoadedWave& w = wave_[osc];
@@ -189,52 +185,7 @@ void VSynthEmuProcessor::loadFile(const juce::File& file, int osc, bool waveSett
 }
 
 // ─── A V-Synth patch ─────────────────────────────────────────────────────────
-// Read from its file, its folder kept, in PluginPatchFiles.cpp (v198)
-
-void VSynthEmuProcessor::applyPatch(const std::string& name, const std::vector<uint8_t>& store, int zone, const juce::File& waveFolder) {
-    XtSynth::Controls c = xtWithPatchArp(store, xtPatchControls(store, zone, xtControls()));   // and its arpeggio (v190)
-    // Its waves first, for what they say of themselves
-    juce::File files[2];
-    XtWaveFile waves[2];
-    bool found[2] = {}, plain[2] = {};
-    juce::StringArray notes;
-    for (int k = 0; k < 2; ++k) {
-        XtSynth::OscControls& o = k ? c.osc2 : static_cast<XtSynth::OscControls&>(c);
-        const int number = xtPatchWaveNumber(store, zone, k);
-        if (o.oscType != 1 || number <= 0) continue;
-        files[k] = findWave(waveFolder, number);
-        std::string why;
-        const bool there = files[k].existsAsFile();
-        found[k] = there && readVSynthWave(files[k], waves[k], &why);
-        plain[k] = there && !found[k] && !isVSynthWave(files[k]);   // a plain file a save put in the project (v677)
-        const juce::String said = why.empty() ? juce::String() : ": " + juce::String(why);
-        if (found[k]) xtWaveOntoControls(waves[k], o);
-        else if (!plain[k]) notes.add("no wave " + juce::String(number) + said);
-    }
-    setPatchControls(c);   // and the Multi Step Modulator stopped, as the XT's patch load does (PluginMsm.cpp, v193)
-    for (int k = 0; k < 2; ++k)
-        if (auto* p = apvts.getParameter(Params::oscId(k, Params::kEncodeType))) p->setValueNotifyingHost(p->convertTo0to1(0.0f));   // Auto: each wave's own
-    for (const auto& fx : xtPatchEffects(store)) {
-        const char* knob = fxKnobOf(fx.id);
-        if (!knob) { setFxParam(fx.id, fx.value); continue; }
-        if (auto* p = apvts.getParameter(knob)) p->setValueNotifyingHost(p->convertTo0to1((float)fx.value));
-    }
-    fxPatchPending_ = true;
-    for (int k = 0; k < 2; ++k) {
-        PluginWaveEdits::forget(*this, k);   // a patch's wave is a wave of its own: no edit kept (v479)
-        if (found[k]) takeWave(waves[k], files[k], k);
-        else if (plain[k]) loadFile(files[k], k, false);   // played as the plugin plays a plain file, the patch's settings kept
-        else unloadWave(k);
-    }
-    loadZones(store, waveFolder, notes);
-    for (int z = 0; z < xtPatchZones(store); ++z)
-        for (const auto& m : xtPatchMissing(store, z)) notes.addIfNotAlreadyThere(m);
-    patchName_ = juce::String(name);
-    patchNote_ = notes.joinIntoString(", ");
-    apvts.state.setProperty("patchName", patchName_, nullptr);
-    apvts.state.setProperty("patchNote", patchNote_, nullptr);
-    if (!found[0] && !found[1]) setStatus("Patch: " + patchName_);
-}
+// Read from its file, its folder kept, in PluginPatchFiles.cpp (v198); applyPatch in PluginPatchApply.cpp (v683)
 
 // ─── Encoding ─────────────────────────────────────────────────────────────────
 
@@ -265,6 +216,7 @@ void VSynthEmuProcessor::handleAsyncUpdate() {
 // ─── Parameters ───────────────────────────────────────────────────────────────
 
 void VSynthEmuProcessor::parameterChanged(const juce::String& paramID, float /*newValue*/) {
+    if (zones_.switching.load()) return;   // v683: a zone switch's own Encode Type and Depth, its waves encoded already
     for (int k = 0; k < 2; ++k)
         if (paramID == Params::oscId(k, Params::kEncodeType) || paramID == Params::oscId(k, Params::kEncodeDepth)) {
             wave_[k].reencode.store(true);

@@ -4,12 +4,20 @@
 #include <thread>
 
 std::vector<float> playNote(VSynthEmuProcessor& p, int block, int blocks, int channels) {
+    constexpr int kMiddleC = 60;
+    return playKeys(p, { kMiddleC }, block, blocks, channels);
+}
+
+std::vector<float> playKeys(VSynthEmuProcessor& p, const std::vector<int>& keys, int block, int blocks, int channels,
+                            const std::function<void(int)>& between) {
+    constexpr juce::uint8 kVelocity = 100;
     p.prepareToPlay(48000.0, block);
     juce::AudioBuffer<float> buf(2, block);
     juce::MidiBuffer midi;
-    midi.addEvent(juce::MidiMessage::noteOn(1, 60, (juce::uint8)100), 0);
+    for (int key : keys) midi.addEvent(juce::MidiMessage::noteOn(1, key, kVelocity), 0);
     std::vector<float> out;
     for (int b = 0; b < blocks; ++b) {
+        if (between) between(b);
         buf.clear();
         p.processBlock(buf, midi);
         midi.clear();

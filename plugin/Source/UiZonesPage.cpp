@@ -16,9 +16,10 @@ juce::StringArray splitIds(const ZonesPage::Mode& mode) {
     return ids;
 }
 
-// What zone `zone` plays: zone 1 the panel's; the others the patch's as the processor says, or silent with no patch's data
+// What zone `zone` plays: the panel's zone the panel's (zone 1 before v683); the others the patch's as the processor
+// says, or silent with no patch's data
 juce::String vsynthPlays(VSynthEmuProcessor& p, int zone) {
-    if (zone == 0) return "the panel";
+    if (zone == p.panelZone()) return "the panel";
     const juce::StringArray plays = p.zonePlays();
     return zone < plays.size() && plays[zone].isNotEmpty() ? plays[zone] : juce::String("no patch, silent");
 }

@@ -7,6 +7,7 @@
 #include "XtFwPatchFile.h"
 #include "XtPatch.h"
 #include "XtPatchIds.h"
+#include <functional>
 
 using xtfile::fail;
 
@@ -15,14 +16,20 @@ constexpr int kNameFirst = 0x103, kNameChars = 12;   // [FW] the patch's name, a
 constexpr int kWaveNumber = 0x2be, kOscStride = 0x34;   // [FW] OSC 1's Wave Number, and OSC 2's IDs past OSC 1's
 constexpr int kKeyShift = 16;   // xtPatchIds' COSM 2 (kXtCosm2Ids) and xtArpPatchIds' pattern line, above the ID
 constexpr int kIdMask = (1 << kKeyShift) - 1;
+// [FW] the IDs a zone holds its own of, a section each a zone apart: the tone, the envelopes, the LFOs and the COSMs
+// (XtPatchStore.cpp's layout, 0x293…0x42a); the arpeggio pattern's lines, a section a line apart, are the common's
+constexpr int kZoneFirst = 0x293, kZoneLast = 0x42a;
 
-// An ID of the maps as the setter takes it: the low bits the ID, the high its COSM (a COSM's IDs) or its pattern line
-XtPatchSet patchSetOf(int key, int value) {
+// An ID of the maps as the setter takes it: the low bits the ID, the high its COSM (a COSM's IDs) or its pattern line;
+// a zone's own at zone `zone` (v683: the panel's)
+XtPatchSet patchSetOf(int key, int value, int zone) {
     XtPatchSet s { key & kIdMask, value };
     const int high = key >> kKeyShift;
     s.base = s.id >= kXtDescIds ? xtTypedBaseOf(s.id) : 0;
     const bool cosm = s.base ? s.base == kXtCosmSlots : xtPatchIsCosm(s.id);
     (cosm ? s.cosm : s.zone) = high;
+    const bool own = s.base ? cosm : s.id >= kZoneFirst && s.id <= kZoneLast;
+    if (own) s.zone = zone;
     return s;
 }
 
@@ -40,11 +47,12 @@ int storeRead(const std::vector<uint8_t>& store, const XtPatchSet& s) {
 }
 
 // Each of `ids` of one bank the store reads otherwise, set: the first bank's (`typed` false), or the typed bank's, of
-// the types the store now holds alone, as a store keeps no other type's values (their slots are the type's own)
-bool setChanged(std::vector<uint8_t>& store, const XtPatchIds& ids, bool typed, std::string* why) {
+// the types the store now holds alone, as a store keeps no other type's values (their slots are the type's own); a
+// zone's own at zone `zone`
+bool setChanged(std::vector<uint8_t>& store, const XtPatchIds& ids, bool typed, int zone, std::string* why) {
     std::vector<XtPatchSet> changed;
     for (const auto& [key, value] : ids) {
-        const XtPatchSet s = patchSetOf(key, value);
+        const XtPatchSet s = patchSetOf(key, value, zone);
         if ((s.id >= kXtDescIds) != typed || !inPatch(s)) continue;
         if (typed && !xtTypedInStoredType(store, s.id, s.zone, s.cosm)) continue;
         if (storeRead(store, s) != value) changed.push_back(s);
@@ -60,9 +68,9 @@ XtPatchIds merged(XtPatchIds a, const XtPatchIds& b) {
 // [FW] a COSM's switch and Type, and Type 0, Through, which the plugin plays as the COSM off (xtPatchControls): a COSM
 // off whose store says Through keeps its switch and Type as stored, where the controls would give it a type of theirs
 constexpr int kCosmSwitch = 0x3e7, kCosmType = 0x3e8, kCosmThrough = 0;
-XtPatchIds keepingThrough(XtPatchIds ids, const XtSynth::Controls& c, const std::vector<uint8_t>& store) {
+XtPatchIds keepingThrough(XtPatchIds ids, const XtSynth::Controls& c, const std::vector<uint8_t>& store, int zone) {
     for (int k = 0; k < 2; ++k)
-        if (!c.cosm[k].on && xtPatchValue(store, kCosmType, 0, k) == kCosmThrough)
+        if (!c.cosm[k].on && xtPatchValue(store, kCosmType, zone, k) == kCosmThrough)
             for (int id : { kCosmSwitch, kCosmType }) ids.erase(id + (k ? kXtCosm2Ids : 0));
     return ids;
 }
@@ -100,7 +108,31 @@ XtPatchIds nameIds(const juce::String& name) {
     for (int k = 0; k < kNameChars; ++k) ids[kNameFirst + k] = static_cast<int>(padded[k]);
     return ids;
 }
+
+// The panel's values as a store holds them, its zone `zone`'s own and the common's (the tone, the MSM, the arpeggio)
+XtPatchIds panelIds(const VSynthEmuProcessor& p, const std::vector<uint8_t>& store, int zone) {
+    const XtSynth::Controls c = p.currentControls();
+    return keepingLoops(
+        keepingThrough(xtArpPatchIds(xtWithMsmIds(xtPatchIds(c), c.msm), c.arp, c.arpPattern), c, store, zone), p);
+}
+
+// `tone` (the panel's at zone `zone`) and `first`'s into the store's first bank, then `tone` and what `typed` gives
+// (made once the first bank has set the types) into the typed bank
+bool panelInto(std::vector<uint8_t>& store, const XtPatchIds& tone, int zone, const XtPatchIds& first,
+               const std::function<XtPatchIds()>& typed, std::string* why) {
+    return setChanged(store, merged(tone, first), false, zone, why)
+           && setChanged(store, merged(tone, typed()), true, zone, why);
+}
+
+XtPatchIds currentZoneIds(int zone) {
+    return { { kCurrentZoneId, zone } };
+}
 } // namespace
+
+bool panelIntoStore(const VSynthEmuProcessor& p, std::vector<uint8_t>& store, int zone, int current,
+                    std::string* why) {
+    return panelInto(store, panelIds(p, store, zone), zone, currentZoneIds(current), [] { return XtPatchIds {}; }, why);
+}
 
 juce::File oscWaveFile(const VSynthEmuProcessor& p, int osc) {
     const juce::String path = p.apvts.state[osc ? "loadedFilePath2" : "loadedFilePath"].toString();
@@ -117,15 +149,13 @@ bool patchFileOf(const VSynthEmuProcessor& p, const juce::String& name, const Pa
     std::vector<uint8_t> store = p.keptStore();
     const uint8_t none = 0;   // with no patch loaded, the firmware's default patch under no file's bytes
     if (store.empty() && !xtFwPatchStore(&none, 0, store)) return fail(why, "the firmware's default patch failed");
-    const XtSynth::Controls c = p.currentControls();
-    XtPatchIds tone = keepingLoops(
-        keepingThrough(xtArpPatchIds(xtWithMsmIds(xtPatchIds(c), c.msm), c.arp, c.arpPattern), c, store), p);
+    const int zone = p.panelZone();   // v683: the panel's own IDs at its zone, and the patch opens on it
+    XtPatchIds tone = panelIds(p, store, zone);
     for (size_t osc = 0; osc < slots.size(); ++osc)
         if (slots[osc]) tone[kWaveNumber + kOscStride * static_cast<int>(osc)] = *slots[osc];
     // The first bank first, the types among it; then the typed values, by the types the store now holds
-    const XtPatchIds first = merged(merged(tone, nameIds(name)), effectIds(p, store, false));
-    const bool set = setChanged(store, first, false, why)
-                     && setChanged(store, merged(tone, effectIds(p, store, true)), true, why);
+    const XtPatchIds first = merged(merged(nameIds(name), effectIds(p, store, false)), currentZoneIds(zone));
+    const bool set = panelInto(store, tone, zone, first, [&] { return effectIds(p, store, true); }, why);
     return set && xtFwPatchFile(store, file, why);
 }
 

@@ -718,3 +718,14 @@ panel-move-waves|        cur[k] = zones->wave[panelZone][k];|        ;|plugin/So
 panel-mod-block|    xtModBlock(ctl.mod, modBlk[panelZone]);|    xtModBlock(ctl.mod, modBlk[0]);|plugin/Source/XtSynthZones.cpp|arpplugin
 panel-pickup-follow|    zonesFollow();\n    for (int z = 0; z < kZones; ++z)\n        if (z != panelZone) xtModBlock(|    for (int z = 0; z < kZones; ++z)\n        if (z != panelZone) xtModBlock(|plugin/Source/XtSynthZones.cpp|arpplugin
 panel-view-any-zone|        if (!v.active \|\| v.zone != s.panelZone) continue;|        if (!v.active) continue;|plugin/Source/XtSynthView.cpp|arpplugin
+# The processor's zone switch, by VSynthEmuArpPluginTest's ZoneSwitchTest (v683): the move not taken before the parameters,
+# the zone left not given the panel's values, the switch's store and own-zone writes gone, its Encode writes queuing encodes,
+# a patch opening on zone 1, a save naming zone 1 its Current Zone, a session's panel zone not read.
+switch-take-first|        if (synth_.zonesTaken() != zones_.moves.load()) synth_.takeHandOver();\n|        ;\n|plugin/Source/PluginProcess.cpp|arpplugin
+switch-capture|    set.ctl[zone] = p.xtControls();\n    for (int k = 0; k < 2; ++k) {|    for (int k = 0; k < 2; ++k) {|plugin/Source/PluginZonePanel.cpp|arpplugin
+switch-store|    if (!panelIntoStore(p, store, was, zone, &err)) return refused(why, juce::String(err));|    ;|plugin/Source/PluginZonePanel.cpp|arpplugin
+switch-own-zone|    if (own) s.zone = zone;|    ;|plugin/Source/PluginPatchSave.cpp|arpplugin
+switch-quiet|    if (zones_.switching.load()) return;|    if (false) return;|plugin/Source/PluginProcessor.cpp|arpplugin
+switch-load-zone|    const int panel = zone ? *zone : currentZoneOf(patch.store);|    const int panel = zone ? *zone : 0;|plugin/Source/PluginPatchFiles.cpp|arpplugin
+switch-save-zone|effectIds(p, store, false)), currentZoneIds(zone));|effectIds(p, store, false)), currentZoneIds(0));|plugin/Source/PluginPatchSave.cpp|arpplugin
+switch-session-zone|        const int panel = p.apvts.state.getProperty("panelZone", 0);|        const int panel = 0;|plugin/Source/PluginZones.cpp|arpplugin

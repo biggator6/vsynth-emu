@@ -1546,6 +1546,105 @@ stage time (+0x6c) and the onset level (+0x58).
 - the TVA's level, pan and LFO terms (the plugin uses level 1, centre pan,
   no LFO; velocity stays a linear gain). (Done in v114.)
 
+### Zones 2–16 edited, its second part: the processor's switch, a patch on its Current Zone, the session (2026-12-08, v683) {#zone-switch}
+
+**The ask:** the plan's second version (v682's {#zone-panel}): the panel follows the zone the user picks, the patch's
+Current Zone (ID 0x123), as the XT's SHIFT + cursor does.
+
+**Current Zone counted first:** 41 of the image's 512 patches (the factory banks are the same 512) are on another zone
+than zone 1, 26 of them on their last zone:
+- 19 kits (the "… KIT" patches);
+- the three Filter Banks;
+- 13 of the phrase sets (BreakWild, House&Ele, HiTech&Nz, HipTronic);
+- Poppin'corn (zone 3 of 6) and AnalogNuWave (8 of 8);
+- Shimmer Pad, Split Solo, Afterglow and Psychotic, each on zone 2 of 2.
+
+From v683 a patch opens on its Current Zone (`currentZoneOf`, PluginZones.cpp), as the XT does. Before, every patch
+opened on zone 1.
+
+**The switch,** `PluginZonePanel::select(p, zone)` (PluginZonePanel.cpp), on the message thread:
+1. It is refused, with the reason said, while a wave encodes (`busy`: the zones' encode job, or any job on the pool).
+   An Encode Type or Depth change still waiting for the message loop is acted on first (`handleUpdateNowIfNeeded`).
+2. MIDI edits are flushed.
+3. The panel's values go into the zone it leaves: the kept store, through the save's own function `panelIntoStore`,
+   with Current Zone the new zone; the set XtSynth plays, its controls, encoded waves and Wave Numbers; and each OSC's
+   record (`PluginZoneWave`: its audio, file, WAVE page edits, Encode Type and Depth).
+4. `PluginZoneModel::moves` is counted.
+5. The zone's own blocks, on the common, go onto the parameters. Only those that differ move. Its Encode Type and Depth
+   are written with no encode queued (`switching`, read in parameterChanged).
+6. Its encoded waves go onto the panel's OSCs, with no encode.
+7. A move is sent (`XtZones::move`, `gen`).
+
+processBlock has the synth take an outstanding move first (`XtSynth::takeHandOver`), then gives it the controls. If the
+synth can't take the move yet, because the message thread holds its lock, the controls wait a block, so no block plays
+them on the zone left. A switch takes about 5.5 ms on the test kit.
+
+**A patch's load and save.**
+- `loadPatch(file, std::optional<int>)` opens on the store's Current Zone, and `loadZones` fills every zone but the
+  panel's (zone 1's controls and numbers too, which `xtPatchZoneSet` leaves out).
+- The ZONES page says "the panel" on the panel's zone.
+- A save writes the panel's own IDs at its zone and Current Zone that zone. `patchSetOf` gives the zone only to IDs
+  0x293–0x42a, a zone's own sections (the tone, envelopes, LFOs and COSMs, each section a zone apart), and to the typed
+  COSM IDs. The arpeggio pattern's lines (0x449–0x48c) are a section a line apart, and keep their line.
+- The other zones are the store's, which each switch kept current.
+
+**The session** keeps `panelZone`, absent for a session from before v683, which opens on zone 1. It also keeps
+`zoneWaves`: each OSC file of the zones the panel left. On a restore those zones play their kept file on the store's
+settings, not their wave's own loop and key, which a patch's load puts on.
+
+**Split first, for the line limit:**
+- PluginProcessor.h (298 lines): the zone state went to `PluginZoneModel` (PluginZonePanel.h), and loadZones and
+  restoreZones became `PluginZonePanel`'s.
+- PluginProcessor.cpp (288): applyPatch moved to PluginPatchApply.cpp.
+- CMakeLists.txt (300): the tests' targets moved to Tests.cmake.
+- `waveAudio` (PluginPatchFiles.cpp) is the one copy of a wave's 16-bit samples as floats, for takeWave and a switch.
+
+**Found on the way:**
+- JUCE calls a parameter's listeners on its first write, even with the value unchanged. So a patch's load, writing
+  Encode Type Auto, left the re-encode flag set until the message loop's async update. A test runs no message loop, so
+  a switch that refused on the flag never came. The switch now acts on it first.
+- A switch before the processor's first block rendered apart, −18 dBFS from sample 0, in this test. Each zone's note
+  alone was apart too, and none was once one block came before the switch. With the controls held, the synth took the
+  move inside the first note-on, after `hostClock`, where setControls has always come before it. Now processBlock
+  takes an outstanding move before the controls. `movePanel` also does setControls' part for the new panel, the same
+  for the same settings: the clock, its MOD block (none was formed for a zone the synth never had off the panel) and
+  the MSM.
+
+**The checks.**
+- `ZoneSwitchTest.cpp` (VSynthEmuArpPluginTest, or alone as its mode `zoneswitch`): 30/30. It uses the image's first kit
+  of more than two zones that opens elsewhere than zone 1, VA KIT on zone 16, with its waves copied from the disk image
+  into the run's folder.
+  - The kit opens on its Current Zone, and a switch is refused while its waves encode.
+  - Zone 16's and zone 1's notes render bit for bit as with no switch, after a switch to zone 1 and under one.
+  - The same renders on the image's first patch with a zone off its Current Zone that plays through a MOD type (both
+    OSCs on): Modular KIT, zone 1 to zone 4, a switch in 2.0 ms.
+  - An edit (OSC 1's Time KF) on zone 1 is kept through a switch away and back, a patch's save and load (Current Zone
+    the panel's, every other zone's values the patch's), and a session.
+  - A session without `panelZone` opens on zone 1.
+- xt_tone at 400 cases: every section 0 different.
+- Plants, panel_muts.txt (`arpplugin`): `switch-take-first`, `-capture`, `-store`, `-own-zone`, `-quiet`, `-load-zone`,
+  `-save-zone` and `-session-zone` caught, and v682's `panel-mod-block` still caught.
+- `mutate_tone.py --changed HEAD` (movePanel's three lines in XtSynthZones.cpp, `takeHandOver` in XtSynth.h): 24
+  planted, 0 missed, 0 errors. `mutate_vc2.py --changed HEAD`: none of its plants.
+- verify.sh: fcheck as baseline (774 checks), A/B 4/4 identical, every plugintest bit-identical, editor 7897/7897,
+  zone switch 30/30, patch apply 450125 checks 0 failed, auval 763 and 1333 parameters. One check failed:
+  VSynthEmuProjectTest's "patches saved unchanged should be their files", 471 of 512. Its first was VA KIT, ID 0x123
+  15→0. The test opened every patch on zone 1, so for the 41 on another zone the save wrote a change of Current Zone.
+  The test now opens each on its Current Zone, as a load does: 100/100, all 512 their files byte for byte. That also
+  shows the panel's own IDs written back at a zone other than zone 1, unchanged, on 41 patches.
+
+**Not in this version** (limits, said):
+- A zone's WAVE page edits are kept through switches while the session runs, but a saved session keeps only the
+  panel's. Its file is kept.
+- A plain-file wave on a zone the panel left plays while the session runs, but not after a reload, as loadZones reads
+  V-Synth waves alone.
+- The controls' wait for a move the synth can't take at the block's start is reached by no test: a test can't hold the
+  synth's lock. Nor is movePanel's MOD block, which serves only that held block: elsewhere setControls follows the move
+  in the same block and forms it. Its plant (`switch-move-block`) was missed on Modular KIT's zone 4, so it isn't in
+  the list.
+- Host automation and MIDI learn act on the panel's zone.
+- The editor's selector is v684's, and a project's waves v685's.
+
 ### Zones 2–16 edited, its first part: XtSynth's panel (2026-12-07, v682) {#zone-panel}
 
 **The ask** (the user, 2026-12-07: "in the current plugin, zones are playable when opening a patch. Are zones editable

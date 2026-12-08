@@ -762,6 +762,17 @@ xt_cosm's check out of XtCosm.cpp v675 (2026-12-07, on claude/v665-cleanup; the 
   (1196 planted, 0 missed, 0 errors) and vc2-mode fast-forwarded to v674 (09a5f34), the tree verify.sh passed at
   v674. The kit's hooks patched on the way, on the user's word: KWB-169 (lesson-checks, a moved line hit twice) and
   KWB-170 (code-shape, template-law, once-only: moved code cut into parts stands), workflow-bugs.md.
+The processor's zone switch v683 (2026-12-08, on claude/zone-edit; the plan's second version; HARDWARE_FIRMWARE.md
+  {#zone-switch}): PluginZonePanel::select, the panel's values into the zone it leaves (the set, each OSC's record, the
+  kept store with Current Zone 0x123 through the save's panelIntoStore), that zone's own onto the parameters and its
+  encoded waves onto the OSCs with no encode, a move sent; processBlock takes an outstanding move before the controls
+  (XtSynth::takeHandOver), and movePanel does setControls' part for the panel. A patch opens on its Current Zone (41 of
+  the image's 512 do elsewhere than zone 1); a save writes the panel at its zone; the session keeps panelZone and the
+  zones' files (zoneWaves). Split first: PluginZoneModel out of PluginProcessor.h, PluginPatchApply.cpp, Tests.cmake.
+  Checks: ZoneSwitchTest 30/30 (VA KIT, Modular KIT); xt_tone at 400 cases 0 different; the 8 switch- plants caught
+  (panel_muts.txt); mutate_tone.py --changed 24 planted, 0 missed. verify.sh clean but one check: ProjectSaveTest's
+  unchanged saves opened every patch on zone 1, so 41 saved a new Current Zone; now opened on their Current Zone,
+  100/100, all 512 byte for byte. Not merged, not pushed.
 XtSynth's panel v682 (2026-12-07, on claude/zone-edit; the user's "Plan it here" and the plan approved: zones 2–16
   edited, the panel following the zone; HARDWARE_FIRMWARE.md {#zone-panel}): XtZones::panel, the zone the knobs and
   setSample are, read wherever zone 0 was (zc, waveOf, zoneControls, zonesFollow, the MOD block, the hand-over's Wave

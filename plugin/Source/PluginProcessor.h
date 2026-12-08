@@ -16,8 +16,10 @@
 #include "XtSynthView.h"
 #include "PluginVc2Play.h"
 #include "PluginWaveView.h"
+#include "PluginZonePanel.h"
 #include <climits>
 #include <mutex>
+#include <optional>
 
 class VSynthEmuProcessor : public juce::AudioProcessor,
                            public juce::AudioProcessorValueTreeState::Listener,
@@ -83,11 +85,11 @@ public:
     // A V-Synth wave (.vpw, or a project's .wav) brings its own Original Key, Tempo, loop and fine tuning to OSC's parameters unless waveSettings is false, as for a saved
     // session whose parameters came back with it.
     void loadFile(const juce::File& file, int osc = 0, bool waveSettings = true);
-    // Message thread.  A V-Synth patch (.p00): zone 1 to the parameters and the effects, and the waves it names, from the Wave folder beside its own; zones 2…16 as the
-    // patch's data, each its own settings and waves, which notes play by the upper keys (the user's decision, 2026-11-05: the parameters and editor stay on zone 1).  False,
+    // Message thread.  A V-Synth patch (.p00): its Current Zone (v683; zone 1 before) to the parameters and the effects, and the waves it names, from the Wave folder
+    // beside its own; the other zones as the patch's data, each its own settings and waves, which notes play by the upper keys (PluginZonePanel.h).  False,
     // and the status says why, if it's no patch.  The effects sound only with the Effects switch on, which a patch leaves as it is.  The name, and what it asks for that isn't
-    // here (XtPatch.h), for the editor.  applyPatch's `zone` is the one put on the parameters, 0 but in PluginTest (each zone's values through them).
-    bool loadPatch(const juce::File& file, int zone = 0);
+    // here (XtPatch.h), for the editor.  `zone`, and applyPatch's, is the one put on the parameters in its place (PluginTest: each zone's values through them).
+    bool loadPatch(const juce::File& file, std::optional<int> zone = std::nullopt);
     // Message thread.  A VC-2 patch (.p02, v452; PluginVc2Patch.h): rom.4's reader's values onto the VC-2's parameters, its
     // store kept for the session; false, the status saying why, for a file that isn't one.  The store and name kept last.
     bool loadVc2Patch(const juce::File& file);
@@ -96,8 +98,9 @@ public:
     juce::String vc2PatchName() const;
     void applyPatch(const std::string& name, const std::vector<uint8_t>& store, int zone, const juce::File& waveFolder);
     // How many zones the patch loaded last plays (1 for none), and whether its zones' waves are all encoded and in the synth.
-    int patchZones() const { return patchZones_.load(); }
-    bool zonesReady() const { return zonesReady_.load(); }
+    int patchZones() const { return zones_.zones.load(); }
+    bool zonesReady() const { return zones_.ready.load(); }
+    int panelZone() const { return zones_.panel.load(); }   // v683: the zone the parameters show (PluginZonePanel.h)
     juce::String getPatchName() const { return patchName_; }
     juce::String getPatchNote() const { return patchNote_; }
     juce::File lastPatchFolder() const;
@@ -107,8 +110,8 @@ public:
     // those lookups in their order: the tests' (PluginControlsRead.cpp)
     XtSynth::Controls controlsByName() const;
     bool controlReadsInOrder() const;
-    // What zones 2…16 of the patch loaded last play, a line each, the first zone 1's and empty; none without a patch
-    // (PluginZones.cpp, v195).  Message thread
+    // What the zones of the patch loaded last play, a line each, the panel's empty (zone 1's before v683); none without
+    // a patch (PluginZones.cpp, v195).  Message thread
     juce::StringArray zonePlays() const;
     // The arpeggio's pattern (PluginArp.cpp, v190): a patch's, or a session's; any thread reads it, the message thread sets it
     XtArpPattern arpPattern() const { return arpWords_.load(); }
@@ -213,15 +216,10 @@ private:
     void toSynth(const juce::MidiMessage& msg);   // one message to the synth, the host's or the editor's
     void toFile(const juce::MidiMessage& msg);    // or to the file played without the firmware
     void playFile(juce::AudioBuffer<float>& buffer, const juce::MidiBuffer& midi, int numOut);   // that file's block
-    // A patch's zones 2…16: their settings at once, and again with their waves once the pool has encoded them (each wave once, as its own
-    // type).  A newer patch discards an older one's.  The store and the wave folder go in the session, for its zones to come back.
-    // PluginZones.cpp (v195), with the splits' parameters
-    void loadZones(const std::vector<uint8_t>& store, const juce::File& waveFolder, juce::StringArray& notes);
-    // a session's zones back, what isn't there in notes; and its splits from its store if it has none (before v195)
-    void restoreZones(juce::StringArray& notes, bool hadSplits);
-    void setZonePlays(const juce::StringArray& plays);
-    std::atomic<int>         zonesGen_ { 0 }, patchZones_ { 1 };
-    std::atomic<bool>        zonesReady_ { true };
+    // A patch's zones, the panel's among them, and the switch between them (PluginZonePanel.h, v683; a patch's zones as
+    // they stood from v195, PluginZones.cpp, with the splits' parameters)
+    friend struct PluginZonePanel;
+    PluginZoneModel zones_;
 
     // ── Encoding (background) ────────────────────────────────────────────────
     juce::ThreadPool encodePool_ { 1 };

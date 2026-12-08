@@ -60,6 +60,7 @@ public:
     // v682); voices stop, but for a move.  nullptr: zone 1 alone, the panel, every key on it.
     void setZones(std::shared_ptr<const Zones> z);
     uint32_t zonesTaken() const { return taken; }   // audio thread: the gen of the last set it took (XtZones::gen), 0 none
+    void takeHandOver() { pickUpSample(); }   // audio thread: what was sent, taken now (v683: a move before its controls)
     XtExtInput input;   // audio thread: what the EXT IN OSCs play, pushed as the effect chip returns it (XtExtIn.h, v203)
     // Audio thread: whether a note on zone 1 would sound (a sample, or an analog
     // waveform the port plays).

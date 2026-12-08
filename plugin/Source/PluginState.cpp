@@ -62,7 +62,7 @@ void VSynthEmuProcessor::setStateInformation(const void* data, int sizeInBytes) 
     }
     patchName_ = apvts.state.getProperty("patchName").toString();
     patchNote_ = apvts.state.getProperty("patchNote").toString();
-    restoreZones(gone, hadSplits);   // PluginZones.cpp
+    PluginZonePanel::restoreZones(*this, gone, hadSplits);   // PluginZones.cpp; the panel's zone too (v683)
     // What the session said already is left as it was; anything new goes with it, and in the status line
     juce::StringArray fresh;
     for (const auto& n : gone)

@@ -76,6 +76,12 @@ void XtSynth::movePanel() {
         zoneNumber[panelZone][k] = curNumber[k];
     }
     ctl = zones->ctl[panelZone];
+    // v683: what setControls does for the panel, as a move comes before it (the processor holds the controls until the
+    // synth has the move): the clock, the panel's MOD block (none formed yet for a zone the synth never had off the
+    // panel) and the MSM, each the same for the same settings
+    clockFollow();
+    xtModBlock(zones->ctl[panelZone].mod, modBlk[panelZone]);
+    msmSync();
 }
 
 int XtSynth::xtZoneOf(const int (&upper)[kZones], int key) {

@@ -29,7 +29,10 @@ void VSynthEmuProcessor::processBlock(juce::AudioBuffer<float>& buffer,
 
     // ── The XT's own players: one voice per note, sample-accurate MIDI (PluginRender.cpp) ───────
     if ((xtActive_.load() || playsWaveless()) && numOut > 0) {
-        synth_.setControls(xtControls());
+        // v683: a zone switch's move taken first, then its parameters, as setControls has always come before the block;
+        // they wait a block if the synth can't take it yet, so no block plays them on the zone left
+        if (synth_.zonesTaken() != zones_.moves.load()) synth_.takeHandOver();
+        if (synth_.zonesTaken() == zones_.moves.load()) synth_.setControls(xtControls());
         synth_.useBusSink(midi_.edits.read(reads_.fxOn) >= 0.5f);   // looked up once, as the controls are (v664)
         // The host's transport, for Clock Source HOST (a host with none, as the Standalone was until v650: the Patch
         // Tempo stands)

@@ -69,6 +69,8 @@ target_sources(VSynthEmu PRIVATE
     Source/PluginSetting.cpp
     Source/PluginMsm.cpp
     Source/PluginZones.cpp
+    Source/PluginZonePanel.cpp      # v683: the switch between zones
+    Source/PluginPatchApply.cpp     # v683: applyPatch, moved out of PluginProcessor.cpp
     Source/PluginPatchFiles.cpp
     Source/PluginPresetWaves.cpp
     Source/PluginProject.cpp
@@ -241,60 +243,4 @@ endfunction()
 vse_plugin_setup(VSynthEmu vsynth)   # the instrument: the V-Synth (v499)
 include(FxPlugin.cmake)   # the effect build (v462), on the sources above
 
-# ─── Tests of the processor (not built by default) ───────────────────────────
-# A test linked to the plugin's shared code, with JUCE's headers and settings as that code sees them
-function(vse_add_test name)
-    add_executable(${name} EXCLUDE_FROM_ALL ${ARGN})
-    target_link_libraries(${name} PRIVATE VSynthEmu)
-    target_include_directories(${name} PRIVATE $<TARGET_PROPERTY:VSynthEmu,INCLUDE_DIRECTORIES>)
-    target_compile_definitions(${name} PRIVATE $<TARGET_PROPERTY:VSynthEmu,COMPILE_DEFINITIONS>)
-endfunction()
-vse_add_test(VSynthEmuTest Tests/PluginTest.cpp)   # the XT path end to end
-vse_add_test(VSynthEmuTeardownTest Tests/TeardownTest.cpp Tests/TestMain.cpp Tests/TestWave.cpp)   # closed mid-encode
-vse_add_test(VSynthEmuWaveFileTest Tests/WaveFileTest.cpp)     # a wave whose header claims more than its data holds
-vse_add_test(VSynthEmuRestoreTest Tests/RestoreTest.cpp Tests/TestMain.cpp Tests/TestWave.cpp)   # reopened, parts gone
-vse_add_test(VSynthEmuRomTest Tests/RomTest.cpp Tests/RomWavesTest.cpp Tests/TestMain.cpp Tests/TestNote.cpp)   # another image while one plays; the VC-2's waves at the start (v504)
-# The harnesses' switches set in the plugin's environment, which it doesn't read
-vse_add_test(VSynthEmuSwitchTest Tests/SwitchTest.cpp Tests/TestMain.cpp Tests/TestNote.cpp Tests/TestWave.cpp)
-# A firmware routine that loops, on each way the plugin runs one: it gives up within its step limit
-vse_add_test(VSynthEmuStepTest Tests/StepTest.cpp Tests/TestMain.cpp Tests/TestNote.cpp Tests/TestWave.cpp)
-# The firmware's disk image reader on damaged images: refused, or each cluster once
-vse_add_test(VSynthEmuDiskImageTest Tests/DiskImageTest.cpp Tests/TestMain.cpp)
-# XtSynth's arpeggiator heard: a note a quarter at two tempos, the Switch off, the Hold pedal (v189)
-vse_add_test(VSynthEmuArpTest Tests/ArpTest.cpp Tests/TestMain.cpp)
-# The arpeggio's plugin side: its parameters, a patch's arpeggio, a session's, and a chord through the processor (v190);
-# then the Multi Step Modulator's: its parameters, the image's patches with it on, a note, a patch's load stopping it (v193);
-# the VC-2's parameters against rom.4 (v451), and a .p02 onto them and the session (v452)
-vse_add_test(VSynthEmuArpPluginTest Tests/ArpPluginTest.cpp Tests/MsmPluginTest.cpp Tests/ZonePluginTest.cpp Tests/ZonePanelTest.cpp
-             Tests/Vc2ParamPluginTest.cpp Tests/Vc2PatchPluginTest.cpp Tests/StartOffsetPluginTest.cpp Tests/TestMain.cpp)
-# The editor, D (research/UI_DESIGN.md; v196): its layout, every control on its parameter, every press's route
-vse_add_test(VSynthEmuEditorTest Tests/EditorTest.cpp Tests/EditorRackTest.cpp Tests/EditorLowerTest.cpp
-             Tests/EditorPagesTest.cpp Tests/EditorWaveTest.cpp Tests/EditorWavePageTest.cpp Tests/EditorWaveCutTest.cpp
-             Tests/EditorWaveEventTest.cpp Tests/EditorWaveZoomTest.cpp Tests/EditorWavePlayTest.cpp
-             Tests/EditorWaveEventHelpTest.cpp   # the events' helps (v657)
-             Tests/EditorWaveSaveTest.cpp Tests/EditorWaveSaveSlotTest.cpp Tests/EditorKeysTest.cpp Tests/EditorPadTest.cpp
-             Tests/EditorVc2Test.cpp Tests/EditorVc2TextTest.cpp Tests/EditorPatchBoxTest.cpp Tests/EditorArpTest.cpp
-             Tests/TestMain.cpp Tests/TestWave.cpp Tests/EditorLearnTest.cpp Tests/LayoutControls.cpp   # MIDI learn (v463)
-             Tests/EditorLiveTest.cpp Tests/TestNote.cpp   # MIDI's edits followed (v464); a note heard (v499)
-             Tests/EditorColourTest.cpp Tests/EditorColourPanelsTest.cpp)   # the blocks' colours (v658, v661)
-# The outside input from the plugin's input bus to the EXT IN OSC (v207): the feed alone at each rate, the processor
-# against XtSynth given the input by the law, the Effects off and on
-vse_add_test(VSynthEmuExtInTest Tests/ExtInTest.cpp Tests/ExtInPluginTest.cpp Tests/TestMain.cpp)
-# The output always numbers (v454): a float wave holding NaN and infinities, played with no image, comes out finite
-vse_add_test(VSynthEmuOutputTest Tests/OutputTest.cpp Tests/TestAllocations.cpp Tests/TestMain.cpp Tests/TestWave.cpp)
-# The VC-2 mode's audio (v455): the processor against the part driven directly, bit for bit, nothing allocated; the
-# part's view (v456) and the system's parameters (v457)
-vse_add_test(VSynthEmuVc2PlayTest Tests/Vc2PlayTest.cpp Tests/Vc2PlayRun.cpp Tests/Vc2PlayTime.cpp Tests/Vc2PlayView.cpp
-             Tests/Vc2PlaySystem.cpp Tests/Vc2PlayFx.cpp Tests/Vc2PlayRender.cpp Tests/TestAllocations.cpp Tests/TestMain.cpp Tests/TestWave.cpp)
-# A project's own files (v600 on): a link to a preset wave followed to the wave it names; the PATCH Init (v473); the
-# factory banks (v659)
-vse_add_test(VSynthEmuProjectTest Tests/ProjectTest.cpp Tests/ProjectSaveTest.cpp Tests/ProjectSaveAsTest.cpp
-             Tests/ProjectSaveWavesTest.cpp Tests/ProjectInitTest.cpp Tests/FactoryBankTest.cpp Tests/TestMain.cpp Tests/TestWave.cpp)
-# The plugin's MIDI ahead of the firmware's (v462): rom.2's edits of the patch from MIDI onto the parameters
-vse_add_test(VSynthEmuMidiTest Tests/MidiTest.cpp Tests/ControlsReadTest.cpp Tests/TestAllocations.cpp Tests/TestMain.cpp)
-# What verify.sh builds, in one make: the plugin's links and the tests' run side by side
-add_custom_target(VSynthEmuVerify)
-add_dependencies(VSynthEmuVerify VSynthEmu_All VSynthEmuFx_All VSynthEmuTest VSynthEmuTeardownTest VSynthEmuWaveFileTest
-                 VSynthEmuRestoreTest VSynthEmuRomTest VSynthEmuSwitchTest VSynthEmuStepTest
-                 VSynthEmuDiskImageTest VSynthEmuArpTest VSynthEmuArpPluginTest VSynthEmuEditorTest
-                 VSynthEmuExtInTest VSynthEmuOutputTest VSynthEmuProjectTest VSynthEmuVc2PlayTest VSynthEmuMidiTest)
+include(Tests.cmake)   # the processor's tests and VSynthEmuVerify (v683: moved out of this file as they stood)

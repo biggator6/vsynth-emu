@@ -41,11 +41,21 @@ juce::File findWave(const juce::File& folder, int number) {
     return best;
 }
 
+juce::AudioBuffer<float> waveAudio(const XtWaveFile& wave) {
+    constexpr float kFullScale = 32768.0f;   // a 16-bit sample's
+    juce::AudioBuffer<float> audio(wave.channels, (int)wave.frames);
+    for (int c = 0; c < wave.channels; ++c) {
+        float* d = audio.getWritePointer(c);
+        for (long i = 0; i < wave.frames; ++i) d[i] = (float)wave.pcm[(size_t)(i * wave.channels + c)] / kFullScale;
+    }
+    return audio;
+}
+
 // ─── A V-Synth patch ─────────────────────────────────────────────────────────
 
 static const char* const kPatchFolderKey = "patchFolder";
 
-bool VSynthEmuProcessor::loadPatch(const juce::File& file, int zone) {
+bool VSynthEmuProcessor::loadPatch(const juce::File& file, std::optional<int> zone) {
     if (!xtSynthRomReady()) { setStatus("A patch needs the firmware image"); return false; }
     juce::MemoryBlock bytes;
     XtPatchFile patch;
@@ -55,7 +65,8 @@ bool VSynthEmuProcessor::loadPatch(const juce::File& file, int zone) {
         return false;
     }
     keepSetting(kPatchFolderKey, file.getParentDirectory().getFullPathName());
-    applyPatch(patch.name, patch.store, zone, file.getParentDirectory().getSiblingFile("Wave"));
+    const int panel = zone ? *zone : currentZoneOf(patch.store);   // v683: the zone the patch was on, as the XT opens it
+    applyPatch(patch.name, patch.store, panel, file.getParentDirectory().getSiblingFile("Wave"));
     return true;
 }
 

@@ -35,7 +35,7 @@ void unchangedSaves(VSynthEmuProcessor& p, const std::vector<ImagePatch>& image,
     int same = 0;
     std::string first;
     for (const ImagePatch& m : image) {
-        p.applyPatch(m.name, m.store, 0, work);
+        p.applyPatch(m.name, m.store, currentZoneOf(m.store), work);   // v683: on the zone a load opens it on
         std::vector<uint8_t> file;
         std::string why;
         if (patchFileOf(p, juce::String(m.name), file, &why) && file == m.file) {
