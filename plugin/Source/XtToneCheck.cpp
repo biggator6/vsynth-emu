@@ -1212,17 +1212,17 @@ int XtToneProbe::run(int argc, char** argv, bool extIn) {
             }
         if (!patchCase) { ctl.mono = kind >= 2; ctl.legato = kind == 2; }
         if (wv) {
-            syn.setSample(wv->enc, 0, 1);              // the Wave Numbers patchOf gives, which never change here
+            XtTonePanel::caseSample(syn, wv->enc, 0, 1);   // the Wave Numbers patchOf gives, which never change here
             fw.wave = wv->fw;
             fw.c.wr8(wv->fw.chunk[2] + 0xa, (uint8_t)ctl.rootKey);
             fw.c.wr32(wv->fw.chunk[2] + 0x1c, (uint32_t)ctl.origTempo);
         } else {
             // an analog case: in some, a stereo wave left loaded, which it must not read or follow
-            syn.setSample(g % 4 == 2 && !waves.empty() ? waves[2].enc : nullptr, 0, 1);
+            XtTonePanel::caseSample(syn, g % 4 == 2 && !waves.empty() ? waves[2].enc : nullptr, 0, 1);
             fw.wave = FwWave{};
         }
         if (osc2Case) {
-            syn.setSample(wv2->enc, 1, 2);
+            XtTonePanel::caseSample(syn, wv2->enc, 1, 2);
             fw.wave2 = wv2->fw;
             fw.c.wr8(wv2->fw.chunk[2] + 0xa, (uint8_t)ctl.osc2.rootKey);
             fw.c.wr32(wv2->fw.chunk[2] + 0x1c, (uint32_t)ctl.osc2.origTempo);
@@ -1375,11 +1375,10 @@ int XtToneProbe::run(int argc, char** argv, bool extIn) {
                 fw.zpar[(size_t)z][0x2be] = 1 + 2 * z;
                 fw.zpar[(size_t)z][0x2f2] = 2 + 2 * z;
             }
-            syn.setZones(zs);
+            syn.setZones(XtTonePanel::put(syn, zs, ctl, liveAt < 0 ? g % kXtZones : 0));   // v682: no knob moved, any panel
         }
-        syn.setControls(ctl);
-        if (zoneCase) syn.pickUpSample();     // after the knobs, as a patch's zones come after its zone 1; and now, not at the first note,
-                                              // as what's carried into the firmware's voice reads the zone's
+        XtTonePanel::give(syn, ctl, zoneCase);   // the knobs, and a zone case's zones now, not at the first note,
+                                                 // as what's carried into the firmware's voice reads the zone's
         fw.par = patchOf(ctl);
         if (!fw.updatePatch()) return 1;
         // The last count of six clocks, which a case is mostly too short to reach: the readers' limits and their ends

@@ -27,6 +27,25 @@ std::unordered_map<int, int> patchOf(const Ctl& c);
 std::unordered_map<int, int> withMsmIds(std::unordered_map<int, int> p, const XtMsmSettings& s);
 // A zone case's splits on zone 1's controls (v195): `nz` zones over the keyboard
 void drawSplits(Rng& r, int nz, int (&upper)[kXtZones]);
+
+// The zone case with the panel at `panel` (XtTonePanel.cpp, v682; a friend of XtSynth's): put gives the case's zones `zs`
+// its own zone 1 (the knobs `ctl` and what setSample last had) and the panel's waves to setSample, and hands `zs` back
+// for setZones; knobs, once XtSynth has taken them, are the panel's zone's own blocks on the case's common `ctl`.  The
+// case puts the panel on each zone in turn only where no knob moves under its notes: a move draws zone 1's knobs anew, and
+// with the panel elsewhere XtSynth's zone 1 is the set's, which nothing changes under a sounding note (only the panel's
+// knobs do, as the plugin's parameters are the panel's zone's)
+struct XtTonePanel {
+    static std::shared_ptr<const XtSynth::Zones> put(XtSynth& syn, std::shared_ptr<XtSynth::Zones> zs, const Ctl& ctl,
+                                                     int panel);
+    static Ctl knobs(const XtSynth& syn, const Ctl& ctl);
+    // The case's own wave for zone 1's OSC `osc`, setSample's as before v682: with the panel left on another zone by the
+    // zone case before, the panel comes back to zone 1 first (that zone's knobs and waves into the set), so the wave is
+    // zone 1's and no other zone's STEP count starts again
+    static void caseSample(XtSynth& syn, std::shared_ptr<const XtEncoded> e, int osc, int number);
+    // The case's knobs, and in a zone case its zones, taken now: with the panel on zone 1 the knobs first, as a patch's zones
+    // come after its zone 1 (as before v682); with the panel on another zone the zones first, so the knobs are its zone's
+    static void give(XtSynth& syn, const Ctl& ctl, bool zoneCase);
+};
 // What a live move of the panel holds as the case started (its OSCs' kinds and waves, the Octave Shift, the zones' splits)
 void holdKeys(Ctl& n, const Ctl& ctl);
 // A patch's tone alone, its Multi Step Modulator off: the whole tone's cases don't run the firmware's (the MSM mode does); and

@@ -16,7 +16,7 @@ int32_t xtWaveFrameOf(const XtOscVoice& s) {
 void XtSynthView::take(const XtSynth& s) {
     const XtVoice* newest = nullptr;
     for (const XtVoice& v : s.voice) {
-        if (!v.active) continue;
+        if (!v.active || v.zone != s.panelZone) continue;   // the panel's zone's notes: the knobs and wave shown are its (v682)
         const bool held = !v.releasing, newestHeld = newest != nullptr && !newest->releasing;
         if (newest == nullptr || (held && !newestHeld) || (held == newestHeld && v.age > newest->age)) newest = &v;
     }

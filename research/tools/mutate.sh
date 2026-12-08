@@ -60,6 +60,7 @@ if [ -n "$TF" ]; then   # XtSynth's wiring, against xt_tone (the rest built once
            XtPatch XtSynthRom XtSynthArp XtArpeggio XtArpeggioStep XtArpeggioMotifs XtTempoTicks XtArpeggioPatch
            XtSynthZones XtSynthNotes XtSynthUpdate XtSynthKnobs XtSynthEnvKnobs XtSynthMsm XtMsm XtMsmTrack XtMsmPatch
            XtToneFirmware XtToneCases XtToneCarry XtToneMsm XtTonePatchIds XtPatchIds
+           $( [ -f "$S/XtTonePanel.cpp" ] && echo XtTonePanel ) \
            XtSynthStart XtSynthOscStart XtSynthTrip XtSynthBlock XtSynthTva XtSynthClock XtExtIn XtSynthOut XtSinc
            $( [ -f "$S/XtRateOut.cpp" ] && echo XtRateOut ) $( [ -f "$S/XtSynthImport.cpp" ] && echo XtSynthImport ) \
            $( [ -f "$S/XtFwEncode.cpp" ] && echo XtFwEncode XtFwEvents ) \

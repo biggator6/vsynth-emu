@@ -34,8 +34,9 @@
 #include "XtSynthZones.h"
 #include "XtArpeggio.h"
 #include "XtTempoTicks.h"
+#include "XtSynthBus.h"
 
-class XtSynth {
+class XtSynth : public XtSynthBus {   // the output bus and what the effects' driver reads: XtSynthBus.h
 public:
     static constexpr int kVoices = 16;
     using OscControls = XtOscControls;     // XtSynthControls.h
@@ -55,8 +56,10 @@ public:
     // Mode STEP's count starts again from 0 on a change of (0x894e5ad4); −1, a new wave.
     void setSample(std::shared_ptr<const XtEncoded> e, int osc = 0, int number = -1);
     bool hasSample(int osc = 0) const { return cur[osc] != nullptr; }
-    // Any thread, the same way: a patch's zones 2…16 (voices stop).  nullptr: zone 1 alone, every key on it.
+    // Any thread, the same way: a patch's zones but the panel's, the zone setControls and setSample are (XtZones::panel,
+    // v682); voices stop, but for a move.  nullptr: zone 1 alone, the panel, every key on it.
     void setZones(std::shared_ptr<const Zones> z);
+    uint32_t zonesTaken() const { return taken; }   // audio thread: the gen of the last set it took (XtZones::gen), 0 none
     XtExtInput input;   // audio thread: what the EXT IN OSCs play, pushed as the effect chip returns it (XtExtIn.h, v203)
     // Audio thread: whether a note on zone 1 would sound (a sample, or an analog
     // waveform the port plays).
@@ -102,14 +105,16 @@ private:
     // OSCs, whatever their mode (0x894e4940); from 0 when the OSC's Wave Number changes (0x894e5ad4).  STEP's event is it modulo the count
     uint16_t stepCount[kZones][2] = {};
     int zoneNumber[kZones][2] = {};
-    std::shared_ptr<const Zones> zones, pendingZones, retiredZones;     // zones 2…16
+    std::shared_ptr<const Zones> zones, pendingZones, retiredZones;     // every zone but the panel's
+    int panelZone = 0;                // the zone ctl and cur are (zones->panel; 0 with no zones)
+    uint32_t taken = 0;               // zones->gen as it was taken
     std::mutex swapLock;
     bool swapPending[2] = {}, zonesPending = false;
     Controls ctl;
-    // Each zone's controls as its notes read them: its own blocks, and the rest zone 1's (zoneCtl[0] unused: zone 1 is ctl)
+    // Each zone's controls as its notes read them: its own blocks, and the rest the panel's (zoneCtl[panelZone] unused: it is ctl)
     Controls zoneCtl[kZones];
     Controls zoneWas[kZones];                        // setControls': each sounding zone's before the change
-    const Controls& zc(int z) const { return z ? zoneCtl[z] : ctl; }
+    const Controls& zc(int z) const { return z != panelZone ? zoneCtl[z] : ctl; }
     const Controls& zc(const Voice& v) const { return zc(v.zone); }
     Controls zoneControls(int z) const;              // zone z's own blocks on ctl's
     void zonesFollow();                              // each zone's controls again, after ctl or the zones moved
@@ -175,28 +180,13 @@ private:
     XtRateOut out;
 
     void pickUpSample();
+    bool pickUpZones();            // its zones' half, true for a move (v682)
+    void movePanel();              // a move's hand-over (XtZones::move)
     void mixBlock(float* lr);      // 32 frames, a voice at a time in its parts (XtSynthBlock.cpp, v203):
     void toneUpdate(Voice& v);     // the tone update's, every 441 frames (0x894f75f0)
     void voiceRender(Voice& v, float* tmp, float* tmp2, const int32_t* in);   // the tone by its Structure Type
     void voiceBus(Voice& v, const float* tmp);   // the TVA's render onto the bus (0x894f5720), or the truncate's fade
-    // The whole output bus of the block just mixed, in the XT's units: 8 words a frame, MAIN L, R, the Reverb and Chorus sends, MULTI L, R, DIR L, R (0x894f5720).
-    // Through the effects.  A sink goes in once, from any thread, and lives as long as this; useBusSink is the audio thread's, between blocks.  A tone can be switched between the two as it sounds.
-public:
-    void setBusSink(XtBusSink* s) { sink.store(s, std::memory_order_release); }
-    void useBusSink(bool on) { sinkOn = on; }
-    // What the effects' driver is told, for the control thread: the Patch Tempo; the outside clock's ms over six clocks, 0 on the patch's own; and the Matrix's MFX-PRM1…3 as a tone's last update left them.
-    int fxPatchTempo() const { return fxTempo.load(std::memory_order_relaxed); }
-    int fxClockSix() const { return fxSix.load(std::memory_order_relaxed); }
-    int fxMatrix(int i) const { return fxPrm[i].load(std::memory_order_relaxed); }
-private:
-    std::atomic<XtBusSink*> sink { nullptr };
-    std::atomic<int> fxTempo { 1200 }, fxSix { 0 };
-    mutable std::atomic<int> fxPrm[3] { {0}, {0}, {0} };
-    bool sinkOn = false;
-    void busOut(float* lr);
-    static constexpr int kFrameWords = 8;
-    enum FrameWord : int { FrameMainL, FrameMainR, FrameReverb, FrameChorus, FrameMultiL, FrameMultiR, FrameDirL, FrameDirR };
-    float frame[32 * kFrameWords] = {};
+    void busOut(float* lr);        // the block's bus (XtSynthBus.h) through the effects, or straight to the outs (XtSynthOut.cpp)
     int clockPeriod() const;       // the ms of a quarter (the clock object's +0x14)
     int tempo10Now() const;        // the tempo ×10 the converters read (0x894e2d20)
     float tempoNow() const;        // and as the block has it (+0x60)
@@ -211,7 +201,10 @@ private:
     int msDue() const;             // ms the next block starts with
     double hostStep() const;       // clocks in a block, at the host's tempo
     void oscBeat(OscVoice& s, const OscControls& o);   // a block's Tempo Sync, Time Trip and Beat Keep to the player (0x894f3ec0)
-    const XtEncoded* waveOf(int zone, int osc) const { return zone ? (zones ? zones->wave[zone][osc].get() : nullptr) : cur[osc].get(); }
+    const XtEncoded* waveOf(int zone, int osc) const {
+        if (zone == panelZone) return cur[osc].get();
+        return zones ? zones->wave[zone][osc].get() : nullptr;
+    }
     bool oscPlays(int zone, int osc) const;          // switched on, with something to play
     bool canPlay(int zone) const;
     void targets(const Voice& v, const OscVoice& s, const OscControls& o, float& A, float& F, float& walk, float& g, bool noteOn = false) const;
@@ -292,6 +285,7 @@ private:
     // and the last voice's stages in the XT's units (int16 × 65536) here.
     friend struct XtToneProbe;
     friend struct XtToneMsmProbe;                    // its MSM mode (XtToneMsm.cpp)
+    friend struct XtTonePanel;                       // its zone case's panel (XtTonePanel.cpp, v682)
     float tapOsc1[64] = {}, tapOsc2[64] = {}, tapMix[64] = {}, tapCosm[64] = {};
 #endif
 };

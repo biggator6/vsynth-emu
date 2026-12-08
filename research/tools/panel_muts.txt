@@ -709,3 +709,12 @@ editor-save-slot-named|nextSlotFile(from.getParentDirectory(), patchNameOfFile(f
 editor-save-not-handed|            p.wave_[osc].saved = to;|            ;|plugin/Source/PluginWaveSave.cpp|layout
 editor-save-switch-moved|        if (to.existsAsFile() && fileOf(p, osc) == from) p.loadFile(to, osc);|        if (to.existsAsFile()) p.loadFile(to, osc);|plugin/Source/PluginWaveSave.cpp|layout
 editor-save-switch-edit-kept|        if (to.existsAsFile() && fileOf(p, osc) == from) p.loadFile(to, osc);|        if (to.existsAsFile() && fileOf(p, osc) == from) p.loadFile(to, osc, false);|plugin/Source/PluginWaveSave.cpp|layout
+# XtSynth's panel, by VSynthEmuArpPluginTest's ZonePanelTest (v682): a move that stops the voices, one that keeps the old
+# panel's knobs or waves, the panel's MOD block formed on zone 1's (seen only under a sounding note's edit), a hand-over
+# that leaves the zones' controls as they were, and the editor shown another zone's notes than the panel's.
+panel-move-stops|    if (!move \|\| swapped)|    if (true)|plugin/Source/XtSynthZones.cpp|arpplugin
+panel-move-knobs|    ctl = zones->ctl[panelZone];|    ;|plugin/Source/XtSynthZones.cpp|arpplugin
+panel-move-waves|        cur[k] = zones->wave[panelZone][k];|        ;|plugin/Source/XtSynthZones.cpp|arpplugin
+panel-mod-block|    xtModBlock(ctl.mod, modBlk[panelZone]);|    xtModBlock(ctl.mod, modBlk[0]);|plugin/Source/XtSynthZones.cpp|arpplugin
+panel-pickup-follow|    zonesFollow();\n    for (int z = 0; z < kZones; ++z)\n        if (z != panelZone) xtModBlock(|    for (int z = 0; z < kZones; ++z)\n        if (z != panelZone) xtModBlock(|plugin/Source/XtSynthZones.cpp|arpplugin
+panel-view-any-zone|        if (!v.active \|\| v.zone != s.panelZone) continue;|        if (!v.active) continue;|plugin/Source/XtSynthView.cpp|arpplugin

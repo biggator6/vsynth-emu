@@ -127,47 +127,7 @@ void XtSynth::prepare(double rate) {
     for (Voice& v : voice) v.active = false;
 }
 
-void XtSynth::setSample(std::shared_ptr<const XtEncoded> e, int osc, int number) {
-    std::lock_guard<std::mutex> g(swapLock);
-    retired[osc].reset();                           // freed here, not on the audio thread
-    pending[osc] = std::move(e);
-    pendingNumber[osc] = number;
-    swapPending[osc] = true;
-}
-
-void XtSynth::setZones(std::shared_ptr<const Zones> z) {
-    std::lock_guard<std::mutex> g(swapLock);
-    retiredZones.reset();
-    pendingZones = std::move(z);
-    zonesPending = true;
-}
-
-void XtSynth::pickUpSample() {
-    std::unique_lock<std::mutex> g(swapLock, std::try_to_lock);
-    if (!g.owns_lock() || !(swapPending[0] || swapPending[1] || zonesPending)) return;
-    for (int k = 0; k < 2; ++k)
-        if (swapPending[k]) {
-            retired[k] = std::move(cur[k]);
-            cur[k] = std::move(pending[k]);
-            swapPending[k] = false;
-            if (pendingNumber[k] < 0 || pendingNumber[k] != curNumber[k]) stepCount[0][k] = 0;   // another wave (0x894e5ad4)
-            curNumber[k] = pendingNumber[k];
-        }
-    if (zonesPending) {
-        retiredZones = std::move(zones);
-        zones = std::move(pendingZones);
-        zonesPending = false;
-        for (int z = 1; z < kZones; ++z)
-            for (int k = 0; k < 2; ++k) {
-                const int n = zones ? zones->number[z][k] : 0;
-                if (n <= 0 || n != zoneNumber[z][k]) stepCount[z][k] = 0;
-                zoneNumber[z][k] = n;
-            }
-        zonesFollow();
-        for (int z = 1; z < kZones; ++z) xtModBlock(zoneCtl[z].mod, modBlk[z]);
-    }
-    for (Voice& v : voice) v.active = false;
-}
+// setSample, setZones and pickUpSample, the waves' and the zones' hand-over, are in XtSynthZones.cpp (v682)
 
 // The converter's (0x894e4448): the Start Offset, or the last sample if it's not below the wave's length, both unsigned.
 int32_t XtSynth::waveStart(const OscVoice& s, const OscControls& o) {

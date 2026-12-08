@@ -18,6 +18,7 @@
 #include "StartOffsetPluginTest.h"
 #include "Vc2ParamPluginTest.h"
 #include "Vc2PatchPluginTest.h"
+#include "ZonePanelTest.h"
 #include "ZonePluginTest.h"
 #include "TestChecks.h"
 #include "TestControls.h"
@@ -182,9 +183,10 @@ int arpPluginTest(const juce::File& rom, const juce::File& work) {
     throughProcessor(check, rom, true);
     throughProcessor(check, rom, false);
     const int arp = check.summary();
-    // the MSM's (v193), the zones' (v195), the VC-2's parameters (v451), a .p02 onto them (v452), Start Offset's text (v478)
+    // the MSM's (v193), the zones' (v195), the VC-2's parameters (v451), a .p02 onto them (v452), Start Offset's text (v478),
+    // XtSynth's panel (v682)
     return msmPluginTest(rom, work) | zonePluginTest(rom, work) | vc2ParamPluginTest(rom, work)
-           | vc2PatchPluginTest(rom, work) | startOffsetPluginTest(rom, work) | arp;
+           | vc2PatchPluginTest(rom, work) | startOffsetPluginTest(rom, work) | zonePanelTest(rom, work) | arp;
 }
 
 // Every parameter as a host sees it, one a line: rom.4 in from beside rom.2 first, as an instance with both finds it

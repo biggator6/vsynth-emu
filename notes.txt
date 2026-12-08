@@ -762,6 +762,14 @@ xt_cosm's check out of XtCosm.cpp v675 (2026-12-07, on claude/v665-cleanup; the 
   (1196 planted, 0 missed, 0 errors) and vc2-mode fast-forwarded to v674 (09a5f34), the tree verify.sh passed at
   v674. The kit's hooks patched on the way, on the user's word: KWB-169 (lesson-checks, a moved line hit twice) and
   KWB-170 (code-shape, template-law, once-only: moved code cut into parts stands), workflow-bugs.md.
+XtSynth's panel v682 (2026-12-07, on claude/zone-edit; the user's "Plan it here" and the plan approved: zones 2–16
+  edited, the panel following the zone; HARDWARE_FIRMWARE.md {#zone-panel}): XtZones::panel, the zone the knobs and
+  setSample are, read wherever zone 0 was (zc, waveOf, zoneControls, zonesFollow, the MOD block, the hand-over's Wave
+  Numbers, XtSynthView); a move that keeps the voices (XtZones::move, gen, zonesTaken); xtZoneOnCommon. XtSynthBus.h
+  split from XtSynth.h, the hand-over moved into XtSynthZones.cpp. Current Zone is ID 0x123 (name table, descriptor,
+  manual). Checks: xt_tone's zone case with the panel on each zone (XtTonePanel.cpp), ZonePanelTest (22/22), 11 plants
+  caught. The whole tone list 1200 planted, 0 missed, 12 errors, the plants whose text moved (mod-convert, the
+  eleven zone-common-*), moved and run again: 12 caught. verify.sh clean. Found, not chased: v681's xt_tone at 400 cases differs in Playback Mode (943, case 2859).
 The build's Font and fopen warnings v681 (2026-12-07, on claude/v665-cleanup; the user's "Yes, fix both after the
   release"; HARDWARE_FIRMWARE.md {#font-fopen-warnings}): UiParts.h's titleFont by FontOptions with the legacy metrics
   the deprecated Font(height, style) gave it (89 warnings, one line), and _CRT_SECURE_NO_WARNINGS for the Windows build

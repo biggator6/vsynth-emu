@@ -1546,6 +1546,78 @@ stage time (+0x6c) and the onset level (+0x58).
 - the TVA's level, pan and LFO terms (the plugin uses level 1, centre pan,
   no LFO; velocity stays a linear gain). (Done in v114.)
 
+### Zones 2–16 edited, its first part: XtSynth's panel (2026-12-07, v682) {#zone-panel}
+
+**The ask** (the user, 2026-12-07: "in the current plugin, zones are playable when opening a patch. Are zones editable
+in the UI?", then "Plan it here", and the plan approved with three choices: the panel follows the zone, as on the XT;
+the zone is the patch's own Current Zone; the selector at the page bar's right end and on the ZONES page). A patch plays
+every zone since v154, the parameters and the editor zone 1's. The plan's four versions: XtSynth's panel (this), the
+processor's switch with a patch's load and save and the session (v683), the editor (v684), a project's waves (v685).
+
+**Current Zone, ID 0x123,** from three sources: rom.2's name table (0x89790338, `pnames.py 120 125`) names 0x123
+"Current Zone"; its descriptor (0x897a167c + 12 × 0x123) holds store offset 0x14, 4 bits at bit 6, centre 0, default 0,
+range 0…15; the manual's MIDI implementation puts Current Zone (0–15) at the Patch Common's offset 00 20, and the
+offsets are the IDs less 0x103 (Octave Shift 0x0F is 0x112, Zone 1 Range Upper 0x21 is 0x124). Used from v683.
+
+**The panel.** XtSynth played zone 1 from setControls and setSample, and the other zones from the set (XtZones). The
+set now names the zone those are, `XtZones::panel` (0, and a null set, as before). Every place that took zone 0 for the
+parameters' takes the panel: `zc`, `waveOf`, `zoneControls`, `zonesFollow`, setControls' MOD block, pickUpSample's Wave
+Numbers and STEP counts, and `XtSynthView` (the knobs' rings and the WAVE page's playhead show the panel's zone's notes
+alone; before, the newest note of any zone: a change meant, as the knobs and the wave shown are that zone's). A zone's
+own blocks on the panel's common are one function, `xtZoneOnCommon`: zoneControls' list, moved, with the arpeggio, its
+pattern, the Multi Step Modulator and the upper keys added, which XtSynth reads from its own controls alone, so no note's
+sound moves by them.
+
+**A move** (`XtZones::move`): the panel goes to another zone and nothing else changes. The set holds the zone left with
+what the parameters gave it, and the zone gone to with what they will give; pickUpSample takes the panel's waves and
+controls from the set and keeps every voice, count and block (a sample sent before it, the old panel's, is dropped, and
+one taken in the same hand-over stops the voices as any does). `XtZones::gen` and `zonesTaken` are for the processor to
+hold the parameters until the synth has taken a move (v683). **The hand-over** takes the zones first, then a sample, so a
+sample sent with a set is its panel's; each zone's last Wave Numbers (`zoneNumber`) are kept for the panel too, so a
+zone's STEP count starts again only when its own wave changes.
+
+**Split first, for the line limit:** XtSynth.h (297 lines) gave its output bus to a base, `XtSynthBus.h`, no name
+changed; XtSynth.cpp (712) gave setSample, setZones and pickUpSample to XtSynthZones.cpp.
+
+**The checks.**
+- xt_tone's zone case puts the panel on each zone in turn (the case's number mod 16) where no knob moves under its notes
+  (`XtTonePanel.cpp`, declared in XtToneCases.h): the case's zone 1 into the set, the panel's zone's waves to setSample
+  and its own blocks on the case's common to the knobs. A knob move draws zone 1's knobs anew, and with the panel
+  elsewhere XtSynth has no way to edit a zone not the panel's under a sounding note (the plugin edits only the panel's
+  zone), so those cases keep the panel on zone 1. The first run differed (31454 in the zones, more after): the case's
+  idle blocks before its zones handed its own wave to the last case's panel zone, so zone 1 played an untuned wave
+  (case 2767, the tuning's offset and detune 0 where the firmware's were −42.69 and −663.86) and that zone's STEP count
+  started again. A fault of the check, found by measuring in scratch copies: the panel held on zone 1 (as v681), the
+  panel moved always to zone 15, always to zone 16 (the same first difference: not the panel's zone), each zone's
+  controls and waves against zone 1's arrangement (equal), each note's pitch terms (the tuning missing). `caseSample`
+  now brings the panel back to zone 1 before a case gives its own wave, and `give` keeps the knobs-then-zones order where
+  the panel stays on zone 1 (`zone-pickup-follow` is caught there again).
+- xt_tone at 400 cases, seed 2024: every summary line the same as v681's (built from HEAD in a scratch folder), the zones
+  0 different. fcheck's 2000: verify.sh.
+- `ZonePanelTest.cpp` (VSynthEmuArpPluginTest; 22/22): the same zones with the panel on each zone render bit for bit as on
+  zone 1 (a note on every zone, the common changed under them); two moves under the held chord, with a note after each,
+  render as none; the editor's view, the panel's zone's notes alone; a sound (RING, COSM 1, pitch) edited under its note
+  on zone 10 with the panel there renders as on zone 1.
+- Plants. tone_muts.txt, at 2000 cases: `panel-zc`, `panel-wave` (both `PORT=toneh`, new: XtSynth.h), `panel-own-control`,
+  `panel-numbers` and `zone-pickup-follow` (its text moved) caught. panel_muts.txt (`arpplugin`): `panel-move-stops`,
+  `-knobs`, `-waves`, `panel-mod-block` (moved from the tone list: a note's start forms its zone's MOD block, so only an
+  edit under a sounding note shows it, which the relabelled sound does), `panel-pickup-follow`, `panel-view-any-zone`
+  caught; `panel-move-waves` was missed until the move check started a note after each move.
+- The gates. The whole tone list, as xt_tone's own check changed (`mutate_tone.py --changed HEAD`, 2000 cases): planted
+  1200, missed 0, errors 12. The 12 were plants whose text v682 rewrote: `mod-convert` (setControls' MOD block, now on
+  the panel's zone) and eleven `zone-common-*` (the common's fields, now one a line in `xtZoneOnCommon`). Moved to the
+  new text and run by name: 12 caught, missed 0, errors 0. `mutate_vc2.py --changed HEAD`: none of its plants.
+  verify.sh clean: fcheck as baseline (774 checks), A/B 4/4 identical, every plugintest bit-identical, editor 7897/7897,
+  zone panel 22/22, patch apply 450125 checks 0 failed, auval 763 and 1333 parameters.
+
+**Found on the way, not this version's** [gap]: v681's own xt_tone at 400 cases, seed 2024, differs in Playback Mode:
+943 different, the first at case 2859 block 386, OSC 1's buffer (fw 351507264, port 0). fcheck's 2000 cases at the
+same seed don't reach it. Not chased here; nobody has decided anything about it yet.
+
+**Not in this version:** the processor's switch and the patch's Current Zone (v683), the editor's selector (v684), a
+project's waves for every zone (v685). design/shape.json has no zone row: the project declares no concepts, and a row
+would refuse each "zone 1" the firmware's facts write (the plan said it would add one; left out, said to the user).
+
 ### The build's Font and fopen warnings (2026-12-07, v681) {#font-fopen-warnings}
 
 **The ask** (the user, 2026-12-07, reading release 0.1.3's build: "'Font' is deprecated: Use the constructor that takes

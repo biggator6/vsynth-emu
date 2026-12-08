@@ -110,6 +110,7 @@ cc -DXT_SYNTH_MAIN XtSynth.cpp XtSoloEncoder.cpp XtSoloVoice.cpp XtLinearPlayer.
    XtCosm.cpp XtAnalog.cpp "${FW[@]}" "${SH4[@]}" "${VF[@]}" XtPatch.cpp "${SARP[@]}" \
    $( [ -f XtArpeggioPatch.cpp ] && echo XtArpeggioPatch.cpp ) $( [ -f XtSynthMsm.cpp ] && echo XtMsmPatch.cpp ) \
    $( [ -f XtToneMsm.cpp ] && echo XtToneFirmware.cpp XtToneCases.cpp XtToneCarry.cpp XtToneMsm.cpp ) \
+   $( [ -f XtTonePanel.cpp ] && echo XtTonePanel.cpp ) \
    $( [ -f XtTonePatchIds.cpp ] && echo XtTonePatchIds.cpp ) $( [ -f XtPatchIds.cpp ] && echo XtPatchIds.cpp ) \
    $( [ -f XtSynthRom.cpp ] && echo XtSynthRom.cpp ) "${V4[@]}" -o "$O/xt_tone" &
 # rom.4's parameter tables against its own routines (v199), on rom.4

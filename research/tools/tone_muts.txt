@@ -97,7 +97,7 @@ diff-porta|\|\| c.portaVeloSens != was.portaVeloSens|
 diff-cenv|return a.attack != b.attack \|\| a.decay != b.decay|return a.attack != b.attack
 mod-tone|modShared, (int)(v - voice));|modShared, 0);|tonestart
 mod-plain|                if (v.mod.plain()) {\n                    if (v.osc2.on \|\| (v.structure == 2 && v.cs[1].on)) xtAnalogMix(tmp, tmp2);\n                } else v.mod.process(tmp, tmp, tmp2);|                if (v.osc2.on \|\| (v.structure == 2 && v.cs[1].on)) xtAnalogMix(tmp, tmp2);|toneblock
-mod-convert|    xtModBlock(ctl.mod, modBlk[0]);\n||tonezones
+mod-convert|    xtModBlock(ctl.mod, modBlk[panelZone]);\n||tonezones
 mod-order|v.mod.process(tmp, tmp, tmp2);|v.mod.process(tmp, tmp2, tmp);|toneblock
 bend-block|    bender = b;\n    for (Voice& v : voice)\n        if (v.active) newBlocks(v);|    bender = b;
 mod-any|    if (anyChanged) v.mod.setBlock(modBlk[v.zone]);|    if (c.mod.on != was.mod.on \|\| c.mod.type != was.mod.type \|\| c.mod.level != was.mod.level \|\| c.mod.attack != was.mod.attack \|\| c.mod.release != was.mod.release) v.mod.setBlock(modBlk[v.zone]);
@@ -980,17 +980,17 @@ check-lite-fr11|                            osc(syn.voice[n->vi], o).lin.setStal
 check-lite-limits|                    fw.c.wr32(V + 0x20c, 0); fw.c.wr32(V + 0x214, 0);|                    ;|tonecarry
 zone-last|top = z == kZones - 1 ? 127 : std::max(top, upper[z]);|top = std::max(top, upper[z]);|tonezones
 zone-pass|        if (!(key > top)) return z;|        if (key < top) return z;|tonezones
-zone-common-coarse|c.pitchSemis = ctl.pitchSemis; c.patchCoarse = ctl.patchCoarse; c.patchFine = ctl.patchFine;|c.pitchSemis = ctl.pitchSemis; c.patchFine = ctl.patchFine;|tonezones
-zone-common-fine|c.pitchSemis = ctl.pitchSemis; c.patchCoarse = ctl.patchCoarse; c.patchFine = ctl.patchFine;|c.pitchSemis = ctl.pitchSemis; c.patchCoarse = ctl.patchCoarse;|tonezones
-zone-common-scale|    c.scaleTune = ctl.scaleTune; std::copy(std::begin(ctl.scale), std::end(ctl.scale), c.scale);\n|    c.scaleTune = ctl.scaleTune;\n|tonezones
-zone-common-bend|    c.bendUp = ctl.bendUp; c.bendDown = ctl.bendDown;\n|    c.bendUp = ctl.bendUp;\n|tonezones
-zone-common-porta|c.portamento = ctl.portamento; c.portaMode = ctl.portaMode;|c.portaMode = ctl.portaMode;|tonezones
-zone-common-portatime|c.portaTime = ctl.portaTime; c.portaVeloSens|c.portaVeloSens|tonezones
-zone-common-mono|    c.mono = ctl.mono; c.legato = ctl.legato;|    c.legato = ctl.legato;|tonezones
-zone-common-matrix|    std::copy(std::begin(ctl.matrix), std::end(ctl.matrix), c.matrix);\n||tonezones
-zone-common-assign|    std::copy(std::begin(ctl.assign), std::end(ctl.assign), c.assign);\n||tonezones
-zone-common-outgain|    c.outGainTg = ctl.outGainTg; c.parallel = ctl.parallel;\n|    c.parallel = ctl.parallel;\n|tonezones
-zone-common-parallel|    c.outGainTg = ctl.outGainTg; c.parallel = ctl.parallel;\n|    c.outGainTg = ctl.outGainTg;\n|tonezones
+zone-common-coarse|    c.patchCoarse = common.patchCoarse;\n||tonezones
+zone-common-fine|    c.patchFine = common.patchFine;\n||tonezones
+zone-common-scale|    std::copy(std::begin(common.scale), std::end(common.scale), c.scale);\n||tonezones
+zone-common-bend|    c.bendDown = common.bendDown;\n||tonezones
+zone-common-porta|    c.portamento = common.portamento;\n||tonezones
+zone-common-portatime|    c.portaTime = common.portaTime;\n||tonezones
+zone-common-mono|    c.mono = common.mono;\n||tonezones
+zone-common-matrix|    std::copy(std::begin(common.matrix), std::end(common.matrix), c.matrix);\n||tonezones
+zone-common-assign|    std::copy(std::begin(common.assign), std::end(common.assign), c.assign);\n||tonezones
+zone-common-outgain|    c.outGainTg = common.outGainTg;\n||tonezones
+zone-common-parallel|    c.parallel = common.parallel;\n||tonezones
 zone-follow-lfo|if (&w != v && w.active && w.zone == zone && (!other \|\| w.age > other->age)) other = &w;|if (&w != v && w.active && (!other \|\| w.age > other->age)) other = &w;|tonestart
 zone-free-lfo|freeLfo[zone], other ? &other->lfo|freeLfo[0], other ? &other->lfo|tonestart
 zone-free-lfo2|freeLfo2[zone], other ? &other->osc2.lfo|freeLfo2[0], other ? &other->osc2.lfo|tonestart
@@ -1012,7 +1012,7 @@ zone-update-new|        if (v.active) liveUpdate(v, zc(v), zoneWas[v.zone], anyC
 zone-follow|        return;\n    }\n    zonesFollow();\n|        return;\n    }\n|tonezones
 zone-patch-upper|c.zoneUpper[i] = p(0x124 + i);|c.zoneUpper[i] = 127;|tonepatch
 zone-pick-unused|xtZoneOf(ctl.zoneUpper, key)|xtZoneOf(zoneCtl[0].zoneUpper, key)|tonenotes
-zone-pickup-follow|        zonesFollow();\n        for (int z = 1; z < kZones; ++z) xtModBlock(zoneCtl[z].mod, modBlk[z]);|        for (int z = 1; z < kZones; ++z) xtModBlock(zoneCtl[z].mod, modBlk[z]);
+zone-pickup-follow|    zonesFollow();\n    for (int z = 0; z < kZones; ++z)\n        if (z != panelZone) xtModBlock(|    for (int z = 0; z < kZones; ++z)\n        if (z != panelZone) xtModBlock(|tonezones
 zone-mix-update|            if (v.on) oscUpdate(v, zc(v));|            if (v.on) oscUpdate(v, ctl);|toneblock
 zone-key-unshifted|    const int key = shiftKey(note), zone = xtZoneOf(ctl.zoneUpper, key);|    const int key = shiftKey(note), zone = xtZoneOf(ctl.zoneUpper, note);|tonenotes
 check-zone-getter|            const auto& P = zone && zoned(id) && zone < zpar.size() && !zpar[zone].empty() ? zpar[zone] : par;|            const auto& P = par;|tonefwcpp
@@ -1203,3 +1203,12 @@ mb-start-bands|    startBands(target);   // v333: XtMbState.h, the VC-2's band s
 # v337: rom.2's HQ tap with the tables it is given, rom.2's own when none (XtAnalogHqScale through hqFrame)
 hq-tap-rom2-a|a = (k2.t.a ? k2.t.a : T.hqA) + i;|a = (k2.t.a ? k2.t.a : T.hqA + 1) + i;|toneanalog
 hq-tap-rom2-b|b = (k2.t.b ? k2.t.b : T.hqB) + ftrc(x);|b = (k2.t.b ? k2.t.b : T.hqB + 1) + ftrc(x);|toneanalog
+# v682, XtSynth's panel, the zone the knobs and setSample are (XtZones::panel), under xt_tone's zone case with the panel on
+# each zone in turn: a zone's controls and waves read as if zone 1 were the panel, a panel that takes another zone's
+# Wave Numbers for its own.  (The panel's MOD block on zone 1's is panel_muts.txt's panel-mod-block: a note's start forms
+# its zone's block anyway, so only a knob moved under a sounding note shows it, and the zone case moves none with the
+# panel elsewhere.)
+panel-zc|    const Controls& zc(int z) const { return z != panelZone ? zoneCtl[z] : ctl; }|    const Controls& zc(int z) const { return z ? zoneCtl[z] : ctl; }|toneh
+panel-wave|        if (zone == panelZone) return cur[osc].get();|        if (zone == 0) return cur[osc].get();|toneh
+panel-own-control|    if (z == panelZone) return ctl;|    if (z == 0) return ctl;|tonezones
+panel-numbers|        for (int k = 0; k < 2; ++k) curNumber[k] = zoneNumber[panelZone][k];|        ;|tonezones

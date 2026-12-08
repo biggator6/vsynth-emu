@@ -42,6 +42,7 @@ tonefile() {
         tonetva) echo XtSynthTva.cpp ;;
         toneclock) echo XtSynthClock.cpp ;;
         toneconsts) echo XtSynthConstants.h ;;
+        toneh) echo XtSynth.h ;;   # XtSynth's own header: the zone the panel is, as its readers take it (v682)
         toneextin) echo XtExtIn.cpp ;;
         toneout) echo XtSynthOut.cpp ;;   # its output, busOut and render (v204)
     esac

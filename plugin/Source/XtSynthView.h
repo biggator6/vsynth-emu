@@ -4,7 +4,8 @@
 // Modulator terms by destination, as its last conversion pass left them (XtVoice::mx and msm), which XtSynth's
 // converters add to the knobs (XtSynthKnobs.cpp, XtSynthEnvKnobs.cpp).  The audio thread takes them after each block;
 // the editor reads them on its timer.  A sounding note is one not yet let go, else the newest still sounding; none, no
-// note.  It reads XtSynth's voices (a friend) and changes nothing.  No JUCE.
+// note.  Only the panel's zone's notes (v682): the knobs and the wave the editor shows are that zone's.  It reads XtSynth's
+// voices (a friend) and changes nothing.  No JUCE.
 #include "XtMsm.h"
 #include "XtOsc.h"
 #include <atomic>
