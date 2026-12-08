@@ -84,7 +84,8 @@ controls += [('zz-control-msm-' + (s or 'default'), '#include "XtSynth.h"', '#in
              for s in wire]
 def control(c):
     return run(c, 'same|DIFFERENT' if c[3] == 'solo' else 'different')
-with cf.ThreadPoolExecutor(8) as ex:
+WORKERS = int(os.environ.get('MUT_WORKERS', '10'))   # plants run at once (2026-12-08: 10% faster than 8)
+with cf.ThreadPoolExecutor(WORKERS) as ex:
     for (n, t), c in zip(ex.map(control, controls), controls):
         if t != 'tone: 0 different':
             how = f'{c[3]}, seed {c[4] or "default"}' + (f', mode {c[5]}' if c[5] else '')
