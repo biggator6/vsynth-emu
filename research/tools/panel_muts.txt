@@ -809,3 +809,13 @@ msmcc-sends-stopped|        if (cc == 0 \|\| !msm.running \|\| track.on == 0 \|\
 msmcc-params-unmade|    PluginMsmCc::addParams(params);   // v691: the MSM's tracks' MIDI CC, appended, so every other keeps its place|    ;|plugin/Source/PluginParams.cpp|arpplugin
 editor-msmcc-no-row|    rows.push_back({ PluginMsmCc::idOf(track), "MIDI CC" });   // v691|    ;|plugin/Source/UiMsm.cpp|layout
 editor-msmcc-never-faint|    dest->setAlpha(cc == 0 ? 1.0f : kFaint);|    dest->setAlpha(1.0f);|plugin/Source/UiMsm.cpp|layout
+# A COSM display's resonance drawn as a peak (v692), by VSynthEmuEditorTest's cosmCurveChecks and vc2CosmCurveChecks.
+editor-cosm-reso-falls|f * f / (kFlatQ2 + kPeakQ2 * resonance)|f * f / (kFlatQ2 + kPeakQ2 * (1.0f - resonance))|plugin/Source/UiCosmPanel.cpp|layout
+editor-cosm-flat-peaks|constexpr float kFlatQ2 = 0.5f, kPeakQ2 = 3.4f;|constexpr float kFlatQ2 = 2.0f, kPeakQ2 = 3.4f;|plugin/Source/UiCosmPanel.cpp|layout
+editor-cosm-top-low|constexpr float kFlatQ2 = 0.5f, kPeakQ2 = 3.4f;|constexpr float kFlatQ2 = 0.5f, kPeakQ2 = 0.3f;|plugin/Source/UiCosmPanel.cpp|layout
+editor-cosm-second-fixed|follows.second ? proportionOf(*follows.second) : 0.0f|proportionOf(1)|plugin/Source/UiCosmPanel.cpp|layout
+editor-cosm-first-fixed|return { proportionOf(follows.first),|return { proportionOf(0),|plugin/Source/UiCosmPanel.cpp|layout
+editor-cosm-sb2-row|{ "Sb2LpfKF", "KF" } } }, Display::response, kQFirst },|{ "Sb2LpfKF", "KF" } } }, Display::response },|plugin/Source/UiCosmPanel.cpp|layout
+editor-cosm-sb1-row|{ "Sb1LpfKF", "KF" } } }, Display::response, kNoPeak },|{ "Sb1LpfKF", "KF" } } }, Display::response },|plugin/Source/UiCosmPanel.cpp|layout
+editor-cosm-vc2-sb2-row|      Display::response, CosmPanel::kQFirst },|      Display::response },|plugin/Source/UiVc2Rack.cpp|layout
+editor-cosm-vc2-sb1-row|{ "94c", "KF" } } },\n      Display::response, CosmPanel::kNoPeak },|{ "94c", "KF" } } },\n      Display::response },|plugin/Source/UiVc2Rack.cpp|layout

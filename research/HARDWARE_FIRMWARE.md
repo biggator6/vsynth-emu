@@ -1546,6 +1546,58 @@ stage time (+0x6c) and the onset level (+0x58).
 - the TVA's level, pan and LFO terms (the plugin uses level 1, centre pan,
   no LFO; velocity stays a linear gain). (Done in v114.)
 
+### A COSM display's resonance drawn as a peak (2026-12-08, v692) {#cosm-reso-peak}
+
+**The ask** (the user, 2026-12-08, before the next push): "The COSM display when showing filter curve.. the Q
+(resonance) value seems to do the opposite. Higher values seem to flatten the displayed curve, when in reality it
+creates a peak at the cutoff value. Please investigate and repair." The display is the panel's own picture, not the
+firmware's (UI_DESIGN.md, the rack), so this is the editor's alone: the sound was always right.
+
+**The cause** (UiCosmPanel.cpp's `responseAt`): the response is drawn as a second-order low-pass,
+1/√((1 − f²)² + f²/Q²), f the place across the display over the corner. Its Q² was 0.3 + 4 × (1 − the second knob): Q
+about 2.1 with the knob at 0 (a peak, clipped at the display's top) falling to 0.55 at its top (none). And the corner
+and the peak were always the face's first and second knobs, so on the 2nd Side Band, whose Q is its first knob, the Q
+moved the corner and the LPF the peak; and on faces with no resonance at all (Comb Filter, 1st Side Band, Resonator,
+Lo-Fi) their second knob (Tone, LPF, Balance, Rate) shaped a peak it has nothing to do with.
+
+**The fix:**
+- `CosmPanel::Face` has a `DisplayKnobs` row, the knobs its display follows: `first` (a response's corner, a shaper's
+  drive, a wobble's depth) and `second` (a response's peak, a wobble's speed) or none. The default is the first two,
+  as before; `kQFirst` (1, 0) for the 2nd Side Band, the V-Synth's and the VC-2's SBF2; `kNoPeak` (0, none) for the
+  Comb Filter, the 1st Side Band, the Resonator and Lo-Fi, the VC-2's RESONATOR, SBF1 and LO-FI. `displayKnobs` reads
+  them for the paint and for `refresh`'s repaint.
+- `responseAt`'s Q² is 0.5 + 3.4 × the resonance: flat at 0 (Butterworth's, Q = 1/√2, no bump), Q about 2 at its top,
+  the peak at the corner then 0.99 of the display over a pass band at half. A face with no resonance knob draws Q² 0.5.
+- `curveArea()`: where the curve is drawn, which `paintDisplay` and the check share.
+- Not changed: a TVF's filter type (an HPF or BPF is still drawn as a low-pass), the Dual Filter's second band and the
+  Comb Filter's teeth: the display stays a sketch of the corner and the peak.
+
+**The check, red first** (EditorCosmCurveTest.cpp, frozen with freeze.mjs before the fix, from `rackChecks` and, the
+VC-2's, `vc2Checks`): the COSM panel drawn and its curve read back, in each column of `curveArea` the stroke's middle
+(the pixel farthest in colour from the display's field), the pass band at its left, the peak's rise over it.
+- On today's code the editor 7954/7960, the 6 new checks failing, each for the reported reason: the TVF peaking 23 pixels with Reso at 0 and 0
+  at its top, the peak not following Cutoff (column 18 at both); the 2nd Side Band peaking 12 pixels with its Q at 0
+  and its peak not following its LPF; the 1st Side Band peaking 23 pixels with its LPF at 0.
+- After it: on the TVF and the 2nd Side Band, a pixel or less with the resonance at 0, at least a quarter of the
+  display's height at its top, and the peak further right with the corner's knob at 0.7 than at 0.3; on the 1st Side
+  Band no peak at either end of its LPF. The VC-2's TVF, SBF2 and SBF1 the same on its own rows (the editor 7968/7968).
+- `withParams` (the parameters set for a check and put back) moved from EditorColourPanelsTest.cpp into TestControls.h,
+  which both use.
+- test-verdict.mjs --red read the editor's run as RUNNER_BROKEN, as in v662 (workflow-bugs.md): the red was read from
+  the run's own lines, exit 1.
+
+**The gates:**
+- Plants: 9 new (`editor-cosm-`: the Q falling again, a peak at no resonance, too little at the top, the second knob
+  fixed, the first knob fixed, the V-Synth's SB2 and SB1 rows and the VC-2's SBF2 and SBF1 rows each lost), each
+  caught by its own check; the 5 others of the files changed (`editor-colour-cosm-curve`, `editor-colour-vc2-vocoder`,
+  `editor-d-cosm-one`, `editor-vc2-face-row`, `editor-vc2-no-pad-mode`) caught; planted 14, missed 0.
+  `mutate_tone.py --changed` and `mutate_vc2.py --changed`: none.
+- verify.sh: every line clean (A/B 4/4 identical, every plugintest bit-identical, restore 7/7, editor 7968/7968,
+  vc2play 137/137, patch apply 0 failed, checktest 2 cases, auval 767 and 1333) but one: the effects' panel's run
+  (TEST_FX_PANEL) crashed, exit 139, as its editor was made: EXC_BAD_ACCESS in `MsmTrack::showRouting`, v691's,
+  found here and seen in 1 run of 4 and in a crash report from v691's work (20:17); not this version's; fixed in
+  v693 {#msm-track-order}. Exit 1. The installed plugin this tree's.
+
 ### MIDI CC as a Multi Step Modulator destination (2026-12-08, v691) {#msm-midi-cc}
 
 **The ask:** the user's UI list for the next release: "multi step modulator - add MIDI CC as destination so it can be

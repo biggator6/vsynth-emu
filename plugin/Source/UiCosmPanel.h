@@ -6,6 +6,8 @@
 #include "UiFacedPanel.h"
 #include <array>
 #include <functional>
+#include <optional>
+#include <utility>
 
 class CosmPanel : public FacedPanel {
 public:
@@ -13,11 +15,21 @@ public:
     // How a type's display draws: its response as a filter, its curve as a shaper, its name, or a wobble (the VC-2's
     // GROWL: its rate by its second knob, its depth by its first)
     enum class Display { response, curve, name, wobble };
-    // What a type shows: its own box beside Type (none: nullptr), its first knobs (a row of no ID: none) and its display
+    // Which of a face's knobs its display follows (v692): its first (a response's corner, a shaper's drive, a wobble's
+    // depth) and its second (a response's peak, a wobble's speed), or none
+    struct DisplayKnobs {
+        size_t first = 0;
+        std::optional<size_t> second = 1;
+    };
+    static constexpr DisplayKnobs kNoPeak { 0, std::nullopt };   // a response with no resonance knob: no peak
+    static constexpr DisplayKnobs kQFirst { 1, 0 };              // a response whose Q is first, its corner second
+    // What a type shows: its own box beside Type (none: nullptr), its first knobs (a row of no ID: none), its display
+    // and the knobs that display follows
     struct Face {
         const char* sub;
         std::array<Controls::KnobRow, kKnobs> knobs;
         Display display;
+        DisplayKnobs follows {};
     };
     // A mode's COSM panel: its faces in its COSM Type's order, a COSM's own ID of a row, its switch's and Type's rows
     struct Model {
@@ -33,6 +45,8 @@ public:
     static int tableKnobs(int type);   // how many knobs the V-Synth's table gives a type, each must name a parameter
     int knobsOf(int face) const;       // how many its own table gives a face
     int faces() const { return model_.count; }
+    // Where the display's response, curve or wobble is drawn, in its rounded field (v692: the editor's check reads it)
+    juce::Rectangle<int> curveArea() const { return display_.reduced(6, 8); }
     void resized() override;
 
 private:
@@ -40,5 +54,6 @@ private:
     juce::String drawn_;   // the knobs the display was drawn from
     juce::Rectangle<int> display_;
     float proportionOf(size_t knob) const;   // the face's knob's value, 0 to 1; 0 if it has none
+    std::pair<float, float> displayKnobs() const;   // the two its display follows, 0 to 1; 0 for none
     void paintDisplay(juce::Graphics&) const override;
 };

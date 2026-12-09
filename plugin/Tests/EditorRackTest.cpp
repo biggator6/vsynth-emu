@@ -144,6 +144,7 @@ void rackChecks(LayoutCheck& l, SynthEditor& ed, VSynthEmuProcessor& p, TestChec
         LayoutCheck::pressAt(*cosms[i], cosms[i]->nameArea().getCentre().toFloat());
         check(ed.selected() == Blocks::indexOf(Blocks::Kind::cosm, cosm), "a press on a COSM's name doesn't select it");
     }
+    cosmCurveChecks(ed, p, check);   // v692
     tripColumn(l, ed, check);
     ed.select(Blocks::kFirstSelected);
 }

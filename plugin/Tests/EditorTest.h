@@ -54,6 +54,10 @@ void freshFaces(SynthEditor& ed, TestChecks& check);
 // Every instance's panel, on every face of its Type: its table's knobs all there, and its controls moving its own
 // instance's parameters alone; a press on each panel's name selecting its block
 void rackChecks(LayoutCheck& l, SynthEditor& ed, VSynthEmuProcessor& p, TestChecks& check);
+// A COSM panel's display drawn as a response and read back (EditorCosmCurveTest.cpp; v692): its peak by the face's
+// resonance knob, at its corner's knob; none on a face with no resonance knob.  The VC-2's on its own faces
+void cosmCurveChecks(SynthEditor& ed, VSynthEmuProcessor& p, TestChecks& check);
+void vc2CosmCurveChecks(SynthEditor& vc2, VSynthEmuProcessor& p, TestChecks& check);
 // The lower panel: each block's views laid out, its tables' rows all made, each instance's controls moving its own
 // parameters; a curve's point dragged, a Matrix route appearing and its amount moved, the list's and the overviews'
 // presses

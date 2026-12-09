@@ -11,6 +11,7 @@ namespace {
 
 using Controls::KnobRow;
 using Display = CosmPanel::Display;
+constexpr auto kNoPeak = CosmPanel::kNoPeak, kQFirst = CosmPanel::kQFirst;
 constexpr int kTypes = CosmPanel::kTypes, kKnobs = CosmPanel::kKnobs;
 constexpr int kDial = 30, kTitleH = 20, kDisplayW = 96, kDisplayH = 62;
 
@@ -27,17 +28,17 @@ constexpr CosmPanel::Face kFaces[kTypes] = {
     { nullptr, { { { "TbCutoff", "Cutoff" }, { "TbQ", "Q" }, { "TbKF", "KF" }, { "TbEnv", "Env" },
                    { "TbGain", "Gain" } } }, Display::response },
     { "CombOctave", { { { "CombDetune", "Detune" }, { "CombTone", "Tone" }, { "CombDetuneEnv", "Det Env" },
-                        { "CombDetuneLfo", "Det LFO" }, { "CombToneEnv", "Tone Env" } } }, Display::response },
+                        { "CombDetuneLfo", "Det LFO" }, { "CombToneEnv", "Tone Env" } } }, Display::response, kNoPeak },
     { nullptr, { { { "Sb1Hpf", "HPF" }, { "Sb1Lpf", "LPF" }, { "Sb1Detune", "Detune" }, { "Sb1Width", "Width" },
-                   { "Sb1LpfKF", "KF" } } }, Display::response },
+                   { "Sb1LpfKF", "KF" } } }, Display::response, kNoPeak },
     { nullptr, { { { "Sb2Q", "Q" }, { "Sb2Lpf", "LPF" }, { "Sb2Detune", "Detune" }, { "Sb2Width", "Width" },
-                   { "Sb2LpfKF", "KF" } } }, Display::response },
+                   { "Sb2LpfKF", "KF" } } }, Display::response, kQFirst },
     { "ResType", { { { "ResSize", "Size" }, { "ResBalance", "Balance" }, { "ResSizeKF", "KF" }, { "ResSizeEnv", "Env" },
-                     { "ResSizeLfo", "LFO" } } }, Display::response },
+                     { "ResSizeLfo", "LFO" } } }, Display::response, kNoPeak },
     { nullptr, { { { "FsDepth", "Depth" }, { "FsBalance", "Balance" }, { "FsDepthKF", "KF" }, { "FsDepthEnv", "Env" },
                    { "FsDepthLfo", "LFO" } } }, Display::name },
     { nullptr, { { { "LofiBit", "Bit" }, { "LofiRate", "Rate" }, { "LofiFilter", "Filter" },
-                   { "LofiBalance", "Balance" }, { "LofiFilterKF", "KF" } } }, Display::response },
+                   { "LofiBalance", "Balance" }, { "LofiFilterKF", "KF" } } }, Display::response, kNoPeak },
     { nullptr, { { { "CompAttack", "Attack" }, { "CompSustain", "Sustain" }, { "CompLevel", "Level" }, kNone, kNone } },
       Display::name },
     { "LimRatio", { { { "LimThreshold", "Thresh" }, { "LimAttack", "Attack" }, { "LimRelease", "Release" },
@@ -59,13 +60,18 @@ int knobsIn(const CosmPanel::Face& face) {
     return (int)std::count_if(face.knobs.begin(), face.knobs.end(), [](const KnobRow& k) { return k.id != nullptr; });
 }
 
-// A filter's response across the display: flat, then falling from the corner, a peak there by the second knob
-float responseAt(float x, float corner, float peak) {
+// The response's Q², a picture's, not the filter's: flat at no resonance (Butterworth's, Q = 1/√2), Q about 2 at its
+// top, its peak then 0.99 of the display's height over a pass band at half
+constexpr float kFlatQ2 = 0.5f, kPeakQ2 = 3.4f;
+
+// A filter's response across the display: flat, then falling from the corner, a peak there rising with its resonance
+// (v692: it fell, the Q² 0.3 + 4 × (1 − resonance), flattening as the knob rose)
+float responseAt(float x, float corner, float resonance) {
     const float f = x / juce::jmax(0.05f, corner);
-    return 1.0f / std::sqrt((1.0f - f * f) * (1.0f - f * f) + f * f / (0.3f + 4.0f * (1.0f - peak)));
+    return 1.0f / std::sqrt((1.0f - f * f) * (1.0f - f * f) + f * f / (kFlatQ2 + kPeakQ2 * resonance));
 }
 
-// The display's height at x, 0 to 1, by its kind and the face's first two knobs: a filter's response, a shaper's curve,
+// The display's height at x, 0 to 1, by its kind and the two knobs it follows: a filter's response, a shaper's curve,
 // or the GROWL's wobble, as many cycles across as its Speed gives (one to eight), as deep as its Intensity
 float curveAt(Display kind, float x, float a, float b) {
     if (kind == Display::response) return juce::jlimit(0.0f, 1.0f, 0.5f * responseAt(x, 0.1f + 0.85f * a, b));
@@ -106,10 +112,16 @@ float CosmPanel::proportionOf(size_t knob) const {
     return (float)dial.valueToProportionOfLength(dial.getValue());
 }
 
+std::pair<float, float> CosmPanel::displayKnobs() const {
+    const DisplayKnobs follows = model_.faces[(size_t)juce::jmax(0, face())].follows;
+    return { proportionOf(follows.first), follows.second ? proportionOf(*follows.second) : 0.0f };
+}
+
 void CosmPanel::refresh() {
     FacedPanel::refresh();
+    const auto [first, second] = displayKnobs();
     juce::String now;
-    now << face() << '|' << proportionOf(0) << '|' << proportionOf(1);
+    now << face() << '|' << first << '|' << second;
     if (now == drawn_) return;
     drawn_ = now;
     repaint(display_);
@@ -128,7 +140,8 @@ void CosmPanel::resized() {
     }
 }
 
-// A filter's response, a shaper's curve by its first knob, the GROWL's wobble, or the type's name
+// A filter's response, a shaper's curve by its first knob, the GROWL's wobble, or the type's name; by the knobs its
+// face's row says it follows
 void CosmPanel::paintDisplay(juce::Graphics& g) const {
     Ui::fillRounded(g, display_.toFloat(), Look::field, 6.0f);
     const Display kind = model_.faces[(size_t)juce::jmax(0, face())].display;
@@ -137,8 +150,8 @@ void CosmPanel::paintDisplay(juce::Graphics& g) const {
                                                                 juce::Justification::centred });
         return;
     }
-    const auto area = display_.reduced(6, 8).toFloat();
-    const float a = proportionOf(0), b = proportionOf(1);
+    const auto area = curveArea().toFloat();
+    const auto [a, b] = displayKnobs();
     const int steps = 96;
     juce::Path path;
     for (int i = 0; i <= steps; ++i) {

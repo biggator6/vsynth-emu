@@ -15,7 +15,6 @@
 namespace {
 
 using BlockColour::drawnBlockOf;
-using Settings = std::vector<std::pair<juce::String, float>>;
 
 constexpr float kAnalogType = 0.0f;     // OSC Type's ANALOG (Params::kOscTypePcm is its PCM)
 constexpr float kResponseType = 0.0f;   // COSM Type's first, whose display is its response's curve
@@ -28,18 +27,6 @@ constexpr const char* kSawLevel = "355";
 constexpr const char* kNoiseShare = "35f";
 constexpr float kVc2Vocoder = 3.0f;   // [FW] OSC Type's VOCODER (UiVc2Rack.cpp's kVocoder)
 constexpr float kRowTop = 127.0f;     // a row's top (UiVc2Rack.cpp's kMaxValue)
-
-// Parameters set for a check and put back as they were found after it, the last set first
-void withParams(VSynthEmuProcessor& p, const Settings& settings, const std::function<void()>& during) {
-    Settings was;
-    for (const auto& [id, value] : settings) {
-        auto* param = p.apvts.getParameter(id);
-        was.emplace_back(id, param != nullptr ? param->convertFrom0to1(param->getValue()) : 0.0f);
-        setParam(p, id, value);
-    }
-    during();
-    for (auto it = was.rbegin(); it != was.rend(); ++it) setParam(p, it->first, it->second);
-}
 
 // A rack panel drawn: its block, the parameters set for it, what it shows then ("on ANALOG", for the message) and what
 // is done once they're set, before its refresh (a wave loaded)

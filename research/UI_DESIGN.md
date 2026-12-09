@@ -116,7 +116,10 @@ every LFO (5), each its name over its curve or shape; a click on one opens its b
   Level for ANALOG; six small (30): Coarse, Fine, Depth, Energy, Velocity Sens, Pitch KF for PCM, Coarse, Fine, PW KF, PW
   LFO, PW Env, Velocity Sens for ANALOG; a line of Vari, Playback Mode and Tempo Sync.
 - **A COSM panel** (one panel, made for each COSM): On, its name, Type, its filter type where it has one; a display (96 × 62)
-  of the response or the curve; up to five knobs (30), the type's first ones, the rest in DETAILS.
+  of the response or the curve; up to five knobs (30), the type's first ones, the rest in DETAILS. v692 (the user: the Q
+  "seems to do the opposite"): a response is a picture by the knobs its face's row names, its corner (Cutoff, Freq, LPF)
+  and its peak, a resonance (Reso, Q) that raises a peak at the corner from none at 0 to twice the pass band at its top;
+  a face with no resonance knob (Comb, 1st Side Band, Resonator, Lo-Fi) draws no peak.
 - **AMP:** Level, Pan, Chorus and Reverb sends (24, the name and value beside each knob).
 
 An OSC's and a COSM's panel show their Type's face (`FacedPanel`): its knobs, and the OSC's PCM line, as the panel is

@@ -3,7 +3,10 @@
 #include "../Source/PluginVc2Params.h"
 #include "../Source/XtSynthKnobText.h"   // a knob group from a settings text, as PluginTest's TEST_SBF reads one (v674)
 #include <cstdio>
+#include <functional>
 #include <map>
+#include <utility>
+#include <vector>
 
 // A parameter set to a value in its own range, as a host sets one: the tests' one way to move a control.
 inline void setParam(VSynthEmuProcessor& p, const juce::String& id, float value) {
@@ -15,6 +18,20 @@ inline void setParam(VSynthEmuProcessor& p, const juce::String& id, float value)
 inline float paramValue(VSynthEmuProcessor& p, const juce::String& id) {
     auto* prm = p.apvts.getParameter(id);
     return prm->convertFrom0to1(prm->getValue());
+}
+
+// Parameters set for a check, each in its own range, and put back as they were found after it, the last set first
+// (v658's, here from EditorColourPanelsTest.cpp in v692 for the COSM display's check too)
+using Settings = std::vector<std::pair<juce::String, float>>;
+inline void withParams(VSynthEmuProcessor& p, const Settings& settings, const std::function<void()>& during) {
+    Settings was;
+    for (const auto& [id, value] : settings) {
+        auto* param = p.apvts.getParameter(id);
+        was.emplace_back(id, param != nullptr ? param->convertFrom0to1(param->getValue()) : 0.0f);
+        setParam(p, id, value);
+    }
+    during();
+    for (auto it = was.rbegin(); it != was.rend(); ++it) setParam(p, it->first, it->second);
 }
 
 // The Effects switch off, as every processor started with it before v687 made it on by default: for a check of the

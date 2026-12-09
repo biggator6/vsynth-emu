@@ -762,6 +762,15 @@ xt_cosm's check out of XtCosm.cpp v675 (2026-12-07, on claude/v665-cleanup; the 
   (1196 planted, 0 missed, 0 errors) and vc2-mode fast-forwarded to v674 (09a5f34), the tree verify.sh passed at
   v674. The kit's hooks patched on the way, on the user's word: KWB-169 (lesson-checks, a moved line hit twice) and
   KWB-170 (code-shape, template-law, once-only: moved code cut into parts stands), workflow-bugs.md.
+A COSM display's resonance drawn as a peak v692 (2026-12-08, on claude/cosm-reso; the user's "the Q (resonance)
+  value seems to do the opposite"; HARDWARE_FIRMWARE.md {#cosm-reso-peak}): responseAt's Q² was 0.3 + 4 × (1 − the
+  knob), falling as it rose; now 0.5 + 3.4 × the resonance, flat at 0, a peak at the corner at its top. A face's
+  DisplayKnobs row names its corner's and peak's knobs: the 2nd Side Band's (both modes) its Q the peak and LPF the
+  corner (kQFirst); the Comb Filter, 1st Side Band, Resonator and Lo-Fi (and the VC-2's RESONATOR, SBF1, LO-FI) no
+  peak (kNoPeak). Check, red first (frozen): EditorCosmCurveTest.cpp, the panel drawn and its curve read back, in
+  each mode (the editor 7968/7968); withParams into TestControls.h. Plants: 9 editor-cosm- new and 5 others caught;
+  mutate_tone.py and mutate_vc2.py --changed none. verify.sh clean but the effects' panel's run, which crashed in
+  v691's MsmTrack::showRouting (fixed in v693). Not merged, not pushed.
 MIDI CC as a Multi Step Modulator destination v691 (2026-12-08, on claude/zone-edit; the user's UI list, "add MIDI CC
   as destination so it can be mapped to any parameter with midi learn"; HARDWARE_FIRMWARE.md {#msm-midi-cc}): each
   track's MIDI CC (msm1MidiCc … msm4MidiCc, OFF or CC 1…127, appended; the instrument's parameters 767); a track on one

@@ -187,4 +187,5 @@ void vc2Checks(LayoutCheck& l, SynthEditor& ed, VSynthEmuProcessor& p, TestCheck
     pages(l, ed, check, sizes);
     ed.showPage(Blocks::kSynthPage);
     check(!seen(l.buttonOf("INIT"), ed), "INIT is the V-Synth's: the VC-2 mode has none");   // v474
+    vc2CosmCurveChecks(ed, p, check);   // v692
 }
