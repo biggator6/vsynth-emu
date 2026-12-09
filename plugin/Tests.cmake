@@ -40,7 +40,8 @@ vse_add_test(VSynthEmuEditorTest Tests/EditorTest.cpp Tests/EditorRackTest.cpp T
              Tests/EditorLiveTest.cpp Tests/TestNote.cpp   # MIDI's edits followed (v464); a note heard (v499)
              Tests/EditorColourTest.cpp Tests/EditorColourPanelsTest.cpp   # the blocks' colours (v658, v661)
              Tests/EditorZoneTest.cpp   # the panel's zone (v684)
-             Tests/EditorCosmCurveTest.cpp)   # a COSM display's peak by its resonance (v692)
+             Tests/EditorCosmCurveTest.cpp   # a COSM display's peak by its resonance (v692)
+             Tests/EditorStructureFlowTest.cpp)   # the Structure's flow beside its box (v695)
 # The outside input from the plugin's input bus to the EXT IN OSC (v207): the feed alone at each rate, the processor
 # against XtSynth given the input by the law, the Effects off and on
 vse_add_test(VSynthEmuExtInTest Tests/ExtInTest.cpp Tests/ExtInPluginTest.cpp Tests/TestMain.cpp)

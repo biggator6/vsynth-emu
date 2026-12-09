@@ -95,6 +95,7 @@ target_sources(VSynthEmu PRIVATE
     Source/UiWaveEditSight.cpp      # v689: the WAVE page's points kept in sight when zoomed
     Source/UiNextEvent.cpp          # v690: the WAVE page's NEXT NOTE, the step STEP's next note plays
     Source/PluginMsmCc.cpp          # v691: the MSM's tracks to MIDI CC, into MIDI learn
+    Source/UiStructureFlow.cpp      # v695: the Structure's flow beside its box
     Source/UiPath.cpp
     Source/UiFooter.cpp
     Source/UiEditor.cpp

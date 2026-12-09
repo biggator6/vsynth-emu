@@ -58,6 +58,13 @@ void rackChecks(LayoutCheck& l, SynthEditor& ed, VSynthEmuProcessor& p, TestChec
 // resonance knob, at its corner's knob; none on a face with no resonance knob.  The VC-2's on its own faces
 void cosmCurveChecks(SynthEditor& ed, VSynthEmuProcessor& p, TestChecks& check);
 void vc2CosmCurveChecks(SynthEditor& vc2, VSynthEmuProcessor& p, TestChecks& check);
+// The Structure's flow beside the path's Structure box (EditorStructureFlowTest.cpp; v695): each Type's boxes where the
+// XT Owner's Manual's charts put them, drawn there as the parameter moves, between the chips and the label; none on the
+// VC-2's path
+void structureFlowChecks(SynthEditor& ed, VSynthEmuProcessor& p, TestChecks& check);
+void vc2StructureFlowChecks(SynthEditor& vc2, TestChecks& check);
+// With a folder: the editor drawn at each Structure Type into it, synth-structure-1…3.png
+void structureFlowSnapshots(SynthEditor& ed, VSynthEmuProcessor& p, const juce::File& dir, TestChecks& check);
 // The lower panel: each block's views laid out, its tables' rows all made, each instance's controls moving its own
 // parameters; a curve's point dragged, a Matrix route appearing and its amount moved, the list's and the overviews'
 // presses

@@ -4707,3 +4707,13 @@ Round-2 recordings.  First build-out after that: real-time granular port
   std::distance without <iterator>, fixed in dce9643), and GitHub's master went 85b38b5..dce9643.
 - v694 ({#release-0-1-4}): release 0.1.4 prepared, the notes' eight changes shown to the user first. Left for the
   user's word: the push, release.yml's run with 0.1.4, the draft's zips read, publishing.
+
+### Session 41 (2026-12-09) — v695: the Structure's flow beside its box
+
+- The user asked what the path's Structure control does: the order the tone's blocks run in, Type 1 to 3, from the
+  firmware's three renders (xtToneOrder). The strip's chips never moved with it, so nothing on screen said so.
+  Reordering the chips was weighed (a line can't show Types 2 and 3's parallel branches; two rows don't fit the
+  strip); the user chose "a small graphic to the left of the structure selector", with the Owner's Manual's charts as
+  the reference ("page 41": the XT manual's are on its p. 44, the PDF's 45).
+- v695 ({#structure-flow}): StructureFlow, laid out from xtToneOrder and checked against the manual's charts; the
+  V-Synth's alone, as rom.4's tone runs Type 1's path whatever its Structure ({#vc2-tone-object}).

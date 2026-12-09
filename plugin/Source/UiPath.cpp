@@ -14,6 +14,8 @@ using State = juce::AudioProcessorValueTreeState;
 using Chip = PathBar::Chip;
 constexpr int kChipH = 36, kPadX = 10, kSpace = 6, kArrowW = 16, kStructureW = 92, kNameH = 15;
 constexpr int kSlack = 6;   // what a text measured takes more when drawn, so none is cut short
+constexpr int kLabelGap = 6;   // between the Structure label and its box
+constexpr const char* kStructureLabel = "Structure";
 constexpr int kZones = 2;   // the VC-2's zones on the path (Current Zone, ZONE1 and ZONE2)
 const juce::String kDot = juce::String::fromUTF8(" \xc2\xb7 ");   // " · " between a setting's parts
 
@@ -98,11 +100,15 @@ ChipColours switchColours(const Chip& c) {
 
 PathBar::Mode PathBar::vsynth() {
     const std::array<Effect, 3> effects { { { "MFX", "fxMfxOn" }, { "CHORUS", "fxChoOn" }, { "REVERB", "fxRevOn" } } };
-    return { Blocks::kPath, vsynthSetting, effects, Params::kStructure, {}, nullptr };
+    return { Blocks::kPath, vsynthSetting, effects, Params::kStructure, {}, nullptr, true };
 }
 
 PathBar::PathBar(State& state, const Mode& mode)
     : state_(state), mode_(mode) {
+    if (mode.flow) {
+        flow_ = std::make_unique<StructureFlow>(state, mode.structureId);
+        addAndMakeVisible(*flow_);
+    }
     juce::StringArray types;
     const auto range = state.getParameter(mode.structureId)->getNormalisableRange();
     for (int v = juce::roundToInt(range.start); v <= juce::roundToInt(range.end); ++v)
@@ -147,6 +153,7 @@ PathBar::Chips PathBar::laidOut() const {
 }
 
 void PathBar::refresh() {
+    if (flow_ != nullptr) flow_->refresh();
     juce::String now;
     const Chips chips = laidOut();
     for (const auto* list : { &chips.zones, &chips.blocks, &chips.vocoder, &chips.effects })
@@ -159,6 +166,16 @@ void PathBar::refresh() {
 void PathBar::resized() {
     structure_.setBounds(getLocalBounds().removeFromRight(kStructureW + Look::inset).withTrimmedRight(Look::inset)
                              .withSizeKeepingCentre(kStructureW, 24));
+    if (flow_ != nullptr) {   // its right end a gap short of the label
+        const int right = structureLabel().getX() - Look::gap, width = StructureFlow::widest();
+        flow_->setBounds(right - width, 0, width, getHeight());
+    }
+}
+
+juce::Rectangle<int> PathBar::structureLabel() const {
+    const float text = juce::GlyphArrangement::getStringWidth(Look::sans(11.0f), kStructureLabel);
+    const int width = (int)std::ceil(text) + kSlack;
+    return structure_.getBounds().withX(structure_.getX() - kLabelGap - width).withWidth(width);
 }
 
 void PathBar::paint(juce::Graphics& g) {
@@ -173,7 +190,7 @@ void PathBar::paint(juce::Graphics& g) {
         drawChip(g, chips.blocks[i], blockChipColours(mode_.path[i], (int)i == selected_));
     for (const auto* list : { &chips.vocoder, &chips.effects })
         for (const Chip& c : *list) drawChip(g, c, switchColours(c));
-    Ui::drawText(g, "Structure", structure_.getBounds().translated(-70, 0).withWidth(64),
+    Ui::drawText(g, kStructureLabel, structureLabel(),
                  { Look::sans(11.0f), Look::label, juce::Justification::centredRight });
 }
 

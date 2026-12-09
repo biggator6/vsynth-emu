@@ -762,6 +762,17 @@ xt_cosm's check out of XtCosm.cpp v675 (2026-12-07, on claude/v665-cleanup; the 
   (1196 planted, 0 missed, 0 errors) and vc2-mode fast-forwarded to v674 (09a5f34), the tree verify.sh passed at
   v674. The kit's hooks patched on the way, on the user's word: KWB-169 (lesson-checks, a moved line hit twice) and
   KWB-170 (code-shape, template-law, once-only: moved code cut into parts stands), workflow-bugs.md.
+The Structure's flow beside its box v695 (2026-12-09, on vc2-mode; the user's "yes, build it. the flow charts in the
+  owners manual (page 41) can be used as a reference"; HARDWARE_FIRMWARE.md {#structure-flow}): StructureFlow
+  (UiStructureFlow.h, .cpp) left of the path strip's Structure label, the Type's routing as the XT's own screen draws
+  it (the XT Owner's Manual, p. 44): OSC 1's line above OSC 2's, joined into MOD, then on to AMP, a box a block in its
+  colour. Laid out from xtToneOrder, the order the tone renders in; the V-Synth's path alone (PathBar::Mode's flow),
+  as rom.4's tone runs Type 1's path whatever its Structure. PathBar::structureLabel the label's own width.
+  Check: EditorStructureFlowTest.cpp, each Type against the manual's charts as a table, the lines and columns in order,
+  each box drawn in its colour and linked, the path's refresh repainting it, clear of the label and of the chips at
+  their widest (753 against the flow's 762), none on the VC-2's path; the editor 8290/8290. Plants: 16 editor-flow-
+  new and the 3 of UiPath.cpp, 19 caught, 0 missed; mutate_tone.py and mutate_vc2.py --changed none. verify.sh
+  clean (fcheck as baseline; A/B 4/4 identical; every plugintest bit-identical; auval 767 and 1333). Not pushed.
 Release 0.1.4 prepared v694 (2026-12-09, on vc2-mode; the user's "when push is complete prepare it as a new release";
   HARDWARE_FIRMWARE.md {#release-0-1-4}): plugin/CMakeLists.txt's project() 0.1.4, release.yml's input hint 0.1.4,
   RELEASE_NOTES.md's "What's new in 0.1.4" (zones 2 to 16 edited, a Range Upper typed, Effects on by default, Start

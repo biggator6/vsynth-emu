@@ -825,3 +825,22 @@ editor-cosm-vc2-sb1-row|{ "94c", "KF" } } },\n      Display::response, CosmPanel
 # index harmless (a miss, no crash); only the plugin's own build, which inlines it into showRouting and reckons the
 # address unsigned past a signed compare, crashes, and verify.sh's editor run is that build: planted there by hand,
 # two runs of two crashed in madeOverOldMemory (exit 1). Its text was: const int track_; first -> after Watch cc_;
+# The Structure's flow beside its box (v695), by VSynthEmuEditorTest's structureFlowChecks (EditorStructureFlowTest.cpp):
+# its layout against the XT Owner's Manual's charts, its lines and columns in order, each box drawn in its colour and
+# linked, the path's refresh repainting it, its place between the chips and the label, the V-Synth's alone.
+editor-flow-one-line|length[(size_t)s.line]++, s.line });|length[(size_t)s.line]++, Line::upper });|plugin/Source/UiStructureFlow.cpp|layout
+editor-flow-cosm2-upper|{ XtToneStep::Cosm2OnOsc2, { Blocks::Kind::cosm, 1 }, Line::lower },|{ XtToneStep::Cosm2OnOsc2, { Blocks::Kind::cosm, 1 }, Line::upper },|plugin/Source/UiStructureFlow.cpp|layout
+editor-flow-join-early|next = std::ranges::max(length);|next = std::ranges::min(length);|plugin/Source/UiStructureFlow.cpp|layout
+editor-flow-no-amp|boxes.push_back({ kAmp, next, Line::joined });|;|plugin/Source/UiStructureFlow.cpp|layout
+editor-flow-no-colour|Blocks::colourOf(b.block).value_or(Look::accent), kRadius|Look::accent, kRadius|plugin/Source/UiStructureFlow.cpp|layout
+editor-flow-drawn-first|boxesOf(structure());|boxesOf(0);|plugin/Source/UiStructureFlow.cpp|layout
+editor-flow-stuck|shown_ = now;|;|plugin/Source/UiStructureFlow.cpp|layout
+editor-flow-no-links|if (last != nullptr) link(g, boxArea(*last), boxArea(b));|;|plugin/Source/UiStructureFlow.cpp|layout
+editor-flow-no-branches|if (last != nullptr && line != Line::joined) link(|if (last != nullptr && line != Line::joined && join.column < 0) link(|plugin/Source/UiStructureFlow.cpp|layout
+editor-flow-lines-swapped|{ top, top + kBoxH + kLineGap, top + (kBoxH + kLineGap) / 2 }|{ top + kBoxH + kLineGap, top, top + (kBoxH + kLineGap) / 2 }|plugin/Source/UiStructureFlow.cpp|layout
+editor-flow-too-wide|constexpr int kLink = 10;|constexpr int kLink = 14;|plugin/Source/UiStructureFlow.cpp|layout
+editor-flow-columns-same|return { b.column * (boxWidth() + kLink),|return { 0,|plugin/Source/UiStructureFlow.cpp|layout
+editor-flow-not-refreshed|if (flow_ != nullptr) flow_->refresh();|;|plugin/Source/UiPath.cpp|layout
+editor-flow-over-label|const int right = structureLabel().getX() - Look::gap|const int right = structureLabel().getRight()|plugin/Source/UiPath.cpp|layout
+editor-flow-vsynth-none|{}, nullptr, true };|{}, nullptr, false };|plugin/Source/UiPath.cpp|layout
+editor-flow-vc2-has|bool flow = false;|bool flow = true;|plugin/Source/UiPath.h|layout

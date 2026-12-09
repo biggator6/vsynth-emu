@@ -1,10 +1,11 @@
 #pragma once
 // D's signal path (research/UI_DESIGN.md, "The window"; UI step 1): the blocks in their order, each with its setting under
-// its name, the selected one filled with the accent; the effects' blocks with ON or OFF; the Structure box at the right.
-// A click on a block selects it, one on an effect opens its page.  What it shows is a mode's (v453): the V-Synth's, or
+// its name, the selected one filled with the accent; the effects' blocks with ON or OFF; the Structure box at the right,
+// and left of its label the Structure's flow (v695).  A click on a block selects it, one on an effect opens its page.  What it shows is a mode's (v453): the V-Synth's, or
 // the VC-2's with its zones' chips first, the selected zone's filled in its colour, and a VOCODER chip after AMP
 // (research/UI_DESIGN_VC2.md, "SYNTH").
 #include "UiBlocks.h"
+#include "UiStructureFlow.h"
 #include <juce_audio_processors/juce_audio_processors.h>
 #include <array>
 #include <functional>
@@ -20,13 +21,15 @@ public:
         juce::String switchId;
     };
     // A mode's path: its blocks and each one's line under its name, its effects, the Structure parameter, and the VC-2's
-    // Current Zone (its chips) and VOCODER chip's line (none for the V-Synth)
+    // Current Zone (its chips) and VOCODER chip's line (none for the V-Synth); whether the Structure's flow is drawn
+    // beside its box (v695: the V-Synth's alone, UiStructureFlow.h)
     struct Mode {
         Blocks::Path path;
         juce::String (*setting)(State&, const Blocks::Block&);
         std::array<Effect, 3> effects;
         juce::String structureId, zoneId;
         juce::String (*vocoder)(State&) = nullptr;
+        bool flow = false;
     };
     static Mode vsynth();
 
@@ -53,10 +56,13 @@ public:
         std::vector<Chip> zones, blocks, vocoder, effects;
     };
     Chips laidOut() const;   // where each chip is drawn and clicked
+    juce::Rectangle<int> structureLabel() const;   // where "Structure" is drawn, left of its box
+    StructureFlow* flow() const { return flow_.get(); }   // the Structure's flow, none in a mode without it
 
 private:
     State& state_;
     Mode mode_;
+    std::unique_ptr<StructureFlow> flow_;
     juce::ComboBox structure_;
     std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment> structureAtt_;   // made once the box has its items
     int selected_ = Blocks::kFirstSelected;

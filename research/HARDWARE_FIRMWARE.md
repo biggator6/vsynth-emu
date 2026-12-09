@@ -1546,7 +1546,47 @@ stage time (+0x6c) and the onset level (+0x58).
 - the TVA's level, pan and LFO terms (the plugin uses level 1, centre pan,
   no LFO; velocity stays a linear gain). (Done in v114.)
 
-### Release 0.1.4 prepared (2026-12-09, v694) {#release-0-1-4}
+### The Structure's flow beside its box (2026-12-09, v695) {#structure-flow}
+
+**The ask** (the user, 2026-12-09: what the path's Structure control does, then "what about just displaying a small
+graphic to the left of the structure selector displaying the flow?", then "yes, build it. the flow charts in the owners
+manual (page 41) can be used as a reference"). The charts are the XT Owner's Manual's, on its printed p. 44 (the PDF's
+45; the V-Synth manual's p. 41 is Tune, and its Structure Type is on p. 36 with no charts but the screen's icons): the
+XT's PATCH Edit Com General screen beside each Type's button, OSC1 above OSC2 at the left, the two joined by lines into
+MOD at their middle height, and what follows MOD on that middle line to TVA. TYPE1: OSC1, OSC2 → MOD → COSM1 → COSM2
+→ TVA. TYPE2: OSC1 → COSM1 on the upper line, OSC2 alone below, → MOD → COSM2 → TVA. TYPE3: OSC1 → COSM1 above,
+OSC2 → COSM2 below, → MOD → TVA. The path's own blocks never moved with the Type, so the strip said nothing of it.
+
+**Now.** `StructureFlow` (UiStructureFlow.h, .cpp) draws it left of the path strip's Structure label, a box a block
+(the path's names, OSC 1 … AMP, the manual's TVA being the path's AMP) filled in its block's colour (UiBlockColours,
+v658), the links in Look::dim on the pixels' middles. Its layout is made from `xtToneOrder` (XtToneMod.h), the order
+the tone renders in ("The Structure Types", v92, and XtSynthBlock.cpp's voiceRender), by one table of the order's steps: each
+step's block and the buffer it works on (OSC 1, COSM 1 and COSM 2 on the first, OSC 2 and COSM 2's Type 3 step on the
+second; MOD joins them). A step before MOD goes on its buffer's line, at its next column; MOD at the longer line's
+end, on the joined line; each step after it, and AMP last, on to its right. So the drawing can't say other than the
+sound, and the manual's charts are the check's second source. It is as wide as the Type of the most columns (five) at
+every Type, its right end a gap short of the label (`PathBar::structureLabel`, the label's own width now, where it
+was a fixed 64-pixel box 70 pixels left of the combo), its height the strip's: 762 to 1027 of the 1200, the label from
+1035. The chips grow with their lines; at their widest (each parameter they say set to the value that ends them
+furthest right, two passes) they end at 753, 9 pixels short of it. The path's refresh (each editor tick) repaints it when the parameter has moved
+(`StructureFlow::shown`, the Type it last repainted for).
+
+**The V-Synth's alone.** `PathBar::Mode`'s `flow`, set by `PathBar::vsynth()`. The VC-2's tone has a Structure (rom.4's
+ID 0x2d3, the same three values) but its path (+0x18) inlines Type 1's render and nothing calls through the three
+structure renders' table ({#vc2-tone-object}'s "Not reached"), so whatever its Structure the VC-2 plays OSC 2, OSC 1,
+the mix, COSM 1, the TVA. A drawing of three routings there would say what the VC-2 doesn't do.
+
+**The check** (`structureFlowChecks` and `vc2StructureFlowChecks`, EditorStructureFlowTest.cpp, in VSynthEmuEditorTest):
+each Type's boxes against the manual's charts written out as a table, a column and a line for each block of the path
+(the second source: the drawing's own layout comes from xtToneOrder); the lines top to bottom (OSC 1's, the joined, OSC
+2's) and the columns left to right, for every pair of boxes; with the parameter set to each Type and the path's refresh
+run, the flow repainted for it and drawn (a snapshot read back): each box's fill its block's colour, a link into each
+box past the first column and out of each but AMP; the flow inside the path, clear of the label, and clear of the chips
+as the editor opens and at their widest; none on the VC-2's path. The editor 8290/8290 (7969 before). With a folder the
+editor is drawn at each Type (synth-structure-1…3.png), and the three were looked at: each as the manual's chart. Plants
+(panel_muts.txt): the 16 new `editor-flow-` and the 3 that were in UiPath.cpp, 19 planted, 0 missed, each caught by
+its own check's line. mutate_tone.py and mutate_vc2.py --changed: none reached. verify.sh clean (fcheck as baseline,
+A/B 4/4 identical, every plugintest bit-identical, auval 767 and 1333 parameters).
 
 **The ask** (the user, 2026-12-09, after "Full verify, push": "when push is complete prepare it as a new release").
 The published v0.1.3 ({#release-0-1-3}, tag at 85b38b5) holds none of v680 to v693, which GitHub's master has had

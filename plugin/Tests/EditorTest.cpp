@@ -140,7 +140,7 @@ void eachPageAndBlock(SynthEditor& ed, const std::array<const char*, N>& pages, 
 }
 
 // Each page, and SYNTH with each block selected, into a folder; then the VC-2's editor's (v453; v499 its own)
-void snapshots(SynthEditor& ed, SynthEditor& vc2, const juce::File& dir, TestChecks& check) {
+void snapshots(SynthEditor& ed, SynthEditor& vc2, VSynthEmuProcessor& p, const juce::File& dir, TestChecks& check) {
     check(dir.createDirectory().wasOk(), "can't make " + dir.getFullPathName().toStdString());
     const auto shooter = [&](SynthEditor& of) {
         return [&](const juce::String& name) {
@@ -157,6 +157,7 @@ void snapshots(SynthEditor& ed, SynthEditor& vc2, const juce::File& dir, TestChe
         shoot("synth-view-" + views[v]);
     }
     ed.lower().showView(LowerPanel::View::selected);
+    structureFlowSnapshots(ed, p, dir, check);   // v695
 }
 
 // Every parameter with a control that has moved it, but those no editor has shown (the engine's three, unread and kept
@@ -246,6 +247,7 @@ int editorTest(const juce::File& rom, const juce::File& work, const juce::String
     learnChecks(l, ed, p, check);
     ringChecks(l, ed, p, check);
     colourChecks(ed, p, work, check);   // v658
+    structureFlowChecks(ed, p, check);   // v695
     check(!ed.vc2() && l.firstOf<Vc2SynthPage>([](Vc2SynthPage&) { return true; }) == nullptr,
           "the V-Synth's editor has the VC-2's pages");   // v499: its mode's alone
     patchBoxChecks(l, p, rom, work, check);   // its patches load their own controls into the processor
@@ -262,9 +264,10 @@ int editorTest(const juce::File& rom, const juce::File& work, const juce::String
     vc2Checks(vc2.l, vc2.ed, vc2.p, check, [&] { sizes(vc2.l, vc2.ed, check); });
     vc2TextChecks(vc2.ed, vc2.p, check);
     vc2ColourChecks(vc2.ed, vc2.p, check);   // v661
+    vc2StructureFlowChecks(vc2.ed, check);   // v695
     reached += coverage(vc2.l, PluginMode::vc2, check, rest[0] == "list");
     if (rest[0] != "list" && !rest.isEmpty())
-        snapshots(ed, vc2.ed, juce::File::getCurrentWorkingDirectory().getChildFile(rest[0]), check);
+        snapshots(ed, vc2.ed, p, juce::File::getCurrentWorkingDirectory().getChildFile(rest[0]), check);
     otherModesSession(p, vc2.p, check);   // the V-Synth's, its patch box's patch in it, into the VC-2's
     const int errors = l.errors + vc2.l.errors;
     check(errors == 0, std::to_string(errors) + " layout errors (said above)");
