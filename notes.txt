@@ -766,7 +766,10 @@ Release 0.1.4 prepared v694 (2026-12-09, on vc2-mode; the user's "when push is c
   HARDWARE_FIRMWARE.md {#release-0-1-4}): plugin/CMakeLists.txt's project() 0.1.4, release.yml's input hint 0.1.4,
   RELEASE_NOTES.md's "What's new in 0.1.4" (zones 2 to 16 edited, a Range Upper typed, Effects on by default, Start
   coarse and fine, the WAVE page's points in sight, NEXT NOTE, the MSM's MIDI CC, the COSM display's resonance peak).
-  Not pushed, release.yml not run, nothing published: each waits for the user's word.
+  Pushed on the user's "Push and run it": GitHub's master dce9643..22d5991, local master fast-forwarded; the push's
+  Windows VST3 run 48302718311 green. release.yml with 0.1.4, run 48302754620, every job green: a draft "V-Synth Emu
+  0.1.4", tag v0.1.4 at 22d5991, the macOS zip 30,293,184 bytes and the Windows VST3 zip 9,772,670; releasecheck.py
+  (selftest first) 2 zips, 0 misses, every build v694 22d5991, versions 0.1.4. Not published: waits for the user.
 An MSM track's index set before its Watches call back v693 (2026-12-08, on claude/cosm-reso; found by v692's
   verify.sh; HARDWARE_FIRMWARE.md {#msm-track-order}): the effects' panel's run crashed (exit 139) as its editor
   was made, EXC_BAD_ACCESS in MsmTrack::showRouting, called by the MIDI CC's Watch while it was made, before v691's

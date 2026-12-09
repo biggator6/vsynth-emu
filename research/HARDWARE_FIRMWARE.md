@@ -1577,6 +1577,18 @@ kKnobs, UiWaveEdit.cpp's -Wswitch, XtSynth.cpp's -Wfloat-equal) and two on one l
 (-Wshadow-uncaptured-local) [gap]. UiWaveEdit.cpp's -Wswitch (Point::current unhandled in `place`) is no fault: `nearest`, the only source of a
 drag's point, never gives Current.
 
+**The push and the run** (2026-12-09, the user's "Push and run it"). vc2-mode (22d5991: v693's push record and v694)
+pushed onto GitHub's master (dce9643..22d5991, ls-remote 22d5991), local master fast-forwarded. The push's Windows
+VST3 run 48302718311 green; dce9643's, 48301323738, cancelled by the workflow's own concurrency (cancel-in-progress)
+as 22d5991's started. release.yml with 0.1.4 on master, run 48302754620: every job green (version, macos, windows /
+build, draft); a draft release "V-Synth Emu 0.1.4", tag v0.1.4 at 22d5991, not a pre-release, with
+`V-Synth-Emu-0.1.4-macOS.zip` (30,293,184 bytes) and `V-Synth-Emu-0.1.4-Windows-VST3.zip` (9,772,670 bytes). The zips
+read by releasecheck.py (`--version 0.1.4 --rev 22d5991`, its selftest first: the planted window and string seen):
+2 zips, 0 misses; no firmware by name, size, bytes or strings (400 windows of 48 bytes from each of 3 images, 7
+strings); every binary's build v694 22d5991; the Mac binaries x86_64 and arm64, minos 11.0, the Windows ones PE32+
+x86-64 DLLs; each Info.plist's versions 0.1.4; the documents as 22d5991's, README.md its RELEASE_NOTES.md. Not
+published: waits for the user's word.
+
 ### An MSM track's index set before its Watches call back (2026-12-08, v693) {#msm-track-order}
 
 **Found** by v692's verify.sh: the effects' panel's run (TEST_FX_PANEL) crashed, exit 139, with nothing printed. Its
