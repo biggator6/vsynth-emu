@@ -1586,8 +1586,12 @@ build, draft); a draft release "V-Synth Emu 0.1.4", tag v0.1.4 at 22d5991, not a
 read by releasecheck.py (`--version 0.1.4 --rev 22d5991`, its selftest first: the planted window and string seen):
 2 zips, 0 misses; no firmware by name, size, bytes or strings (400 windows of 48 bytes from each of 3 images, 7
 strings); every binary's build v694 22d5991; the Mac binaries x86_64 and arm64, minos 11.0, the Windows ones PE32+
-x86-64 DLLs; each Info.plist's versions 0.1.4; the documents as 22d5991's, README.md its RELEASE_NOTES.md. Not
-published: waits for the user's word.
+x86-64 DLLs; each Info.plist's versions 0.1.4; the documents as 22d5991's, README.md its RELEASE_NOTES.md.
+
+**Published** (2026-12-09 13:11:11 UTC, the user's "Yes, publish it"; `gh release edit v0.1.4 --draft=false --latest`):
+https://github.com/biggator6/vsynth-emu/releases/tag/v0.1.4, not a pre-release, the repository's latest (0.1.3 before
+it); the tag v0.1.4 at 22d5991 (ls-remote). Without sign-in the page and both zips answer HTTP 200, the zips at their
+sizes (30,293,184 and 9,772,670 bytes).
 
 ### An MSM track's index set before its Watches call back (2026-12-08, v693) {#msm-track-order}
 
