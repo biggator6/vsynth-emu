@@ -4665,3 +4665,28 @@ Round-2 recordings.  First build-out after that: real-time granular port
   left not after a reload, the controls' one-block wait for a move unreachable by a test, host automation acting on
   the panel's zone. Found and not chased: v681's xt_tone at 400 cases, seed 2024, differs in Playback Mode [gap].
 - On claude/zone-edit, 0ad3e6c. Not merged into vc2-mode (the whole tone list first), not pushed.
+
+### Session 39 (2026-12-08) — v687 to v691: the UI list before the next release
+
+- The user brought a list of UI improvements to plan and make before the next GitHub release, and answered four
+  questions: the handles "seem to work, but disappear when zoomed into the wave"; Start as a Coarse and a Fine control;
+  controls for which event the next note plays; the MSM's MIDI CC into the plugin's MIDI learn. v686 (a Range Upper
+  typed) was finished by the zone session in the meantime.
+- v687 ({#effects-default-on}): Effects on by default in both builds, a saved session keeping its own. v688
+  ({#start-coarse-fine}): the WAVE page's Start as Start (across the wave) and Fine (a sample a pixel), both typed.
+  v689 ({#points-in-sight}): the wheel on a handle zooms about it, and a point off the window is marked at its edge, a
+  press bringing it back; red first on the user's report. v690 ({#next-note}): NEXT NOTE, the step a STEP note plays
+  (first, back, forward, Current), and in EVENT the key for Current's step. v691 ({#msm-midi-cc}): each MSM track's
+  MIDI CC, the track off its destination and its term into MIDI learn; the instrument's parameters 763 to 767.
+- Also: mutate_tone.py runs 10 plants at once (a tenth of the list at 8, 10 and 12 workers: 840, 757 and 737 s; the
+  user chose 10, v686 continued).
+- Found on the way, each measured: verify.sh's `checkTest` showed a test's last line only, hiding msmplugin's and zone
+  switch's failures behind "zone project: 9/9" (now named and kept, with checktest_test.sh; workflow-bugs.md, fixed);
+  the tests that compare with a reference with no chip had relied on Effects off; placement-law refused a log named
+  `*_test.log` in build/tools (marked wrong; a kit patch needs the user's yes) [gap]; a plant line with `||` unescaped
+  split silently and was left out of a run picked by file (workflow-bugs.md) [gap]; PluginTest.cpp (1543 lines, its
+  main 815 statements) took v687's changes with no line added.
+- Left as said: NEXT NOTE offers a SOLO wave's steps with Vari off, which plays on the linear player [gap]; a patch's
+  load leaves the MSM's MIDI CC as it was (the plugin's, like the Effects switch).
+- On claude/zone-edit, eb37937, v682 to v691 unmerged: the whole tone list and the VC-2 lists the changes reach before
+  the merge, verify.sh --full before a push. Not pushed.
