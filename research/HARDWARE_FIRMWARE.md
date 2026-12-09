@@ -1585,6 +1585,11 @@ runs 7969/7969.
   7/7, editor 7969/7969, vc2play 137/137, patch apply 0 failed, checktest 2 cases, auval 767 and 1333, exit 0;
   the installed plugin this tree's. The effects' panel's run 8 times more: 8 clean, no crash report.
 
+**Merged into vc2-mode** (2026-12-09, the user's "Yes, run and merge" of 2026-12-08): the whole tone list on the
+branch's tree (2eb6762, v692, v693 and the README): planted 1200, missed 0, errors 0, at 10 workers in 5238 s. No
+VC-2 list's plant reaches v692's or v693's files (`mutate_vc2.py --changed vc2-mode`: none). vc2-mode fast-forwarded
+2085500 → 2eb6762. Not pushed: GitHub's master and local master at 85b38b5.
+
 ### A COSM display's resonance drawn as a peak (2026-12-08, v692) {#cosm-reso-peak}
 
 **The ask** (the user, 2026-12-08, before the next push): "The COSM display when showing filter curve.. the Q
