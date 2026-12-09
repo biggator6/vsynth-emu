@@ -1589,6 +1589,11 @@ the controller, nothing leaving the plugin. Not the XT's: its tracks have 72 des
 - verify.sh clean: A/B 4/4 identical, every plugintest bit-identical, restore 7/7, editor 7952/7952, vc2play 137/137,
   patch apply 0 failed, checktest 2 cases, auval 767 and 1333 parameters, exit 0; the installed plugin this tree's.
 
+**Merged into vc2-mode** (2026-12-08, the user's "Yes, run and merge"): the whole tone list on v691's tree (8e4b491):
+planted 1200, missed 0, errors 0, at 10 workers in 5191 s. No VC-2 list's plant reaches v682's to v691's files
+(`mutate_vc2.py --changed vc2-mode`: none). vc2-mode fast-forwarded 2cc82e4 → 8e4b491 (v682 to v691 and their
+records). Not pushed: GitHub's master and local master at 85b38b5.
+
 ### Which step the next note plays: the WAVE page's NEXT NOTE (2026-12-08, v690) {#next-note}
 
 **The ask:** the user's UI list for the next release: "return to zero or event forward/back when editing events in

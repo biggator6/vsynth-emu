@@ -769,7 +769,9 @@ MIDI CC as a Multi Step Modulator destination v691 (2026-12-08, on claude/zone-e
   block its term goes to MIDI learn as 64 + the term (send). The MSM page's MIDI CC row, the Destination faint. Not
   the XT's; patches keep the XT destination. Checks: MsmCcPluginTest.cpp (7), routingShown (the editor 7952/7952).
   xt_tone and xt_msm 0 different. Plants: 8 new and 24 others caught; mutate_tone.py --changed 2 caught. verify.sh
-  clean, verify_test.sh passed. Not merged, not pushed.
+  clean, verify_test.sh passed. Merged into vc2-mode with v682–v690 on the user's "Yes, run and merge": the whole
+  tone list on 8e4b491 (planted 1200, missed 0, errors 0), no VC-2 plant reached; vc2-mode fast-forwarded 2cc82e4 →
+  8e4b491. Not pushed.
 Which step the next note plays v690 (2026-12-08, on claude/zone-edit; the user's UI list, "return to zero or event
   forward/back when editing events in step or event mode"; HARDWARE_FIRMWARE.md {#next-note}): NEXT NOTE in the WAVE
   page's POINTS card (UiNextEvent.cpp): in STEP "Plays step 4 of 12" with |<, <, >, Current, each asking through
