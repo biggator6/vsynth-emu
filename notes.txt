@@ -772,7 +772,11 @@ An MSM track's index set before its Watches call back v693 (2026-12-08, on claud
   user's "Yes, run and merge": the whole tone list on 2eb6762 (planted 1200, missed 0, errors 0), no VC-2 plant
   reached; vc2-mode fast-forwarded 2085500 → 2eb6762. verify.sh --full before the push: every check held but
   winincludes, "plugin/Tests/EditorCosmCurveTest.cpp: std::distance without <iterator>" (v692's file, the Windows
-  build's check); now included: winincludes 807 of 807 files, VSynthEmuEditorTest built. Not pushed.
+  build's check); now included: winincludes 807 of 807 files, VSynthEmuEditorTest built (dce9643).
+  Pushed 2026-12-09 on the user's "Full verify, push": verify.sh --full on d5f88a7 (fcheck as baseline, 193 of 193
+  sections; A/B 4/4 identical; every plugintest bit-identical; every test, the editor 7969/7969; winiter 442/442;
+  auval 767 and 1333) but winincludes, fixed in dce9643 and run again (807/807); GitHub's master 85b38b5..dce9643,
+  ls-remote dce9643, local master fast-forwarded; the push's Windows VST3 run 48301323738 started.
 A COSM display's resonance drawn as a peak v692 (2026-12-08, on claude/cosm-reso; the user's "the Q (resonance)
   value seems to do the opposite"; HARDWARE_FIRMWARE.md {#cosm-reso-peak}): responseAt's Q² was 0.3 + 4 × (1 − the
   knob), falling as it rose; now 0.5 + 3.4 × the resonance, flat at 0, a peak at the corner at its top. A face's
