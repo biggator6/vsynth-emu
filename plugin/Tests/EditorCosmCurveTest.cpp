@@ -11,6 +11,7 @@
 #include "../Source/UiVc2Kinds.h"
 #include "../Source/UiVc2SynthPage.h"
 #include <algorithm>
+#include <iterator>
 #include <ranges>
 #include <span>
 #include <vector>
