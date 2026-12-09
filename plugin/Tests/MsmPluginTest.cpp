@@ -25,6 +25,7 @@ constexpr double kRate = 48000.0;
 constexpr int kBlock = 480;                   // 10 ms
 constexpr int kKey = 60;
 constexpr int kMsmParams = kXtMsmLastId - kXtMsmFirstId + 1;
+constexpr float kKeySyncPart = 1.0f;          // Key Sync's PART, its default
 using Knob = std::pair<const char*, float>;
 
 // The plugin's ID and name the test expects for an XT ID, by its own reading of the scheme: the firmware's name, but the
@@ -49,8 +50,9 @@ void msmAgainstFirmware(TestChecks& check, VSynthEmuProcessor& p, const juce::Fi
     Firmware fw(rom);
     check(fw.text.ok(), "the firmware's text routine should run");
     const auto& list = p.getParameters();
-    // the V-Synth's processor's last parameters (the VC-2's after them from v451, in their own processor from v499)
-    const int first = list.size() - VSynthEmuProcessor::kAfterZones - kXtZones - kMsmParams;
+    // the V-Synth's processor's last parameters (the VC-2's after them from v451, in their own processor from v499), but
+    // External In's two and (v691) the tracks' MIDI CC, appended after them
+    const int first = list.size() - PluginMsmCc::kTracks - VSynthEmuProcessor::kAfterZones - kXtZones - kMsmParams;
     for (int id = kXtMsmFirstId; id <= kXtMsmLastId; ++id) {
         auto* prm = dynamic_cast<juce::RangedAudioParameter*>(list[first + id - kXtMsmFirstId]);
         const juce::String want = expectedId(id);
@@ -166,10 +168,7 @@ void msmHeard(TestChecks& check, const juce::File& rom) {
         VSynthEmuProcessor p;
         effectsOff(p);   // v687: against XtSynth, which has no chip
         p.setRomFile(rom);
-        const Knob knobs[] = { { "oscType", 0 }, { "ampAttack", 0 }, { "ampRelease", 0 },
-                               { "msmSwitch", on ? 1.0f : 0.0f }, { "msm1Grid", 0 } };
-        for (const auto& [id, v] : knobs) setParam(p, id, v);
-        for (int s = 1; s <= 16; ++s) setParam(p, "msm1Step" + juce::String(s), s % 2 ? 0.0f : 63.0f);
+        msmSawSetUp(p, on, kKeySyncPart);
         return noteAgainstSynth(p, Run {});
     };
     const Played on = withMsm(true), off = withMsm(false);
@@ -232,6 +231,13 @@ void msmStoppedByPatch(TestChecks& check, const juce::File& rom, const MsmPatch&
 }
 
 } // namespace
+
+void msmSawSetUp(VSynthEmuProcessor& p, bool on, float keySync) {
+    const Knob knobs[] = { { "oscType", 0 }, { "ampAttack", 0 }, { "ampRelease", 0 }, { "msmSwitch", on ? 1.0f : 0.0f },
+                           { "msmKeySync", keySync }, { "msm1Grid", 0 } };
+    for (const auto& [id, v] : knobs) setParam(p, id, v);
+    for (int s = 1; s <= 16; ++s) setParam(p, "msm1Step" + juce::String(s), s % 2 ? 0.0f : 63.0f);
+}
 
 int msmPluginTest(const juce::File& rom, const juce::File& work) {
     TestChecks check { "msmplugin" };

@@ -1546,6 +1546,49 @@ stage time (+0x6c) and the onset level (+0x58).
 - the TVA's level, pan and LFO terms (the plugin uses level 1, centre pan,
   no LFO; velocity stays a linear gain). (Done in v114.)
 
+### MIDI CC as a Multi Step Modulator destination (2026-12-08, v691) {#msm-midi-cc}
+
+**The ask:** the user's UI list for the next release: "multi step modulator - add MIDI CC as destination so it can be
+mapped to any parameter with midi learn". Their choice of two: into the plugin's MIDI learn, as if the DAW had sent
+the controller, nothing leaving the plugin. Not the XT's: its tracks have 72 destinations, all of the sound.
+
+**The design** (PluginMsmCc.cpp):
+- Each track's MIDI CC is a plugin parameter, msm1MidiCc … msm4MidiCc ("MSM Track n MIDI CC": OFF, CC 1…127),
+  appended after every other so a host's list keeps its places; the instrument's parameters 763 to 767. Not in a
+  patch: an XT patch holds the 72 destinations alone, so the patch, its zones' kept sets and its save keep the track's
+  XT destination, and a patch's load leaves the MIDI CC as it was (the plugin's, like the Effects switch).
+- A track given a controller goes to the synth with no destination: `kXtMsmCcDest` (72, past the list), set at the
+  synth's door alone (`routed`, in processBlock's setControls), never in `xtControls`, which the zones and saves read.
+  No converter asks for destination 72's term, so the track runs as the patch has it (its clock, Key Sync, steps) and
+  moves nothing of the sound; its term is its step's value, the coarse tunes' curve not taken (`termOf` applies it by
+  destination). The firmware's settings never hold 72, so the ports compare as before: xt_tone and xt_msm 0 different.
+- After each block the synth plays, each running track on a controller sends 64 + its term (1…127 for −63…+63) into
+  MIDI learn (`PluginMidiLearn::take`) when it changes: a parameter learnt to it moves over its whole range, one being
+  learnt learns it. A track stopped (or off, or the MSM not running) sends nothing, so what it moved stays where it was
+  left. `XtSynth::msmState` gives the tracks' terms; `PluginMidiIn` owns the router.
+- The MSM page's track card: a ninth row, MIDI CC (a box, by the parameter's ID); while a controller takes the track,
+  its Destination box is faint, as the steps past its End Point are, its tooltip "MIDI CC n takes this track from it".
+
+**The checks:**
+- MsmCcPluginTest.cpp (`msmcc`, in VSynthEmuArpPluginTest): the four parameters last, in order; the analog saw held,
+  the MSM on (msmSawSetUp, made of msmHeard's set-up), track 1 at quarters stepping 0 and +63 by turns, its Destination
+  the patch's coarse tune, on CC 20, MIDI learn armed on the patch TVA's Level: the controller learnt, the Level taking
+  64 and 127 alone, the Destination's term 0 the whole while, the controls keeping Destination 0; on no controller the
+  term moving (to the coarse curve's value) and the Level left at 127; under Key Sync PART, let go on a +63 step, the
+  Level left at 127 once the MSM stopped. 7 checks.
+- EditorPagesTest.cpp's `routingShown`: track 1 on CC 20, its Destination faint with the tooltip; off, whole again.
+  The editor 7952/7952, 2083 of 2100 parameters with a control (the V-Synth's 767).
+- The checks that find their parameters by counting back from the list's end skip the four (msmplugin, zoneplugin:
+  9217/9217 and 2156/2156 as before); `Vc2ParamPluginTest`'s count of the V-Synth's parameters 767, its last
+  msm4MidiCc; verify.sh's auval line 767 (verify_test.sh passed).
+- xt_tone at 400 cases seed 2024 and xt_msm's 300: 0 different.
+- Plants: 8 new (`msmcc-`: a track on a controller left on its Destination; the routing in the controls; nothing sent;
+  the term unshifted; a stopped track sending; the parameters unmade; `editor-msmcc-`: no MIDI CC row; the Destination
+  never faint), each caught by its own check; the 24 others of the files changed caught; `mutate_tone.py --changed` 2
+  caught; `mutate_vc2.py --changed` none.
+- verify.sh clean: A/B 4/4 identical, every plugintest bit-identical, restore 7/7, editor 7952/7952, vc2play 137/137,
+  patch apply 0 failed, checktest 2 cases, auval 767 and 1333 parameters, exit 0; the installed plugin this tree's.
+
 ### Which step the next note plays: the WAVE page's NEXT NOTE (2026-12-08, v690) {#next-note}
 
 **The ask:** the user's UI list for the next release: "return to zero or event forward/back when editing events in

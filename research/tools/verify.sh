@@ -88,10 +88,10 @@ bash "$D/checktest_test.sh" || rc=1
 bash "$D/buildid_test.sh" || rc=1
 [ $BUILT = 1 ] && { bash "$D/buildid.sh" || rc=1; }
 # The AUs as a host sees them, the instrument and (v461) the effect build: the run fails unless auval succeeds and says so,
-# and (v499, PluginMode.h) each publishes its own mode's parameters: the instrument the V-Synth's 763, the effect build
-# the Effects switch and the VC-2's 1332
+# and (v499, PluginMode.h) each publishes its own mode's parameters: the instrument the V-Synth's 767 (763, and from v691
+# the MSM's four MIDI CC), the effect build the Effects switch and the VC-2's 1332
 if [ $BUILT = 1 ]; then
-    for au in "aumu VsEm Gato 763" "aumf VsEf Gato 1333"; do
+    for au in "aumu VsEm Gato 767" "aumf VsEf Gato 1333"; do
         read -r type sub maker want <<< "$au"
         o=$(auval -v "$type" "$sub" "$maker" 2>&1) || rc=1
         n=$(echo "$o" | sed -n 's/^# # # \([0-9]*\) Global Scope Parameters:.*/\1/p' | head -1)

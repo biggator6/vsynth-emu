@@ -4,7 +4,7 @@
 #include <algorithm>
 #include <utility>
 
-PluginMidiIn::PluginMidiIn(juce::AudioProcessorValueTreeState& state) : edits(state) {
+PluginMidiIn::PluginMidiIn(juce::AudioProcessorValueTreeState& state) : edits(state), msmCc(state) {
     stored_.fill(-1);
     // Each the patch's value as the parameter holds it: MONO 0 and POLY 1 as Mono/Poly's choices, the switch 0 and 1
     const std::pair<int, const juce::String*> kStored[] = {

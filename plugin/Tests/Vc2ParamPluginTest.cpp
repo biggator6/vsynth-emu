@@ -21,7 +21,8 @@
 
 namespace {
 
-constexpr int kVSynthParams = 763;   // the V-Synth's parameters, as v207 left them (before the VC-2's until v499)
+// the V-Synth's parameters: 763 as v207 left them (before the VC-2's until v499), and v691's four MIDI CC after them
+constexpr int kVSynthParams = 767;
 constexpr int kVc2First = 1;         // the VC-2's processor's before the set: the Effects switch (v499)
 constexpr int kAgreed = 1332;        // the user's scope (2026-11-21): a patch's zones 1 and 2 and the system's
 constexpr const char* kRom4 = "V-SynthXT.rom.4.bin";
@@ -130,13 +131,14 @@ bool textsAsRom4(juce::RangedAudioParameter& r, int id, const Rom4Range& want) {
 }
 
 // Each parameter of the set on the VC-2's processor `p`: rom.4's name, range, default and text.  v499: its list the
-// Effects switch and the set; the V-Synth's processor's its 763 alone, the last External In Source as v207 left it
+// Effects switch and the set; the V-Synth's processor's its own alone (763 to v690, 767 from v691, the last the MSM's
+// track 4 MIDI CC)
 void eachAgainstRom4(TestChecks& check, VSynthEmuProcessor& p) {
     const VSynthEmuProcessor synth(PluginMode::vsynth);
     const auto& own = synth.getParameters();
     const auto* last = own.isEmpty() ? nullptr : dynamic_cast<juce::RangedAudioParameter*>(own.getLast());
-    check(own.size() == kVSynthParams && last && last->paramID == "fxExtInSource",
-          "the V-Synth's processor should have its 763 alone, the last External In Source");
+    check(own.size() == kVSynthParams && last && last->paramID == PluginMsmCc::idOf(PluginMsmCc::kTracks - 1),
+          "the V-Synth's processor should have its 767 alone, the last MSM Track 4 MIDI CC (v691)");
     const auto& params = p.getParameters();
     check(params.size() == kVc2First + kAgreed, "the VC-2's processor should have the Effects switch and the VC-2's");
     const auto* first = params.isEmpty() ? nullptr : dynamic_cast<juce::RangedAudioParameter*>(params[0]);

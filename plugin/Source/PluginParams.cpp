@@ -40,6 +40,7 @@ VSynthEmuProcessor::createParameterLayout(PluginMode mode) {
     addMsmParams(params);   // PluginMsm.cpp, v193: the same
     addZoneParams(params);  // PluginZones.cpp, v195: the same
     addExtInParams(params); // PluginExtIn.cpp, v206: the same; the VC-2's after it until v499
+    PluginMsmCc::addParams(params);   // v691: the MSM's tracks' MIDI CC, appended, so every other keeps its place
     return { params.begin(), params.end() };
 }
 

@@ -134,7 +134,11 @@ a knob a cell (64) and a box or a switch two, a row as high as its tallest (`Con
 
 - **MODULATION:** the Multi Step Modulator's card down the left (640 wide): its switch, Key Sync and a tab for each track,
   then the chosen track, made for each track by index (`msmTrackFwId`): its eight settings as a grid, and its 16 steps as
-  upright bars to drag, in `mod`, filled from 0, the steps past its End Point faint. Down the right, the Matrix's card:
+  upright bars to drag, in `mod`, filled from 0, the steps past its End Point faint. v691 (the user's UI list: "add MIDI
+  CC as destination so it can be mapped to any parameter with midi learn"): after the eight settings a ninth, MIDI CC
+  (OFF, CC 1…127, the plugin's own parameter, not the patch's); while a controller takes the track its Destination box
+  is faint, as the steps past the End Point are, its tooltip "MIDI CC n takes this track from it". Down the right, the
+  Matrix's card:
   its eight Controls as rows under the columns' names (Source; Destination 1 and Sens 1; Destination 2 and Sens 2), a row
   made for each Control by index; and the controller assigns' card, the twelve boxes by the processor's names.
 - **PLAY:** the arpeggio's card and its pattern's down the left; portamento, keys (Voices, Legato, Octave), tune (Coarse,

@@ -32,7 +32,8 @@ void VSynthEmuProcessor::processBlock(juce::AudioBuffer<float>& buffer,
         // v683: a zone switch's move taken first, then its parameters, as setControls has always come before the block;
         // they wait a block if the synth can't take it yet, so no block plays them on the zone left
         if (synth_.zonesTaken() != zones_.moves.load()) synth_.takeHandOver();
-        if (synth_.zonesTaken() == zones_.moves.load()) synth_.setControls(xtControls());
+        if (synth_.zonesTaken() == zones_.moves.load())   // v691: a track on MIDI CC on no destination, here alone
+            synth_.setControls(midi_.msmCc.routed(xtControls()));
         synth_.useBusSink(midi_.edits.read(reads_.fxOn) >= 0.5f);   // looked up once, as the controls are (v664)
         // The host's transport, for Clock Source HOST (a host with none, as the Standalone was until v650: the Patch
         // Tempo stands)
@@ -56,6 +57,7 @@ void VSynthEmuProcessor::processBlock(juce::AudioBuffer<float>& buffer,
         takeFromEditor([this](const juce::MidiMessage& m) { toSynth(m); });   // the editor's, at the block's start (v201)
         playMidi(buffer, host, numIn, L, R);   // the host's at their frames, the input's spans between (v207)
         modView_.take(synth_);                  // v464: the newest note's sums, for the knobs' rings
+        midi_.msmCc.send(synth_.msmState(), midi_.learn);   // v691: the MSM's tracks on MIDI CC, into MIDI learn
         if (numOut == 1) for (int i = 0; i < numSamples; ++i) L[i] = 0.5f * (L[i] + R[i]);
         return;
     }

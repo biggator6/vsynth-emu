@@ -762,6 +762,14 @@ xt_cosm's check out of XtCosm.cpp v675 (2026-12-07, on claude/v665-cleanup; the 
   (1196 planted, 0 missed, 0 errors) and vc2-mode fast-forwarded to v674 (09a5f34), the tree verify.sh passed at
   v674. The kit's hooks patched on the way, on the user's word: KWB-169 (lesson-checks, a moved line hit twice) and
   KWB-170 (code-shape, template-law, once-only: moved code cut into parts stands), workflow-bugs.md.
+MIDI CC as a Multi Step Modulator destination v691 (2026-12-08, on claude/zone-edit; the user's UI list, "add MIDI CC
+  as destination so it can be mapped to any parameter with midi learn"; HARDWARE_FIRMWARE.md {#msm-midi-cc}): each
+  track's MIDI CC (msm1MidiCc … msm4MidiCc, OFF or CC 1…127, appended; the instrument's parameters 767); a track on one
+  goes to the synth on no destination (kXtMsmCcDest, at the synth's door alone, PluginMsmCc::routed), and after each
+  block its term goes to MIDI learn as 64 + the term (send). The MSM page's MIDI CC row, the Destination faint. Not
+  the XT's; patches keep the XT destination. Checks: MsmCcPluginTest.cpp (7), routingShown (the editor 7952/7952).
+  xt_tone and xt_msm 0 different. Plants: 8 new and 24 others caught; mutate_tone.py --changed 2 caught. verify.sh
+  clean, verify_test.sh passed. Not merged, not pushed.
 Which step the next note plays v690 (2026-12-08, on claude/zone-edit; the user's UI list, "return to zero or event
   forward/back when editing events in step or event mode"; HARDWARE_FIRMWARE.md {#next-note}): NEXT NOTE in the WAVE
   page's POINTS card (UiNextEvent.cpp): in STEP "Plays step 4 of 12" with |<, <, >, Current, each asking through

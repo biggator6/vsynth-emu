@@ -797,3 +797,15 @@ editor-next-unread|    for (int k = 0; k < kOscs; ++k) steps_[k].store(s.stepCou
 editor-next-no-steps|        if (e->vpno[(size_t)i] < s.played.size()) s.steps.push_back(s.played[e->vpno[(size_t)i]]);|        ;|plugin/Source/PluginWaveEvents.cpp|layout
 editor-next-event-c4|kFirstKey + stepOf(view_.current())|kFirstKey|plugin/Source/UiNextEvent.cpp|layout
 editor-next-usable-always|    for (auto& b : buttons_) b->setEnabled(mode == kStepMode && n > 0);|    for (auto& b : buttons_) b->setEnabled(n > 0);|plugin/Source/UiNextEvent.cpp|layout
+# v691: the MSM's tracks to MIDI CC (PluginMsmCc; MsmCcPluginTest.cpp, kind arpplugin; EditorPagesTest.cpp's
+# routingShown, kind layout): a track on a CC left on its Destination; the routing in the controls, not at the synth's
+# door; nothing sent; the term sent unshifted; a stopped track sending; the four parameters not made; no MIDI CC row on
+# the page; the Destination never faint.
+msmcc-unrouted|        if (controllerOf(t) != 0) c.msm.track[t].dest = kXtMsmCcDest;|        ;|plugin/Source/PluginMsmCc.cpp|arpplugin
+msmcc-routed-in-controls|    readMsmControls(c, r);     // PluginMsm.cpp, v193|    readMsmControls(c, r);     // PluginMsm.cpp, v193\n    c = midi_.msmCc.routed(c);|plugin/Source/PluginControlsRead.cpp|arpplugin
+msmcc-unsent|        midi_.msmCc.send(synth_.msmState(), midi_.learn);   // v691: the MSM's tracks on MIDI CC, into MIDI learn|        ;|plugin/Source/PluginProcess.cpp|arpplugin
+msmcc-uncentred|        const int value = std::clamp(kCentre + (int)track.out, 0, kControllers);|        const int value = std::clamp((int)track.out, 0, kControllers);|plugin/Source/PluginMsmCc.cpp|arpplugin
+msmcc-sends-stopped|        if (cc == 0 \|\| !msm.running \|\| track.on == 0 \|\| track.stopped()) continue;|        if (cc == 0) continue;|plugin/Source/PluginMsmCc.cpp|arpplugin
+msmcc-params-unmade|    PluginMsmCc::addParams(params);   // v691: the MSM's tracks' MIDI CC, appended, so every other keeps its place|    ;|plugin/Source/PluginParams.cpp|arpplugin
+editor-msmcc-no-row|    rows.push_back({ PluginMsmCc::idOf(track), "MIDI CC" });   // v691|    ;|plugin/Source/UiMsm.cpp|layout
+editor-msmcc-never-faint|    dest->setAlpha(cc == 0 ? 1.0f : kFaint);|    dest->setAlpha(1.0f);|plugin/Source/UiMsm.cpp|layout

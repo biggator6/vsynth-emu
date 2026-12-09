@@ -1,7 +1,8 @@
 #pragma once
 // The Multi Step Modulator on the MODULATION page (research/UI_DESIGN.md, "The pages"; UI step 4): its switch and Key
 // Sync, a tab for each track, and the chosen track.  A track is made for each by index (msmTrackFwId): its eight
-// settings as a ControlGrid, and its 16 steps as upright bars to drag, those past its End Point dimmed.
+// settings as a ControlGrid, and its 16 steps as upright bars to drag, those past its End Point dimmed.  v691: and its
+// MIDI CC (PluginMsmCc) after them, the Destination faint while a controller takes the track, its tooltip saying so.
 #include "UiBars.h"
 #include "UiControlGrid.h"
 #include "UiTabs.h"
@@ -14,14 +15,19 @@ class MsmTrack : public juce::Component {
 public:
     MsmTrack(Controls::State& state, int track);
     static constexpr int kSettings = 8, kSteps = 16;
-    int made() const { return settings_.made() + steps_.made(); }   // 24 with every ID found
+    static constexpr int kRouting = 1;   // v691: the MIDI CC, after the XT's settings
+    int made() const { return settings_.made() + steps_.made(); }   // 25 with every ID found
+    juce::Component* destination() const;   // v691: its Destination's box, faint while a MIDI CC takes the track
     void resized() override;
 
 private:
     ControlGrid settings_;
     UprightBars steps_;   // each its number under it (UiBars.h, v453)
     Watch end_;           // the End Point, past which the steps are dimmed
+    Watch cc_;            // v691: the MIDI CC, which takes the track from its Destination
+    const int track_;
     void dimPast();
+    void showRouting();
 };
 
 class MsmView : public juce::Component {

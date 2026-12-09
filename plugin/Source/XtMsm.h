@@ -34,6 +34,9 @@ struct XtMsmSettings {
 // End Point, Direction, Zone, Destination, Step 1…16 (0x4ef, after them, is a dummy).  The setting an ID is, nullptr for
 // none; xtMsmValue its value, 0 for none.  The destinations are 72.
 constexpr int kXtMsmFirstId = 0x48d, kXtMsmLastId = 0x4ee, kXtMsmTrackIds = 24, kXtMsmDests = 72;
+// v691, not the XT's: the destination of a track the plugin sends to MIDI CC (PluginMsmCc): past the list, so no
+// converter asks for its term and the track moves nothing of the sound; the firmware's settings never hold it
+constexpr int kXtMsmCcDest = kXtMsmDests;
 int* xtMsmField(XtMsmSettings& s, int id);
 int xtMsmValue(XtMsmSettings s, int id);
 

@@ -4,6 +4,7 @@
 // "rom.2's MIDI paths"), each onto its parameter through PluginMidiEdits, so the control and the host follow.
 #include "PluginMidiEdits.h"
 #include "PluginMidiLearn.h"
+#include "PluginMsmCc.h"
 #include "XtMidiEdits.h"
 #include <juce_audio_processors/juce_audio_processors.h>
 #include <array>
@@ -14,6 +15,7 @@ public:
     explicit PluginMidiIn(juce::AudioProcessorValueTreeState& state);
     PluginMidiEdits edits;
     PluginMidiLearn learn { edits };   // v463: MIDI learn's map
+    PluginMsmCc msmCc;                 // v691: the Multi Step Modulator's tracks into the map as controllers
 
     // Audio thread, at a block's start: the host's block with the controllers the learn map takes (one being learnt, one
     // learnt) taken out, each learnt or onto its parameter, the plugin's alone (v463, d-3), and with `patchEdits` (the

@@ -27,6 +27,19 @@ juce::String trackPrefix(int t) {
     return sharedPrefix(msmParamId(msmTrackFwId(t, 0)), msmParamId(msmTrackFwId(t, 1)));
 }
 
+// v691: a track's Destination faint while a MIDI CC takes it, its tooltip naming the controller, and whole again
+void routingShown(VSynthEmuProcessor& p, MsmTrack& track, TestChecks& check) {
+    constexpr float kCc = 20.0f;
+    auto* dest = dynamic_cast<Field*>(track.destination());
+    if (dest == nullptr) return check(false, "MSM track 1: no Destination box");
+    setParam(p, PluginMsmCc::idOf(0), kCc);
+    check(dest->getAlpha() < 1.0f && dest->box().getTooltip().contains("MIDI CC 20"),
+          "MSM track 1: on MIDI CC 20, the Destination should be faint and say why");
+    setParam(p, PluginMsmCc::idOf(0), 0.0f);
+    check(juce::exactlyEqual(dest->getAlpha(), 1.0f) && dest->box().getTooltip().isEmpty(),
+          "MSM track 1: off MIDI CC, the Destination should be whole again");
+}
+
 // The every-instance passes of MODULATION: each MSM track, each Matrix Control, their controls all made and moving
 // their own parameters alone; the assigns all made
 void modulation(LayoutCheck& l, SynthEditor& ed, TestChecks& check) {
@@ -35,11 +48,12 @@ void modulation(LayoutCheck& l, SynthEditor& ed, TestChecks& check) {
     for (int t = 0; t < MsmView::kTracks; ++t) {
         page->msm().showTrack(t);
         const juce::String where = "MSM track " + juce::String(t + 1);
-        check(page->msm().track(t).made() == MsmTrack::kSettings + MsmTrack::kSteps,
+        check(page->msm().track(t).made() == MsmTrack::kSettings + MsmTrack::kRouting + MsmTrack::kSteps,
               (where + " misses a control").toStdString());
         l.check(where);
         movesOwn(l, page->msm().track(t), where, { trackPrefix, MsmView::kTracks, t }, check);
     }
+    routingShown(l.p, page->msm().track(0), check);   // v691, on the template's first track
     page->msm().showTrack(0);
     const auto control = [](int m) { return VSynthEmuProcessor::matrixParamId(m, ""); };
     for (int m = 0; m < Matrix::kControls; ++m) {

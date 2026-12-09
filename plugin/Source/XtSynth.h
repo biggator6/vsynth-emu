@@ -97,6 +97,7 @@ public:
     // Any thread: a patch came (VSynthEmuProcessor::loadPatch), so the Multi Step Modulator stops and reads it at the next
     // setControls (0x894d9950), where an edit of its section reads it without stopping it (0x894d9b20)
     void msmPatch() { msmPatchDue.store(true, std::memory_order_relaxed); }
+    const XtMsm& msmState() const { return msm; }   // audio thread, v691: its tracks' terms for MIDI CC (PluginMsmCc)
     void render(float* left, float* right, int n);
 
 private:

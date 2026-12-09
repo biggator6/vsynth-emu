@@ -36,7 +36,7 @@ void splitsAgainstFirmware(TestChecks& check, VSynthEmuProcessor& p, const juce:
     Firmware fw(rom);
     check(fw.text.ok(), "the firmware's text routine should run");
     const auto& list = p.getParameters();
-    const int after = VSynthEmuProcessor::kAfterZones, end = list.size();
+    const int after = VSynthEmuProcessor::kAfterZones, end = list.size() - PluginMsmCc::kTracks;   // v691's after them
     for (int z = 0; z < kXtZones; ++z) {
         auto* prm = dynamic_cast<juce::RangedAudioParameter*>(list[end - after - kXtZones + z]);
         check(prm && prm->paramID == Params::zoneUpperId(z), "zone " + std::to_string(z + 1) + "'s split in its place");

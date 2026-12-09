@@ -1,6 +1,7 @@
 // The Multi Step Modulator on the MODULATION page (UiMsm.h; UI step 4)
 #include "UiMsm.h"
 #include "PluginMsm.h"
+#include "PluginMsmCc.h"
 #include "UiLook.h"
 #include "XtMsm.h"
 
@@ -8,6 +9,8 @@ namespace {
 
 constexpr int kTopH = Field::kHeight, kSwitchW = 84, kKeySyncW = 120;
 constexpr int kEndPoint = 4;   // the End Point among a track's settings
+constexpr int kDestination = 7;   // and the Destination (v691)
+constexpr float kFaint = 0.35f;   // a setting the track doesn't follow, as the steps past its End Point
 // A track's eight settings' names, in the XT's order of their IDs (msmTrackFwId's 0…7)
 const char* const kSettingNames[MsmTrack::kSettings] = { "On", "Loop", "Type", "Grid", "End Point", "Direction", "Zone",
                                                          "Destination" };
@@ -16,6 +19,7 @@ ControlGrid::Rows settingRows(int track) {
     ControlGrid::Rows rows;
     for (int i = 0; i < MsmTrack::kSettings; ++i)
         rows.push_back({ msmParamId(msmTrackFwId(track, i)), kSettingNames[i] });
+    rows.push_back({ PluginMsmCc::idOf(track), "MIDI CC" });   // v691
     return rows;
 }
 
@@ -37,16 +41,32 @@ ControlGrid::Rows stepRows(int track) {
 
 MsmTrack::MsmTrack(Controls::State& state, int track)
     : settings_(state, settingRows(track)), steps_(state, stepRows(track)),
-      end_(state, { msmParamId(msmTrackFwId(track, kEndPoint)) }, [this] { dimPast(); }) {
+      end_(state, { msmParamId(msmTrackFwId(track, kEndPoint)) }, [this] { dimPast(); }),
+      cc_(state, { PluginMsmCc::idOf(track) }, [this] { showRouting(); }),
+      track_(track) {
     addAndMakeVisible(settings_);
     addAndMakeVisible(steps_);
     dimPast();
+    showRouting();
+}
+
+juce::Component* MsmTrack::destination() const {
+    return settings_.control(msmParamId(msmTrackFwId(track_, kDestination)));
+}
+
+// v691: the Destination faint while a MIDI CC takes the track, its tooltip saying which
+void MsmTrack::showRouting() {
+    const int cc = juce::roundToInt(cc_.value(0));
+    auto* dest = dynamic_cast<Field*>(destination());
+    if (dest == nullptr) return;
+    dest->setAlpha(cc == 0 ? 1.0f : kFaint);
+    dest->box().setTooltip(cc == 0 ? juce::String() : "MIDI CC " + juce::String(cc) + " takes this track from it");
 }
 
 // The steps after the End Point, which the track doesn't reach, drawn faint
 void MsmTrack::dimPast() {
     const int end = juce::roundToInt(end_.value(0));
-    for (int s = 0; s < steps_.made(); ++s) steps_.bar((size_t)s).setAlpha(s <= end ? 1.0f : 0.35f);
+    for (int s = 0; s < steps_.made(); ++s) steps_.bar((size_t)s).setAlpha(s <= end ? 1.0f : kFaint);
 }
 
 // The settings across the top, then the steps across the rest
