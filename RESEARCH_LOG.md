@@ -4690,3 +4690,20 @@ Round-2 recordings.  First build-out after that: real-time granular port
   load leaves the MSM's MIDI CC as it was (the plugin's, like the Effects switch).
 - On claude/zone-edit, eb37937, v682 to v691 unmerged: the whole tone list and the VC-2 lists the changes reach before
   the merge, verify.sh --full before a push. Not pushed.
+
+### Session 40 (2026-12-08 to 2026-12-09) — v692 to v694: the COSM display's peak, the editor's crash, release 0.1.4
+
+- The user, before the next push: the COSM display's Q "seems to do the opposite". v692 ({#cosm-reso-peak}): the
+  panel's curve had its Q falling as the knob rose, and its corner and peak were always a face's first two knobs; now
+  a face's DisplayKnobs row names them (the 2nd Side Band's Q first, no peak where there is no resonance), in both
+  modes, checked by reading the drawn curve back (EditorCosmCurveTest.cpp, red first).
+- v693 ({#msm-track-order}): v692's verify.sh crashed in the effects' panel's run. v691's MsmTrack read its track_
+  unset in the MIDI CC Watch's first callback, while it was made: in the optimised build a wild index, so the editor
+  could crash as it opened, now and then. track_ first; madeOverOldMemory makes a track in 0x10-filled memory (2 of 2
+  crashed before). Its plant MISSED in mutate_panel.py's build, which has no LTO, and was withdrawn in place
+  (workflow-bugs.md) [gap].
+- The user's README edits kept as they made them. The branch landed in vc2-mode on "Yes, run and merge" (the whole
+  tone list 1200/0/0); on "Full verify, push" verify.sh --full found one Windows include (EditorCosmCurveTest.cpp's
+  std::distance without <iterator>, fixed in dce9643), and GitHub's master went 85b38b5..dce9643.
+- v694 ({#release-0-1-4}): release 0.1.4 prepared, the notes' eight changes shown to the user first. Left for the
+  user's word: the push, release.yml's run with 0.1.4, the draft's zips read, publishing.

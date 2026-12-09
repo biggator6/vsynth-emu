@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "The version, as plugin/CMakeLists.txt's project() has it (0.1.3)"
+        description: "The version, as plugin/CMakeLists.txt's project() has it (0.1.4)"
         required: true
 
 permissions:

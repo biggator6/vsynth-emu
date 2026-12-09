@@ -15,6 +15,28 @@ at run time, and stay silent until they have it. I can't supply the images.
 Roland, V-Synth, VariPhrase, COSM and VC-2 are trademarks of Roland Corporation. This project isn't affiliated with
 Roland, and Roland doesn't endorse it.
 
+## What's new in 0.1.4
+
+- The instrument's zones 2 to 16 can be edited, as well as zone 1. The ZONE selector at the right end of the page bar
+  steps through them, and a click on a zone's cell on the ZONES page goes straight to it. As on the XT's panel, the
+  knobs then show and change that zone. A patch opens on its own Current Zone, a save keeps what you changed in every
+  zone, and a save into a project takes each zone's waves along.
+- A zone's Range Upper can be typed. Double-click its bar on the ZONES page, type the key number and press Return.
+- Effects are on by default in both plugins. A session saved with them off still opens with them off.
+- Start Offset on the WAVE page has a coarse and a fine knob. Coarse covers the part of the wave on screen, fine moves
+  one frame per pixel, and a double-click on either lets you type the value.
+- Zooming in on the WAVE page keeps its points in view. The wheel zooms around the handle under the mouse, and a point
+  that falls outside the view is marked at the edge of its row; click the mark to bring it back.
+- NEXT NOTE on the WAVE page says which step the next note plays in STEP mode ("Plays step 4 of 12"). Its buttons go
+  to the first step, the one before, the one after, or the step holding the event you are editing, so you no longer
+  cycle through every step to hear that one again. In EVENT mode it names the key that plays the step.
+- Each Multi Step Modulator track can drive a MIDI CC (CC 1 to 127) in place of its destination. MIDI-learn any
+  parameter to that CC and the track moves it, all inside the plugin, with nothing sent out. The XT has no such
+  destination, so this setting is kept with the session and not in the patch.
+- The COSM display in both plugins draws resonance as a peak at the cutoff, rising as the resonance goes up. It used
+  to flatten the curve instead. Filters with no resonance control (Comb Filter, 1st Side Band, Resonator, Lo-Fi) draw
+  no peak, and the 2nd Side Band's peak follows its Q. This changes the display only; the sound is as it was.
+
 ## What's new in 0.1.3
 
 - A patch saved in a project takes its waves with it. Save and Save As... in a project's Patch folder now put each

@@ -1546,6 +1546,37 @@ stage time (+0x6c) and the onset level (+0x58).
 - the TVA's level, pan and LFO terms (the plugin uses level 1, centre pan,
   no LFO; velocity stays a linear gain). (Done in v114.)
 
+### Release 0.1.4 prepared (2026-12-09, v694) {#release-0-1-4}
+
+**The ask** (the user, 2026-12-09, after "Full verify, push": "when push is complete prepare it as a new release").
+The published v0.1.3 ({#release-0-1-3}, tag at 85b38b5) holds none of v680 to v693, which GitHub's master has had
+since that push (dce9643). Of those the user sees: zones 2 to 16 edited (v682 {#zone-panel}, v683 {#zone-switch}, v684
+{#zone-selector}, v685 {#zone-project-waves}), a Range Upper typed (v686 {#typed-range-upper}), Effects on by default
+(v687 {#effects-default-on}), Start coarse and fine (v688 {#start-coarse-fine}), the WAVE page's points kept in sight
+(v689 {#points-in-sight}), NEXT NOTE (v690 {#next-note}), the MSM's MIDI CC (v691 {#msm-midi-cc}) and the COSM
+display's resonance peak (v692 {#cosm-reso-peak}). Not in the notes: v680 (a check's own fault, {#pcm-case-mask}), v681
+(the build's warnings, {#font-fopen-warnings}) and v693 (v691's crash as the editor opened, never released,
+{#msm-track-order}).
+
+**Now**, as for 0.1.3: `plugin/CMakeLists.txt`'s `project()` is 0.1.4, the version release.yml's first job requires of
+its input, and release.yml's hint for it says 0.1.4. RELEASE_NOTES.md, the release's text and each zip's README, gains
+"What's new in 0.1.4" with the eight changes, written for the plugin's users (the humanize skill's pass; plain ASCII;
+shown to the user before the commit). Nothing else names the version (`git grep 0.1.3`: those two lines and the notes'
+own 0.1.3 section). The number is 0.1.4 as 0.1.3 was: what a saved patch holds is unchanged; a session gains the four
+MSM MIDI CC parameters at the end of the list (v691), which an older session opens at OFF, their default, and the
+Effects switch's default is now on (v687), a session saved with it off keeping its own.
+
+**The check.** The version reaches only the bundles' version fields. The plugin built here with it (`cmake --build
+build/plugin`, exit 0 in 179 s, 0 errors) and installed: the four bundles' Info.plist CFBundleShortVersionString 0.1.4
+(the AU and VST3 of each build). verify.sh --full ran on d5f88a7 before the push, its one failure (winincludes) fixed
+in dce9643 and run again; v694 changes no source a test reads. The build's warnings, the whole tree compiled again for
+the version: 2511 lines, every kind there before 0.1.3 (-Wsign-conversion 1217, -Wimplicit-int-float-conversion 622,
+-Wfloat-equal 238, -Wshadow 192, -Winconsistent-missing-destructor-override 168; XtFiles.h, Vc2PartNodes.h and
+Vc2Synth.h most); in the files changed since 0.1.3, five: three from lines older than it (UiCosmPanel.cpp's unused
+kKnobs, UiWaveEdit.cpp's -Wswitch, XtSynth.cpp's -Wfloat-equal) and two on one line of v683's PluginZones.cpp
+(-Wshadow-uncaptured-local) [gap]. UiWaveEdit.cpp's -Wswitch (Point::current unhandled in `place`) is no fault: `nearest`, the only source of a
+drag's point, never gives Current.
+
 ### An MSM track's index set before its Watches call back (2026-12-08, v693) {#msm-track-order}
 
 **Found** by v692's verify.sh: the effects' panel's run (TEST_FX_PANEL) crashed, exit 139, with nothing printed. Its
