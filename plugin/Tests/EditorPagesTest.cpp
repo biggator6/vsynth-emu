@@ -7,7 +7,10 @@
 #include "../Source/UiModPage.h"
 #include "../Source/UiZonesPage.h"
 #include <algorithm>
+#include <array>
 #include <climits>
+#include <cstddef>
+#include <new>
 
 namespace {
 
@@ -40,6 +43,23 @@ void routingShown(VSynthEmuProcessor& p, MsmTrack& track, TestChecks& check) {
           "MSM track 1: off MIDI CC, the Destination should be whole again");
 }
 
+// v693: a track made where something else lay, its memory not zero (a heap block reused), names its own Destination.
+// Its MIDI CC's Watch calls showRouting while it is made, so its index must be set by then: v691 read it unset, a wild
+// index into the MSM's parameters, and the editor crashed now and then as it opened (in showRouting)
+void madeOverOldMemory(VSynthEmuProcessor& p, TestChecks& check) {
+    constexpr int kAnyTrack = 0;   // example: one track, any (each is the same template)
+    // What was there, in every byte: an index t = 0x10101010, positive, whose Destination's ID (24 t + 9 past the MSM's
+    // first, msmTrackFwId) wraps negative in 32 bits (0x81818189), so the built showRouting, comparing it signed with
+    // the 98 parameters and reckoning the address unsigned, read ~1.6e11 bytes past the table: the crash's own case.
+    // Garbage that is negative, or wraps to a positive index, is refused or misses, which is why it came and went
+    constexpr std::byte kOldByte { 0x10 };
+    alignas(MsmTrack) std::array<std::byte, sizeof(MsmTrack)> place;
+    place.fill(kOldByte);
+    auto* track = new (place.data()) MsmTrack(p.apvts, kAnyTrack);
+    check(track->destination() != nullptr, "MSM track 1 made over old memory has no Destination box");
+    track->~MsmTrack();
+}
+
 // The every-instance passes of MODULATION: each MSM track, each Matrix Control, their controls all made and moving
 // their own parameters alone; the assigns all made
 void modulation(LayoutCheck& l, SynthEditor& ed, TestChecks& check) {
@@ -54,6 +74,7 @@ void modulation(LayoutCheck& l, SynthEditor& ed, TestChecks& check) {
         movesOwn(l, page->msm().track(t), where, { trackPrefix, MsmView::kTracks, t }, check);
     }
     routingShown(l.p, page->msm().track(0), check);   // v691, on the template's first track
+    madeOverOldMemory(l.p, check);                       // v693
     page->msm().showTrack(0);
     const auto control = [](int m) { return VSynthEmuProcessor::matrixParamId(m, ""); };
     for (int m = 0; m < Matrix::kControls; ++m) {

@@ -40,10 +40,9 @@ ControlGrid::Rows stepRows(int track) {
 }
 
 MsmTrack::MsmTrack(Controls::State& state, int track)
-    : settings_(state, settingRows(track)), steps_(state, stepRows(track)),
+    : track_(track), settings_(state, settingRows(track)), steps_(state, stepRows(track)),
       end_(state, { msmParamId(msmTrackFwId(track, kEndPoint)) }, [this] { dimPast(); }),
-      cc_(state, { PluginMsmCc::idOf(track) }, [this] { showRouting(); }),
-      track_(track) {
+      cc_(state, { PluginMsmCc::idOf(track) }, [this] { showRouting(); }) {
     addAndMakeVisible(settings_);
     addAndMakeVisible(steps_);
     dimPast();

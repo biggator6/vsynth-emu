@@ -819,3 +819,9 @@ editor-cosm-sb2-row|{ "Sb2LpfKF", "KF" } } }, Display::response, kQFirst },|{ "S
 editor-cosm-sb1-row|{ "Sb1LpfKF", "KF" } } }, Display::response, kNoPeak },|{ "Sb1LpfKF", "KF" } } }, Display::response },|plugin/Source/UiCosmPanel.cpp|layout
 editor-cosm-vc2-sb2-row|      Display::response, CosmPanel::kQFirst },|      Display::response },|plugin/Source/UiVc2Rack.cpp|layout
 editor-cosm-vc2-sb1-row|{ "94c", "KF" } } },\n      Display::response, CosmPanel::kNoPeak },|{ "94c", "KF" } } },\n      Display::response },|plugin/Source/UiVc2Rack.cpp|layout
+# An MSM track's index set before its Watches call back (v693), by VSynthEmuEditorTest's madeOverOldMemory.
+# editor-msm-track-last withdrawn (v693), MISSED on its first run: it put MsmTrack's track_ back after its Watches. This
+# runner builds without link-time optimisation (panel_build.py, v660), where msmParamId's own bounds keep the unset
+# index harmless (a miss, no crash); only the plugin's own build, which inlines it into showRouting and reckons the
+# address unsigned past a signed compare, crashes, and verify.sh's editor run is that build: planted there by hand,
+# two runs of two crashed in madeOverOldMemory (exit 1). Its text was: const int track_; first -> after Watch cc_;

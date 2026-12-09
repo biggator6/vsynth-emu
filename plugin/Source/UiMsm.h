@@ -21,11 +21,13 @@ public:
     void resized() override;
 
 private:
+    // First (v693): the Watches below call back while they are made, and showRouting reads it (v691 had it last, read
+    // unset: a wild index into the MSM's parameters, and the editor crashed now and then as it opened)
+    const int track_;
     ControlGrid settings_;
     UprightBars steps_;   // each its number under it (UiBars.h, v453)
     Watch end_;           // the End Point, past which the steps are dimmed
     Watch cc_;            // v691: the MIDI CC, which takes the track from its Destination
-    const int track_;
     void dimPast();
     void showRouting();
 };

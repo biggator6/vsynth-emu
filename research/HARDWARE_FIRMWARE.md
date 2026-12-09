@@ -1546,6 +1546,45 @@ stage time (+0x6c) and the onset level (+0x58).
 - the TVA's level, pan and LFO terms (the plugin uses level 1, centre pan,
   no LFO; velocity stays a linear gain). (Done in v114.)
 
+### An MSM track's index set before its Watches call back (2026-12-08, v693) {#msm-track-order}
+
+**Found** by v692's verify.sh: the effects' panel's run (TEST_FX_PANEL) crashed, exit 139, with nothing printed. Its
+crash report (and one from v691's own work, 20:17, and one from a VSynthEmuEditorTest run while v693's check was being
+written): EXC_BAD_ACCESS, KERN_INVALID_ADDRESS about 7e11 bytes out, in `MsmTrack::showRouting` called from `Watch`'s
+constructor (`ParameterAttachment::sendInitialUpdate`) in `MsmTrack`'s, as `ModulationPage` was made with the editor.
+Seen in 1 run of 4 of the effects' panel; v691's verify.sh had passed by chance. In the plugin, the editor could crash
+as it opened.
+
+**The cause** (v691, UiMsm.h): `MsmTrack`'s `track_` was declared after `cc_`, the MIDI CC's `Watch`, whose callback
+(`showRouting`) runs while it is made; so `destination()` read `track_` unset. The built `showRouting` (the arm64
+code, `msmParamId` inlined): a negative index is refused (`tbnz w20, #31`); otherwise 24 × t + 9 is reckoned in 32 bits,
+compared signed with the MSM's 98 parameters and used unsigned for the address (`umaddl`, 72 bytes an entry). A
+positive t whose 24 t + 9 wraps negative passes the compare and reads far past `kMsmParams`: the crash. Other garbage
+is refused (negative) or names some other parameter, which the track's grid hasn't (no crash), so it came and went.
+
+**The fix:** `track_` is `MsmTrack`'s first member, set first. The other Watches looked at: the arpeggio pattern's,
+the envelopes', the LFOs' and the wave editor's call `repaint` alone; the VOCODER page's `type_` and the ZONES page's
+`splits_` are their classes' last members, `refresh` waiting for the cells.
+
+**The check, red first** (EditorPagesTest.cpp's `madeOverOldMemory`, frozen with freeze.mjs, from `modulation` after
+`routingShown`): a track made with placement new in memory filled with 0x10 bytes, as a reused heap block (t then
+0x10101010, 24 t + 9 wrapping to 0x81818189, negative), its own Destination found. First filled with 0xAF (negative,
+refused: passed) and 0x20000000 words (wrapping to 9: passed), so the built code was read for the condition. On v692's
+code, two runs of VSynthEmuEditorTest both crashed there (exit 1 under quiet-test.mjs; their crash reports
+`pagesChecks` → `MsmTrack::MsmTrack` → `Watch::Watch` → `showRouting` + 216, KERN_INVALID_ADDRESS); after the fix, three
+runs 7969/7969.
+
+**The gates:**
+- Plants: the 4 others of UiMsm's files (`editor-d-msm-track`, `editor-d-msm-steps`, `editor-msmcc-no-row`,
+  `editor-msmcc-never-faint`) caught. The new one, `editor-msm-track-last` (track_ back after the Watches), MISSED
+  and withdrawn in place: mutate_panel.py builds without link-time optimisation (panel_build.py, v660), where
+  `msmParamId`'s own bounds make the unset index a miss, not a crash; planted by hand in the plugin's own build, the
+  one verify.sh runs, 2 runs of 2 crashed in `madeOverOldMemory` (workflow-bugs.md's [gap]).
+- `mutate_tone.py --changed` and `mutate_vc2.py --changed`: none.
+- verify.sh clean: A/B 4/4 identical, every plugintest bit-identical, the effects' panel 985 parameters, restore
+  7/7, editor 7969/7969, vc2play 137/137, patch apply 0 failed, checktest 2 cases, auval 767 and 1333, exit 0;
+  the installed plugin this tree's. The effects' panel's run 8 times more: 8 clean, no crash report.
+
 ### A COSM display's resonance drawn as a peak (2026-12-08, v692) {#cosm-reso-peak}
 
 **The ask** (the user, 2026-12-08, before the next push): "The COSM display when showing filter curve.. the Q
