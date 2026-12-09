@@ -62,8 +62,13 @@ shapes the sound and the notes you play set its pitches.
   VOCODER page. The page also shows what the plugin hears: the input's level, whether it's voiced, the tracked pitch and
   Auto Note's note.
 - The Matrix, the arpeggiator and the effects.
-- Browse... opens a `.p02` from a VC-2 project (`.vc2`) your XT saved.
+- Browse... opens a `.p02` from a VC-2 project (`.vc2`) your XT saved or a .prj folder (v-synth) or .vc2 (vc-2 mode).
 
+## Improvements
+
+- Wave editor includes functionality from companion v-producer software. Ability to edit event points as well as start/end/loop.  Navigation among events makes editing faster.
+- Multi Step Modulator can send MIDI CC as well as the defined list of parameters.  Any learned CC can be controlled here
+- Zone editing by simply dragging the colored bar in each zone to set min/max values.
 ## Install
 
 Download the zip for your platform from the
@@ -97,10 +102,10 @@ letters.
 ## First use
 
 Open either plugin in your host, click **ROM...** at the right of the header and choose `V-SynthXT.rom.2.bin`. The
-plugin remembers it, and finds rom.4 and the disk image beside it. Until it has the firmware it stays silent.
+plugin remembers it, and finds rom.4 and the disk image beside it. Until it has the firmware it stays silent.  The factory presets in ROM will load by default.
 
 In the instrument, click **Load...** on OSC 1 and choose a WAV file, then play a key. Turn Time and Formant on OSC 1 and
-the pitch stays where it is.
+the pitch stays where it is.  
 
 Put the VC-2 on a track with a voice on it, route MIDI to it, and play notes while the voice sounds.
 
@@ -128,8 +133,6 @@ port with the firmware are described in [ARCHITECTURE.md](ARCHITECTURE.md) and `
 
 ## Not done yet
 
-- The editor can't open the XT's preset patches inside the disk image. A patch comes from a file: a project your XT
-  saved, or one the plugin saved.  Exported projects/patches can be opened.
 - The Intel half of the Mac build has only run under Rosetta, not on an Intel Mac.
 - The Windows build has been played beside a real XT, but its test programs haven't run on a PC yet.
 
