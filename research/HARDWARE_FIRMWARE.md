@@ -1587,6 +1587,9 @@ text following the constant to its new name; a first rewrite of `StartKnobs::set
 which that plant breaks, put back). verify.sh clean (fcheck as baseline; A/B 4/4 identical; every plugintest
 bit-identical; the editor 8309/8309; midi 62/62; patch apply 0 failed; release notes 0 misses; auval 767 and 1333).
 
+**Heard** (the user, 2026-12-10, on the installed build v699 3015793): "It works in Reaper, CC spans the whole sample
+now".
+
 ### The release notes read for the firmware as a release is prepared (2026-12-10, v698) {#notes-firmware-check}
 
 **The ask** (the user, 2026-12-10, after 0.1.5 was published, to "Add a check that reads the release notes for

@@ -773,7 +773,8 @@ A learnt controller on Start Offset spans the wave its OSC plays v699 (2026-12-1
   16,777,215 for event 8), 62/62 after (the zone panel's move and back, a patch's unload among them). Plants: the 8 new
   midi-learn-span- lines and the 20 midi-, 8 editor-start-, 12 startoffset-, 3 teardown-, 55 editor-event- ones, 106,
   all caught. verify.sh clean (fcheck as baseline; A/B 4/4 identical; every plugintest bit-identical; the editor
-  8309/8309; midi 62/62; patch apply 0 failed; release notes 0 misses; auval 767 and 1333). Not pushed.
+  8309/8309; midi 62/62; patch apply 0 failed; release notes 0 misses; auval 767 and 1333). Not pushed. Heard in
+  REAPER by the user on the installed 3015793 (2026-12-10): "It works in Reaper, CC spans the whole sample now".
 The release notes read for the firmware as a release is prepared v698 (2026-12-10, on vc2-mode; the user's "Yes, add
   it"; HARDWARE_FIRMWARE.md {#notes-firmware-check}): releasecheck.py's per-file firmware checks (a firmware name or
   size, the images' windows, the strings) moved as they stood into one Finder, which read_zip and a new --notes FILE...
