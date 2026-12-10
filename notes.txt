@@ -762,6 +762,16 @@ xt_cosm's check out of XtCosm.cpp v675 (2026-12-07, on claude/v665-cleanup; the 
   (1196 planted, 0 missed, 0 errors) and vc2-mode fast-forwarded to v674 (09a5f34), the tree verify.sh passed at
   v674. The kit's hooks patched on the way, on the user's word: KWB-169 (lesson-checks, a moved line hit twice) and
   KWB-170 (code-shape, template-law, once-only: moved code cut into parts stands), workflow-bugs.md.
+The release notes read for the firmware as a release is prepared v698 (2026-12-10, on vc2-mode; the user's "Yes, add
+  it"; HARDWARE_FIRMWARE.md {#notes-firmware-check}): releasecheck.py's per-file firmware checks (a firmware name or
+  size, the images' windows, the strings) moved as they stood into one Finder, which read_zip and a new --notes FILE...
+  use; --notes reads the release notes as each zip's README.md is, each of the 7 strings planted first; verify.sh runs
+  it on RELEASE_NOTES.md every version. Check: 0.1.5's zips and --selftest read byte for byte as before; --notes 0
+  misses on today's notes, 1 ("SAMPLE Encode", exit 1) on 655ed66's; a copy with the search dead exit 1. verify.sh
+  clean, its new line "release notes: RELEASE_NOTES.md, 0 misses; the 7 strings (each planted first and seen)" (fcheck
+  as baseline; A/B 4/4 identical; every plugintest bit-identical; the editor 8309/8309; auval 767 and 1333);
+  verify_test.sh both cases held (a failed auval fails the run, and so does the wrong parameter count, for both AUs).
+  Not pushed.
 Release 0.1.5 prepared v697 (2026-12-09, on vc2-mode; the user's "prepare it as a new release"; HARDWARE_FIRMWARE.md
   {#release-0-1-5}): plugin/CMakeLists.txt's project() 0.1.5, release.yml's input hint 0.1.5, RELEASE_NOTES.md's
   "What's new in 0.1.5" (the Structure's flow beside its selector, the WAVE page's Preview). HARDWARE_FIRMWARE.md's

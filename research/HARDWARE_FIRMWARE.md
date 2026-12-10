@@ -1546,6 +1546,28 @@ stage time (+0x6c) and the onset level (+0x58).
 - the TVA's level, pan and LFO terms (the plugin uses level 1, centre pan,
   no LFO; velocity stays a linear gain). (Done in v114.)
 
+### The release notes read for the firmware as a release is prepared (2026-12-10, v698) {#notes-firmware-check}
+
+**The ask** (the user, 2026-12-10, after 0.1.5 was published, to "Add a check that reads the release notes for
+firmware strings when a release is prepared?": "Yes, add it"). 0.1.5's first draft ({#release-0-1-5}) had "SAMPLE
+Encode" in its notes, which releasecheck.py saw only in the draft's zips, after the push and the release's run; it took
+the notes reworded, a second push, the draft deleted and the run again.
+
+**The change.** releasecheck.py: the per-file firmware checks read_zip made (a firmware file's name or size, the
+images' windows, the strings) moved as they stood into one `Finder`, built once, which read_zip and a new `--notes
+FILE...` both use: the notes read as each zip's README.md is, before any zip is made. Each of the 7 strings is planted
+in a text first and must be seen, so the run can fail; no file given is exit 1. verify.sh runs `--notes
+RELEASE_NOTES.md` every version, beside the tools' own tests; TOOLS.md's what-to-run-when names it for a change to the
+notes.
+
+**The checks.** 0.1.5's zips read as before the change: releasecheck's output on them byte for byte the same (`cmp`),
+and `--selftest`'s. `--notes` on today's notes: 0 misses, exit 0; on 655ed66's, the first draft's: 1 miss, "SAMPLE
+Encode", exit 1; with no file: exit 1. A copy with the strings' search dead (`if False`): every planted string NOT
+seen, exit 1. verify.sh: clean, its new line "release notes: RELEASE_NOTES.md, 0 misses; the 7 strings (each planted
+first and seen)" (fcheck as baseline; A/B 4/4 identical; every plugintest bit-identical; the editor 8309/8309; auval 767
+and 1333). verify_test.sh: both cases held (a failed auval fails the run, and so does the wrong parameter count, for
+both AUs).
+
 ### Release 0.1.5 prepared (2026-12-09, v697) {#release-0-1-5}
 
 **The ask** (the user, 2026-12-09, after v696's push: "prepare it as a new release"). The published v0.1.4

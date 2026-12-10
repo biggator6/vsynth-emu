@@ -62,6 +62,9 @@ Moved here as they stood from CLAUDE.md (2026-11-23, the user's "Yes, all five")
   whose section names are only there); the Mac binaries' slices and minimum macOS, the Windows ones' PE kind; each
   binary's build id; Info.plist's, the AU's and moduleinfo.json's versions against V; the documents byte for byte
   REV's. `--selftest` plants a window and a string and must see both. 0.1.0's zips were read the same way by hand.
+  `--notes FILE...` (v698, {#notes-firmware-check}; in verify.sh, every run): the release notes read for the firmware
+  as each zip's README.md is (`Finder`, the zips' own per-file checks), before any zip is made; each of the strings
+  planted in a text first and each must be seen, else exit 1; a miss is exit 1.
 - `winiter.py [build dir]` (v496, in `verify.sh --full`): every `plugin/` source the CMake build compiles, syntax
   only, by its own compile line from build/plugin (a target's `build.make`, make's variables from its `flags.make`),
   with libc++'s std::array and std::string_view iterators made classes, as Microsoft's STL has them
@@ -269,7 +272,8 @@ runners (`mutate_panel.py` by name, `mutate_files.py`, `mutate_fx.py`, `mutate_a
   names; a change to `plugin/` that's pushed to master runs it too, the Windows build's check until a PC's.
 - If `.github/workflows/release.yml`, `RELEASE_NOTES.md` or the macOS build changed (v651): the local universal build
   of {#release-prepared} (a build folder of its own, `-DVSE_COPY_PLUGIN=OFF`); release.yml itself runs only by hand,
-  after the push the user names.
+  after the push the user names. RELEASE_NOTES.md changed: `releasecheck.py --notes RELEASE_NOTES.md` (v698; verify.sh
+  runs it too) before the push, so a firmware string in the notes is found before the release's run.
 - Before a push: `verify.sh --full`, which runs `winiter.py` (v496) and `winincludes.py` (v497), so what the Windows
   build would refuse on std::array's and std::string_view's iterators, and a std:: name without its own header, is
   found before GitHub's run.

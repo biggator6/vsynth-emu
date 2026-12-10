@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""releasecheck.py <zip>... --version V --rev REV [--firmware DIR] [--update DIR] | --selftest  (v656)
+"""releasecheck.py <zip>... --version V --rev REV [--firmware DIR] [--update DIR] | --selftest | --notes FILE...  (v656)
 
 A release's zips read in memory, nothing in them run or unpacked to disk: what each holds; no member named or sized
 as a firmware file, a wave or a patch; none of 400 windows of 48 varied bytes from each of rom.2, rom.4 and the disk
@@ -9,7 +9,8 @@ the Mac binaries' architectures and minimum macOS, the Windows ones' machine; ea
 versions (Info.plist, the AU's version, moduleinfo.json) against V; the documents byte for byte REV's, README.md its
 RELEASE_NOTES.md. One line each; exit 1 on any miss. --selftest plants a window and a string in a zip made in memory
 and must see both. Written for 0.1.1 from how 0.1.0's zips were read by hand (HARDWARE_FIRMWARE.md
-{#release-prepared}).
+{#release-prepared}). --notes (v698, {#notes-firmware-check}): the given files, the release notes, read for the
+firmware as each zip's README.md is, before any zip is made, each string planted first; verify.sh runs it.
 """
 from __future__ import annotations   # the venv's Python is 3.9
 
@@ -69,6 +70,29 @@ def windows_in(data: bytes, windows: set[bytes], keys: np.ndarray) -> int:
             if data[at:at + WINDOW] in windows:
                 hits.add(data[at:at + WINDOW])
     return len(hits)
+
+
+class Finder:
+    """A file read for the firmware, a zip's member or the notes before any zip is made (v698, out of read_zip as it
+    stood): a firmware file's name or size, any of the images' windows, any of the strings"""
+
+    def __init__(self, images: dict[str, bytes], sizes: set[int]) -> None:
+        self.windows = {img: windows_of(data, seed) for seed, (img, data) in enumerate(images.items())}
+        self.keys = {img: np.array([np.frombuffer(w[:8], dtype="<u8")[0] for w in ws])
+                     for img, ws in self.windows.items()}
+        self.sizes = sizes
+
+    def misses(self, name: str, short: str, data: bytes) -> list[str]:
+        out = []
+        if FIRMWARE_NAMES.search(name) or len(data) in self.sizes:
+            out.append(f"{short} named or sized as firmware ({len(data)} bytes)")
+        for img, ws in self.windows.items():
+            if (n := windows_in(data, ws, self.keys[img])) > 0:
+                out.append(f"{short} holds {n} of {img}'s windows")
+        for s in STRINGS:
+            if s in data:
+                out.append(f"{short} holds the firmware's string {s!r}")
+        return out
 
 
 def mac_slices(data: bytes) -> list[str]:
@@ -133,10 +157,8 @@ def binary_line(name: str, data: bytes) -> str | None:
     return f"{kind}; build {bid.group(1).decode() if bid else 'none'}"
 
 
-def read_zip(name: str, source: Path | IO[bytes], version: str, rev: str | None, images: dict[str, bytes],
-             sizes: set[int], misses: list[str]) -> None:
-    windows = {img: windows_of(data, seed) for seed, (img, data) in enumerate(images.items())}
-    keys = {img: np.array([np.frombuffer(w[:8], dtype="<u8")[0] for w in ws]) for img, ws in windows.items()}
+def read_zip(name: str, source: Path | IO[bytes], version: str, rev: str | None, finder: Finder,
+             misses: list[str]) -> None:
     want = {version, str(version_code(version)), f"AU {version_code(version)}"}
 
     def miss(line: str) -> None:
@@ -149,14 +171,8 @@ def read_zip(name: str, source: Path | IO[bytes], version: str, rev: str | None,
         for m in members:
             data = z.read(m)
             short = m.filename.split("/", 1)[-1]
-            if FIRMWARE_NAMES.search(m.filename) or len(data) in sizes:
-                miss(f"{short} named or sized as firmware ({len(data)} bytes)")
-            for img in images:
-                if (n := windows_in(data, windows[img], keys[img])) > 0:
-                    miss(f"{short} holds {n} of {img}'s windows")
-            for s in STRINGS:
-                if s in data:
-                    miss(f"{short} holds the firmware's string {s!r}")
+            for found in finder.misses(m.filename, short, data):
+                miss(found)
             if line := binary_line(m.filename, data):
                 print(f"  {short}: {line}")
             if vs := versions_of(m.filename, data):
@@ -180,12 +196,29 @@ def selftest(images: dict[str, bytes]) -> int:
         z.writestr("x/a.txt", b"\x01" * 1001 + planted + b"\x02" * 999)
         z.writestr("x/b.txt", b"..." + STRINGS[0] + b"...")
     misses: list[str] = []
-    read_zip("selftest.zip", io.BytesIO(buf.getvalue()), "0.0.1", None, images, set(), misses)
+    read_zip("selftest.zip", io.BytesIO(buf.getvalue()), "0.0.1", None, Finder(images, set()), misses)
     window = any("windows" in m for m in misses)
     string = any("string" in m for m in misses)
     print(f"selftest: the planted window {'seen' if window else 'NOT seen'}, "
           f"the string {'seen' if string else 'NOT seen'}")
     return 0 if window and string else 1
+
+
+def read_notes(paths: list[Path], finder: Finder) -> int:
+    """--notes (v698): the release notes read as each zip's README.md will be, before any zip is made, so a firmware
+    string in them is caught as the release is prepared (0.1.5's first draft had one, seen only in its zips). Each
+    string planted in a text first, and each must be seen: the run can fail."""
+    unseen = [s for s in STRINGS if not finder.misses("planted.md", "planted.md", b"... " + s + b" ...")]
+    if unseen or not paths:
+        print(f"release notes: {'no file given' if not paths else f'the planted {unseen!r} NOT seen'}")
+        return 1
+    misses = [m for p in paths for m in finder.misses(p.name, p.name, p.read_bytes())]
+    for m in misses:
+        print(f"MISS {m}")
+    print(f"release notes: {', '.join(p.name for p in paths)}, {len(misses)} misses; the {len(STRINGS)} strings "
+          f"(each planted first and seen), {WINDOWS_PER_IMAGE} windows of {WINDOW} bytes from each of "
+          f"{len(finder.windows)} images")
+    return 1 if misses else 0
 
 
 def main() -> int:
@@ -204,6 +237,9 @@ def main() -> int:
             return 1
     if "--selftest" in args:
         return selftest(images)
+    finder = Finder(images, sizes)
+    if "--notes" in args:
+        return read_notes([Path(a) for a in args[args.index("--notes") + 1:] if not a.startswith("--")], finder)
     version = args[args.index("--version") + 1]
     rev = args[args.index("--rev") + 1]
     zips = [Path(a) for a in args if a.endswith(".zip")]
@@ -212,7 +248,7 @@ def main() -> int:
         return 1
     misses: list[str] = []
     for z in zips:
-        read_zip(z.name, z, version, rev, images, sizes, misses)
+        read_zip(z.name, z, version, rev, finder, misses)
     print(f"releasecheck: {len(zips)} zips, {len(misses)} misses; {WINDOWS_PER_IMAGE} windows of {WINDOW} bytes "
           f"from each of {len(images)} images, {len(STRINGS)} strings, the names and sizes of {len(every)}")
     return 1 if misses else 0

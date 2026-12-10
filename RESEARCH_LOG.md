@@ -4734,3 +4734,6 @@ Round-2 recordings.  First build-out after that: real-time granular port
 - v696 pushed on the user's "Full verify, push" (GitHub's master d7ec379, its Windows run green). Then "prepare it as a
   new release": v697 ({#release-0-1-5}), 0.1.5 with v695 and v696 in its notes. On the way: v695 had replaced the 0.1.4
   section's heading in HARDWARE_FIRMWARE.md with its own; put back.
+- The first draft's zips failed releasecheck.py: my Preview line quoted "SAMPLE Encode", one of its firmware strings.
+  Reworded, pushed again, the draft deleted, run again: 0 misses; published 2026-12-10 on "Yes, publish it". Then
+  v698 ({#notes-firmware-check}): releasecheck.py --notes, in verify.sh, reads the notes before any push.

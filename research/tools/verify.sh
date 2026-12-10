@@ -87,6 +87,9 @@ bash "$D/checktest_test.sh" || rc=1
 # Which build: the script on a repository of its own, then the copies this build made against git
 bash "$D/buildid_test.sh" || rc=1
 [ $BUILT = 1 ] && { bash "$D/buildid.sh" || rc=1; }
+# The release notes, each zip's README.md, read for the firmware as releasecheck.py reads a zip, each string planted
+# first: one in them is caught as a release is prepared, not in its zips after the push and the run (v698)
+(cd "$REPO" && "$PY" -I "$D/releasecheck.py" --notes RELEASE_NOTES.md) || rc=1
 # The AUs as a host sees them, the instrument and (v461) the effect build: the run fails unless auval succeeds and says so,
 # and (v499, PluginMode.h) each publishes its own mode's parameters: the instrument the V-Synth's 767 (763, and from v691
 # the MSM's four MIDI CC), the effect build the Effects switch and the VC-2's 1332
