@@ -777,7 +777,8 @@ Release 0.1.5 prepared v697 (2026-12-09, on vc2-mode; the user's "prepare it as 
   Windows run, documents only), the draft at 655ed66 deleted (no tag made), release.yml run again, 48465382921, every
   job green: a draft "V-Synth Emu 0.1.5" at 27c6205, the macOS zip 30,360,304 bytes and the Windows VST3 zip
   9,784,967; releasecheck.py (selftest first) 2 zips, 0 misses, every build v697 27c6205, versions 0.1.5, the
-  documents as 27c6205's; the page's text its RELEASE_NOTES.md. Not published: waits for the user's word.
+  documents as 27c6205's; the page's text its RELEASE_NOTES.md. Published 2026-12-10 05:08:24 UTC on the user's "Yes,
+  publish it": the latest, tag v0.1.5 at 27c6205; the page and both zips HTTP 200 without sign-in.
 The WAVE page's PREVIEW v696 (2026-12-09, on vc2-mode; the user's "Yes, add PREVIEW"; HARDWARE_FIRMWARE.md
   {#wave-preview}): the XT's SAMPLE Encode screen's <PREVIEW>, from Current to the next event (rom.2's 0x8943dd5a).
   XtPreview (XtPreview.h, .cpp) ports rom.2's preview player: the start 0x894a55d0, the block render 0x894a5900 (each

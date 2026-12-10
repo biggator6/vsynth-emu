@@ -1595,6 +1595,11 @@ v697 27c6205, the Mac ones x86_64 and arm64 minos 11.0, the Windows ones PE32+ x
 the documents as 27c6205's, README.md its RELEASE_NOTES.md. The draft's page text is 27c6205's RELEASE_NOTES.md. Not
 published: waits for the user's word.
 
+**Published** (2026-12-10 05:08:24 UTC, the user's "Yes, publish it"; `gh release edit v0.1.5 --draft=false --latest`):
+https://github.com/biggator6/vsynth-emu/releases/tag/v0.1.5, not a pre-release, the repository's latest (0.1.4 before
+it); the tag v0.1.5 at 27c6205 (ls-remote). Without sign-in the page and both zips answer HTTP 200, the zips at their
+sizes (30,360,304 and 9,784,967 bytes).
+
 ### The WAVE page's PREVIEW, the XT's SAMPLE Encode screen's (2026-12-09, v696) {#wave-preview}
 
 **The ask** (the user, 2026-12-09): how the WAVE page's event navigation should work, as Prev and Next Event move the
