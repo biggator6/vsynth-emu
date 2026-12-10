@@ -779,7 +779,11 @@ The WAVE page's PREVIEW v696 (2026-12-09, on vc2-mode; the user's "Yes, add PREV
   missed until it moved). Plants: tone --changed 214, midi 26, fx --control 184 and --vc2 82 (the unit's 14 and 8 again
   after top24), panel 71 then the preview's 15: 0 missed. verify.sh clean (fcheck as baseline, 0 of its 194 sections
   run: every harness binary, built again, the same bytes as at the fcheck run before top24; A/B 4/4 identical; every
-  plugintest bit-identical; every test, patch apply 0 failed; auval 767 and 1333). Not pushed.
+  plugintest bit-identical; every test, patch apply 0 failed; auval 767 and 1333).
+  Pushed 2026-12-09 on the user's "Full verify, push": verify.sh --full on d7ec379 (fcheck as baseline, 194 of 194
+  sections run; A/B 4/4 identical; every plugintest bit-identical; windows iterators 448/448, includes 816/816; every
+  test, the editor 8309/8309, patch apply 0 failed; auval 767 and 1333); GitHub's master e071ae9..d7ec379, ls-remote
+  d7ec379, local master fast-forwarded; the push's Windows VST3 run 48450671161 green (its build job, 15 min).
 The Structure's flow beside its box v695 (2026-12-09, on vc2-mode; the user's "yes, build it. the flow charts in the
   owners manual (page 41) can be used as a reference"; HARDWARE_FIRMWARE.md {#structure-flow}): StructureFlow
   (UiStructureFlow.h, .cpp) left of the path strip's Structure label, the Type's routing as the XT's own screen draws
