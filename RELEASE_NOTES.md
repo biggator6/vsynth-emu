@@ -15,6 +15,18 @@ at run time, and stay silent until they have it. I can't supply the images.
 Roland, V-Synth, VariPhrase, COSM and VC-2 are trademarks of Roland Corporation. This project isn't affiliated with
 Roland, and Roland doesn't endorse it.
 
+## What's new in 0.1.5
+
+- The instrument draws its Structure Type beside the Structure selector on the path strip, as the XT's PATCH Edit
+  screen does: OSC 1's line above OSC 2's, joined into MOD and on to AMP, each block in its own colour and in the order
+  it runs. Change the Type and the drawing changes with it. The VC-2 has no drawing, as its tone runs in the same order
+  whatever the Type.
+- The WAVE page has a Preview button, left of Prev Event, like PREVIEW on the XT's SAMPLE Encode screen. It plays the
+  wave from the event cursor up to the next event and stops there, so you can hear the step you are about to edit.
+  Press it again to stop early. While it plays, the button is lit and the Playing line follows it. It plays the
+  recording itself, so the patch's pitch and envelopes don't apply. Like the other event buttons, it's greyed on a wave
+  with no events.
+
 ## What's new in 0.1.4
 
 - The instrument's zones 2 to 16 can be edited, as well as zone 1. The ZONE selector at the right end of the page bar

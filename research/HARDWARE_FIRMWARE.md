@@ -1546,6 +1546,30 @@ stage time (+0x6c) and the onset level (+0x58).
 - the TVA's level, pan and LFO terms (the plugin uses level 1, centre pan,
   no LFO; velocity stays a linear gain). (Done in v114.)
 
+### Release 0.1.5 prepared (2026-12-09, v697) {#release-0-1-5}
+
+**The ask** (the user, 2026-12-09, after v696's push: "prepare it as a new release"). The published v0.1.4
+({#release-0-1-4}, tag at 22d5991) holds neither v695 nor v696, which GitHub's master has had since d7ec379's push.
+A user sees both: the Structure's flow beside its box (v695 {#structure-flow}) and the WAVE page's PREVIEW (v696
+{#wave-preview}).
+
+**Now**, as for 0.1.4: `plugin/CMakeLists.txt`'s `project()` is 0.1.5, the version release.yml's first job requires of
+its input, and release.yml's hint for it says 0.1.5. RELEASE_NOTES.md, the release's text and each zip's README, gains
+"What's new in 0.1.5" with the two, written for the plugin's users (the humanize skill's pass; plain ASCII; shown to
+the user). Nothing else names the version (`git grep`: those two lines and the notes' own sections). The number is
+0.1.5 as 0.1.4 was: neither version adds a parameter or changes what a patch or a session holds.
+
+**Found on the way:** v695's insertion of its section replaced the line `### Release 0.1.4 prepared (2026-12-09, v694)
+{#release-0-1-4}`, so 0.1.4's record read as part of {#structure-flow} and notes.txt's link to it led nowhere. Put
+back, with a note.
+
+**The check.** The version reaches only the bundles' version fields. The plugin built with it in verify.sh and
+installed: the four bundles' Info.plist CFBundleShortVersionString 0.1.5 (the AU and VST3 of each build). verify.sh
+clean (fcheck as baseline, 0 of 194 sections run, no harness changed; A/B 4/4 identical; every plugintest bit-identical;
+every test, the editor 8309/8309, patch apply 0 failed; auval 767 and 1333). verify.sh --full ran on d7ec379 before its
+push; v697 changes no source a test reads. Not pushed, release.yml not run, nothing published: each waits for the user's
+word.
+
 ### The WAVE page's PREVIEW, the XT's SAMPLE Encode screen's (2026-12-09, v696) {#wave-preview}
 
 **The ask** (the user, 2026-12-09): how the WAVE page's event navigation should work, as Prev and Next Event move the
@@ -1688,6 +1712,11 @@ editor is drawn at each Type (synth-structure-1…3.png), and the three were loo
 (panel_muts.txt): the 16 new `editor-flow-` and the 3 that were in UiPath.cpp, 19 planted, 0 missed, each caught by
 its own check's line. mutate_tone.py and mutate_vc2.py --changed: none reached. verify.sh clean (fcheck as baseline,
 A/B 4/4 identical, every plugintest bit-identical, auval 767 and 1333 parameters).
+
+### Release 0.1.4 prepared (2026-12-09, v694) {#release-0-1-4}
+
+[This heading put back in v697: v695's insertion of {#structure-flow} replaced it, leaving the section's text under
+v695's heading.]
 
 **The ask** (the user, 2026-12-09, after "Full verify, push": "when push is complete prepare it as a new release").
 The published v0.1.3 ({#release-0-1-3}, tag at 85b38b5) holds none of v680 to v693, which GitHub's master has had

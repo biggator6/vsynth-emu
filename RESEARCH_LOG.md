@@ -4731,3 +4731,6 @@ Round-2 recordings.  First build-out after that: real-time granular port
 - The plants found a check of mine that measured nothing: the editor test's processor has no effects (never prepared,
   no thread, no chip), so its Effects on check heard the plain way. It moved to a processor of its own. Open: a band
   wave's PREVIEW on the XT may play band 0's residual; not run.
+- v696 pushed on the user's "Full verify, push" (GitHub's master d7ec379, its Windows run green). Then "prepare it as a
+  new release": v697 ({#release-0-1-5}), 0.1.5 with v695 and v696 in its notes. On the way: v695 had replaced the 0.1.4
+  section's heading in HARDWARE_FIRMWARE.md with its own; put back.
