@@ -815,6 +815,9 @@ The WAVE page's PREVIEW v696 (2026-12-09, on vc2-mode; the user's "Yes, add PREV
   sections run; A/B 4/4 identical; every plugintest bit-identical; windows iterators 448/448, includes 816/816; every
   test, the editor 8309/8309, patch apply 0 failed; auval 767 and 1333); GitHub's master e071ae9..d7ec379, ls-remote
   d7ec379, local master fast-forwarded; the push's Windows VST3 run 48450671161 green (its build job, 15 min).
+  2026-12-10, the user's "For now we can ignore that. Write a note in case we want to come back to it later.": the
+  XT's PREVIEW of a BACKING or ENSEMBLE wave, which may play band 0's residual where the plugin plays the import, set
+  aside, [deferred] in {#wave-preview}'s Open paragraph with what the XT check would settle and the two ways after it.
 The Structure's flow beside its box v695 (2026-12-09, on vc2-mode; the user's "yes, build it. the flow charts in the
   owners manual (page 41) can be used as a reference"; HARDWARE_FIRMWARE.md {#structure-flow}): StructureFlow
   (UiStructureFlow.h, .cpp) left of the path strip's Structure label, the Type's routing as the XT's own screen draws

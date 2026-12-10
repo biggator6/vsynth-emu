@@ -1694,9 +1694,16 @@ sample at ⅛, where a full-scale wave in the frame comes out.
   `SEEDED_PORTS` for `PORT=midi` and `preview`; WavePageTest.h's `onNotesWave` and `drawnPlayingAt`, EditorTest.h's
   `hits`, TestWave's `readWav`, TestMidi's `playMessages` giving its block back.
 
-**Open.** A band wave's sample memory: rom.2's band rebuild leaves band 0's residual where the audio was ("The band data
-the XT builds", XtMultiBandPlayer.h), so the XT's PREVIEW of a BACKING or ENSEMBLE wave may play the residual; the plugin
-plays the import. Not run. The other three screens' previews (the whole wave, the loops) and mode 1 aren't ported.
+**Open.** [deferred] A band wave's sample memory: rom.2's band rebuild leaves band 0's residual where the audio was ("The
+band data the XT builds", XtMultiBandPlayer.h), so the XT's PREVIEW of a BACKING or ENSEMBLE wave may play the residual
+(the full-rate band left after the ×4 stage: the top of the sound, thin, its attacks and hiss); the plugin plays the
+import. Not run. Set aside by the user, 2026-12-10 ("For now we can ignore that. Write a note in case we want to come
+back to it later."): it reaches only the WAVE page's Preview, not a patch's sound (the band players and the band data
+equal rom.2's), and the import is the more useful sound to hear while placing events. To come back to it: on the XT, a
+BACKING wave's SAMPLE Encode screen, Current on an event, PREVIEW. Heard as the original: the plugin matches, the item
+closes. Heard thin: a known difference, the hardware's quirk; keep the import (recommended, recorded as a deliberate
+difference), or play band 0 of the band data the plugin builds (`xtMbBuildBacking`, ENSEMBLE's builder beside it) with
+a choice between the two. [gap] The other three screens' previews (the whole wave, the loops) and mode 1 aren't ported.
 
 **The checks.**
 - xt_preview (XtPreviewCheck.cpp; fcheck): the Encode screen's start with the wave store's four getters hooked, then
