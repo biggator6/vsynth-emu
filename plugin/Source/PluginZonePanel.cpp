@@ -118,6 +118,7 @@ void PluginZonePanel::arrive(VSynthEmuProcessor& p, const XtSynth::Zones& set, i
                                   has ? r.file.getFullPathName() : juce::String(), nullptr);
         const long frames = set.wave[zone][k] ? set.wave[zone][k]->frames : -1;
         p.publishWaveView(k, chans, w.rate, frames);
+        PluginWaveEdits::learnSpan(p, k);   // v699: a learnt Start Offset over the zone's wave
         r = PluginZoneWave {};   // the panel's now: the processor's own wave holds it
     }
     p.playbackPos_ = -1;   // the file played without the firmware, from its start

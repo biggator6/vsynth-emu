@@ -88,7 +88,11 @@ shared as WavePageTest.h's `onNotesWave`), `UiStartKnobs` (v688: the WAVE page's
   xt_preview's: the cases one after another and the verdict; their arguments `xtHarnessArgs` in `XtArgs.h`).
   Checked by `VSynthEmuMidiTest` (`plugin/Tests/MidiTest.cpp`) and `mutate_panel.py`'s `midi-` plants. v463, MIDI
   learn: `PluginMidiLearn` (the map, a controller to a parameter, armed from a control, learnt and taken on the audio
-  thread, the session's by parameter ID; `PluginMidiIn::ahead`, the host's block without the controllers it takes, and every other one's edits of the patch),
+  thread, the session's by parameter ID; `PluginMidiIn::ahead`, the host's block without the controllers it takes, and every other one's edits of the patch;
+  v699 `PluginLearnSpans`, owned by `PluginMidiIn`: an OSC's Start Offset learnt spanning the wave it plays, its frames
+  or from STEP its events by `kStartOffsetFirstEventMode` (`PluginStartOffset.h`, StartKnobs' as well), set by
+  `PluginWaveEdits::learnSpan` (`PluginWaveEvents.cpp`) at the encode, the zone panel's move and an unload; checked by
+  `MidiLearnSpanTest.cpp` in `VSynthEmuMidiTest` and the `midi-learn-span-` plants),
   `UiMidiLearn` (`LearnSlider`, a slider a right-click doesn't move; `MidiLearn::attach`, which `Controls::attached`
   and the makers call; `MidiLearn::Menus`, the editor's listener and the menu), `UiMidiMap` (`MidiMapView`, the map in
   a call-out). Checked by `VSynthEmuMidiTest`'s learn part, `VSynthEmuEditorTest` (`LayoutCheck::asItsParameter` on every

@@ -7,6 +7,7 @@ target_sources(VSynthEmu PRIVATE
     Source/PluginMidiEdits.cpp
     Source/PluginMidiIn.cpp
     Source/PluginMidiLearn.cpp
+    Source/PluginLearnSpans.cpp
     Source/UiMidiLearn.cpp
     Source/UiMidiMap.cpp
     Source/XtSynthView.cpp

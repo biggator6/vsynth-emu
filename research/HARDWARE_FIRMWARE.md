@@ -1546,6 +1546,47 @@ stage time (+0x6c) and the onset level (+0x58).
 - the TVA's level, pan and LFO terms (the plugin uses level 1, centre pan,
   no LFO; velocity stays a linear gain). (Done in v114.)
 
+### A learnt controller on Start Offset spans the wave its OSC plays (2026-12-10, v699) {#learnt-start-span}
+
+**The ask** (the user, 2026-12-10): "sample start point is currently not a modulation destination. I have mapped MIDI
+CC to it, but it doesn't use the entire sample across the 0-127 range. Would it be easier to make it an internal
+destination, or somehow scale incoming CC to be the entire sample length divided by 128?" Answered: scale the CC. The
+XT has no Start destination (none of the Matrix's 79, `matrixDestNames`, each a byte of the patch, so a new one would
+be a patch the XT can't read and a control the machine lacks), and the firmware reads Start Offset only at a note's
+start (FIRMWARE_FACTS.md, "Start Offset": the converter's +0xb8, the voice's note-on into the player), so a
+destination would need a seek no firmware does. The user: "Yes, do it here".
+
+**Why it missed.** MIDI learn (v463) moves a learnt parameter over its whole range, `convertFrom0to1(value / 127)`, and
+Start Offset's range is 0 … 2^24 − 1 samples (380 s) whatever the wave ({#start-offset-time}). A 2 s wave (88,200
+frames) sat under CC 0 and 1: CC 1 is 132,104 samples, CC 64 8,454,659, CC 127 16,777,215. The WAVE page's Start knob
+had the same fault and v688 ({#start-coarse-fine}) gave it the wave's span; the controller had kept the old one.
+
+**The change** (the plugin's own, not the XT's: neither its MIDI nor its Matrix moves Start Offset). `PluginLearnSpans`,
+owned by `PluginMidiIn`: each OSC's Start Offset, by its parameter's index, given the wave the OSC plays. A learnt
+controller's value on it (`PluginMidiLearn::take`, the Multi Step Modulator's controllers among them, v691) is its
+share of the span, 0 the first unit and 127 the last, rounded: the wave's frames, or under STEP and EVENT its events,
+which those modes count Start Offset in (`kStartOffsetFirstEventMode`, moved to `PluginStartOffset.h` from
+`UiStartKnobs.cpp`, the Start knob's `countsEvents` reading it there). With no wave the whole range, as before; any other parameter
+as before. The span is set by `PluginWaveEdits::learnSpan` (the encoded wave read under the lock, `encoded`, out of
+`events`) wherever the OSC's played wave changes: an encode's end (`PluginEncodes.cpp`, after `setSample`), the zone
+panel's move (`PluginZonePanel.cpp`) and an unload (`unloadWave`, none). A wave of seconds now gives each controller
+step about 1,700 frames (39 ms on 2 s; a 14-bit pair would be finer, not done). A host's own mapping of a controller
+onto the parameter still spans its whole range: the parameter's range is fixed, and only the plugin's learn knows the
+wave. The VC-2 build's Start Offsets are not spanned (its waves are not the processor's `wave_`): its learn as before.
+
+**The checks.** `VSynthEmuMidiTest`'s `learntStartSpan` (`MidiLearnSpanTest.cpp`, OSC 1 its instance), written first
+and red for the reason reported: on a 2 s V-Synth SOLO wave of 9 own events (`writeSoloWave`), CC 64 gave 8,454,659 and
+CC 127 16,777,215 for 44,447 and 88,199, and under STEP 16,777,215 for event 8. After: 62/62, the 8 new checks
+holding: no wave the whole range; the wave's first frame, CC 64's share and its last; the panel on zone 2 (no wave)
+the whole range and back on zone 1 the last frame again (`PluginZonePanel::select`); STEP its last event and CC 64's
+share of them; a patch of the image's whose OSC names no wave, applied, the whole range again. The plants: 8 new
+`midi-learn-span-` lines (the span not taken, the last unit one past, frames under STEP, frames for events, each of the
+three places not setting it, an unloaded wave still spanned), all caught; with them the 20 `midi-`, 8 `editor-start-`,
+12 `startoffset-`, 3 `teardown-` and 55 `editor-event-` lines, 106 in all, all caught (`editor-start-events-ignored`'s
+text following the constant to its new name; a first rewrite of `StartKnobs::setWave` that went round `countsEvents`,
+which that plant breaks, put back). verify.sh clean (fcheck as baseline; A/B 4/4 identical; every plugintest
+bit-identical; the editor 8309/8309; midi 62/62; patch apply 0 failed; release notes 0 misses; auval 767 and 1333).
+
 ### The release notes read for the firmware as a release is prepared (2026-12-10, v698) {#notes-firmware-check}
 
 **The ask** (the user, 2026-12-10, after 0.1.5 was published, to "Add a check that reads the release notes for

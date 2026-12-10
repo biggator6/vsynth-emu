@@ -2,9 +2,11 @@
 // MIDI learn's map (v463; research/NEXT_ISSUES.md item 1, the user's d-3 and d-4): a controller number to a parameter,
 // one controller a parameter.  A control arms it for its parameter (the editor's menu, UiMidiLearn.h); the next
 // controller the host sends is then that parameter's.  A learnt controller's every value moves its parameter over its
-// whole range, through PluginMidiEdits as the firmware's edits do, and is the plugin's alone: it doesn't reach the
-// firmware, so one controller never does two things (d-3).  The map is the session's (d-4), by parameter ID.  The
+// whole range (v699: or its span, PluginLearnSpans: an OSC's Start Offset over its wave), through PluginMidiEdits as
+// the firmware's edits do, and is the plugin's alone: it doesn't reach the firmware, so one controller never does two
+// things (d-3).  The map is the session's (d-4), by parameter ID.  The
 // audio thread reads and learns; the message thread arms, forgets and keeps it; nothing locks.
+#include "PluginLearnSpans.h"
 #include "PluginMidiEdits.h"
 #include <juce_audio_processors/juce_audio_processors.h>
 #include <array>
@@ -15,7 +17,7 @@
 class PluginMidiLearn {
 public:
     static constexpr int kControllers = 128;
-    explicit PluginMidiLearn(PluginMidiEdits& edits);
+    PluginMidiLearn(PluginMidiEdits& edits, const PluginLearnSpans& spans);
 
     // Message thread: the next controller learns the parameter at `index` (PluginMidiEdits' index), or none (-1)
     void arm(int index);
@@ -38,6 +40,7 @@ public:
 private:
     void set(int cc, int index);   // the map's entry, the parameter's other controller let go
     PluginMidiEdits& edits_;
+    const PluginLearnSpans& spans_;   // v699: a parameter whose controller spans less than its range
     std::array<std::atomic<int>, kControllers> map_;
     std::atomic<int> armed_ { -1 };
     std::atomic<uint32_t> changes_ { 0 };

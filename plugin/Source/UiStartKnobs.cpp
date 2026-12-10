@@ -10,9 +10,6 @@
 
 namespace {
 
-// [FW] Playback Mode's choices are RETRIGGER, LEGATO, STEP, EVENT; from STEP on, Start Offset counts events, not samples
-// (research/FIRMWARE_FACTS.md, "Start Offset", v152)
-constexpr int kFirstEventMode = 2;
 constexpr int kFieldH = 20;   // the typed field's height, across the knob at its dial's middle
 
 // Start's typed text in Start Offset's own law (a time, ms if bare, or "smp"); none for text with no number or a sign,
@@ -62,7 +59,7 @@ int StartKnobs::height() {
 }
 
 bool StartKnobs::countsEvents() const {
-    return std::lround(playback_.load()) >= kFirstEventMode;
+    return std::lround(playback_.load()) >= kStartOffsetFirstEventMode;
 }
 
 float StartKnobs::value() const {

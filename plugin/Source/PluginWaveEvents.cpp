@@ -60,13 +60,18 @@ void PluginWaveEdits::editEvent(VSynthEmuProcessor& p, int osc, const XtFwEventE
     p.reencode(osc);
 }
 
+std::shared_ptr<const XtEncoded> PluginWaveEdits::encoded(const VSynthEmuProcessor& p, int osc) {
+    const juce::ScopedLock lock(p.bufferLock_);
+    return p.wave_[osc].encoded;
+}
+
 std::vector<long> PluginWaveEdits::events(const VSynthEmuProcessor& p, int osc) {
-    std::shared_ptr<const XtEncoded> e;
-    {
-        const juce::ScopedLock lock(p.bufferLock_);
-        e = p.wave_[osc].encoded;
-    }
-    return framesOf(e);
+    return framesOf(encoded(p, osc));
+}
+
+void PluginWaveEdits::learnSpan(VSynthEmuProcessor& p, int osc) {
+    const std::shared_ptr<const XtEncoded> e = p.hasFileLoaded(osc) ? encoded(p, osc) : nullptr;
+    p.midiIn().spans.setWave(osc, e ? (long)e->frames : 0, (long)framesOf(e).size());
 }
 
 // The wave and its edits read together: the encode sets the one and the XT's word on the other under the lock (v655)

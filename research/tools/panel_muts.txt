@@ -485,6 +485,16 @@ midi-learn-forget-none|    if (const int cc = controllerOf(index); cc >= 0) set(
 midi-learn-text-keeps|    forgetAll();\n    arm(-1);|    arm(-1);|plugin/Source/PluginMidiLearn.cpp|midi
 midi-learn-not-saved|    state.setProperty("midiMap", midi_.learn.toText(), nullptr);|    ;|plugin/Source/PluginState.cpp|midi
 midi-learn-not-loaded|    midi_.learn.fromText(apvts.state.getProperty("midiMap").toString());|    ;|plugin/Source/PluginState.cpp|midi
+# v699: a learnt Start Offset over the wave its OSC plays, by VSynthEmuMidiTest's learntStartSpan: the span taken, its last
+# unit, STEP's events, and each place the played wave changes (the encode, the zone panel, an unload)
+midi-learn-span-whole|    const std::optional<float> spanned = spans_.value(index, value);|    const std::optional<float> spanned = std::nullopt;|plugin/Source/PluginMidiLearn.cpp|midi
+midi-learn-span-past-last|std::min<long>(units - 1, kStartOffsetMax)|std::min<long>(units, kStartOffsetMax)|plugin/Source/PluginLearnSpans.cpp|midi
+midi-learn-span-frames-only|(counted ? s->events : s->frames).load|(s->frames).load|plugin/Source/PluginLearnSpans.cpp|midi
+midi-learn-span-events-frames|(long)framesOf(e).size()|(e ? (long)e->frames : 0)|plugin/Source/PluginWaveEvents.cpp|midi
+midi-learn-span-encode-unset|        PluginWaveEdits::learnSpan(*this, osc);   // v699|        ;   // v699|plugin/Source/PluginEncodes.cpp|midi
+midi-learn-span-zone-unset|        PluginWaveEdits::learnSpan(p, k);   // v699|        ;   // v699|plugin/Source/PluginZonePanel.cpp|midi
+midi-learn-span-unload-kept|    PluginWaveEdits::learnSpan(*this, osc);   // v699: a learnt Start Offset over the whole range again|    ;|plugin/Source/PluginProcessor.cpp|midi
+midi-learn-span-unloaded-wave|p.hasFileLoaded(osc) ? encoded(p, osc) : nullptr|encoded(p, osc)|plugin/Source/PluginWaveEvents.cpp|midi
 # v463: MIDI learn in the editor, by VSynthEmuEditorTest: every control marked by its maker, a right-click moving nothing, the menu, the map
 editor-d-learn-knob-unmarked|    MidiLearn::attach(dial_, id);   // v463|    ;   // v463|plugin/Source/UiKnob.cpp|layout
 editor-d-learn-attached-unmarked|    MidiLearn::attach(control, id);\n    return std::make_unique|    return std::make_unique|plugin/Source/UiControls.h|layout
@@ -769,7 +779,7 @@ editor-start-span-whole|    const double span = units_ > 0 ? (double)(units_ - 1
 editor-start-fine-coarse|    fine_.dial().setMouseDragSensitivity((int)std::min(top, (double)std::numeric_limits<int>::max()));|    ;|plugin/Source/UiStartKnobs.cpp|layout
 editor-start-clamped|    const double top = std::max({ span, (double)v, 1.0 });|    const double top = std::max(span, 1.0);|plugin/Source/UiStartKnobs.cpp|layout
 editor-start-typed-number|      coarseTyped_(coarse_, coarse_.dial(), typedStart,|      coarseTyped_(coarse_, coarse_.dial(), {},|plugin/Source/UiStartKnobs.cpp|layout
-editor-start-events-ignored|    return std::lround(playback_.load()) >= kFirstEventMode;|    return false;|plugin/Source/UiStartKnobs.cpp|layout
+editor-start-events-ignored|    return std::lround(playback_.load()) >= kStartOffsetFirstEventMode;|    return false;|plugin/Source/UiStartKnobs.cpp|layout
 editor-start-wave-unread|    starts_[(size_t)osc_]->setWave(view.frames(), (long)view.events().size());   // v688: Start's whole turn|    ;|plugin/Source/UiWavePage.cpp|layout
 editor-start-not-following|    for (Knob* k : { &coarse_, &fine_ }) k->dial().setValue(v, juce::sendNotificationSync);|    ;|plugin/Source/UiStartKnobs.cpp|layout
 editor-start-typed-unset|        attachment_.setValueAsCompleteGesture(v);   // a typed value, or the wheel|        ;|plugin/Source/UiStartKnobs.cpp|layout

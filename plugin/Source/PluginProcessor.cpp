@@ -128,6 +128,7 @@ void VSynthEmuProcessor::unloadWave(int osc) {
     w.name.clear();
     apvts.state.setProperty(osc ? "loadedFilePath2" : "loadedFilePath", juce::String(), nullptr);
     synth_.setSample(nullptr, osc);
+    PluginWaveEdits::learnSpan(*this, osc);   // v699: a learnt Start Offset over the whole range again
 }
 
 void VSynthEmuProcessor::loadFile(const juce::File& file, int osc, bool waveSettings)

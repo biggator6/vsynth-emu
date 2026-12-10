@@ -121,6 +121,7 @@ void VSynthEmuProcessor::encodeWave(int osc, int choice, int depth) {
         }
         publishWaveView(osc, chans, rate, e->frames);
         synth_.setSample(e, osc);
+        PluginWaveEdits::learnSpan(*this, osc);   // v699: a learnt Start Offset over this wave
         xtActive_.store(true);
         static const char* names[] = { "LITE", "SOLO", "", "BACKING", "", "ENSEMBLE" };
         if (said.isNotEmpty()) return setStatus(who + said);

@@ -2,6 +2,7 @@
 // The plugin's own MIDI ahead of the firmware's (v462): the editor's queue (moved as it stood from PluginProcessor.h,
 // v201's), and a control change's edits of the patch as rom.2's OS part makes them (XtMidiPort; HARDWARE_FIRMWARE.md,
 // "rom.2's MIDI paths"), each onto its parameter through PluginMidiEdits, so the control and the host follow.
+#include "PluginLearnSpans.h"
 #include "PluginMidiEdits.h"
 #include "PluginMidiLearn.h"
 #include "PluginMsmCc.h"
@@ -14,7 +15,8 @@ class PluginMidiIn {
 public:
     explicit PluginMidiIn(juce::AudioProcessorValueTreeState& state);
     PluginMidiEdits edits;
-    PluginMidiLearn learn { edits };   // v463: MIDI learn's map
+    PluginLearnSpans spans;            // v699: a learnt Start Offset's span, each OSC's wave
+    PluginMidiLearn learn { edits, spans };   // v463: MIDI learn's map
     PluginMsmCc msmCc;                 // v691: the Multi Step Modulator's tracks into the map as controllers
 
     // Audio thread, at a block's start: the host's block with the controllers the learn map takes (one being learnt, one

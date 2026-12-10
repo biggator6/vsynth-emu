@@ -4737,3 +4737,22 @@ Round-2 recordings.  First build-out after that: real-time granular port
 - The first draft's zips failed releasecheck.py: my Preview line quoted "SAMPLE Encode", one of its firmware strings.
   Reworded, pushed again, the draft deleted, run again: 0 misses; published 2026-12-10 on "Yes, publish it". Then
   v698 ({#notes-firmware-check}): releasecheck.py --notes, in verify.sh, reads the notes before any push.
+
+### Session 43 (2026-12-10) — v699: a learnt Start Offset over the wave
+
+- The user asked whether Start Offset should become a modulation destination or a CC mapped to it be scaled to the
+  sample, as a CC used only the start of it. Answered: scale it. The XT's Matrix has no Start destination (its Dest a
+  byte of the patch) and the firmware reads Start Offset only at a note's start; MIDI learn spread 0–127 over the
+  parameter's 380 s range, so a 2 s wave sat under CC 0 and 1. The user: "Yes, do it here".
+- v699 ({#learnt-start-span}): PluginLearnSpans, each OSC's Start Offset given the wave it plays (frames, or events
+  from STEP), which a learnt controller's value spans; set at the encode, the zone panel's move and an unload. Its
+  check red first, for the reason reported, then green.
+- On the way: I first moved WavePageTest's encode wait into a header of its own, then found TestPatches.h's
+  encodesDone already did it; the move undone before anything used it. shape-law refused the per-OSC record twice
+  (as Osc, then as Span): right both times; listed as StartSpan in design/shape.json's values, as the project's other
+  records are. A Python write to four sources skipped the content laws: those changes undone and made again by Edit.
+- The plants: 105 of 106 caught; editor-start-events-ignored had no text left, as my rewrite of StartKnobs::setWave
+  had gone round countsEvents, the knob's one reading of the mode, which the plant breaks. setWave put back as it was
+  and the shared helper dropped; the knob and the spans share only the STEP constant, and the plants of the three
+  files changed run again: 28 of 28 caught, the one plant's text following the constant to its new name. My zsh
+  passed the 28 names as one word the first time, which the runner refused; split, they ran.

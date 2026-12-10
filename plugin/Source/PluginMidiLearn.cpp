@@ -1,7 +1,8 @@
 // MIDI learn's map (PluginMidiLearn.h, v463)
 #include "PluginMidiLearn.h"
 
-PluginMidiLearn::PluginMidiLearn(PluginMidiEdits& edits) : edits_(edits) {
+PluginMidiLearn::PluginMidiLearn(PluginMidiEdits& edits, const PluginLearnSpans& spans)
+    : edits_(edits), spans_(spans) {
     for (auto& m : map_) m.store(-1, std::memory_order_relaxed);
 }
 
@@ -69,6 +70,7 @@ bool PluginMidiLearn::take(int cc, int value) {
     const int index = parameterOf(cc);
     auto* param = edits_.param(index);
     if (param == nullptr) return false;
-    edits_.edit(index, param->convertFrom0to1((float)value / 127.0f));
+    const std::optional<float> spanned = spans_.value(index, value);   // v699: Start Offset over its wave
+    edits_.edit(index, spanned ? *spanned : param->convertFrom0to1((float)value / 127.0f));
     return true;
 }

@@ -762,6 +762,18 @@ xt_cosm's check out of XtCosm.cpp v675 (2026-12-07, on claude/v665-cleanup; the 
   (1196 planted, 0 missed, 0 errors) and vc2-mode fast-forwarded to v674 (09a5f34), the tree verify.sh passed at
   v674. The kit's hooks patched on the way, on the user's word: KWB-169 (lesson-checks, a moved line hit twice) and
   KWB-170 (code-shape, template-law, once-only: moved code cut into parts stands), workflow-bugs.md.
+A learnt controller on Start Offset spans the wave its OSC plays v699 (2026-12-10, on vc2-mode; the user's "Yes, do it
+  here"; HARDWARE_FIRMWARE.md {#learnt-start-span}): a controller learnt on Start Offset moved it over 0 … 2^24 − 1
+  samples whatever the wave, so a 2 s wave sat under CC 0 and 1. PluginLearnSpans (owned by PluginMidiIn) gives each
+  OSC's Start Offset the wave it plays: CC 0 its first frame, 127 its last, the share between rounded; under STEP and
+  EVENT its events (kStartOffsetFirstEventMode, moved to PluginStartOffset.h for both); no wave, or any other parameter,
+  the whole range as before. Set by PluginWaveEdits::learnSpan at an encode's end, the zone panel's move and an unload.
+  The plugin's own, not the XT's; the Multi Step Modulator's controllers reach it too. Check: VSynthEmuMidiTest's
+  learntStartSpan (MidiLearnSpanTest.cpp) red before (CC 127 16,777,215 and CC 64 8,454,659 on 88,200 frames; STEP
+  16,777,215 for event 8), 62/62 after (the zone panel's move and back, a patch's unload among them). Plants: the 8 new
+  midi-learn-span- lines and the 20 midi-, 8 editor-start-, 12 startoffset-, 3 teardown-, 55 editor-event- ones, 106,
+  all caught. verify.sh clean (fcheck as baseline; A/B 4/4 identical; every plugintest bit-identical; the editor
+  8309/8309; midi 62/62; patch apply 0 failed; release notes 0 misses; auval 767 and 1333). Not pushed.
 The release notes read for the firmware as a release is prepared v698 (2026-12-10, on vc2-mode; the user's "Yes, add
   it"; HARDWARE_FIRMWARE.md {#notes-firmware-check}): releasecheck.py's per-file firmware checks (a firmware name or
   size, the images' windows, the strings) moved as they stood into one Finder, which read_zip and a new --notes FILE...

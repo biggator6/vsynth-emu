@@ -96,6 +96,11 @@ struct PluginWaveEdits {
     // as it plays them, in frames, the start and the end among them
     static void editEvent(VSynthEmuProcessor& p, int osc, const XtFwEventEdit& edit);
     static std::vector<long> events(const VSynthEmuProcessor& p, int osc);
+    // The OSC's encoded wave, the synth's last given, read under the lock (v699, out of events); none before one
+    static std::shared_ptr<const XtEncoded> encoded(const VSynthEmuProcessor& p, int osc);
+    // v699: the wave the OSC plays (none once unloaded), its frames and its events, to MIDI learn's span for its Start
+    // Offset (PluginLearnSpans): wherever that wave changes (an encode, the zone panel, an unload)
+    static void learnSpan(VSynthEmuProcessor& p, int osc);
     // v655 (the user's word, 2026-12-03): the events with the session's edits the wave doesn't play yet, in one read
     static PluginEventsShown shown(const VSynthEmuProcessor& p, int osc);
     // After an encode given `given` at `depth`: the session's edits as the XT took them (each one refused dropped), or

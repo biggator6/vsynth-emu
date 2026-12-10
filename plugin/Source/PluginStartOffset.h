@@ -7,6 +7,10 @@
 
 // [MAN XT p. 116] "Data in the V-Synth XT is handled as 44.1 kHz data"
 constexpr int kStartOffsetRate = 44100;
+// [FW] Playback Mode's choices are RETRIGGER, LEGATO, STEP, EVENT; from STEP on, Start Offset counts events, not samples
+// (research/FIRMWARE_FACTS.md, "Start Offset", v152).  Moved here from UiStartKnobs.cpp in v699: the WAVE page's Start
+// (StartKnobs::countsEvents) and a controller learnt on it (PluginLearnSpans) count by it
+constexpr int kStartOffsetFirstEventMode = 2;
 
 // Below a second in ms to two places ("250.00 ms": every sample its own text), from a second in s to three ("1.250 s")
 juce::String startOffsetText(int samples);

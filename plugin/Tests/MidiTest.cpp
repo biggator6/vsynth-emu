@@ -9,9 +9,10 @@
 //   handed on.
 // And MIDI learn (v463, item 1, the user's d-3 and d-4): a controller learnt moving its parameter over its range at once
 // and reaching the firmware no more; the map kept by a saved session; one controller a parameter; Forget; the editor's
-// own controllers never learnt.
+// own controllers never learnt; and (v699) one learnt on Start Offset spanning the wave its OSC plays.
 // Run: VSynthEmuMidiTest <rom.2.bin>.  Exit 0 if every check holds.
 #include "ControlsReadTest.h"
+#include "MidiLearnSpanTest.h"
 #include "TestChecks.h"
 #include "TestControls.h"
 #include "TestMain.h"
@@ -24,6 +25,7 @@
 namespace {
 constexpr double kRate = 48000.0;
 constexpr int kBlock = 480;
+constexpr int kLearntOsc = 0;   // example: OSC 1, the one a learnt Start Offset is checked on
 
 float stored(VSynthEmuProcessor& p, const juce::String& id) { return p.apvts.getRawParameterValue(id)->load(); }
 
@@ -176,13 +178,14 @@ void learnt(TestChecks& check, const juce::File& rom) {
     check(p.modulation().matrix(xtmx::OscLevel) > 0, "and the synth's own, its Matrix route adding again");
 }
 
-int midiTest(const juce::File& rom, const juce::File&) {
+int midiTest(const juce::File& rom, const juce::File& work) {
     TestChecks check { "midi" };
     portamentoTime(check, rom);
     theSix(check, rom);
     laterWins(check, rom);
     patchDrops(check, rom);
     learnt(check, rom);
+    learntStartSpan(check, rom, work, kLearntOsc);   // MidiLearnSpanTest.cpp, v699
     controlsRead(check, rom);   // ControlsReadTest.cpp, v664
     return check.summary();
 }
