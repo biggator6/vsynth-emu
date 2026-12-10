@@ -1570,6 +1570,20 @@ every test, the editor 8309/8309, patch apply 0 failed; auval 767 and 1333). ver
 push; v697 changes no source a test reads. Not pushed, release.yml not run, nothing published: each waits for the user's
 word.
 
+**The push and the run** (2026-12-09, the user's "Push and run it"). vc2-mode (655ed66: v696's push record and v697)
+pushed onto GitHub's master (d7ec379..655ed66, ls-remote 655ed66), local master fast-forwarded; the push's Windows VST3
+run 48458889182 green. release.yml with 0.1.5 on master, run 48458904807: every job green (version, macos, windows /
+build, draft); a draft "V-Synth Emu 0.1.5", tag v0.1.5 (not made until it's published) at 655ed66, not a pre-release,
+with `V-Synth-Emu-0.1.5-macOS.zip` (30,360,278 bytes) and `V-Synth-Emu-0.1.5-Windows-VST3.zip` (9,784,966 bytes). The
+zips read by releasecheck.py (`gh release download` into a fresh scratch folder, nothing run from them; `--version
+0.1.5 --rev 655ed66`, its selftest first: the planted window and string seen): every binary build v697 655ed66, the Mac
+ones x86_64 and arm64 minos 11.0, the Windows ones PE32+ x86-64 DLLs, every Info.plist 0.1.5, the documents as
+655ed66's; but 2 misses: each zip's README.md (RELEASE_NOTES.md) "holds the firmware's string b'SAMPLE Encode'", one of
+the 7 the check looks for, in v697's Preview line ("like PREVIEW on the XT's SAMPLE Encode screen"). The notes'
+fault, not the check's: reworded ("like PREVIEW on the XT when you edit a sample's events"), and RELEASE_NOTES.md read
+against the check's 7 strings, none in it. Not pushed, the draft not deleted, release.yml not run again: each waits for
+the user's word.
+
 ### The WAVE page's PREVIEW, the XT's SAMPLE Encode screen's (2026-12-09, v696) {#wave-preview}
 
 **The ask** (the user, 2026-12-09): how the WAVE page's event navigation should work, as Prev and Next Event move the

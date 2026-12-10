@@ -767,7 +767,13 @@ Release 0.1.5 prepared v697 (2026-12-09, on vc2-mode; the user's "prepare it as 
   "What's new in 0.1.5" (the Structure's flow beside its selector, the WAVE page's Preview). HARDWARE_FIRMWARE.md's
   {#release-0-1-4} heading put back (v695's insertion had replaced it). Check: built in verify.sh, the four installed
   bundles' versions 0.1.5; verify.sh clean (fcheck as baseline, A/B 4/4 identical, every plugintest bit-identical, the
-  editor 8309/8309, auval 767 and 1333). Not pushed, release.yml not run, nothing published.
+  editor 8309/8309, auval 767 and 1333).
+  Pushed on the user's "Push and run it": GitHub's master d7ec379..655ed66, local master fast-forwarded; the push's
+  Windows VST3 run 48458889182 green. release.yml with 0.1.5, run 48458904807, every job green: a draft "V-Synth Emu
+  0.1.5" at 655ed66, the macOS zip 30,360,278 bytes and the Windows VST3 zip 9,784,966. releasecheck.py (selftest
+  first): every build v697 655ed66, versions 0.1.5, but 2 misses, each zip's README.md holding the firmware string
+  "SAMPLE Encode" from v697's Preview line; the line reworded, the notes read against the check's 7 strings, none.
+  Not pushed again, the draft not deleted, release.yml not run again.
 The WAVE page's PREVIEW v696 (2026-12-09, on vc2-mode; the user's "Yes, add PREVIEW"; HARDWARE_FIRMWARE.md
   {#wave-preview}): the XT's SAMPLE Encode screen's <PREVIEW>, from Current to the next event (rom.2's 0x8943dd5a).
   XtPreview (XtPreview.h, .cpp) ports rom.2's preview player: the start 0x894a55d0, the block render 0x894a5900 (each
