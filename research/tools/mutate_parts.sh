@@ -3,6 +3,25 @@
 
 # A port whose check is a harness of its own with the patches' reads (xt_arp, xt_msm): its files and those reads, all but
 # the planted one built once into $M/<objdir> with the research switches, a changed header building them again
+# The harnesses of one planted file and their check, a row each: the port, its define, its objects' folder, the planted
+# file and the check's, without .cpp (v696: xt_midi's branch of mutate.sh, made one table with xt_preview's)
+SEEDED_PORTS=(
+    "midi XT_MIDI_MAIN midi_obj XtMidiEdits XtMidiEditsCheck"           # rom.2's edits of the patch from MIDI (v462)
+    "preview XT_PREVIEW_MAIN preview_obj XtPreview XtPreviewCheck"     # the WAVE page's PREVIEW (v696)
+)
+seededRow() {   # seededRow <port>: its row, said; false for a port with none
+    local row
+    for row in "${SEEDED_PORTS[@]}"; do
+        [ "${row%% *}" = "$1" ] && { echo "$row"; return 0; }
+    done
+    return 1
+}
+seededParts() {   # seededParts <a row's words>: the first file planted, the rest built once; the run given SEED (2024)
+    F="$4.cpp"
+    ARGS=("${SEED:-2024}")
+    harnessParts "$2" "$3" "${@:4}"
+}
+
 harnessParts() {   # harnessParts <define> <objdir> <the port's own files, without .cpp ...>
     D=$1
     OBJ="$M/$2"

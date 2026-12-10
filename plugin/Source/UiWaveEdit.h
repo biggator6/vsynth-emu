@@ -47,6 +47,16 @@ public:
     void toEvent(bool after);
     void addEvent();
     void deleteEvent();
+    // v696 (the XT's Encode screen's PREVIEW, 0x8943dd5a; XtPreviewAsk.h): the wave played from Current to the event after
+    // it, or stopped if it plays; whether this OSC's wave plays; the event after a frame, the last when none is (the
+    // screen's 0x89516a00, as Next Event goes); and where the wave plays: the preview's place while it plays, where the
+    // XT draws its line (0x8943e2bc), else the newest note's; and whether it can play: a wave with events, no longer
+    // than the ask holds (XtPreviewAsk::kMostFrames, 13.5 hours)
+    void preview();
+    bool previewing() const;
+    bool previewable() const;
+    long eventAfter(long frame) const;
+    long playingAt() const;
     // v655 (the user's word, 2026-12-03): each edit drawn at once, before the encode judges it (PluginEventsShown):
     // the frames added, each a grey ▼ until the wave plays it, and the deleted, whose ▼ isn't drawn; and where an
     // event's ▼ is drawn about, as paintMark takes it

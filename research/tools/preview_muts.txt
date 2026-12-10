@@ -1,0 +1,14 @@
+# xt_preview's planted errors (v696), each in XtPreview.cpp: name|old|new[|port[|seed]], \n and \| escaped
+preview-shift|constexpr int kSampleShift = 12;|constexpr int kSampleShift = 11;
+preview-end-unheld|end_ = w.frames >= to ? to : w.frames;|end_ = to;
+preview-start-place|pos_ = from;|pos_ = from + 1;
+preview-start-refused|if (w.frames <= 0 \|\| !w.samples) return false;|if (w.frames <= 1 \|\| !w.samples) return false;
+preview-stop-late|if (state_ == State::playing && pos_ >= end_) stop();|if (state_ == State::playing && pos_ > end_) stop();
+preview-stop-heard|    flag_ = false;               // [FW 0x894a5f68] 0x894da700(0)|    ;
+preview-stop-unfinished|    state_ = State::finished;    // [FW 0x894a6028] state 7, whatever it was|    ;
+preview-right-left|const int32_t l = s ? s[0] : 0, r = s ? s[ch - 1] : 0;|const int32_t l = s ? s[0] : 0, r = l;
+preview-stride|w_.samples + (long)ch * pos_|w_.samples + pos_
+preview-place-still|        ++pos_;                                       // [FW 0x894a5a5a] +0x40 on one|        ;
+preview-mix-flagless|    if (!flag_) return;   // [FW 0x894db4f0]|    ;
+preview-mix-side|xtBusAdd(block[kBlockWords * i + side], buf_[2 * i + side])|xtBusAdd(block[kBlockWords * i + side], buf_[2 * i])
+preview-mix-main-r|            block[kBlockWords * i + side] =|            block[kBlockWords * i + side + 2] =

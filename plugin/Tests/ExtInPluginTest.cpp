@@ -75,6 +75,7 @@ struct NoReturn final : XtBusSink {
     explicit NoReturn(XtFxUnit& u) : unit(u) {}
     void process(const float* frame, float* lr, int frames) override { unit.process(frame, lr, frames); }
     void pushInput(const int32_t* lr, int frames) override { unit.pushInput(lr, frames); }
+    void pushMain(const int32_t* lr, int frames) override { unit.pushMain(lr, frames); }   // v696: the preview's
     XtFxUnit& unit;
 };
 

@@ -7,8 +7,8 @@
 // compared.  xt_midi <rom> [cases] [seed]; XT_MIDI_FIRST=1 says where the first case to differ does, XT_MIDI_STOP=1
 // stops there.
 #ifdef XT_MIDI_MAIN
-#include "XtArgs.h"
 #include "XtFwMachine.h"
+#include "XtHarnessRun.h"
 #include "XtMidiEdits.h"
 #include "XtSwitches.h"
 #include <cstdio>
@@ -144,41 +144,28 @@ struct Case {
 }  // namespace
 
 int main(int argc, char** argv) {
-    if (argc < 2) {
-        std::fprintf(stderr, "xt_midi <rom.2> [cases] [seed]\n");
-        return 2;
-    }
-    const long cases = argc > 2 ? intArg(argv[2]).value_or(200) : 200;
-    const unsigned seed = argc > 3 ? (unsigned)intArg(argv[3]).value_or(2024) : 2024u;
-    const bool first = xtSwitch("XT_MIDI_FIRST") != nullptr, stop = xtSwitch("XT_MIDI_STOP") != nullptr;
-    Fw fw(argv[1]);
-    if (!fw.m.ok) {
-        std::printf("xt_midi: no image\n");
-        return 1;
-    }
-    Draws d { std::mt19937(seed) };
+    const auto args = xtHarnessArgs(argc, argv, "xt_midi", 200, "XT_MIDI_FIRST", "XT_MIDI_STOP");
+    if (!args) return 2;
+    Fw fw(args->rom);
+    if (!fw.m.ok) return xtHarnessNoImage("xt_midi");
+    Draws d { std::mt19937(args->seed) };
     Tally t;
-    for (long n = 0; n < cases && !t.failed; ++n) {
-        const long before = t.different;
+    xtHarnessCases(*args, t, [&](long n) {
         for (uint32_t o = 0; o < 0x50; o += 4) fw.m.cpu.wr32(kPort + o, 0);
         fw.m.cpu.wr32(kPort + 0xc, kNode);   // the port's one listener: the node, then the part object
         fw.m.cpu.wr32(kNode, kPart);
         if (!fw.call(kPartBuild, { kPart, (uint32_t)d.in(0, 15) })) t.failed = true;
         fw.m.cpu.wr8(kRxBank, (uint8_t)d.in(0, 1));
-        Case c { fw, {}, t, first, n };
+        Case c { fw, {}, t, args->first, n };
         c.noise(d);
         for (int k = 0; k < kMessages && !t.failed; ++k) {
             if (d.in(0, 49) == 0) c.noise(d);
             const int cc = aimedController(d);
             c.message(cc, aimedValue(d, cc));
         }
-        ++t.cases;
-        if (stop && t.different > before) break;
-    }
-    if (t.failed) std::printf("xt_midi: a call failed: %s\n", fw.m.cpu.error().c_str());
+    });
     std::printf("messages: %ld cases, %ld messages, %ld edits, %ld compared, %ld different\n", t.cases, t.messages,
                 t.edits, t.compared, t.different);
-    std::printf("xt_midi: %ld different\n", t.failed ? -1 : t.different);
-    return t.failed || t.different ? 1 : 0;
+    return xtHarnessVerdict("xt_midi", t, fw.m.cpu.error());
 }
 #endif

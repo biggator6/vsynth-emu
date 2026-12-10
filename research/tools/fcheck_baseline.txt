@@ -746,6 +746,9 @@ xt_msm: 0 different
 == xt_midi
 messages: 200 cases, 80000 messages, 17132 edits, 434264 compared, 0 different
 xt_midi: 0 different
+== xt_preview
+preview: 400 cases, 800 starts, 9885 blocks, 8293 heard, 2561015 compared, 0 different
+xt_preview: 0 different
 == xt_vc2params
 before rom.4's tables are in: nothing answered
 names: 2476 IDs, 2476 values against the getter 0x894f9fc0, 0 different

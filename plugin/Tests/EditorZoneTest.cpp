@@ -22,13 +22,6 @@ namespace {
 constexpr int kOffBar = 6;                        // a cell's press this far above its bottom, under its bar and text
 constexpr int kNear = 8;                          // a drawn colour's channels within this of the colour asked for
 
-// Whether a press at c's point `at` reaches c: the hit test of the editor's drawing (which holds every control, and is
-// shown where the editor's window isn't in a test) at that point of it
-bool hits(SynthEditor& ed, juce::Component& c, juce::Point<int> at) {
-    juce::Component& drawing = ed.drawing();
-    return drawing.getComponentAt(drawing.getLocalPoint(&c, at)) == &c;
-}
-
 // A cell's border as drawn: its top edge's middle pixel, against a colour
 bool bordered(juce::Component& cell, juce::Colour colour) {
     const juce::Image drawn = cell.createComponentSnapshot(cell.getLocalBounds(), true, 1.0f);

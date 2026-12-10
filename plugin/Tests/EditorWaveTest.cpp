@@ -27,12 +27,8 @@ float largestGap(const std::vector<float>& a, const std::vector<float>& b) {
 
 // The file's own lowest and highest sample, read here, apart from the processor's reading
 juce::Range<float> fileRange(const juce::File& file) {
-    juce::AudioFormatManager formats;
-    formats.registerBasicFormats();
-    std::unique_ptr<juce::AudioFormatReader> reader(formats.createReaderFor(file));
-    if (!reader) return {};
-    juce::AudioBuffer<float> audio((int)reader->numChannels, (int)reader->lengthInSamples);
-    reader->read(&audio, 0, audio.getNumSamples(), 0, true, true);
+    const juce::AudioBuffer<float> audio = readWav(file);
+    if (audio.getNumChannels() == 0) return {};
     return juce::FloatVectorOperations::findMinAndMax(audio.getReadPointer(0), audio.getNumSamples());
 }
 

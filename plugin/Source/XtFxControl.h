@@ -175,8 +175,12 @@ public:
     void pushInput(const int32_t* lr, int frames) override;
     // What the chip handed back for the EXT IN OSCs in the last process() (XtBus.h): words 4 and 5 of each frame
     const int32_t* returned() const override { return back_; }
+    // Audio thread: int32 L then R a frame for MAIN L and R, added as process() truncates the frame (XtBus.h; v696)
+    void pushMain(const int32_t* lr, int frames) override;
 
     // A float of the bus as the chip takes it (0x894db2b0 truncates to int32, and rom.4's 0x89396200, the same routine; the chip has the top 24 bits), and one of its words as the plugin's ±1, the chip's full scale.
+    // truncated: the int32 word alone (v696: what 0x894db3e0 adds the preview to before the chip takes the top 24).
+    static int32_t truncated(float x);
     static int32_t toChip(float x);
     static float fromChip(int32_t word);
 
@@ -185,10 +189,13 @@ public:
 private:
     void frameIn(const int32_t* in, int i);   // frame i's input into the slots (XtFxInput.cpp)
     void frameBack(int i);                    // and what the chip hands back of it, after the frame
+    int32_t wordIn(const float* f, unsigned w, int i) const;   // frame i's word w as the chip takes it (v696)
     std::unique_ptr<XtFxChip> chip_;
     XtFxControl control_;
     float frameGain_;                         // the image's (XtFxImage.h)
     bool feedsUsb_;                           // and whether its USB pair hears the input
     XtExtInput in_;
     int32_t back_[64] = {};
+    int32_t main_[64] = {};                   // what pushMain gave for MAIN L and R, the frames it gave (v696)
+    int mainFrames_ = 0;
 };

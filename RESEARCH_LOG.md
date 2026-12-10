@@ -4717,3 +4717,17 @@ Round-2 recordings.  First build-out after that: real-time granular port
   the reference ("page 41": the XT manual's are on its p. 44, the PDF's 45).
 - v695 ({#structure-flow}): StructureFlow, laid out from xtToneOrder and checked against the manual's charts; the
   V-Synth's alone, as rom.4's tone runs Type 1's path whatever its Structure ({#vc2-tone-object}).
+
+### Session 42 (2026-12-09) — v696: the WAVE page's PREVIEW
+
+- The user asked how the WAVE page's event navigation should work, as Prev and Next move the event to edit but the
+  playhead doesn't follow. Answered: expected. Prev and Next move Current, the XT's Encode screen cursor, and the
+  Playing line is a sounding note's; the XT's way to hear the event at Current is its <PREVIEW>, which the plugin
+  lacked. The user: "Yes, add PREVIEW".
+- v696 ({#wave-preview}): rom.2's preview player traced from the Encode screen's handler to the audio task's mix and
+  ported (XtPreview), held to the firmware by xt_preview at 0 different; the page's button, the Playing line at its
+  place. The trace corrected this session's first answer: the Encode screen does draw its line at the preview's place
+  while it plays (0x8943e2bc), so v485's "no playhead" finding is withdrawn in part ({#wave-playhead}).
+- The plants found a check of mine that measured nothing: the editor test's processor has no effects (never prepared,
+  no thread, no chip), so its Effects on check heard the plain way. It moved to a processor of its own. Open: a band
+  wave's PREVIEW on the XT may play band 0's residual; not run.

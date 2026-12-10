@@ -38,10 +38,7 @@ void follows(WavePage& page, VSynthEmuProcessor& p, const std::string& kind, Tes
     page.refresh();
     const long first = v.playing();
     check(first >= 0 && first < v.frames(), kind + ": a held note's place isn't on the wave: " + std::to_string(first));
-    const juce::Image shot = v.createComponentSnapshot(v.getLocalBounds());
-    const auto at = juce::Point<float>(v.xOf(first), (float)v.getHeight() / 2.0f).toInt();
-    check(shot.getPixelAt(at.x, at.y) == WaveEditView::colourOf(WaveEditView::Mark::playing),
-          kind + ": the place isn't drawn on the wave in the key's Playing colour");
+    check(drawnPlayingAt(v, first), kind + ": the place isn't drawn on the wave in the key's Playing colour");
     holdBlocks(p, {}, kHeld - 1);
     page.refresh();
     const double rate = p.getSampleRate() > 0.0 ? p.getSampleRate() : kWaveRate;

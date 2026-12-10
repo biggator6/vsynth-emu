@@ -12,12 +12,15 @@ inline juce::MidiMessage controller(int number, int value) {
     return juce::MidiMessage::controllerEvent(1, number, value);
 }
 
-inline void playMessages(VSynthEmuProcessor& p, std::initializer_list<juce::MidiMessage> messages, int block = 480) {
+// The block played, which v696's PREVIEW check reads
+inline juce::AudioBuffer<float> playMessages(VSynthEmuProcessor& p, std::initializer_list<juce::MidiMessage> messages,
+                                             int block = 480) {
     juce::AudioBuffer<float> buffer(2, block);
     buffer.clear();
     juce::MidiBuffer midi;
     for (const auto& m : messages) midi.addEvent(m, 0);
     p.processBlock(buffer, midi);
+    return buffer;
 }
 
 // One block with messages at its first frame, then `more` with none

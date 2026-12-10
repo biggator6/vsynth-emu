@@ -1546,6 +1546,107 @@ stage time (+0x6c) and the onset level (+0x58).
 - the TVA's level, pan and LFO terms (the plugin uses level 1, centre pan,
   no LFO; velocity stays a linear gain). (Done in v114.)
 
+### The WAVE page's PREVIEW, the XT's SAMPLE Encode screen's (2026-12-09, v696) {#wave-preview}
+
+**The ask** (the user, 2026-12-09): how the WAVE page's event navigation should work, as Prev and Next Event move the
+event to edit but the playhead doesn't follow. Told that Prev and Next move Current (the XT's Encode screen's cursor),
+the Playing line is a sounding note's, and the XT's way to hear the event at Current is its <PREVIEW>: "Yes, add
+PREVIEW".
+
+**The XT's own, by two sources.** The XT Owner's Manual (`research/V-SYNTH_XT_OM.txt`, p. 114, "Functions Common to All
+Editing Screens"): (PREVIEW) plays the sample and, touched again while it plays, stops; Adjust's ◀ ▶ on the Encode screen
+move Current to the closest event, "if you wish to touch <PREVIEW> to check whether the results of your editing were
+satisfactory"; on the SAMPLE Encode screen <PREVIEW> plays the sample from the current location until the next event
+(the XT manual's "Deleting and Adding Events", the V-Synth's p. 71). The firmware [FW]:
+- The four SAMPLE edit screens are made at `0x8943e400` (objects `0x89970f1c`, `0x89970f50`, `0x89970f84`, `0x89970fb8`,
+  vtables `0x898263ec`, `0x89826638`, `0x89826884`, `0x89826ad0`); the Encode screen is the last (its handlers at its
+  vtable's +0x5c and +0x68). Its first handler `0x8943da90` takes buttons 1 to 4 (Prev and Next as `0x894a91a0` and
+  `0x894a9180`, Delete, Add; {#wave-events}), 5 to 8 the wave view's zoom (`0x89383310`, `0x89383200`, `0x89383240`,
+  `0x89383110`) and 15 Execute; its second, `0x8943dcd0`, button 10 (PREVIEW) and 11 to 14 (the encode type, each a stop
+  of the preview first). "PREVIEW" in rom.2's strings is the panel keys' list (`0x89469be0`, key 0), the XT's [PREVIEW]
+  button that auditions a patch, not this.
+- PREVIEW (`0x8943dd5a`) on rom.2's one preview player, `0x89ce8e84`, by its state (+0x18): 7 to 1, nothing more; 1, the
+  screen's virtual at vtable +0x228 (the Encode screen's `0x8943e0b0`; the other three's `0x8943cdc0`, `0x8943d000`,
+  `0x8943d230`, not read); 2, 3 or 4, a stop (`0x894a58d0` to `0x894a5f60`).
+- The Encode screen's start, `0x8943e0b0`: Current (the screen's value 0x139c), the event after it by `0x894a9180` (Next
+  Event's own), then `0x894a55d0(player, Current, that event)`.
+- The start, `0x894a55d0`: none with no wave given (+0x18 0). The wave's stereo flag (+0x20, `0x8949e740`), frames (+0x2c,
+  `0x8949e790`), sample memory (+0x3c, `0x8949ed70(wave, 0)`, the store's first chunk), +0x54 (`0x8949e800`), +0x24 1,
+  +0x28 44100; 0, nothing started, with no frames or no memory; a mode-1 wave's (+0x4c, streamed) set-up `0x894a5e80`, not
+  read. Then the place (+0x40) Current, not held to the wave; the end (+0x30) the event, held to the frames, signed;
+  state 3; and `0x894da700(1)`: the buffer `0x89cf78f8` cleared and the audio task's preview flag (`0x89cf7e78` + 0x18)
+  up. The walk's way (+0x44) isn't set: the loop previews turn it, so after one the Encode screen's would walk as that
+  left it. Not reached by the plugin, which has only this preview.
+- The audio task (`0x894daac0`), each block before the tones: while the flag is up, `0x894a5900(player, 0x89cf78f8)`.
+  States 0, 1 and 7 render nothing. Mode 0: 32 frames, each the sample at the place (a mono wave's on both sides, a stereo
+  one's L then R) shifted up 12 into an int32, the place on one (back one with +0x44 set), then the update `0x894a6040`:
+  state 3 stops at or past the end (signed), state 2 at the frames, 4 to 6 the loops (not read). After a stop the block's
+  other frames are rendered on past the end, into a buffer the mix won't add.
+- The stop, `0x894a5f60`: `0x894da700(0)`, the flag down; the listener at `0x89ceb8f0` told (mode 0); state 7, whatever it
+  was. The screens' updates turn 7 back to 1 (the Encode screen's at `0x8943e300`), so the next press starts.
+- The mix, `0x894db3e0`, after the bus's truncation (`0x894db2b0`): while the flag is up, each frame's buffer L and R
+  added, a 32-bit add, into words 0 and 1 (MAIN L and R) of the block at `0x89cf7a78`, before the block goes to the
+  effect chip. So the block a preview ends in is never heard (its stop put the flag down before the mix), and the
+  preview reaches the outs as MAIN does, through the chip. (The flags +0x10 and +0x14 add the sampling input's two ways,
+  +0x1c a copy into words 6 and 7: not read.)
+- The Encode screen's update, `0x8943e2bc`: in states 2 to 4 its one line is drawn at the preview's place (+0x40), else
+  at Current. The playhead finding of v485 is withdrawn in part ({#wave-playhead}).
+
+**Its level.** The plugin's frame is the XT's bus × 16 (XtFxUnit's frameGain, rom.2's Out Gain for TG's −24, brings it
+back), so a sample s reaches the chip as (the truncated word + s·2^12) >> 8 and the plain way out as s·2^-18: a full-scale
+sample at ⅛, where a full-scale wave in the frame comes out.
+
+**The change.**
+- `XtPreview` (XtPreview.h, .cpp): the port of the start, the render with state 3's update, the stop and the mix, mode 0.
+  A place outside the wave reads nothing where the firmware reads whatever is there: only in a block never heard.
+- `XtPreviewAsk` (XtPreviewAsk.h): the editor's start (OSC, place, end) or stop, one atomic word (a code, then 31 bits
+  each of place and end, 13.5 hours at 44.1 kHz); taken at each XT block (`XtSynth::previewBlock`, XtSynthPreview.cpp,
+  from busOut), which plays the preview's block on the sample memory of the wave the OSC plays and shows back the OSC and
+  place it plays. `pickUpSample` stops it before a wave is swapped, so it never reads a wave that's gone.
+- busOut: the preview's words pushed to the chip (`XtBusSink::pushMain`; `XtFxUnit` adds them to MAIN's truncated words,
+  wrapping, then takes the top 24 bits: `truncated`, `wordIn`, one shift `top24` for it and `toChip`), or added at 2^-30
+  on the plain way. Nothing pushed, every word is as `toChip` had it.
+- `XtEncoded::samples`: the import's int16 frames, the wave's sample memory. xtSynthEncode moved out of XtSynth.cpp (672
+  lines) into XtSynthEncode.cpp as it stood, its begun wave from one factory (`encodedOf`); its 17 tone plants with it
+  (port `toneenc`).
+- The WAVE page: Preview on the title line left of Prev Event (a row of its table; greyed with the event buttons, and for
+  a wave past the ask's 31 bits, which the line then says), lit while it plays, a second press a stop; Next Event's rule
+  one function for both (`eventAfter`); the Playing line at the preview's place while it plays (`playingAt`), Current
+  staying where Delete and Add act, where the XT draws its one line at the place.
+- Shared, as the kit's template-law and once-only found the copies: `xtHarnessArgs` (XtArgs.h), `xtHarnessCases`,
+  `xtHarnessVerdict` and `xtHarnessNoImage` (XtHarnessRun.h) for xt_midi and xt_preview; mutate_parts.sh's
+  `SEEDED_PORTS` for `PORT=midi` and `preview`; WavePageTest.h's `onNotesWave` and `drawnPlayingAt`, EditorTest.h's
+  `hits`, TestWave's `readWav`, TestMidi's `playMessages` giving its block back.
+
+**Open.** A band wave's sample memory: rom.2's band rebuild leaves band 0's residual where the audio was ("The band data
+the XT builds", XtMultiBandPlayer.h), so the XT's PREVIEW of a BACKING or ENSEMBLE wave may play the residual; the plugin
+plays the import. Not run. The other three screens' previews (the whole wave, the loops) and mode 1 aren't ported.
+
+**The checks.**
+- xt_preview (XtPreviewCheck.cpp; fcheck): the Encode screen's start with the wave store's four getters hooked, then
+  block by block the render and the whole mix on random words, against the port: 400 cases, 800 starts, 9,885 blocks
+  (8,293 heard), 2,561,015 compared, 0 different. `mutate_preview.py`: 13 planted, 13 caught.
+- VSynthEmuEditorTest (EditorWavePreviewTest.cpp): on the BACKING notes wave, Current a quarter into a step, Preview hit
+  at its painted centre; block after block the Playing line at the preview's place, on whole blocks of 32 from Current
+  and short of the next event, the button lit; then stopped by itself, the line gone, the button out, the outs silent;
+  the energy the wave's own samples give at ⅛ over the blocks the XT hears, within 10%; a second press a stop; the wave
+  encoded anew under it a stop. Effects on, on a processor of its own (`throughChip`): the chip silent with nothing
+  asked (exactly 0), then the preview through it at the plain way's energy within 10% (measured 0.805 against 0.810).
+  The editor 8309/8309.
+- The chip's check first ran on the editor's own processor, and two plants (`editor-preview-chip-unpushed`,
+  `editor-preview-chip-unadded`) went unseen: that processor is never prepared, so it has no effects thread, its chip is
+  never made and its Effects on plays the plain way (probed: `effectsRunning` 0, the energy the plain way's exactly).
+  Moved to a processor of its own, whose effects are ticked by hand as PluginTest's are; both caught.
+- Plants: mutate_tone.py --changed HEAD 214 planted, 0 missed (the 17 of xtSynthEncode on port `toneenc`);
+  mutate_midi.py 26, 0 missed (xt_midi on the shared harness parts); mutate_fx.py --control 184 and --vc2 82, 0
+  missed, but the unit's `unit-gain-unused` and `unit-word` planted text the change had moved (3 errors): `toChip`'s and
+  `wordIn`'s shift made one (`top24`), `unit-gain-unused` planted on `truncated`, and the unit's plants run again, 14 and
+  8, 0 missed; fxthreads no races; mutate_panel.py the 71 of the files changed (15 `editor-preview-` new, 3 moved to the
+  new code): 69 caught and the chip's 2 missed, then, the check moved, the 15 `editor-preview-` again, 15 caught.
+- verify.sh: clean (fcheck as baseline, 0 of its 194 sections run: every harness binary, built again, the same bytes as
+  at the fcheck run before top24; A/B 4/4 identical; every plugintest bit-identical; every test, patch apply 0 failed;
+  auval 767 and 1333).
+
 ### The Structure's flow beside its box (2026-12-09, v695) {#structure-flow}
 
 **The ask** (the user, 2026-12-09: what the path's Structure control does, then "what about just displaying a small
@@ -3771,6 +3872,9 @@ being 0 in every wave here.
 
 The user's word: a cursor following the time while a key is held, to hear the edits. The XT's SAMPLE screens have none
 (their wave is the edit, not the playing note); a reading of the players' state for the editor, no firmware.
+[Withdrawn in part, v696: the SAMPLE screens have none for a note, which their edit screens don't play, but the Encode
+screen draws its one line at the place its PREVIEW plays while it plays (0x8943e2bc reading the preview player's +0x40
+in states 2 to 4), and the page's Playing line shows the PREVIEW's place too: {#wave-preview}.]
 
 **Where it reads.** Each of the block's four PCM players keeps its place in the wave (`XtSynthVoice.h`,
 `xtWaveFrameOf`, in `XtSynthView.cpp`): the linear one (Vari off) its +0xec in frames; LITE's its walk (+0x110, a

@@ -57,6 +57,8 @@ constexpr std::array<ButtonDef, WavePage::kButtons> kButtonDefs { {
     { "Add", kButtonW, false, [](WaveEditView& v) { v.addEvent(); }, hasEvents },
     { "Next Event", kButtonW, false, [](WaveEditView& v) { v.toEvent(true); }, hasEvents },
     { "Prev Event", kButtonW, false, [](WaveEditView& v) { v.toEvent(false); }, hasEvents },
+    { "Preview", kButtonW, false, [](WaveEditView& v) { v.preview(); },   // v696, touched again to stop
+      [](const WaveEditView& v) { return v.previewable(); } },
     { "-", kZoomW, true, [](WaveEditView& v) { v.zoomBy(kZoomStep); }, always },
     { "+", kZoomW, true, [](WaveEditView& v) { v.zoomBy(1.0 / kZoomStep); }, always },
     { "Fit", kFitW, true, [](WaveEditView& v) { v.fit(); }, always },
@@ -160,6 +162,7 @@ void WavePage::refresh() {
     setText(info_, says());
     setText(shown_, view.shown());
     for (size_t b = 0; b < kButtons; ++b) buttons_[b]->setEnabled(kButtonDefs[b].usable(view));   // v657
+    buttons_[kPreview]->setToggleState(view.previewing(), juce::dontSendNotification);   // v696: lit while it plays
 }
 
 // What the wave is: its name, its length in time and samples, and what the session keeps of it besides its file (d-8)
@@ -170,6 +173,7 @@ juce::String WavePage::says() const {
     const juce::String length = startOffsetText((int)std::min<long>(frames, kStartOffsetMax));
     juce::String s = processor_.getLoadedFileName(osc_) + "    " + length + ", " + juce::String(frames) + " samples";
     if (views_[(size_t)osc_]->lite()) s << "    LITE: no events to edit";   // v657: why the event buttons are grey
+    if (frames > XtPreviewAsk::kMostFrames) s << "    too long to preview";    // v696: why Preview is
     const PluginWaveEdit edit = PluginWaveEdits::edit(processor_, osc_);
     juce::StringArray kept;   // what isn't its file's (d-8)
     if (edit.cut) kept.add("its cut (Revert for the file's)");

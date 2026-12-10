@@ -16,19 +16,39 @@ void WaveEditView::setCurrent(long frame) {
     repaint();
 }
 
-// As the screen's 0x89516a00 and 0x89516a90 go: the first event past Current, else the last; the last before it, else
-// the first
+// As the screen's 0x89516a00 and 0x89516a90 go: the first event past Current, else the last (eventAfter); the last
+// before it, else the first
 void WaveEditView::toEvent(bool after) {
     if (events_.empty()) return;
-    long to = after ? events_.back() : events_.front();
-    if (after) {
-        const auto next = std::upper_bound(events_.begin(), events_.end(), current_);
-        if (next != events_.end()) to = *next;
-    } else {
-        const auto at = std::lower_bound(events_.begin(), events_.end(), current_);
-        if (at != events_.begin()) to = *(at - 1);
-    }
-    setCurrent(to);
+    if (after) return setCurrent(eventAfter(current_));
+    const auto at = std::lower_bound(events_.begin(), events_.end(), current_);
+    setCurrent(at != events_.begin() ? *(at - 1) : events_.front());
+}
+
+// [FW 0x89516a00] The first event past `frame`, else the last; the events not empty
+long WaveEditView::eventAfter(long frame) const {
+    const auto next = std::upper_bound(events_.begin(), events_.end(), frame);
+    return next != events_.end() ? *next : events_.back();
+}
+
+// [FW 0x8943dd5a] The Encode screen's PREVIEW: playing, a stop (0x894a58d0); else a start from Current to the event after
+// it (0x8943e0b0), taken at the synth's next block.  The page greys it for a wave the ask can't hold (previewable)
+void WaveEditView::preview() {
+    XtPreviewAsk& ask = processor_.preview();
+    if (previewing()) return ask.stop();
+    if (previewable()) ask.start(osc_, current_, eventAfter(current_));
+}
+
+bool WaveEditView::previewable() const {
+    return !events_.empty() && frames_ <= XtPreviewAsk::kMostFrames;
+}
+
+bool WaveEditView::previewing() const {
+    return processor_.preview().osc() == osc_;
+}
+
+long WaveEditView::playingAt() const {
+    return previewing() ? processor_.preview().place() : (long)processor_.modulation().frame(osc_);
 }
 
 void WaveEditView::addEvent() {

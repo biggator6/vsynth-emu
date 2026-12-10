@@ -22,6 +22,9 @@ struct XtEncoded {
     int type = 0;                  // 0 LITE (the samples alone), 1 SOLO, 3 BACKING, 5 ENSEMBLE
     int channels = 1;              // the wave's channels (1 or 2)
     long frames = 0;               // at 44.1 kHz
+    // Its sample memory: the import's frames as the XT holds them, int16, L then R a frame when stereo, which the WAVE
+    // page's PREVIEW plays (v696; XtPreview.h)
+    std::vector<int16_t> samples;
     std::vector<uint8_t> vpdt;     // multi-band, or SOLO in the XT's layout (xtSoloReadVpdt): the firmware's, or the port's records with no event between
     XtMbBands bands;
     XtMbWave wave;

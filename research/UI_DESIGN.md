@@ -222,6 +222,11 @@ a knob a cell (64) and a box or a switch two, a row as high as its tallest (`Con
   that count. In EVENT the buttons are grey and the line names the key that plays Current's step ("Current's step on
   E4": C4 the first, a step a key up). In RETRIGGER and LEGATO grey with "STEP and EVENT play its steps"; on a wave with
   no steps (LITE) "No steps: plays as RETRIGGER". Not the XT's: it has no such control.
+  v696 (the user's "Yes, add PREVIEW"): Preview on the wave card's title line, left of Prev Event, 76 wide as they
+  are: the XT's SAMPLE Encode screen's <PREVIEW>, the wave played from Current to the event after it (Next Event's
+  rule), lit while it plays, a second press a stop; greyed with the event buttons (on LITE, the line saying why). While
+  it plays the Playing line is at its place, as the XT draws its one line there; Current stays where Delete and Add act.
+  HARDWARE_FIRMWARE.md {#wave-preview}.
 
 The footer's keyboard and its zones' ranges are step 1's.
 

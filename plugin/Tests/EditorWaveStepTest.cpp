@@ -14,7 +14,7 @@ using namespace WavePageTest;
 constexpr float kBacking = 2.0f, kDepth = 100.0f;                  // Encode Type's choice, and its depth
 constexpr float kRetrigger = 0.0f, kStep = 2.0f, kEvent = 3.0f;    // Playback Mode's choices [FW]
 constexpr int kKey = 60, kHeld = 2, kEnded = 400;                   // blocks held before the look, and to end the note
-constexpr int kCurrentStep = 3, kEventStep = 2, kFewest = 5;
+constexpr int kCurrentStep = 3, kEventStep = 2;
 
 // The step a held note of `key` plays, by its place on the wave; -1 for none. The note ended after
 int playedStep(WavePage& page, VSynthEmuProcessor& p, int key) {
@@ -55,7 +55,8 @@ void stepButtons(WavePage& page, VSynthEmuProcessor& p, TestChecks& check) {
 
 } // namespace
 
-void waveStepChecks(SynthEditor& ed, VSynthEmuProcessor& p, const juce::File& folder, TestChecks& check) {
+void WavePageTest::onNotesWave(SynthEditor& ed, VSynthEmuProcessor& p, const juce::File& folder, const NotesCase& c,
+                               TestChecks& check, const std::function<void(WavePage&)>& checks) {
     auto* page = shownPage<WavePage>(ed, Blocks::kWavePage, check);
     if (page == nullptr) return;
     page->showOsc(0);
@@ -66,29 +67,34 @@ void waveStepChecks(SynthEditor& ed, VSynthEmuProcessor& p, const juce::File& fo
     setParam(p, Params::kVari, 1.0f);
     setParam(p, Params::kEncodeDepth, kDepth);
     setParam(p, Params::kEncodeType, kBacking);
-    setParam(p, Params::kPlaybackMode, kStep);
+    setParam(p, Params::kPlaybackMode, c.mode);
     p.loadFile(writeNotes(folder), 0);
-    check(comesToSay(p, "Encoded as BACKING"), "next: the wave isn't BACKING: " + p.getStatusText().toStdString());
+    check(comesToSay(p, "Encoded as BACKING"), c.who + ": the wave isn't BACKING: " + p.getStatusText().toStdString());
     const bool stepped = waitFor([&] {
         page->refresh();
-        return page->nextNote(0).steps() >= kFewest;
+        return page->nextNote(0).steps() >= kFewestSteps;
     });
-    check(stepped, "next: the BACKING wave has " + std::to_string(page->nextNote(0).steps()) + " steps");
-    if (!stepped) return;
-    stepButtons(*page, p, check);
-    setParam(p, Params::kPlaybackMode, kEvent);
-    const std::vector<long>& bounds = page->view(0).steps();
-    page->view(0).setCurrent((bounds[kEventStep] + bounds[kEventStep + 1]) / 2);
-    page->refresh();
-    const int key = kKey + kEventStep;
-    const juce::String said = page->nextNote(0).said();
-    check(said == "Current's step on " + juce::MidiMessage::getMidiNoteName(key, true, true, 4)
-              && playedStep(*page, p, key) == kEventStep,
-          "next: in EVENT, Current's step's key not named, or not playing it: " + said.toStdString());
-    setParam(p, Params::kPlaybackMode, kRetrigger);
-    page->refresh();
-    check(!page->nextNote(0).button(NextEvent::kForward).isEnabled() && page->nextNote(0).said().contains("STEP"),
-          "next: in RETRIGGER, the buttons usable or the line not saying why");
+    check(stepped, c.who + ": the BACKING wave has " + std::to_string(page->nextNote(0).steps()) + " steps");
+    if (stepped) checks(*page);
     toDefaults(p, { Params::kEncodeType, Params::kEncodeDepth, Params::kPlaybackMode });   // as the checks after find them
     setParam(p, osc2, osc2Was);
+}
+
+void waveStepChecks(SynthEditor& ed, VSynthEmuProcessor& p, const juce::File& folder, TestChecks& check) {
+    onNotesWave(ed, p, folder, { kStep, "next" }, check, [&](WavePage& page) {
+        stepButtons(page, p, check);
+        setParam(p, Params::kPlaybackMode, kEvent);
+        const std::vector<long>& bounds = page.view(0).steps();
+        page.view(0).setCurrent((bounds[kEventStep] + bounds[kEventStep + 1]) / 2);
+        page.refresh();
+        const int key = kKey + kEventStep;
+        const juce::String said = page.nextNote(0).said();
+        check(said == "Current's step on " + juce::MidiMessage::getMidiNoteName(key, true, true, 4)
+                  && playedStep(page, p, key) == kEventStep,
+              "next: in EVENT, Current's step's key not named, or not playing it: " + said.toStdString());
+        setParam(p, Params::kPlaybackMode, kRetrigger);
+        page.refresh();
+        check(!page.nextNote(0).button(NextEvent::kForward).isEnabled() && page.nextNote(0).said().contains("STEP"),
+              "next: in RETRIGGER, the buttons usable or the line not saying why");
+    });
 }

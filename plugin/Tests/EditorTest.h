@@ -25,6 +25,14 @@ T* shownPage(SynthEditor& ed, int page, TestChecks& check) {
     return view;
 }
 
+// Whether a press at c's point `at` reaches c: the hit test of the editor's drawing (which holds every control, and is
+// shown where the editor's window isn't in a test) at that point of it (EditorZoneTest.cpp's, v684; shared by v696's
+// EditorWavePreviewTest.cpp)
+inline bool hits(SynthEditor& ed, juce::Component& c, juce::Point<int> at) {
+    juce::Component& drawing = ed.drawing();
+    return drawing.getComponentAt(drawing.getLocalPoint(&c, at)) == &c;
+}
+
 // The one T in the editor's drawing (its footer, its pad), or none, and said
 template <class T>
 T* theOne(SynthEditor& ed, const std::string& what, TestChecks& check) {
@@ -93,6 +101,9 @@ void wavePlayChecks(SynthEditor& ed, VSynthEmuProcessor& p, const juce::File& fo
 // Its NEXT NOTE (EditorWaveStepTest.cpp, v690): in STEP each button then a note in the step it asked for, in EVENT the
 // key named for Current's step playing it, in RETRIGGER the buttons greyed
 void waveStepChecks(SynthEditor& ed, VSynthEmuProcessor& p, const juce::File& folder, TestChecks& check);
+// The WAVE page's PREVIEW (EditorWavePreviewTest.cpp; v696)
+void wavePreviewChecks(SynthEditor& ed, VSynthEmuProcessor& p, const juce::File& rom, const juce::File& folder,
+                       TestChecks& check);
 // Its Save Wave (EditorWaveSaveTest.cpp, v489): the session's loops and Truncate written as the XT writes a wave, read
 // back, and the saved file loaded back
 void waveSaveChecks(SynthEditor& ed, VSynthEmuProcessor& p, const juce::File& folder, TestChecks& check);

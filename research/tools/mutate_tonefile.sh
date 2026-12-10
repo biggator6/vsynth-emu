@@ -4,6 +4,7 @@
 tonefile() {
     case "$1" in
         tone) echo XtSynth.cpp ;;
+        toneenc) echo XtSynthEncode.cpp ;;   # xtSynthEncode, out of XtSynth.cpp (v696)
         tonecosm) echo XtCosm.cpp ;;
         toneanalog) echo XtAnalog.cpp ;;
         toneband) echo XtMultiBandPlayer.cpp ;;

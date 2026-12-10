@@ -78,7 +78,7 @@ boot-route-first|    send(BlockSystem, true);\n    routeInput();|    routeInput(
 no-null-page|    sh4_->mapRam(0x00000000, 0x00001000);\n|
 # The unit (XtFxUnit.cpp from v274, port fxu; its frame's gain XtFxImage.cpp's)
 unit-gain|kVSynthFrameGain = 0.0625f,|kVSynthFrameGain = 0.125f,|fxim
-unit-gain-unused|toChip(f[w] * frameGain_)|toChip(f[w])|fxu
+unit-gain-unused|truncated(f[w] * frameGain_)|truncated(f[w])|fxu
 unit-round|: (int32_t)x;|: (int32_t)std::lrint(x);|fxu
 unit-word|return i >> 8;|return i >> 7;|fxu
 unit-scale|(float)word * 0x1p-23f|(float)word * 0x1p-22f|fxu

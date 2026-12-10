@@ -245,7 +245,7 @@ editor-d-extin-face|{ "waveGain", "Gain" }, { "pitchKF", "Pitch KF" }, { "pitchE
 # processor's Type, mono input, span order, gate, layouts, input channels and rate; and the OSC panel's word
 extin-busout-no-return|        if (const int32_t* back = s->returned()) input.push(back, 32);|        ;|plugin/Source/XtSynthOut.cpp|extin
 extin-busout-no-copy|    if (outside) feed->withoutChip(input, outside);|    ;|plugin/Source/XtSynthOut.cpp|extin
-extin-busout-late|        if (outside) s->pushInput(outside, 32);\n        s->process(frame, lr, 32);|        s->process(frame, lr, 32);\n        if (outside) s->pushInput(outside, 32);|plugin/Source/XtSynthOut.cpp|extin
+extin-busout-late|        if (outside) s->pushInput(outside, 32);\n        if (main) s->pushMain(main, 32);\n        s->process(frame, lr, 32);|        if (main) s->pushMain(main, 32);\n        s->process(frame, lr, 32);\n        if (outside) s->pushInput(outside, 32);|plugin/Source/XtSynthOut.cpp|extin
 extin-unit-no-input|void XtFxUnit::pushInput(const int32_t* lr, int frames) { in_.push(lr, frames); }|void XtFxUnit::pushInput(const int32_t* lr, int frames) { in_.push(lr, frames - frames); }|plugin/Source/XtFxInput.cpp|extin
 extin-word-scale|constexpr double kFullScale = 2147483648.0;|constexpr double kFullScale = 1073741824.0;|plugin/Source/XtHostInput.cpp|extin
 extin-latency-direct|    latency_ = direct_ ? kBlockFrames :|    latency_ = direct_ ? 0 :|plugin/Source/XtHostInput.cpp|extin
@@ -599,8 +599,8 @@ editor-event-cut-kept|        waveEventsDrop(e);   // the encode dropped|       
 editor-event-delete-button|[](WaveEditView& v) { v.deleteEvent(); }, hasEvents }|[](WaveEditView&) {}, hasEvents }|plugin/Source/UiWavePage.cpp|layout
 editor-event-add-button|[](WaveEditView& v) { v.addEvent(); }, hasEvents }|[](WaveEditView&) {}, hasEvents }|plugin/Source/UiWavePage.cpp|layout
 editor-event-next-is-prev|[](WaveEditView& v) { v.toEvent(true); }, hasEvents }|[](WaveEditView& v) { v.toEvent(false); }, hasEvents }|plugin/Source/UiWavePage.cpp|layout
-editor-event-next-at|std::upper_bound(events_.begin(), events_.end(), current_)|std::lower_bound(events_.begin(), events_.end(), current_)|plugin/Source/UiWaveEditEvents.cpp|layout
-editor-event-prev-at|if (at != events_.begin()) to = *(at - 1);|if (at != events_.begin()) to = *at;|plugin/Source/UiWaveEditEvents.cpp|layout
+editor-event-next-at|std::upper_bound(events_.begin(), events_.end(), frame)|std::lower_bound(events_.begin(), events_.end(), frame)|plugin/Source/UiWaveEditEvents.cpp|layout
+editor-event-prev-at|setCurrent(at != events_.begin() ? *(at - 1) : events_.front());|setCurrent(at != events_.begin() ? *at : events_.front());|plugin/Source/UiWaveEditEvents.cpp|layout
 editor-event-add-deletes|PluginWaveEdits::editEvent(processor_, osc_, { true, (uint32_t)current_ });|PluginWaveEdits::editEvent(processor_, osc_, { false, (uint32_t)current_ });|plugin/Source/UiWaveEditEvents.cpp|layout
 editor-event-kept-unsaid|    if (!edit.events.empty()) kept.add(|    if (false) kept.add(|plugin/Source/UiWavePage.cpp|layout
 editor-event-unread|        readEvents();   // v481|        ;   // v481|plugin/Source/UiWaveEdit.cpp|layout
@@ -844,3 +844,20 @@ editor-flow-not-refreshed|if (flow_ != nullptr) flow_->refresh();|;|plugin/Sourc
 editor-flow-over-label|const int right = structureLabel().getX() - Look::gap|const int right = structureLabel().getRight()|plugin/Source/UiPath.cpp|layout
 editor-flow-vsynth-none|{}, nullptr, true };|{}, nullptr, false };|plugin/Source/UiPath.cpp|layout
 editor-flow-vc2-has|bool flow = false;|bool flow = true;|plugin/Source/UiPath.h|layout
+# The WAVE page's PREVIEW (v696), by VSynthEmuEditorTest's EditorWavePreviewTest.cpp and EditorWaveEventHelpTest.cpp: the
+# page's ask and its line, the synth's block and the two ways out, the wave's samples kept, a wave swapped under it.
+editor-preview-unasked|    if (previewable()) ask.start(osc_, current_, eventAfter(current_));|    ;|plugin/Source/UiWaveEditEvents.cpp|layout
+editor-preview-from-zero|ask.start(osc_, current_, eventAfter(current_));|ask.start(osc_, 0, eventAfter(current_));|plugin/Source/UiWaveEditEvents.cpp|layout
+editor-preview-to-wave-end|ask.start(osc_, current_, eventAfter(current_));|ask.start(osc_, current_, frames_);|plugin/Source/UiWaveEditEvents.cpp|layout
+editor-preview-no-stop|    if (previewing()) return ask.stop();|    ;|plugin/Source/UiWaveEditEvents.cpp|layout
+editor-preview-line-note|return previewing() ? processor_.preview().place() : (long)processor_.modulation().frame(osc_);|return (long)processor_.modulation().frame(osc_);|plugin/Source/UiWaveEditEvents.cpp|layout
+editor-preview-unlit|    buttons_[kPreview]->setToggleState(view.previewing(), juce::dontSendNotification);|    ;|plugin/Source/UiWavePage.cpp|layout
+editor-preview-ungreyed|      [](const WaveEditView& v) { return v.previewable(); } },|      always },|plugin/Source/UiWavePage.cpp|layout
+editor-preview-unblocked|    previewBlock();   // v696|    ;   // v696|plugin/Source/XtSynthOut.cpp|layout
+editor-preview-plain-quiet|lr[i] += (float)main[i] * 0x1p-30f;|lr[i] += (float)main[i] * 0x1p-31f;|plugin/Source/XtSynthOut.cpp|layout
+editor-preview-chip-unpushed|        if (main) s->pushMain(main, 32);|        ;|plugin/Source/XtSynthOut.cpp|layout
+editor-preview-chip-unadded|return top24(onMain ? xtBusAdd(word, main_[2 * i + (int)w]) : word);|return top24(word);|plugin/Source/XtFxUnit.cpp|layout
+editor-preview-samples-unkept|    e->samples = samples;|    ;|plugin/Source/XtSynthEncode.cpp|layout
+editor-preview-wave-kept|    previewPlayer.stop();   // v696|    ;   // v696|plugin/Source/XtSynthZones.cpp|layout
+editor-preview-ask-to|(long)(w >> kToBit) };|(long)(w >> (kToBit + 1)) };|plugin/Source/XtPreviewAsk.h|layout
+editor-preview-not-shown|    previewAsk.show(previewPlayer.playing() ? previewOsc : -1, previewPlayer.place());|    ;|plugin/Source/XtSynthPreview.cpp|layout

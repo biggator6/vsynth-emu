@@ -34,6 +34,7 @@ vse_add_test(VSynthEmuEditorTest Tests/EditorTest.cpp Tests/EditorRackTest.cpp T
              Tests/EditorWaveEventTest.cpp Tests/EditorWaveZoomTest.cpp Tests/EditorWavePlayTest.cpp
              Tests/EditorWaveEventHelpTest.cpp   # the events' helps (v657)
              Tests/EditorWaveStepTest.cpp        # NEXT NOTE (v690)
+             Tests/EditorWavePreviewTest.cpp     # PREVIEW (v696)
              Tests/EditorWaveSaveTest.cpp Tests/EditorWaveSaveSlotTest.cpp Tests/EditorKeysTest.cpp Tests/EditorPadTest.cpp
              Tests/EditorVc2Test.cpp Tests/EditorVc2TextTest.cpp Tests/EditorPatchBoxTest.cpp Tests/EditorArpTest.cpp
              Tests/TestMain.cpp Tests/TestWave.cpp Tests/EditorLearnTest.cpp Tests/LayoutControls.cpp   # MIDI learn (v463)

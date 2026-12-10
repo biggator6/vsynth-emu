@@ -191,6 +191,7 @@ private:
     void voiceRender(Voice& v, float* tmp, float* tmp2, const int32_t* in);   // the tone by its Structure Type
     void voiceBus(Voice& v, const float* tmp);   // the TVA's render onto the bus (0x894f5720), or the truncate's fade
     void busOut(float* lr);        // the block's bus (XtSynthBus.h) through the effects, or straight to the outs (XtSynthOut.cpp)
+    void previewBlock();           // v696: the PREVIEW's ask taken, its block played, what plays shown (XtSynthPreview.cpp)
     int clockPeriod() const;       // the ms of a quarter (the clock object's +0x14)
     int tempo10Now() const;        // the tempo ×10 the converters read (0x894e2d20)
     float tempoNow() const;        // and as the block has it (+0x60)

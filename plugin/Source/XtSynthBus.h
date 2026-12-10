@@ -2,6 +2,8 @@
 // XtSynth's output bus and what the effects' driver reads of it: moved from XtSynth.h as they stood (v682), a base of
 // XtSynth, which mixes the bus (XtSynthBlock.cpp) and hands it on (busOut, XtSynthOut.cpp).  No JUCE.
 #include "XtBus.h"
+#include "XtPreview.h"
+#include "XtPreviewAsk.h"
 #include <atomic>
 
 class XtSynthBus {
@@ -16,8 +18,14 @@ public:
     int fxPatchTempo() const { return fxTempo.load(std::memory_order_relaxed); }
     int fxClockSix() const { return fxSix.load(std::memory_order_relaxed); }
     int fxMatrix(int i) const { return fxPrm[i].load(std::memory_order_relaxed); }
+    // v696: the WAVE page's PREVIEW, asked and read back from any thread (XtPreviewAsk.h), played into the bus at each
+    // block's end (XtSynthPreview.cpp)
+    XtPreviewAsk& preview() { return previewAsk; }
 
 protected:
+    XtPreviewAsk previewAsk;
+    XtPreview previewPlayer;   // rom.2's one sample preview player (XtPreview.h)
+    int previewOsc = -1;       // the OSC whose wave it was started on
     std::atomic<XtBusSink*> sink { nullptr };
     std::atomic<int> fxTempo { 1200 }, fxSix { 0 };
     mutable std::atomic<int> fxPrm[3] { {0}, {0}, {0} };

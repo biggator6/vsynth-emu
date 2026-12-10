@@ -34,6 +34,7 @@ void XtSynth::setStepCount(int osc, int count) {
 void XtSynth::pickUpSample() {
     std::unique_lock<std::mutex> g(swapLock, std::try_to_lock);
     if (!g.owns_lock() || !(swapPending[0] || swapPending[1] || zonesPending)) return;
+    previewPlayer.stop();   // v696: the PREVIEW's wave may be going: stopped before anything it reads is let go
     const bool move = zonesPending && pickUpZones();   // the zones first: a sample that comes with them is their panel's (v682)
     bool swapped = false;
     for (int k = 0; k < 2; ++k)

@@ -11,6 +11,7 @@
 #include <cmath>
 #include <functional>
 #include <numbers>
+#include <string>
 #include <thread>
 #include <vector>
 
@@ -70,6 +71,26 @@ inline bool has(const std::vector<long>& events, long frame) {
 void eventButtonsUsable(WavePage& page, bool usable, TestChecks& check);
 void eventEditsSaid(WavePage& page, VSynthEmuProcessor& p, const std::vector<long>& found, TestChecks& check);
 void markClicked(WavePage& page, VSynthEmuProcessor& p, const std::vector<long>& found, TestChecks& check);
+
+// Whether the view draws its Playing line at `frame`: the key's Playing colour there, half way down the wave
+// (EditorWavePlayTest.cpp's, v485; shared by v696's EditorWavePreviewTest.cpp)
+inline bool drawnPlayingAt(WaveEditView& v, long frame) {
+    const juce::Image shot = v.createComponentSnapshot(v.getLocalBounds());
+    const auto at = juce::Point<float>(v.xOf(frame), (float)v.getHeight() / 2.0f).toInt();
+    return shot.getPixelAt(at.x, at.y) == WaveEditView::colourOf(WaveEditView::Mark::playing);
+}
+
+// `checks` run on the WAVE page with the BACKING notes wave (writeNotes, below) in OSC 1 at Encode Depth 100, Playback
+// Mode `c.mode`, OSC 2 off, Start Offset 0, Vari on, its encode done and at least kFewestSteps steps found; not run,
+// and said by `c.who`, where it didn't come; then OSC 2's switch as it was and the encode's and the mode's defaults put
+// back (EditorWaveStepTest.cpp's, v690; shared by v696's EditorWavePreviewTest.cpp)
+inline constexpr int kFewestSteps = 5;
+struct NotesCase {
+    float mode;
+    std::string who;
+};
+void onNotesWave(SynthEditor& ed, VSynthEmuProcessor& p, const juce::File& folder, const NotesCase& c,
+                 TestChecks& check, const std::function<void(WavePage&)>& checks);
 
 // A drag of `p` from its handle to the x of `frame`, released there
 inline void dragTo(WaveEditView& v, WaveEditView::Point p, long frame) {

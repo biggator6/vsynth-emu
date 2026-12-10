@@ -69,7 +69,7 @@ void WaveEditView::refresh() {
 // The playhead as the synth last left it (v485): a few columns about its old and new places drawn again, not the
 // whole wave, as it moves on every tick a note plays
 void WaveEditView::readPlaying() {
-    const long now = frames_ > 0 ? processor_.modulation().frame(osc_) : -1;
+    const long now = frames_ > 0 ? playingAt() : -1;   // v696: the PREVIEW's place while it plays
     if (now == playing_) return;
     for (const long f : { playing_, now })
         if (f >= 0) repaint(juce::Rectangle<int>((int)xOf(f) - kPlayingReach, 0, 2 * kPlayingReach + 1, getHeight()));

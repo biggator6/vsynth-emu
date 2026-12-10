@@ -12,8 +12,9 @@
 namespace WavePageTest {
 
 namespace {
-constexpr std::array<WavePage::Button, 4> kEventButtons { WavePage::kDeleteEvent, WavePage::kAddEvent,
-                                                          WavePage::kNextEvent, WavePage::kPrevEvent };
+constexpr std::array<WavePage::Button, 5> kEventButtons { WavePage::kDeleteEvent, WavePage::kAddEvent,
+                                                          WavePage::kNextEvent, WavePage::kPrevEvent,
+                                                          WavePage::kPreview };   // v696
 constexpr long kNarrow = 1323;   // an add this far before the next event is refused (EditorWaveEventTest.cpp)
 
 std::string status(VSynthEmuProcessor& p) {

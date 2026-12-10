@@ -133,6 +133,7 @@ public:
     PluginMidiIn& midiIn() { return midi_; }
     const XtSynthView& modulation() const { return modView_; }   // v464: the newest note's, for the knobs' rings
     PluginNextEvent& nextEvent() { return nextEvent_; }   // v690: the WAVE page's ask of the next note's STEP count
+    XtPreviewAsk& preview() { return synth_.preview(); }   // v696: the WAVE page's PREVIEW (XtPreviewAsk.h)
 
     // ── The XT's firmware (rom.2) ────────────────────────────────────────────
     // Message thread.  The image the user chose: used now and kept for every project and plugin format, so a new

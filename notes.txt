@@ -762,6 +762,24 @@ xt_cosm's check out of XtCosm.cpp v675 (2026-12-07, on claude/v665-cleanup; the 
   (1196 planted, 0 missed, 0 errors) and vc2-mode fast-forwarded to v674 (09a5f34), the tree verify.sh passed at
   v674. The kit's hooks patched on the way, on the user's word: KWB-169 (lesson-checks, a moved line hit twice) and
   KWB-170 (code-shape, template-law, once-only: moved code cut into parts stands), workflow-bugs.md.
+The WAVE page's PREVIEW v696 (2026-12-09, on vc2-mode; the user's "Yes, add PREVIEW"; HARDWARE_FIRMWARE.md
+  {#wave-preview}): the XT's SAMPLE Encode screen's <PREVIEW>, from Current to the next event (rom.2's 0x8943dd5a).
+  XtPreview (XtPreview.h, .cpp) ports rom.2's preview player: the start 0x894a55d0, the block render 0x894a5900 (each
+  frame the sample << 12, mono on both sides) with its update 0x894a6040 and the stop 0x894a5f60, and the mix
+  0x894db3e0, a wrapping add into MAIN L and R while its flag is up, so the block it ends in is never heard.
+  XtPreviewAsk (one atomic word) carries the page's start or stop to the audio thread; XtSynth::previewBlock
+  (XtSynthPreview.cpp) plays it on the OSC's wave's samples (XtEncoded::samples, the import's int16 frames) and shows
+  back its OSC and place; busOut pushes its words to the chip (XtBusSink::pushMain; XtFxUnit adds them to MAIN's
+  truncated words, one shift top24) or adds them at 2^-30 the plain way; pickUpSample stops it before a wave is let go.
+  The WAVE page: Preview left of Prev Event, lit while it plays, a second press a stop, greyed with the event buttons;
+  the Playing line at the preview's place while it plays, as the XT's Encode screen draws its line (0x8943e2bc; v485's
+  playhead finding withdrawn in part). xtSynthEncode moved to XtSynthEncode.cpp as it stood. Check: xt_preview
+  (fcheck) 400 cases, 9,885 blocks, 2,561,015 compared, 0 different, its 13 plants caught; the editor 8309/8309
+  (EditorWavePreviewTest.cpp; the chip's check on a processor of its own, as the editor's has no effects: two plants
+  missed until it moved). Plants: tone --changed 214, midi 26, fx --control 184 and --vc2 82 (the unit's 14 and 8 again
+  after top24), panel 71 then the preview's 15: 0 missed. verify.sh clean (fcheck as baseline, 0 of its 194 sections
+  run: every harness binary, built again, the same bytes as at the fcheck run before top24; A/B 4/4 identical; every
+  plugintest bit-identical; every test, patch apply 0 failed; auval 767 and 1333). Not pushed.
 The Structure's flow beside its box v695 (2026-12-09, on vc2-mode; the user's "yes, build it. the flow charts in the
   owners manual (page 41) can be used as a reference"; HARDWARE_FIRMWARE.md {#structure-flow}): StructureFlow
   (UiStructureFlow.h, .cpp) left of the path strip's Structure label, the Type's routing as the XT's own screen draws

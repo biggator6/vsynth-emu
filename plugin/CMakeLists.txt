@@ -154,6 +154,9 @@ target_sources(VSynthEmu PRIVATE
     Source/XtSynthTva.cpp
     Source/XtSynthClock.cpp
     Source/XtSynthOut.cpp
+    Source/XtSynthPreview.cpp
+    Source/XtPreview.cpp
+    Source/XtSynthEncode.cpp
     Source/XtSynthImport.cpp
     Source/XtSinc.cpp
     Source/XtRateOut.cpp

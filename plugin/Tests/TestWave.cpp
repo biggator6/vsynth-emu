@@ -97,3 +97,13 @@ bool writeWav(const juce::File& file, const juce::AudioBuffer<float>& audio, int
     stream.release();   // the writer owns it now
     return writer->writeFromAudioSampleBuffer(audio, 0, audio.getNumSamples());
 }
+
+juce::AudioBuffer<float> readWav(const juce::File& file) {
+    juce::AudioFormatManager formats;
+    formats.registerBasicFormats();
+    const std::unique_ptr<juce::AudioFormatReader> reader(formats.createReaderFor(file));
+    if (!reader) return {};
+    juce::AudioBuffer<float> audio((int)reader->numChannels, (int)reader->lengthInSamples);
+    if (!reader->read(&audio, 0, audio.getNumSamples(), 0, true, true)) return {};
+    return audio;
+}

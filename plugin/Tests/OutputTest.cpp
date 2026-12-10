@@ -36,12 +36,8 @@ juce::AudioBuffer<float> withNonNumbers() {
 
 // How many of the file's samples, as a reader gives them, aren't finite: the run can fail only if some aren't
 int nonFiniteRead(const juce::File& file) {
-    juce::AudioFormatManager formats;
-    formats.registerBasicFormats();
-    const std::unique_ptr<juce::AudioFormatReader> reader(formats.createReaderFor(file));
-    if (!reader) return 0;
-    juce::AudioBuffer<float> read(1, (int)reader->lengthInSamples);
-    reader->read(&read, 0, read.getNumSamples(), 0, true, false);
+    const juce::AudioBuffer<float> read = readWav(file);
+    if (read.getNumChannels() == 0) return 0;
     const float* x = read.getReadPointer(0);
     return (int)std::count_if(x, x + read.getNumSamples(), [](float s) { return !std::isfinite(s); });
 }

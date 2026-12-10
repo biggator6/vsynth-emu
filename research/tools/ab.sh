@@ -28,6 +28,7 @@ synth() { (cd "$1" && cc "${@:3}" XtSynth.cpp $(have XtSynthRom.cpp) \
            $(have XtSynthMsm.cpp XtMsm.cpp XtMsmTrack.cpp) \
            $(have XtSynthStart.cpp XtSynthOscStart.cpp XtSynthTrip.cpp XtSynthBlock.cpp) \
            $(have XtSynthTva.cpp XtSynthClock.cpp XtExtIn.cpp) $(have XtSynthOut.cpp) $(have XtSinc.cpp XtRateOut.cpp) \
+           $(have XtSynthPreview.cpp XtPreview.cpp XtSynthEncode.cpp) \
            $(have XtSynthImport.cpp XtFwEncode.cpp XtFwEvents.cpp) \
            $(vc2Tables . .cpp) $( [ -f Vc2Params.cpp ] && echo XtPatchStore.cpp ) \
            Sh4Interp.cpp $(have Sh4Setup.cpp) -o "$2"); }

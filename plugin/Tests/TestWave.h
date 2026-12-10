@@ -7,6 +7,9 @@
 juce::File writeTestWave(const juce::File& folder, int seconds);
 // `audio` written to `file` as a WAV at `rate`, `bits` a sample (32: floats, as they are); false if it can't be
 bool writeWav(const juce::File& file, const juce::AudioBuffer<float>& audio, int rate, int bits);
+// A file's channels as a reader gives them, read apart from the processor's reading; no channels if it doesn't read
+// (EditorWaveTest.cpp's and OutputTest.cpp's, made one in v696 when the PREVIEW's check needed it too)
+juce::AudioBuffer<float> readWav(const juce::File& file);
 // A V-Synth SOLO wave as a project keeps one, `frames` of a steady sine (EditorWaveCutTest.cpp, v480; here from v481):
 // a RIFF with its sample chunk (type SOLO, mono, its frames, key 60), its loop record (both loops the whole wave, One
 // Way, the Loop switch deciding), plain samples at 44.1 kHz 16-bit, and, with `events` (in 1/16 sample, the first 0 and
