@@ -1584,6 +1584,17 @@ fault, not the check's: reworded ("like PREVIEW on the XT when you edit a sample
 against the check's 7 strings, none in it. Not pushed, the draft not deleted, release.yml not run again: each waits for
 the user's word.
 
+**Again** (2026-12-09, the user's "Yes, redo the release"). 27c6205 (the notes reworded) pushed onto GitHub's master
+(655ed66..27c6205, ls-remote 27c6205), local master fast-forwarded; no Windows VST3 run, as the workflow's paths take
+no documents. The draft at 655ed66 deleted (`gh release delete v0.1.5`; no tag had been made; 0.1.4 still the latest).
+release.yml with 0.1.5, run 48465382921: every job green; a draft "V-Synth Emu 0.1.5", tag v0.1.5 at 27c6205, not a
+pre-release, with `V-Synth-Emu-0.1.5-macOS.zip` (30,360,304 bytes) and `V-Synth-Emu-0.1.5-Windows-VST3.zip` (9,784,967
+bytes). releasecheck.py (a fresh scratch folder, nothing run from them; its selftest first): 2 zips, 0 misses; no
+firmware by name, size, bytes or strings (400 windows of 48 bytes from each of 3 images, 7 strings); every binary build
+v697 27c6205, the Mac ones x86_64 and arm64 minos 11.0, the Windows ones PE32+ x86-64 DLLs; every Info.plist 0.1.5;
+the documents as 27c6205's, README.md its RELEASE_NOTES.md. The draft's page text is 27c6205's RELEASE_NOTES.md. Not
+published: waits for the user's word.
+
 ### The WAVE page's PREVIEW, the XT's SAMPLE Encode screen's (2026-12-09, v696) {#wave-preview}
 
 **The ask** (the user, 2026-12-09): how the WAVE page's event navigation should work, as Prev and Next Event move the
