@@ -1588,7 +1588,9 @@ which that plant breaks, put back). verify.sh clean (fcheck as baseline; A/B 4/4
 bit-identical; the editor 8309/8309; midi 62/62; patch apply 0 failed; release notes 0 misses; auval 767 and 1333).
 
 **Heard** (the user, 2026-12-10, on the installed build v699 3015793): "It works in Reaper, CC spans the whole sample
-now".
+now". Then with Clock Source HOST, the arpeggiator on and a Multi Step Modulator track sending its MIDI CC (v691) to the
+learnt Start Offset: "tested and confirmed. sync to host. enabled arpeggiator and MSM sending CC to sample start point.
+Worked as expected".
 
 ### The release notes read for the firmware as a release is prepared (2026-12-10, v698) {#notes-firmware-check}
 
