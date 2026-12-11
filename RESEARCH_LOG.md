@@ -4756,3 +4756,18 @@ Round-2 recordings.  First build-out after that: real-time granular port
   and the shared helper dropped; the knob and the spans share only the STEP constant, and the plants of the three
   files changed run again: 28 of 28 caught, the one plant's text following the constant to its new name. My zsh
   passed the 28 names as one word the first time, which the runner refused; split, they ran.
+
+### Session 44 (2026-12-11) — v700: the Time Trip pad draws MIDI's finger
+
+- The user asked whether the pad's point of contact and movement, drawn for a click, could be drawn when MIDI moves
+  it. Yes: the synth's own pad object has the finger whoever put it there, so the editor draws that.
+- v700 ({#pad-follows-synth}): XtTripPad::finger() (the class first moved as it stood into XtTripPad.h, XtOsc.h being
+  324 lines), XtSynthView's pad word after each block, the pad reading it at 30 Hz on a ShowingTimer that runs only
+  while it and every parent are visible, the mouse's own finger while pressed. Its check red first (the four MIDI
+  cases), then green; 28 plants of the changed files caught.
+- On the way: template-law refused the class's move, a deletion, as a copy of build.nosync/tools/v66's old XtOsc.h
+  (its index skips build/ but not build.nosync/, the once-only fault of 2026-12-06 again by another index). Shown on
+  a scratch copy, then the user's "Yes, patch it": build.nosync/** in the layout's guards.templates.exclude
+  (workflow-bugs.md). template-law's second refusal, a drawnAt beside EditorCosmCurveTest's, led to drawnIn, which
+  EditorWaveZoomTest had; moved into EditorTest.h for its second use. The plants' first run planted nothing: zsh gave
+  the 28 names as one argument, as in session 43; run again under bash, and TOOLS.md's line for the pad says so.

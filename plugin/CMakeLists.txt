@@ -135,6 +135,7 @@ target_sources(VSynthEmu PRIVATE
     Source/UiWaveEditEvents.cpp
     Source/UiWavePage.cpp
     Source/UiTripPad.cpp
+    Source/UiShowingTimer.cpp
     Source/FxPanel.cpp
     Source/ContentClassifier.cpp
     Source/XtSoloEncoder.cpp

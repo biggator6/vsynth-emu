@@ -28,6 +28,20 @@ juce::Point<int> TripPad::valueAt(juce::Point<float> at) const {
     return { value((at.x - r.getX()) / r.getWidth()), value((r.getBottom() - at.y) / r.getHeight()) };
 }
 
+juce::Point<float> TripPad::pointOf(juce::Point<int> value) const {
+    const auto r = getLocalBounds().toFloat();
+    return { r.getX() + r.getWidth() * (float)(value.x - kLowest) / (float)kSpan,
+             r.getBottom() - r.getHeight() * (float)(value.y - kLowest) / (float)kSpan };
+}
+
+void TripPad::follow() {
+    const auto finger = processor_.modulation().padFinger();
+    const auto now = finger ? std::optional(juce::Point<int>(finger->x, finger->y)) : std::nullopt;
+    if (now == synth_) return;
+    synth_ = now;
+    if (!down_) repaint();
+}
+
 void TripPad::send(juce::Point<int> value) {
     if (!canSend()) return;
     processor_.sendFromEditor(juce::MidiMessage::controllerEvent(kChannel, assigned(kTripX), value.x));
@@ -59,6 +73,7 @@ void TripPad::mouseDrag(const juce::MouseEvent& e) {
 void TripPad::mouseUp(const juce::MouseEvent&) {
     down_ = false;
     if (!hold_) lift();
+    repaint();   // the synth's finger drawn from here (v700)
 }
 
 void TripPad::setHold(bool on) {
@@ -81,16 +96,16 @@ void TripPad::paint(juce::Graphics& g) {
     const float ring = kRing * std::min(r.getWidth(), r.getHeight());
     g.drawEllipse(juce::Rectangle<float>(2.0f * ring, 2.0f * ring).withCentre(r.getCentre()), 1.0f);
     auto text = getLocalBounds().reduced(8, 6);
-    if (!canSend() || !finger_) {
+    const auto finger = shown();   // v700: the mouse's while it presses, else the synth's
+    if (!canSend() || !finger) {
         const bool off = !canSend();
         Ui::drawText(g, off ? "Trip Assign X or Y is OFF" : "Press, then circle", text.removeFromBottom(14),
                      { Look::sans(10.0f), off ? Look::warning : Look::muted, juce::Justification::centred });
         return;
     }
-    const juce::Point<float> at { r.getX() + r.getWidth() * (float)(finger_->x - kLowest) / (float)kSpan,
-                                  r.getBottom() - r.getHeight() * (float)(finger_->y - kLowest) / (float)kSpan };
+    const juce::Point<float> at = pointOf(*finger);
     Ui::stroke(g, Ui::polyline({ r.getCentre(), at }), Look::mod.withAlpha(0.5f), juce::PathStrokeType(1.5f));
     Ui::dot(g, at, 14.0f, Look::mod);
-    Ui::drawText(g, juce::String(finger_->x) + ", " + juce::String(finger_->y), text.removeFromTop(14),
+    Ui::drawText(g, juce::String(finger->x) + ", " + juce::String(finger->y), text.removeFromTop(14),
                  { Look::mono(10.0f), Look::muted });
 }

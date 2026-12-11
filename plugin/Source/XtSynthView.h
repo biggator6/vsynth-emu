@@ -5,11 +5,12 @@
 // converters add to the knobs (XtSynthKnobs.cpp, XtSynthEnvKnobs.cpp).  The audio thread takes them after each block;
 // the editor reads them on its timer.  A sounding note is one not yet let go, else the newest still sounding; none, no
 // note.  Only the panel's zone's notes (v682): the knobs and the wave the editor shows are that zone's.  It reads XtSynth's
-// voices (a friend) and changes nothing.  No JUCE.
+// voices (a friend) and changes nothing; and (v700) its Time Trip pad's finger, for the editor's pad.  No JUCE.
 #include "XtMsm.h"
 #include "XtOsc.h"
 #include <atomic>
 #include <cstdint>
+#include <optional>
 
 class XtSynth;
 
@@ -26,9 +27,14 @@ public:
     int32_t frame(int osc) const { return frame_[osc].load(std::memory_order_relaxed); }
     // v690, the WAVE page's NEXT NOTE: the panel's zone's STEP count for OSC 1 or 2, which the next note there takes
     int steps(int osc) const { return steps_[osc].load(std::memory_order_relaxed); }
+    // v700, the Time Trip pad's finger as the synth's pad has it, whatever plays: the host's controllers', the
+    // editor's pad's and the Time Trip knob's alike; none lifted, and none for a block the players didn't play
+    std::optional<XtTripPad::Finger> padFinger() const;
 
 private:
     static constexpr int kOscs = 2;
+    static constexpr int kPadShift = 8, kPadMask = 0xff;   // the finger's word: X above, Y below; 0 none
+    std::atomic<int> pad_ { 0 };
     std::atomic<int32_t> frame_[kOscs] { -1, -1 };
     std::atomic<int> steps_[kOscs] { 0, 0 };
     std::atomic<bool> sounding_ { false };

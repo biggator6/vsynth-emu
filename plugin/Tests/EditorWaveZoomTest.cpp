@@ -58,11 +58,6 @@ void coloursApart(TestChecks& check) {
                       WaveEditView::nameOf(apart[j]) + " are one colour");
 }
 
-bool drawnIn(const juce::Image& shot, juce::Point<float> at, juce::Colour c) {
-    const auto p = at.toInt();
-    return shot.getBounds().contains(p) && shot.getPixelAt(p.x, p.y) == c;
-}
-
 void keyDrawn(WavePage& page, WaveEditView& v, TestChecks& check) {
     WaveKey& key = page.key();
     const auto items = key.items();

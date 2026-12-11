@@ -762,6 +762,20 @@ xt_cosm's check out of XtCosm.cpp v675 (2026-12-07, on claude/v665-cleanup; the 
   (1196 planted, 0 missed, 0 errors) and vc2-mode fast-forwarded to v674 (09a5f34), the tree verify.sh passed at
   v674. The kit's hooks patched on the way, on the user's word: KWB-169 (lesson-checks, a moved line hit twice) and
   KWB-170 (code-shape, template-law, once-only: moved code cut into parts stands), workflow-bugs.md.
+The Time Trip pad draws the synth's finger, MIDI's as well as the mouse's v700 (2026-12-11, on vc2-mode; the user's
+  "Can this be displayed when controlled via MIDI?"; HARDWARE_FIRMWARE.md {#pad-follows-synth}): the pad drew only the
+  finger its own mouse put there. XtTripPad::finger() (the class moved as it stood from XtOsc.h, 324 lines, into
+  XtTripPad.h) read by XtSynthView after each block, X and Y in one word; TripPad draws it, the mouse's own while
+  pressed, reading it at 30 Hz on a ShowingTimer (UiShowingTimer.h: runs only while the pad and every parent are
+  visible) and repainting only when it moved. The host's CC 82 and 83, the iOS app, Hold and the Time Trip knob all
+  show; the assigns hold as for the sound. The VC-2's pad as it was. Check: VSynthEmuEditorTest's padFollows and
+  padFollowsDrawn (EditorPadTest.cpp) red first (8312/8316, the four MIDI cases), 8321/8321 after. Plants: the 9 new
+  editor-pad- lines and the 19 others on the changed files (editor-d-pad-, editor-d-trip-, editor-d-beat-, editor-play-,
+  editor-d-ring-held-first, panel-view-any-zone, editor-next-unread), 28, all caught; mutate_tone and mutate_vc2
+  --changed HEAD: no plants on the changed files. verify.sh clean (fcheck as baseline, 0 of 194 sections run, every
+  harness binary byte-identical after the move; A/B 4/4 identical; every plugintest bit-identical; the editor
+  8321/8321; midi 62/62; patch apply 0 failed; release notes 0 misses; auval 767 and 1333). template-law's index
+  patched on the user's "Yes, patch it": build.nosync/** in .claude/layout.json's guards.templates.exclude. Not pushed.
 A learnt controller on Start Offset spans the wave its OSC plays v699 (2026-12-10, on vc2-mode; the user's "Yes, do it
   here"; HARDWARE_FIRMWARE.md {#learnt-start-span}): a controller learnt on Start Offset moved it over 0 … 2^24 − 1
   samples whatever the wave, so a 2 s wave sat under CC 0 and 1. PluginLearnSpans (owned by PluginMidiIn) gives each

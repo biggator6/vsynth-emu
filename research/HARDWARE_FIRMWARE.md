@@ -1546,6 +1546,47 @@ stage time (+0x6c) and the onset level (+0x58).
 - the TVA's level, pan and LFO terms (the plugin uses level 1, centre pan,
   no LFO; velocity stays a linear gain). (Done in v114.)
 
+### The Time Trip pad draws the synth's finger, MIDI's as well as the mouse's (2026-12-11, v700) {#pad-follows-synth}
+
+**The ask** (the user, 2026-12-11): "when clicking on the time-trip pad (in the UI) it displays the point of contact
+and movement. Can this be displayed when controlled via MIDI?" The pad (v202) drew only the finger its own mouse put
+there; the host's CC 82 and 83 (a sequenced pad, the iOS app) moved the sound and left the pad blank.
+
+**The change** (the plugin's own: the XT's rack has no screen for its pad). The pad draws the finger the synth's pad
+has, whoever put it there. `XtTripPad::finger()`: X and Y as the controllers last left them (+0x20, +0x21) while a
+finger is on, none lifted; a read, the firmware's state unchanged. `XtSynthView::take` stores it after each block the
+XT's players play, X and Y in one word so the editor never pairs one move's X with another's Y, before the notes'
+early return (a finger needs no note); `none()` clears it, as no block took any controller. The pad reads it on its
+own timer, 30 Hz (the editor's 4 Hz would step a circling finger in quarter turns), and repaints only when it moved;
+it draws the mouse's own finger while the mouse is down, as it always did, and the synth's otherwise, so a finger left
+by Hold, the iOS app's and the Time Trip knob's all show. Following the synth, it honours the assigns as the sound
+does: with Trip Assign X on CC 20, CC 82 moves neither. With an assign OFF the pad still says so and draws no finger.
+The VC-2's pad (UiVc2Rack, its own part's controllers) is left as it was.
+
+**Idle when hidden** (hidden-under-a-layer-is-idle). The timer is a `ShowingTimer` (`UiShowingTimer.h`): JUCE's
+ComponentMovementWatcher listens to the pad and each parent, and the timer runs only while all of them are visible,
+so the PLAY page or any other that hides the rack stops it, and SYNTH again ticks once at once, then at its rate.
+Judged by the visible flags, not by `isShowing()`'s window, so the headless check sees it start and stop; a window
+minimised keeps it running (one atomic read a tick).
+
+**The split.** XtOsc.h was 324 lines, so the pad's class went first, as it stood, into `XtTripPad.h` (XtOsc.h
+includes it; its routines stay in XtOsc.cpp beside the angle table they read). template-law refused the move until
+`build.nosync/**` went into the layout's `guards.templates.exclude` (the user's "Yes, patch it"; workflow-bugs.md).
+
+**Check.** VSynthEmuEditorTest, EditorPadTest.cpp: `padFollows`, through processBlock with OSC 1 on ANALOG, the dot
+found in the Time Trip's colour in a snapshot at the value's point (`drawnIn`, moved into EditorTest.h for its second
+use): a value's point read back as the value by the mouse's own mapping (so the place looked at isn't the drawing's
+own word); the host's CC 82 100 and 83 30 drawn there; CC 82 alone moving it to 20, 30; Trip X on CC 20 leaving CC 82
+unseen and CC 20 moving it to 110, 30; CC 83 at 0 lifting it; a press drawing the mouse's finger over the synth's, and
+its release lifting both a block later. `padFollowsDrawn`: the timer stopped under an editor no host shows, running
+on SYNTH once shown, stopped under PLAY, running on SYNTH again. Red first, with `pointOf` and a `follow()` that did
+nothing: 8312/8316, the four MIDI cases failing and the press and lift cases holding; green after, 8321/8321.
+Plants: the 9 `editor-pad-` lines (the view's word, X and Y swapped, `shown` either way, `follow` unread, `pointOf`'s
+Y, the timer always, on its own flag, deaf to its parents) and the 19 others on the files changed, 28, all caught.
+verify.sh clean (fcheck as baseline, 0 of 194 sections run: every harness binary byte-identical after the move; A/B
+4/4 identical; every plugintest bit-identical; the editor 8321/8321; auval 767 and 1333). Not checked: `none()`'s
+clear (no check reaches a block the players don't play with a finger left), and the pad seen moving in a host.
+
 ### A learnt controller on Start Offset spans the wave its OSC plays (2026-12-10, v699) {#learnt-start-span}
 
 **The ask** (the user, 2026-12-10): "sample start point is currently not a modulation destination. I have mapped MIDI

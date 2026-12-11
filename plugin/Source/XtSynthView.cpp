@@ -21,6 +21,8 @@ void XtSynthView::take(const XtSynth& s) {
         if (newest == nullptr || (held && !newestHeld) || (held == newestHeld && v.age > newest->age)) newest = &v;
     }
     for (int k = 0; k < kOscs; ++k) steps_[k].store(s.stepCount[s.panelZone][k], std::memory_order_relaxed);   // v690
+    const auto finger = s.pad.finger();   // v700, X and Y in one word, so the editor never reads one move's X with another's Y
+    pad_.store(finger ? finger->x << kPadShift | (finger->y & kPadMask) : 0, std::memory_order_relaxed);
     frame_[0].store(newest != nullptr ? xtWaveFrameOf(*newest) : -1, std::memory_order_relaxed);
     frame_[1].store(newest != nullptr ? xtWaveFrameOf(newest->osc2) : -1, std::memory_order_relaxed);
     sounding_.store(newest != nullptr, std::memory_order_release);
@@ -31,5 +33,12 @@ void XtSynthView::take(const XtSynth& s) {
 
 void XtSynthView::none() {
     for (auto& f : frame_) f.store(-1, std::memory_order_relaxed);
+    pad_.store(0, std::memory_order_relaxed);   // v700: no block played, the pad took nothing
     sounding_.store(false, std::memory_order_release);
+}
+
+std::optional<XtTripPad::Finger> XtSynthView::padFinger() const {
+    const int word = pad_.load(std::memory_order_relaxed);
+    if (word == 0) return std::nullopt;
+    return XtTripPad::Finger { word >> kPadShift, word & kPadMask };
 }

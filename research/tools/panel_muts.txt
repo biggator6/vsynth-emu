@@ -871,3 +871,16 @@ editor-preview-samples-unkept|    e->samples = samples;|    ;|plugin/Source/XtSy
 editor-preview-wave-kept|    previewPlayer.stop();   // v696|    ;   // v696|plugin/Source/XtSynthZones.cpp|layout
 editor-preview-ask-to|(long)(w >> kToBit) };|(long)(w >> (kToBit + 1)) };|plugin/Source/XtPreviewAsk.h|layout
 editor-preview-not-shown|    previewAsk.show(previewPlayer.playing() ? previewOsc : -1, previewPlayer.place());|    ;|plugin/Source/XtSynthPreview.cpp|layout
+# The Time Trip pad's finger as the synth's pad has it (v700), by VSynthEmuEditorTest's EditorPadTest.cpp (padFollows,
+# padFollowsDrawn): the host's controllers drawn, X then Y, the mouse's own finger while it presses, a value's point
+# read back as the value, and the pad's timer only while the pad is drawn.  XtSynthView::none's clear has no plant: no
+# check reaches a block the players don't play with a finger left.
+editor-pad-midi-unseen|    pad_.store(finger ? finger->x << kPadShift \| (finger->y & kPadMask) : 0, std::memory_order_relaxed);|    pad_.store(0, std::memory_order_relaxed);|plugin/Source/XtSynthView.cpp|layout
+editor-pad-finger-swapped|std::optional<Finger>(Finger { x, y })|std::optional<Finger>(Finger { y, x })|plugin/Source/XtTripPad.h|layout
+editor-pad-shown-own|return down_ ? finger_ : synth_; }|return finger_; }|plugin/Source/UiTripPad.h|layout
+editor-pad-shown-synth|return down_ ? finger_ : synth_; }|return synth_; }|plugin/Source/UiTripPad.h|layout
+editor-pad-unfollowed|    synth_ = now;|    ;|plugin/Source/UiTripPad.cpp|layout
+editor-pad-point-y-up|             r.getBottom() - r.getHeight() * (float)(value.y - kLowest) / (float)kSpan };|             r.getY() + r.getHeight() * (float)(value.y - kLowest) / (float)kSpan };|plugin/Source/UiTripPad.cpp|layout
+editor-pad-timer-always|    const bool now = drawn(component_);|    const bool now = true;|plugin/Source/UiShowingTimer.cpp|layout
+editor-pad-timer-own-flag|at != nullptr; at = at->getParentComponent())|at != nullptr; at = nullptr)|plugin/Source/UiShowingTimer.cpp|layout
+editor-pad-timer-parents-unheard|void componentVisibilityChanged(juce::Component&) override { update(); }|void componentVisibilityChanged(juce::Component&) override {}|plugin/Source/UiShowingTimer.h|layout

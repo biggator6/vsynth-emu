@@ -15,6 +15,13 @@ inline std::vector<juce::MidiMessage> taken(VSynthEmuProcessor& p) {
     return got;
 }
 
+// Whether a snapshot holds a colour at a point inside it (moved here from EditorWaveZoomTest.cpp in v700, the Time
+// Trip pad's finger check taking it too)
+inline bool drawnIn(const juce::Image& shot, juce::Point<float> at, juce::Colour c) {
+    const auto p = at.toInt();
+    return shot.getBounds().contains(p) && shot.getPixelAt(p.x, p.y) == c;
+}
+
 // A page as the kind it should be, shown; none, and said, if it isn't (moved here from EditorPagesTest.cpp in v480,
 // the WAVE page's checks taking it too)
 template <class T>
