@@ -42,7 +42,8 @@ N=$1; O=$2; W=$3; C=${4:-100}; P=${5:-.}
 IMAGE="$ROM"   # what the planted binary runs on: rom.2, but rom.4 for PORT=vc2params (v199) and vc2in (v208)
 S="$REPO/plugin/Source"; M="$WORK/mut"; mkdir -p "$M"
 # The ports that plant in one of xt_files' own files, besides PORT=files (and filesfw, XtFirmware's routines for them)
-FILEPORTS="wavefile|diskimage|patchstore|presetwaves|patchsave|patchinit|wavesave|fileout|waveload|project"
+FILEPORTS="wavefile|diskimage|patchstore|presetwaves|patchsave|patchinit|wavesave|fileout|waveload|project|import"
+FILEPORTS+="|fwimport"
 source "$(dirname "$0")/objects.sh"   # keptObject: the fx ports' objects, by their source and every header
 source "$(dirname "$0")/mutate_tonefile.sh"   # tonefile: a tone port's file (moved as it stood, so mutate_tone.py reads it too)
 source "$(dirname "$0")/mutate_parts.sh"   # harnessParts, fxParts: a harness's kept objects (moved as they stood, v208)
@@ -155,6 +156,8 @@ elif [[ "$PORT" =~ ^(files|$FILEPORTS)$ ]]; then
         fileout) F=XtFwFileOut.cpp ;;
         waveload) F=XtFwWaveLoad.cpp ;;
         project) F=XtProject.cpp ;;
+        import) F=XtProjectImport.cpp ;;
+        fwimport) F=XtFwImport.cpp ;;
         *) F=XtFiles.cpp ;;
     esac
     D=XT_FILES_MAIN
@@ -165,7 +168,9 @@ elif [[ "$PORT" =~ ^(files|$FILEPORTS)$ ]]; then
              $( [ -f "$S/XtFwWaveFile.cpp" ] && echo XtFwFileOut.cpp XtFwWaveFile.cpp XtWaveSaveCheck.cpp ) \
              $( [ -f "$S/XtFwWaveLoad.cpp" ] && echo XtFwWaveLoad.cpp ) XtFilesCheck.cpp \
              $( [ -f "$S/XtWaveImportCheck.cpp" ] && echo XtWaveImportCheck.cpp ) \
-             $( [ -f "$S/XtProject.cpp" ] && echo XtProject.cpp XtProjectCheck.cpp ); do
+             $( [ -f "$S/XtProject.cpp" ] && echo XtProject.cpp XtProjectCheck.cpp ) \
+             $( [ -f "$S/XtProjectImport.cpp" ] && echo XtFwImport.cpp XtProjectImport.cpp ) \
+             $( [ -f "$S/XtProjectImport.cpp" ] && echo XtProjectImportCheck.cpp ); do
         [ "$f" = "$F" ] || L+=("$S/$f")
     done
     L+=("$S/XtFirmware.cpp" "$S/XtMultiBandPlayer.cpp" "$S/XtSoloVoice.cpp" "$S/XtSoloEncoder.cpp" "$S/Sh4Interp.cpp")
@@ -184,6 +189,7 @@ elif [ "$PORT" = filesfw ]; then   # the same, with the error in XtFirmware's ro
     [ -f "$S/XtWaveImportCheck.cpp" ] && L+=("$S/XtWaveImportCheck.cpp")   # its check (v490)
     L+=("$S/XtFilesCheck.cpp")   # xt_files' own check, out of XtFiles.cpp (v671)
     [ -f "$S/XtProject.cpp" ] && L+=("$S/XtProject.cpp" "$S/XtProjectCheck.cpp")   # the librarian's project (v604)
+    [ -f "$S/XtProjectImport.cpp" ] && L+=("$S/XtFwImport.cpp" "$S/XtProjectImport.cpp" "$S/XtProjectImportCheck.cpp")
 elif [ "${PORT:-cosm}" = analog ]; then
     F=XtAnalog.cpp; D=XT_ANALOG_MAIN
     L=("$S/XtOsc.cpp" "$S/XtCosm.cpp" "$S/XtEnvelope.cpp" "$S/XtFirmware.cpp" "$S/XtMultiBandPlayer.cpp" "$S/XtSoloVoice.cpp" "$S/Sh4Interp.cpp")

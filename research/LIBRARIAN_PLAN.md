@@ -97,7 +97,11 @@ the ones beside the ROM (`analysis/projects/Emu_test.prj`, 263 patches, 88 waves
    the project being one of a kind. A project read into slots and references, with its size. Check: each patch's
    references against rom.2's own read of the patch (the store `xtFwPatchStore` gives) on every patch of the check
    projects, 0 different; the time to read 512 patches measured (the store read once, then kept).
-2. **A patch brought in from another project, by rom.2's Import Files** (v605, v606). The patch branch of `0x8948dff0`
+2. **A patch brought in from another project, by rom.2's Import Files** (v605, v606). **Done in v605** (2026-12-14;
+   HARDWARE_FIRMWARE.md `{#import-files}`), in one version: the patch import is a task of its own (`0x8948e330`,
+   not a branch of `0x8948dff0`), its routines run in the interpreter (`XtFwImport`) and the plan made from them
+   (`XtProjectImport`); every import line 0, the refusals as the task's. It marks all 16 zones, so the model's
+   references do too. The patch branch of `0x8948dff0`
    read (Ghidra in the main checkout), then run in the interpreter with its file calls hooked, as the wave import's
    harness does. Check: for patches of each check project brought into each other, rom.2's result (the patch's new
    number, its waves' numbers, a wave already there reused or not, its Wave Numbers set) against the model's, 0

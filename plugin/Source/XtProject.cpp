@@ -122,10 +122,16 @@ std::string xtNameOfFile(const std::string& fileName) {
     return xtSlotOfName(fileName) ? stem.substr(kXtSlotDigits + 1) : stem;
 }
 
+std::string xtSlotFileName(int slot, const std::string& name, const std::string& extension) {
+    std::string digits = std::to_string(slot);
+    if (digits.size() < static_cast<size_t>(kXtSlotDigits))
+        digits.insert(0, static_cast<size_t>(kXtSlotDigits) - digits.size(), '0');
+    return digits + " " + name + extension;
+}
+
 std::vector<XtWaveRef> xtPatchWaveRefs(const std::vector<uint8_t>& store) {
     std::vector<XtWaveRef> refs;
-    const int zones = xtPatchZones(store);
-    for (int zone = 0; zone < zones; ++zone)
+    for (int zone = 0; zone < kXtStoreZones; ++zone)
         for (int osc = 0; osc < kXtOscs; ++osc) {
             const int wave = xtPatchWaveNumber(store, zone, osc);
             if (xtPatchOscType(store, zone, osc) == kXtOscPcm && wave > 0) refs.push_back({ zone, osc, wave });
@@ -183,9 +189,18 @@ std::vector<int> xtProjectPlayers(const XtProject& project, int slot) {
     return out;
 }
 
-const XtProjectWave* xtProjectWaveAt(const XtProject& project, int slot) {
-    const auto at = std::ranges::find(project.waves, slot, &XtProjectWave::slot);
-    return at != project.waves.end() ? &*at : nullptr;
+namespace {
+// A number's first file in a list by number; nullptr for an empty number
+template <typename T> const T* firstAtSlot(const std::vector<T>& items, int slot) {
+    const auto at = std::ranges::find(items, slot, &T::slot);
+    return at != items.end() ? &*at : nullptr;
+}
+} // namespace
+
+const XtProjectWave* xtProjectWaveAt(const XtProject& project, int slot) { return firstAtSlot(project.waves, slot); }
+
+const XtProjectPatch* xtProjectPatchAt(const XtProject& project, int slot) {
+    return firstAtSlot(project.patches, slot);
 }
 
 uintmax_t xtProjectWaveBytes(const XtProject& project) {

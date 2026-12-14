@@ -3,6 +3,7 @@
 #include "XtFirmware.h"
 #include "XtFwFileOut.h"
 #include "XtFwMachine.h"
+#include "XtFwPatchMachine.h"
 #include <memory>
 
 using xtfile::fail;
@@ -16,14 +17,29 @@ constexpr uint32_t kDescs = 0x897a167c, kDescBytes = 12, kTypedDescs = 0x897a56d
 // Where the harness puts them (XtFwMachine.h's memory, as xtFwPatchStore uses it)
 constexpr uint32_t kStore = xtfw::kSamp, kFile = xtfw::kSamp + 0x2000, kPath = xtfw::kSamp + 0x4000;
 constexpr char kPathText[] = "A:\\SAVE.P00";
+static_assert(kStore == kXtFwPatchStore);
 
-bool failed(std::string* why, const char* what, const Sh4& c) {
+// One value by its bank's setter, on the store at kStore; false for an ID outside a patch or a call that fails
+bool setOne(Sh4& c, const XtPatchSet& v, std::string* why) {
+    const bool typed = v.id >= kXtDescIds;
+    const XtTypedDesc* t = typed ? xtTypedDesc(v.id) : nullptr;
+    const int section = xtPatchSection(typed && t ? v.base + t->slot : v.id, v.zone, v.cosm);
+    if (section < 0 || (typed && !t)) return fail(why, "an ID outside a patch");
+    const uint32_t at = kStore + static_cast<uint32_t>(section), value = static_cast<uint32_t>(v.value);
+    const uint32_t desc = kDescs + kDescBytes * static_cast<uint32_t>(typed ? v.base : v.id);
+    const uint32_t typedDesc = kTypedDescs + kTypedBytes * static_cast<uint32_t>(v.id - kXtDescIds);
+    const bool ok = typed ? c.call(kSetTyped, { at, desc, typedDesc, value }, xtfw::kStack)
+                          : c.call(kSet, { at, desc, value }, xtfw::kStack);
+    return ok || xtFwCallFailed(why, "the firmware's setter failed", c);
+}
+} // namespace
+
+bool xtFwCallFailed(std::string* why, const char* what, const Sh4& c) {
     if (why) *why = std::string(what) + ": " + c.error();
     return false;
 }
 
-// A machine on the image with `store` at kStore; none (and why) for a store not a patch's size, or no image
-std::unique_ptr<xtfw::Machine> withStore(const std::vector<uint8_t>& store, std::string* why) {
+std::unique_ptr<xtfw::Machine> xtFwPatchMachine(const std::vector<uint8_t>& store, std::string* why) {
     if (store.size() != static_cast<size_t>(kXtPatchBytes)) {
         fail(why, "not a patch's store");
         return nullptr;
@@ -37,23 +53,8 @@ std::unique_ptr<xtfw::Machine> withStore(const std::vector<uint8_t>& store, std:
     return m;
 }
 
-// One value by its bank's setter, on the store at kStore; false for an ID outside a patch or a call that fails
-bool setOne(Sh4& c, const XtPatchSet& v, std::string* why) {
-    const bool typed = v.id >= kXtDescIds;
-    const XtTypedDesc* t = typed ? xtTypedDesc(v.id) : nullptr;
-    const int section = xtPatchSection(typed && t ? v.base + t->slot : v.id, v.zone, v.cosm);
-    if (section < 0 || (typed && !t)) return fail(why, "an ID outside a patch");
-    const uint32_t at = kStore + static_cast<uint32_t>(section), value = static_cast<uint32_t>(v.value);
-    const uint32_t desc = kDescs + kDescBytes * static_cast<uint32_t>(typed ? v.base : v.id);
-    const uint32_t typedDesc = kTypedDescs + kTypedBytes * static_cast<uint32_t>(v.id - kXtDescIds);
-    const bool ok = typed ? c.call(kSetTyped, { at, desc, typedDesc, value }, xtfw::kStack)
-                          : c.call(kSet, { at, desc, value }, xtfw::kStack);
-    return ok || failed(why, "the firmware's setter failed", c);
-}
-} // namespace
-
 bool xtFwPatchSet(std::vector<uint8_t>& store, const std::vector<XtPatchSet>& values, std::string* why) {
-    const auto m = withStore(store, why);
+    const auto m = xtFwPatchMachine(store, why);
     if (!m) return false;
     for (const XtPatchSet& v : values)
         if (!setOne(m->cpu, v, why)) return false;
@@ -63,9 +64,10 @@ bool xtFwPatchSet(std::vector<uint8_t>& store, const std::vector<XtPatchSet>& va
 
 bool xtFwPatchFile(const std::vector<uint8_t>& store, std::vector<uint8_t>& file, std::string* why) {
     file.clear();
-    const auto m = withStore(store, why);
+    const auto m = xtFwPatchMachine(store, why);
     if (!m) return false;
     Sh4& c = m->cpu;
-    if (!c.call(kToFile, { kFile, kStore }, xtfw::kStack)) return failed(why, "the firmware's file layout failed", c);
+    if (!c.call(kToFile, { kFile, kStore }, xtfw::kStack))
+        return xtFwCallFailed(why, "the firmware's file layout failed", c);
     return xtfw::runWriter(c, { kWriter, kPath, kPathText, kFile }, file, why);   // its file calls hooked (v482)
 }

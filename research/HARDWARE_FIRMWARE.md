@@ -1546,6 +1546,64 @@ stage time (+0x6c) and the onset level (+0x58).
 - the TVA's level, pan and LFO terms (the plugin uses level 1, centre pan,
   no LFO; velocity stays a linear gain). (Done in v114.)
 
+### Patches brought into another project as rom.2's Import Files brings them (2026-12-13, v605) {#import-files}
+
+**The ask** (the user, 2026-12-13: "continue steps as long as tests come back clean"): step 2 of
+`research/LIBRARIAN_PLAN.md`, a patch brought from one project into another numbering its waves as the XT does (d-17).
+
+**The task, read** (Ghidra on scratch, never committed; names first: the Import Files screen's title is loaded at
+`0x89396488`). The DISK tasks are objects of four words in a table at `0x89830f30` on; the wave import's run is
+`0x8948dff0` (`{#wave-import-read}`), the patch import's `0x8948e330`, the group before them `0x8948de90` (four option
+bytes: not yet read). The patch import, in order:
+1. `0x8948ce70(count)`: are `count` patch numbers free (1 … 512, a number's state 2 or 3)? If not, -0x22 and nothing.
+2. The table (1000 numbers, `0x89cda720`) cleared by `0x89481270`; each marked patch file read (`0x89490640`) into a
+   buffer in the file's layout and marked by `0x89481360`: in each of the 16 zones (78 bytes apart from +0xe6 in the
+   file's layout; the store's are 82 from +0xe6), each OSC whose Type (ID 0x2a5 + 0x34 the OSC) reads 1, PCM, its Wave
+   Number (0x2be + 0x34 the OSC, `0x89483360`) set in the table at itself. All 16 zones, used or not: so v604's rule
+   (the zones a patch uses) is withdrawn for this one.
+3. `0x894815a0`: each marked number from 1 up given the lowest number past the last one given whose key (number +
+   2999) the wave store has no audio at (`0x8949e5c0` false and `0x8949ee20` below 0); none left, -0x21 and nothing.
+   No wave is shared with one the project holds already: each comes in as a new one.
+4. Each marked number's wave imported (`0x89497430`): the file with that number in the patches' folder's sibling Wave,
+   else the folder itself (`0x89497260`), by the loader of its extension, at its new key. A number with no file gives
+   -0x3c, which the task passes over: the patches still point at its new number, which stays empty.
+5. Each marked patch, in the screen's order: the next free patch number from the last (`0x8948cdd0`); read again;
+   passed over if the buffer's first byte is 2 (the work area's state of an empty number, as `0x894808e0` reads it
+   from a store's first byte; 0 or 1 in all 1327 files of the user's projects); else rewritten (`0x894814e0`: in each
+   of the 16 zones each OSC's Wave Number made the table's entry for what `0x89483360` reads, so a PCM OSC's its
+   wave's new number, with its Type set PCM again where that isn't 0 (`0x894833c0`), and any other OSC's 0), stored
+   at that number (`0x89480290`) and marked changed.
+
+**The port** is none: load-time firmware runs in the interpreter (the user's rule). `XtFwImport` runs the routines of
+steps 1, 2, 3 and 5's rewrite on a machine (`xtFwPatchMachine`, out of XtFwPatchFile.cpp for its second user, with
+`xtFwCallFailed`), the store's and the work area's queries hooked by the project the patches go into: a wave number
+taken where it holds a file, a patch number where it holds a patch. Each store is put in the file's layout by
+`0x8947de90`, and the rewritten layout read back into a store by `0x8947dae0` alone. xtFwPatchStore calls
+`0x8947e230(1)` first, for a short file read over the default; the import doesn't need it. Two sources: `0x8947dae0`
+(to `0x8947de90`) reads only its two arguments, through `0x8952f3fc`, `0x89484310` and `0x89484330`, never the default's
+buffers (0x89c34bcb, 0x89c360c5) that `0x8947e230` fills; and the planted error that took the call out was missed, every
+import line 0 over the 815 patches. `XtProjectImport` makes the plan: each marked wave's file and the file it becomes ("NNN name.ext" by
+`xtSlotFileName`, which PluginProject's `nextSlotFile` names by too), each kept patch's number and its new file by
+rom.2's writer (`xtFwPatchFile`), the patches passed over counted; and the refusals, too few patch numbers or wave
+numbers, with nothing planned. Step 4's file lookup is the model's (the first file at a number).
+
+**The check.** xt_files' `import` lines (`XtProjectImportCheck.cpp`), each plan held to the task's routines: the marks
+against the model's references of the patches asked for (now all 16 zones, read by the port's reads), the numbers
+free, rising and passing no free one over, each wave's file the source's, each new file named with its number and its
+source's name and extension, each patch read again with its PCM OSCs at their waves' new numbers and its other OSCs at
+0, and every other byte of its store as the source's.
+- The image's Internal.prj into a new project: 512 patches, 219 waves marked, every line 0.
+- Emu_test.prj into a new project: 263 patches, 46 waves marked, 4 of them with no file (the 6 references to empty
+  numbers); every line 0.
+- The image's first 40 into Emu_test.prj: 40 patches, 59 waves, their numbers past Emu_test's own; every line 0.
+- Refused, as the task refuses: the image's 512 into Emu_test.prj (249 patch numbers free), Emu_test.prj into the
+  image's (none free), and Emu_test.prj into a project whose 999 wave numbers are all held.
+- v604's `project` lines moved by the 16 zones alone: the image's Internal.prj 1455 references (1385), its values
+  32768; Emu_test.prj's 92 references as they were (its patches use one zone), its values 16832.
+
+**Not yet:** the four-option task at `0x8948de90`; what sets the first byte of a patch read to 2; the import's step 4
+by rom.2's own file lookup (two files at one number); the import seen on the XT.
+
 ### A project read by the librarian's model (2026-12-13, v604) {#project-model}
 
 **The ask** (the user, 2026-12-13): the V-Synth Librarian's function in the plugin, planned in
@@ -1564,7 +1622,9 @@ of the project's others, as Clean Project deletes; the files a Mac leaves (".DS_
 at one number are both kept, in their names' order. A patch's references (`xtProjectReadRefs`) come from its store as
 the firmware reads it (`xtPatchRead`): each zone it has (`xtPatchZones`) and each OSC there whose OSC Type is PCM, its
 Wave Number, none for 0. Which zones and OSCs count as played is Clean Project's rule once step 3 reads it; till then
-this one, Import Files' as the manual gives it (a patch whose OSC is PCM brings its wave). A wave's players, a number's
+this one, Import Files' as the manual gives it (a patch whose OSC is PCM brings its wave). **Withdrawn in v605**
+(`{#import-files}`): the zones-in-use part was mine; rom.2's own mark (`0x89481360`) reads all 16 zones, used or not,
+and the model does so from v605 (the image's Internal.prj 1455 references where it gave 1385). A wave's players, a number's
 first file and the project's wave bytes are reads of the model.
 
 **The moves.** `xtPatchWaveNumber` moved as it stood from XtPatch.cpp (XtSynth's) into XtPatchStore.cpp (the store's

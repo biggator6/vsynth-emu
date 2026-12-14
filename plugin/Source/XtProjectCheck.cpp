@@ -1,11 +1,12 @@
 // xt_files' projects (v604, XT_FILES_MAIN; its main is XtFilesCheck.cpp's): the librarian's model of a project
 // (XtProject.h) read from each project beside the ROM (<repo>/analysis/projects/*.prj) and from the disk image's
 // Internal.prj, each patch's references against the firmware's own reads of its store (0x894817b0, the bits;
-// 0x89484310, the value): its zones' Range Upper till the first at 127, and each OSC's Type and Wave Number in them.
+// 0x89484310, the value): each OSC's Type and Wave Number in every zone (v604 read the zones used, v605 all 16).
 // And each patch's name against its store's, and the project's counts, which the baseline holds.
 //   xt_files <rom> project <folder>    the same line for any folder, and the time its read took
 #ifdef XT_FILES_MAIN
 #include "XtProject.h"
+#include "XtProjectCheck.h"
 #include "XtFiles.h"
 #include "XtFirmware.h"
 #include <algorithm>
@@ -19,30 +20,6 @@ namespace fs = std::filesystem;
 
 namespace {
 using xtfile::fnv;
-constexpr std::string_view kImageProject = "Internal.prj";
-constexpr int kZones = 16, kRangeUpper = 0x124, kTopKey = 127;   // [FW] a patch's zones and their Range Upper IDs
-
-// The disk image's Internal.prj as a project's source, through its FAT
-class ImageProject final : public XtProjectSource {
-public:
-    explicit ImageProject(const XtDiskImage& disk) : d(disk) {}
-    std::vector<XtProjectEntry> list(const std::string& folder) const override {
-        std::vector<XtProjectEntry> out;
-        for (const XtDiskImage::Entry& e : d.list(path(folder)))
-            if (!e.isDir) out.push_back({ e.name, e.size });
-        return out;
-    }
-    std::vector<uint8_t> read(const std::string& folder, const std::string& file) const override {
-        const std::vector<XtDiskImage::Entry> entries = d.list(path(folder));
-        const auto at = std::ranges::find(entries, file, &XtDiskImage::Entry::name);
-        return at != entries.end() ? d.read(*at) : std::vector<uint8_t> {};
-    }
-private:
-    std::string path(const std::string& folder) const {
-        return folder.empty() ? std::string(kImageProject) : std::string(kImageProject) + "/" + folder;
-    }
-    const XtDiskImage& d;
-};
 
 // One value of zone `zone` by the firmware's reads of the store `fw` holds; none if they fail
 std::optional<int> firmwareValue(XtFwPatchReader& fw, int id, int zone) {
@@ -51,20 +28,11 @@ std::optional<int> firmwareValue(XtFwPatchReader& fw, int id, int zone) {
     return value;
 }
 
-// The store's references by the firmware's reads, as xtPatchWaveRefs gives them by the port's; none if a read fails.
-// Each value read counted in `values`.
+// The store's references by the firmware's reads, as xtPatchWaveRefs gives them by the port's: every zone's (v605: as
+// Import Files' mark reads them); none if a read fails.  Each value read counted in `values`.
 std::optional<std::vector<XtWaveRef>> firmwareRefs(XtFwPatchReader& fw, long& values) {
-    int zones = kZones;
-    for (int zone = 0; zone < kZones; ++zone) {
-        const auto upper = firmwareValue(fw, kRangeUpper + zone, 0);
-        ++values;
-        if (!upper) return std::nullopt;
-        if (*upper < kTopKey) continue;
-        zones = zone + 1;
-        break;
-    }
     std::vector<XtWaveRef> refs;
-    for (int zone = 0; zone < zones; ++zone)
+    for (int zone = 0; zone < kXtStoreZones; ++zone)
         for (int osc = 0; osc < kXtOscs; ++osc) {
             const auto type = firmwareValue(fw, xtOscId(osc, kXtOscTypeAt), zone);
             const auto wave = firmwareValue(fw, xtOscId(osc, kXtOscWaveAt), zone);
@@ -139,13 +107,8 @@ int checkProject(std::string_view name, const XtProjectSource& source, bool firs
 } // namespace
 
 int xtProjectCheck(const std::string& rom, const XtDiskImage& disk, bool first) {
-    std::vector<fs::path> projects;
-    std::error_code e;
-    for (fs::directory_iterator it(xtProjectsFolder(rom), e), end; !e && it != end; it.increment(e))
-        if (it->path().extension() == ".prj") projects.push_back(it->path());
-    std::ranges::sort(projects);
-    int wrong = checkProject("image " + std::string(kImageProject), ImageProject(disk), first);
-    for (const fs::path& folder : projects)
+    int wrong = checkProject("image " + std::string(kXtImageProject), XtImageProject(disk), first);
+    for (const fs::path& folder : xtProjectFoldersBeside(rom))
         wrong += checkProject(folder.filename().string(), XtProjectFolder(folder), first);
     return wrong;
 }

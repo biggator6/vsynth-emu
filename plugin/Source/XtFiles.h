@@ -92,6 +92,9 @@ struct XtPatchFile {
 // A .p00 into the store: the firmware's defaults under the file's bytes (a shorter file is an older one), then its layout
 // upgrade.  False (and why) if it isn't a patch.
 bool xtPatchRead(const uint8_t* file, size_t size, XtPatchFile& out, std::string* why = nullptr);
+// A patch file's store as xtPatchRead reads it, empty for a file that isn't one (v605: the import's check and
+// ProjectSaveAsTest's)
+std::vector<uint8_t> xtPatchStoreOf(const std::vector<uint8_t>& file);
 // A store's name (IDs 0x103…0x10e), trailing spaces gone: xtPatchRead's, and (v473) the PATCH Init's (XtFwPatchInit.h)
 std::string xtPatchStoreName(const std::vector<uint8_t>& store);
 // The name alone, without the firmware: for a list of hundreds.  Empty if it isn't a patch.
@@ -153,6 +156,7 @@ int xtPatchZones(const std::vector<uint8_t>& store);
 // An OSC's parameters by their place in its block (v604, for the librarian; XtPatch.cpp's oscOf reads the block so too):
 // [FW] the first OSC's block from ID 0x2a4, the next one's 0x34 on; OSC Type at +1 (0 ANALOG, 1 PCM, 2 EXT IN), Wave
 // Number at +0x1a
+constexpr int kXtStoreZones = 16;   // [FW] a store's zones: what a zone has repeats 16 times (xtPatchSections)
 constexpr int kXtOscs = 2, kXtOscBlock = 0x2a4, kXtOscStride = 0x34;
 constexpr int kXtOscTypeAt = 1, kXtOscWaveAt = 0x1a, kXtOscPcm = 1;
 constexpr int xtOscId(int osc, int at) { return kXtOscBlock + kXtOscStride * osc + at; }

@@ -52,7 +52,8 @@ juce::File nextSlotFile(const juce::File& folder, const juce::String& name, cons
         folder.findChildFiles(files, juce::File::findFiles | juce::File::ignoreHiddenFiles, false);
     int last = 0;
     for (const juce::File& f : files) last = std::max(last, slotOfFile(f).value_or(0));
-    return folder.getChildFile(juce::String(last + 1).paddedLeft('0', kXtSlotDigits) + " " + name + "." + extension);
+    const std::string file = xtSlotFileName(last + 1, name.toStdString(), "." + extension.toStdString());
+    return folder.getChildFile(juce::String::fromUTF8(file.c_str()));
 }
 
 juce::String patchNameOfFile(const juce::File& file) {

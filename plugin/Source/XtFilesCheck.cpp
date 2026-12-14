@@ -12,6 +12,7 @@
 #include "XtFirmware.h"
 #include "XtPresetWaves.h"
 #include "XtProject.h"
+#include "XtProjectImport.h"
 #include <algorithm>
 #include <charconv>
 #include <cstdio>
@@ -212,7 +213,8 @@ int main(int argc, char** argv) {
     const int savesWrong = xtPatchSaveCheck(diskImage, first);     // XtPatchSaveCheck.cpp, v602
     const int initWrong = xtPatchInitCheck(diskImage, first);      // XtPatchInitCheck.cpp, v473
     const int waveSavesWrong = xtWaveSaveCheck(argv[1], first) + xtWaveImportCheck(argv[1], first);   // v482, v488
-    const int projectsWrong = xtProjectCheck(argv[1], diskImage, first);   // XtProjectCheck.cpp, v604
+    const int projectsWrong = xtProjectCheck(argv[1], diskImage, first)    // XtProjectCheck.cpp, v604
+                              + xtProjectImportCheck(argv[1], diskImage);  // XtProjectImportCheck.cpp, v605
     const bool patchesWrong = patches.different || shortBad || savesWrong || initWrong;
     return (wavesWrong || patchesWrong || linksWrong || waveSavesWrong || projectsWrong) ? 1 : 0;
 }

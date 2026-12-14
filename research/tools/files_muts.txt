@@ -119,7 +119,7 @@ wavesave-band-cut-asked|    if (edits.cut && xtWaveHasBands((int)type)) return| 
 wavesave-encode-before-cut|    if (edits.cut && !truncate(c, *edits.cut, why)) return false;|    if (edits.encode && !encode(c, *edits.encode, why)) return false;\n    if (edits.cut && !truncate(c, *edits.cut, why)) return false;|wavesave
 # v604, the librarian's project (XtProject.cpp): its references, numbers, kinds, links, players and size, which xt_files'
 # project lines count against the firmware's reads; and the two reads moved into XtPatchStore.cpp
-project-zones|    const int zones = xtPatchZones(store);|    const int zones = xtPatchZones(store) - 1;|project
+project-zones|    for (int zone = 0; zone < kXtStoreZones; ++zone)\n        for (int osc = 0; osc < kXtOscs; ++osc) {\n            const int wave = xtPatchWaveNumber|    for (int zone = 0; zone + 1 < kXtStoreZones; ++zone)\n        for (int osc = 0; osc < kXtOscs; ++osc) {\n            const int wave = xtPatchWaveNumber|project
 project-osc-type|xtPatchOscType(store, zone, osc) == kXtOscPcm|xtPatchOscType(store, zone, osc) >= 0|project
 project-osc-count|        for (int osc = 0; osc < kXtOscs; ++osc) {|        for (int osc = 0; osc + 1 < kXtOscs; ++osc) {|project
 project-wave-zero|kXtOscPcm && wave > 0)|kXtOscPcm && wave >= 0)|project
@@ -136,3 +136,25 @@ project-system|extensionOf(e.name) == kSystemExtension|extensionOf(e.name) != kS
 project-name|        patch.name = xtPatchName(bytes.data(), bytes.size());|        patch.name = e.name;|project
 patchstore-wave-osc|return xtPatchValue(store, xtOscId(osc, kXtOscWaveAt), zone);|return xtPatchValue(store, xtOscId(0, kXtOscWaveAt), zone);|patchstore
 patchstore-type-zone|return xtPatchValue(store, xtOscId(osc, kXtOscTypeAt), zone);|return xtPatchValue(store, xtOscId(osc, kXtOscTypeAt), 0);|patchstore
+# v605, a patch import by rom.2's Import Files: XtFwImport.cpp's hooks and calls, XtProjectImport.cpp's plan, and the
+# model's name of a numbered file
+fwimport-wave-key|constexpr int kWaveKey = 2999, kTableNumbers = 1000;|constexpr int kWaveKey = 2998, kTableNumbers = 1000;|fwimport
+fwimport-taken|? 0 : kNoWave); });|? kNoWave : 0); });|fwimport
+fwimport-slot-held|? kHeldSlot : kEmptySlot);|? kEmptySlot : kHeldSlot);|fwimport
+fwimport-slot-kind|s.rd16(s.r[4] + kKeyKind) == kPatchKind;|s.rd16(s.r[4] + kKeyKind) != kPatchKind;|fwimport
+fwimport-from|    uint32_t from = 1;|    uint32_t from = 2;|fwimport
+fwimport-next|        from = slot + 1;|        from = slot;|fwimport
+fwimport-mark-each|        c.write(kStore, store.data(), store.size());\n        if (!toFile(c, why)) return false;\n        if (!c.call(kMark|        if (!toFile(c, why)) return false;\n        if (!c.call(kMark|fwimport
+fwimport-table-read|static_cast<int16_t>(c.rd16(kTable + 2 * n))|static_cast<int16_t>(c.rd16(kTable + 2 * n + 2))|fwimport
+fwimport-table-write|c.wr16(kTable + 2 * n, static_cast<uint16_t>(numbers[n]));|c.wr16(kTable + 2 * n, static_cast<uint16_t>(numbers[n] / 2));|fwimport
+fwimport-rewrite|kRewrite = 0x894814e0;|kRewrite = 0x89481360;|fwimport
+import-empty-state|constexpr uint8_t kEmptySlotState = 2;|constexpr uint8_t kEmptySlotState = 0;|import
+import-wave-files|waveFiles(from, static_cast<int>(old), number[old]);|waveFiles(from, number[old], number[old]);|import
+import-patch-numbers|const int number = numbers->slot[nth++];|const int number = numbers->slot[nth];|import
+import-room-patches|    if (!numbers->room) {|    if (numbers->room && !numbers->room) {|import
+import-room-waves|    if (!waves->room) {|    if (waves->room && !waves->room) {|import
+import-wave-taken|const auto waveTaken = [&to](int n) { return xtProjectWaveAt(to, n) != nullptr; };|const auto waveTaken = [&to](int n) { return n < 0; };|import
+import-patch-name|xtSlotFileName(number, name, kPatchExtension)|xtSlotFileName(slots[k], name, kPatchExtension)|import
+import-wave-name|xtSlotFileName(to, file->name, std::filesystem::path(file->file).extension().string())|xtSlotFileName(number, file->name, std::filesystem::path(file->file).extension().string())|import
+project-slot-file|digits.insert(0, static_cast<size_t>(kXtSlotDigits) - digits.size(), '0');|digits.insert(0, static_cast<size_t>(kXtSlotDigits) - digits.size(), ' ');|project
+project-patch-at|const XtProjectPatch* xtProjectPatchAt(const XtProject& project, int slot) {\n    return firstAtSlot(project.patches, slot);|const XtProjectPatch* xtProjectPatchAt(const XtProject& project, int slot) {\n    return firstAtSlot(project.patches, slot + 1);|project

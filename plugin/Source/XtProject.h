@@ -18,14 +18,17 @@ constexpr int kXtProjectPatches = 512, kXtProjectWaves = 999, kXtSlotDigits = 3;
 // none is its own).  PluginProject's slotOfFile and patchNameOfFile are these (v604).
 std::optional<int> xtSlotOfName(const std::string& fileName);
 std::string xtNameOfFile(const std::string& fileName);
+// And the other way (v605): number `slot`'s file of `name` and `extension` (with its dot), "002 HouseOfWax.p00";
+// PluginProject's nextSlotFile names its file by it
+std::string xtSlotFileName(int slot, const std::string& name, const std::string& extension);
 
 // One OSC's wave in a patch: its zone (0…15), its OSC (0…1) and the Wave Number it plays
 struct XtWaveRef {
     int zone = 0, osc = 0, wave = 0;
     bool operator==(const XtWaveRef&) const = default;
 };
-// A store's references: each zone it has (xtPatchZones), each OSC there whose OSC Type is PCM, its Wave Number; none for
-// a Wave Number of 0.  Which zones and OSCs count as played is Clean Project's rule once step 3 reads it.
+// A store's references, as rom.2's Import Files marks a patch's waves (0x89481360, v605): each of its 16 zones, used or
+// not, each OSC there whose OSC Type is PCM, its Wave Number; none for a Wave Number of 0.
 std::vector<XtWaveRef> xtPatchWaveRefs(const std::vector<uint8_t>& store);
 
 struct XtProjectPatch {
@@ -87,8 +90,9 @@ bool xtProjectReadRefs(const XtProjectSource& source, XtProjectPatch& patch, std
 int xtProjectReadAllRefs(const XtProjectSource& source, XtProject& project);
 // The patches that play wave `slot`, by number, each once
 std::vector<int> xtProjectPlayers(const XtProject& project, int slot);
-// A number's wave file, the first of two; nullptr for an empty number
+// A number's wave file, or patch file (v605), the first of two; nullptr for an empty number
 const XtProjectWave* xtProjectWaveAt(const XtProject& project, int slot);
+const XtProjectPatch* xtProjectPatchAt(const XtProject& project, int slot);
 // The project's waves' bytes, its size as the Librarian shows it
 uintmax_t xtProjectWaveBytes(const XtProject& project);
 

@@ -37,6 +37,11 @@ bool xtPatchRead(const uint8_t* file, size_t size, XtPatchFile& out, std::string
     return true;
 }
 
+std::vector<uint8_t> xtPatchStoreOf(const std::vector<uint8_t>& file) {
+    XtPatchFile read;
+    return xtPatchRead(file.data(), file.size(), read) ? read.store : std::vector<uint8_t> {};
+}
+
 std::string xtPatchStoreName(const std::vector<uint8_t>& store) {
     std::string name;
     for (int k = 0; k < 12; ++k) name += (char)xtPatchRaw(store, 0x103 + k);

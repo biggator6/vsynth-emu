@@ -4788,3 +4788,11 @@ Round-2 recordings.  First build-out after that: real-time granular port
 - On the way: six refusals, all right (lines past 120 columns, and two helper names, readWav and byNumber, the repo
   already uses for other jobs), marked. A python edit of mutate.sh passed no content law, which the hook said; the
   source edits after it went through Edit.
+- Then "continue steps as long as tests come back clean": v605 ({#import-files}), step 2. rom.2's patch import task
+  (0x8948e330) read and its routines run in the interpreter, the destination project answering the store's queries;
+  the plan checked on three imports and three refusals, every count 0. Its mark reads all 16 zones, so v604's
+  references of the zones in use were withdrawn in place. The whole files list's plants found one call I had copied
+  from the patch reader (0x8947e230, the default a short file is read over) that the import never needed: taken out,
+  with its two sources written down. More refusals on the way, all right (long lines, the names storeOf and storeAt
+  already used, a setup field by field, seven parameters), marked; and a gap in build-guard, which let a harness run
+  prefixed with /usr/bin/time past it (workflow-bugs.md).

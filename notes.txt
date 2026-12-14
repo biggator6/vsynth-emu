@@ -762,6 +762,24 @@ xt_cosm's check out of XtCosm.cpp v675 (2026-12-07, on claude/v665-cleanup; the 
   (1196 planted, 0 missed, 0 errors) and vc2-mode fast-forwarded to v674 (09a5f34), the tree verify.sh passed at
   v674. The kit's hooks patched on the way, on the user's word: KWB-169 (lesson-checks, a moved line hit twice) and
   KWB-170 (code-shape, template-law, once-only: moved code cut into parts stands), workflow-bugs.md.
+Patches brought into another project by rom.2's Import Files v605 (2026-12-14, on claude/librarian; the user's "continue
+  steps as long as tests come back clean", research/LIBRARIAN_PLAN.md's step 2; HARDWARE_FIRMWARE.md {#import-files}):
+  the patch import task 0x8948e330 read, its routines run in the interpreter. XtFwImport: the table's clear and each
+  patch's mark on its file layout (all 16 zones' PCM OSCs), the wave numbering, the free patch numbers' count and the
+  next, the rewrite read back into a store by 0x8947dae0 alone; the wave store's and the work area's queries hooked by
+  the project the patches go into. XtProjectImport: the plan, each marked wave's file and its new one, each kept
+  patch's number and its new file by rom.2's writer (xtFwPatchFile), the refusals (too few patch numbers or wave
+  numbers) with nothing planned. xtFwPatchMachine and xtFwCallFailed out of XtFwPatchFile.cpp (XtFwPatchMachine.h);
+  xtSlotFileName, which PluginProject's nextSlotFile names by too; xtPatchStoreOf, which ProjectSaveAsTest's storeOf
+  calls. Changed on purpose: the model's references read all 16 zones, as the mark does (v604's zones-in-use rule
+  withdrawn in place). Check: xt_files' import lines (XtProjectImportCheck.cpp): the image's Internal.prj into a new
+  project (512 patches, 219 waves), Emu_test.prj into one (263, 46 of them 4 with no file), the image's first 40 into
+  Emu_test.prj (40, 59), every count 0; refused as the task refuses: Internal into Emu_test, Emu_test into Internal,
+  Emu_test into a project of 999 waves. fcheck's baseline: the two project lines (Internal 1455 references, from
+  1385) and the six import lines, the other 1065 as they were. Plants: 11 fwimport-, 8 import- and 2 project- lines
+  new; mutate_files.py's whole list, 139 of 140 caught at first, 0 errors. The missed one took out the call
+  0x8947e230(1) before the load. 0x8947dae0 reads only its two arguments, never the default's buffers that call
+  fills, so the import didn't need it. The call is gone, with its plant: 10 fwimport- caught again.
 A project read by the librarian's model v604 (2026-12-13, on claude/librarian from vc2-mode d2ab721; the user's "Yes,
   start step 1" of research/LIBRARIAN_PLAN.md; HARDWARE_FIRMWARE.md {#project-model}): XtProject (no JUCE) reads a
   NAME.prj from a folder or a source of the check's: its .s00 files, patches 001-512 named as their stores, waves

@@ -32,11 +32,9 @@ juce::String filesApart(const juce::File& a, const juce::File& b) {
 // A patch file's store, empty if it isn't one
 std::vector<uint8_t> storeOf(const juce::File& patch) {
     juce::MemoryBlock bytes;
-    XtPatchFile read;
-    if (!patch.loadFileAsData(bytes)
-        || !xtPatchRead(static_cast<const uint8_t*>(bytes.getData()), bytes.getSize(), read))
-        return {};
-    return read.store;
+    if (!patch.loadFileAsData(bytes)) return {};
+    const auto* data = static_cast<const uint8_t*>(bytes.getData());
+    return xtPatchStoreOf(std::vector<uint8_t>(data, data + bytes.getSize()));
 }
 
 // The link test's project's one wave, a link, and its slot

@@ -377,7 +377,7 @@ save-every-value|if (storeRead(store, s) != value) changed.push_back(s);|changed
 save-name|ids[kNameFirst + k] = static_cast<int>(padded[k]);|ids[kNameFirst + k] = static_cast<int>(padded[0]);|plugin/Source/PluginPatchSave.cpp|project
 save-cosm-zone|(cosm ? s.cosm : s.zone) = high;|s.zone = high;|plugin/Source/PluginPatchSave.cpp|project
 save-effects-typed|panelInto(store, tone, zone, first, [&] { return effectIds(p, store, true); }, why);|panelInto(store, tone, zone, first, [&] { return XtPatchIds {}; }, why);|plugin/Source/PluginPatchSave.cpp|project
-save-as-slot|juce::String(last + 1).paddedLeft('0', kXtSlotDigits)|juce::String(last).paddedLeft('0', kXtSlotDigits)|plugin/Source/PluginProject.cpp|project
+save-as-slot|xtSlotFileName(last + 1, name.toStdString()|xtSlotFileName(last, name.toStdString()|plugin/Source/PluginProject.cpp|project
 save-as-name|return xtSlotOfName(fileName) ? stem.substr(kXtSlotDigits + 1) : stem;|return stem;|plugin/Source/XtProject.cpp|project
 editor-d-box-unsaving|    save_.setVisible(patchKindOf(mode_).save != nullptr);|    save_.setVisible(false);|plugin/Source/UiPatchBox.cpp|layout
 editor-d-box-init-hidden|    init_.setVisible(patchKindOf(mode_).init != nullptr);|    init_.setVisible(false);|plugin/Source/UiPatchBox.cpp|layout
