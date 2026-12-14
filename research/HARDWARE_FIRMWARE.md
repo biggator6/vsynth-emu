@@ -1546,6 +1546,42 @@ stage time (+0x6c) and the onset level (+0x58).
 - the TVA's level, pan and LFO terms (the plugin uses level 1, centre pan,
   no LFO; velocity stays a linear gain). (Done in v114.)
 
+### The files plants 6 at a time, each to its first line that differs (2026-12-14, v701) {#files-plants-faster}
+
+**The ask** (the user, 2026-12-14: "The 162 plant run was expected to take an hour.. it's been six hours. Why is it
+taking so long?", then "Yes, after v606"): v606's whole files list, 161 plants, took 4.8 h.
+
+**Measured first.** From each plant's files in `build/tools/mut`: 95 s a plant, 15 s to build `xt_files` from the
+sources and 80 s to run it whole, one plant at a time (`mutate_files.py` was the one runner still serial; the tone,
+fx, arp and run_plants runners went 6 at a time), and 16 runs with nothing planted, one a port, 26 min of it. The
+`xt_files` section of the baseline is 37 lines (the other 1052 are other harnesses'). Through a pipe or a file all 37
+came out at 89.8 s, as stdout was fully buffered; on a terminal they come as each check ends (the waves and patches by
+22 s, the projects by 40 s, the imports by 57 s, the cleans 61-90 s). Had each plant stopped at its first line not in
+the baseline, from the 158 plants' own outputs: 30 s of run each, not 90; two (lite-riff, lite-novpsc) print no
+such line and die, so run to their end.
+
+**Now.**
+- `xt_files` line-buffers stdout (`setvbuf`, XtFilesCheck.cpp's main): each line goes out as its check ends.
+- `mutate.sh`'s run against the baseline moved as it stood into `mutate_filesrun.sh` (`filesRun`). With
+  `XT_FILES_STOP` set, `filesFirst` reads the run through a FIFO (bash 3.2 has no coproc) with an awk that holds the
+  baseline's lines and stops at the first line not among them; the run is killed and that line is the plant's one
+  line. A run with no such line is compared whole as before (the missing lines, a death). Its last line is now
+  "files: N different".
+- `mutate_files.py` runs on `mutlist.run_plants` (a `Harness`: files, `files_muts.txt`, port `files`,
+  `XT_FILES_STOP`), as `mutate_msm.py` does. `run_plants` gained: the runs with nothing planted 6 at a time where the
+  ports' builds share no kept objects (`shared_objects=False`: the files ports build each from the sources), each
+  verdict printed and flushed as it comes, and ERROR judged on what `mutate.sh` said before "== name" (a harness's own
+  line saying "error" or "not in" can no longer read as one; every error path of `mutate.sh` exits before that line).
+
+**The run** (the whole list on v606's tree, `build/tools/v606/v701_mutate_files.log`): 161 of 161 caught, 0 errors,
+42.4 min (2543 s), against 4.8 h; 158 stopped at their first line that differs, 3 compared whole (lite-riff,
+lite-novpsc and import-room-patches, each killed by a signal before a line that differs: its missing lines and its
+death). Of it, the 16 runs with nothing planted 10 min
+(607 s: whole, about 200 s each under the load); the plants a median 67 s (19 s to build, 48 s to run). Six at once
+slow each: one `xt_files` alone is 84 s (68 s user, 16.5 s system, its machines' memory zeroed), and the whole run's
+system time was 6514 s against 8134 s user. [gap] The 30 min I set as done-when isn't reached; the lead is kept
+objects for the files ports' builds (19 s of a plant's 67 s, about 7 min), not fewer runs with nothing planted.
+
 ### A project cleaned as rom.2's Clean Project cleans it, the rule (2026-12-14, v606) {#clean-project}
 
 **The ask** (the user, 2026-12-13: "continue steps as long as tests come back clean"): step 3 of

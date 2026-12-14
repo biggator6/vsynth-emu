@@ -187,6 +187,9 @@ std::string imageBeside(const std::string& rom) {
 } // namespace
 
 int main(int argc, char** argv) {
+    // Each line out as its check ends, into a file or a pipe as well: a plant's run stops at its first line that
+    // differs (mutate_filesrun.sh, v701), which buffered output gave only at the run's end
+    std::setvbuf(stdout, nullptr, _IOLBF, 0);
     if (argc < 2 || !xtFwOpen(argv[1])) {
         std::fprintf(stderr,
                      "usage: xt_files rom.2.bin [wave file | patch file [lo hi] | extract n out | project folder]\n");

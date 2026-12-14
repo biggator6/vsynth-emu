@@ -762,6 +762,19 @@ xt_cosm's check out of XtCosm.cpp v675 (2026-12-07, on claude/v665-cleanup; the 
   (1196 planted, 0 missed, 0 errors) and vc2-mode fast-forwarded to v674 (09a5f34), the tree verify.sh passed at
   v674. The kit's hooks patched on the way, on the user's word: KWB-169 (lesson-checks, a moved line hit twice) and
   KWB-170 (code-shape, template-law, once-only: moved code cut into parts stands), workflow-bugs.md.
+The files plants 6 at a time, each to its first line that differs v701 (2026-12-14, on claude/librarian after v606;
+  the user's "Why is it taking so long?" of v606's 4.8 h plant run, then "Yes, after v606"; HARDWARE_FIRMWARE.md
+  {#files-plants-faster}): mutate_files.py was the one runner still one plant at a time, each running xt_files whole
+  (80 s) after a 15 s build, and xt_files' buffered output gave every line at the run's end. Now xt_files
+  line-buffers stdout; mutate.sh's run against the baseline moved as it stood into mutate_filesrun.sh (filesRun), where
+  XT_FILES_STOP stops a run at its first line not in the baseline (filesFirst: a FIFO and an awk, bash 3.2 having no
+  coproc), its last line "files: N different"; mutate_files.py runs on mutlist.run_plants, which gained the runs with
+  nothing planted together where the ports' builds share no kept objects, each verdict flushed as it comes, and ERROR
+  judged on what mutate.sh said before the run. The whole files list: 161 of 161 caught, 0 errors, in 42.4 min against
+  4.8 h (158 stopped at their first line that differs, 3 that die compared whole; the 16 runs with nothing planted 10
+  min). Not the 30 min I set: six at once slow each run (system time 6514 s against 8134 s user), and kept objects for
+  the builds are the lead [gap]. mutate_midi.py 26 of 26 and mutate_preview.py 13 of 13 on the changed runner;
+  mutate_tone and mutate_vc2 --changed HEAD none.
 A project cleaned as rom.2's Clean Project cleans it, the rule, v606 (2026-12-14, on claude/librarian; the user's
   "continue steps as long as tests come back clean", research/LIBRARIAN_PLAN.md's step 3; HARDWARE_FIRMWARE.md
   {#clean-project}): the screen's EXECUTE (0x89392fb0) and its task's run (0x8948de90) read, the clean itself

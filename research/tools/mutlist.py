@@ -57,20 +57,25 @@ def plants(path, names, runner, defaults=()):
 @dataclass(frozen=True)
 class Harness:
     """A runner's harness: the runner's name, the harness that says "<harness>: N different", its list of
-    plants, the port and seed a plant has when its line gives none, and the harness's switch to stop at its first
-    case that differs"""
+    plants, the port and seed a plant has when its line gives none, the harness's switch to stop at its first
+    case that differs, and whether its ports' builds share objects kept between runs (then the runs with nothing
+    planted go one at a time, the first building them; xt_files' ports build from the sources, so theirs go together,
+    v701)"""
     runner: str
     harness: str
     listing: str
     defaults: tuple
     stop: str = ''
+    shared_objects: bool = True
 
 
 def run_plants(h, names, cases):
     """Every plant in the harness's list (or the named ones), each built by mutate.sh with its port and seed and run
-    through the harness on `cases`, several at a time (JOBS, 6).  One line each: caught (or "stopped", when it crashes
-    or hangs), MISSED, or ERROR when the old text is no longer in the source or the run never started.  It stops first
-    if a run with nothing planted doesn't say 0 different, for each port and seed the list uses.  The exit status."""
+    through the harness on `cases`, several at a time (JOBS, 6).  One line each, said as soon as it and those before it
+    are in, flushed (v701): caught (or "stopped", when it crashes or hangs), MISSED, or ERROR when the old text is no
+    longer in the source or the run never started (judged on what mutate.sh said before the run, so a harness's own
+    line can't read as one).  It stops first if a run with nothing planted doesn't say 0 different, for each port and
+    seed the list uses.  The exit status."""
     muts = plants(HERE / h.listing, names, h.runner, h.defaults)
     total = re.compile(rf'^{h.harness}: (\d+) different', re.M)
 
@@ -86,7 +91,8 @@ def run_plants(h, names, cases):
             p.communicate()
             return 'caught ', 'stopped: it hung'
         last = (out.strip().splitlines() or [''])[-1][:110]
-        if 'not in' in out or ' error' in out or '== ' + name not in out:
+        before, started, _ = out.partition('== ' + name + '\n')   # the plant and its build, before the run
+        if not started or 'not in' in before or ' error' in before:
             return 'ERROR  ', last
         found = total.search(out)
         if not found:
@@ -95,19 +101,25 @@ def run_plants(h, names, cases):
 
     # With nothing planted, which also builds the shared objects.  If one of these fails, every plant's would, and
     # would read as caught.
-    for port, seed in sorted({(m[3], m[4]) for m in muts}):
-        c = next(m for m in muts if (m[3], m[4]) == (port, seed))
-        status, detail = run('_control-' + port, c[1], c[1], port, seed)
+    jobs = int(os.environ.get('JOBS', '6'))
+
+    def control(key):
+        c = next(m for m in muts if (m[3], m[4]) == key)
+        return key, run('_control-' + key[0], c[1], c[1], *key)
+
+    with cf.ThreadPoolExecutor(1 if h.shared_objects else jobs) as ex:
+        controls = list(ex.map(control, sorted({(m[3], m[4]) for m in muts})))
+    for (port, seed), (status, detail) in controls:
         if status != 'MISSED ':
             sys.exit(f'{h.runner}: the run with nothing planted ({port}, seed {seed}) fails, so no plant would mean '
                      f'anything: {detail}')
-    with cf.ThreadPoolExecutor(int(os.environ.get('JOBS', '6'))) as ex:
-        res = list(ex.map(lambda m: (m[0], *run(*m)), muts))
-    for name, status, detail in res:
-        print(status + name.ljust(22), detail)
-    print('planted', len(res), 'missed', sum(r[1] == 'MISSED ' for r in res), 'errors',
-          sum(r[1] == 'ERROR  ' for r in res))
-    return 1 if any(r[1] != 'caught ' for r in res) else 0
+    res = []
+    with cf.ThreadPoolExecutor(jobs) as ex:
+        for name, status, detail in ex.map(lambda m: (m[0], *run(*m)), muts):
+            print(status + name.ljust(22), detail, flush=True)
+            res.append(status)
+    print('planted', len(res), 'missed', res.count('MISSED '), 'errors', res.count('ERROR  '))
+    return 1 if any(r != 'caught ' for r in res) else 0
 
 
 def main(h, cases, argv):

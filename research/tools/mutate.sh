@@ -51,6 +51,7 @@ source "$(dirname "$0")/mutate_tonefile.sh"   # tonefile: a tone port's file (mo
 source "$(dirname "$0")/mutate_parts.sh"   # harnessParts, fxParts: a harness's kept objects (moved as they stood, v208)
 source "$(dirname "$0")/mutate_vc2ports.sh"   # vc2Port: rom.4's ports and their checks (moved as they stood, v220)
 source "$(dirname "$0")/vc2_tables.sh"   # vc2Tables: rom.4's tables, which XtSynthRom.cpp loads (v231)
+source "$(dirname "$0")/mutate_filesrun.sh"   # filesRun: xt_files' run against the baseline (moved as it stood, v701)
 TF=$(tonefile "${PORT:-cosm}")
 if [ -n "$TF" ]; then   # XtSynth's wiring, against xt_tone (the rest built once)
     F=$TF
@@ -248,14 +249,7 @@ if [ "$PORT" = solo ]; then
     exit
 fi
 if [[ "$PORT" =~ ^(files|filesfw|$FILEPORTS)$ ]]; then
-    # the baseline's whole xt_files section, as xt_files gains lines (v148, v155): a line the run prints that isn't in it differs, and one of it the run doesn't print
-    B="$REPO/research/tools/fcheck_baseline.txt"; T="$M/$N.base"; awk '/^== /{s = ($0 == "== xt_files"); next} s' "$B" > "$T"
-    "$M/$N" "$ROM" 2>/dev/null > "$M/$N.all"; st=$?
-    grep -vxF -f "$T" "$M/$N.all" > "$M/$N.out"
-    grep -vxF -f "$M/$N.all" "$T" | sed 's/^/missing: /' >> "$M/$N.out"
-    [ "$st" -ge 128 ] && echo "x: the run died, signal $((st - 128))" >> "$M/$N.out"
-    grep -E "$P" "$M/$N.out"
-    echo "files: $(grep -c . "$M/$N.out") lines differ from the baseline"
+    filesRun   # against the baseline's whole xt_files section (mutate_filesrun.sh, v701)
     exit
 fi
 if [ "$PORT" = enc ]; then

@@ -4804,3 +4804,7 @@ Round-2 recordings.  First build-out after that: real-time granular port
   delete only on held numbers; the firmware deletes every number not kept, and the check was put right. The whole
   files list took 4.8 h, one plant at a time with xt_files whole each time; the user asked why, and v701 makes the
   runner run them 6 at a time and stop at the first line that differs.
+- v701 ({#files-plants-faster}): measured before changing anything. Each plant's files gave 15 s to build and 80 s to
+  run, and a terminal run showed xt_files' 37 lines spread over 90 s, where a pipe got them all at the end. The
+  files runner moved onto the shared one, a run now stops at its first line not in the baseline, and the whole list
+  ran in 42.4 min, all caught. My first estimate of v606's run (an hour) was wrong because I hadn't measured a plant.
