@@ -1,6 +1,7 @@
 # The librarian: the V-Synth Librarian's function in the plugin {#librarian-plan}
 
-Proposed 2026-12-13, its decisions (d-16 … d-26) open. The user's question (2026-12-13): the Librarian "works as a
+Proposed 2026-12-13; its decisions d-16 … d-26 all taken as recommended the same day (the user: "Yes, take them
+all"). The user's question (2026-12-13): the Librarian "works as a
 librarian, allowing multiple project files to be opened and patches/waves copied between them to make custom projects
 from existing patches and waves. What would it take to add this functionality?", then "Yes, write the plan".
 
@@ -120,9 +121,10 @@ About 7 to 10 versions in all. Steps 2 and 3 depend on how much of the firmware'
 before the routines run; if a whole project's load can't run, the routine's rule is ported and checked case by case
 against it instead.
 
-## The page, proposed {#lib-page}
+## The page {#lib-page}
 
-A seventh page after WAVE, in the instrument only: the drawing under the page bar (1200 × 628).
+Its outline decided with d-16, d-19, d-21 … d-23 and d-25; step 5 writes its section in `research/UI_DESIGN.md` from
+this. A seventh page after WAVE, in the instrument only: the drawing under the page bar (1200 × 628).
 
 - **Panes**: the page split into equal panes (d-21), each a project and each the same: a title line (the project's
   name, a mark while it has unsaved edits, its wave size) with New, Open…, Save, Save As…, Clean…, Import Wave… and
@@ -138,30 +140,31 @@ A seventh page after WAVE, in the instrument only: the drawing under the page ba
 - **The patch played**: an edit that moves or deletes its file moves the patch box with it, or leaves it a patch with
   no file, as a patch from outside a project is.
 
-## Decisions for the user {#lib-decisions}
+## Decisions {#lib-decisions}
 
-Each with the plan's recommendation first.
+All eleven decided as recommended (the user's answer, 2026-12-13: "Yes, take them all"). Each says what was taken,
+then what wasn't, so either can be told apart later.
 
-- **d-16, where it lives.** A LIBRARY page in the instrument's editor, so a patch plays as it is arranged
-  (recommended); or its own app, built beside the plugin from the same files.
-- **d-17, the waves of a patch brought in.** As rom.2's Import Files numbers them (recommended: what the XT does
-  itself); or as the Librarian does, learnt from captures of it run on Windows.
-- **d-18, the check of the Librarian's own edits.** The same-waves harness, rom.2's project load of each saved project,
-  and one project loaded on the XT (recommended); or captures of the Librarian's saved folders, compared byte for byte.
-- **d-19, the scrolling.** The page's columns scroll, a second exception to "pages don't scroll" (recommended: 512 and
-  999 rows can't fit); or pages of 32 rows with arrows.
-- **d-20, the numbers and the branch.** v604 … v649, the V-Synth files' block, on a branch `claude/librarian` cut from
-  vc2-mode, merged when done (recommended); or the plugin side's next, v701 on, on vc2-mode itself.
-- **d-21, how many projects at once.** Two panes (recommended: a copy needs two, and the page has room for two
-  columns each); or any number, in tabs over one pane.
-- **d-22, the keys.** The Mac's way, Option to copy and a drop between rows to insert (recommended); or the Librarian's,
-  Ctrl and Alt as its manual gives them.
-- **d-23, a double-click.** Plays the patch (recommended); or renames it, as in the Librarian.
-- **d-24, a plain `.wav` or `.aif` imported.** Copied in as it is if rom.2's project load takes it (recommended, as
-  the Librarian does, if step 4 shows the XT loads it); otherwise made a LITE wave by the XT's import loader first.
-- **d-25, the factory project.** Opened read only, saved with Save As alone (recommended: the plugin writes it from the
-  disk image and would write it again); or saved over like any other.
-- **d-26, the VC-2.** None for now, as the Librarian has none (recommended); or a VC-2 librarian in the effect build
+- **d-16, where it lives.** Decided: a LIBRARY page in the instrument's editor, so a patch plays as it is arranged.
+  Not taken: its own app, built beside the plugin from the same files.
+- **d-17, the waves of a patch brought in.** Decided: as rom.2's Import Files numbers them, what the XT does itself.
+  Not taken: as the Librarian does, learnt from captures of it run on Windows.
+- **d-18, the check of the Librarian's own edits.** Decided: the same-waves harness, rom.2's project load of each saved
+  project, and one project loaded on the XT. Not taken: captures of the Librarian's saved folders, byte for byte.
+- **d-19, the scrolling.** Decided: the page's columns scroll, a second exception to "pages don't scroll" (512 and 999
+  rows can't fit). Not taken: pages of 32 rows with arrows.
+- **d-20, the numbers and the branch.** Decided: v604 … v649, the V-Synth files' block, on a branch `claude/librarian`
+  cut from vc2-mode, merged when done. Not taken: the plugin side's next, v701 on, on vc2-mode itself.
+- **d-21, how many projects at once.** Decided: two panes (a copy needs two, and the page has room for two columns
+  each). Not taken: any number, in tabs over one pane.
+- **d-22, the keys.** Decided: the Mac's way, Option to copy and a drop between rows to insert. Not taken: the
+  Librarian's, Ctrl and Alt as its manual gives them.
+- **d-23, a double-click.** Decided: it plays the patch. Not taken: it renames it, as in the Librarian.
+- **d-24, a plain `.wav` or `.aif` imported.** Decided: copied in as it is if rom.2's project load takes it, as the
+  Librarian does, which step 4 settles; otherwise made a LITE wave by the XT's import loader first.
+- **d-25, the factory project.** Decided: opened read only, saved with Save As alone (the plugin writes it from the
+  disk image and would write it again). Not taken: saved over like any other.
+- **d-26, the VC-2.** Decided: none for now, as the Librarian has none. Not taken: a VC-2 librarian in the effect build
   afterwards, for `.vc2` projects.
 
 ## Risks {#lib-risks}
