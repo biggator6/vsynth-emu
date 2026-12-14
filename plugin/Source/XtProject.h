@@ -1,0 +1,103 @@
+#pragma once
+// A V-Synth project as the librarian holds it (v604; research/LIBRARIAN_PLAN.md {#lib-model}, step 1: read only): the
+// XT's NAME.prj folder, its patches (Patch/NNN name.p00) and waves (Wave/NNN name.*: an XT .wav, a .w00 link to a
+// preset wave, a .vpw, plain audio) by number, its .s00 system files beside them, and which waves each patch plays.  No
+// JUCE, so xt_files reads projects with it as the plugin will.  A patch's references need xtFwOpen (its store is the
+// firmware's read, xtPatchRead).  Not for the audio thread.  HARDWARE_FIRMWARE.md {#project-model}.
+#include <cstdint>
+#include <filesystem>
+#include <optional>
+#include <string>
+#include <vector>
+
+// [MAN] The Librarian's project window: patches 001…512 and waves 001…999 (its manual, 3-1); the XT names each file by
+// its number, three digits and a space ("002 HouseOfWax.p00")
+constexpr int kXtProjectPatches = 512, kXtProjectWaves = 999, kXtSlotDigits = 3;
+
+// A file's number from its name, none for a name without one; and the name past its number ("HouseOfWax"; a name with
+// none is its own).  PluginProject's slotOfFile and patchNameOfFile are these (v604).
+std::optional<int> xtSlotOfName(const std::string& fileName);
+std::string xtNameOfFile(const std::string& fileName);
+
+// One OSC's wave in a patch: its zone (0…15), its OSC (0…1) and the Wave Number it plays
+struct XtWaveRef {
+    int zone = 0, osc = 0, wave = 0;
+    bool operator==(const XtWaveRef&) const = default;
+};
+// A store's references: each zone it has (xtPatchZones), each OSC there whose OSC Type is PCM, its Wave Number; none for
+// a Wave Number of 0.  Which zones and OSCs count as played is Clean Project's rule once step 3 reads it.
+std::vector<XtWaveRef> xtPatchWaveRefs(const std::vector<uint8_t>& store);
+
+struct XtProjectPatch {
+    int slot = 0;                   // its number
+    std::string file;               // its file's name in Patch
+    std::string name;               // the patch's own (xtPatchName), as the XT lists it
+    bool refsRead = false;          // xtProjectReadRefs has read its store
+    bool readable = false;          // and it was a patch
+    std::vector<XtWaveRef> refs;
+};
+// What a wave's file is: an XT wave (a .wav with the V-Synth's chunks), a link to a preset wave (.w00), a .vpw, or plain
+// audio (a .wav without them, an .aif or .aiff), which the XT's project load reads by the same loaders (0x89496e30)
+enum class XtWaveKind { xt, link, vpw, plain };
+struct XtProjectWave {
+    int slot = 0;
+    std::string file, name;         // its file's name in Wave, and that name past its number
+    XtWaveKind kind = XtWaveKind::plain;
+    int linkTo = 0;                 // a link's preset wave
+    uintmax_t bytes = 0;            // its file's size
+};
+
+// What a project is read from: a folder on disk (XtProjectFolder), or xt_files' disk image's Internal.prj
+struct XtProjectEntry {
+    std::string name;
+    uintmax_t bytes = 0;
+};
+class XtProjectSource {
+public:
+    virtual ~XtProjectSource() = default;
+    // The files of one of the project's folders ("Patch", "Wave"; "" the project's own), none for a folder not there
+    virtual std::vector<XtProjectEntry> list(const std::string& folder) const = 0;
+    virtual std::vector<uint8_t> read(const std::string& folder, const std::string& file) const = 0;
+};
+class XtProjectFolder final : public XtProjectSource {
+public:
+    explicit XtProjectFolder(std::filesystem::path folder) : root(std::move(folder)) {}
+    std::vector<XtProjectEntry> list(const std::string& folder) const override;
+    std::vector<uint8_t> read(const std::string& folder, const std::string& file) const override;
+private:
+    std::filesystem::path root;
+};
+
+struct XtProject {
+    std::vector<XtProjectPatch> patches;   // by number, then by file name: two files may hold one number
+    std::vector<XtProjectWave> waves;      // the same
+    std::vector<std::string> system;       // the .s00 files beside Patch and Wave
+    // What the XT can't use: in Patch or Wave a file with no number, a number past the project's or another extension
+    // ("Patch/name"), as Clean Project deletes
+    std::vector<std::string> others;
+};
+
+// The project `source` holds: its files by number, each patch's name, each wave's kind (its file read) and size; the
+// hidden files a Mac leaves (".DS_Store", "._" ones) passed over.  A folder not there reads as an empty project.
+XtProject xtProjectRead(const XtProjectSource& source);
+// A patch's references, its store read by the firmware (xtPatchRead); false (and why) for a file that isn't a patch.
+// Needs xtFwOpen.
+bool xtProjectReadRefs(const XtProjectSource& source, XtProjectPatch& patch, std::string* why = nullptr);
+// Every patch's; how many weren't patches
+int xtProjectReadAllRefs(const XtProjectSource& source, XtProject& project);
+// The patches that play wave `slot`, by number, each once
+std::vector<int> xtProjectPlayers(const XtProject& project, int slot);
+// A number's wave file, the first of two; nullptr for an empty number
+const XtProjectWave* xtProjectWaveAt(const XtProject& project, int slot);
+// The project's waves' bytes, its size as the Librarian shows it
+uintmax_t xtProjectWaveBytes(const XtProject& project);
+
+#ifdef XT_FILES_MAIN
+#include <string_view>
+class XtDiskImage;
+// xt_files' projects (XtProjectCheck.cpp): each project beside the ROM and the disk image's Internal.prj read by the
+// model, each patch's references against the firmware's reads; prints a line each, gives how many came out wrong.  And
+// `xt_files <rom> project <folder>`: the same line for any folder, and the time its read took.
+int xtProjectCheck(const std::string& rom, const XtDiskImage& disk, bool first);
+int xtProjectShow(std::string_view folder);
+#endif

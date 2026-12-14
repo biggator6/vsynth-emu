@@ -4771,3 +4771,20 @@ Round-2 recordings.  First build-out after that: real-time granular port
   (workflow-bugs.md). template-law's second refusal, a drawnAt beside EditorCosmCurveTest's, led to drawnIn, which
   EditorWaveZoomTest had; moved into EditorTest.h for its second use. The plants' first run planted nothing: zsh gave
   the 28 names as one argument, as in session 43; run again under bash, and TOOLS.md's line for the pad says so.
+
+### Session 45 (2026-12-13) — the librarian: its plan, its decisions, v604
+
+- The user asked what it would take to give the plugin the V-Synth Librarian's function (its installer in
+  Vsynth_Software/Librarian). Its own manual, in the installer's Data1.cab, read with 7z into the scratchpad (nothing
+  installed or run): a window a project, 512 patches and 999 waves by number, the references both ways, drag and drop
+  between projects carrying a patch's waves, Clean Project and Import Wave. The XT's own Import Files and Clean
+  Project are in rom.2: their screens' names found (`0x89392d46`, `0x89396488`), their tasks still to read.
+- research/LIBRARIAN_PLAN.md written on the user's "Yes, write the plan": six steps and decisions d-16 … d-26, all
+  taken as recommended ("Yes, take them all"). Then "Yes, start step 1": the branch claude/librarian from vc2-mode.
+- v604 ({#project-model}): XtProject, a project read into numbers and references, checked against the firmware's
+  reads on the image's Internal.prj and Emu_test.prj (0 patches different), and on the user's three by xt_files'
+  new `project` mode. The user's Internal.prj is the image's to the hash. Emu_test's nine doubled numbers are iCloud's
+  " 2" copies.
+- On the way: six refusals, all right (lines past 120 columns, and two helper names, readWav and byNumber, the repo
+  already uses for other jobs), marked. A python edit of mutate.sh passed no content law, which the hook said; the
+  source edits after it went through Edit.

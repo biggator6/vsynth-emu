@@ -14,11 +14,14 @@
 
 namespace fs = std::filesystem;
 
+fs::path xtProjectsFolder(const std::string& rom) {
+    return fs::path(rom).parent_path().parent_path().parent_path() / "analysis" / "projects";
+}
+
 std::vector<fs::path> xtProjectWaves(const std::string& rom, const fs::path& folder) {
-    const fs::path projects = fs::path(rom).parent_path().parent_path().parent_path() / "analysis" / "projects";
     std::vector<fs::path> out;
     std::error_code e;
-    for (const auto& project : fs::directory_iterator(projects, e))
+    for (const auto& project : fs::directory_iterator(xtProjectsFolder(rom), e))
         for (const auto& f : fs::directory_iterator(project.path() / folder, e))
             if (f.path().extension() == ".wav") out.push_back(f.path());
     std::sort(out.begin(), out.end());

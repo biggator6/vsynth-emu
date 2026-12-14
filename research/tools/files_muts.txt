@@ -117,3 +117,22 @@ wavesave-encode-add-delete|edit.add ? kEncode.add : kEncode.remove|edit.add ? kE
 # wave's Truncate refused by the type asked, not the wave's; the encode made before the cut.
 wavesave-band-cut-asked|    if (edits.cut && xtWaveHasBands((int)type)) return|    if (edits.cut && xtWaveHasBands(edits.encode ? edits.encode->type : (int)type)) return|wavesave
 wavesave-encode-before-cut|    if (edits.cut && !truncate(c, *edits.cut, why)) return false;|    if (edits.encode && !encode(c, *edits.encode, why)) return false;\n    if (edits.cut && !truncate(c, *edits.cut, why)) return false;|wavesave
+# v604, the librarian's project (XtProject.cpp): its references, numbers, kinds, links, players and size, which xt_files'
+# project lines count against the firmware's reads; and the two reads moved into XtPatchStore.cpp
+project-zones|    const int zones = xtPatchZones(store);|    const int zones = xtPatchZones(store) - 1;|project
+project-osc-type|xtPatchOscType(store, zone, osc) == kXtOscPcm|xtPatchOscType(store, zone, osc) >= 0|project
+project-osc-count|        for (int osc = 0; osc < kXtOscs; ++osc) {|        for (int osc = 0; osc + 1 < kXtOscs; ++osc) {|project
+project-wave-zero|kXtOscPcm && wave > 0)|kXtOscPcm && wave >= 0)|project
+project-slot-first|*slot >= 1 && *slot <= most|*slot >= 2 && *slot <= most|project
+project-slot-digits|std::from_chars(stem.data(), stem.data() + kXtSlotDigits, slot);|std::from_chars(stem.data(), stem.data() + kXtSlotDigits - 1, slot);|project
+project-link|    if (link) wave.linkTo = link->number;|    if (link) wave.linkTo = 0;|project
+project-wav-kind|? XtWaveKind::xt : XtWaveKind::plain;|? XtWaveKind::plain : XtWaveKind::xt;|project
+project-players|const bool plays = std::ranges::find(patch.refs, slot, &XtWaveRef::wave) != patch.refs.end();|const bool plays = std::ranges::find(patch.refs, slot, &XtWaveRef::wave) == patch.refs.end();|project
+project-patch-ext|extensionOf(e.name) != kPatchExtension|extensionOf(e.name) == kPatchExtension|project
+project-wave-max|numbered(e.name, kXtProjectWaves)|numbered(e.name, 200)|project
+project-size|return sum + wave.bytes;|return sum + 1;|project
+project-unreadable|patch.readable ? xtPatchWaveRefs(read.store) : std::vector<XtWaveRef> {}|std::vector<XtWaveRef> {}|project
+project-system|extensionOf(e.name) == kSystemExtension|extensionOf(e.name) != kSystemExtension|project
+project-name|        patch.name = xtPatchName(bytes.data(), bytes.size());|        patch.name = e.name;|project
+patchstore-wave-osc|return xtPatchValue(store, xtOscId(osc, kXtOscWaveAt), zone);|return xtPatchValue(store, xtOscId(0, kXtOscWaveAt), zone);|patchstore
+patchstore-type-zone|return xtPatchValue(store, xtOscId(osc, kXtOscTypeAt), zone);|return xtPatchValue(store, xtOscId(osc, kXtOscTypeAt), 0);|patchstore

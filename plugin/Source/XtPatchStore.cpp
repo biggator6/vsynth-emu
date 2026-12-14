@@ -158,6 +158,14 @@ int xtPatchZones(const std::vector<uint8_t>& store) {
     return 16;
 }
 
+int xtPatchWaveNumber(const std::vector<uint8_t>& store, int zone, int osc) {
+    return xtPatchValue(store, xtOscId(osc, kXtOscWaveAt), zone);
+}
+
+int xtPatchOscType(const std::vector<uint8_t>& store, int zone, int osc) {
+    return xtPatchValue(store, xtOscId(osc, kXtOscTypeAt), zone);
+}
+
 int xtPatchSection(int id, int zone, int cosm) { return xtStoreSection(xtVSynthStore(), id, zone, cosm); }
 
 int xtPatchRaw(const std::vector<uint8_t>& store, int id, int zone, int cosm) {

@@ -91,7 +91,10 @@ the ones beside the ROM (`analysis/projects/Emu_test.prj`, 263 patches, 88 waves
 (`Internal.prj`: 512 and 224 links; `Altered StatesXT.prj`: 50 and 45; `Vsynth_Software/1stchoice`: 502 and 250
 `.vpw`), and the factory project the plugin writes from the disk image.
 
-1. **The model, read only** (v604). A project read into slots and references, with its size. Check: each patch's
+1. **The model, read only** (v604). **Done in v604** (2026-12-13; HARDWARE_FIRMWARE.md `{#project-model}`): 0
+   patches different on the image's Internal.prj and Emu_test.prj, and on the user's own three; 512 patches'
+   references in 1.83 s, their files and names in 0.09 s. Its record types are in `design/shape.json`'s values,
+   the project being one of a kind. A project read into slots and references, with its size. Check: each patch's
    references against rom.2's own read of the patch (the store `xtFwPatchStore` gives) on every patch of the check
    projects, 0 different; the time to read 512 patches measured (the store read once, then kept).
 2. **A patch brought in from another project, by rom.2's Import Files** (v605, v606). The patch branch of `0x8948dff0`

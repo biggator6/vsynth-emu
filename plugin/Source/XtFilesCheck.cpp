@@ -5,11 +5,13 @@
 //   xt_files <rom> wave <file.vpw> [out.raw]    what a wave holds, and its audio
 //   xt_files <rom> patch <file.p00> [lo hi]     a patch's name, and the parameters lo..hi (hex) that aren't their defaults
 //   xt_files <rom> extract <n> <out.vpw>        the disk image's nth preset wave as a file
+//   xt_files <rom> project <folder>             a project read by the librarian's model (XtProjectCheck.cpp, v604)
 #ifdef XT_FILES_MAIN
 #include "XtFiles.h"
 #include "XtCheckCalls.h"
 #include "XtFirmware.h"
 #include "XtPresetWaves.h"
+#include "XtProject.h"
 #include <algorithm>
 #include <charconv>
 #include <cstdio>
@@ -184,12 +186,14 @@ std::string imageBeside(const std::string& rom) {
 
 int main(int argc, char** argv) {
     if (argc < 2 || !xtFwOpen(argv[1])) {
-        std::fprintf(stderr, "usage: xt_files rom.2.bin [wave file | patch file [lo hi] | extract n out]\n");
+        std::fprintf(stderr,
+                     "usage: xt_files rom.2.bin [wave file | patch file [lo hi] | extract n out | project folder]\n");
         return 2;
     }
     const std::string mode = argc > 2 ? argv[2] : "";
     if (mode == "wave" && argc > 3) return showWave(argc, argv);
     if (mode == "patch" && argc > 3) return showPatch(argc, argv);
+    if (mode == "project" && argc > 3) return xtProjectShow(argv[3]);
     XtDiskImage diskImage;
     if (!diskImage.open(imageBeside(argv[1]))) {
         std::printf("xt_files: no disk image beside the ROM\n");
@@ -208,7 +212,8 @@ int main(int argc, char** argv) {
     const int savesWrong = xtPatchSaveCheck(diskImage, first);     // XtPatchSaveCheck.cpp, v602
     const int initWrong = xtPatchInitCheck(diskImage, first);      // XtPatchInitCheck.cpp, v473
     const int waveSavesWrong = xtWaveSaveCheck(argv[1], first) + xtWaveImportCheck(argv[1], first);   // v482, v488
+    const int projectsWrong = xtProjectCheck(argv[1], diskImage, first);   // XtProjectCheck.cpp, v604
     const bool patchesWrong = patches.different || shortBad || savesWrong || initWrong;
-    return (wavesWrong || patchesWrong || linksWrong || waveSavesWrong) ? 1 : 0;
+    return (wavesWrong || patchesWrong || linksWrong || waveSavesWrong || projectsWrong) ? 1 : 0;
 }
 #endif

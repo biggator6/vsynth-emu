@@ -6,6 +6,7 @@
 #include <vector>
 #include "XtSynth.h"
 #include "XtArpeggioPatch.h"
+#include "XtFiles.h"   // xtPatchWaveNumber, which its callers had from here till v604
 
 // `base` keeps what isn't a patch's: the system's assigns, Output Mode, Out Gain and Clock Source, the plugin's Pitch Shift, and the wave's own:
 // each OSC's Original Key, Original Tempo and loop.  A COSM's type's parameters are read; the other types' go back to the XT's defaults, as a
@@ -16,9 +17,6 @@ XtSynth::Controls xtPatchControls(const std::vector<uint8_t>& store, int zone, c
 // find.  `base` as xtPatchControls'.  The zones past xtPatchZones' are read too: a key reaches them when a split moves (v195).  The
 // upper keys are the common's, xtPatchControls' (Controls::zoneUpper).
 void xtPatchZoneSet(const std::vector<uint8_t>& store, const XtSynth::Controls& base, XtSynth::Zones& z);
-
-// The Wave Number an OSC plays (IDs 0x2be, 0x2f2), 0 for none.
-int xtPatchWaveNumber(const std::vector<uint8_t>& store, int zone, int osc);
 
 // A wave's own settings on its OSC's controls, as the firmware's voice takes them from the wave: Original Key and Tempo, the loop as
 // fractions of it, and a Loop forced on where the wave's record says the switch doesn't decide.

@@ -839,7 +839,7 @@ envvel-which|const OscControls::EnvVelocity& e = which == 0 ? o.pVel : which == 
 envvel-live|n.pRelease != o.pRelease \|\| n.pVel != o.pVel;|n.pRelease != o.pRelease;
 patch-kf|o.pitchKF = 10 * p(b + 4);|o.pitchKF = p(b + 4);|tonepatch
 patch-coarse|o.oscCoarse = p(b + 7); o.oscFine = p(b + 8);|o.oscCoarse = p(b + 8); o.oscFine = p(b + 7);|tonepatch
-patch-osc2|const int b = 0x2a4 + 0x34 * n;|const int b = 0x2a4;|tonepatch
+patch-osc2|const int b = xtOscId(n, 0);|const int b = xtOscId(0, 0);|tonepatch
 patch-envs|const EnvIds pe = envIds(e), te = envIds(e + 1), fe = envIds(e + 2), oe = envIds(e + 3);|const EnvIds pe = envIds(e), te = envIds(e + 2), fe = envIds(e + 1), oe = envIds(e + 3);|tonepatch
 patch-sens|int aSens() const { return base + 8; }|int aSens() const { return base + 9; }|tonepatch
 patch-lfo|lfoOf(p, 0x3be + 8 * n, o.lfoWave|lfoOf(p, 0x3be + 8 * (n + 1), o.lfoWave|tonepatch

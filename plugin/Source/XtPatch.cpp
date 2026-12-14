@@ -37,7 +37,7 @@ struct EnvIds {
 EnvIds envIds(int e) { return { 0x315 + 13 * e }; }
 
 void oscOf(const Read& p, int n, Osc& o) {
-    const int b = 0x2a4 + 0x34 * n;
+    const int b = xtOscId(n, 0);
     // OSC Type 0 ANALOG, 1 PCM, 2 the XT's external input, which plays as EXT IN from v206 (XtExtIn.h)
     o.on = p(b) != 0;
     o.oscType = p(b + 1);
@@ -215,10 +215,6 @@ void xtPatchZoneSet(const std::vector<uint8_t>& store, const XtSynth::Controls& 
         if (i) for (int k = 0; k < 2; ++k) z.number[i][k] = xtPatchWaveNumber(store, i, k);   // STEP's count starts again on another
 
     }
-}
-
-int xtPatchWaveNumber(const std::vector<uint8_t>& store, int zone, int osc) {
-    return xtPatchValue(store, osc ? 0x2f2 : 0x2be, zone);
 }
 
 void xtWaveOntoControls(const XtWaveFile& w, XtSynth::OscControls& o) {

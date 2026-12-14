@@ -1,12 +1,12 @@
 // A project's patches, to browse: see PluginProject.h (v601).
 #include "PluginProject.h"
 #include "PluginAppFolder.h"
+#include "XtProject.h"
 #include <algorithm>
 #include <array>
 
 namespace {
 const juce::String kPatchFolder = "Patch";
-constexpr int kSlotDigits = 3;   // the XT's "NNN name" files
 
 // In PluginMode's order.  [FW] The factory projects' folders as the disk image holds them, and as rom.4's boot names its
 // own ("A:\Internal.vc2\", HARDWARE_FIRMWARE.md {#vc2-waves-loaded})
@@ -44,12 +44,7 @@ ProjectPatches projectAt(const juce::File& folder, const juce::String& extension
 
 juce::String projectName(const ProjectPatches& p) { return p.project.getFileName(); }
 
-std::optional<int> slotOfFile(const juce::File& file) {
-    const juce::String n = file.getFileNameWithoutExtension();
-    const juce::String digits = n.initialSectionContainingOnly("0123456789");
-    if (digits.length() != kSlotDigits || n[kSlotDigits] != ' ') return std::nullopt;
-    return digits.getIntValue();
-}
+std::optional<int> slotOfFile(const juce::File& file) { return xtSlotOfName(file.getFileName().toStdString()); }
 
 juce::File nextSlotFile(const juce::File& folder, const juce::String& name, const juce::String& extension) {
     juce::Array<juce::File> files;   // any file holds its slot: a wave's .wav, .vpw or link alike (v603)
@@ -57,10 +52,9 @@ juce::File nextSlotFile(const juce::File& folder, const juce::String& name, cons
         folder.findChildFiles(files, juce::File::findFiles | juce::File::ignoreHiddenFiles, false);
     int last = 0;
     for (const juce::File& f : files) last = std::max(last, slotOfFile(f).value_or(0));
-    return folder.getChildFile(juce::String(last + 1).paddedLeft('0', kSlotDigits) + " " + name + "." + extension);
+    return folder.getChildFile(juce::String(last + 1).paddedLeft('0', kXtSlotDigits) + " " + name + "." + extension);
 }
 
 juce::String patchNameOfFile(const juce::File& file) {
-    const juce::String n = file.getFileNameWithoutExtension();
-    return slotOfFile(file) ? n.substring(kSlotDigits + 1) : n;
+    return juce::String::fromUTF8(xtNameOfFile(file.getFileName().toStdString()).c_str());
 }

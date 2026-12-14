@@ -762,6 +762,24 @@ xt_cosm's check out of XtCosm.cpp v675 (2026-12-07, on claude/v665-cleanup; the 
   (1196 planted, 0 missed, 0 errors) and vc2-mode fast-forwarded to v674 (09a5f34), the tree verify.sh passed at
   v674. The kit's hooks patched on the way, on the user's word: KWB-169 (lesson-checks, a moved line hit twice) and
   KWB-170 (code-shape, template-law, once-only: moved code cut into parts stands), workflow-bugs.md.
+A project read by the librarian's model v604 (2026-12-13, on claude/librarian from vc2-mode d2ab721; the user's "Yes,
+  start step 1" of research/LIBRARIAN_PLAN.md; HARDWARE_FIRMWARE.md {#project-model}): XtProject (no JUCE) reads a
+  NAME.prj from a folder or a source of the check's: its .s00 files, patches 001-512 named as their stores, waves
+  001-999 by kind (XT .wav, .w00 link, .vpw, plain .wav/.aif/.aiff) and size, the files the XT can't use, two files at
+  a number both kept; each patch's references from its store as the firmware reads it (each zone it has, each PCM
+  OSC's Wave Number); a wave's players; the wave bytes. xtPatchWaveNumber moved as it stood from XtPatch.cpp into
+  XtPatchStore.cpp with xtPatchOscType, both by xtOscId (XtPatch.cpp's oscOf too); PluginProject's slotOfFile and
+  patchNameOfFile made the model's xtSlotOfName and xtNameOfFile; xtProjectsFolder for both checks. Check: xt_files'
+  project lines, the image's Internal.prj (512 patches, 224 links, 1385 references, 7790 values) and Emu_test.prj
+  (263, 88 waves of them 9 plain, 92 references, 1765 values) against the firmware's reads, 0 patches different; the
+  user's Internal.prj the image's to the hash, Altered StatesXT.prj and 1stchoice 0 different; 512 patches' references
+  in 1.83 s, their files and names 0.09 s. Emu_test's 9 numbers held twice are iCloud " 2" copies. fcheck's baseline:
+  the two new lines, the other 1065 as they were; its xt_files key names the .prj files. Plants: 15 new project- and
+  2 patchstore- lines, with the patchstore, patchsave and wavesave ones, 65 caught; mutate_tone --changed HEAD 25 of
+  25 (patch-osc2's text following oscOf); mutate_panel's box and save-as ones, 22 of 22 (save-as-name now planted in
+  XtProject.cpp). The three plants whose text moved follow it. verify.sh clean (fcheck as baseline; A/B 4/4
+  identical; every plugintest bit-identical; the editor 8321/8321; project 100/100; midi 62/62; patch apply 0
+  failed; auval 767 and 1333). Not pushed.
 The Time Trip pad draws the synth's finger, MIDI's as well as the mouse's v700 (2026-12-11, on vc2-mode; the user's
   "Can this be displayed when controlled via MIDI?"; HARDWARE_FIRMWARE.md {#pad-follows-synth}): the pad drew only the
   finger its own mouse put there. XtTripPad::finger() (the class moved as it stood from XtOsc.h, 324 lines, into

@@ -1546,6 +1546,64 @@ stage time (+0x6c) and the onset level (+0x58).
 - the TVA's level, pan and LFO terms (the plugin uses level 1, centre pan,
   no LFO; velocity stays a linear gain). (Done in v114.)
 
+### A project read by the librarian's model (2026-12-13, v604) {#project-model}
+
+**The ask** (the user, 2026-12-13): the V-Synth Librarian's function in the plugin, planned in
+`research/LIBRARIAN_PLAN.md` (its decisions d-16 … d-26 taken as recommended), then "Yes, start step 1": a project read
+into its numbers and references, read only, no UI yet. On the branch `claude/librarian`, numbered in the V-Synth
+files' block (d-20).
+
+**The model** (`XtProject.h`, no JUCE, so xt_files reads projects as the plugin will). A project is read from a source:
+a folder on disk (`XtProjectFolder`), or, for xt_files, the disk image's Internal.prj through its FAT. Its `.s00` files
+beside Patch and Wave; each file in Patch numbered 001 … 512 with the `.p00` extension a patch, its name the patch's own
+(`xtPatchName`, from the file's bytes without the firmware); each file in Wave numbered 001 … 999 with an extension the
+XT's project load takes a wave: a `.wav` an XT wave where its chunks hold a vpsc (`xtWaveEncodeType`) and plain audio
+where they don't, a `.w00` a link to its preset wave (`xtWaveLinkRead`), a `.vpw`, an `.aif` or `.aiff` plain. Anything
+else in Patch or Wave (no number, a number past the project's, another extension, a `.w00` that isn't a link) is one
+of the project's others, as Clean Project deletes; the files a Mac leaves (".DS_Store", "._") are passed over. Two files
+at one number are both kept, in their names' order. A patch's references (`xtProjectReadRefs`) come from its store as
+the firmware reads it (`xtPatchRead`): each zone it has (`xtPatchZones`) and each OSC there whose OSC Type is PCM, its
+Wave Number, none for 0. Which zones and OSCs count as played is Clean Project's rule once step 3 reads it; till then
+this one, Import Files' as the manual gives it (a patch whose OSC is PCM brings its wave). A wave's players, a number's
+first file and the project's wave bytes are reads of the model.
+
+**The moves.** `xtPatchWaveNumber` moved as it stood from XtPatch.cpp (XtSynth's) into XtPatchStore.cpp (the store's
+reads, which xt_files links), with `xtPatchOscType` beside it, both by an OSC's place in its block (`xtOscId`: the
+block from ID 0x2a4, 0x34 an OSC, Type at +1, Wave Number at +0x1a; XtPatch.cpp's `oscOf` reads its block so too).
+XtPatch.h includes XtFiles.h, so its callers have it as before. PluginProject's `slotOfFile` and `patchNameOfFile` are
+the model's `xtSlotOfName` and `xtNameOfFile`: one rule, three digits and a space before the name, for the plugin and
+the model. The projects folder beside the ROM, `xtProjectWaves`', is `xtProjectsFolder` for both checks.
+
+**The check.** xt_files' `project` lines (`XtProjectCheck.cpp`): the image's Internal.prj and each `.prj` beside the
+ROM, read by the model, each patch's references against the firmware's own reads of its store (`0x894817b0`, the bits;
+`0x89484310`, the value): each zone's Range Upper till the first at 127, then each OSC's Type and Wave Number there;
+and each patch's name against its store's (`xtPatchStoreName`).
+- The image's Internal.prj: 512 patches, each named as its store; 224 links; 3 system files; 1385 references, none to
+  an empty number; 5 of the 224 waves played by no patch; 7790 values against the firmware's reads, 0 patches
+  different.
+- Emu_test.prj: 263 patches; 88 waves, 79 XT and 9 plain (the 9 xt_files' `waves saved:` line counts unread, by its
+  own reader); 92 references, 6 to an empty number; 41 waves played by none; 9 numbers held twice, iCloud's " 2"
+  copies of nine waves (391 … 413) beside their files (documents-folder copies, left as they are); 1765 values, 0
+  different.
+- `xt_files <rom> project <folder>` on the user's own: Internal.prj from the XT the image's to the hash
+  (cce934673d7427b3); Altered StatesXT.prj 50 patches, 45 waves (15 XT, 30 links), 48 references; 1stchoice 502
+  patches, 250 `.vpw`, 1136 references, 26 waves played by none; each 0 patches different.
+- The time: 512 patches' files and names 0.09 s, their references 1.83 s (the firmware's read of each store), so a page
+  can list a project at once and mark its references a moment after.
+- fcheck's baseline: the two new lines, its other 1065 as they were; its key for xt_files names the `.prj` projects'
+  patches, waves and system files besides their `.wav`s.
+
+**Plants.** files_muts.txt's 15 `project-` lines (the zones, an OSC's Type, the OSC count, a Wave Number of 0, the
+first number, the slot's digits, a link's wave, a `.wav`'s kind, the players, the patch extension, the wave numbers'
+range, the size, an unreadable patch's references, the system files, the patch's name) and 2 on the moved reads
+(`patchstore-wave-osc`, `patchstore-type-zone`), with the patchstore, patchsave and wavesave ones the changed files
+reach: 65 caught, the unplanted runs first as baseline. mutate_tone `--changed HEAD`: 25 of 25 (`patch-osc2`'s text
+following `oscOf` to `xtOscId`). mutate_panel's patch box and save-as ones: 22 of 22, `save-as-name` now planted in
+`xtNameOfFile`. verify.sh clean (fcheck as baseline; A/B 4/4 identical; every plugintest bit-identical; the editor
+8321/8321; VSynthEmuProjectTest 100/100; midi 62/62; patch apply 0 failed; auval 767 and 1333).
+
+**Not yet:** Clean Project's rule for what is played (step 3); what the XT does with two files at one number; the page.
+
 ### The Time Trip pad draws the synth's finger, MIDI's as well as the mouse's (2026-12-11, v700) {#pad-follows-synth}
 
 **The ask** (the user, 2026-12-11): "when clicking on the time-trip pad (in the UI) it displays the point of contact

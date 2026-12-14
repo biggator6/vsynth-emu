@@ -150,6 +150,15 @@ int xtTypedBaseOf(int id);
 bool xtTypedInStoredType(const std::vector<uint8_t>& store, int id, int zone = 0, int cosm = 0);
 // How many zones it has: the first whose Range Upper is 127 ends them.
 int xtPatchZones(const std::vector<uint8_t>& store);
+// An OSC's parameters by their place in its block (v604, for the librarian; XtPatch.cpp's oscOf reads the block so too):
+// [FW] the first OSC's block from ID 0x2a4, the next one's 0x34 on; OSC Type at +1 (0 ANALOG, 1 PCM, 2 EXT IN), Wave
+// Number at +0x1a
+constexpr int kXtOscs = 2, kXtOscBlock = 0x2a4, kXtOscStride = 0x34;
+constexpr int kXtOscTypeAt = 1, kXtOscWaveAt = 0x1a, kXtOscPcm = 1;
+constexpr int xtOscId(int osc, int at) { return kXtOscBlock + kXtOscStride * osc + at; }
+// The Wave Number an OSC plays (IDs 0x2be, 0x2f2), 0 for none (moved from XtPatch.cpp in v604); and its OSC Type
+int xtPatchWaveNumber(const std::vector<uint8_t>& store, int zone, int osc);
+int xtPatchOscType(const std::vector<uint8_t>& store, int zone, int osc);
 
 // ── The firmware's disk image ────────────────────────────────────────────────
 // V-SynthXTDiskImage.bin: a FAT16 partition from sector 32 (Internal.prj, Internal.vc2), then the preset waves, not in any file.
@@ -220,6 +229,7 @@ int xtWaveImportCheck(const std::string& rom, bool first);
 // The checks' files: every .wav in each project's `folder` (its "Wave" folder, or "." itself) beside the ROM's folders
 // (<repo>/analysis/projects/*/<folder>, the ROM being <repo>/firmware/unpacked's), sorted; and a file's bytes
 std::vector<std::filesystem::path> xtProjectWaves(const std::string& rom, const std::filesystem::path& folder);
+std::filesystem::path xtProjectsFolder(const std::string& rom);   // <repo>/analysis/projects, which both read (v604)
 std::vector<uint8_t> xtFileBytes(const std::filesystem::path& path);
 // How two files differ, for XT_FILES_FIRST: the first and last byte that do, how many, and the most two 16-bit words at
 // an even byte differ by (a sample, where the data is), with the first few that do (at, a's, b's)
