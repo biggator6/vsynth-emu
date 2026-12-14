@@ -106,7 +106,7 @@ the ones beside the ROM (`analysis/projects/Emu_test.prj`, 263 patches, 88 waves
    harness does. Check: for patches of each check project brought into each other, rom.2's result (the patch's new
    number, its waves' numbers, a wave already there reused or not, its Wave Numbers set) against the model's, 0
    different. The model's cross-project copy then follows rom.2's rule (d-17).
-3. **Clean Project, by rom.2** (v607, v608). Its EXECUTE's task found from the screen's code at `0x89392d46` and read,
+3. **Clean Project, by rom.2** (v606, v607: the numbers one earlier than first planned, as step 2 took one). **Its rule done in v606** (2026-12-14; HARDWARE_FIRMWARE.md `{#clean-project}`): the task (`0x8948de90`, found from the screen's EXECUTE at `0x89392fb0`) runs its clean `0x89480a20` whole in the interpreter (`XtFwClean`) on the project's bank, the plan made from it (`XtProjectClean`); every clean line 0 on both check projects, with gaps and without, at all four settings. Its files (the folder emptied and written again) next, in v607. Its EXECUTE's task found from the screen's code at `0x89392d46` and read,
    then run in the interpreter on each check project with each of the four settings of its two options. Check: the
    files left, their numbers and each renumbered patch's bytes against the model's clean, 0 different; Rhythm mode's
    493–512 kept.

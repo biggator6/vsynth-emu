@@ -34,6 +34,29 @@ private:
     const XtDiskImage& d;
 };
 
+// A store renumbered by a rewrite (the import's 0x894814e0, the clean's 0x89481470) against the store it came from:
+// each OSC's Wave Number as the rewrite gives it (a PCM OSC's wave's new number, 0 where it has none; any other OSC's
+// 0), each not so added to `wavesWrong`; then every other byte, those apart added to `bytesMoved` (v605's comparePatch,
+// shared with the clean's check in v606)
+inline void xtCheckRenumbered(const std::vector<uint8_t>& was, const std::vector<uint8_t>& now,
+                              const std::vector<int>& newNumber, int& wavesWrong, long& bytesMoved) {
+    std::vector<uint8_t> after = now, before = was;
+    if (after.size() != before.size()) {
+        ++wavesWrong;
+        return;
+    }
+    for (int zone = 0; zone < kXtStoreZones; ++zone)
+        for (int osc = 0; osc < kXtOscs; ++osc) {
+            const int old = xtPatchWaveNumber(was, zone, osc);
+            const bool pcm = xtPatchOscType(was, zone, osc) == kXtOscPcm;
+            const int expected = pcm && old > 0 ? newNumber[static_cast<size_t>(old)] : 0;
+            wavesWrong += xtPatchWaveNumber(after, zone, osc) != expected;
+            for (std::vector<uint8_t>* s : { &before, &after })
+                xtStoreRawPut(xtVSynthStore(), *s, xtOscId(osc, kXtOscWaveAt), zone, 0, 0);
+        }
+    bytesMoved += xtfile::storeBytesApart(before, after);
+}
+
 // The .prj folders beside the ROM (xtProjectsFolder's), sorted
 inline std::vector<std::filesystem::path> xtProjectFoldersBeside(const std::string& rom) {
     std::vector<std::filesystem::path> out;

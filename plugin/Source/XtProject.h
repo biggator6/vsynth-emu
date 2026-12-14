@@ -93,6 +93,10 @@ std::vector<int> xtProjectPlayers(const XtProject& project, int slot);
 // A number's wave file, or patch file (v605), the first of two; nullptr for an empty number
 const XtProjectWave* xtProjectWaveAt(const XtProject& project, int slot);
 const XtProjectPatch* xtProjectPatchAt(const XtProject& project, int slot);
+// The store of the patch at `slot` (its first file) as the firmware reads it (xtPatchRead): none (and why) for a number
+// with no patch or a file that isn't one (v606, out of the import's plan for the clean's)
+std::optional<std::vector<uint8_t>> xtProjectStoreAt(const XtProjectSource& source, const XtProject& project, int slot,
+                                                     std::string* why = nullptr);
 // The project's waves' bytes, its size as the Librarian shows it
 uintmax_t xtProjectWaveBytes(const XtProject& project);
 

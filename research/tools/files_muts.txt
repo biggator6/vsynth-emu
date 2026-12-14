@@ -158,3 +158,25 @@ import-patch-name|xtSlotFileName(number, name, kPatchExtension)|xtSlotFileName(s
 import-wave-name|xtSlotFileName(to, file->name, std::filesystem::path(file->file).extension().string())|xtSlotFileName(number, file->name, std::filesystem::path(file->file).extension().string())|import
 project-slot-file|digits.insert(0, static_cast<size_t>(kXtSlotDigits) - digits.size(), '0');|digits.insert(0, static_cast<size_t>(kXtSlotDigits) - digits.size(), ' ');|project
 project-patch-at|const XtProjectPatch* xtProjectPatchAt(const XtProject& project, int slot) {\n    return firstAtSlot(project.patches, slot);|const XtProjectPatch* xtProjectPatchAt(const XtProject& project, int slot) {\n    return firstAtSlot(project.patches, slot + 1);|project
+fwclean-kept|s.ret(heldAt(s.r[4]) == XtCleanHeld::user ? 1 : 0);|s.ret(heldAt(s.r[4]) == XtCleanHeld::link ? 1 : 0);|fwclean
+fwclean-data-link|s.ret(h == XtCleanHeld::link ? 0 : h|s.ret(h == XtCleanHeld::link ? kNoRecord : h|fwclean
+fwclean-delete-held|if (n > 0 && n < kTableNumbers) out.held[at(n)] = XtCleanHeld::none;|if (n < 0) out.held[at(0)] = XtCleanHeld::none;|fwclean
+fwclean-move-from|out.held[at(from)] = XtCleanHeld::none;|out.held[at(0)] = XtCleanHeld::none;|fwclean
+fwclean-move-refused|s.ret(can ? kMovedOk : kMoveRefused);|s.ret(can ? kMoveRefused : kMoveRefused);|fwclean
+fwclean-bank-count|c.wr16(kBankCount, static_cast<uint16_t>(kXtProjectPatches));|c.wr16(kBankCount, static_cast<uint16_t>(kXtProjectPatches - 1));|fwclean
+fwclean-option-waves|options.keepUnusedWaves ? 0u : 1u|options.keepUnusedWaves ? 1u : 0u|fwclean
+fwclean-option-numbering|options.keepPatchNumbering ? 0 : 1|options.keepPatchNumbering ? 1 : 0|fwclean
+fwclean-on|c.wr32(xtfw::kStack, kOn);|c.wr32(xtfw::kStack, 0);|fwclean
+fwclean-first-on|{ kLocal, kTable, kOn, options|{ kLocal, kTable, 0u, options|fwclean
+fwclean-table-read|c.rd16(tableWord(n))|c.rd16(tableWord(n + 1))|fwclean
+fwclean-copy-watch|{ s.rd16(s.r[4] + kKeyNumber), s.rd16(s.r[5] + kKeyNumber) }|{ s.rd16(s.r[5] + kKeyNumber), s.rd16(s.r[4] + kKeyNumber) }|fwclean
+fwclean-wave-key|const int n = static_cast<int>(key) - kWaveKey;|const int n = static_cast<int>(key) - kWaveKey + 1;|fwclean
+clean-held-link|w->kind == XtWaveKind::link ? XtCleanHeld::link : XtCleanHeld::user|w->kind == XtWaveKind::link ? XtCleanHeld::user : XtCleanHeld::user|clean
+clean-empty-state|empty.front() = kEmptyState;|empty.front() = 0;|clean
+clean-holds|return store.front() != kEmptyState && store.front() != kVacatedState;|return store.front() != kEmptyState;|clean
+clean-origin-from|plan.patches.push_back({ origin[at(n)], n,|plan.patches.push_back({ n, n,|clean
+clean-origin-copy|origin[at(c.to)] = origin[at(c.from)];|origin[at(c.to)] = origin[at(c.to)];|clean
+clean-wave-from|plan.waves.push_back({ n, to,|plan.waves.push_back({ to, to,|clean
+clean-deleted|plan.deleted = cleaned.deleted;|plan.deleted = {};|clean
+clean-bank-empty|bank.push_back(empty);|bank.push_back(std::vector<uint8_t>(empty.size(), 0));|clean
+project-store-at|const std::vector<uint8_t> bytes = source.read("Patch", patch->file);\n    XtPatchFile read;|const std::vector<uint8_t> bytes = source.read("Wave", patch->file);\n    XtPatchFile read;|project

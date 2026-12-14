@@ -31,7 +31,8 @@ VF=(XtFiles.cpp XtWaveFile.cpp $( [ -f XtDiskImage.cpp ] && echo XtDiskImage.cpp
     $( [ -f XtFwWaveLoad.cpp ] && echo XtFwWaveLoad.cpp ) $( [ -f XtFilesCheck.cpp ] && echo XtFilesCheck.cpp )
     $( [ -f XtWaveImportCheck.cpp ] && echo XtWaveImportCheck.cpp )
     $( [ -f XtProject.cpp ] && echo XtProject.cpp XtProjectCheck.cpp )   # the librarian's project and its check (v604)
-    $( [ -f XtProjectImport.cpp ] && echo XtFwImport.cpp XtProjectImport.cpp XtProjectImportCheck.cpp ))   # (v605)
+    $( [ -f XtProjectImport.cpp ] && echo XtFwImport.cpp XtProjectImport.cpp XtProjectImportCheck.cpp )   # (v605)
+    $( [ -f XtProjectClean.cpp ] && echo XtFwClean.cpp XtProjectClean.cpp XtProjectCleanCheck.cpp ))   # (v606)
 # The arpeggiator in XtSynth (v189): the router and what it sends, the engine (v188), the tempo ticks and a patch's reads
 SARP=($( [ -f XtSynthArp.cpp ] && echo XtSynthArp.cpp XtArpeggio.cpp XtArpeggioStep.cpp XtArpeggioMotifs.cpp \
       XtTempoTicks.cpp ))

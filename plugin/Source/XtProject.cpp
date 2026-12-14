@@ -203,6 +203,19 @@ const XtProjectPatch* xtProjectPatchAt(const XtProject& project, int slot) {
     return firstAtSlot(project.patches, slot);
 }
 
+std::optional<std::vector<uint8_t>> xtProjectStoreAt(const XtProjectSource& source, const XtProject& project, int slot,
+                                                     std::string* why) {
+    const XtProjectPatch* patch = xtProjectPatchAt(project, slot);
+    if (!patch) {
+        xtfile::fail(why, "no patch at that number");
+        return std::nullopt;
+    }
+    const std::vector<uint8_t> bytes = source.read("Patch", patch->file);
+    XtPatchFile read;
+    if (!xtPatchRead(bytes.data(), bytes.size(), read, why)) return std::nullopt;
+    return std::move(read.store);
+}
+
 uintmax_t xtProjectWaveBytes(const XtProject& project) {
     return std::accumulate(project.waves.begin(), project.waves.end(), uintmax_t { 0 },
                            [](uintmax_t sum, const XtProjectWave& wave) { return sum + wave.bytes; });

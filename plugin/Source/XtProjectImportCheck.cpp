@@ -73,26 +73,6 @@ int marksDifferent(const ImportCase& c, const XtImportPlan& plan) {
     return static_cast<int>(apart.size());
 }
 
-// One patch brought in against its source: each OSC's wave as the rewrite gives it, then every other byte
-void comparePatch(const std::vector<uint8_t>& was, const XtImportPatch& patch, const std::vector<int>& newNumber,
-                  ImportTally& t) {
-    std::vector<uint8_t> now = xtPatchStoreOf(patch.bytes), before = was;
-    if (now.size() != before.size()) {
-        ++t.wavesWrong;
-        return;
-    }
-    for (int zone = 0; zone < kXtStoreZones; ++zone)
-        for (int osc = 0; osc < kXtOscs; ++osc) {
-            const int old = xtPatchWaveNumber(was, zone, osc);
-            const bool pcm = xtPatchOscType(was, zone, osc) == kXtOscPcm;
-            const int expected = pcm && old > 0 ? newNumber[static_cast<size_t>(old)] : 0;
-            t.wavesWrong += xtPatchWaveNumber(now, zone, osc) != expected;
-            for (std::vector<uint8_t>* s : { &before, &now })
-                xtStoreRawPut(xtVSynthStore(), *s, xtOscId(osc, kXtOscWaveAt), zone, 0, 0);
-        }
-    t.bytesMoved += xtfile::storeBytesApart(before, now);
-}
-
 // A plan that fits held to the task's routines; its counts
 ImportTally tallyPlan(const ImportCase& c, const XtImportPlan& plan) {
     ImportTally t;
@@ -109,7 +89,7 @@ ImportTally tallyPlan(const ImportCase& c, const XtImportPlan& plan) {
     for (const XtImportPatch& p : plan.patches) {
         patchNumbers.push_back(p.to);
         t.filesWrong += !namedAs(p.newFile, p.to, xtProjectPatchAt(c.from, p.from)->file);
-        comparePatch(sourceStoreAt(c, p.from), p, newNumber, t);
+        xtCheckRenumbered(sourceStoreAt(c, p.from), xtPatchStoreOf(p.bytes), newNumber, t.wavesWrong, t.bytesMoved);
         t.hash = fnv(p.bytes.data(), p.bytes.size(), fnv(&p.to, sizeof p.to, t.hash));
     }
     t.numbersWrong = numbersWrong(waveNumbers, [&c](int n) { return xtProjectWaveAt(c.to, n) != nullptr; })

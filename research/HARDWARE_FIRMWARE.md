@@ -679,7 +679,7 @@ RESEARCH_LOG).
 Next targets: the encoder's per-record budget field (done: next
 subsection) and the LITE player.
 
-### How the encoder sets the repeat budget (2026-10-27, v38)
+### How the encoder sets the repeat budget (2026-10-27, v38) {#encoder-repeat-budget}
 
 Found in `vpenc.dll` (V-Trainer), whose code the XT shares:
 - **Writer `0x10004fa0`:** each mark node holds a u16 value v (+0xc) and
@@ -1545,6 +1545,85 @@ stage time (+0x6c) and the onset level (+0x58).
 - velocity curves, envelope depth, A/D/R velocity sensitivity and Time KF;
 - the TVA's level, pan and LFO terms (the plugin uses level 1, centre pan,
   no LFO; velocity stays a linear gain). (Done in v114.)
+
+### A project cleaned as rom.2's Clean Project cleans it, the rule (2026-12-14, v606) {#clean-project}
+
+**The ask** (the user, 2026-12-13: "continue steps as long as tests come back clean"): step 3 of
+`research/LIBRARIAN_PLAN.md`, a project cleaned as the XT's DISK Clean Project cleans it.
+
+**Found from the screen** (Ghidra on scratch, never committed; names first: "DISK Clean Project" is loaded at
+`0x89392d46` and `0x89393004`). The screen's draw (`0x89392d10`) puts its two options, "Keep unused user waves" and
+"Keep patch numbering", over the globals `0x8985cf55` and `0x8985cf57` (buttons 12 and 13, `0x89392c80`). Its
+EXECUTE (`0x89392fb0`, case 10) makes the task at `0x89ce0220` with `0x8948ddb0` (vtable `0x89830f1c`, whose run is
+`0x8948de90`), names it "DISK Clean Project" and sets its four option bytes: +0x10 from `0x8985cf54`, +0x11 =
+(`0x8985cf55` != 1), +0x12 from `0x8985cf56`, +0x13 = (`0x8985cf57` != 1). Nothing in rom.2 writes `0x8985cf54` or
+`0x8985cf56`: scanned, every aligned word of the image equal to 0x8985cf00 … 0x8985cf7f; the only ones that point at
+them are the EXECUTE's own pool. They lie in .data, which start-up copies from ROM `0x89834018` to RAM `0x8985858c`
+(the load map in `{#encoder-repeat-budget}`'s harness), so they hold the ROM's bytes at `0x898389e0`: 01 00 01 00. So +0x10 and
++0x12 are always 1, and both options start off, so +0x11 and +0x13 start 1.
+
+**What the store's two queries mean.** The store record's layout (`{#vc2-wave-store}`'s "Loaded and sets", rom.4's copy of the same record): `0x8949e5c0`
+is a record holding its wave loaded, a user wave; `0x8949ee20` the index of a preset set, a link's (−1 no record, −2
+a record with no set). The project save writes the first as ".wav" (`0x89496590`) and the second, with an index past
+0, as ".w00" (`0x89496a30`, `0x89497750`). So "Keep unused user waves" keeps unused user waves and never an unused
+link: three sources, the record's layout, the save's two writers and the option's own name.
+
+**The clean, in the run** (`0x8948de90`). The 1000-number table at `0x89cda720` is cleared (`0x89481270`), then
+`0x89480a20(table, +0x10, +0x11, +0x12, +0x13)` (r5, r6, r7, then the stack; r4 a local it never reads). With +0x10
+and +0x12 1:
+1. Each patch 1 … 512 marked (`0x89480730`: its store `0x89478680(0x89c32668, n)`, the bank's base + (n − 1)·0x14fa,
+   the bank's count a halfword at +4; then `0x894812a0`): in each of its 16 zones (82 bytes apart from +0xe6, the
+   store's layout) each OSC's Wave Number as `0x89483360` reads it (a PCM OSC's, else 0) set in the table at itself,
+   if the store holds that number, a user wave or a link. Unlike the import's mark, a reference to an empty number is
+   not marked.
+2. With "Keep unused user waves" on (+0x11 0): every user wave marked (`0x894813d0`).
+3. `0x89481570`: the marked numbers numbered 1, 2, 3 … in order.
+4. `0x89481640`: every number the table leaves 0 deleted (`0x8949fc70`), 1 … 999, held or not.
+5. `0x89481690`: each number from 1 the store holds nothing at gets the next one above that it holds, moved down
+   (`0x8949f6d0(to, from)`); a move the store refuses ends the clean with −1 (the task's −0x24).
+6. Each patch 1 … 512 rewritten (`0x89480700` → `0x89481470`): each OSC's Wave Number made the table's entry for what
+   `0x89483360` reads, by `0x894833c0` (so a dropped wave's player and any non-PCM OSC get 0).
+7. With "Keep patch numbering" off (+0x13 1): each number n below 493 (the range at `0x897a0f80`: 493, and 508 + 4,
+   Rhythm mode's 493 … 512, which it never touches) whose state (`0x894808e0`, the store's first byte) is 2 or 3 takes
+   the next number above it, below 493, whose state isn't: that store copied over n's (`0x894801c0`), n's state 1
+   (`0x894800d0`), the old store made PATCH Init named "" (`0x894806b0` → `0x89482540` with the empty name at
+   `0x897a1348`) and its state 3.
+
+After it, `0x89480ff0(0x89cd9f50)` deletes the preset sets (keys 1 … 999) that no user wave's data names: memory
+only. Then the project's folder is emptied (`0x89484cd0` → `0x89484ad0`: every file deleted, every folder emptied and
+removed), made again (`0x89486ee0`) and saved (`0x8948db30(…, 1)`): the waves (`0x89497750`: 1 … the last held, a
+user wave "%03d %s.wav", a link "%03d %s.w00"), then the patches (`0x8948ff90`: each number of state 0 or 1 written as
+"%03d %s", its state 0; a state 3 made 2). So after a clean the project's folder holds only what the XT writes: the
+files the XT can't use go with it. The files are the next version's.
+
+**The port** is none: load-time firmware runs in the interpreter (the user's rule). `XtFwClean` runs `0x89480a20` whole
+on a machine (`xtFwPatchMachine`) with the bank's 512 stores laid out past kSamp and its words set at `0x89c32668`,
+so every patch routine in it runs as it is; the wave store's two queries, its delete and its move are hooked by what
+the project's load leaves there (`XtCleanHeld`: a .w00 a link, any other wave file the model reads a user wave, by the
+project load's four loaders, `{#lib-xt}`; d-24 is step 4's), and the renumbering's copy is watched (a hook that only
+notes its two numbers). `XtProjectClean` makes the plan: each kept wave's old and new number and its file, the numbers
+deleted, each patch the bank holds after with the number it came from and its store. An empty number's store is the
+firmware's default patch (the one a file is read over) with its state 2: it plays no wave, which the check counts.
+
+**The check.** xt_files' `clean` lines (`XtProjectCleanCheck.cpp`): the image's Internal.prj and each project beside
+the ROM, each also with every fifth patch file left out so the renumbering has gaps (in 1 … 492 and in 493 … 512),
+each with the four settings, held to the rule read independently: the waves kept are those the store holds that the
+model's references of the bank play (with the option, every user wave too), numbered in order; every other number
+deleted, in order; what the store holds after its moves, each kept wave at its new number as it was; the patches by
+the model's files closed up below 493 unless the numbering is kept; each store's state 1 where it moved, its waves as
+the rewrite gives them (xtCheckRenumbered, v605's comparePatch) and every other byte its source's; each number moved
+from at state 3, the rest empty at 2; the store's load against the files.
+- The image's Internal.prj: 512 patches, none moved; 219 waves kept, 780 numbers deleted (5 held: links no patch
+  plays), 156 moves; the same with "Keep unused user waves", which keeps no link. Every count 0.
+- With every fifth patch out: 410 patches, 390 moved (the 16 at 493 … 512 where they were), 206 kept, 18 held deleted,
+  176 moves; every count 0.
+- Emu_test.prj: 263 patches, none moved; 42 waves kept and 37 held deleted, or 79 kept (37 played by none) with the
+  option; every count 0. With every fifth patch out: 211 patches, 206 moved, 41 or 79 kept; every count 0.
+- xt_files whole in 80 s (55 s before): the 16 clean lines 25 s.
+
+**Not yet:** the files the clean leaves (the folder emptied and written again: each wave's file at its new number,
+each patch's by rom.2's writer, the .s00 files), which is step 3's second version; whether the XT's project load
+takes a plain .wav or .aif in a Wave folder as a user wave (d-24, step 4).
 
 ### Patches brought into another project as rom.2's Import Files brings them (2026-12-13, v605) {#import-files}
 

@@ -1,0 +1,53 @@
+#pragma once
+// A project cleaned as the XT's DISK Clean Project cleans it (v606; research/LIBRARIAN_PLAN.md step 3;
+// HARDWARE_FIRMWARE.md {#clean-project}): the plan of what stays and where, made by rom.2's own clean (XtFwClean.h).
+// Each wave a patch plays, and with the option every user wave, kept at a number closed up from 1, the rest deleted;
+// each patch's waves renumbered; without the other option the patches closed up from 1, but Rhythm mode's 493 … 512.
+// The plan is numbers and stores: the files the XT writes after it are the next version's.  No JUCE.  Needs xtFwOpen.
+// Not for the audio thread.
+#include "XtFwClean.h"
+#include "XtProject.h"
+#include <cstdint>
+#include <optional>
+#include <string>
+#include <vector>
+
+// A wave kept: its number before and after, and its file
+struct XtCleanWave {
+    int from = 0, to = 0;
+    std::string file;
+};
+// A patch kept: its number before and after, its file, and its store after the clean
+struct XtCleanPatch {
+    int from = 0, to = 0;
+    std::string file;
+    std::vector<uint8_t> store;
+};
+struct XtCleanPlan {
+    std::vector<XtCleanWave> waves;      // by the number they come from
+    std::vector<int> deleted;            // the waves the clean deletes, in its order
+    std::vector<XtCleanPatch> patches;   // by their new number
+};
+
+// What a project's load leaves in the wave store, by number 0 … 999: a link where the first file at a number is a
+// .w00, a user wave where it is any other the model reads (an XT .wav, a .vpw, a plain .wav or .aif: the project
+// load's four loaders, HARDWARE_FIRMWARE.md {#lib-xt}; d-24 is step 4's), none where there's none
+std::vector<XtCleanHeld> xtCleanHeld(const XtProject& project);
+// The bank a project's load leaves: each number's store from its first file, an empty number the firmware's default
+// patch (the one a file is read over) with its state 2.  None (and why) for a patch file that isn't one.
+std::optional<std::vector<std::vector<uint8_t>>> xtCleanBank(const XtProjectSource& source, const XtProject& project,
+                                                             std::string* why = nullptr);
+
+// The plan of rom.2's clean `cleaned` of `project`: each wave its table numbers, each patch the bank holds after, where
+// the renumbering's copies brought it from
+XtCleanPlan xtCleanPlanOf(const XtProject& project, const XtFwCleaned& cleaned);
+// The project's clean with `options`: none (and why) for a patch file that isn't one, or a clean that fails
+std::optional<XtCleanPlan> xtProjectClean(const XtProjectSource& source, const XtProject& project,
+                                          const XtCleanOptions& options, std::string* why = nullptr);
+
+#ifdef XT_FILES_MAIN
+class XtDiskImage;
+// xt_files' cleans (XtProjectCleanCheck.cpp): the image's Internal.prj and each project beside the ROM with each of
+// the four settings; prints a line each, gives how many came out wrong
+int xtProjectCleanCheck(const std::string& rom, const XtDiskImage& disk);
+#endif

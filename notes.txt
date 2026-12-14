@@ -762,6 +762,30 @@ xt_cosm's check out of XtCosm.cpp v675 (2026-12-07, on claude/v665-cleanup; the 
   (1196 planted, 0 missed, 0 errors) and vc2-mode fast-forwarded to v674 (09a5f34), the tree verify.sh passed at
   v674. The kit's hooks patched on the way, on the user's word: KWB-169 (lesson-checks, a moved line hit twice) and
   KWB-170 (code-shape, template-law, once-only: moved code cut into parts stands), workflow-bugs.md.
+A project cleaned as rom.2's Clean Project cleans it, the rule, v606 (2026-12-14, on claude/librarian; the user's
+  "continue steps as long as tests come back clean", research/LIBRARIAN_PLAN.md's step 3; HARDWARE_FIRMWARE.md
+  {#clean-project}): the screen's EXECUTE (0x89392fb0) and its task's run (0x8948de90) read, the clean itself
+  (0x89480a20) run whole in the interpreter. XtFwClean: the bank's 512 stores and its words at 0x89c32668; the wave
+  store's two queries, its delete and its move hooked by the project's waves (a user wave or a link at each number);
+  the four option bytes as the screen sets them (+0x10 and +0x12 always 1, .data's bytes that nothing in rom.2
+  writes); the table, the deletes, the moves, the patches' copies and the stores after. XtProjectClean: the plan,
+  each kept wave's old and new number and its file, the numbers deleted, each patch's old and new number and its
+  store after. xtProjectStoreAt (XtProject.cpp) out of XtProjectImport.cpp's storesOf, and xtCheckRenumbered
+  (XtProjectCheck.h) out of v605's comparePatch, each for its second user. Check: xt_files' 16 clean lines
+  (XtProjectCleanCheck.cpp): the image's Internal.prj and Emu_test.prj, each as it is and with every fifth patch
+  file left out, under each of the four settings, against the rule read apart from the firmware's run (the waves
+  kept and their order; every number not kept deleted, held or not; the moves agreeing with the numbers; the
+  patches packed below 493, by the project's files; each store's waves as the rewrite gives them, every other byte
+  as it was; a vacated number's state 3, an empty one's 2), every count 0. Internal: 219 waves kept, 780 numbers
+  deleted, 156 moves; with every fifth patch out 410 patches, 390 moved (0 keeping the numbering). Emu_test: 42
+  waves kept, or 79 keeping unused user waves (37 played by none); with the gaps 211 patches, 206 moved. The run's
+  delete is of every number the table leaves 0, held or not; a first reading that it deleted only held ones was the
+  check's, put right before the plants. fcheck's baseline: the 16 clean lines, the other 1073 as they were. Plants:
+  13 fwclean-, 8 clean- and 1 project- line new; mutate_files.py's whole list 161 of 161 caught, 0 errors, in 4.8 h
+  one at a time (made faster in v701); a narrowing warning then fixed (the table's halfword by tableWord) and the 13
+  fwclean- run again, 13 caught. mutate_tone and mutate_vc2 --changed HEAD: none on the changed files. verify.sh
+  clean (fcheck as baseline; A/B 4/4 identical; every plugintest bit-identical; the editor 8321/8321; project
+  100/100; midi 62/62; patch apply 0 failed; release notes 0 misses; auval 767 and 1333). Not pushed.
 Patches brought into another project by rom.2's Import Files v605 (2026-12-14, on claude/librarian; the user's "continue
   steps as long as tests come back clean", research/LIBRARIAN_PLAN.md's step 2; HARDWARE_FIRMWARE.md {#import-files}):
   the patch import task 0x8948e330 read, its routines run in the interpreter. XtFwImport: the table's clear and each

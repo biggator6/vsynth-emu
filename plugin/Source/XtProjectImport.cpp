@@ -19,15 +19,13 @@ std::optional<std::vector<std::vector<uint8_t>>> storesOf(const XtProjectSource&
                                                          const std::vector<int>& slots, std::string* why) {
     std::vector<std::vector<uint8_t>> stores;
     for (const int slot : slots) {
-        const XtProjectPatch* patch = xtProjectPatchAt(from, slot);
-        if (!patch) {
+        if (!xtProjectPatchAt(from, slot)) {
             fail(why, "no patch at a number asked for");
             return std::nullopt;
         }
-        const std::vector<uint8_t> bytes = source.read("Patch", patch->file);
-        XtPatchFile read;
-        if (!xtPatchRead(bytes.data(), bytes.size(), read, why)) return std::nullopt;
-        stores.push_back(std::move(read.store));
+        auto store = xtProjectStoreAt(source, from, slot, why);
+        if (!store) return std::nullopt;
+        stores.push_back(std::move(*store));
     }
     return stores;
 }

@@ -4796,3 +4796,11 @@ Round-2 recordings.  First build-out after that: real-time granular port
   with its two sources written down. More refusals on the way, all right (long lines, the names storeOf and storeAt
   already used, a setup field by field, seven parameters), marked; and a gap in build-guard, which let a harness run
   prefixed with /usr/bin/time past it (workflow-bugs.md).
+- v606 ({#clean-project}), step 3's rule: rom.2's DISK Clean Project read from its screen to its task, the clean
+  (0x89480a20) run whole on the project's 512 stores with the wave store answered by the project's waves. Two of its
+  four option bytes come from .data that nothing writes, so always 1. The check reads the rule apart: the kept waves
+  from the model's references, the renumbering from the project's files, not from the bank the plan reads, and every
+  project also with every fifth patch left out, since neither project had a gap to close. My first rule had the
+  delete only on held numbers; the firmware deletes every number not kept, and the check was put right. The whole
+  files list took 4.8 h, one plant at a time with xt_files whole each time; the user asked why, and v701 makes the
+  runner run them 6 at a time and stop at the first line that differs.
