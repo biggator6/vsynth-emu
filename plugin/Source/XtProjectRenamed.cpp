@@ -36,6 +36,7 @@ constexpr NameEdit kNameEdits[] = {
     { "Patch", 12, "012 x*.bak", How::rename, From::here },             // another extension after the file's
     { "Patch", 13, "013 b first*", How::rename, From::here },           // two at 13 told apart by the case of
     { "Patch", 14, "013 B second*", How::copy, From::here },            //   their letters, which the list ignores
+    { "Patch", 15, "._015 hidden*", How::copy, From::here },            // a Mac's beside a file it copied (v609)
     { "Wave", 1, "001_Under score*", How::rename, From::here },
     { "Wave", 2, "002 dots.in.name*", How::rename, From::here },
     { "Wave", 3, "003 *", How::rename, From::here },
@@ -43,6 +44,7 @@ constexpr NameEdit kNameEdits[] = {
     { "Wave", 6, "005 zzz*", How::copy, From::here },
     { "Wave", 7, "007 Sam_B_middle_end1*", How::rename, From::here },
     { "Wave", 8, "007 Sam_A_middle_end2*", How::copy, From::here },
+    { "Wave", 2, "._002 hidden*", How::copy, From::here },
     { "Wave", 1, "009 !first*", How::copy, From::other },   // the other's kind at 9, first by its name: a link
     { "Wave", 1, "005 ~last*", How::copy, From::other },    //   the links' walk takes first, last by its name
     { "Wave", 1, "990 empty*", How::empty, From::here },    // an empty file of the project's kind (a link the XT

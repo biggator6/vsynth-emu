@@ -3,17 +3,12 @@
 // from.  Moved from XtToneCheck.cpp as they stood (v193), for its MSM mode (XtToneMsm.cpp) to share.
 #include <cstdint>
 #include <unordered_map>
+#include "XtRng.h"
 #include "XtSynth.h"
 
 using OscC = XtSynth::OscControls;
 using Ctl = XtSynth::Controls;
 
-struct Rng {
-    uint32_t s;
-    uint32_t next() { s = s * 1103515245u + 12345u; return (s >> 8) & 0xffff; }
-    int range(int lo, int hi) { return lo + (int)(next() % (uint32_t)(hi - lo + 1)); }
-    bool one(int n) { return next() % (uint32_t)n == 0; }
-};
 
 // XtToneCases.cpp
 int drawTime(Rng& r);

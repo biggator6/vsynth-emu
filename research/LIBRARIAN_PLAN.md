@@ -110,13 +110,18 @@ the ones beside the ROM (`analysis/projects/Emu_test.prj`, 263 patches, 88 waves
    then run in the interpreter on each check project with each of the four settings of its two options. Check: the
    files left, their numbers and each renumbered patch's bytes against the model's clean, 0 different; Rhythm mode's
    493–512 kept.
-4. **The Librarian's own edits, Import Wave, Undo and Save** (v608 … v610: v608 the load, v609 the edits and the save,
-   v610 Import Wave, Undo and d-24). **Its load done in v608** (2026-12-14; HARDWARE_FIRMWARE.md `{#project-load}`):
+4. **The Librarian's own edits, Import Wave, Undo and Save** (v608 … v610: v608 the load, v609 the edits, their undo and the
+   save, v610 Import Wave and d-24). **Its load done in v608** (2026-12-14; HARDWARE_FIRMWARE.md `{#project-load}`):
    rom.2's project load (its three folder walks, its sorted folder list) run in the interpreter (`XtFwLoad`), what
    the XT then holds read back by rom.2's save, every count 0 against the model on both check projects as they are
    and renamed at the load's rules' edges; the model's order at a number, a loaded name and a short `.w00` made the
    load's. Emu_test.prj as it is in the folder is refused by the XT's load, at its first empty iCloud copy, as the
-   model now says (`xtProjectLoadRefused`): the harness below loads each saved project with this. Move, copy, insert,
+   model now says (`xtProjectLoadRefused`): the harness below loads each saved project with this. **The edits and the
+   save done in v609** (2026-12-15; HARDWARE_FIRMWARE.md `{#project-edits}`), after the user deleted Emu_test.prj's
+   nine empty copies (it now loads: 263 patch files, 79 waves): `XtProjectEdit` (put over or before, move or copy;
+   bring from another project; remove; rename; undo of each edit) and `XtProjectSave` (Save As, Save), judged as below
+   by an oracle kept apart, at seeds 609 and 1215 on both check projects as they are and renamed, every count 0, each
+   saved project loaded by rom.2 0 unlike; d-27 and d-28 proposed. Left for v610: Import Wave and d-24. Move, copy, insert,
    overwrite, delete and rename, within a project and between two, that no XT routine does. Their check (d-18): a harness of seeded random
    edit sequences on the check projects, after each one every patch still there playing, OSC for OSC, the same wave
    bytes it played before, every number in range and no two files at one, the files no edit touched byte for byte as
@@ -179,6 +184,20 @@ then what wasn't, so either can be told apart later.
   disk image and would write it again). Not taken: saved over like any other.
 - **d-26, the VC-2.** Decided: none for now, as the Librarian has none. Not taken: a VC-2 librarian in the effect build
   afterwards, for `.vc2` projects.
+
+Open, proposed in v609 (2026-12-15), each built as recommended until the user's word, so the check has something to
+hold:
+
+- **d-27, a file the XT never loads.** Of two files at one number the XT's load takes the first in its list's order
+  and never the other (v608). Once an edit changes what that number holds, the other could load in its place. Proposed:
+  that edit puts a `_` before the other's name, so it has no number and the XT never loads it, and Clean Project would
+  delete it; a project no edit touched there keeps it as it was. Not taken: the other file deleted by that edit; or
+  shown in the page as a file of its own to move, which no XT screen offers.
+- **d-28, the project as it was before a Save.** Save writes the whole project beside the folder and swaps it in
+  (Risks). Proposed: the folder as it was is kept beside it as `<name>.before`, an earlier one replaced, so one Save can
+  be taken back by hand. A Save or Save As writes into `<name>.saving` first, and clears one a stopped save left there
+  (v609 does so; a folder the user named so would go too). Not taken: the old folder deleted once the new one is in its place; or moved to the Trash,
+  which a JUCE-free model can't reach (the page could, in step 5).
 
 ## Risks {#lib-risks}
 

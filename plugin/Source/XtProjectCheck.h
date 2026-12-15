@@ -7,7 +7,9 @@
 #include <algorithm>
 #include <cstdint>
 #include <cstdio>
+#include <cstdlib>
 #include <filesystem>
+#include <unistd.h>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -110,5 +112,43 @@ inline std::vector<std::filesystem::path> xtProjectFoldersBeside(const std::stri
         if (it->path().extension() == ".prj") out.push_back(it->path());
     std::ranges::sort(out);
     return out;
+}
+
+// A fresh folder of the system's temporary one for what a check writes, gone with all it holds when the check is done
+// (v609, the project edits' saves): a check writes nowhere else, the user's projects least of all
+class XtTempFolder {
+public:
+    XtTempFolder() {
+        std::string name = (std::filesystem::temp_directory_path() / "xt_files.XXXXXX").string();
+        if (mkdtemp(name.data())) p = name;
+    }
+    ~XtTempFolder() {
+        std::error_code e;
+        if (!p.empty()) std::filesystem::remove_all(p, e);
+    }
+    XtTempFolder(const XtTempFolder&) = delete;
+    XtTempFolder& operator=(const XtTempFolder&) = delete;
+    // Empty if none could be made
+    const std::filesystem::path& path() const { return p; }
+private:
+    std::filesystem::path p;
+};
+
+// A hash of every file under `folder`, its path there and its bytes, in name order: the same before and after a check
+// that must leave it as it was (v609)
+inline uint64_t xtFolderHash(const std::filesystem::path& folder) {
+    std::vector<std::filesystem::path> files;
+    std::error_code e;
+    for (std::filesystem::recursive_directory_iterator it(folder, e), end; !e && it != end; it.increment(e))
+        if (it->is_regular_file()) files.push_back(it->path());
+    std::ranges::sort(files);
+    uint64_t hash = 0xcbf29ce484222325ull;
+    const XtProjectFolder reader(folder);
+    for (const auto& file : files) {
+        const std::string name = std::filesystem::relative(file, folder, e).string();
+        const std::vector<uint8_t> bytes = reader.read("", name);
+        hash = xtfile::fnv(bytes.data(), bytes.size(), xtfile::fnv(name.data(), name.size(), hash));
+    }
+    return hash;
 }
 #endif

@@ -25,19 +25,17 @@ ListName listName(const std::string& fileName) {
     if (stem.size() > kStemKept) stem = stem.substr(0, kStemEnds) + ".." + stem.substr(stem.size() - kStemEnds);
     return { stem, dot == std::string::npos ? "" : fileName.substr(dot + 1, kExtensionKept) };
 }
+} // namespace
 
-// Whether `a` comes before `b` compared without case, as the kernel's compares answer (Vc2WaveBootKernel.h: their case
-// isn't known [gap])
-bool caselessBefore(const std::string& a, const std::string& b) {
+bool xtCaselessBefore(const std::string& a, const std::string& b) {
     const auto lower = [](char c) { return std::tolower(static_cast<unsigned char>(c)); };
     return std::ranges::lexicographical_compare(a, b, {}, lower, lower);
 }
-} // namespace
 
 bool xtListsBefore(const std::string& a, const std::string& b) {
     const ListName x = listName(a), y = listName(b);
-    if (caselessBefore(x.stem, y.stem) || caselessBefore(y.stem, x.stem)) return caselessBefore(x.stem, y.stem);
-    return caselessBefore(x.extension, y.extension);
+    if (xtCaselessBefore(x.stem, y.stem) || xtCaselessBefore(y.stem, x.stem)) return xtCaselessBefore(x.stem, y.stem);
+    return xtCaselessBefore(x.extension, y.extension);
 }
 
 // [FW] three digits, then a ' ' or a '_': the project load's number (0x894937c0 a wave's, 0x8948f8c0 and 0x8948fa60 a
@@ -63,6 +61,8 @@ std::string xtLoadedName(const std::string& fileName) {
     if (const size_t dot = name.rfind('.'); dot != std::string::npos) name.erase(dot);
     return name;
 }
+
+bool xtHiddenName(const std::string& fileName) { return fileName.empty() || fileName.front() == '.'; }
 
 std::string xtSlotFileName(int slot, const std::string& name, const std::string& extension) {
     std::string digits = std::to_string(slot);

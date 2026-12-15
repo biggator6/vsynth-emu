@@ -198,6 +198,9 @@ target_sources(VSynthEmu PRIVATE
     Source/XtProjectImport.cpp
     Source/XtFwImport.cpp
     Source/XtProjectClean.cpp
+    Source/XtProjectEdit.cpp
+    Source/XtProjectEditPut.cpp
+    Source/XtProjectSave.cpp
     Source/XtFwClean.cpp
     Source/XtFwSave.cpp
     Source/XtFwPatchFile.cpp

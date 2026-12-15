@@ -25,11 +25,13 @@ DATA=$(cat "$ROM" "$DISK" "$WORK/inputs"/*.bin | shasum)
 FILES=()   # what the next section reads besides those, its binary and its command, set before its part line
 trap 'pkill -f "$X/" 2>/dev/null; kill $(jobs -p) 2>/dev/null; exit 130' INT TERM
 n=0; ran=0
-# A section's key: its binary, the ROM, the disk image and the inputs, its command, and the FILES it reads besides (v171)
+# A section's key: its binary, the ROM, the disk image and the inputs, its command, and the FILES it reads besides (v171),
+# their names as well as their bytes (v609: nine empty files deleted had left the key as it was)
 sectionKey() {
   shasum < "$X/$1"
   echo "$DATA"
   echo "$2"
+  for f in "${FILES[@]}"; do [ -e "$f" ] && echo "$f"; done   # a glob that matched nothing names nothing
   cat "${FILES[@]}" < /dev/null 2> /dev/null | shasum   # one that isn't there (no waves in a worktree) counts as empty
 }
 part() {   # part <binary> <command>: the next section, from the store or run in the background

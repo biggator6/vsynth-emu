@@ -5,8 +5,9 @@
 // four digits, of 0; another extension after the file's; two files at one number, alike in the list's first 16
 // characters of their names or not, or but for their letters' case; a wave of the other project's kind at a number the
 // project has, first and last by its name (a .w00 link, which the links' walk takes first, and a .wav); and an empty
-// wave of the project's kind, alone and first at a number (a .w00 the XT holds nameless, a .wav that ends the load).
-// Its table is kNameEdits (XtProjectRenamed.cpp).
+// wave of the project's kind, alone and first at a number (a .w00 the XT holds nameless, a .wav that ends the load);
+// and (v609, for the project edits' check, XtProjectEditCheck.cpp) a "._" file a Mac leaves in each folder.  Its
+// table is kNameEdits (XtProjectRenamed.cpp).
 #ifdef XT_FILES_MAIN
 #include "XtProject.h"
 #include <map>

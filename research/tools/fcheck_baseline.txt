@@ -293,10 +293,10 @@ tone, SOLO segments: 75 notes started from an event; 389 moves between segments;
 tone, SOLO segments: 381 notes, 18 taken by a sounding tone, 37 truncated, 25474 blocks, 2934158 checks
 tone, SOLO segments: 2 notes left off, a read outside memory; 0 band reads far from their wave
 tone, SOLO segments: 0 different
-tone, stored waves: 454 of 504 played on their own vpdt (SOLO 300, BACKING 139, ENSEMBLE 15), 0 encoded again as theirs can't be played as it is, 50 skipped
-tone, stored waves: 2 SOLO with a terminator other than (256, 1), 24 cases from their end, 53 grains on it
-tone, stored waves: 1140 notes, 121 taken by a sounding tone, 137 truncated, 76258 blocks, 8681135 checks
-tone, stored waves: 1 notes left off, a read outside memory; 83430 band reads far from their wave
+tone, stored waves: 454 of 495 played on their own vpdt (SOLO 300, BACKING 139, ENSEMBLE 15), 0 encoded again as theirs can't be played as it is, 41 skipped
+tone, stored waves: 2 SOLO with a terminator other than (256, 1), 24 cases from their end, 52 grains on it
+tone, stored waves: 1142 notes, 120 taken by a sounding tone, 135 truncated, 76804 blocks, 8639623 checks
+tone, stored waves: 1 notes left off, a read outside memory; 79784 band reads far from their wave
 tone, stored waves: 0 different
 tone, the clock's rate: 5 tempos, 2 minutes each, 33623 clocks
 tone, the clock's rate: 0 notes, 0 taken by a sounding tone, 0 truncated, 0 blocks, 5 checks
@@ -348,10 +348,10 @@ tone, SOLO segments: 20 notes started from an event; 179 moves between segments;
 tone, SOLO segments: 77 notes, 4 taken by a sounding tone, 8 truncated, 3903 blocks, 480961 checks
 tone, SOLO segments: 0 notes left off, a read outside memory; 0 band reads far from their wave
 tone, SOLO segments: 0 different
-tone, stored waves: 90 of 504 played on their own vpdt (SOLO 61, BACKING 28, ENSEMBLE 1), 0 encoded again as theirs can't be played as it is, 10 skipped
+tone, stored waves: 92 of 495 played on their own vpdt (SOLO 60, BACKING 31, ENSEMBLE 1), 0 encoded again as theirs can't be played as it is, 8 skipped
 tone, stored waves: 0 SOLO with a terminator other than (256, 1), 0 cases from their end, 0 grains on it
-tone, stored waves: 219 notes, 25 taken by a sounding tone, 26 truncated, 13394 blocks, 1420559 checks
-tone, stored waves: 0 notes left off, a read outside memory; 6490 band reads far from their wave
+tone, stored waves: 222 notes, 25 taken by a sounding tone, 25 truncated, 13918 blocks, 1486718 checks
+tone, stored waves: 1 notes left off, a read outside memory; 5730 band reads far from their wave
 tone, stored waves: 0 different
 tone, the clock's rate: 5 tempos, 2 minutes each, 33623 clocks
 tone, the clock's rate: 0 notes, 0 taken by a sounding tone, 0 truncated, 0 blocks, 5 checks
@@ -731,10 +731,10 @@ short: a patch using the Multi Step Modulator in 77 fields, cut before it 98 val
 links: 224 preset waves, 77 SOLO, 134 BACKING, 13 ENSEMBLE, 9556574 frames, the last PRC-UduPot at 0x218b200; 224 link files in Internal.prj/Wave naming 224 of them, 0 wrong; 0 unread; hash 3f103b01fd1f2034
 saved: 512 of the image's 512 patches back as their files; 1481 values set by the firmware's setter, 0 read otherwise; 1131 typed, 0 read otherwise
 init: EXECUTE (0x893c5a10) on part 0 over an image patch against xtFwPatchInit, 0 bytes different, the other 15 parts' 0 moved, the change asked for part 0; CANCEL 0 bytes moved, closed; named "INIT PATCH"; the default under a file against the init named "", 0 bytes different, which is apart from this one in 401 values; 12385 values against the firmware's reads, 0 out of range, 0 different; 0 wrong
-waves saved: 88 of the projects' waves, 9 unread; the XT's 43 (6 LITE, 31 SOLO, 6 band) 42 back as their files, of the band waves not 0 saved again the same, a sample moved by up to 1; the others 36, 36 back; loops set to marks by the XT's setter on 78, 78 so; truncated by the XT's on 73, 73 as its law, the band waves' refused on 5
+waves saved: 79 of the projects' waves, 0 unread; the XT's 43 (6 LITE, 31 SOLO, 6 band) 42 back as their files, of the band waves not 0 saved again the same, a sample moved by up to 1; the others 36, 36 back; loops set to marks by the XT's setter on 78, 78 so; truncated by the XT's on 73, 73 as its law, the band waves' refused on 5
 waves imported: 3 plain files beside the projects' waves, 3 imported by the XT's loader, written as the projects' 4 LITE imports of them: 4 the same but the 2 bytes the import never writes; 3 encoded SOLO by the XT's Encode, as its 3 SOLO encodes of them: 3 the same but the app's version; an event added halfway on 3, one more and added then deleted as none on 3; cut then encoded BACKING and ENSEMBLE 6 times, 6 of the type with the kept frames, 3 saved again the same, the others' samples moved by up to 1
 project image Internal.prj: 512 patches (0 not patches, 512 named as their stores), 224 waves (0 XT, 224 links, 0 .vpw, 0 plain), 3 system, 0 others, 0 numbers held twice; 1455 references (0 to an empty number), 5 waves played by none; 32768 values against the firmware's reads, 0 patches different; 8064 bytes of waves; hash ccd7c513779f499d
-project Emu_test.prj: 263 patches (0 not patches, 263 named as their stores), 88 waves (79 XT, 0 links, 0 .vpw, 9 plain), 3 system, 0 others, 9 numbers held twice; 92 references (6 to an empty number), 41 waves played by none; 16832 values against the firmware's reads, 0 patches different; 7673712 bytes of waves; hash 190221210674aa31
+project Emu_test.prj: 263 patches (0 not patches, 263 named as their stores), 79 waves (79 XT, 0 links, 0 .vpw, 0 plain), 3 system, 0 others, 0 numbers held twice; 92 references (6 to an empty number), 37 waves played by none; 16832 values against the firmware's reads, 0 patches different; 7673712 bytes of waves; hash 9790fb859d71f0e9
 import image Internal.prj into a new project: 512 patches (0 passed over), 219 waves marked (0 with no file); 0 marks unlike the model's references, 0 numbers taken, falling or past a free one, 0 files not the source's or not named by it, 0 OSCs' waves not as the rewrite gives them, 0 bytes moved besides; hash 6735f8a3c153c933
 import Emu_test.prj into a new project: 263 patches (0 passed over), 46 waves marked (4 with no file); 0 marks unlike the model's references, 0 numbers taken, falling or past a free one, 0 files not the source's or not named by it, 0 OSCs' waves not as the rewrite gives them, 0 bytes moved besides; hash 84fc51617e7278a5
 import image Internal.prj's first 40 into Emu_test.prj: 40 patches (0 passed over), 59 waves marked (0 with no file); 0 marks unlike the model's references, 0 numbers taken, falling or past a free one, 0 files not the source's or not named by it, 0 OSCs' waves not as the rewrite gives them, 0 bytes moved besides; hash 5d4614e2a68ce705
@@ -763,10 +763,23 @@ clean files Emu_test.prj, keeping both: 263 patch files (0 names, 0 files unlike
 clean files Emu_test.prj with every fifth patch out, keeping neither: 211 patch files (0 names, 0 files unlike the plan's, 0 too many or few), 41 wave files (0 names unlike the plan's), 3 .s00 files (0 unlike), 0 wave names (0 unlike the model's), 0 failed; hash 6bb58291e55410e2
 project load image Internal.prj: 512 patch files (0 names, 0 files unlike the model's, 0 numbers held by one alone), 224 wave files (0 names unlike the model's, 0 numbers held by one alone), 0 failed; hash 336aa4605528b64b
 project load image Internal.prj renamed: 508 patch files (0 names, 0 files unlike the model's, 0 numbers held by one alone), 224 wave files (0 names unlike the model's, 0 numbers held by one alone), 0 failed; hash 6af2d5b089efc961
-project load Emu_test.prj: refused at Wave\391 erase_crashe 2.wav (-36), as the model says
-project load Emu_test.prj without its empty files: 263 patch files (0 names, 0 files unlike the model's, 0 numbers held by one alone), 79 wave files (0 names unlike the model's, 0 numbers held by one alone), 0 failed; hash 90c96cbe73998895
-project load Emu_test.prj renamed: refused at Wave\006 !empty.wav (-36), as the model says
+project load Emu_test.prj: 263 patch files (0 names, 0 files unlike the model's, 0 numbers held by one alone), 79 wave files (0 names unlike the model's, 0 numbers held by one alone), 0 failed; hash 90c96cbe73998895
+project load Emu_test.prj renamed: refused at Wave\006 !empty.wav (-36), as the model says; 0 numbers whose wave the model reads otherwise than without its empty files
 project load Emu_test.prj renamed without its empty files: 259 patch files (0 names, 0 files unlike the model's, 0 numbers held by one alone), 79 wave files (0 names unlike the model's, 0 numbers held by one alone), 0 failed; hash 0a11f1c3c6f096e3
+project edits image Internal.prj, seed 609: 0 files moved off a number a file waits at, then 29 edits taken of those drawn (move 6/8, copy 9/11, bring 4/6, remove 4/4, rename 2/7, undo 4/4), then 5 of every name on a patch and a wave taken, each undone; 0 unlike the oracle's; after each, 0 numbers held, 0 waves' bytes, 0 patches' waves, 0 untouched files, 0 names, 0 kept files, 0 numbers read otherwise
+project edits image Internal.prj, seed 609 saved: 0 of 230 rewritten patches' stores unlike their opened ones; rom.2's load 511 patch files and 228 wave files (refused 0, 0 unlike the model), hash 157d8a4be6782969; files unlike the model's 0 as saved, 0 opened again, 0 saved over (0 the folder kept before); every edit undone, 0 unlike the project as opened
+project edits image Internal.prj, seed 1215: 0 files moved off a number a file waits at, then 25 edits taken of those drawn (move 4/6, copy 7/7, bring 6/8, remove 1/1, rename 2/13, undo 5/5), then 5 of every name on a patch and a wave taken, each undone; 0 unlike the oracle's; after each, 0 numbers held, 0 waves' bytes, 0 patches' waves, 0 untouched files, 0 names, 0 kept files, 0 numbers read otherwise
+project edits image Internal.prj, seed 1215 saved: 0 of 156 rewritten patches' stores unlike their opened ones; rom.2's load 511 patch files and 230 wave files (refused 0, 0 unlike the model), hash 8b66789b955d2b4d; files unlike the model's 0 as saved, 0 opened again, 0 saved over (0 the folder kept before); every edit undone, 0 unlike the project as opened
+project edits image Internal.prj renamed, seed 609: 6 files moved off a number a file waits at, then 28 edits taken of those drawn (move 8/9, copy 7/11, bring 5/6, remove 4/4, rename 1/7, undo 3/3), then 5 of every name on a patch and a wave taken, each undone; 0 unlike the oracle's; after each, 0 numbers held, 0 waves' bytes, 0 patches' waves, 0 untouched files, 0 names, 0 kept files, 0 numbers read otherwise
+project edits image Internal.prj renamed, seed 609 saved: 0 of 258 rewritten patches' stores unlike their opened ones; rom.2's load 503 patch files and 226 wave files (refused 0, 0 unlike the model), hash 12a6ada903453d8f; files unlike the model's 0 as saved, 0 opened again, 0 saved over (0 the folder kept before); every edit undone, 0 unlike the project as opened
+project edits image Internal.prj renamed, seed 1215: 5 files moved off a number a file waits at, then 26 edits taken of those drawn (move 6/7, copy 5/6, bring 4/4, remove 2/2, rename 3/15, undo 6/6), then 5 of every name on a patch and a wave taken, each undone; 0 unlike the oracle's; after each, 0 numbers held, 0 waves' bytes, 0 patches' waves, 0 untouched files, 0 names, 0 kept files, 0 numbers read otherwise
+project edits image Internal.prj renamed, seed 1215 saved: 0 of 240 rewritten patches' stores unlike their opened ones; rom.2's load 505 patch files and 226 wave files (refused 0, 0 unlike the model), hash b29d44355e52e83b; files unlike the model's 0 as saved, 0 opened again, 0 saved over (0 the folder kept before); every edit undone, 0 unlike the project as opened
+project edits Emu_test.prj, seed 609: 0 files moved off a number a file waits at, then 36 edits taken of those drawn (move 8/8, copy 11/11, bring 6/6, remove 4/4, rename 3/7, undo 4/4), then 10 of every name on a patch and a wave taken, each undone; 0 unlike the oracle's; after each, 0 numbers held, 0 waves' bytes, 0 patches' waves, 0 untouched files, 0 names, 0 kept files, 0 numbers read otherwise
+project edits Emu_test.prj, seed 609 saved: 0 of 15 rewritten patches' stores unlike their opened ones; rom.2's load 267 patch files and 110 wave files (refused 0, 0 unlike the model), hash da28776630e27c69; files unlike the model's 0 as saved, 0 opened again, 0 saved over (0 the folder kept before); every edit undone, 0 unlike the project as opened
+project edits Emu_test.prj, seed 1215: 0 files moved off a number a file waits at, then 31 edits taken of those drawn (move 6/6, copy 7/7, bring 8/8, remove 1/1, rename 4/13, undo 5/5), then 10 of every name on a patch and a wave taken, each undone; 0 unlike the oracle's; after each, 0 numbers held, 0 waves' bytes, 0 patches' waves, 0 untouched files, 0 names, 0 kept files, 0 numbers read otherwise
+project edits Emu_test.prj, seed 1215 saved: 0 of 5 rewritten patches' stores unlike their opened ones; rom.2's load 263 patch files and 86 wave files (refused 0, 0 unlike the model), hash e443c64afc7b9ad9; files unlike the model's 0 as saved, 0 opened again, 0 saved over (0 the folder kept before); every edit undone, 0 unlike the project as opened
+project edits Emu_test.prj renamed: not opened (the XT's load stops at Wave/006 !empty.wav), as the XT's load refuses it
+project edits: 0 of the 1 projects beside the ROM changed by the check
 == xt_arp
 presets: 117 cases, 646719 operations, 10790 messages, 10717 states, 0 different
 random: 1000 cases, 4537707 operations, 224687 messages, 110830 states, 0 different

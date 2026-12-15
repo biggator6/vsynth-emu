@@ -18,6 +18,8 @@ constexpr uint32_t kDescs = 0x897a167c, kDescBytes = 12, kTypedDescs = 0x897a56d
 constexpr uint32_t kStore = xtfw::kSamp, kFile = xtfw::kSamp + 0x2000, kPath = xtfw::kSamp + 0x4000;
 constexpr char kPathText[] = "A:\\SAVE.P00";
 static_assert(kStore == kXtFwPatchStore);
+// [FW] the patch name's IDs, a character each, spaces past its end (0x89483310 sets a loaded patch's so)
+constexpr int kNameFirst = 0x103, kNameChars = 12;
 
 // One value by its bank's setter, on the store at kStore; false for an ID outside a patch or a call that fails
 bool setOne(Sh4& c, const XtPatchSet& v, std::string* why) {
@@ -71,21 +73,47 @@ std::vector<std::vector<uint8_t>> xtFwBankStores(Sh4& c, size_t count) {
     return stores;
 }
 
+namespace {
+// The values set in the store a machine holds, the store read back
+bool setOn(Sh4& c, const std::vector<XtPatchSet>& values, std::vector<uint8_t>& store, std::string* why) {
+    for (const XtPatchSet& v : values)
+        if (!setOne(c, v, why)) return false;
+    c.read(kStore, store.data(), store.size());
+    return true;
+}
+
+// The store a machine holds written as a .p00 file's bytes
+bool writeOn(Sh4& c, std::vector<uint8_t>& file, std::string* why) {
+    file.clear();
+    if (!c.call(kToFile, { kFile, kStore }, xtfw::kStack))
+        return xtFwCallFailed(why, "the firmware's file layout failed", c);
+    return xtfw::runWriter(c, { kWriter, kPath, kPathText, kFile }, file, why);   // its file calls hooked (v482)
+}
+} // namespace
+
 bool xtFwPatchSet(std::vector<uint8_t>& store, const std::vector<XtPatchSet>& values, std::string* why) {
     const auto m = xtFwPatchMachine(store, why);
-    if (!m) return false;
-    for (const XtPatchSet& v : values)
-        if (!setOne(m->cpu, v, why)) return false;
-    m->cpu.read(kStore, store.data(), store.size());
-    return true;
+    return m && setOn(m->cpu, values, store, why);
+}
+
+bool xtFwPatchRewrite(std::vector<uint8_t>& store, const std::vector<XtPatchSet>& values, std::vector<uint8_t>& file,
+                      std::string* why) {
+    file.clear();
+    const auto m = xtFwPatchMachine(store, why);
+    return m && setOn(m->cpu, values, store, why) && writeOn(m->cpu, file, why);
+}
+
+std::vector<XtPatchSet> xtPatchNameSets(const std::string& name) {
+    std::vector<XtPatchSet> sets;
+    for (int k = 0; k < kNameChars; ++k) {
+        const auto at = static_cast<size_t>(k);
+        sets.push_back({ kNameFirst + k, at < name.size() ? static_cast<signed char>(name[at]) : ' ' });
+    }
+    return sets;
 }
 
 bool xtFwPatchFile(const std::vector<uint8_t>& store, std::vector<uint8_t>& file, std::string* why) {
     file.clear();
     const auto m = xtFwPatchMachine(store, why);
-    if (!m) return false;
-    Sh4& c = m->cpu;
-    if (!c.call(kToFile, { kFile, kStore }, xtfw::kStack))
-        return xtFwCallFailed(why, "the firmware's file layout failed", c);
-    return xtfw::runWriter(c, { kWriter, kPath, kPathText, kFile }, file, why);   // its file calls hooked (v482)
+    return m && writeOn(m->cpu, file, why);
 }

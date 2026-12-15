@@ -4845,3 +4845,29 @@ Round-2 recordings.  First build-out after that: real-time granular port
   only ever been caught through the kernel's old seek answer of 0 (rom.4's loader steps back a byte from the place a
   seek gives, and landed at -1). Neither load sees a size one off; the plant is now half the size, the blind spot
   written down.
+- v609 ({#project-edits}), 2026-12-15, step 4's second part, after the user deleted Emu_test.prj's nine empty iCloud
+  copies ("I have cleaned it up.. proceed with 609"). First the baseline: fcheck said "as baseline" with nothing run,
+  though the files its xt_files and tone sections read had changed. A section's key hashed its files' bytes and not
+  their names, so nine empty files gone left every key as it was (workflow-bugs.md); with names in the key the run
+  moved only what the deletion explains (Emu_test no longer refused, 504 stored waves to 495 and the cases drawn from
+  them, every verdict 0), and fcheck_keys_test.sh renames a wave as a fourth step. Then the librarian's edits, made by
+  the model since no XT routine makes them, each judged by an oracle kept apart that follows every file as an identity
+  and binds each patch's OSCs to the wave they play, or to the empty number they point at. The first full run said
+  the design held on every per-edit count; it took minutes a sequence, all of it the oracle reading every patch's store
+  through the firmware after every edit, so the references are read once for each bytes the model makes, and a rewrite
+  sets and writes on one machine. What it did find: brought patches' stores set back to their opened Wave Numbers
+  still differed, a byte of a zone's OSC each, 0 where the patch had a number. v605 had written it down: Import Files'
+  rewrite gives an OSC that isn't PCM Wave Number 0, which the oracle didn't follow; the set-back now restores every
+  OSC's. The renamed project's files that wait at a number the XT never loads are moved off first in each run, so
+  d-27's mark is always made; the oracle judges a wave's name by the record the reader gives (so a renamed link shows),
+  and a Mac's "._" files by its own rule, apart from the model's. The plants then missed 3 of 63. Two were the
+  rename's own rules: the check asked the oracle only about the renames the model took, and the oracle had no rule.
+  With the oracle given one and every rename judged, they were still missed. A scratch driver showed each rule
+  refusing in isolation, so the draws were the cause: column, number and name are three draws in a row of Rng's low
+  bits, and they never put those names on the kinds that would take them. Each sequence now ends with every name on
+  its first patch and wave. A '/' turned out to be refused by xtSlotOfName too, which reads a name as a path, so a
+  '?' name was added. The third was v607's project-wave-at-empty, blind since the cleanup took away the only empty
+  copies first at a number; v608's refusal line now counts what the model reads at each number against the load
+  without the empty files. The first plant run stopped 13 minutes in on my own list line, an unescaped '||'; the
+  runner now refuses such a line at once. Sampling showed 43% of xt_files' time is machines reading the ROM file
+  again, a version of its own. d-27 and d-28 proposed for the user.

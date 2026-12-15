@@ -2,8 +2,9 @@
 # fcheck_keys_test.sh: a kept section of fcheck.sh comes back only while nothing it reads has changed (R5 of
 # .claude/claude-packs-review.md).  In a scratch tree with a copy of the tools, the baseline, the project's waves, the
 # inputs and this checkout's kept sections, fcheck runs on this checkout's plugin/Source: once as it is, again after
-# xtrecs.py gains a comment (its section must run), and again after a byte of a project wave changes (the sections
-# reading the waves must run, and differ).  Three fcheck runs, a few minutes.  Not in verify.sh.
+# xtrecs.py gains a comment (its section must run), again after a byte of a project wave changes (the sections
+# reading the waves must run, and differ), and again after a project wave is renamed, its bytes as they were (v609:
+# nine empty files deleted had left every key as it was).  Four fcheck runs, a few minutes.  Not in verify.sh.
 set -euo pipefail
 source "$(dirname "$0")/env.sh"
 G=$(cd "$REPO" && git rev-parse --git-common-dir)
@@ -44,7 +45,15 @@ if ! echo "$third" | grep -q 'DIFFERS' && [ "${n:-0}" -lt 1 ]; then
     echo "fcheck keys test: after a project wave changed, nothing ran again: $(echo "$third" | tail -1)"
     failed=1
 fi
+last="${waves[${#waves[@]}-1]}"
+mv "$last" "$(dirname "$last")/zz renamed by fcheck_keys_test.wav"
+fourth=$(run)
+n=$(ran "$fourth")
+if ! echo "$fourth" | grep -q 'DIFFERS' && [ "${n:-0}" -lt 1 ]; then
+    echo "fcheck keys test: after a project wave was renamed, nothing ran again: $(echo "$fourth" | tail -1)"
+    failed=1
+fi
 if [ "$failed" = 0 ]; then
-    echo "fcheck keys test: a changed script and a changed wave both run again"
+    echo "fcheck keys test: a changed script, a changed wave and a renamed wave all run again"
 fi
 exit "$failed"

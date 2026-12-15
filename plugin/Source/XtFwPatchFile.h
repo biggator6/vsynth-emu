@@ -21,6 +21,15 @@ struct XtPatchSet {
 // fails; `store` is then as it was
 bool xtFwPatchSet(std::vector<uint8_t>& store, const std::vector<XtPatchSet>& values, std::string* why = nullptr);
 
+// `values` set in `store` as xtFwPatchSet sets them, then the store written as xtFwPatchFile writes it, on one machine
+// (v609: the edits' rewrite, one machine where the two take two); false (and why) as either says
+bool xtFwPatchRewrite(std::vector<uint8_t>& store, const std::vector<XtPatchSet>& values, std::vector<uint8_t>& file,
+                      std::string* why = nullptr);
+
+// A patch's name as the values that set it: its 12 characters, spaces past its end, as 0x89483310 sets a loaded patch's
+// (v608's check; v609's rename)
+std::vector<XtPatchSet> xtPatchNameSets(const std::string& name);
+
 // The store as a .p00 file's bytes: its file layout by 0x8947de90 (0x8947dae0's mirror), the file as the writer
 // 0x8948fc30 writes it, its open, writes and close answered by hooks that keep the bytes.  False (and why) if a routine
 // fails or the writer gives the file up

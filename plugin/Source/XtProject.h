@@ -28,12 +28,18 @@ std::string xtSlotFileName(int slot, const std::string& name, const std::string&
 // its last '.' as the list keeps it, then the part after, each without case; files whose kept names are alike keep
 // their folder's order.  So of two files at one number the load takes the first in this order.
 bool xtListsBefore(const std::string& a, const std::string& b);
+// Whether `a` comes before `b` compared without case, as the kernel's compares answer (Vc2WaveBootKernel.h: their case
+// isn't known [gap]); the save's names (two in one folder alike but for case) by it too (v609)
+bool xtCaselessBefore(const std::string& a, const std::string& b);
 // [FW] The name rom.2's project load gives what it reads from file `fileName`, a patch whatever name its store holds
 // (0x8948f820) and a .wav's record (0x89493840, the .wav loader's): the 12 characters past its number and the ' ' or
 // '_' after it (the name's own first 12 where it has none), cut at the last '.' among them (v608; so a long name's
 // extension goes, and with it any dot past it: "002 dots.in.name.wav" is "dots.in", which v607's rule, the name less
 // its extension then 12 characters, gave as "dots.in.name")
 std::string xtLoadedName(const std::string& fileName);
+// What a Mac leaves on the XT's drive: ".DS_Store", and a "._" file beside each file it copied (v604; the edits' open
+// passes them over too, v609)
+bool xtHiddenName(const std::string& fileName);
 // [FW] The file rom.2's project save names for number `slot` (0x89497670 a wave's, 0x8948ff90 a patch's): "%03d %s.%s"
 // with the name, a record's (XtProjectWave::record) or a patch's (xtPatchName), 12 characters at most as the save
 // copies it,
@@ -80,6 +86,12 @@ struct XtProjectEntry {
 };
 class XtProjectSource {
 public:
+    XtProjectSource() = default;
+    // Copied and moved as its own sources are (v609: an XtProjectEdit is copied to keep a project as opened)
+    XtProjectSource(const XtProjectSource&) = default;
+    XtProjectSource(XtProjectSource&&) = default;
+    XtProjectSource& operator=(const XtProjectSource&) = default;
+    XtProjectSource& operator=(XtProjectSource&&) = default;
     virtual ~XtProjectSource() = default;
     // The files of one of the project's folders ("Patch", "Wave"; "" the project's own), none for a folder not there
     virtual std::vector<XtProjectEntry> list(const std::string& folder) const = 0;

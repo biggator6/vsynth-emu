@@ -19,6 +19,9 @@ FILEPORT_ROWS=(
     "projectnames XtProjectNames.cpp"      # a project's file names, out of XtProject.cpp (v607)
     "fwload XtFwLoad.cpp"                  # rom.2's project load (v608)
     "bootkernel Vc2WaveBootKernel.cpp"     # the kernel's answers, rom.4's boot load's and rom.2's project load's (v608)
+    "edit XtProjectEdit.cpp"               # the librarian's edits: the open, the files, undo (v609)
+    "editput XtProjectEditPut.cpp"         #   the edits that put a file at a number, and a rename
+    "projectsave XtProjectSave.cpp"        # a project written to a folder: Save As and Save
 )
 # The ports as one alternation, for mutate.sh's [[ =~ ]]
 FILEPORTS=$(printf '%s\n' "${FILEPORT_ROWS[@]}" | cut -d' ' -f1 | paste -sd'|' -)

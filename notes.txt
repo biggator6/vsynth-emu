@@ -762,6 +762,43 @@ xt_cosm's check out of XtCosm.cpp v675 (2026-12-07, on claude/v665-cleanup; the 
   (1196 planted, 0 missed, 0 errors) and vc2-mode fast-forwarded to v674 (09a5f34), the tree verify.sh passed at
   v674. The kit's hooks patched on the way, on the user's word: KWB-169 (lesson-checks, a moved line hit twice) and
   KWB-170 (code-shape, template-law, once-only: moved code cut into parts stands), workflow-bugs.md.
+The librarian's own edits and its save, v609 (2026-12-15, on claude/librarian after v608; the user's "I have cleaned
+  it up.. proceed with 609", step 4 of research/LIBRARIAN_PLAN.md, its second part; HARDWARE_FIRMWARE.md
+  {#project-edits}). First the baseline after the user deleted Emu_test.prj's nine empty iCloud copies: fcheck said
+  "as baseline" with nothing run, as a section's key hashed its files' bytes and not their names (workflow-bugs.md);
+  the names are now in the key, fcheck_keys_test.sh renames a wave as its fourth step, and the baseline moved only as
+  the deletion explains (Emu_test.prj loaded, 263 patch files and 79 waves; the tone's stored waves 504 to 495, every
+  verdict 0). The model: XtProjectEdit (XtProjectEdit.cpp, XtProjectEditPut.cpp), a project opened as rom.2's load
+  holds it (refused as v608's xtProjectLoadRefused says), each number's file its name and shared bytes, the other files
+  kept; put (move or copy, over or before a number, the files up to the first empty number moved up one), bring (a wave,
+  or a patch by v605's xtProjectImport with its waves), remove, rename and undo; a wave renumbered rewrites every patch
+  that plays it, every number at once (xtFwPatchRewrite: rom.2's setter and writer on one machine); a patch renamed
+  by xtPatchNameSets (IDs 0x103-0x10e) and its file by xtSavedFileName, a name the load wouldn't give back refused;
+  a file the XT never loads marked '_' once its number's file changes (d-27, proposed). XtProjectSave: Save As into
+  "<folder>.saving" then named, Save beside and swapped in, the old folder kept as "<name>.before" (d-28, proposed),
+  names alike but for case refused. Moved out for their second users: xtHiddenName and xtCaselessBefore (XtProject.cpp
+  to XtProjectNames.cpp and XtProject.h), v608's comparison into XtProjectLoadCompare.cpp (xtCompareLoad), Rng into
+  XtRng.h, XtTempFolder and xtFolderHash into XtProjectCheck.h. Check: xt_files' 14 project edits lines
+  (XtProjectEditCheck.cpp, XtProjectEditSaved.cpp), an oracle kept apart (XtEditOracle.cpp, XtEditOracleCompare.cpp)
+  following each file as an identity; the image's Internal.prj and Emu_test.prj, as they are and renamed (two "._"
+  copies added to XtProjectRenamed), seeds 609 and 1215, 40 edits drawn each and then every one of 11 names on the
+  first patch and wave, each rename judged against the oracle's own rule taken or refused: 175 taken, 904 patches
+  rewritten, every count 0 after each edit, every rewritten store set back 0 unlike, each saved project loaded by
+  rom.2 0 unlike, opened again, saved over and undone 0 unlike, the projects beside the ROM unchanged. The first run's
+  one byte unlike in 8 brought patches was v605's rule: Import Files' rewrite gives an OSC not playing a wave Wave
+  Number 0, so the set-back now restores every OSC's. The plants missed 3 of 63 at first: the rename's two rules
+  (the oracle was asked only of renames the model took, and had no rule; then the draws, three in a row of Rng's low
+  bits, never met those names on those kinds: hence the sweep, and "what?", '/' being refused by xtSlotOfName's
+  path too), and v607's project-wave-at-empty, blind since the cleanup: v608's refusal line now counts the numbers
+  whose wave the model reads otherwise with a refused project's empty files than without them (0). mutlist.plants
+  refuses a line with an unescaped '|' (workflow-bugs.md). xt_files whole 225 s (118 s before); 43% of it is
+  machines reading the ROM file again [gap]; it exits 1 with every line 0, as v608's did [gap]. fcheck's baseline: the
+  14 new lines and the renamed Emu_test.prj's refusal line, the other 1097 as they were. Plants: mutate_files on every
+  changed port, 63 of 63 caught (60 at first, then project-wave-at-empty and the 16 edit, editput and projectsave
+  ones again after the checks' additions), 0 errors; mutate_panel's save-as-name caught; mutate_tone and mutate_vc2
+  --waves --changed HEAD none. fcheck_keys_test.sh red without the names in the key, green with them. verify.sh
+  clean (fcheck as baseline; A/B 4/4 identical; every plugintest bit-identical; the editor 8321/8321; project
+  100/100; midi 62/62; patch apply 0 failed; release notes 0 misses; auval 767 and 1333).
 A project loaded by rom.2's own project load, v608 (2026-12-14, on claude/librarian after v607; the user's "continue
   steps as long as tests come back clean", step 4 of research/LIBRARIAN_PLAN.md, its first part; HARDWARE_FIRMWARE.md
   {#project-load}): the load (0x8948d310) makes three folder walks, the Wave folder's .w00 links (0x89496c40), its

@@ -221,3 +221,23 @@ project-ends-load|{ return w.bytes == 0 && w.kind != XtWaveKind::empty; }|{ retu
 project-refused-first-at|        return endsTheLoad(w) && firstAtSlot(project.waves, w.slot) == &w;|        return endsTheLoad(w);|project
 project-sort-list|        return xtListsBefore(a.file, b.file);|        return a.file < b.file;|project
 clean-empty-state|    empty.front() = kEmptyState;|    empty.front() = 0;|clean
+# v609: the librarian's edits (XtProjectEdit.cpp, XtProjectEditPut.cpp), its save (XtProjectSave.cpp) and the patch
+# name's values out of v608's check (XtFwPatchFile.cpp), each caught by xt_files' project edits lines or its load lines
+edit-open-held|        if (heldAt(project, item.slot) != &item) {|        if (false) {|edit
+edit-shadow-mark|        kept.name.insert(kept.name.begin(), kKeptMark);|        ;|edit
+edit-undo-first|    now = std::move(before.back());|    now = before.front();|edit
+edit-name-digits|    std::snprintf(digits, sizeof digits, "%03d", number);|    std::snprintf(digits, sizeof digits, "%04d", number);|edit
+edit-read-kept|    return kept != now.kept.end() ? *kept->bytes : std::vector<uint8_t> {};|    return std::vector<uint8_t> {};|edit
+editput-room-moved|        moved[n - 1] = n;|        ;|editput
+editput-renumber-value|                values.push_back({ xtOscId(ref.osc, kXtOscWaveAt), to->second, ref.zone });|                values.push_back({ xtOscId(ref.osc, kXtOscWaveAt), ref.wave, ref.zone });|editput
+editput-sayable|        return c >= kFirstShown && c <= kLastShown && kNotInAFileName.find(c) == std::string_view::npos;|        return c >= kFirstShown && c <= kLastShown;|editput
+editput-link|    return !xtCaselessBefore(extension, link) && !xtCaselessBefore(link, extension);|    return false;|editput
+editput-move-map|        landing.moved[from] = to;|        ;|editput
+editput-bring-over|    if (place == XtEditPlace::over) std::erase_if(|    if (false) std::erase_if(|editput
+editput-name-roundtrip|    if (xtLoadedName(newName) != name) return fail(|    if (false) return fail(|editput
+editput-rename-store|        if (!rewrite(renamed, xtPatchNameSets(name), why)) return false;|        if (false) return false;|editput
+projectsave-before-name|constexpr char kMaking[] = ".saving", kBefore[] = ".before";|constexpr char kMaking[] = ".saving", kBefore[] = ".prior";|projectsave
+projectsave-exists|    if (fs::exists(folder, e)) return fail(|    if (!fs::exists(folder, e)) return fail(|projectsave
+projectsave-short-write|static_cast<std::streamsize>(bytes.size())|static_cast<std::streamsize>(bytes.size() / 2)|projectsave
+patchsave-name-first|constexpr int kNameFirst = 0x103, kNameChars = 12;|constexpr int kNameFirst = 0x104, kNameChars = 12;|patchsave
+projectnames-hidden|{ return fileName.empty() \|\| fileName.front() == '.'; }|{ return fileName.empty(); }|projectnames

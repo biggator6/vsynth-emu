@@ -1546,6 +1546,83 @@ stage time (+0x6c) and the onset level (+0x58).
 - the TVA's level, pan and LFO terms (the plugin uses level 1, centre pan,
   no LFO; velocity stays a linear gain). (Done in v114.)
 
+### The librarian's own edits and its save (2026-12-15, v609) {#project-edits}
+
+The Librarian's edits are its own: no XT routine moves, copies, inserts, overwrites, deletes or renames a project's
+files. So the model makes them (`XtProjectEdit`, research/LIBRARIAN_PLAN.md step 4), and rom.2 judges what they leave
+(d-18). Where an edit needs the XT's own rules, the model uses rom.2's routines:
+
+- **A number's file.** A project opens with each number's file the one rom.2's load holds (v608's
+  `xtProjectPatchAt`, `xtProjectWaveAt`); a project the XT's load refuses doesn't open (`xtProjectLoadRefused`). Each
+  file is kept as its name past the number and its bytes, which the states share until an edit makes new ones. The
+  rest, the `.s00` files, any other file at the project's top and those in Patch or Wave the XT can't use, are kept as
+  they are; a Mac's `.DS_Store` and `._` files are passed over and not saved (`xtHiddenName`, out of XtProject.cpp).
+- **Moving a wave rewrites its patches.** A wave given another number, by a move or by the room an insert makes, has
+  every patch that plays it given the new number: each OSC's Wave Number (PCM OSCs, all 16 zones, as Import Files
+  marks them, v605) set by rom.2's setter (`0x894818b0`) and the store written by its writer (`0x8948fc30`), on one
+  machine (`xtFwPatchRewrite`). Every moved number is rewritten at once, so a wave moved up one and the wave moved into
+  its old number stay apart. A patch pointing at an empty number keeps it, and plays whatever wave is put there next,
+  as the XT does.
+- **An insert.** A file dropped before a number moves the files from it up to the first empty number up one; with no
+  empty number above it, the edit is refused.
+- **A patch from another project** brings its waves at the numbers rom.2's Import Files gives them (d-17, v605's
+  `xtProjectImport`, its waves rewritten by its own routines). The import is asked of this project less the patch the
+  drop would overwrite, so a full project (the image's 512) takes a patch over one of its own. A number the patch plays
+  with no file in its project gets a number and no file, as the import leaves it.
+- **A rename.** A patch's name is set in its store by the setter (`xtPatchNameSets`, the 12 characters of IDs
+  `0x103`…`0x10e`, as 0x89483310 sets a loaded patch's, out of v608's check) and its file named by rom.2's save rule
+  (`xtSavedFileName`). A wave's file is renamed alone. Refused: a name the XT's load wouldn't give back from the file
+  (`xtLoadedName`: 13 characters, trailing spaces, a dot past the 12th), a patch name the store doesn't hold, a
+  character outside `' '`…`'~'` or one a FAT long name refuses (`\ / : * ? " < > |`, [PUB]), and a link's (`.w00`), whose
+  record the XT names by its link whatever its file is called (v607).
+- **A file the XT never loads.** Of two files at one number the XT loads the first in its list's order (v608). The
+  other stays as it is until an edit changes what its number holds; that edit puts a `_` before its name, so it has no
+  number and the XT still never loads it (d-27, proposed).
+- **Undo** gives back the state before each edit, its files' bytes shared.
+- **The save** (`XtProjectSave`): Save As writes the project into `<folder>.saving`, then names it; Save writes it so
+  and swaps it in, the folder as it was kept as `<name>.before` (d-28, proposed). An untouched file is written as it
+  was read; a patch an edit touched as rom.2's writer wrote it. Two files of one folder alike but for case are refused
+  (the XT's card and a Mac's drive tell no case apart).
+
+**A brought patch's other OSCs** (v605's rule, met again): Import Files' rewrite (`0x894814e0`) makes every OSC's
+Wave Number the table's entry for what it reads, so an OSC that isn't PCM gets 0. A brought patch keeps that, as the XT
+would leave it. The first run's set-back restored only the OSCs that play a wave and found one byte unlike in 8
+rewritten patches of the first five sequences' 900 (the run stopped in the sixth), each a brought patch with an OSC
+not playing a wave whose number had been 1 to 128. With every OSC's number set back, 0.
+
+**Check** (`xt_files`' 14 `project edits` lines, `XtProjectEditCheck.cpp`, `XtProjectEditSaved.cpp`): on the image's
+Internal.prj and Emu_test.prj, each as it is and renamed at the load's rules' edges (v608's `XtProjectRenamed`, with two
+`._` copies more), at seeds 609 and 1215, 40 edits drawn each: moves, copies, a project's files brought from the other
+project, removes, renames (11 names, 6 of them refused: 13 characters, a trailing space, 12 with a '.', a '/', a tab, a '?'; each judged against the oracle's own rule, refused or taken) and undos, over or before a number. Before them, each file
+waiting at a number the XT never loads has its number's file moved off it, so d-27's mark is made. After each edit an
+oracle kept apart (`XtEditOracle`, which follows each file as an identity and binds each patch's OSCs to the wave they
+play, or to the number they point at) is compared with the model: the numbers held, each wave's bytes, each patch's
+waves read from its store by rom.2, the files no edit touched, the names rom.2's load would give, the kept files, and the
+reader's view of the model. Then each rewritten patch's store, its name and Wave Numbers set back, against its opened
+store; the project saved (Save As) into a temporary folder and loaded there by rom.2's own load (v608's `XtFwLoad`,
+`xtCompareLoad`) against the model; opened again; saved over (Save), the folder before kept; every edit undone against
+the project as opened. The projects beside the ROM are hashed before and after: the check changed 0 of them. Every count
+0: 175 edits taken of 240 drawn (the model refusing each the oracle refuses), then every name on a patch and a wave,
+each taken one undone (5 taken on each of the image's sequences, whose waves are links, 10 on Emu_test.prj's), 904
+patches rewritten, rom.2's
+load of each saved project 0 unlike; the renamed Emu_test.prj, which the XT's load refuses, isn't opened.
+**What the plants found.** 3 of the 63 plants in the changed files were missed at first. Two were the rename's own
+rules, the characters a file can hold and the name coming back from its file: the check asked the oracle only about
+the renames the model took, and the oracle had no rule of its own. A rule planted out showed only when a wave rename
+drew a name it alone refused, and the 24 renames taken hadn't. The oracle now has its own rule from the facts above
+(a name comes back when it has no trailing space and is 11 characters at most, or 12 with no '.'), and each drawn
+rename, taken or refused, is judged against it. That alone still missed both: a rename's column, number and name are
+three draws in a row of `Rng`'s low bits, which never gave the names those rules alone refuse to the kinds that would
+take them. So each sequence now ends with every name on its first patch and first wave. And a '/' is refused by the
+number's own rule too (`xtSlotOfName` reads a name through `std::filesystem::path`, where '/' parts a path), and a
+tab by the patch's store, so `what?` was added: a name only the FAT rule refuses. Both plants were caught then. The third, v607's `project-wave-at-empty`, went blind with the
+cleanup: only Emu_test.prj's empty copies, first at their numbers, had ever exercised "the first file that doesn't end
+the load". Now a refused project's line in v608's load check counts the numbers whose wave the model reads otherwise
+with the empty files than without them. Without them the XT loads it, and `xtCompareLoad` holds the model to what it
+holds; the renamed Emu_test.prj's `006 !empty.wav`, first at its number, is the case.
+[gap] The check takes about 106 s on top of xt_files' 118 s. 43% of xt_files' whole run is making machines, which read
+the 8.7 MB ROM file again each time (`Sh4::loadRom`, sampled).
+
 ### A project loaded by rom.2's own project load (2026-12-14, v608) {#project-load}
 
 **The ask** (the user, 2026-12-13: "continue steps as long as tests come back clean"): step 4's first part in

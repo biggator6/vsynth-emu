@@ -23,8 +23,6 @@ std::string lowered(std::string_view text) {
     return out;
 }
 std::string extensionOf(const std::string& file) { return lowered(fs::path(file).extension().string()); }
-// What a Mac leaves on the XT's drive: ".DS_Store", and a "._" file beside each file it copied
-bool hidden(const std::string& file) { return file.empty() || file.front() == '.'; }
 std::string inFolder(std::string_view folder, const std::string& file) { return std::string(folder) + "/" + file; }
 
 // A .wav's kind: an XT wave where its chunks hold a vpsc, plain audio where they don't
@@ -96,7 +94,7 @@ template <typename T> void sortBySlot(std::vector<T>& items) {
 
 void readPatches(const XtProjectSource& source, XtProject& p) {
     for (const XtProjectEntry& e : source.list(std::string(kPatchFolder))) {
-        if (hidden(e.name)) continue;
+        if (xtHiddenName(e.name)) continue;
         const auto slot = numbered(e.name, kXtProjectPatches);
         if (!slot || extensionOf(e.name) != kPatchExtension) {
             p.others.push_back(inFolder(kPatchFolder, e.name));
@@ -114,7 +112,7 @@ void readPatches(const XtProjectSource& source, XtProject& p) {
 
 void readWaves(const XtProjectSource& source, XtProject& p) {
     for (const XtProjectEntry& e : source.list(std::string(kWaveFolder))) {
-        if (hidden(e.name)) continue;
+        if (xtHiddenName(e.name)) continue;
         const auto slot = numbered(e.name, kXtProjectWaves);
         const auto kind = std::ranges::find(kWaveExtensions, extensionOf(e.name), &WaveExtension::extension);
         XtProjectWave wave;
@@ -163,7 +161,7 @@ std::vector<uint8_t> XtProjectFolder::read(const std::string& folder, const std:
 XtProject xtProjectRead(const XtProjectSource& source) {
     XtProject p;
     for (const XtProjectEntry& e : source.list(""))
-        if (!hidden(e.name) && extensionOf(e.name) == kSystemExtension) p.system.push_back(e.name);
+        if (!xtHiddenName(e.name) && extensionOf(e.name) == kSystemExtension) p.system.push_back(e.name);
     std::ranges::sort(p.system);
     readPatches(source, p);
     readWaves(source, p);
@@ -201,12 +199,12 @@ template <typename T> const T* firstAtSlot(const std::vector<T>& items, int slot
     const auto at = std::ranges::find(items, slot, &T::slot);
     return at != items.end() ? &*at : nullptr;
 }
-} // namespace
 
 // [FW] Whether a wave's file ends the XT's load: an empty one, which rom.2's .wav loader refuses (-36, run in the
 // interpreter on Emu_test.prj's empty copies, v607), but for a .w00 too short for a chunk, which is held (v608)
 // ([gap] an empty .aif's and .vpw's answers aren't measured: taken as the .wav's)
 bool endsTheLoad(const XtProjectWave& w) { return w.bytes == 0 && w.kind != XtWaveKind::empty; }
+} // namespace
 
 // [FW] Of two files at a number, the first that doesn't end the load: in a project the XT loads, one that would can't
 // have come first, so the other is what it holds

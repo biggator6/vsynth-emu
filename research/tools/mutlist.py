@@ -38,12 +38,17 @@ def _text(field):
 
 def plants(path, names, runner, defaults=()):
     """The list's plants as (name, old, new, *fields): each field after new is its default where the line has none.
-    With names, only those, in the list's order; a name the list doesn't have stops the runner."""
+    With names, only those, in the list's order; a name the list doesn't have stops the runner, and so does a line
+    with more fields than the runner reads (v609: an unescaped '|' shifted a plant's fields into its port and seed,
+    seen only when a run built from them failed, 13 min in)."""
     found = []
     for line in Path(path).read_text().split('\n'):
         if not line or line.startswith('#'):
             continue
         p = re.split(r'(?<!\\)\|', line)
+        if len(p) > 3 + len(defaults):
+            sys.exit(f'{runner}: {p[0]} in {Path(path).name} has {len(p)} fields, at most {3 + len(defaults)}: '
+                     "a '|' in its text not written '\\|'")
         more = [p[3 + i] if len(p) > 3 + i else d for i, d in enumerate(defaults)]
         found.append((p[0], _text(p[1]), _text(p[2]) if len(p) > 2 else '', *more))
     if not names:
