@@ -4904,3 +4904,11 @@ Round-2 recordings.  First build-out after that: real-time granular port
   read the code that deletes files before reading the log; the log settled it in one query. The user restored the
   files and every verdict was run again. v705 ({#images-under-runs}), on the user's "Yes, fix it first": both runners
   now call a run that lost an image an ERROR. v704 was already the vc2-pcm-display session's, so this took v705.
+- v611, the LIBRARY page's first part ({#library-page}), on "Yes, start v611". The page's design went into UI_DESIGN.md
+  first. Its marks came from the Librarian's own manual, as the plan's "as the XT marks one" had no source. Two slips
+  on the way, both caught by the tools: a plant list handed to mutate_panel from zsh arrived as one word (its guard
+  stopped it, as TOOLS.md says to run it from bash), and macOS's bash 3.2 has no `mapfile`. A third slip was mine:
+  passing `--editor` with the names, which adds every editor plant (380, about 4 hours). It was stopped by an
+  interrupt after 208, so the runner restored its plant. Those 208 found one plant v611 had moved:
+  editor-wave-page-missing's text in the makers' table. The frame bench is deferred to a version of its own, as the
+  project has none for any page.

@@ -562,7 +562,7 @@ editor-wave-restore-forgets|    if (waveSettings) PluginWaveEdits::forget(*this,
 editor-wave-rack-never|    const int line = start_ != nullptr && startHeld_.load() ? (int)value(Params::kStartOffset) : -1;|    const int line = -1;|plugin/Source/UiOscPanel.cpp|layout
 editor-wave-rack-always|    const int line = start_ != nullptr && startHeld_.load() ? (int)value(Params::kStartOffset) : -1;|    const int line = start_ != nullptr ? (int)value(Params::kStartOffset) : -1;|plugin/Source/UiOscPanel.cpp|layout
 editor-wave-rack-unheard|    void parameterGestureChanged(int, bool starting) override { startHeld_.store(starting); }|    void parameterGestureChanged(int, bool) override {}|plugin/Source/UiOscPanel.h|layout
-editor-wave-page-missing|made<ZonesPage>, made<WavePage> };|made<ZonesPage>, noPage };|plugin/Source/UiPages.cpp|layout
+editor-wave-page-missing|made<ZonesPage>, made<WavePage>,|made<ZonesPage>, noPage,|plugin/Source/UiPages.cpp|layout
 editor-wave-bwd-onto-start|    e.bwdStart = (int)start;|    e.bwdStart = (int)start + 1;|plugin/Source/XtPatch.cpp|layout
 editor-wave-bwd-onto-mode|    e.bwdMode = std::clamp(mode, 0, 2);|    e.bwdMode = -1;|plugin/Source/XtPatch.cpp|layout
 # v480: Truncate (PluginWaveCut, the WAVE page's Edit region), by VSynthEmuEditorTest's waveCutChecks
@@ -911,3 +911,26 @@ editor-pad-point-y-up|             r.getBottom() - r.getHeight() * (float)(value
 editor-pad-timer-always|    const bool now = drawn(component_);|    const bool now = true;|plugin/Source/UiShowingTimer.cpp|layout
 editor-pad-timer-own-flag|at != nullptr; at = at->getParentComponent())|at != nullptr; at = nullptr)|plugin/Source/UiShowingTimer.cpp|layout
 editor-pad-timer-parents-unheard|void componentVisibilityChanged(juce::Component&) override { update(); }|void componentVisibilityChanged(juce::Component&) override {}|plugin/Source/UiShowingTimer.h|layout
+# The LIBRARY page (v611), by VSynthEmuEditorTest's EditorLibraryTest.cpp (libraryChecks, noLibrary): the page made,
+# each number's row as the model reads the folder (a patch's own name, a wave's record, empty, a link's mark, a played
+# wave's mark drawn), a click, Shift and Cmd and their partners in the other column, the panes' selections apart, a
+# double-click playing its own patch, a refused project and a folder that isn't one said, the session's folders.
+editor-lib-page-unmade|made<WavePage>, made<LibraryPage> };|made<WavePage>, noPage };|plugin/Source/UiPages.cpp|layout
+editor-lib-patch-file-name|row = { number, patch->name, true };|row = { number, patch->file, true };|plugin/Source/PluginLibrary.cpp|layout
+editor-lib-wave-file-name|row = { number, wave->record, true, false, wave->kind == XtWaveKind::link };|row = { number, wave->file, true, false, wave->kind == XtWaveKind::link };|plugin/Source/PluginLibrary.cpp|layout
+editor-lib-link-unmarked|true, false, wave->kind == XtWaveKind::link };|true, false, false };|plugin/Source/PluginLibrary.cpp|layout
+editor-lib-played-unmarked|            waves[static_cast<size_t>(ref.wave - 1)].played = true;|            ;|plugin/Source/PluginLibrary.cpp|layout
+editor-lib-mark-undrawn|    if (r->played) {|    if (false) {|plugin/Source/UiLibraryColumn.cpp|layout
+editor-lib-rows-filled-only|    return project_ != nullptr && project_->edit ? xtEditColumn(kind_).count : 0;|    return project_ != nullptr && project_->edit ? libraryFilled(*project_, kind_) : 0;|plugin/Source/UiLibraryColumn.cpp|layout
+editor-lib-select-one|    list_.setMultipleSelectionEnabled(true);|    list_.setMultipleSelectionEnabled(false);|plugin/Source/UiLibraryColumn.cpp|layout
+editor-lib-patch-partners-first|            if (const auto* waves = ofPatch(number)) lit.insert(waves->begin(), waves->end());|            if (const auto* waves = ofPatch(number)) lit.insert(*waves->begin());|plugin/Source/PluginLibrary.cpp|layout
+editor-lib-wave-partners-off|            if (project.wavesOf[at].contains(number)) lit.insert(static_cast<int>(at) + 1);|            if (project.wavesOf[at].contains(number)) lit.insert(static_cast<int>(at));|plugin/Source/PluginLibrary.cpp|layout
+editor-lib-other-kept|        c->clearSelection();\n        c->light(project_|        c->light(project_|plugin/Source/UiLibraryPane.cpp|layout
+editor-lib-own-lit|            c->light({});\n            continue;|            continue;|plugin/Source/UiLibraryPane.cpp|layout
+editor-lib-panes-together|                if (other != chosen) panes_[static_cast<size_t>(other)]->clearSelection();|                ;|plugin/Source/UiLibraryPage.cpp|layout
+editor-lib-double-unheard|    column(XtEditKind::patch).onDouble = [this](int number) { play(number); };|    ;|plugin/Source/UiLibraryPane.cpp|layout
+editor-lib-play-next|project.edit->at(XtEditKind::patch, number) : nullptr;|project.edit->at(XtEditKind::patch, number + 1) : nullptr;|plugin/Source/PluginLibrary.cpp|layout
+editor-lib-folder-unkept|    processor_.apvts.state.setProperty(libraryPaneKey(pane_), folder.getFullPathName(), nullptr);|    ;|plugin/Source/UiLibraryPane.cpp|layout
+editor-lib-home-factory|    return browsed.existsAsFile() ? projectOf(browsed, m.extension).project : factoryProject(PluginMode::vsynth);|    return factoryProject(PluginMode::vsynth);|plugin/Source/UiLibraryPage.cpp|layout
+editor-lib-any-folder|    if (!folder.getChildFile("Patch").isDirectory() && !folder.getChildFile("Wave").isDirectory()) {|    if (false) {|plugin/Source/PluginLibrary.cpp|layout
+editor-lib-refusal-plain|    if (!project_->edit) return { project_->folder.getFileName() + ": " + juce::String(project_->why), Look::warning };|    if (!project_->edit) return { project_->folder.getFileName() + ": " + juce::String(project_->why), Look::muted };|plugin/Source/UiLibraryPane.cpp|layout

@@ -1546,6 +1546,52 @@ stage time (+0x6c) and the onset level (+0x58).
 - the TVA's level, pan and LFO terms (the plugin uses level 1, centre pan,
   no LFO; velocity stays a linear gain). (Done in v114.)
 
+### The LIBRARY page, to list, select and play (2026-12-15, v611) {#library-page}
+
+research/LIBRARIAN_PLAN.md step 5's first part, on the user's "Yes, start v611"; the page's design is
+research/UI_DESIGN.md {#library-page}, written first from the plan's outline and d-16, d-19, d-21 … d-23, d-25.
+The instrument's seventh page, LIBRARY (`Blocks::kPages`, `kLibraryPage`); none in the VC-2's (d-26). Two panes
+(`kLibraryPanes`, d-21), each made by one class from its index (`UiLibraryPane`), each a project: Open… (a folder), the
+project's name ("read only" for the factory project, d-25), its waves' size; the patch and wave columns of every number
+(`UiLibraryColumn`, a ListBox, so only the rows in sight are drawn), each scrolling by itself (d-19).
+
+What a row shows is `PluginLibrary`'s: the edit model opened on the folder (`XtProjectEdit::open`, so the files listed
+are the ones rom.2's load holds), read back by the model (`xtProjectRead` of the edit model as its source) for each
+number's name (a patch's own, as the XT lists it; a wave's record, the name the XT's loader gives it, a link's its
+preset wave's) and kind, and each patch's waves from the edit model's references. The marks are the V-Synth
+Librarian's, read in its manual (3-1, in our words) [MAN]: a wave some patch plays has an arrow before its number, a
+preset wave's link a star before its name, an empty number is grey with no name, a patch's waves are lit when it is
+selected and a wave's patches when it is; its window shows the project's waves' size at its top right. Drawn our way:
+the arrow a ▶ in `accent`, the lit rows `raised`, the selected `divider` with an `accent` bar, an empty number `dim`.
+
+A project is opened off the message thread (`std::async`; the pane's timer takes it, and stops): 512 patches'
+references are 512 firmware reads of a store, 1.40 s for the factory project (xt_files' `project` line, measured
+2026-12-15; 0.08 s for its files and names). The firmware reads make a machine each (`xtFwPatchStore`), as the
+encode pool's runs do. With no ROM a pane says so; a folder with no Patch or Wave folder, and a project the XT's
+load refuses (xtProjectLoadRefused), are said on its title line in `warning` with nothing listed. A double-click on a
+patch plays it by `browsePatch`, as Browse… does, so the patch box browses that project (d-23). The session keeps each
+pane's folder (`libraryPaneKey`); a pane with none opens its home, the first the browsed patch's project (the factory
+project when none), the second none. The panes open their projects the first time the page shows.
+
+Check: `VSynthEmuEditorTest`'s `EditorLibraryTest.cpp`, red before the page was in the page table (8324 of 8325:
+"the instrument should have a LIBRARY page"), 8341 of 8341 after: on a copy of the factory project less its patch
+002 in the test's own app folder, read apart by the model's reads of the folder (`xtProjectRead` of the folder,
+`xtProjectReadAllRefs`, the firmware's reads of each patch), 512 and 999 rows, 0 rows unlike (each name, filled,
+played, link), patch 002 empty with no name, a played wave's ▶ drawn in the accent and an unplayed wave's not; rows
+pressed through the drawing's own hit test: a click on patch 001 its waves lit, Shift to 004 001 … 004 and their
+waves, Cmd on 003 out of both, a click on a wave the patches' selection cleared and its players lit; a click in the
+second pane clearing the first's selection and lights; a double-click on 003 playing it, the session's browsed patch
+its file; a refused project (an empty .wav at 001) and a folder that isn't a project said in `warning` with no rows;
+a new page reading each pane's kept folder, and with none kept the browsed patch's project and none.
+Plants: 19 `editor-lib-` (research/tools/panel_muts.txt), 19 of 19 caught, 0 errors. `editor-wave-page-missing` gave
+NOTEXT, since its text in the makers' table moved when LIBRARY's row joined it; re-planted on the WAVE row alone, it
+was caught. A first run passed `--editor`, which adds every `editor-` plant. It was stopped (an interrupt, so its
+plant was restored) after 208 of the 380, all caught but that NOTEXT. mutate_tone and every mutate_vc2 list
+`--changed HEAD`: none.
+[deferred] `editor-frame-bench` on the page's two 512-row lists. The project has no frame bench yet: the skill's bench
+measures idle, dragging and sounding on every page, against a planted repaint-all fault and a gated budget, so it gets
+its own version. The lists draw only the rows in sight (a ListBox), and a pane's timer stops once its read is in.
+
 ### A plant whose run lost its image is an ERROR, not caught (2026-12-15, v705) {#images-under-runs}
 
 v703's plants found it: at 11:36:21, mid-run, iCloud deleted firmware/unpacked's rom.2, rom.4 and the disk image (the

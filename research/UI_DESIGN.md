@@ -227,6 +227,35 @@ a knob a cell (64) and a box or a switch two, a row as high as its tallest (`Con
   rule), lit while it plays, a second press a stop; greyed with the event buttons (on LITE, the line saying why). While
   it plays the Playing line is at its place, as the XT draws its one line there; Current stays where Delete and Add act.
   HARDWARE_FIRMWARE.md {#wave-preview}.
+- **LIBRARY** {#library-page} (v611 on; research/LIBRARIAN_PLAN.md step 5, its outline `{#lib-page}`, decisions d-16,
+  d-19, d-21 … d-23 and d-25): the seventh page, after WAVE, the instrument's alone (d-26: none in the VC-2's). The
+  V-Synth Librarian's project windows (its manual, 3-1), in D's palette: the page split into two equal panes (d-21,
+  `kLibraryPanes`), each made by one class from its index and each the same. A pane is a card: on its title line
+  Open… (a project's folder, a `NAME.prj`), the project's name, "read only" for the factory project (d-25), and at its
+  right the project's waves' size, as the Librarian shows it at its window's top right; under it the patch column
+  (001 … 512) and the wave column (001 … 999) side by side, each with its name and how many numbers hold a file over
+  it ("PATCH 263 of 512"). Every number is a row, in order, its three digits then its name: a patch's its own (the
+  store's, as the XT lists it), a wave's its record's (the name the XT's loader gives it, a link's its preset wave's).
+  An empty number is drawn in `dim` with no name, as the Librarian greys one. The marks are the Librarian's, drawn our
+  way: a wave some patch plays has a small ▶ in `accent` before its number (the Librarian's arrow), a wave no patch
+  plays none; a link to a preset wave a `*` before its name. Each column scrolls by itself (d-19, the page's second
+  exception to "pages don't scroll", after the FX page's list); nothing else on the page moves. Only the rows in sight
+  are drawn.
+  Selecting (v611): a click selects a row, Shift a run to it, Cmd one more or one less, in one column of one pane at a
+  time; a selected row is filled in `divider` with a bar in `accent` at its left. Its partners are lit in the other
+  column, filled in `raised`, as the Librarian greys them: a patch's the waves it plays (every zone, each PCM OSC's Wave
+  Number: the model's references), a wave's the patches that play it; for several rows, every partner of any. A
+  double-click on a patch plays it (d-23): it loads as Browse… loads it and the patch box then browses that project, so
+  ◀ and ▶ walk it. A pane opens its project off the message thread (512 patches' references read by the firmware take
+  about 1.4 s) and says "Reading…" meanwhile; a project the XT's load refuses, or a folder that isn't one, is said on
+  its title line in `warning` with why, and nothing is listed. With no ROM a pane says so, as the patches' references
+  need the firmware. The editor opens with the first pane on the project of the patch browsed (the factory project
+  when none), the second empty; the session keeps each pane's folder, so the page opens as it was left.
+  Still to come, each a version (v612, v613): drag and drop (d-22: within a pane a drag moves and Option copies,
+  between panes a drag copies and Option moves; a drop on a row overwrites it, asking first when it holds a file, a
+  drop between rows inserts), Rename (Return, or the row's menu), Delete, Undo, Select All, New, Save, Save As…,
+  Clean… and Import Wave… on the title line, the unsaved mark, and the patch played followed when an edit moves or
+  deletes its file. A double-click on a wave does nothing [deferred: a preview].
 
 The footer's keyboard and its zones' ranges are step 1's.
 

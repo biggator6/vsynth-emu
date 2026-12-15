@@ -80,6 +80,7 @@ target_sources(VSynthEmu PRIVATE
     Source/PluginProjectSave.cpp
     Source/PluginProjectWaves.cpp   # v703: a wave from outside a saved project
     Source/PluginPlayedWave.cpp     # v703: what plays a wave, and Save Wave's edits of it
+    Source/PluginLibrary.cpp        # v611: a project as the LIBRARY page lists it
     Source/PluginEncodes.cpp
     Source/PluginEffects.cpp
     Source/PluginState.cpp
@@ -131,6 +132,9 @@ target_sources(VSynthEmu PRIVATE
     Source/UiPlayPage.cpp
     Source/UiZoneStrip.cpp
     Source/UiZonesPage.cpp
+    Source/UiLibraryPage.cpp        # v611: the LIBRARY page, its panes and columns
+    Source/UiLibraryPane.cpp
+    Source/UiLibraryColumn.cpp
     Source/UiWaveDisplay.cpp
     Source/UiWaveEdit.cpp
     Source/UiWaveEditPaint.cpp

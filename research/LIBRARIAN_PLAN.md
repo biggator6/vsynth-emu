@@ -134,6 +134,13 @@ the ones beside the ROM (`analysis/projects/Emu_test.prj`, 263 patches, 88 waves
    d-25 first, then built by its rules, in D's palette. Check: `VSynthEmuEditorTest` on the page (each drag, drop,
    modifier, highlight and menu reaching the model's operation; a patch played on a double-click; an empty slot
    greyed), its `editor-lib-` plants, and `editor-frame-bench` on two 512-row lists.
+   **Its first part done in v611** (2026-12-15; research/UI_DESIGN.md `{#library-page}`, HARDWARE_FIRMWARE.md
+   `{#library-page}`): the page in the instrument, two panes by index, each a project opened off the message thread
+   and listed as every number of its two columns with the Librarian's marks, selection with its partners lit, a
+   double-click playing a patch, each pane's folder in the session. Next v612: drag and drop, Rename, Delete, Undo,
+   Select All; v613: New, Save, Save As…, Clean…, Import Wave…, the unsaved mark, the patch played followed.
+   [deferred] `editor-frame-bench` on two 512-row lists. The project has no frame bench yet; one for every page gets
+   its own version.
 6. **The merge into vc2-mode**: the whole tone list, the VC-2 lists the changes reach, `verify.sh --full`; landed and
    pushed on the user's word.
 

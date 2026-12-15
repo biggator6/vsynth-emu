@@ -78,6 +78,12 @@ void vc2CosmCurveChecks(SynthEditor& vc2, VSynthEmuProcessor& p, TestChecks& che
 // VC-2's path
 void structureFlowChecks(SynthEditor& ed, VSynthEmuProcessor& p, TestChecks& check);
 void vc2StructureFlowChecks(SynthEditor& vc2, TestChecks& check);
+// The LIBRARY page (EditorLibraryTest.cpp; v611): a pane on a copy of the factory project less a patch, every number's
+// row as the model reads the folder, a played wave's mark drawn, a click, Shift and Cmd selecting and each selection's
+// partners lit, the panes' selections apart, a double-click playing a patch and browsing it, a refused project and a
+// folder that isn't one said, and the session keeping each pane's folder; none in the VC-2's editor
+void libraryChecks(SynthEditor& ed, VSynthEmuProcessor& p, const juce::File& work, TestChecks& check);
+void noLibrary(SynthEditor& vc2, TestChecks& check);
 // With a folder: the editor drawn at each Structure Type into it, synth-structure-1…3.png
 void structureFlowSnapshots(SynthEditor& ed, VSynthEmuProcessor& p, const juce::File& dir, TestChecks& check);
 // The lower panel: each block's views laid out, its tables' rows all made, each instance's controls moving its own

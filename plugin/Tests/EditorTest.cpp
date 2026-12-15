@@ -203,6 +203,22 @@ void otherModesSession(VSynthEmuProcessor& from, VSynthEmuProcessor& into, TestC
           "a note after the other mode's session isn't numbers");
 }
 
+// An OSC's display and the WAVE page, each of its checks in turn (out of editorTest in v611, which had grown past what
+// one function holds)
+void wavePageAll(SynthEditor& ed, VSynthEmuProcessor& p, const juce::File& rom, const juce::File& work,
+                 TestChecks& check) {
+    waveChecks(ed, p, work, check);
+    wavePageChecks(ed, p, work, check);
+    waveCutChecks(ed, p, work, check);
+    waveEventChecks(ed, p, work, check);
+    waveZoomChecks(ed, p, work, check);
+    wavePlayChecks(ed, p, work, check);
+    waveStepChecks(ed, p, work, check);   // v690
+    wavePreviewChecks(ed, p, rom, work, check);   // v696
+    waveSaveChecks(ed, p, work, check);
+    waveSaveSlotChecks(ed, p, work, check);   // v678
+}
+
 // A processor in a mode with rom.2 in, and its editor under a layout check that walks the editor's drawing (v499: a
 // mode's processor and editor each, as each build has one)
 struct ModeEditor {
@@ -232,16 +248,7 @@ int editorTest(const juce::File& rom, const juce::File& work, const juce::String
     lowerChecks(l, ed, p, check);
     pagesChecks(l, ed, check);
     liveChecks(l, ed, p, check);   // before any wave is loaded: the edits as made with nothing playing
-    waveChecks(ed, p, work, check);
-    wavePageChecks(ed, p, work, check);
-    waveCutChecks(ed, p, work, check);
-    waveEventChecks(ed, p, work, check);
-    waveZoomChecks(ed, p, work, check);
-    wavePlayChecks(ed, p, work, check);
-    waveStepChecks(ed, p, work, check);   // v690
-    wavePreviewChecks(ed, p, rom, work, check);   // v696
-    waveSaveChecks(ed, p, work, check);
-    waveSaveSlotChecks(ed, p, work, check);   // v678
+    wavePageAll(ed, p, rom, work, check);
     keyChecks(l, ed, p, check);
     padChecks(l, ed, p, check);
     patternChecks(l, ed, p, check);
@@ -253,6 +260,7 @@ int editorTest(const juce::File& rom, const juce::File& work, const juce::String
           "the V-Synth's editor has the VC-2's pages");   // v499: its mode's alone
     patchBoxChecks(l, p, rom, work, check);   // its patches load their own controls into the processor
     zoneChecks(l, ed, p, rom, work, check);   // v684, after it: a kit loaded, the panel switched
+    libraryChecks(ed, p, work, check);   // v611
     int reached = coverage(l, PluginMode::vsynth, check, rest[0] == "list");
 
     // The effect build's, the VC-2's (v453; from v499 a processor and editor of its own).  rom.4 in before the processor
@@ -266,6 +274,7 @@ int editorTest(const juce::File& rom, const juce::File& work, const juce::String
     vc2TextChecks(vc2.ed, vc2.p, check);
     vc2ColourChecks(vc2.ed, vc2.p, check);   // v661
     vc2StructureFlowChecks(vc2.ed, check);   // v695
+    noLibrary(vc2.ed, check);   // v611: the instrument's alone (d-26)
     reached += coverage(vc2.l, PluginMode::vc2, check, rest[0] == "list");
     if (rest[0] != "list" && !rest.isEmpty())
         snapshots(ed, vc2.ed, p, juce::File::getCurrentWorkingDirectory().getChildFile(rest[0]), check);

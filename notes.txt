@@ -762,6 +762,21 @@ xt_cosm's check out of XtCosm.cpp v675 (2026-12-07, on claude/v665-cleanup; the 
   (1196 planted, 0 missed, 0 errors) and vc2-mode fast-forwarded to v674 (09a5f34), the tree verify.sh passed at
   v674. The kit's hooks patched on the way, on the user's word: KWB-169 (lesson-checks, a moved line hit twice) and
   KWB-170 (code-shape, template-law, once-only: moved code cut into parts stands), workflow-bugs.md.
+The LIBRARY page, to list, select and play, v611 (2026-12-15, on claude/librarian after v705; the user's "Yes,
+  start v611"; research/LIBRARIAN_PLAN.md step 5's first part; research/UI_DESIGN.md and HARDWARE_FIRMWARE.md
+  {#library-page}): the instrument's seventh page, two panes (kLibraryPanes, d-21) made by index, each a project
+  opened off the message thread by the edit model (PluginLibrary's libraryOpen, 1.4 s for 512 patches' references)
+  and listed as its patch and wave columns, every number a row (a ListBox: only the rows in sight drawn), an empty
+  number dim, the Librarian's marks (a played wave's arrow, a link's star); a click, Shift and Cmd selecting, the
+  partners lit in the other column; a double-click on a patch playing it as Browse… does (d-23); a refused project
+  or a folder that isn't one said in the warning colour; each pane's folder in the session. editorTest's WAVE page
+  checks moved into wavePageAll (it had reached 52 statements). Check: VSynthEmuEditorTest's EditorLibraryTest.cpp,
+  red before the page was in the page table (8324 of 8325), 8341 of 8341 after. Plants: 19 editor-lib- new, 19 of 19
+  caught; editor-wave-page-missing re-planted on the WAVE row alone (its text moved with LIBRARY's row), caught.
+  mutate_tone and every mutate_vc2 list --changed HEAD none. verify.sh clean (fcheck as baseline; A/B 4/4
+  identical; every plugintest bit-identical; the editor 8341/8341; project 121/121; midi 62/62; patch apply 0
+  failed; mutlist images 15/15; release notes 0 misses; auval 767 and 1333). [deferred] editor-frame-bench on the
+  page's two 512-row lists: no frame bench yet, one for every page its own version. Not pushed.
 A plant whose run lost its image is an ERROR, not caught, v705 (2026-12-15, on claude/librarian after v703; the
   user's "Yes, fix it first"; v704 is the vc2-pcm-display session's; HARDWARE_FIRMWARE.md {#images-under-runs}): in
   v703's plants iCloud deleted firmware/unpacked's rom.2, rom.4 and the disk image mid-run, and mutate_panel counted
