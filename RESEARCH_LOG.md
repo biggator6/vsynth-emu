@@ -4899,3 +4899,8 @@ Round-2 recordings.  First build-out after that: real-time granular port
   to reset it. A plant on the record's folder rule would have gone unseen, so a case saves the same wave into a
   second project. xtFwWaveFile took the .wav loader alone; it now loads by the name it's given, which xt_files'
   import line checks on its 20 taken files.
+- During v703's plants iCloud deleted the ROM files from firmware/unpacked (a change from the cloud, by the system
+  log), and every later plant read "caught" because its test couldn't load the ROM. I first suspected my own runs and
+  read the code that deletes files before reading the log; the log settled it in one query. The user restored the
+  files and every verdict was run again. v705 ({#images-under-runs}), on the user's "Yes, fix it first": both runners
+  now call a run that lost an image an ERROR. v704 was already the vc2-pcm-display session's, so this took v705.

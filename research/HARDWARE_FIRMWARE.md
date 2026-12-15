@@ -1546,6 +1546,29 @@ stage time (+0x6c) and the onset level (+0x58).
 - the TVA's level, pan and LFO terms (the plugin uses level 1, centre pan,
   no LFO; velocity stays a linear gain). (Done in v114.)
 
+### A plant whose run lost its image is an ERROR, not caught (2026-12-15, v705) {#images-under-runs}
+
+v703's plants found it: at 11:36:21, mid-run, iCloud deleted firmware/unpacked's rom.2, rom.4 and the disk image (the
+system log: fileproviderd's `delete-item … why:itemChangedRemotely`, bird's "6 deleted items from the cloud"), and
+mutate_panel.py counted 23 of its 29 plants caught on "the ROM should load" and "the ROM should open". It checked the
+ROM once, by the runs with nothing planted before the first plant, and looked for "ROM rejected" alone after each.
+mutlist's `run_plants` (mutate_files, mutate_vc2, mutate_msm) would have done the same once its unplanted runs had
+passed: a harness that loses its image stops, and a stopped run reads as caught.
+
+Now each runner takes the images as they are when it begins (`mutlist.image_files`: every file in the ROM's folder,
+env.sh's ROM with the ROM4 and the disk image beside it, each with its size and time) and, after each plant's run,
+asks whether any went or changed since (`mutlist.proves_nothing`): such a run is an ERROR naming them. mutate_panel then
+stops, the plants after it not run; run_plants says ERROR for each such run, a hung one too. The verdicts came out of
+the loops into `mutlist.judged` and `mutlist.panel_verdict` as they were, so a test reaches them. No harness, test or
+port changed. A file new beside the images (an iCloud copy) is none of them.
+
+Check: `mutlist_images_test.py` (in verify.sh, on files of its own in a temporary folder): an image gone or changed
+named, a file new beside them not, a run that lost its ROM an ERROR in both runners, a clean run's caught, MISSED,
+stopped and ROM rejected as they were. Red on the old module, 0 of 15 cases; 15 of 15 now.
+One real plant through each runner, read as before: mutate_panel's projwaves-unwritten, mutate_files'
+wavesave-loader-by-name and mutate_vc2 --libm's class-sign, each caught with the line it gave before.
+verify.sh clean, `mutlist images: 15/15` in it; verify_test.sh (verify.sh changed) both cases: a failed auval and an AU publishing other than its mode's parameters each fail the run, for both AUs.
+
 ### A saved project's waves from outside, as the XT would hold what the plugin plays (2026-12-15, v703) {#project-save-played}
 
 **The ask** (the user, "Yes, v703 first", and two choices, 2026-12-15: d-29 "Convert it", d-30 "As Save Wave… does";

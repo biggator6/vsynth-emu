@@ -762,6 +762,18 @@ xt_cosm's check out of XtCosm.cpp v675 (2026-12-07, on claude/v665-cleanup; the 
   (1196 planted, 0 missed, 0 errors) and vc2-mode fast-forwarded to v674 (09a5f34), the tree verify.sh passed at
   v674. The kit's hooks patched on the way, on the user's word: KWB-169 (lesson-checks, a moved line hit twice) and
   KWB-170 (code-shape, template-law, once-only: moved code cut into parts stands), workflow-bugs.md.
+A plant whose run lost its image is an ERROR, not caught, v705 (2026-12-15, on claude/librarian after v703; the
+  user's "Yes, fix it first"; v704 is the vc2-pcm-display session's; HARDWARE_FIRMWARE.md {#images-under-runs}): in
+  v703's plants iCloud deleted firmware/unpacked's rom.2, rom.4 and the disk image mid-run, and mutate_panel counted
+  23 plants caught on "the ROM should load". Each runner now takes the images as they are when it begins
+  (mutlist.image_files: every file in the ROM's folder, with its size and time) and after each plant's run asks
+  whether any went or changed (mutlist.proves_nothing): an ERROR naming them; mutate_panel stops there, run_plants
+  (mutate_files, mutate_vc2, mutate_msm) says ERROR for each such run. Their verdicts out of the loops into
+  mutlist.judged and mutlist.panel_verdict, as they were. Check: mutlist_images_test.py (in verify.sh), red on the old
+  module (0 of 15), 15 of 15 now; one real plant through each runner (mutate_panel, mutate_files, mutate_vc2)
+  caught as before. verify.sh clean (fcheck as baseline; A/B 4/4 identical; every plugintest bit-identical; the
+  editor 8321/8321; project 121/121; mutlist images 15/15; auval 767 and 1333); verify_test.sh
+  both cases. Not pushed.
 A saved project's waves from outside, as the XT would hold what the plugin plays, v703 (2026-12-15, on
   claude/librarian after v610; the user's "Yes, v703 first", d-29 "Convert it", d-30 "As Save Wave… does"; research/
   LIBRARIAN_PLAN.md's risk line on v603; HARDWARE_FIRMWARE.md {#project-save-played}): for Save Project As… and a
