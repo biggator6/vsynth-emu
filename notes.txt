@@ -762,6 +762,18 @@ xt_cosm's check out of XtCosm.cpp v675 (2026-12-07, on claude/v665-cleanup; the 
   (1196 planted, 0 missed, 0 errors) and vc2-mode fast-forwarded to v674 (09a5f34), the tree verify.sh passed at
   v674. The kit's hooks patched on the way, on the user's word: KWB-169 (lesson-checks, a moved line hit twice) and
   KWB-170 (code-shape, template-law, once-only: moved code cut into parts stands), workflow-bugs.md.
+A plant whose run lost its image is an ERROR, not caught, v705 (2026-12-15, on claude/librarian after v703; the
+  user's "Yes, fix it first"; v704 is the vc2-pcm-display session's; HARDWARE_FIRMWARE.md {#images-under-runs}): in
+  v703's plants iCloud deleted firmware/unpacked's rom.2, rom.4 and the disk image mid-run, and mutate_panel counted
+  23 plants caught on "the ROM should load". Each runner now takes the images as they are when it begins
+  (mutlist.image_files: every file in the ROM's folder, with its size and time) and after each plant's run asks
+  whether any went or changed (mutlist.proves_nothing): an ERROR naming them; mutate_panel stops there, run_plants
+  (mutate_files, mutate_vc2, mutate_msm) says ERROR for each such run. Their verdicts out of the loops into
+  mutlist.judged and mutlist.panel_verdict, as they were. Check: mutlist_images_test.py (in verify.sh), red on the old
+  module (0 of 15), 15 of 15 now; one real plant through each runner (mutate_panel, mutate_files, mutate_vc2)
+  caught as before. verify.sh clean (fcheck as baseline; A/B 4/4 identical; every plugintest bit-identical; the
+  editor 8321/8321; project 121/121; mutlist images 15/15; auval 767 and 1333); verify_test.sh
+  both cases. Not pushed.
 The VC-2's PCM display from its wave library, v704 (2026-12-15, on claude/vc2-pcm-display after v610, to land after
   v703; the user's report that OSC 1 said "Its name and picture wait for the VC-2's wave library" on the factory
   patches, and "Yes, after v703"; HARDWARE_FIRMWARE.md {#vc2-pcm-display}): nothing had failed to load: the line was
@@ -782,6 +794,29 @@ The VC-2's PCM display from its wave library, v704 (2026-12-15, on claude/vc2-pc
   --changed none. fcheck as baseline once the worktree had Vsynth_Software linked. verify.sh clean (A/B 4/4
   identical; every plugintest bit-identical; project 100/100; midi 62/62; patch apply 0 failed; auval 767 and 1333).
   Not pushed.
+A saved project's waves from outside, as the XT would hold what the plugin plays, v703 (2026-12-15, on
+  claude/librarian after v610; the user's "Yes, v703 first", d-29 "Convert it", d-30 "As Save Wave… does"; research/
+  LIBRARIAN_PLAN.md's risk line on v603; HARDWARE_FIRMWARE.md {#project-save-played}): for Save Project As… and a
+  patch saved into a project, every zone's PCM OSCs, what plays each wave from outside is read once
+  (PluginPlayedWave; PluginWaveEdits::played, PluginZonePanel::played); a link or a V-Synth wave played as its file
+  (playedAsItsFile) is copied as it is; any other is written by the XT's routines (xtFwWaveFile) with Save Wave's
+  edits (playedWaveEdits, one builder for both, out of PluginWaveSave.cpp), from its file where the XT's loader takes
+  it, else converted from what the plugin plays (playedPcmWav, 16-bit 44.1 kHz PCM), "NNN name.wav". The writes on
+  the encode pool after the patch (PluginWaveEdits::onPool), each slot held while unwritten with no placeholder file;
+  the session's "projectWaves" record, so saved again unchanged no second file, loop moved a new one, another project
+  its own. The report names what the XT writes and what was converted (toImport gone). xtFwWaveFile loads by the
+  loader its file name picks (loaderOfName, shared with xtFwImportWave; it took the .wav loader alone). Check:
+  ProjectSavePlayedTest.cpp (VSynthEmuProjectTest), red first on v610's save (4 of 105), 121 of 121 now; xt_files'
+  import line writes its 20 taken files by xtFwWaveFile with nothing set, 20 of 20 the XT's Import Files; fcheck's
+  baseline that line alone, the other 1112 as they were. On the way: iCloud deleted firmware/unpacked's rom.2, rom.4
+  and the disk image mid-plants (11:36:21, "itemChangedRemotely"); the user restored them; mutate_panel counted 23
+  plants caught on a missing ROM (workflow-bugs.md), all run again. Plants: 19 new panel ones and one files one, 11
+  planted again where their text moved; mutate_panel 81 of 81, mutate_files 58 of 58, 0 errors (two missed at first,
+  caught once the check had the case: a link with its loop moved, a plain file in a project's own folder);
+  mutate_tone and mutate_vc2 --changed HEAD none. verify.sh clean (fcheck as baseline; A/B 4/4 identical; every
+  plugintest bit-identical; the editor 8321/8321; project 121/121; midi 62/62; patch apply 0 failed; release notes
+  0 misses; auval 767 and 1333). Not pushed. Gaps: a link
+  played with the session's edits copied as its link; no case moves another zone's loop; the report's dialog text.
 Import Wave and d-24, v610 (2026-12-15, on claude/librarian after v702; the user's "Yes, v610"; research/
   LIBRARIAN_PLAN.md step 4's last part; HARDWARE_FIRMWARE.md {#import-wave}): XtProjectEdit::importWave
   (XtProjectEditImport.cpp) puts a .wav, .aif/.aiff or .vpw from outside at a number, over or before, its bytes as

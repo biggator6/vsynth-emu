@@ -5,7 +5,9 @@
 // that folder's.  By file name, so by slot; a patch kind by its extension, a V-Synth's p00 or a VC-2's p02.  No firmware.
 #include "PluginMode.h"
 #include <juce_core/juce_core.h>
+#include <cstdint>
 #include <optional>
+#include <vector>
 
 // A mode's patches as the XT keeps them (v659; the first two were UiPatchBox.cpp's): their files' extension, the
 // session's key for the patch browsed, and the project the XT's internal drive holds from the factory, its bank
@@ -39,3 +41,5 @@ std::optional<int> slotOfFile(const juce::File& file);
 juce::File nextSlotFile(const juce::File& folder, const juce::String& name, const juce::String& extension);
 // A patch's or a wave's name from its file's ("002 HouseOfWax" gives "HouseOfWax"; a name with no slot is its own)
 juce::String patchNameOfFile(const juce::File& file);
+// A file's bytes, none if it won't read (v703: a wave a project's save gives the XT, and its check's)
+std::optional<std::vector<uint8_t>> fileBytesOf(const juce::File& file);

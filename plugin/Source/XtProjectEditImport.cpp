@@ -27,9 +27,13 @@ std::optional<std::string> xtImportedWaveFile(int number, const std::string& fil
         return xtCaselessSame(extension, std::string(e.from));
     });
     if (taken == kImportExtensions.end()) return std::nullopt;
-    std::string name = xtLoadedName(path.filename().string());
+    return xtSavedFileName(number, xtImportedWaveName(path.filename().string()), std::string(taken->to));
+}
+
+std::string xtImportedWaveName(const std::string& fileName) {
+    std::string name = xtLoadedName(fileName);
     std::ranges::replace_if(name, [](char c) { return !xtEditSayable(c); }, kNotSayable);
-    return xtSavedFileName(number, name, std::string(taken->to));
+    return name;
 }
 
 bool XtProjectEdit::importWave(const std::vector<uint8_t>& bytes, const std::string& fileName, int to,

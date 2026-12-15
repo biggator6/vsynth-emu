@@ -242,6 +242,7 @@ build(used)
 for kind in sorted({m[4] for m in MUTS}):
     r=run(kind)
     if r.returncode!=0: sys.exit('the unplanted run '+kind+' fails: '+(r.stderr.strip().split('\n')[-1] if r.stderr.strip() else '')[:120])
+images=mutlist.image_files(ROM); gone=None   # v705: the images the runs read, to tell a run that lost one
 for name,path,old,new,kind in MUTS:
     src=Path(path).read_text()
     if old not in src: print('NOTEXT',name); missed+=1; continue
@@ -249,11 +250,11 @@ for name,path,old,new,kind in MUTS:
     try:
         b=build([binary(kind)])
         if 'Built target '+binary(kind) not in b: print('ERROR ',name,b[:200]); missed+=1; continue
-        r=run(kind)
-        if 'ROM rejected' in r.stderr: print('ERROR ',name,'the ROM was rejected, so this proves nothing'); missed+=1
-        elif r.returncode==0: print('MISSED',name); missed+=1
-        else: print('caught',name,r.returncode,(r.stderr.strip().split('\n')[-1] if r.stderr.strip() else r.stdout.strip().split('\n')[-1])[:90])
+        r=run(kind); gone=mutlist.proves_nothing(images,ROM)
+        status,detail=mutlist.panel_verdict(r.returncode,r.stderr,r.stdout,gone); print(status,name,detail)
+        missed+=status!='caught'
     finally:
         Path(path).write_text(src)
+    if gone: print('stopped: every plant after',name,'not run'); break
 print('planted',len(MUTS),'missed',missed)
 build(used)   # each from the sources as they are again

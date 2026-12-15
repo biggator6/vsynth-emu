@@ -84,6 +84,8 @@ bash "$D/env_test.sh" || rc=1
 bash "$D/gitlinks_test.sh" || rc=1
 # checkTest names a test that failed behind a clean last line, and keeps its output (v687)
 bash "$D/checktest_test.sh" || rc=1
+# A plant whose run lost an image the runs read is an ERROR, not caught, in both runners (v705)
+"$PY" -I "$D/mutlist_images_test.py" || rc=1
 # Which build: the script on a repository of its own, then the copies this build made against git
 bash "$D/buildid_test.sh" || rc=1
 [ $BUILT = 1 ] && { bash "$D/buildid.sh" || rc=1; }

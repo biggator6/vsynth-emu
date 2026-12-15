@@ -1,5 +1,7 @@
 // A loaded wave's edits from the WAVE page, as XtSynth plays them (PluginWaveEdit.h, v479)
 #include "PluginWaveEdit.h"
+#include "PluginParamIds.h"
+#include "PluginPlayedWave.h"
 #include "PluginProcessor.h"
 #include "XtPatch.h"
 #include <algorithm>
@@ -20,9 +22,11 @@ float held(const juce::RangedAudioParameter& p, float v) {
 }
 }
 
-int waveLoopFrame(float percent, long frames) {
+int waveLoopFrame(float percent, long frames) { return waveLoopFrameOfShare(percent / kPercent, frames); }
+
+int waveLoopFrameOfShare(float share, long frames) {
     const long last = frames - 1;
-    return (int)std::lround((double)std::clamp(percent / kPercent, 0.0f, 1.0f) * (double)last);
+    return (int)std::lround((double)std::clamp(share, 0.0f, 1.0f) * (double)last);
 }
 
 float waveLoopPercentFor(const juce::RangedAudioParameter& p, int frame, long frames) {
@@ -63,14 +67,30 @@ juce::String waveEditText(const PluginWaveEdit& edit) {
 
 PluginWaveEdit PluginWaveEdits::backward(const VSynthEmuProcessor& p, int osc) {
     const juce::ScopedLock lock(p.bufferLock_);
-    const auto& e = p.wave_[osc].encoded;
-    if (!e || e->bwdMode < 0) return {};
-    return { true, e->bwdMode, e->bwdStart, e->bwdEnd };
+    return waveBackwardOf(p.wave_[osc].encoded.get());
 }
 
 PluginWaveEdit PluginWaveEdits::edit(const VSynthEmuProcessor& p, int osc) {
     const juce::ScopedLock lock(p.bufferLock_);
     return p.wave_[osc].edit;
+}
+
+PluginPlayedWave PluginWaveEdits::played(const VSynthEmuProcessor& p, int osc, long frames) {
+    PluginPlayedWave w;
+    w.file = fileOf(p, osc);
+    w.frames = frames;
+    w.depth = juce::roundToInt(p.raw(Params::oscId(osc, Params::kEncodeDepth)));
+    w.loopStart = p.raw(Params::oscId(osc, Params::kLoopStart)) / kPercent;   // as xtControls reads them
+    w.loopEnd = p.raw(Params::oscId(osc, Params::kLoopEnd)) / kPercent;
+    const juce::ScopedLock lock(p.bufferLock_);
+    const auto& kept = p.wave_[osc];
+    w.edit = kept.edit;
+    w.encoded = kept.encoded;
+    w.ownType = kept.ownType;
+    w.audio = kept.buffer;
+    w.rate = kept.rate;
+    w.bits = kept.bits;
+    return w;
 }
 
 void PluginWaveEdits::setBackward(VSynthEmuProcessor& p, int osc, const PluginWaveEdit& edit) {

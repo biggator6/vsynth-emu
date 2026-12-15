@@ -4889,6 +4889,21 @@ Round-2 recordings.  First build-out after that: real-time granular port
   tests behind them are unread. fcheck's key for xt_files never named the raw files at a project's top, which
   it has read since v488: fixed, with the keys test's fifth step. Save Project As (v603) still tells the user the
   XT must import a plain file itself, where the XT loads it as its own import makes it: proposed as v703.
+- v703 ({#project-save-played}), on the user's "Yes, v703 first" and their two choices (d-29 convert a file the XT
+  refuses; d-30 write each outside wave as Save Wave… does): a saved project's waves from outside are written by the
+  XT's own routines as the plugin plays them, on the encode pool after the patch, and a link or a V-Synth wave played
+  as its file is still copied. The test started red on v610's save (4 of 105). Two things the test itself got wrong
+  on the way, both measured before changing anything: "plays the same" first compared one processor's second note
+  with its first, which differ for the same patch and file, so it is two fresh processors' first notes now; and the
+  record case moved Loop Start to where an earlier case had already left it, as a plain WAV has no loop of its own
+  to reset it. A plant on the record's folder rule would have gone unseen, so a case saves the same wave into a
+  second project. xtFwWaveFile took the .wav loader alone; it now loads by the name it's given, which xt_files'
+  import line checks on its 20 taken files.
+- During v703's plants iCloud deleted the ROM files from firmware/unpacked (a change from the cloud, by the system
+  log), and every later plant read "caught" because its test couldn't load the ROM. I first suspected my own runs and
+  read the code that deletes files before reading the log; the log settled it in one query. The user restored the
+  files and every verdict was run again. v705 ({#images-under-runs}), on the user's "Yes, fix it first": both runners
+  now call a run that lost an image an ERROR. v704 was already the vc2-pcm-display session's, so this took v705.
 - v704 ({#vc2-pcm-display}), in its own worktree beside v703's session: the user saw the VC-2's OSC 1 say its name
   and picture wait for the wave library on the factory patches, as if something hadn't loaded. Nothing had: the
   line was v453's placeholder, a day older than the library's load, and drawn on every PCM face. wlflib.py read the

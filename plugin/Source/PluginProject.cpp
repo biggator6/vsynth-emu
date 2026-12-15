@@ -59,3 +59,10 @@ juce::File nextSlotFile(const juce::File& folder, const juce::String& name, cons
 juce::String patchNameOfFile(const juce::File& file) {
     return juce::String::fromUTF8(xtNameOfFile(file.getFileName().toStdString()).c_str());
 }
+
+std::optional<std::vector<uint8_t>> fileBytesOf(const juce::File& file) {
+    juce::MemoryBlock bytes;
+    if (!file.loadFileAsData(bytes)) return std::nullopt;
+    const auto* data = static_cast<const uint8_t*>(bytes.getData());
+    return std::vector<uint8_t>(data, data + bytes.getSize());
+}

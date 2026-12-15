@@ -9,6 +9,8 @@
 #include "XtFiles.h"
 #include "XtFwEvents.h"
 #include <juce_audio_processors/juce_audio_processors.h>
+#include <atomic>
+#include <functional>
 
 struct PluginWaveEdit {
     bool backward = false;                       // the backward loop is the session's own, not the wave's
@@ -32,6 +34,8 @@ constexpr int kWaveLoopShortest = 16;
 // A loop end in frames from the OSC's Loop Start or End parameter's value (a percent), as XtSynth takes it: the
 // share, read as xtControls does (÷ 100 in single precision), of the last frame, rounded
 int waveLoopFrame(float percent, long frames);
+// The same from the share itself, as the controls hold it (v703: a zone's, which has no parameter)
+int waveLoopFrameOfShare(float share, long frames);
 // The value of a Loop Start or End parameter that gives `frame` back through `p` (as the host's value round trips it)
 // and waveLoopFrame: the nearest float that does.  Every frame of a wave up to 2^23 frames (190 s) has one; past that the
 // shares a float holds near the wave's end are more than a frame apart, and it gives the nearest frame it can
@@ -75,6 +79,7 @@ struct PluginEventsShown {
 
 // What the WAVE page edits of an OSC's wave, through the processor (its friend); the message thread's
 class VSynthEmuProcessor;
+struct PluginPlayedWave;
 struct PluginWaveEdits {
     // The backward loop as the synth plays it: the session's edit, the wave's own, or none (the forward loop's)
     static PluginWaveEdit backward(const VSynthEmuProcessor& p, int osc);
@@ -115,7 +120,13 @@ struct PluginWaveEdits {
     // as, at the OSC's Encode Depth, with the event edits) by rom.2's Encode EXECUTE; on the encode pool, the status
     // saying what came of it.  Refused with no file to save from
     static void save(VSynthEmuProcessor& p, int osc, const juce::File& to);
+    // v703: waves the XT writes as save writes one, for a project's save (PluginProjectWaves.h): `job` on the encode
+    // pool, the status line saying `status` first and what the job gives back after (nothing for a job stopped)
+    static void onPool(VSynthEmuProcessor& p, const juce::String& status,
+                       std::function<juce::String(const std::atomic<bool>& stop)> job);
     static juce::File fileOf(const VSynthEmuProcessor& p, int osc);   // the file it saves from, as the session keeps it
+    // v703: what plays the panel's OSC `osc` (PluginPlayedWave.h), its loops in `frames`, the frames it plays
+    static PluginPlayedWave played(const VSynthEmuProcessor& p, int osc, long frames);
     // v678: the file Save Wave… offers for a wave saved from `from`: a file at a slot (a project's wave) its folder's
     // next free slot, named for it with " edit", so it is the original's slot no more; any other " edit" beside it
     static juce::File offered(const juce::File& from);

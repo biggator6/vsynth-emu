@@ -59,6 +59,63 @@ def plants(path, names, runner, defaults=()):
     return [m for m in found if m[0] in names]
 
 
+def _stamp(path):
+    """A file's size and time, or None once it has gone (between the folder's listing and its read)"""
+    try:
+        s = path.stat()
+    except FileNotFoundError:
+        return None
+    return s.st_size, s.st_mtime_ns
+
+
+def image_files(rom=None):
+    """The images the harnesses and tests read, as they are now (v705): every file in the ROM's folder (env.sh's ROM,
+    firmware/unpacked's rom.2 by default, rom.4 and the disk image beside it), each with its size and time"""
+    folder = Path(rom or os.environ.get('ROM') or REPO / 'firmware/unpacked/V-SynthXT.rom.2.bin').parent
+    stamps = {p.name: _stamp(p) for p in folder.iterdir() if p.is_file()} if folder.is_dir() else {}
+    return {name: stamp for name, stamp in stamps.items() if stamp is not None}
+
+
+def proves_nothing(before, rom=None):
+    """Why a run since `before` (image_files') proves nothing about its plant (v705): the images that went or changed
+    under it, as iCloud took the ROM mid-run once (2026-12-15, workflow-bugs.md); None while each is as it was.  A file
+    new beside them is none of the images the run began with."""
+    now = image_files(rom)
+    changed = sorted(name for name, stamp in before.items() if now.get(name) != stamp)
+    return 'the images ' + ', '.join(changed) + ' went or changed under the run' if changed else None
+
+
+def judged(out, name, total, gone):
+    """A run_plants plant's verdict (status, detail) from what mutate.sh said (out of run_plants' run, v705): ERROR
+    when the images went or changed under it (gone, proves_nothing's), when the old text is no longer in the source or
+    the run never started (judged on what mutate.sh said before the run, so a harness's own line can't read as one);
+    caught with a total above 0 or with none ("stopped"); MISSED at 0"""
+    if gone:
+        return 'ERROR  ', gone
+    last = (out.strip().splitlines() or [''])[-1][:110]
+    before, started, _ = out.partition('== ' + name + '\n')   # the plant and its build, before the run
+    if not started or 'not in' in before or ' error' in before:
+        return 'ERROR  ', last
+    found = total.search(out)
+    if not found:
+        return 'caught ', 'stopped: ' + last
+    return ('caught ', last) if int(found.group(1)) else ('MISSED ', '')
+
+
+def panel_verdict(code, err, out, gone):
+    """mutate_panel's verdict (status, detail) on a plant's run, from its exit status and what it said (out of its
+    loop, v705): ERROR when the images went or changed under it (gone) or the processor rejected the ROM, MISSED when
+    the run passed, else caught with the status and the run's last line"""
+    if gone:
+        return 'ERROR ', gone + ', so this proves nothing'
+    if 'ROM rejected' in err:
+        return 'ERROR ', 'the ROM was rejected, so this proves nothing'
+    if code == 0:
+        return 'MISSED', ''
+    last = err.strip().split('\n')[-1] if err.strip() else out.strip().split('\n')[-1]
+    return 'caught', f'{code} {last[:90]}'
+
+
 @dataclass(frozen=True)
 class Harness:
     """A runner's harness: the runner's name, the harness that says "<harness>: N different", its list of
@@ -85,6 +142,7 @@ def run_plants(h, names, cases):
     seed the list uses.  The exit status."""
     muts = plants(HERE / h.listing, names, h.runner, h.defaults)
     total = re.compile(rf'^{h.harness}: (\d+) different', re.M)
+    images = image_files()   # v705: the images every run reads, as they were, to tell a run that lost one
 
     def run(name, old, new, port, seed):
         """Its verdict: (status, detail)"""
@@ -96,15 +154,9 @@ def run_plants(h, names, cases):
         except subprocess.TimeoutExpired:   # it hung: the whole group goes, or the binary would run on
             os.killpg(p.pid, signal.SIGKILL)
             p.communicate()
-            return 'caught ', 'stopped: it hung'
-        last = (out.strip().splitlines() or [''])[-1][:110]
-        before, started, _ = out.partition('== ' + name + '\n')   # the plant and its build, before the run
-        if not started or 'not in' in before or ' error' in before:
-            return 'ERROR  ', last
-        found = total.search(out)
-        if not found:
-            return 'caught ', 'stopped: ' + last
-        return ('caught ', last) if int(found.group(1)) else ('MISSED ', '')
+            gone = proves_nothing(images)
+            return ('ERROR  ', gone) if gone else ('caught ', 'stopped: it hung')
+        return judged(out, name, total, proves_nothing(images))
 
     # With nothing planted, which also builds the shared objects.  If one of these fails, every plant's would, and
     # would read as caught.
