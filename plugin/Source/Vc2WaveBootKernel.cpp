@@ -41,6 +41,7 @@ constexpr Way kWays[] = {
     { 0x88008f20, &Kernel::readFolder, 0 },       // (0x89336a40)
     { 0x88008f30, &Kernel::rewindFolder, 0 },     // (0x89336a90)
     { 0x88008f40, &Kernel::seekFolder, 0 },       // (0x89336ae0)
+    { 0x88008cd0, &Kernel::folderPath, 0 },       // (rom.2's 0x89486920, v608)
     { 0x88008f70, &Kernel::fstat, 0 },            // (0x89336c10)
     { 0x88008f80, &Kernel::open, 0 },             // (0x89336c60)
     { 0x88008fa0, &Kernel::close, 0 },            // (0x89336ca0)
@@ -73,12 +74,16 @@ void withOpen(Open& open, Sh4& c, uint32_t none, Use use) {
     use(f->second);
 }
 
-// A file or folder found, kept open under the next handle, which is given back; `failed` when none was found
-template <class Open, class Item>
-void keep(Open& open, uint32_t& next, Sh4& c, bool found, Item item, uint32_t failed) {
+// A file or folder found, kept open under the lowest handle from 1 not open, which is given back; `failed` when none
+// was found.  The lowest, not the next (v608): rom.2's file wrappers send handles 100 and 200 to its Z: and V: drives
+// (0x89484820 …), so the kernel's never reach them, and its project load opens a file a wave, 219 in the image's
+// Internal.prj, each closed before the next
+template <class Open, class Item> void keep(Open& open, Sh4& c, bool found, Item item, uint32_t failed) {
     if (!found) return c.ret(failed);
-    open[next] = std::move(item);
-    c.ret(next++);
+    uint32_t handle = 1;
+    while (open.contains(handle)) ++handle;
+    open[handle] = std::move(item);
+    c.ret(handle);
 }
 
 // r4's file or folder closed
@@ -115,7 +120,7 @@ void Kernel::open(Sh4& c) {
     if (c.r[5] != kReading) refused = "a write to " + path;
     File f;
     const bool found = c.r[5] == kReading && files.file(path, f.bytes);
-    keep(openFiles, nextFile, c, found, std::move(f), kNone);
+    keep(openFiles, c, found, std::move(f), kNone);
 }
 
 void Kernel::close(Sh4& c) { shut(openFiles, c); }
@@ -130,11 +135,17 @@ void Kernel::read(Sh4& c) {
     });
 }
 
-void Kernel::seek(Sh4& c) {   // whence 0 from the start, 1 from here, 2 from the end; any other refused
+// Whence 0 from the start, 1 from here, 2 from the end, any other refused; the new place given back, kept within the
+// file, as rom.2's Z: and V: drives give it (0x8948b1a0, 0x8948c7d0) and its readers compare it (0x89490430's patch
+// read).  v608: it gave 0, which rom.4's loaders' seeks to the start also read
+void Kernel::seek(Sh4& c) {
     withOpen(openFiles, c, kNone, [&c](File& file) {
-        const uint32_t from[] = { 0, file.at, (uint32_t)file.bytes.size(), file.at };
-        file.at = from[std::min<uint32_t>(c.r[6], 3)] + (c.r[6] > 2 ? 0 : c.r[5]);
-        c.ret(c.r[6] > 2 ? kNone : 0);
+        if (c.r[6] > 2) return c.ret(kNone);
+        const auto size = static_cast<int64_t>(file.bytes.size());
+        const int64_t from[] = { 0, file.at, size };
+        const int64_t to = std::clamp<int64_t>(from[c.r[6]] + static_cast<int32_t>(c.r[5]), 0, size);
+        file.at = static_cast<uint32_t>(to);
+        c.ret(file.at);
     });
 }
 
@@ -161,8 +172,9 @@ void Kernel::mapped(Sh4& c) {
 
 void Kernel::openFolder(Sh4& c) {
     Folder f;
-    const bool found = files.folder(text(c, c.r[4], kPathMost), f.entries);
-    keep(folders, nextFolder, c, found, std::move(f), 0);
+    f.path = text(c, c.r[4], kPathMost);
+    const bool found = files.folder(f.path, f.entries);
+    keep(folders, c, found, std::move(f), 0);
 }
 
 void Kernel::closeFolder(Sh4& c) { shut(folders, c); }
@@ -184,6 +196,13 @@ void Kernel::readFolder(Sh4& c) {
 void Kernel::rewindFolder(Sh4& c) { placeAt(folders, c, 0); }
 
 void Kernel::seekFolder(Sh4& c) { placeAt(folders, c, c.r[5]); }
+
+void Kernel::folderPath(Sh4& c) {
+    withOpen(folders, c, 0, [&c](const Folder& f) {
+        c.write(kFolderPathAt, f.path.c_str(), f.path.size() + 1);
+        c.ret(kFolderPathAt);
+    });
+}
 
 void Kernel::statEntry(Sh4& c) {
     withOpen(folders, c, kNone, [&c](Folder& f) {

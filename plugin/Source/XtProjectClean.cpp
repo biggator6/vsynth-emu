@@ -44,8 +44,7 @@ std::vector<XtCleanHeld> xtCleanHeld(const XtProject& project) {
     return held;
 }
 
-std::optional<std::vector<std::vector<uint8_t>>> xtCleanBank(const XtProjectSource& source, const XtProject& project,
-                                                             std::string* why) {
+std::optional<std::vector<uint8_t>> xtEmptyBankStore(std::string* why) {
     static const uint8_t kNone = 0;
     std::vector<uint8_t> empty;
     if (!xtFwPatchStore(&kNone, 0, empty)) {
@@ -53,10 +52,17 @@ std::optional<std::vector<std::vector<uint8_t>>> xtCleanBank(const XtProjectSour
         return std::nullopt;
     }
     empty.front() = kEmptyState;
+    return empty;
+}
+
+std::optional<std::vector<std::vector<uint8_t>>> xtCleanBank(const XtProjectSource& source, const XtProject& project,
+                                                             std::string* why) {
+    const auto empty = xtEmptyBankStore(why);
+    if (!empty) return std::nullopt;
     std::vector<std::vector<uint8_t>> bank;
     for (int n = 1; n <= kXtProjectPatches; ++n) {
         if (!xtProjectPatchAt(project, n)) {
-            bank.push_back(empty);
+            bank.push_back(*empty);
             continue;
         }
         auto store = xtProjectStoreAt(source, project, n, why);

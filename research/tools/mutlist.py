@@ -58,15 +58,17 @@ def plants(path, names, runner, defaults=()):
 class Harness:
     """A runner's harness: the runner's name, the harness that says "<harness>: N different", its list of
     plants, the port and seed a plant has when its line gives none, the harness's switch to stop at its first
-    case that differs, and whether its ports' builds share objects kept between runs (then the runs with nothing
+    case that differs, whether its ports' builds share objects kept between runs (then the runs with nothing
     planted go one at a time, the first building them; xt_files' ports build from the sources, so theirs go together,
-    v701)"""
+    v701), and the seconds a run may take before it counts as hung (MUT_TIMEOUT when set; v608: xt_files' whole run
+    reached 118 s alone, past 300 s six at a time)"""
     runner: str
     harness: str
     listing: str
     defaults: tuple
     stop: str = ''
     shared_objects: bool = True
+    timeout: int = 300
 
 
 def run_plants(h, names, cases):
@@ -85,7 +87,7 @@ def run_plants(h, names, cases):
         p = subprocess.Popen(['bash', str(HERE / 'mutate.sh'), name, old, new, cases], env=env, stdout=subprocess.PIPE,
                              stderr=subprocess.STDOUT, text=True, start_new_session=True)
         try:
-            out, _ = p.communicate(timeout=int(os.environ.get('MUT_TIMEOUT', '300')))
+            out, _ = p.communicate(timeout=int(os.environ.get('MUT_TIMEOUT', str(h.timeout))))
         except subprocess.TimeoutExpired:   # it hung: the whole group goes, or the binary would run on
             os.killpg(p.pid, signal.SIGKILL)
             p.communicate()

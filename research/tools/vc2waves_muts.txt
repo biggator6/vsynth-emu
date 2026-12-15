@@ -155,11 +155,15 @@ kernel-no-alloc-lock|    { 0x88008110, nullptr, 0 },                   // the al
 kernel-no-compare|    { 0x880089e0, &Kernel::compare, 0 },          // (0x8933a7e0)\n|    { 0x880089e0, nullptr, 0 },\n|vc2wavekernel
 kernel-no-fstat|    { 0x88008f70, &Kernel::fstat, 0 },            // (0x89336c10)\n||vc2wavekernel
 kernel-open-mode|    if (c.r[5] != kReading) refused = "a write to " + path;|    if (c.r[5] == kReading) refused = "a write to " + path;|vc2wavekernel
-kernel-open-none|    keep(openFiles, nextFile, c, found, std::move(f), kNone);|    keep(openFiles, nextFile, c, found, std::move(f), 0);|vc2wavekernel
+kernel-open-none|    keep(openFiles, c, found, std::move(f), kNone);|    keep(openFiles, c, found, std::move(f), 0);|vc2wavekernel
 kernel-read-stays|        file.at = (uint32_t)from + n;|        file.at = (uint32_t)from;|vc2wavekernel
 kernel-read-short|        const auto n = (uint32_t)std::min<size_t>(c.r[6], file.bytes.size() - from);|        const auto n = (uint32_t)std::min<size_t>(c.r[6] / 2, file.bytes.size() - from);|vc2wavekernel
-kernel-seek-offset|        file.at = from[std::min<uint32_t>(c.r[6], 3)] + (c.r[6] > 2 ? 0 : c.r[5]);|        file.at = from[std::min<uint32_t>(c.r[6], 3)] + (c.r[6] > 2 ? 0 : c.r[5] + 1);|vc2wavekernel
-kernel-fstat-size|        c.wr32(c.r[5] + kSizeAt, (uint32_t)file.bytes.size());|        c.wr32(c.r[5] + kSizeAt, (uint32_t)file.bytes.size() - 1);|vc2wavekernel
+kernel-seek-offset|from[c.r[6]] + static_cast<int32_t>(c.r[5]), 0, size);|from[c.r[6]] + static_cast<int32_t>(c.r[5]) + 1, 0, size);|vc2wavekernel
+# kernel-fstat-size, v608: half the size, where it was one short. One short (or one over) is seen by neither rom.4's
+# boot load nor rom.2's project load (measured: 0 different under xt_vc2waves and xt_files); it was caught before
+# only because the kernel's seek gave 0, so a loader's step back (seek 0 from here, then that less 1 from the start)
+# landed at -1 [gap: HARDWARE_FIRMWARE.md {#project-load}]
+kernel-fstat-size|        c.wr32(c.r[5] + kSizeAt, (uint32_t)file.bytes.size());|        c.wr32(c.r[5] + kSizeAt, (uint32_t)file.bytes.size() / 2);|vc2wavekernel
 kernel-mapped-place|            c.write(nextMapped, file.bytes.data(), file.bytes.size());|            c.write(nextMapped + 4, file.bytes.data(), file.bytes.size());|vc2wavekernel
 kernel-mapped-none|        c.ret(file.mapped);|        c.ret(0);|vc2wavekernel
 kernel-entry-place|        c.wr32(kEntryAt + kPlaceAt, f.at++);|        c.wr32(kEntryAt + kPlaceAt, ++f.at);|vc2wavekernel

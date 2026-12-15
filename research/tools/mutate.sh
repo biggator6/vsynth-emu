@@ -41,9 +41,9 @@ source "$(dirname "$0")/env.sh"
 N=$1; O=$2; W=$3; C=${4:-100}; P=${5:-.}
 IMAGE="$ROM"   # what the planted binary runs on: rom.2, but rom.4 for PORT=vc2params (v199) and vc2in (v208)
 S="$REPO/plugin/Source"; M="$WORK/mut"; mkdir -p "$M"
-# The ports that plant in one of xt_files' own files, besides PORT=files (and filesfw, XtFirmware's routines for them)
-FILEPORTS="wavefile|diskimage|patchstore|presetwaves|patchsave|patchinit|wavesave|fileout|waveload|project|import"
-FILEPORTS+="|fwimport|clean|fwclean|fwsave|projectnames"   # fwsave: XtFwSave.cpp, projectnames: XtProjectNames.cpp (v607)
+# The ports that plant in one of xt_files' own files, besides PORT=files (and filesfw, XtFirmware's routines for them):
+# FILEPORTS and filePort, each port's file (mutate_fileports.sh, moved out as a table, v608)
+source "$(dirname "$0")/mutate_fileports.sh"
 # xt_files' own sources, build_lists.sh's VF, the one list build.sh builds it from (v606: both these ports take it)
 vfList() { (cd "$S" && . "$REPO/research/tools/build_lists.sh" && echo "${VF[@]}"); }
 source "$(dirname "$0")/objects.sh"   # keptObject: the fx ports' objects, by their source and every header
@@ -145,28 +145,9 @@ elif [ "$PORT" = enc ]; then       # XtSoloEncoder, on the xt_enc waves of fchec
     L=("$S/XtSoloEncoderCheck.cpp" "$S/XtFirmware.cpp" "$S/XtMultiBandPlayer.cpp" "$S/XtSoloVoice.cpp")   # its check, v670
     L+=("$S/Sh4Interp.cpp")
 elif [[ "$PORT" =~ ^(files|$FILEPORTS)$ ]]; then
-    # XtFiles, or with PORT=wavefile XtWaveFile (a wave's chunks), with PORT=diskimage XtDiskImage (the firmware's disk
-    # image), with PORT=patchstore XtPatchStore (the store's layout), against fcheck's baseline of xt_files; [cases] is
-    # not used.  The others, xt_files' checks among them, are built as they are.
-    case "$PORT" in
-        wavefile) F=XtWaveFile.cpp ;;
-        diskimage) F=XtDiskImage.cpp ;;
-        patchstore) F=XtPatchStore.cpp ;;
-        presetwaves) F=XtPresetWaves.cpp ;;
-        patchsave) F=XtFwPatchFile.cpp ;;
-        patchinit) F=XtFwPatchInit.cpp ;;
-        wavesave) F=XtFwWaveFile.cpp ;;
-        fileout) F=XtFwFileOut.cpp ;;
-        waveload) F=XtFwWaveLoad.cpp ;;
-        project) F=XtProject.cpp ;;
-        import) F=XtProjectImport.cpp ;;
-        fwimport) F=XtFwImport.cpp ;;
-        clean) F=XtProjectClean.cpp ;;
-        fwclean) F=XtFwClean.cpp ;;
-        fwsave) F=XtFwSave.cpp ;;   # the project save after Clean Project (v607)
-        projectnames) F=XtProjectNames.cpp ;;   # a project's file names, out of XtProject.cpp (v607)
-        *) F=XtFiles.cpp ;;
-    esac
+    # XtFiles, or the port's file (filePort), against fcheck's baseline of xt_files; [cases] is not used.  The others,
+    # xt_files' checks among them, are built as they are.
+    F=$(filePort "$PORT")
     D=XT_FILES_MAIN
     L=()
     for f in $(vfList); do

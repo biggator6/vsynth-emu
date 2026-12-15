@@ -761,6 +761,12 @@ clean files image Internal.prj, keeping both: 512 patch files (0 names, 0 files 
 clean files image Internal.prj with every fifth patch out, keeping neither: 410 patch files (0 names, 0 files unlike the plan's, 0 too many or few), 206 wave files (0 names unlike the plan's), 3 .s00 files (0 unlike), 0 wave names (0 unlike the model's), 0 failed; hash d6b0326ef24769f3
 clean files Emu_test.prj, keeping both: 263 patch files (0 names, 0 files unlike the plan's, 0 too many or few), 79 wave files (0 names unlike the plan's), 3 .s00 files (0 unlike), 12 wave names (0 unlike the model's), 0 failed; hash e17f2abed0d3d07f
 clean files Emu_test.prj with every fifth patch out, keeping neither: 211 patch files (0 names, 0 files unlike the plan's, 0 too many or few), 41 wave files (0 names unlike the plan's), 3 .s00 files (0 unlike), 0 wave names (0 unlike the model's), 0 failed; hash 6bb58291e55410e2
+project load image Internal.prj: 512 patch files (0 names, 0 files unlike the model's, 0 numbers held by one alone), 224 wave files (0 names unlike the model's, 0 numbers held by one alone), 0 failed; hash 336aa4605528b64b
+project load image Internal.prj renamed: 508 patch files (0 names, 0 files unlike the model's, 0 numbers held by one alone), 224 wave files (0 names unlike the model's, 0 numbers held by one alone), 0 failed; hash 6af2d5b089efc961
+project load Emu_test.prj: refused at Wave\391 erase_crashe 2.wav (-36), as the model says
+project load Emu_test.prj without its empty files: 263 patch files (0 names, 0 files unlike the model's, 0 numbers held by one alone), 79 wave files (0 names unlike the model's, 0 numbers held by one alone), 0 failed; hash 90c96cbe73998895
+project load Emu_test.prj renamed: refused at Wave\006 !empty.wav (-36), as the model says
+project load Emu_test.prj renamed without its empty files: 259 patch files (0 names, 0 files unlike the model's, 0 numbers held by one alone), 79 wave files (0 names unlike the model's, 0 numbers held by one alone), 0 failed; hash 0a11f1c3c6f096e3
 == xt_arp
 presets: 117 cases, 646719 operations, 10790 messages, 10717 states, 0 different
 random: 1000 cases, 4537707 operations, 224687 messages, 110830 states, 0 different

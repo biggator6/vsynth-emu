@@ -157,7 +157,7 @@ int checkClean(const std::string& name, const XtProjectSource& source, const XtP
 
 // Each setting's clean of one project, read with its references; and of the same with gaps
 int checkCleans(const std::string& name, const XtProjectSource& source) {
-    const XtWithGaps gapped(source);
+    const XtLeavingOut gapped = xtWithGaps(source);
     const std::pair<std::string, const XtProjectSource*> cases[] = {
         { name, &source },
         { name + " with every fifth patch out", &gapped },

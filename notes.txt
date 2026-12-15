@@ -762,6 +762,36 @@ xt_cosm's check out of XtCosm.cpp v675 (2026-12-07, on claude/v665-cleanup; the 
   (1196 planted, 0 missed, 0 errors) and vc2-mode fast-forwarded to v674 (09a5f34), the tree verify.sh passed at
   v674. The kit's hooks patched on the way, on the user's word: KWB-169 (lesson-checks, a moved line hit twice) and
   KWB-170 (code-shape, template-law, once-only: moved code cut into parts stands), workflow-bugs.md.
+A project loaded by rom.2's own project load, v608 (2026-12-14, on claude/librarian after v607; the user's "continue
+  steps as long as tests come back clean", step 4 of research/LIBRARIAN_PLAN.md, its first part; HARDWARE_FIRMWARE.md
+  {#project-load}): the load (0x8948d310) makes three folder walks, the Wave folder's .w00 links (0x89496c40), its
+  .wav, .aif and .vpw (0x89496e30) and the Patch folder (0x894906f0), each by rom.2's own sorted folder list (records
+  of 16 characters of the name, a long one cut to its first 7, "..", its last 7, then the extension). XtFwLoad runs
+  the walks in the interpreter after the lists' two static initializers (0x8949d370, 0x8949d840), the bank's 512
+  numbers empty, the kernel answering from the project's folders (ProjectDrive over an XtProjectSource), and reads
+  what the XT then holds back by v607's save on the same machine; a walk that answers other than 1 gives where it
+  stopped. The kernel's answers (Vc2WaveBoot::Kernel, rom.4's boot load's, as it was there): the lowest free handle
+  (rom.2 sends 100 and 200 to its own drives), a seek's new place (the patch read compares it; with 0 no patch
+  loaded), a folder's path (0x88008cd0). The model, changed on purpose, no baseline line moved: a number's files in the
+  load's order (a .w00 first, then xtListsBefore); xtLoadedName, a loaded patch's and a .wav record's name, the 12
+  characters past the number cut at the last '.' (0x8948f820, 0x89493840; v607's rule withdrawn in place for a long
+  dotted name); a .w00 under 4 bytes held nameless (XtWaveKind::empty, the link loader answering 1 at 0x89494f24);
+  xtProjectLoadRefused, the first empty file first at its number but for a .w00. Emu_test.prj's nine empty iCloud
+  copies end the XT's load at "391 erase_crashe 2.wav". XtLeavingOut (XtProjectCheck.h) made one template of v607's
+  XtWithGaps and the empty waves' source; XtCheckTally the checks' tally; xtEmptyBankStore and xtfw::makeStore out for
+  their second callers; mutate.sh's case on PORT moved into mutate_fileports.sh as a table. Check: xt_files' 6 project
+  load lines (XtProjectLoadCheck.cpp): the image's Internal.prj and Emu_test.prj, each as it is and renamed at the
+  rules' edges (XtProjectRenamed, 26 edits), what the XT holds against the model, every count 0 (Internal 512 patch
+  files and 224 waves, renamed 508 and 224; Emu_test refused at its first empty copy as the model says, 263 and 79
+  without them; renamed refused at "006 !empty.wav", 259 and 79). The walks' steps measured (283 M the most), so a
+  walk is given 4e9; the check 18 s. fcheck's baseline: the 6 new lines, the other 1093 as they were. Plants:
+  mutate_files on every changed port 74 of 74 caught, 0 errors, 43 min (20 new: fwload-, bootkernel-,
+  projectnames-, project-, clean-empty-state), after each harness got its own timeout (xt_files' 900 s: its whole run
+  118 s alone passed 300 s seven at once); mutate_vc2 --waves --changed 20 of 20, kernel-fstat-size now half the size
+  (one short was caught at v503 only through the seek's old 0, and neither load sees a size one off [gap]);
+  mutate_tone --changed none. verify.sh clean (fcheck as baseline; A/B 4/4 identical; every plugintest
+  bit-identical; the editor 8321/8321; project 100/100; midi 62/62; patch apply 0 failed; release notes 0 misses;
+  auval 767 and 1333).
 A cleaned project's files as rom.2's save writes them, v607 (2026-12-14, on claude/librarian after v701; the user's
   "continue steps as long as tests come back clean", step 3 of research/LIBRARIAN_PLAN.md; HARDWARE_FIRMWARE.md
   {#clean-files}): after the clean the task empties the project's folder and saves it again (0x8948db30): the three

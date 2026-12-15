@@ -24,6 +24,16 @@ std::string xtNameOfFile(const std::string& fileName);
 // And the other way (v605): number `slot`'s file of `name` and `extension` (with its dot), "002 HouseOfWax.p00";
 // PluginProject's nextSlotFile names its file by it
 std::string xtSlotFileName(int slot, const std::string& name, const std::string& extension);
+// [FW] Whether file `a` comes before file `b` in rom.2's folder list (0x8949cd50, v608): by the part of the name before
+// its last '.' as the list keeps it, then the part after, each without case; files whose kept names are alike keep
+// their folder's order.  So of two files at one number the load takes the first in this order.
+bool xtListsBefore(const std::string& a, const std::string& b);
+// [FW] The name rom.2's project load gives what it reads from file `fileName`, a patch whatever name its store holds
+// (0x8948f820) and a .wav's record (0x89493840, the .wav loader's): the 12 characters past its number and the ' ' or
+// '_' after it (the name's own first 12 where it has none), cut at the last '.' among them (v608; so a long name's
+// extension goes, and with it any dot past it: "002 dots.in.name.wav" is "dots.in", which v607's rule, the name less
+// its extension then 12 characters, gave as "dots.in.name")
+std::string xtLoadedName(const std::string& fileName);
 // [FW] The file rom.2's project save names for number `slot` (0x89497670 a wave's, 0x8948ff90 a patch's): "%03d %s.%s"
 // with the name, a record's (XtProjectWave::record) or a patch's (xtPatchName), 12 characters at most as the save
 // copies it,
@@ -50,7 +60,9 @@ struct XtProjectPatch {
 };
 // What a wave's file is: an XT wave (a .wav with the V-Synth's chunks), a link to a preset wave (.w00), a .vpw, or plain
 // audio (a .wav without them, an .aif or .aiff), which the XT's project load reads by the same loaders (0x89496e30)
-enum class XtWaveKind { xt, link, vpw, plain };
+// (empty, v608: a .w00 too short to hold a chunk, which the XT holds as a record with no link and no name, a .wav when
+// saved)
+enum class XtWaveKind { xt, link, vpw, plain, empty };
 struct XtProjectWave {
     int slot = 0;
     std::string file, name;         // its file's name in Wave, and that name past its number
@@ -101,10 +113,17 @@ bool xtProjectReadRefs(const XtProjectSource& source, XtProjectPatch& patch, std
 int xtProjectReadAllRefs(const XtProjectSource& source, XtProject& project);
 // The patches that play wave `slot`, by number, each once
 std::vector<int> xtProjectPlayers(const XtProject& project, int slot);
-// A number's wave file, or patch file (v605), the first of two (a wave's the first that isn't empty, v607); nullptr for
-// an empty number
+// A number's wave file, or patch file (v605), the first of two as the load meets them (v608: a .w00 before the other
+// kinds, the links' walk being first, then xtListsBefore's order), a wave's the first that doesn't end the load (v607:
+// the one the XT holds if its load goes on; xtProjectLoadRefused says if it doesn't); nullptr for an empty number
 const XtProjectWave* xtProjectWaveAt(const XtProject& project, int slot);
 const XtProjectPatch* xtProjectPatchAt(const XtProject& project, int slot);
+// [FW] The wave file rom.2's project load stops at (v608): the first by number of the empty files first at their
+// number, but for a .w00, which the XT holds (XtWaveKind::empty).  The .wav loader refuses a file of no bytes (-36,
+// measured on Emu_test.prj's empty copies), and a refusal ends the load.  None for a project it loads whole as far as
+// the model can tell ([gap] an empty .aif's and .vpw's answers aren't measured, nor a .w00's of 4 bytes or more that
+// isn't a link, nor any other fault of a file).
+std::optional<std::string> xtProjectLoadRefused(const XtProject& project);
 // The store of the patch at `slot` (its first file) as the firmware reads it (xtPatchRead): none (and why) for a number
 // with no patch or a file that isn't one (v606, out of the import's plan for the clean's)
 std::optional<std::vector<uint8_t>> xtProjectStoreAt(const XtProjectSource& source, const XtProject& project, int slot,

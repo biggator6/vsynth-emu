@@ -178,13 +178,13 @@ clean-origin-from|plan.patches.push_back({ origin[at(n)], n,|plan.patches.push_b
 clean-origin-copy|origin[at(c.to)] = origin[at(c.from)];|origin[at(c.to)] = origin[at(c.to)];|clean
 clean-wave-from|plan.waves.push_back({ n, to,|plan.waves.push_back({ to, to,|clean
 clean-deleted|plan.deleted = cleaned.deleted;|plan.deleted = {};|clean
-clean-bank-empty|bank.push_back(empty);|bank.push_back(std::vector<uint8_t>(empty.size(), 0));|clean
+clean-bank-empty|bank.push_back(*empty);|bank.push_back(std::vector<uint8_t>(empty->size(), 0));|clean
 project-store-at|const std::vector<uint8_t> bytes = source.read("Patch", patch->file);\n    XtPatchFile read;|const std::vector<uint8_t> bytes = source.read("Wave", patch->file);\n    XtPatchFile read;|project
 fwsave-trim|        while (end > s.r[4] && s.rd8(end - 1) == ' ') s.wr8(--end, 0);|        ;|fwsave
 fwsave-on-medium|    c.wr8(kOnMedium, 1);|    c.wr8(kOnMedium, 0);|fwsave
 fwsave-link-loader|{ ".w00", xtfw::kLinkLoader }|{ ".w00", xtfw::kWavLoader }|fwsave
 fwsave-wave-key|xtfw::loadIntoStore(c, in, xtfw::waveKey(slot), why)|xtfw::loadIntoStore(c, in, xtfw::waveKey(slot + 1), why)|fwsave
-fwsave-folder|    const std::string prefix = std::string(kProjectPath) + std::string(folder);|    const std::string prefix = std::string(kProjectPath);|fwsave
+fwsave-folder|    const std::string prefix = std::string(kXtFwProjectPath) + std::string(folder);|    const std::string prefix = std::string(kXtFwProjectPath);|fwsave
 fwsave-system-reader|{ 0x897a7da0, 0x89979dc0, 0x89493100, 0x894934d0 }|{ 0x897a7da0, 0x89979dc0, 0x89492190, 0x894934d0 }|fwsave
 fileout-each-open|        files.push_back({ machineText(s, s.r[4]), {}, false });|        if (files.empty()) files.push_back({ machineText(s, s.r[4]), {}, false });|fileout
 fileout-path|machineText(s, s.r[4]), {}, false|machineText(s, s.r[4] + 1), {}, false|fileout
@@ -195,10 +195,29 @@ projectnames-slot-underscore|(stem[digits] != ' ' && stem[digits] != '_')|stem[d
 project-saved-trim|    while (!kept.empty() && kept.back() == ' ') kept.pop_back();|    ;|projectnames
 project-saved-empty|kept.empty() ? numbered.substr(0, kXtSlotDigits) + "_." + extension|kept.empty() ? numbered + "." + extension|projectnames
 project-link-record|        wave.record = link->name.substr(0, kXtRecordChars);|        ;|project
-project-record-file|        wave.record = xtNameOfFile(e.name).substr(0, kXtRecordChars);|        wave.record = e.name;|project
-project-record-chars|xtNameOfFile(e.name).substr(0, kXtRecordChars);|xtNameOfFile(e.name);|project
-project-wave-at-empty|return w.slot == slot && w.bytes > 0;|return w.slot == slot;|project
+project-record-file|        wave.record = xtLoadedName(e.name);|        wave.record = e.name;|project
+project-wave-at-empty|return w.slot == slot && !endsTheLoad(w);|return w.slot == slot;|project
 clean-link-ext|file->kind == XtWaveKind::link ? kLinkExtension : kUserExtension|file->kind == XtWaveKind::link ? kUserExtension : kLinkExtension|clean
 clean-patch-name|xtSavedFileName(n, from ? from->name : "", kPatchExtension)|xtSavedFileName(origin[at(n)], from ? from->name : "", kPatchExtension)|clean
 clean-wave-to|xtSavedFileName(to, file->record, extension)|xtSavedFileName(n, file->record, extension)|clean
 clean-system|return std::ranges::find(project.system, name) != project.system.end();|return std::ranges::find(project.system, name) == project.system.end();|clean
+fwload-startup-lists|{ 0x8949d370, 0x8949d840 }|{ 0x8949d840, 0x8949d840 }|fwload
+fwload-startup-pool|{ 0x8949d370, 0x8949d840 }|{ 0x8949d370, 0x8949d370 }|fwload
+fwload-walk-order|{ { 0x89496c40, "the links' walk" }, { 0x89496e30, "the waves' walk" },|{ { 0x89496e30, "the waves' walk" }, { 0x89496c40, "the links' walk" },|fwload
+fwload-walked|constexpr uint32_t kWalked = 1;|constexpr uint32_t kWalked = 0;|fwload
+fwload-file-attributes|constexpr uint8_t kFileAttributes = 0;|constexpr uint8_t kFileAttributes = 0x10;|fwload
+fwload-refused-at|    last = *in;|    ;|fwload
+bootkernel-handle-low|    uint32_t handle = 1;|    uint32_t handle = 100;|bootkernel
+bootkernel-seek-place|        c.ret(file.at);|        c.ret(0);|bootkernel
+bootkernel-folder-path|    { 0x88008cd0, &Kernel::folderPath, 0 },|    { 0x88008cd1, &Kernel::folderPath, 0 },|bootkernel
+bootkernel-folder-path-text|        c.write(kFolderPathAt, f.path.c_str(), f.path.size() + 1);|        c.write(kFolderPathAt, "", 1);|bootkernel
+projectnames-list-ends|stem = stem.substr(0, kStemEnds) + ".." + stem.substr(stem.size() - kStemEnds);|stem = stem.substr(0, kStemKept);|projectnames
+projectnames-list-case|    const auto lower = [](char c) { return std::tolower(static_cast<unsigned char>(c)); };|    const auto lower = [](char c) { return static_cast<unsigned char>(c); };|projectnames
+projectnames-loaded-chars|std::string name = fileName.substr(past, kXtRecordChars);|std::string name = fileName.substr(past);|projectnames
+projectnames-loaded-last-dot|if (const size_t dot = name.rfind('.'); dot != std::string::npos) name.erase(dot);|if (const size_t dot = name.find('.'); dot != std::string::npos) name.erase(dot);|projectnames
+project-walk-link|    { ".w00", XtWaveKind::link, linkOfW00, 0 },|    { ".w00", XtWaveKind::link, linkOfW00, 1 },|project
+project-short-link|    constexpr size_t kChunkHead = 4;|    constexpr size_t kChunkHead = 0;|project
+project-ends-load|{ return w.bytes == 0 && w.kind != XtWaveKind::empty; }|{ return w.bytes == 0; }|project
+project-refused-first-at|        return endsTheLoad(w) && firstAtSlot(project.waves, w.slot) == &w;|        return endsTheLoad(w);|project
+project-sort-list|        return xtListsBefore(a.file, b.file);|        return a.file < b.file;|project
+clean-empty-state|    empty.front() = kEmptyState;|    empty.front() = 0;|clean

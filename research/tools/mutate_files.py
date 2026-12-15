@@ -11,5 +11,5 @@
 import sys
 import mutlist
 XT_FILES = mutlist.Harness('mutate_files', 'files', 'files_muts.txt', ('files', '2024'), 'XT_FILES_STOP',
-                           shared_objects=False)
+                           shared_objects=False, timeout=900)   # xt_files whole: 118 s alone, v608
 sys.exit(mutlist.main(XT_FILES, '100', sys.argv[1:]))

@@ -61,17 +61,20 @@ void answerReads(Sh4& c, WaveIn& in) {
     c.hook(kFile.close, [](Sh4& s) { s.ret(0); });
 }
 
-bool loadIntoStore(Sh4& c, WaveIn& in, uint32_t key, std::string* why) {
+bool makeStore(Sh4& c, std::string* why) {
     c.mapRam(kLowPage, kLowPageBytes);
     c.wr32(kLowWord, kLowWordIs);
-    answerReads(c, in);
-    answerLoaderKernel(c, in);
     c.wr32(kOverride, kNoOverride);
     uint32_t made = 0;
-    if (!c.call(kHeapInit, { kStoreHeap, kStoreHeapBytes }, kStack, &made) || made != kMade) {
-        if (why) *why = "the store's heap wasn't made: " + c.error();
-        return false;
-    }
+    if (c.call(kHeapInit, { kStoreHeap, kStoreHeapBytes }, kStack, &made) && made == kMade) return true;
+    if (why) *why = "the store's heap wasn't made: " + c.error();
+    return false;
+}
+
+bool loadIntoStore(Sh4& c, WaveIn& in, uint32_t key, std::string* why) {
+    answerReads(c, in);
+    answerLoaderKernel(c, in);
+    if (!makeStore(c, why)) return false;
     c.write(kPathAt, in.path.c_str(), in.path.size() + 1);
     uint32_t loaded = 0;
     if (c.call(in.loader, { kPathAt, key }, kStack, &loaded) && loaded == kLoaded) return true;

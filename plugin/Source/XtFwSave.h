@@ -5,6 +5,7 @@
 // part run here on what the model gives it, its folder and file calls answered and the files it writes caught: what
 // the XT leaves in the project's folder, to check the model's plan by (XtProjectCleanFilesCheck.cpp).  Not for the
 // audio thread.  Needs xtFwOpen.
+#include "Sh4Interp.h"
 #include <cstdint>
 #include <optional>
 #include <string>
@@ -15,6 +16,17 @@ struct XtFwSavedFile {
     std::string name;
     std::vector<uint8_t> bytes;
 };
+
+// The project's folder as the save and a project's load (XtFwLoad.h, v608) are given it: the project object's path
+inline constexpr char kXtFwProjectPath[] = "A:\\SAVE.PRJ\\";
+// The project object and the calls every part of the save makes answered on `c` (v608: a project's load's too)
+void xtFwAnswerProject(Sh4& c);
+// The patches' save run on `c`, whose bank is laid out, its writer run: each file it writes in Patch, in its order;
+// none (and why) if it fails.  xtFwSavePatches' part after its machine (v608: a project's load's)
+std::optional<std::vector<XtFwSavedFile>> xtFwSavePatchesOn(Sh4& c, std::string* why);
+// The waves' save run on `c`, whose store holds the waves, its two writers watched: the name of each file it writes in
+// Wave, in its order; none (and why) if it fails.  xtFwSaveWave's part after its load (v608: a project's load's)
+std::optional<std::vector<std::string>> xtFwSaveWavesOn(Sh4& c, std::string* why);
 
 // The patches' save (0x8948ff90) on `stores`, the bank's 512 as the clean leaves them, its writer (0x8948fc30) run:
 // each file it writes in Patch, in its order; none (and why) if it fails

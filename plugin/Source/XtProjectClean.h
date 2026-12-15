@@ -38,8 +38,11 @@ struct XtCleanPlan {
 // .w00, a user wave where it is any other the model reads (an XT .wav, a .vpw, a plain .wav or .aif: the project
 // load's four loaders, HARDWARE_FIRMWARE.md {#lib-xt}; d-24 is step 4's), none where there's none
 std::vector<XtCleanHeld> xtCleanHeld(const XtProject& project);
-// The bank a project's load leaves: each number's store from its first file, an empty number the firmware's default
-// patch (the one a file is read over) with its state 2.  None (and why) for a patch file that isn't one.
+// An empty number's store, as the bank holds it before a project's load: the firmware's default patch (the one a file is
+// read over) with its state 2; none (and why) if the firmware fails.  xtCleanBank's, and the load's (v608)
+std::optional<std::vector<uint8_t>> xtEmptyBankStore(std::string* why);
+// The bank a project's load leaves: each number's store from its first file, an empty number xtEmptyBankStore's.  None
+// (and why) for a patch file that isn't one.
 std::optional<std::vector<std::vector<uint8_t>>> xtCleanBank(const XtProjectSource& source, const XtProject& project,
                                                              std::string* why = nullptr);
 

@@ -29,6 +29,9 @@ struct WaveIn {
 // rom.2's file calls a reader makes (open, stat, read, seek, close) answered from `in`'s bytes: the loaders', and the
 // .s00 readers' (v607)
 void answerReads(Sh4& c, WaveIn& in);
+// The store made on `c`, empty, as the loaders find it: the low page they read and write, its heap, its lookups'
+// override unset; false (and why) if the heap isn't made.  loadIntoStore's first part, and a project's load's (v608)
+bool makeStore(Sh4& c, std::string* why);
 // The store made on `c` and `in` loaded into it by its loader as wave `key` (rom.2's: the wave's number + 3000); false,
 // and why (the loader's answer), if it refuses
 bool loadIntoStore(Sh4& c, WaveIn& in, uint32_t key, std::string* why);

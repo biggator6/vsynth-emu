@@ -1546,6 +1546,110 @@ stage time (+0x6c) and the onset level (+0x58).
 - the TVA's level, pan and LFO terms (the plugin uses level 1, centre pan,
   no LFO; velocity stays a linear gain). (Done in v114.)
 
+### A project loaded by rom.2's own project load (2026-12-14, v608) {#project-load}
+
+**The ask** (the user, 2026-12-13: "continue steps as long as tests come back clean"): step 4's first part in
+`research/LIBRARIAN_PLAN.md`, the check its edits need: a project as the XT loads it, run in the interpreter.
+
+**The load** (`0x8948d310`, the project load task's body; Ghidra on scratch, never committed). It reads the three
+`.s00` files, then makes three folder walks, each answering 1:
+- the links' walk `0x89496c40`: the Wave folder's list of kind 4 (`.w00`), each file by the link loader `0x89494e00`
+  (through `0x89496fc4`);
+- the waves' walk `0x89496e30`: kind 3 (`.wav` and `.aif` by their first three letters, `.vpw` whole), each by its
+  extension's loader;
+- the patches' walk `0x894906f0`: the Patch folder, kind 1 (`.p00`).
+Between the walks `0x8949a200` reads "B:\V-Synth Wave.bin", the XT's cache of `.vpw` waves; it isn't run here.
+`0x8948d690`, the load after a clean or an import, deletes keys 3000 … 3998 first, then makes the same walks.
+
+**The folder list** (`0x89ce1cb0`; the other, `0x89ce1c60`, the same class). `0x8949b990(list, path)` opens it; the kind
+byte at `0x8987a64e` picks its filter (kind 1 `0x8949cf90`, kind 3 `0x8949d0f0`, kind 4 `0x8949d1b0`). A name starting
+with '.' is left out, and an entry with attribute bits 0x0e; a folder (0x10) is kept. The extension is what follows the
+last '.' (`0x895302e4`, strrchr). Each record (`0x8949d3d0`) keeps, at +8, 16 bytes of the name before its last '.':
+whole when 16 characters or fewer, else its first 7, "..", and its last 7; at +0x19, 4 of the extension (one of 5
+letters or more is taken from the 8.3 name, the entry's +0x10a); at +0x1e the folder flag. The list is sorted by
+`0x8949cd50` (the sort byte at `0x8987a64d`, 0 in every load): folders first, then the kept name (16 bytes, through
+`0x89488370` to the kernel's `0x880089b0`), then the extension (4), then the entry's place. The kernel's compares
+(`0x880089b0`, `0x880089e0`, `0x880089f0`) aren't in rom.2: taken as without case [gap]. So of "391 erase_crashe.wav" and
+iCloud's copy "391 erase_crashe 2.wav", the copy, kept as "391 era..rashe 2", comes first. The fill is `0x8949c6e0`,
+the insert `0x8949c0a0`, an entry by index `0x8949bc90(list, i)`.
+
+**Start-up.** The lists and their nodes' pool are made by C start-up's static initializers (their table at
+`0x897efea4`, rows of three words: `0x89492100`, `0x8949d370`, `0x8949d840`, `0x8949e580`): `0x8949d370` makes both
+lists (`0x8949b8a0` each, their destructors registered), `0x8949d840` the pool at `0x89ce1d00` (a free list of 0xd56
+units over `0x89ce1d08`). The harness's machine runs neither, so the load runs both first: without the lists the walk
+faults at pc 0x1000; without the pool a node's allocation (`0x8949d590`) fails and the insert loops for ever (at
+`0x8949c130`).
+
+**A file's name and number** (withdrawing part of v607's rule in place, `{#clean-files}`). Each walk reads them with one
+routine, the `.wav` loader's `0x89493840` and the patches' `0x8948f820`, alike but for the range: three digits and a
+' ' or a '_' (1 … 999, 1 … 512 for a patch, else none), then 13 bytes cleared, the 12 characters past the number copied
+(the name's own first 12 where it has none) and cut at the last '.' among them (strrchr). So "002 dots.in.name.wav"
+loads as "dots.in", where v607's rule (the name less its extension, then 12 characters) gave "dots.in.name"; the two
+differ only for a name with a '.' in its first 12 characters past the number and 12 or more before its extension. A
+patch's name is its file's, set by `0x89483310` (IDs 0x103 … 0x10e, spaces after it), whatever its store holds. A patch
+loads only into a number whose state (`0x894808e0`, the store's first byte) is 2 or 3; `0x89480290` copies it into the
+bank and `0x894800d0` sets state 0. A wave loads only into a number the store doesn't hold (`0x8949e5c0`,
+`0x8949ee20`). So of two files at one number the load holds the first it meets: a `.w00` before any other kind, the
+links' walk being first, then the first in the list's order.
+
+**What ends the load.** A loader's refusal ends its walk, and the load. The `.wav` loader refuses an empty file (−36,
+v607). The link loader reads chunks while 4 bytes or more are left (`0x89494f24`): a shorter file answers 1 at once,
+and the record it made is held with no link and no name, which the save writes as "NNN_.wav". Emu_test.prj (the user's
+copy, gitignored) holds nine empty iCloud copies (v607 said five), each first at its number: the XT's load of it as it
+is in the folder ends at "391 erase_crashe 2.wav". The project was saved before iCloud made them.
+
+**The kernel's answers** (`Vc2WaveBoot::Kernel`, v503, rom.4's boot load's) changed for rom.2's load, rom.4's boot load
+as it was (fcheck's `xt_vc2waves` and `xt_vc2kernel` lines as baseline):
+- a handle is the lowest from 1 not open, where it was the next: rom.2's file wrappers send handle 100 to its Z: drive
+  and 200 to its V: drive (`0x8948b1a0`, `0x8948c7d0` answer those alone), and the links' walk on the image's
+  Internal.prj answered −60 at its 101st link;
+- a seek gives back the new place, kept within the file, as rom.2's two drives give it; it gave 0. The patch read
+  (`0x89490430`) compares it with the file's size, and with 0 it loaded no patch;
+- a folder's path by its handle (`0x88008cd0`, which `0x89486920` reaches; the Z: drive's `0x8948b2c0`), as opened.
+
+**The run** (`XtFwLoad`): the patch routines' machine (`xtFwPatchMachine`) with the bank's 512 numbers empty
+(`xtEmptyBankStore`: the default patch at state 2, out of `xtCleanBank`), the wave store (`xtfw::makeStore`, out of
+`loadIntoStore`), the kernel answering from the project's folders (a `Vc2BootFiles` over an `XtProjectSource`, each
+file by its long name alone with attributes 0: its 8.3 name, made by FAT when the file is written, the model can't know
+[gap]), the save's answers (`xtFwAnswerProject`), the two initializers, then the three walks. What the XT holds is then
+read back by v607's save, run on the same machine (`xtFwSaveWavesOn`, `xtFwSavePatchesOn`): each wave's file name,
+each patch's file and bytes. Measured steps: the waves' walk 283 M on Emu_test.prj's 79 waves with their samples
+(3.6 M a wave), the links' 3.1 M on the image's 224, the patches' 52 M on 512; a walk is given 4e9 (999 such waves
+3.6 G), the whole check 18 s.
+
+**The model** (`XtProject`, `XtProjectNames`), changed on purpose, no baseline line moved:
+- a number's files in the load's order (a `.w00` first, then `xtListsBefore`, rom.2's list order), where v604 took the
+  file name's;
+- `xtLoadedName`, the name a patch and a `.wav`'s record are given; a `.w00` shorter than 4 bytes `XtWaveKind::empty`,
+  held, nameless, a `.wav` when saved;
+- `xtProjectLoadRefused`: the file the load stops at, the first by number of the empty files first at their number, but
+  for a `.w00` ([gap] an empty `.aif`'s or `.vpw`'s answer, a `.w00` of 4 bytes or more that isn't a link).
+
+**Check.** xt_files' `project load` lines (`XtProjectLoadCheck.cpp`): the image's Internal.prj and each project beside
+the ROM, each as it is and renamed (`XtProjectRenamed`: 26 edits by a table, the other project's files for the walks'
+order). What the XT holds against the model: each patch file's name and bytes (the model's store with the loaded name
+set, written by rom.2's writer), each wave file's name, each number one holds and the other doesn't. A project the XT
+refuses is checked for where it stops, then without its empty waves. Every count 0: the image 512 patch files and 224
+wave files, renamed 508 and 224; Emu_test.prj stopped at "391 erase_crashe 2.wav" as the model says, 263 and 79
+without its empty files; renamed stopped at "006 !empty.wav", 259 and 79.
+
+**Plants.** mutate_files on every changed port (project, projectnames, clean, fwsave, waveload, and the new fwload
+and bootkernel), 74 of 74 caught, 0 errors, in 43 min: 20 new (6 `fwload-`, 4 `bootkernel-`, 4 `projectnames-`, 5
+`project-`, `clean-empty-state`) and 4 whose text followed the code. Its first run never started: xt_files' whole run
+now takes 118 s alone, and seven at once passed the runner's 300 s timeout, which also counts a stopped plant as
+caught; each harness now has its own timeout, xt_files' 900 s (workflow-bugs.md). `mutate_vc2.py --waves --changed`
+20 of 20, after one finding: `kernel-fstat-size` (the size one short) was caught at v503 only because the kernel's
+seek gave 0, so rom.4's loader, stepping back a byte (seek 0 from here, then that less 1 from the start), landed at
+−1. With the seek's true answer neither load sees a size one off either way (0 different under `xt_vc2waves` and
+`xt_files`) [gap]; the plant is now half the size, which rom.4's load reads. `mutate_tone.py --changed` none. The
+plugin's browser takes only `xtSlotOfName`, `xtSlotFileName` and `xtNameOfFile` from the model, none changed, so
+mutate_panel's plants aren't reached.
+
+**Not reached by any check** [gap]: the extension's order (no project pairs two waves of one kept name in one walk);
+the seek's bound at the file's ends; a file's size one off (above); the kernel's compares' case (the `013 b`/`013 B`
+edge checks the model against the kernel's answer, both taken as without case); the 8.3 names; the VPW cache; a
+number past a file's name with no number (`xtLoadedName`'s whole-name branch: neither walk loads such a file).
+
 ### A cleaned project's files as rom.2's save writes them (2026-12-14, v607) {#clean-files}
 
 **The ask** (the user, 2026-12-13: "continue steps as long as tests come back clean"): step 3's second half in
@@ -1585,7 +1689,10 @@ the 12 names below with it. `0x894881d0` after it only shows the name (a display
 **A record's name, from its loader**, measured in the interpreter:
 - the `.wav` loader (`0x894939d0`) takes the file's name less its last extension, less a number 001 … 999 and the ' ' or
   '_' after it ("000 zero" and "1234 four" keep theirs), then its first 12 characters, leading and trailing spaces as
-  they are;
+  they are; **withdrawn in v608** for a name with a '.' in its first 12 characters past the number and 12 or more
+  before its extension, which none of the 12 names below has: its `0x89493840` copies the 12 characters past the number
+  and cuts at the last '.' among them, so "002 dots.in.name.wav" is "dots.in" (renamed projects loaded by rom.2's own
+  load, `{#project-load}`);
 - the `.w00` loader (`0x89494e00`) takes the link's own name field, its first 12 bytes as they are, whatever the file is
   called: "001 Name.w00" holding DLP-Crenshaw is written back as "001 DLP-Crenshaw.w00". Its set is the link's set word.
   The 219 links of the image's Internal.prj are named as their links, so only renamed ones show the difference.
@@ -1596,17 +1703,19 @@ two patch-folder readers (`0x8948f8c0`, `0x8948fa60`) do the same with 1 … 512
 "NNN_" the save names a nameless wave or patch reads back at its number. v604's model took the ' ' alone
 (`xtSlotOfName`); it takes both now, in the plugin's project browser too (an intended change: a nameless file the XT
 saved is listed at its number). The load then takes a number only if the store holds nothing there (`0x8949e5c0`,
-`0x8949ee20`), so of two files at one number the one held is the first in the folder's order. A loader's refusal ends
+`0x8949ee20`), so of two files at one number the one held is the first in the folder's order (v608: the first the load
+meets, a `.w00` before the others, then by rom.2's sorted list, `{#project-load}`). A loader's refusal ends
 the whole load. In this loop it picks a loader by the extension, `.wav`, `.aif` or `.vpw` (`.w00` links are loaded
 elsewhere).
 
 **An empty file is refused.** Emu_test.prj (the user's copy, gitignored) holds five empty files beside five of its
-waves ("391 erase_crashe 2.wav" of 0 bytes beside "391 erase_crashe.wav"). They are iCloud's leftovers, dated 18
+waves (v608: nine, each first at its number, so the XT's load of it ends at the first, `{#project-load}`) ("391 erase_crashe 2.wav" of 0 bytes beside "391 erase_crashe.wav"). They are iCloud's leftovers, dated 18
 October, left where they are. Through the `.wav` loader the first faulted on the low page (a write at 0x1d, `0x894a22ec`,
 the page `xtFwWaveFile` maps); with the page mapped, the loader answers −36. Since a refusal ends the load, in a
 project the XT loads at all an empty file can't have come first at its number, and the other file is the one held. So
 the model's wave at a number is now the first file that isn't empty, where v604 took the first. Of two files with
-bytes, the model's first by name stands in for the folder's order, which the model can't see [gap]. No line of the
+bytes, the model's first by name stands in for the folder's order, which the model can't see [gap] (closed in v608:
+the order is rom.2's sorted list's, which the model now keeps, `xtListsBefore`). No line of the
 baseline changed with it.
 
 **The model.** A wave's `record` is read with it: the name past its number (`xtNameOfFile`), 12 characters, or a

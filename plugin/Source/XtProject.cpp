@@ -36,6 +36,14 @@ bool kindOfWav(const std::vector<uint8_t>& bytes, XtProjectWave& wave) {
 // file is called (rom.2's .w00 loader, 0x89494e00, run in the interpreter on links of other names, v607); false for a
 // file that isn't a link
 bool linkOfW00(const std::vector<uint8_t>& bytes, XtProjectWave& wave) {
+    // [FW] a file too short for a chunk's head: the loader's chunk loop ends at once, answering 1, and the record it
+    // made is held with no link and no name (0x89494e00 at 0x89494f24; v608, run in the interpreter on empty .w00s)
+    constexpr size_t kChunkHead = 4;
+    if (bytes.size() < kChunkHead) {
+        wave.kind = XtWaveKind::empty;
+        wave.record.clear();
+        return true;
+    }
     const auto link = xtWaveLinkRead(bytes.data(), bytes.size());
     if (link) {
         wave.linkTo = link->number;
@@ -47,17 +55,20 @@ bool linkOfW00(const std::vector<uint8_t>& bytes, XtProjectWave& wave) {
 // Each extension a project's wave may have, what its file is, and what reads it further (none: the extension says all).
 // [MAN] The Librarian's import takes .wav, .aif, .aiff and .vpw and its project lists .w00 links (its file filters);
 // [FW] the XT's project load picks its loader by them (HARDWARE_FIRMWARE.md {#wave-import-read})
+// [FW] Its walk: which of the project load's walks meets it (0x8948d310, v608), the links' (0x89496c40) before the
+// other waves' (0x89496e30)
 struct WaveExtension {
     std::string_view extension;
     XtWaveKind kind;
     bool (*read)(const std::vector<uint8_t>&, XtProjectWave&);
+    int walk;
 };
 constexpr std::array<WaveExtension, 5> kWaveExtensions { {
-    { ".wav", XtWaveKind::xt, kindOfWav },
-    { ".w00", XtWaveKind::link, linkOfW00 },
-    { ".vpw", XtWaveKind::vpw, nullptr },
-    { ".aif", XtWaveKind::plain, nullptr },
-    { ".aiff", XtWaveKind::plain, nullptr },
+    { ".wav", XtWaveKind::xt, kindOfWav, 1 },
+    { ".w00", XtWaveKind::link, linkOfW00, 0 },
+    { ".vpw", XtWaveKind::vpw, nullptr, 1 },
+    { ".aif", XtWaveKind::plain, nullptr, 1 },
+    { ".aiff", XtWaveKind::plain, nullptr, 1 },
 } };
 
 // A file's number where it is one of the project's, 1 … `most`
@@ -66,9 +77,21 @@ std::optional<int> numbered(const std::string& file, int most) {
     return slot && *slot >= 1 && *slot <= most ? slot : std::nullopt;
 }
 
-// A project's patches or waves in the order it lists them: by number, then by file name
+// Which of the load's walks meets a file: a patch's its own; a wave's by its extension (a project's waves are only
+// those of kWaveExtensions)
+int walkOf(const XtProjectPatch&) { return 0; }
+int walkOf(const XtProjectWave& w) {
+    return std::ranges::find(kWaveExtensions, extensionOf(w.file), &WaveExtension::extension)->walk;
+}
+
+// A project's patches or waves in the order the load meets them at each number (v608, where v604 took the file's
+// name): by number, then by walk, then in rom.2's list's order (xtListsBefore), files alike there in their folder's
 template <typename T> void sortBySlot(std::vector<T>& items) {
-    std::ranges::sort(items, {}, [](const T& item) { return std::tie(item.slot, item.file); });
+    std::ranges::stable_sort(items, [](const T& a, const T& b) {
+        if (a.slot != b.slot) return a.slot < b.slot;
+        if (walkOf(a) != walkOf(b)) return walkOf(a) < walkOf(b);
+        return xtListsBefore(a.file, b.file);
+    });
 }
 
 void readPatches(const XtProjectSource& source, XtProject& p) {
@@ -98,9 +121,9 @@ void readWaves(const XtProjectSource& source, XtProject& p) {
         wave.slot = slot.value_or(0);
         wave.file = e.name;
         wave.name = xtNameOfFile(e.name);
-        // [FW] the .wav loader's (0x894939d0): the file's name less its extension and its number, 12 characters, as
-        // they are; its kind's read may give it another (a link's)
-        wave.record = xtNameOfFile(e.name).substr(0, kXtRecordChars);
+        // [FW] the .wav loader's (0x894939d0 by 0x89493840, xtLoadedName: v608 where v607 took the name less its
+        // extension, then 12 characters); its kind's read may give it another (a link's)
+        wave.record = xtLoadedName(e.name);
         wave.bytes = e.bytes;
         wave.kind = kind != kWaveExtensions.end() ? kind->kind : XtWaveKind::plain;
         const bool usable = slot && kind != kWaveExtensions.end()
@@ -180,18 +203,32 @@ template <typename T> const T* firstAtSlot(const std::vector<T>& items, int slot
 }
 } // namespace
 
-// [FW] Of two files at a number, the first that isn't empty: rom.2's .wav loader refuses a file of no bytes (-36, run
-// in the interpreter on Emu_test.prj's five empty copies, v607), and a refusal ends the XT's load (0x89496e30), so in a
-// project it loads the empty one can't have come first: the other is what it holds
+// [FW] Whether a wave's file ends the XT's load: an empty one, which rom.2's .wav loader refuses (-36, run in the
+// interpreter on Emu_test.prj's empty copies, v607), but for a .w00 too short for a chunk, which is held (v608)
+// ([gap] an empty .aif's and .vpw's answers aren't measured: taken as the .wav's)
+bool endsTheLoad(const XtProjectWave& w) { return w.bytes == 0 && w.kind != XtWaveKind::empty; }
+
+// [FW] Of two files at a number, the first that doesn't end the load: in a project the XT loads, one that would can't
+// have come first, so the other is what it holds
 const XtProjectWave* xtProjectWaveAt(const XtProject& project, int slot) {
     const auto held = std::ranges::find_if(project.waves, [slot](const XtProjectWave& w) {
-        return w.slot == slot && w.bytes > 0;
+        return w.slot == slot && !endsTheLoad(w);
     });
     return held != project.waves.end() ? &*held : firstAtSlot(project.waves, slot);
 }
 
 const XtProjectPatch* xtProjectPatchAt(const XtProject& project, int slot) {
     return firstAtSlot(project.patches, slot);
+}
+
+// A .w00 the model holds never ends the load (a link, or one too short for a chunk; one of 4 bytes or more that isn't a
+// link is among the files the XT can't use, its answer not measured [gap]), so the file that does is met in the waves'
+// walk, whose list's order is the numbers' (each name's first three characters its number): the first by number
+std::optional<std::string> xtProjectLoadRefused(const XtProject& project) {
+    const auto refused = std::ranges::find_if(project.waves, [&project](const XtProjectWave& w) {
+        return endsTheLoad(w) && firstAtSlot(project.waves, w.slot) == &w;
+    });
+    return refused != project.waves.end() ? std::optional<std::string>(refused->file) : std::nullopt;
 }
 
 std::optional<std::vector<uint8_t>> xtProjectStoreAt(const XtProjectSource& source, const XtProject& project, int slot,

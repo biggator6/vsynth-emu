@@ -19,9 +19,8 @@ namespace {
 // +0x205 is set: not here), and its byte +0x204, set so that the .s00 writers' first check (0x89492000) answers
 // without the kernel (0x88008d90, through 0x89486bd0)
 constexpr uint32_t kProject = 0x89ce0348, kOtherPath = kProject + 0x205, kOnMedium = kProject + 0x204;
-constexpr char kProjectPath[] = "A:\\SAVE.PRJ\\";
 // [FW] a folder's calls: opened (0x89486d50, 0 an error), emptied (0x89484cd0: every file in it deleted, none here),
-// closed (0x89486df0), and the save's last (0x894845b0)
+// closed (0x89486df0), and a folder handle's close (0x894845b0: the save's last call, and a folder list's, 0x8949bbf0)
 struct FolderCalls { uint32_t open, empty, close, done; };
 constexpr FolderCalls kFolder { 0x89486d50, 0x89484cd0, 0x89486df0, 0x894845b0 };
 constexpr uint32_t kFolderHandle = 0x10, kEmptied = 1;
@@ -48,9 +47,10 @@ constexpr std::array<SystemFile, 3> kSystem { { { 0x897a7da0, 0x89979dc0, 0x8949
                                                 { 0x897a7d00, 0x89979e80, 0x89492190, 0x89492560 },
                                                 { 0x897a7d6c, 0x89979d5a, 0x89492ce0, 0x89492ef0 } } };
 
-// The project object and the calls every part of the save makes answered on `c`
-void answerProject(Sh4& c) {
-    c.write(kProject, kProjectPath, sizeof kProjectPath);
+} // namespace
+
+void xtFwAnswerProject(Sh4& c) {
+    c.write(kProject, kXtFwProjectPath, sizeof kXtFwProjectPath);
     c.wr8(kOtherPath, 0);
     c.wr8(kOnMedium, 1);
     c.hook(kFolder.open, [](Sh4& s) { s.ret(kFolderHandle); });
@@ -65,9 +65,10 @@ void answerProject(Sh4& c) {
     c.hook(kDisplay, [](Sh4& s) { s.ret(0); });
 }
 
+namespace {
 // A path the save wrote, less its folder's: none (and why) for one in another folder
 std::optional<std::string> nameIn(const std::string& path, std::string_view folder, std::string* why) {
-    const std::string prefix = std::string(kProjectPath) + std::string(folder);
+    const std::string prefix = std::string(kXtFwProjectPath) + std::string(folder);
     if (path.starts_with(prefix)) return path.substr(prefix.size());
     fail(why, ("the save wrote " + path).c_str());
     return std::nullopt;
@@ -87,10 +88,14 @@ std::optional<std::vector<XtFwSavedFile>> xtFwSavePatches(const std::vector<std:
                                                           std::string* why) {
     const auto m = xtFwPatchMachine(std::vector<uint8_t>(static_cast<size_t>(kXtPatchBytes), 0), why);
     if (!m || !xtFwPutBank(m->cpu, stores, why)) return std::nullopt;
-    answerProject(m->cpu);
+    xtFwAnswerProject(m->cpu);
+    return xtFwSavePatchesOn(m->cpu, why);
+}
+
+std::optional<std::vector<XtFwSavedFile>> xtFwSavePatchesOn(Sh4& c, std::string* why) {
     std::vector<xtfw::Written> files;
-    xtfw::captureWrites(m->cpu, files);
-    if (!saved(m->cpu, kPatchSave, 0, "the patch save", why)) return std::nullopt;
+    xtfw::captureWrites(c, files);
+    if (!saved(c, kPatchSave, 0, "the patch save", why)) return std::nullopt;
     std::vector<XtFwSavedFile> out;
     for (xtfw::Written& f : files) {
         const auto name = nameIn(f.path, "Patch\\", why);
@@ -118,9 +123,19 @@ std::optional<std::string> xtFwSaveWave(const std::vector<uint8_t>& file, const 
         return std::nullopt;
     }
     Sh4& c = m->cpu;
-    xtfw::WaveIn in { file, std::string(kProjectPath) + "Wave\\" + fileName, 0, loader->at };
+    xtfw::WaveIn in { file, std::string(kXtFwProjectPath) + "Wave\\" + fileName, 0, loader->at };
     if (!xtfw::loadIntoStore(c, in, xtfw::waveKey(slot), why)) return std::nullopt;
-    answerProject(c);
+    xtFwAnswerProject(c);
+    const auto names = xtFwSaveWavesOn(c, why);
+    if (!names) return std::nullopt;
+    if (names->size() != 1) {
+        fail(why, ("the wave save wrote " + std::to_string(names->size()) + " files").c_str());
+        return std::nullopt;
+    }
+    return names->front();
+}
+
+std::optional<std::vector<std::string>> xtFwSaveWavesOn(Sh4& c, std::string* why) {
     std::vector<std::string> written;
     for (const uint32_t writer : { kUserWriter, kLinkWriter })
         c.hook(writer, [&written](Sh4& s) {
@@ -128,11 +143,13 @@ std::optional<std::string> xtFwSaveWave(const std::vector<uint8_t>& file, const 
             s.ret(kSaved);
         });
     if (!saved(c, kWaveSave, 0, "the wave save", why)) return std::nullopt;
-    if (written.size() != 1) {
-        fail(why, ("the wave save wrote " + std::to_string(written.size()) + " files").c_str());
-        return std::nullopt;
+    std::vector<std::string> names;
+    for (const std::string& path : written) {
+        auto name = nameIn(path, "Wave\\", why);
+        if (!name) return std::nullopt;
+        names.push_back(std::move(*name));
     }
-    return nameIn(written.front(), "Wave\\", why);
+    return names;
 }
 
 std::vector<std::string> xtFwSystemNames() {
@@ -158,8 +175,8 @@ std::optional<std::vector<uint8_t>> xtFwSaveSystem(const std::string& name, cons
         fail(why, (name + " isn't a file the save writes").c_str());
         return std::nullopt;
     }
-    answerProject(c);
-    xtfw::WaveIn in { bytes, std::string(kProjectPath) + name };
+    xtFwAnswerProject(c);
+    xtfw::WaveIn in { bytes, std::string(kXtFwProjectPath) + name };
     xtfw::answerReads(c, in);
     std::vector<xtfw::Written> files;
     xtfw::captureWrites(c, files);

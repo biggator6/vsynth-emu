@@ -110,8 +110,14 @@ the ones beside the ROM (`analysis/projects/Emu_test.prj`, 263 patches, 88 waves
    then run in the interpreter on each check project with each of the four settings of its two options. Check: the
    files left, their numbers and each renumbered patch's bytes against the model's clean, 0 different; Rhythm mode's
    493–512 kept.
-4. **The Librarian's own edits, Import Wave, Undo and Save** (v609, v610): move, copy, insert, overwrite, delete and
-   rename, within a project and between two, that no XT routine does. Their check (d-18): a harness of seeded random
+4. **The Librarian's own edits, Import Wave, Undo and Save** (v608 … v610: v608 the load, v609 the edits and the save,
+   v610 Import Wave, Undo and d-24). **Its load done in v608** (2026-12-14; HARDWARE_FIRMWARE.md `{#project-load}`):
+   rom.2's project load (its three folder walks, its sorted folder list) run in the interpreter (`XtFwLoad`), what
+   the XT then holds read back by rom.2's save, every count 0 against the model on both check projects as they are
+   and renamed at the load's rules' edges; the model's order at a number, a loaded name and a short `.w00` made the
+   load's. Emu_test.prj as it is in the folder is refused by the XT's load, at its first empty iCloud copy, as the
+   model now says (`xtProjectLoadRefused`): the harness below loads each saved project with this. Move, copy, insert,
+   overwrite, delete and rename, within a project and between two, that no XT routine does. Their check (d-18): a harness of seeded random
    edit sequences on the check projects, after each one every patch still there playing, OSC for OSC, the same wave
    bytes it played before, every number in range and no two files at one, the files no edit touched byte for byte as
    they were, and each saved project loaded by rom.2's project load in the interpreter, every loader answering 1. The

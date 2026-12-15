@@ -25,18 +25,11 @@
 #include <string_view>
 
 namespace {
-using xtfile::fnv;
-
-constexpr int kShown = 4;   // the failures and differences a line names, at most
+constexpr int kShown = XtCheckTally::kShown;
 
 // What one clean's files' line counts, and a hash of the names the plan gives
-struct FilesTally {
-    int patchNames = 0, patchBytes = 0, patchCount = 0, waveNames = 0, systemWrong = 0, recordNames = 0, failed = 0;
-    uint64_t hash = 0xcbf29ce484222325ull;
-    void named(const std::string& name) { hash = fnv(name.data(), name.size(), hash); }
-    void failure(const char* what, const std::string& name, const std::string& why) {
-        if (failed++ < kShown) std::printf("  %s %s: %s\n", what, name.c_str(), why.c_str());
-    }
+struct FilesTally : XtCheckTally {
+    int patchNames = 0, patchBytes = 0, patchCount = 0, waveNames = 0, systemWrong = 0, recordNames = 0;
 };
 
 void tallyPatchFiles(const XtCleanPlan& plan, const XtFwCleaned& cleaned, FilesTally& t) {
@@ -174,7 +167,7 @@ int checkFiles(const std::string& name, const XtProjectSource& source, const XtC
 }
 
 int checkProjectFiles(const std::string& name, const XtProjectSource& source) {
-    const XtWithGaps gapped(source);
+    const XtLeavingOut gapped = xtWithGaps(source);
     return checkFiles(name, source, { true, true }, "keeping both", true)
            + checkFiles(name + " with every fifth patch out", gapped, { false, false }, "keeping neither", false);
 }

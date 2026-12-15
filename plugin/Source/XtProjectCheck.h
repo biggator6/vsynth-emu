@@ -5,12 +5,26 @@
 #include "XtFiles.h"
 #include "XtProject.h"
 #include <algorithm>
+#include <cstdint>
+#include <cstdio>
 #include <filesystem>
 #include <string>
 #include <string_view>
 #include <vector>
 
 inline constexpr std::string_view kXtImageProject = "Internal.prj";
+
+// A check line's failures, named while few, and a hash of the names it was given (v608, out of
+// XtProjectCleanFilesCheck.cpp's FilesTally for its second user, XtProjectLoadCheck.cpp)
+struct XtCheckTally {
+    static constexpr int kShown = 4;   // the failures and differences a line names, at most
+    int failed = 0;
+    uint64_t hash = 0xcbf29ce484222325ull;
+    void named(const std::string& name) { hash = xtfile::fnv(name.data(), name.size(), hash); }
+    void failure(const char* what, const std::string& name, const std::string& why) {
+        if (failed++ < kShown) std::printf("  %s %s: %s\n", what, name.c_str(), why.c_str());
+    }
+};
 
 // The disk image's Internal.prj as a project's source, through its FAT
 class XtImageProject final : public XtProjectSource {
@@ -57,25 +71,36 @@ inline void xtCheckRenumbered(const std::vector<uint8_t>& was, const std::vector
     bytesMoved += xtfile::storeBytesApart(before, after);
 }
 
-// A project's source with every fifth patch number's file left out, so the renumbering has gaps to close: in 1 … 492,
-// and in Rhythm mode's 493 … 512, which it leaves (v607, out of XtProjectCleanCheck.cpp for its second user,
-// XtProjectCleanFilesCheck.cpp)
-class XtWithGaps final : public XtProjectSource {
+// A project's source with the files of one of its folders that `leaveOut` names left out (v608, out of v607's
+// XtWithGaps for its second user, XtProjectLoadCheck.cpp's empty waves)
+class XtLeavingOut final : public XtProjectSource {
 public:
-    explicit XtWithGaps(const XtProjectSource& source) : s(source) {}
+    using LeaveOut = bool (*)(const XtProjectEntry&);
+    XtLeavingOut(const XtProjectSource& source, std::string folder, LeaveOut leaveOut)
+        : s(source), f(std::move(folder)), out(leaveOut) {}
     std::vector<XtProjectEntry> list(const std::string& folder) const override {
-        std::vector<XtProjectEntry> out = s.list(folder);
-        if (folder == "Patch")
-            std::erase_if(out, [](const XtProjectEntry& e) { return xtSlotOfName(e.name).value_or(1) % kEvery == 0; });
-        return out;
+        std::vector<XtProjectEntry> entries = s.list(folder);
+        if (folder == f) std::erase_if(entries, out);
+        return entries;
     }
     std::vector<uint8_t> read(const std::string& folder, const std::string& file) const override {
         return s.read(folder, file);
     }
 private:
-    static constexpr int kEvery = 5;
     const XtProjectSource& s;
+    std::string f;
+    LeaveOut out;
 };
+
+// A project's source with every fifth patch number's file left out, so the renumbering has gaps to close: in 1 … 492,
+// and in Rhythm mode's 493 … 512, which it leaves (v607, out of XtProjectCleanCheck.cpp for its second user,
+// XtProjectCleanFilesCheck.cpp)
+inline XtLeavingOut xtWithGaps(const XtProjectSource& source) {
+    return XtLeavingOut(source, "Patch", [](const XtProjectEntry& e) {
+        constexpr int kEvery = 5;
+        return xtSlotOfName(e.name).value_or(1) % kEvery == 0;
+    });
+}
 
 // The .prj folders beside the ROM (xtProjectsFolder's), sorted
 inline std::vector<std::filesystem::path> xtProjectFoldersBeside(const std::string& rom) {

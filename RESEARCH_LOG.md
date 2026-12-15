@@ -4824,3 +4824,24 @@ Round-2 recordings.  First build-out after that: real-time granular port
   rules went to XtProjectNames.cpp before the record name was added, and seven plants and one of mutate_panel's
   followed them. I first wrote a check of which writer the save chose, then saw the name's extension comes from the
   same branch and took it out: it could only have tested my own hooks.
+- v608 ({#project-load}), step 4's first part: rom.2's project load run in the interpreter, the check the librarian's
+  edits will need. Each fault on the way was a piece of the machine the harness hadn't set up: the folder lists and
+  their node pool are made by C start-up's static initializers (a fault at 0x1000, then an insert looping for ever on
+  a failed allocation); the shared kernel gave handle 100, which rom.2's wrappers send to its own Z: drive (−60 at the
+  101st link); it gave 0 for a seek, which the patch read compares with the file's size, so the walk answered 1 and
+  loaded no patch; and the folder-path call had no answer. With those, the image's project loaded whole, 0 different.
+  Emu_test.prj as it is can't be loaded by the XT: rom.2's list keeps "391 erase_crashe 2" as "391 era..rashe 2", so
+  the empty iCloud copy sorts first, the .wav loader refuses it and the load ends. The check now says where a refused
+  project stops and checks the rest without its empty files. Renaming the projects' files at the rules' edges found
+  one more: a .wav's record name is the 12 characters past its number cut at the last '.', not v607's name-less-
+  extension (they differ only on a long dotted name), withdrawn in place; and an empty .w00 isn't refused: the link
+  loader answers 1 on a file too short for a chunk and keeps a nameless record. I first gave the walk order to the
+  refusal too, then saw a .w00 never ends the load, so the first refusal is simply the first by number. One edit went
+  through a python script and was undone and made again through Edit, so the write laws saw it; eight refusals, all
+  right (long lines, a repeated source class made one template, two names the repo had, a find in a named folder),
+  marked. The plants' first run never started: xt_files now takes 118 s whole, and seven at once passed the runner's
+  300 s timeout, which would also have counted a slow missed plant as caught; each harness now has its own timeout
+  (workflow-bugs.md), and the 74 were all caught. The VC-2 waves list missed one, kernel-fstat-size: traced, it had
+  only ever been caught through the kernel's old seek answer of 0 (rom.4's loader steps back a byte from the place a
+  seek gives, and landed at -1). Neither load sees a size one off; the plant is now half the size, the blind spot
+  written down.
