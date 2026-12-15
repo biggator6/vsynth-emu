@@ -31,10 +31,17 @@ Moved here as they stood from CLAUDE.md (2026-11-23, the user's "Yes, all five")
   nothing and the patch's note says why. v602 (`ProjectSaveTest.cpp`): the image's 512 applied and saved
   unchanged are their files; a value of each kind moved lands alone; a name; Save As's next slot and name. Needs
   the disk image beside the ROM. v603 (`ProjectSaveAsTest.cpp`): a project saved unchanged is its files byte for
-  byte, its folder there refused, an outside plain WAV in at the next slot and named to import, the patch on it, a
+  byte, its folder there refused, an outside plain WAV in at the next slot and named to import (v703: written by the
+  XT, below), the patch on it, a
   patch from no project alone at 001. v677 (`ProjectSaveWavesTest.cpp`): a patch of a project saved over with its wave
   changed has the wave in the project at the next slot and its number on it, no second copy on a second save, plays
-  it loaded again, keeps a project's own wave's slot, and outside a project copies nothing. v652 (`givenAfterAnotherCopy`): a fresh run of itself (`--first-copy`), its app
+  it loaded again, keeps a project's own wave's slot, and outside a project copies nothing. v703
+  (`ProjectSavePlayedTest.cpp`, d-29 and d-30): a plain WAV saved as the XT's file of the type it plays, a stereo float
+  WAV converted to a file the XT's loader takes with the plugin's import of its samples, each saved patch's first note in
+  a fresh processor the patch's with the outside file, the report's lists; a V-Synth wave played as its file copied,
+  with its loop moved written with it; two waves at two slots; saved again no second file, into another project
+  written there, its loop moved a new file; a link from outside copied, its loop moved too; and in
+  `ProjectSaveWavesTest.cpp` a plain file in the project's own Wave folder keeps its slot and plays loaded again. v652 (`givenAfterAnotherCopy`): a fresh run of itself (`--first-copy`), its app
   folder holding a link to rom.2 and no disk image, given rom.2 in a folder of its own with the disk image beside it,
   loads a .w00. v653 (`imageAfterMiss`, `--image-after`): a fresh run whose link misses, the disk image then linked
   beside the rom.2 it took, and the same link found. v659 (`FactoryBankTest.cpp`): each mode's factory bank written
@@ -241,7 +248,7 @@ runners (`mutate_panel.py` by name, `mutate_files.py`, `mutate_fx.py`, `mutate_a
   changed (v482): `mutate_files.py`
   with the `wavesave` names; for `XtFwFileOut.cpp` the `fileout` ones (`save-short-write` among them); for
   `XtFwWaveLoad.cpp` (v488, the XT's loader and its file calls) the `waveload` ones; for `PluginWaveSave.cpp` (v489)
-  `mutate_panel.py` with the `editor-save-` names (v678's five among them), and the `wavesave` ones when what it gives `xtFwWaveFile` changes.
+  `mutate_panel.py` with the `editor-save-` names (v678's five among them), and the `wavesave` ones when what it gives `xtFwWaveFile` changes; for `PluginPlayedWave.cpp` (v703: Save Wave's loops and encode, which a project's save shares) those, the `played-` and `projwaves-` names.
 - If `XtProject.cpp` or `XtProjectCheck.cpp` changed (v604, the librarian's project): `mutate_files.py` with its 18
   `project-` names (files_muts.txt's, not mutate_panel's); for `XtFwImport.cpp` its 10 `fwimport-` names, for
   `XtProjectImport.cpp` or `XtProjectImportCheck.cpp` its 8 `import-` names (v605); for `XtFwClean.cpp` its 13 `fwclean-` names, for `XtProjectClean.cpp` or `XtProjectCleanCheck.cpp` its 8 `clean-` names (v606); for `XtFwSave.cpp` its 5 `fwsave-` names (v610: `fwsave-link-loader` plants in `XtFwWaveLoad.cpp`'s `loaderFor`, where the loaders' table went), for `XtProjectNames.cpp` its `project-slot-digits`, `project-slot-file`, `projectnames-slot-underscore` and `project-saved-` names, for `XtProjectCleanFilesCheck.cpp` the `clean-`, `fwsave-`, `projectnames` ones and `project-wave-at-empty`, `project-link-record`, `project-record-file` (v607); for `XtFwLoad.cpp` its 6 `fwload-` names and for `XtProjectLoadCheck.cpp` or `XtProjectRenamed.cpp` those, the `project-` and `projectnames-` ones (v608); for `Vc2WaveBootKernel.cpp` its 4 `bootkernel-` names with `mutate_vc2.py --changed` (its rom.4 side, under `xt_vc2waves`) (v608); for `XtProjectEdit.cpp` its 5 `edit-` names, for `XtProjectEditPut.cpp` its 8 `editput-` names, for `XtProjectSave.cpp` its 3 `projectsave-` names, and for `XtEditOracle*.cpp`, `XtProjectEditCheck.cpp` or `XtProjectEditSaved.cpp` all three ports' (v609); for `XtProjectLoadCompare.cpp` the `fwload-` and `project-` ones (v608's comparison, moved in v609); for `XtFwPatchFile.cpp` the `patchsave-` ones; for `Sh4Setup.cpp` its `sh4setup-` plant (v702) and fcheck, whose every section links it and runs again; for `XtProjectEditImport.cpp` its 6 `editimport-` names, and for `XtProjectImportWaveCheck.cpp` or `XtImportTestWaves.cpp` those with the `editput-` and `edit-` ones (v610); for `XtFwWaveLoad.cpp` and `XtFwWaveFile.cpp` the `waveload-` and `wavesave-` ones (v488, v610's among them); `xtPatchWaveNumber` and `xtPatchOscType` in
@@ -249,7 +256,7 @@ runners (`mutate_panel.py` by name, `mutate_files.py`, `mutate_fx.py`, `mutate_a
 - If `XtFwPatchFile.cpp`, `XtPatchSaveCheck.cpp` or `XtPatchStore.cpp` changed (v602): `mutate_files.py` with the
   `patchsave` names (and the `patchstore` ones for `XtPatchStore.cpp`). If `PluginPatchSave.cpp`, `UiPatchSave.cpp`,
   `PluginPresetWaves.cpp` or `PluginPatchFiles.cpp` changed: `mutate_panel.py` with the `project-`, `save-` and
-  `save-as-` names; for `PluginProjectSave.cpp` (v603) the `projsave-` ones and (v677) the four `save-waves-`, for `PluginProject.cpp` the box's and
+  `save-as-` names; for `PluginProjectSave.cpp` (v603) the `projsave-` ones and (v677) the four `save-waves-`; for `PluginProjectWaves.cpp` or `Tests/ProjectSavePlayedTest.cpp` (v703) the 13 `projwaves-`, three `played-`, `project-bytes-unread`, `zone-played-none` and the `save-waves-` ones, for `PluginZonePanel.cpp`'s `played` `zone-played-none`; for `PluginProject.cpp` the box's and
   `save-as-`, `save-slot-any-file`. If `XtPatchIds.cpp` changed: `mutate_tone.py` with the three `tonepatchids` names (a new file
   `--changed` can't see until it's committed).
 - If `UiPatchBox.cpp` or `PluginProject.cpp` changed (v601): `mutate_panel.py` with the `editor-d-box-` names and the

@@ -1,6 +1,7 @@
 // A wave saved as the XT saves one from the WAVE page: PluginWaveEdit.h's PluginWaveEdits::save (v489, d-8's file).
 #include "PluginWaveEdit.h"
 #include "PluginParamIds.h"
+#include "PluginPlayedWave.h"
 #include "PluginProcessor.h"
 #include "PluginProject.h"
 #include "XtFwWaveFile.h"
@@ -10,24 +11,6 @@ namespace {
 // Where the session keeps each OSC's file (PluginProcessor.cpp's loads)
 const std::array<const char*, 2> kFileKeys { "loadedFilePath", "loadedFilePath2" };
 const juce::String kEdited = " edit", kWav = "wav";   // what Save Wave… offers: the wave's name with " edit", a .wav
-
-// The loops the wave plays, in its frames: the forward loop the OSC's Loop Start and End (percents) as XtSynth reads
-// them, the backward loop the session's or the wave's own (`bwd`), else the forward's
-XtWaveLoops loopsOf(float startPercent, float endPercent, long frames, const PluginWaveEdit& bwd) {
-    XtWaveLoops l { waveLoopFrame(startPercent, frames), waveLoopFrame(endPercent, frames), 0, 0 };
-    l.bwdStart = bwd.backward ? bwd.bwdStart : l.loopStart;
-    l.bwdEnd = bwd.backward ? bwd.bwdEnd : l.loopEnd;
-    return l;
-}
-
-// The encode the saved wave needs to be what the synth plays (v491): the type the session encoded it as (`played`), at
-// the OSC's Encode Depth, with the session's event edits; none where the wave plays LITE, or where the file's own encode
-// (`own`) already is that, nothing cut and no event edits
-std::optional<XtWaveEncode> encodeOf(int played, int own, const PluginWaveEdit& kept, int depth) {
-    const bool asItsOwn = played == own && !kept.cut && kept.events.empty();
-    if (played == 0 || asItsOwn) return std::nullopt;
-    return XtWaveEncode { played, depth, kept.events };
-}
 } // namespace
 
 juce::File PluginWaveEdits::fileOf(const VSynthEmuProcessor& p, int osc) {
@@ -39,20 +22,7 @@ void PluginWaveEdits::save(VSynthEmuProcessor& p, int osc, const juce::File& to)
     const juce::File from = fileOf(p, osc);
     const auto view = p.waveView(osc);
     if (!p.hasFileLoaded(osc) || !from.existsAsFile() || !view) return p.setStatus(who + "no file to save from");
-    const PluginWaveEdit kept = edit(p, osc);
-    XtWaveEdits edits;
-    if (kept.cut) edits.cut = XtWaveCut { kept.keepFrom, kept.keepTo };
-    const float start = p.raw(Params::oscId(osc, Params::kLoopStart));
-    const float end = p.raw(Params::oscId(osc, Params::kLoopEnd));
-    edits.loops = loopsOf(start, end, view->frames, backward(p, osc));
-    int played = 0, own = -1;
-    {
-        const juce::ScopedLock lock(p.bufferLock_);
-        played = p.wave_[osc].encoded ? p.wave_[osc].encoded->type : 0;
-        own = p.wave_[osc].ownType;
-    }
-    const int depth = juce::roundToInt(p.raw(Params::oscId(osc, Params::kEncodeDepth)));
-    edits.encode = encodeOf(played, own, kept, depth);
+    const XtWaveEdits edits = playedWaveEdits(played(p, osc, view->frames));   // v703: one builder, a project's too
     juce::MemoryBlock bytes;
     if (!from.loadFileAsData(bytes)) return p.setStatus(who + "couldn't read " + from.getFileName());
     std::vector<uint8_t> wave((const uint8_t*)bytes.getData(), (const uint8_t*)bytes.getData() + bytes.getSize());
@@ -69,6 +39,15 @@ void PluginWaveEdits::save(VSynthEmuProcessor& p, int osc, const juce::File& to)
         }
         p.setStatus(name + ": Saved " + to.getFileName());
         p.triggerAsyncUpdate();   // the OSC on the saved file, on the message thread (loadSaved)
+    });
+}
+
+void PluginWaveEdits::onPool(VSynthEmuProcessor& p, const juce::String& status,
+                             std::function<juce::String(const std::atomic<bool>& stop)> job) {
+    p.setStatus(status);
+    p.addEncode([&p, run = std::move(job)](const std::atomic<bool>& stop) {
+        const juce::String said = run(stop);
+        if (said.isNotEmpty()) p.setStatus(said);
     });
 }
 

@@ -2,6 +2,7 @@
 // starts with a wave, its wave changed, saved without the new one).  On a copy of the link test's project, so its own
 // files stay as they are.
 #include "ProjectTest.h"
+#include "TestPatches.h"
 #include "TestWave.h"
 #include "../Source/PluginPatchFiles.h"
 #include "../Source/PluginProject.h"
@@ -12,13 +13,12 @@ namespace {
 constexpr int kOsc = 0;   // the OSC whose wave changes: the link test's patch plays its one wave on OSC 1
 const char* const kOscFileKey = "loadedFilePath";   // where the session keeps that OSC's file
 
-// How many files a folder holds, the hidden ones passed over
+std::string numbers(int a, int b) { return std::to_string(a) + " against " + std::to_string(b); }
+} // namespace
+
 int fileCount(const juce::File& folder) {
     return folder.getNumberOfChildFiles(juce::File::findFiles | juce::File::ignoreHiddenFiles);
 }
-
-std::string numbers(int a, int b) { return std::to_string(a) + " against " + std::to_string(b); }
-} // namespace
 
 void projectSaveWavesChecks(VSynthEmuProcessor& p, const juce::File& patch, const juce::File& work,
                             TestChecks& check) {
@@ -36,11 +36,13 @@ void projectSaveWavesChecks(VSynthEmuProcessor& p, const juce::File& patch, cons
     check(work.getChildFile("Outside").createDirectory(), "the outside wave's folder should be made");
     const juce::File plain = writeTestWave(work.getChildFile("Outside"), 1);
     p.loadFile(plain, kOsc);
-    check(savePatchInProject(p, name, own, &why), "a patch with its wave changed should save: " + why);
+    check(encodesDone(p) && savePatchInProject(p, name, own, &why) && encodesDone(p),
+          "a patch with its wave changed should save: " + why);
     const juce::File in = waves.getChildFile(juce::String(was + 1).paddedLeft('0', 3) + " " + patchNameOfFile(plain)
                                              + ".wav");
-    check(in.hasIdenticalContentTo(plain) && fileCount(waves) == held + 1,
-          "a changed wave should go into the project's Wave folder at the next slot: files "
+    XtWaveFile written;   // v703 (d-30): the plain WAV as the XT's file of the type the plugin plays it as
+    check(readVSynthWave(in, written) && written.encodeType != 0 && fileCount(waves) == held + 1,
+          "a changed wave should go into the project's Wave folder at the next slot, the XT's file of it: files "
               + numbers(fileCount(waves), held + 1));
     check(savedWave(own, kOsc) == was + 1,
           "the saved patch should play the changed wave's slot: " + numbers(savedWave(own, kOsc), was + 1));
@@ -66,4 +68,17 @@ void projectSaveWavesChecks(VSynthEmuProcessor& p, const juce::File& patch, cons
               + numbers(savedWave(loose, kOsc), was + 1));
     check(savePatchInProject(p, name, own, &why) && savedWave(own, kOsc) == was && fileCount(waves) == held + 1,
           "the project's first wave put back should save its own slot: " + numbers(savedWave(own, kOsc), was));
+
+    // v703: a plain file in the project's own Wave folder (as Import Wave puts one, v610) keeps its slot, and the patch
+    // loaded again plays it as a plain file (v677's plain load: the saves above now give the XT's own file)
+    const juce::File plainIn = nextSlotFile(waves, patchNameOfFile(plain), "wav");
+    check(!plainIn.existsAsFile() && plain.copyFileTo(plainIn),
+          "a plain file should go into the project's own Wave folder");
+    p.loadFile(plainIn, kOsc);
+    const int plainSlot = slotOfFile(plainIn).value_or(-1);
+    check(encodesDone(p) && savePatchInProject(p, name, own, &why) && savedWave(own, kOsc) == plainSlot,
+          "a plain file of the project's own should keep its slot: " + numbers(savedWave(own, kOsc), plainSlot));
+    check(p.loadPatch(own) && p.apvts.state[kOscFileKey].toString() == plainIn.getFullPathName(),
+          "loaded again, the patch should play the project's plain file: "
+              + p.apvts.state[kOscFileKey].toString().toStdString());
 }

@@ -45,9 +45,11 @@ struct XtWaveEdits {
 
 // The .wav `wave` (an XT file, or a plain one the loader imports) loaded as the XT loads it, `edits` set on it, then
 // written as the XT writes a wave.  False, and why, with no image, a file the loader refuses (its answer), a Truncate
-// refused or a band wave's (open), a setter that fails, or a write the writer gives up.
+// refused or a band wave's (open), a setter that fails, or a write the writer gives up.  v703: loaded by the loader
+// `fileName`'s extension picks (xtfw::loaderFor: ".wav", ".aif", ".vpw", ".w00"), a .wav's unless given; none for
+// another extension
 bool xtFwWaveFile(const std::vector<uint8_t>& wave, std::vector<uint8_t>& file, std::string* why = nullptr,
-                  const XtWaveEdits& edits = {});
+                  const XtWaveEdits& edits = {}, const std::string& fileName = "wave.wav");
 
 // A file put in the store as rom.2's Import Files puts one (0x8948dff0, {#wave-import-read}): the loader its name's
 // extension picks (xtfw::kLoaders), given the file's path, and, when `file` is given, the wave written by the XT's

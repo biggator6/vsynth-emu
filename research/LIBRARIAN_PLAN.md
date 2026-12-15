@@ -203,6 +203,15 @@ hold:
   be taken back by hand. A Save or Save As writes into `<name>.saving` first, and clears one a stopped save left there
   (v609 does so; a folder the user named so would go too). Not taken: the old folder deleted once the new one is in its place; or moved to the Trash,
   which a JUCE-free model can't reach (the page could, in step 5).
+- **d-29, a wave the XT's loader refuses, in a saved project** (taken, the user, 2026-12-15: "Convert it"). A float,
+  12-bit or 3-channel WAV the plugin plays (v610: its loader refuses it, and a refusal ends the XT's load of the
+  project) is written from what the plugin plays: its first two channels as the plugin imports them, 16-bit 44.1 kHz
+  PCM, then as d-30 says; the save's report names it as converted. Not taken: refuse the save; or copy it and warn.
+- **d-30, what a saved project's wave from outside is** (taken, the user, 2026-12-15: "As Save Wave… does"). The XT's
+  own file of it, written by `xtFwWaveFile` with the session's encode, cut, loops and events, so the XT plays what the
+  plugin plays (a plain file Auto plays SOLO, BACKING or ENSEMBLE, which the XT's import would make LITE). A link, or a
+  V-Synth wave played as its file holds it, is copied byte for byte. Not taken: copy the file as it is, which the XT
+  loads as its own Import makes it (v610's d-24).
 
 ## Risks {#lib-risks}
 
@@ -210,6 +219,9 @@ hold:
   harness has loaded so far.
 - d-24's answer may change what PluginProjectSave's report says about plain WAVs (v603). (v610: it does. The XT loads a plain file
   as its Import makes it, so nothing is left to import; and a file its loader refuses, which the save copies as it
-  is, ends the XT's load of the saved project [gap], proposed as v703.)
+  is, ends the XT's load of the saved project [gap], proposed as v703.) **Done in v703** (2026-12-15, d-29 and d-30;
+  HARDWARE_FIRMWARE.md `{#project-save-played}`): a wave from outside a saved project is written by the XT's own
+  routines as the plugin plays it, converted first where its loader refuses the file; a link or a V-Synth wave played
+  as its file is copied as it is.
 - Reading 512 stores through the interpreter may be slow; step 1 measures it before the page depends on it.
 - A save writes over the user's project folder: written beside it and swapped whole, never edited in place.

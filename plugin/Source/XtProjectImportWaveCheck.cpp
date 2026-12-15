@@ -31,8 +31,8 @@ constexpr char kSavedExtension[] = "wav";
 
 struct FileTally {
     int files = 0, made = 0, taken = 0, refused = 0, unlike = 0, read = 0, answers = 0;
-    int names = 0, table = 0, xtNamed = 0, xtNames = 0, same = 0, failed = 0, shown = 0;
-    int wrong() const { return unlike + answers + names + table + xtNames + (taken - same) + failed; }
+    int names = 0, table = 0, xtNamed = 0, xtNames = 0, same = 0, failed = 0, shown = 0, unedited = 0;
+    int wrong() const { return unlike + answers + names + table + xtNames + 2 * taken - same - unedited + failed; }
 };
 
 bool nameAsItIs(const std::string& name) {
@@ -81,6 +81,8 @@ void heldOne(const XtImportTestWave& w, const XtProjectEdit& model, const XtFwLo
     const bool same = xtFwImportWave(*w.bytes, outside, &wave) && written != load.written.end()
                       && wave == written->second;
     t.same += same;
+    std::vector<uint8_t> unedited;   // v703: xtFwWaveFile with nothing set, by the loader the file's name picks
+    t.unedited += xtFwWaveFile(*w.bytes, unedited, nullptr, {}, outside) && unedited == wave;
     t.names += nameWrong;
     t.table += tableWrong;
     const bool xtWrong = imported != "(not asked)" && imported != asSaved;
@@ -142,9 +144,10 @@ std::vector<XtImportFile> xtImportFiles(const std::string& rom, int& wrong) {
                 "unlike the load; %d of the %d answers {#wave-import-read} reads unlike; named: %d unlike the "
                 "load's save (a .wav, as it saves every user wave), %d unlike the table, %d of the %d whose names "
                 "the XT's Import Files holds unlike its name; d-24: %d of %d taken, as rom.2's writer writes them "
-                "after the load, the XT's Import Files of the file; %d failed\n",
+                "after the load, the XT's Import Files of the file; %d of them xtFwWaveFile's with nothing set (v703, "
+                "its loader by the name); %d failed\n",
                 t.files, t.made, t.files - t.made, t.taken, t.refused, t.unlike, t.answers, t.read, t.names, t.table,
-                t.xtNames, t.xtNamed, t.same, t.taken, t.failed);
+                t.xtNames, t.xtNamed, t.same, t.taken, t.unedited, t.failed);
     wrong += t.wrong();
     return out;
 }

@@ -5,6 +5,7 @@
 // with, here, what a store can't hold of its waves.  A switch keeps every voice (XtZones::move, v682).  A patch's zones
 // are in PluginZones.cpp (the processor's loadZones and restoreZones, made this one's), the switch in
 // PluginZonePanel.cpp.
+#include "PluginPlayedWave.h"
 #include "PluginWaveEdit.h"
 #include "XtFiles.h"
 #include "XtSynth.h"
@@ -76,6 +77,9 @@ struct PluginZonePanel {
     // The file zone `zone`'s OSC `osc` plays as the panel left it (v685: for a project's save); none for the panel's
     // own zone (the processor's waves), a zone the panel never left (the store's Wave Numbers name its waves), or none
     static juce::File keptWave(const VSynthEmuProcessor& p, int zone, int osc);
+    // v703: what plays it (PluginPlayedWave.h): the kept wave, its encode in the set sent last and that zone's Loop Start
+    // and End there; none where keptWave is none, or the set has no wave there.  Takes `lock`
+    static std::optional<PluginPlayedWave> played(VSynthEmuProcessor& p, int zone, int osc);
 
 private:   // the switch's steps (PluginZonePanel.cpp)
     static XtSynth::Zones postedOr(VSynthEmuProcessor& p, const std::vector<uint8_t>& store);

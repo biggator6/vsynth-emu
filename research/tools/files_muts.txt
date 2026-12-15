@@ -250,7 +250,10 @@ editimport-loader-unasked|    if (!xtFwImportWave(bytes, *named, nullptr, why)) 
 editimport-aiff-as-is|{ ".aiff", "aif" }|{ ".aiff", "aiff" }|editimport
 editimport-vpw-as-wav|{ ".vpw", "vpw" }|{ ".vpw", "wav" }|editimport
 editimport-unsayable-kept|    std::ranges::replace_if(name, [](char c) { return !xtEditSayable(c); }, kNotSayable);|    ;|editimport
-editimport-name-whole|    std::string name = xtLoadedName(path.filename().string());|    std::string name = path.stem().string();|editimport
+editimport-name-whole|    std::string name = xtLoadedName(fileName);|    std::string name = std::filesystem::path(fileName).stem().string();|editimport
+# v703: xtFwWaveFile's loader the .wav one whatever the file's name (a project's save gives it an .aif's or a .vpw's
+# bytes by their own names), by xt_files' import wave files line: its files written with nothing set
+wavesave-loader-by-name|    const auto loader = loaderOfName(fileName, why);\n    if (!loader) return false;\n    xtfw::WaveIn in { wave,|    const auto loader = loaderOfName("wave.wav", why);\n    if (!loader) return false;\n    xtfw::WaveIn in { wave,|wavesave
 editimport-always-over|{ std::move(file), to, place, {} }|{ std::move(file), to, XtEditPlace::over, {} }|editimport
 wavesave-writer-watched|    c.unhook(kWriter);|    ;|wavesave
 wavesave-import-wav-loader|std::string(kImportFolder) + fileName, 0, *loader };|std::string(kImportFolder) + fileName, 0, xtfw::kWavLoader };|wavesave

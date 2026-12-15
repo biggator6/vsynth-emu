@@ -391,8 +391,8 @@ editor-vc2-box-init-given|juce::String(); }, nullptr, nullptr, nullptr },|juce::
 projsave-system|copyFiles(own, dest, "*.s00");|copyFiles(own, dest, "*.none");|plugin/Source/PluginProjectSave.cpp|project
 projsave-exists|if (dest.exists()) return fail(why, "the project's folder is there already");|;|plugin/Source/PluginProjectSave.cpp|project
 projsave-outside|if (o.oscType != kPcm \|\| !wave.existsAsFile()) continue;|if (true) continue;|plugin/Source/PluginProjectSave.cpp|project
-projsave-slot|    slot = slotOfFile(to);|    ;|plugin/Source/PluginProjectSave.cpp|project
-projsave-import|if (!isVSynthWave(wave)) report.toImport.add(to.getFileName());|;|plugin/Source/PluginProjectSave.cpp|project
+# v703: projsave-slot's and projsave-import's rules went with v703 (a copied wave's slot is projwaves-copy-slot's; a
+# plain file is no longer left for the XT to import, projwaves-written-unsaid and projwaves-converted-unsaid).
 projsave-alone|"001 " + name + ".p00"|"002 " + name + ".p00"|plugin/Source/PluginProjectSave.cpp|project
 save-loop-kept|            ids.erase(kLoopSwitch + kOscStride * osc);|            ;|plugin/Source/PluginPatchSave.cpp|project
 save-slot-any-file|juce::File::findFiles \| juce::File::ignoreHiddenFiles, false);|juce::File::findFiles \| juce::File::ignoreHiddenFiles, false, "*." + extension);|plugin/Source/PluginProject.cpp|project
@@ -680,20 +680,23 @@ editor-play-as-current|        case Mark::playing: return Look::ready;|        c
 # Save Wave (v489): the cut or the loops not given, the backward loop always the forward's, the forward loop's ends
 # swapped, the loops in the wrong frames, the file never written.  (The event edits' refusal and the button's act no
 # check here can reach: the first goes with v490's encode, the second opens the save dialog.)
-editor-save-no-cut|    if (kept.cut) edits.cut = XtWaveCut { kept.keepFrom, kept.keepTo };|    ;|plugin/Source/PluginWaveSave.cpp|layout
-editor-save-no-loops|    edits.loops = loopsOf(start, end, view->frames, backward(p, osc));|    ;|plugin/Source/PluginWaveSave.cpp|layout
-editor-save-bwd-fwd|    l.bwdStart = bwd.backward ? bwd.bwdStart : l.loopStart;|    l.bwdStart = l.loopStart;|plugin/Source/PluginWaveSave.cpp|layout
-editor-save-ends-swapped|{ waveLoopFrame(startPercent, frames), waveLoopFrame(endPercent, frames), 0, 0 }|{ waveLoopFrame(endPercent, frames), waveLoopFrame(startPercent, frames), 0, 0 }|plugin/Source/PluginWaveSave.cpp|layout
-editor-save-frames|loopsOf(start, end, view->frames,|loopsOf(start, end, view->frames * 2,|plugin/Source/PluginWaveSave.cpp|layout
+editor-save-no-cut|    if (w.edit.cut) edits.cut = XtWaveCut { w.edit.keepFrom, w.edit.keepTo };|    ;|plugin/Source/PluginPlayedWave.cpp|layout
+editor-save-no-loops|    edits.loops = loopsOf(w, waveBackwardOf(w.encoded.get()));|    ;|plugin/Source/PluginPlayedWave.cpp|layout
+editor-save-bwd-fwd|    l.bwdStart = bwd.backward ? bwd.bwdStart : l.loopStart;|    l.bwdStart = l.loopStart;|plugin/Source/PluginPlayedWave.cpp|layout
+editor-save-ends-swapped|{ waveLoopFrameOfShare(w.loopStart, w.frames), waveLoopFrameOfShare(w.loopEnd, w.frames), 0, 0 }|{ waveLoopFrameOfShare(w.loopEnd, w.frames), waveLoopFrameOfShare(w.loopStart, w.frames), 0, 0 }|plugin/Source/PluginPlayedWave.cpp|layout
+editor-save-frames|playedWaveEdits(played(p, osc, view->frames));|playedWaveEdits(played(p, osc, view->frames * 2));|plugin/Source/PluginWaveSave.cpp|layout
 editor-save-unwritten|        if (!to.replaceWithData(file.data(), file.size()))|        if (false)|plugin/Source/PluginWaveSave.cpp|layout
 # Save Wave's encode (v491): none asked, the file's own encode made again, the event edits not given.  (The depth
-# given, no: the test wave's detection is the same at every depth tried.)
-editor-save-no-encode|    edits.encode = encodeOf(played, own, kept, depth);|    ;|plugin/Source/PluginWaveSave.cpp|layout
-editor-save-own-again|    const bool asItsOwn = played == own && !kept.cut && kept.events.empty();|    const bool asItsOwn = false;|plugin/Source/PluginWaveSave.cpp|layout
-editor-save-no-events|XtWaveEncode { played, depth, kept.events }|XtWaveEncode { played, depth, {} }|plugin/Source/PluginWaveSave.cpp|layout
+# given, no: the test wave's detection is the same at every depth tried.)  v703: the loops and the encode moved into
+# PluginPlayedWave.cpp, which a project's save shares, and these with them.
+editor-save-no-encode|    edits.encode = encodeOf(w);|    ;|plugin/Source/PluginPlayedWave.cpp|layout
+editor-save-own-again|    const bool asItsOwn = played == w.ownType && !w.edit.cut && w.edit.events.empty();|    const bool asItsOwn = false;|plugin/Source/PluginPlayedWave.cpp|layout
+editor-save-no-events|XtWaveEncode { played, w.depth, w.edit.events }|XtWaveEncode { played, w.depth, {} }|plugin/Source/PluginPlayedWave.cpp|layout
 # A cut then encoded (v492): the file's own encode kept though it's cut (an older XT's SOLO wave cut and played SOLO),
 # the own encode's status too long for the header (ENSEMBLE's, the longest).
-editor-save-own-cut|    const bool asItsOwn = played == own && !kept.cut && kept.events.empty();|    const bool asItsOwn = played == own && kept.events.empty();|plugin/Source/PluginWaveSave.cpp|layout
+editor-save-own-cut|    const bool asItsOwn = played == w.ownType && !w.edit.cut && w.edit.events.empty();|    const bool asItsOwn = played == w.ownType && w.edit.events.empty();|plugin/Source/PluginPlayedWave.cpp|layout
+# v703: the OSC's Loop Start and End as Save Wave reads them, End taken for both (the editor's loop-moved save).
+editor-save-loop-read|w.loopStart = p.raw(Params::oscId(osc, Params::kLoopStart))|w.loopStart = p.raw(Params::oscId(osc, Params::kLoopEnd))|plugin/Source/PluginWaveEdit.cpp|layout
 editor-status-own-long|" (its own)"|" (its own) as its file"|plugin/Source/PluginEncodes.cpp|layout
 # One mode a build (v499, PluginMode.h): each mode's layout swapped; the V-Synth's processor seeking rom.4 as its
 # parameters are made; the VC-2's restoring a session's V-Synth parts (its zones read parameters it hasn't), re-encoding
@@ -718,7 +721,31 @@ controls-read-list-reordered|    ControlReads::Run r(apvts, midi_.edits, &contro
 output-file-allocates|juce::AudioBuffer<float> monoIn(&mono, 1, numSamples);|(void)mono;\n    juce::AudioBuffer<float> monoIn(1, numSamples);|plugin/Source/PluginProcess.cpp|output
 save-waves-project|if (patches.getFileName() != kPatchFolder) return savePatch(p, name, file, why);|if (true) return savePatch(p, name, file, why);|plugin/Source/PluginProjectSave.cpp|project
 save-waves-loose|if (patches.getFileName() != kPatchFolder) return savePatch(p, name, file, why);|;|plugin/Source/PluginProjectSave.cpp|project
-save-waves-held|if (const auto held = slotHeld(waves, wave)) {|if (const auto held = std::optional<int>()) {|plugin/Source/PluginProjectSave.cpp|project
+save-waves-held|if (const auto held = slotHeld(t.waves, wave)) {|if (const auto held = std::optional<int>()) {|plugin/Source/PluginProjectWaves.cpp|project
+# v703 (d-29, d-30): a wave from outside a saved project, by VSynthEmuProjectTest's projectSavePlayedChecks and
+# projectSaveWavesChecks, the zone's by VSynthEmuArpPluginTest's zoneProjectTest.  Every wave copied as it is, none,
+# a link written by the XT; a copy's slot not given; never converted, always; the report's two lists not kept; the
+# slot a wave not yet written holds not reserved; nothing written; no record kept, a record from another project's
+# folder taken, the loops not in a record; a V-Synth wave's loops not compared; the PCM file's one channel, its samples
+# not moved up to the writer's top bits; a file's bytes never read; a zone's played wave never found.
+projwaves-copy-all|    return isVSynthWave(w.file) && readVSynthWave(w.file, own) && playedAsItsFile(w, own);|    return true;|plugin/Source/PluginProjectWaves.cpp|project
+projwaves-copy-none|    return isVSynthWave(w.file) && readVSynthWave(w.file, own) && playedAsItsFile(w, own);|    return false;|plugin/Source/PluginProjectWaves.cpp|project
+projwaves-link-written|    if (w.file.hasFileExtension(kLinkExtension)) return true;|    ;|plugin/Source/PluginProjectWaves.cpp|project
+projwaves-copy-slot|    ++t.report.waves;\n    slot = number;|    ++t.report.waves;|plugin/Source/PluginProjectWaves.cpp|project
+projwaves-no-convert|    if (write.loadedAs.empty() \|\| !xtFwImportWave(write.wave, write.loadedAs, nullptr)) {|    if (write.loadedAs.empty()) {|plugin/Source/PluginProjectWaves.cpp|project
+projwaves-always-convert|    if (write.loadedAs.empty() \|\| !xtFwImportWave(write.wave, write.loadedAs, nullptr)) {|    if (true) {|plugin/Source/PluginProjectWaves.cpp|project
+projwaves-converted-unsaid|        t.report.converted.add(write.to.getFileName());|        ;|plugin/Source/PluginProjectWaves.cpp|project
+projwaves-written-unsaid|    t.report.written.add(write.to.getFileName());|    ;|plugin/Source/PluginProjectWaves.cpp|project
+projwaves-unreserved|    t.reserved = number;|    ;|plugin/Source/PluginProjectWaves.cpp|project
+projwaves-unwritten|    if (writes.empty()) return;|    return;|plugin/Source/PluginProjectWaves.cpp|project
+projwaves-unrecorded|    keepWritten(p, made, write.to);|    ;|plugin/Source/PluginProjectWaves.cpp|project
+projwaves-record-elsewhere| == made && file.getParentDirectory() == waves| == made|plugin/Source/PluginProjectWaves.cpp|project
+projwaves-record-no-loops|    if (e.loops)\n|    if (false)\n|plugin/Source/PluginProjectWaves.cpp|project
+played-loops-uncompared|    return played == its;|    return true;|plugin/Source/PluginPlayedWave.cpp|project
+played-pcm-one-channel|    const int channels = std::min(kPlayedChannels, w.audio.getNumChannels());|    const int channels = 1;|plugin/Source/PluginPlayedWave.cpp|project
+played-pcm-low-bits|imported[i] * (1 << kLeftJustify);|imported[i];|plugin/Source/PluginPlayedWave.cpp|project
+project-bytes-unread|    if (!file.loadFileAsData(bytes)) return std::nullopt;|    return std::nullopt;|plugin/Source/PluginProject.cpp|project
+zone-played-none|    if (keptWave(p, zone, osc) == juce::File()) return std::nullopt;|    return std::nullopt;|plugin/Source/PluginZonePanel.cpp|arpplugin
 save-waves-plain-load|else if (plain[k]) loadFile(files[k], k, false);|else if (false) loadFile(files[k], k, false);|plugin/Source/PluginPatchApply.cpp|project
 # v678: Save Wave in a project, by VSynthEmuEditorTest's waveSaveSlotChecks
 editor-save-slot-offered|    if (slotOfFile(from)) return nextSlotFile(|    if (false) return nextSlotFile(|plugin/Source/PluginWaveSave.cpp|layout

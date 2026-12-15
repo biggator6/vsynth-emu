@@ -130,6 +130,30 @@ juce::File PluginZonePanel::keptWave(const VSynthEmuProcessor& p, int zone, int 
     return zone != p.zones_.panel.load() && w.kept ? w.file : juce::File();
 }
 
+std::optional<PluginPlayedWave> PluginZonePanel::played(VSynthEmuProcessor& p, int zone, int osc) {
+    const PluginZoneWave& kept = p.zones_.wave[(size_t)zone][(size_t)osc];
+    if (keptWave(p, zone, osc) == juce::File()) return std::nullopt;
+    PluginPlayedWave w;
+    {
+        const std::scoped_lock lock(p.zones_.lock);
+        const auto& set = p.zones_.posted;
+        if (!set || !set->wave[zone][osc]) return std::nullopt;
+        w.encoded = set->wave[zone][osc];
+        const XtSynth::OscControls& o = osc ? set->ctl[zone].osc2 : set->ctl[zone];
+        w.loopStart = o.loopStart;
+        w.loopEnd = o.loopEnd;
+    }
+    w.file = kept.file;
+    w.edit = kept.edit;
+    w.frames = w.encoded->frames;
+    w.ownType = kept.ownType;
+    w.depth = kept.encodeDepth;
+    w.audio = kept.buffer;
+    w.rate = kept.rate;
+    w.bits = kept.bits;
+    return w;
+}
+
 bool PluginZonePanel::busy(const VSynthEmuProcessor& p) {
     return !p.zones_.ready.load() || p.encodePool_.getNumJobs() > 0;
 }

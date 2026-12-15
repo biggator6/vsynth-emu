@@ -1546,6 +1546,71 @@ stage time (+0x6c) and the onset level (+0x58).
 - the TVA's level, pan and LFO terms (the plugin uses level 1, centre pan,
   no LFO; velocity stays a linear gain). (Done in v114.)
 
+### A saved project's waves from outside, as the XT would hold what the plugin plays (2026-12-15, v703) {#project-save-played}
+
+**The ask** (the user, "Yes, v703 first", and two choices, 2026-12-15: d-29 "Convert it", d-30 "As Save Wave… does";
+research/LIBRARIAN_PLAN.md's risk line on v603): v610 found that a plain file v603's Save Project As… copies in as it
+is either ends the XT's load of the saved project (a file its loader refuses: a float, 12-bit or 3-channel WAV) or
+loads as the XT's own Import makes it, a LITE wave, where the plugin played it as Encode Type Auto chose (SOLO,
+BACKING or ENSEMBLE). No firmware is new here: the XT's writer (`xtFwWaveFile`, v482 on) and its loaders (v610) as
+they were checked.
+
+**The save now** (`PluginProjectWaves.cpp`'s `takeWave`, for Save Project As… and a patch saved into a project, every
+zone's PCM OSCs as v685 found them): what plays the wave is read once (`PluginPlayedWave`: its file, the session's
+edit, the type it plays as and its own, Encode Depth, Loop Start and End in its frames, the audio the plugin holds;
+the panel's from the processor, `PluginWaveEdits::played`, the other zones' from the posted set,
+`PluginZonePanel::played`). Then:
+- a link (`.w00`), or a V-Synth wave played as its file holds it (nothing cut, no encode asked, its four loop ends its
+  own: `playedAsItsFile`), is copied as it is, at the slot a file of its name and bytes holds already (v677) or the
+  next;
+- any other is written by the XT's own routines with Save Wave's edits (`playedWaveEdits`, one builder for both, out
+  of PluginWaveSave.cpp): the cut, the loops, and the encode the session plays it as. Its file goes in as it is if the
+  XT's loader for its extension takes it (`xtFwImportWave`, v610), and `xtFwWaveFile` loads it by that loader
+  (`loaderOfName`, the file's name given; v703: `xtFwWaveFile` took the .wav loader alone). Else (d-29) it goes in
+  as what the plugin plays: its first two channels through `xtSynthImport`, 16-bit 44.1 kHz PCM (`playedPcmWav`),
+  and the report names it as converted. The saved file is "NNN name.wav", the name the XT's Import gives the file
+  (`xtImportedWaveName`), as the XT's save writes every user wave.
+The writes take 0.4 to 0.6 s a wave (a SOLO encode of 2 s, measured), so they go on the encode pool after the patch
+is written, as Save Wave's does, the status line saying when they're done (`PluginWaveEdits::onPool`: the processor's
+`setStatus` and `addEncode` are its own, and its header is at the 300-line limit). The slot each takes is held for
+it while unwritten (`ProjectWaveTaking::reserved`), with no placeholder file: an empty file ends the XT's load (-36,
+v608). The session keeps what it wrote ("projectWaves": what made each file, its path and time, the edit's text, the
+loops and the encode, then the file), so a save again with nothing changed writes no second file, one with the loop
+moved writes a new one, and another project gets its own. A save while a wave from outside has no encode yet is
+refused ("still encoding").
+
+**The check** (`ProjectSavePlayedTest.cpp`, in `VSynthEmuProjectTest`, on the link test's project with the outside
+file on OSC 2): a plain WAV played Auto saved as the XT's file of the type it plays (its encodeType the played one),
+named in the report as written; a stereo float WAV converted, the XT's loader taking the saved file, its samples
+`xtSynthImport`'s of the float's, named as converted; each saved project's patch, its first note in a fresh processor,
+equal sample for sample to a fresh processor's first note of the patch with the outside file; a V-Synth wave played as
+its file copied byte for byte, and with Loop Start moved written with the loop it plays; two outside waves in one save
+at two slots of their own; saved again unchanged, the same slot and no second file, into another project written
+there, with its loop moved a new file at the next slot; a link from outside on a processor with no patch copied as
+it is, and with its loop moved still copied as its link; and (ProjectSaveWavesTest.cpp) a plain file in the project's
+own Wave folder keeping its slot and played loaded again. Red first, on v610's save: 4 of 105 failed (the plain WAV
+copied as it is, the float WAV refused by the XT's loader, -39, its project not playing as the plugin did); 121 of
+121 now. Found on the way: a processor's second note
+isn't its first (the same patch and file, played twice on one processor, differ), so "plays the same" is two fresh
+processors' first notes; and a plain WAV keeps the Loop Start an earlier file left, as it has no loop of its own to
+set. xt_files' `import wave files` line now also writes each taken file by `xtFwWaveFile` with nothing set, by the
+loader its name picks: 20 of 20 the XT's own Import Files of it byte for byte. fcheck's baseline: that line alone, the
+other 1112 as they were. Plants: 19 new on the panel side (the 13 `projwaves-`, three `played-`,
+`project-bytes-unread`, `zone-played-none`, `editor-save-loop-read`) and `wavesave-loader-by-name` on the files side;
+nine `editor-save-` plants, `save-waves-held` and `editimport-name-whole` planted again where v703 moved their text;
+`projsave-slot` and `projsave-import` gone with their rules. Every plant the changed files' runs name: mutate_panel 81
+of 81 caught, mutate_files 58 of 58, 0 errors. Two missed at first and were caught once the check had the case:
+`projwaves-link-written` (an unedited link reads as a V-Synth wave played as its file, so only a link played with
+edits tells the rule; the case moves its loop) and `save-waves-plain-load` (v677's plain WAV in a project was checked
+through a save that now writes the XT's file; a plain file put in the project's own folder now is). Mid-run iCloud
+deleted firmware/unpacked's rom.2, rom.4 and the disk image ("itemChangedRemotely", 11:36:21); mutate_panel counted 23
+plants caught on the missing ROM (workflow-bugs.md); the user restored the files and every one was run again.
+mutate_tone and every mutate_vc2 list `--changed HEAD`: none.
+
+**Gaps.** A link played with the session's edits (a cut, a moved loop) is still copied as its link [gap]. The other
+zones' played loops are read from the posted set's controls by OSC, and no case moves a zone's loop [gap]. The
+report's dialog text (UiPatchSave's `reportOf`) is read by no check [gap].
+
 ### Import Wave, and a plain file in a project as the XT loads it (2026-12-15, v610) {#import-wave}
 
 **The ask** (the user, "Yes, v610"; research/LIBRARIAN_PLAN.md step 4's last part and d-24): the Librarian's Import
@@ -1607,7 +1672,8 @@ changed, 100 of 100 caught, 0 errors (four re-planted where v610 moved their tex
 (`xtProjectLoadRefused` knows empty files alone, v608) [gap]. v603's Save Project As copies a plain file the plugin
 plays into the project as it is, with its own extension: one the loader refuses (a float or 3-channel WAV) ends the
 XT's load of the saved project, and its report says the XT "must import and encode these itself", where the XT loads
-them as its own Import makes them [gap], proposed as v703. The .aif and .vpw loaders' refusals are measured, not read
+them as its own Import makes them [gap], proposed as v703 (closed there, {#project-save-played}). The .aif and .vpw
+loaders' refusals are measured, not read
 [gap]. Whether the walk's extension compare (`0x894883b0`, three characters; `0x894883a0` the .vpw's) minds case is
 unread [gap]: the model names an import in lower case.
 
@@ -3268,11 +3334,14 @@ that case worked.
 
 **The save now** (`savePatchInProject`, `PluginProjectSave.cpp`, the patch box's Save and Save As…): for a file in a
 folder named Patch, each PCM OSC's wave goes as a project's save takes one, by the same `wavesIn`: a wave of the
-project's own Wave folder at its own slot; a wave from outside copied in at the next free slot; and, new for both
+project's own Wave folder at its own slot; a wave from outside copied in at the next free slot (v703: copied only when
+it is a link or a V-Synth wave played as its file, any other written by the XT, {#project-save-played}); and, new for
+both
 saves, an outside wave the folder holds already (a file of its name past the slot, the same bytes: `slotHeld`) at that
 slot, so a second save makes no second copy. The patch's Wave Number is set to the slot (`patchFileOf`'s slots). A
 file in a folder of any other name saves as v602's did: no wave copied, the store's numbers. A plain WAV is not named
-as one the XT must import, as Save Project As…'s report names it: the save's menu has no report.
+as one the XT must import, as Save Project As…'s report names it: the save's menu has no report. (v703: no save leaves
+a file for the XT to import now; the XT writes it, and the status line says when, {#project-save-played}.)
 
 **Found with it: a plain file in a project never loaded.** `applyPatch` read a patch's wave by `readVSynthWave` alone,
 so a plain WAV a save had copied in (v603's too) came back as "no wave N". A file at the slot that is no V-Synth wave
@@ -10711,6 +10780,9 @@ byte; each PCM OSC's wave from outside it copied in at the next free slot, one p
 `.w00` holds its slot as a `.wav` does), and the saved patch's Wave Number set to it; a wave in the project's own folder
 keeps its own slot; a plain WAV or AIFF (not a V-Synth wave by its chunks) named in the report as one the XT must import
 and encode itself; then the current patch saved over its slot. A patch from no project is saved alone at slot 001.
+(Replaced in v703 by the user's d-29 and d-30, 2026-12-15: a plain file the XT's loader refuses ended the XT's load of
+the saved project, v610, and one it takes the XT loaded as a LITE wave, not what the plugin played; such a wave is now
+written by the XT's own routines as the plugin plays it, {#project-save-played}.)
 
 **Found with it** (and so in v602's Save): a wave whose loop record says the switch doesn't decide (vplp +0x1a) loops
 whatever the OSC's Loop switch says, and the plugin shows that by turning the switch on (`xtWaveOntoControls`). A save

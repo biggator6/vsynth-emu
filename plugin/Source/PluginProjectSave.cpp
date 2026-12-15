@@ -4,6 +4,9 @@
 #include "PluginPatchSave.h"
 #include "PluginProcessor.h"
 #include "PluginProject.h"
+#include "PluginProjectWaves.h"
+#include "PluginWaveEdit.h"
+#include "PluginZonePanel.h"
 #include "XtPatch.h"
 
 using xtfile::fail;
@@ -23,42 +26,20 @@ std::optional<int> copyFiles(const juce::File& from, const juce::File& to, const
     return files.size();
 }
 
-// The slot `waves` holds `wave` at already, as a file of its name past the slot and its bytes; none if it holds none
-std::optional<int> slotHeld(const juce::File& waves, const juce::File& wave) {
-    juce::Array<juce::File> files;
-    if (waves.isDirectory())
-        waves.findChildFiles(files, juce::File::findFiles | juce::File::ignoreHiddenFiles, false,
-                             "* " + patchNameOfFile(wave) + wave.getFileExtension());
-    for (const juce::File& f : files)
-        if (slotOfFile(f) && f.hasIdenticalContentTo(wave)) return slotOfFile(f);
-    return std::nullopt;
-}
-
-// The slot `wave` takes: a wave in the project's own folder at its own slot; one from outside at the slot the folder
-// holds it at already, or copied in at the next free slot (v677).  False (and why) if it won't copy
-bool slotIn(const juce::File& wave, const juce::File& ownWaves, const juce::File& waves, ProjectSaved& report,
-            std::optional<int>& slot, std::string* why) {
-    if (ownWaves != juce::File() && wave.isAChildOf(ownWaves)) {
-        slot = slotOfFile(wave);
-        return true;
-    }
-    if (const auto held = slotHeld(waves, wave)) {
-        slot = held;
-        return true;
-    }
-    const juce::File to = nextSlotFile(waves, patchNameOfFile(wave), wave.getFileExtension().substring(1));
-    if (!waves.createDirectory() || !wave.copyFileTo(to)) return fail(why, "a wave won't copy into the project");
-    ++report.waves;
-    slot = slotOfFile(to);
-    if (!isVSynthWave(wave)) report.toImport.add(to.getFileName());
-    return true;
+// What plays zone `zone`'s OSC `osc`: the panel's the processor's own, its loops in the frames its view shows
+// (PluginWaveEdits::save's), every other zone's the zone panel's kept wave
+std::optional<PluginPlayedWave> playedAt(VSynthEmuProcessor& p, int zone, int osc) {
+    if (zone != p.panelZone()) return PluginZonePanel::played(p, zone, osc);
+    const auto view = p.waveView(osc);
+    return PluginWaveEdits::played(p, osc, view ? view->frames : 0);
 }
 
 // Each PCM OSC's wave its slot: the panel's, the processor's own; each other zone's the panel left with a wave of its
 // own (v685, PluginZonePanel::keptWave), its OSCs as the store holds them, which the switch kept current.  A zone the
-// panel never left keeps the store's.  The slots each Wave Number takes; none (and why) if a wave won't copy
-std::optional<ZoneWaveSlots> wavesIn(const VSynthEmuProcessor& p, const juce::File& ownWaves, const juce::File& waves,
-                                     ProjectSaved& report, std::string* why) {
+// panel never left keeps the store's.  A wave in the project's own folder at its own slot, one from outside as
+// takeWave takes it (v703).  The slots each Wave Number takes; none (and why) if a wave won't be taken
+std::optional<ZoneWaveSlots> wavesIn(VSynthEmuProcessor& p, const juce::File& ownWaves, ProjectWaveTaking& t,
+                                     std::string* why) {
     ZoneWaveSlots slots;
     const int panel = p.panelZone();
     const XtSynth::Controls c = p.currentControls();
@@ -71,14 +52,23 @@ std::optional<ZoneWaveSlots> wavesIn(const VSynthEmuProcessor& p, const juce::Fi
             const XtSynth::OscControls& o = osc ? zc.osc2 : zc;
             const juce::File wave = own ? oscWaveFile(p, osc) : PluginZonePanel::keptWave(p, zone, osc);
             if (o.oscType != kPcm || !wave.existsAsFile()) continue;
-            if (!slotIn(wave, ownWaves, waves, report, slots[(size_t)zone][(size_t)osc], why)) return std::nullopt;
+            std::optional<int>& slot = slots[(size_t)zone][(size_t)osc];
+            if (ownWaves != juce::File() && wave.isAChildOf(ownWaves)) {
+                slot = slotOfFile(wave);
+                continue;
+            }
+            const auto played = playedAt(p, zone, osc);
+            if (!played || !takeWave(p, *played, t, slot, why)) {
+                if (!played) fail(why, "a wave from outside is still encoding");
+                return std::nullopt;
+            }
         }
     }
     return slots;
 }
 } // namespace
 
-bool saveProject(const VSynthEmuProcessor& p, const juce::File& patch, const juce::File& dest, ProjectSaved& report,
+bool saveProject(VSynthEmuProcessor& p, const juce::File& patch, const juce::File& dest, ProjectSaved& report,
                  std::string* why) {
     report = {};
     if (dest.exists()) return fail(why, "the project's folder is there already");
@@ -95,24 +85,28 @@ bool saveProject(const VSynthEmuProcessor& p, const juce::File& patch, const juc
         report.patches = *patchCount;
         report.waves = *waveCount;
     }
-    const auto slots = wavesIn(p, fromProject ? own.getChildFile(kWaveFolder) : juce::File(), waves, report, why);
+    ProjectWaveTaking taking { waves, report, 0, {} };
+    const auto slots = wavesIn(p, fromProject ? own.getChildFile(kWaveFolder) : juce::File(), taking, why);
     if (!slots) return false;
     report.patch = patches.getChildFile(fromProject ? patch.getFileName() : "001 " + name + ".p00");
     std::vector<uint8_t> bytes;
     if (!patches.createDirectory() || !patchFileOf(p, name, *slots, bytes, why)) return false;
     if (!report.patch.replaceWithData(bytes.data(), bytes.size())) return fail(why, "the patch can't be written");
     if (!fromProject) report.patches = 1;
+    writeTakenWaves(p, std::move(taking.writes));
     return true;
 }
 
-bool savePatchInProject(const VSynthEmuProcessor& p, const juce::String& name, const juce::File& file,
-                        std::string* why) {
+bool savePatchInProject(VSynthEmuProcessor& p, const juce::String& name, const juce::File& file, std::string* why) {
     const juce::File patches = file.getParentDirectory();
     if (patches.getFileName() != kPatchFolder) return savePatch(p, name, file, why);
     const juce::File waves = patches.getSiblingFile(kWaveFolder);
     ProjectSaved report;
-    const auto slots = wavesIn(p, waves, waves, report, why);
+    ProjectWaveTaking taking { waves, report, 0, {} };
+    const auto slots = wavesIn(p, waves, taking, why);
     std::vector<uint8_t> bytes;
     if (!slots || !patchFileOf(p, name, *slots, bytes, why)) return false;
-    return file.replaceWithData(bytes.data(), bytes.size()) || fail(why, "the patch can't be written");
+    if (!file.replaceWithData(bytes.data(), bytes.size())) return fail(why, "the patch can't be written");
+    writeTakenWaves(p, std::move(taking.writes));
+    return true;
 }

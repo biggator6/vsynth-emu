@@ -26,8 +26,9 @@ struct PatchKind {
     const char* title;
     juce::String (*name)(const VSynthEmuProcessor&);
     juce::String (*note)(const VSynthEmuProcessor&);
-    bool (*save)(const VSynthEmuProcessor&, const juce::String&, const juce::File&, std::string*);
-    bool (*saveProject)(const VSynthEmuProcessor&, const juce::File&, const juce::File&, ProjectSaved&, std::string*);
+    // v703: the processor's own, as a wave from outside goes to its encode pool to be written
+    bool (*save)(VSynthEmuProcessor&, const juce::String&, const juce::File&, std::string*);
+    bool (*saveProject)(VSynthEmuProcessor&, const juce::File&, const juce::File&, ProjectSaved&, std::string*);
     bool (*init)(VSynthEmuProcessor&, std::string*);
 };
 

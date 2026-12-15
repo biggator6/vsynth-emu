@@ -121,6 +121,14 @@ std::unique_ptr<xtfw::Machine> loadedMachine(xtfw::WaveIn& in, std::string* why)
     if (!xtfw::loadIntoStore(m->cpu, in, kNumber, why)) return nullptr;
     return m;
 }
+
+// The loader Import Files picks for `fileName`, by its extension; none (and why) for one no loader takes (v703:
+// xtFwWaveFile's as xtFwImportWave's)
+std::optional<uint32_t> loaderOfName(const std::string& fileName, std::string* why) {
+    const auto loader = xtfw::loaderFor(std::filesystem::path(fileName).extension().string());
+    if (!loader) fail(why, ("no loader for " + fileName).c_str());
+    return loader;
+}
 } // namespace
 
 bool xtFwWriteWaveOn(Sh4& c, uint32_t key, std::vector<uint8_t>& file, std::string* why) {
@@ -130,8 +138,8 @@ bool xtFwWriteWaveOn(Sh4& c, uint32_t key, std::vector<uint8_t>& file, std::stri
 
 bool xtFwImportWave(const std::vector<uint8_t>& bytes, const std::string& fileName, std::vector<uint8_t>* file,
                     std::string* why) {
-    const auto loader = xtfw::loaderFor(std::filesystem::path(fileName).extension().string());
-    if (!loader) return fail(why, ("no loader for " + fileName).c_str());
+    const auto loader = loaderOfName(fileName, why);
+    if (!loader) return false;
     xtfw::WaveIn in { bytes, std::string(kImportFolder) + fileName, 0, *loader };
     const auto m = loadedMachine(in, why);
     if (!m) return false;
@@ -140,9 +148,11 @@ bool xtFwImportWave(const std::vector<uint8_t>& bytes, const std::string& fileNa
 }
 
 bool xtFwWaveFile(const std::vector<uint8_t>& wave, std::vector<uint8_t>& file, std::string* why,
-                  const XtWaveEdits& edits) {
+                  const XtWaveEdits& edits, const std::string& fileName) {
     file.clear();
-    xtfw::WaveIn in { wave, kLoadPath };   // the low page mapped by the load (v607)
+    const auto loader = loaderOfName(fileName, why);
+    if (!loader) return false;
+    xtfw::WaveIn in { wave, kLoadPath, 0, *loader };   // the low page mapped by the load (v607)
     const auto m = loadedMachine(in, why);
     if (!m) return false;
     Sh4& c = m->cpu;

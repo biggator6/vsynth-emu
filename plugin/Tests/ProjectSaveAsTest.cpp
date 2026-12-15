@@ -1,12 +1,9 @@
 // A project saved through the processor (ProjectTest.h, v603), on the link test's project (its patch loaded, its slot
 // linked to a preset wave), with a second patch and a system file put beside them.  Saved unchanged, the new project
-// holds the same files byte for byte; its folder there already is refused; a plain WAV loaded into OSC 2 comes in at
-// the next slot, named for the XT to import, the saved patch's OSC 2 on it; a patch from no project saves alone.
+// holds the same files byte for byte; its folder there already is refused; a patch from no project saves alone.  A wave
+// from outside the project: ProjectSavePlayedTest.cpp (v703, where v603's plain WAV case went).
 #include "ProjectTest.h"
-#include "TestControls.h"
 #include "TestPatches.h"
-#include "TestWave.h"
-#include "../Source/PluginParamIds.h"
 #include "../Source/PluginProject.h"
 #include "../Source/PluginProjectSave.h"
 #include "../Source/XtPatch.h"
@@ -67,27 +64,10 @@ void projectSaveAsChecks(VSynthEmuProcessor& p, const juce::File& patch, const j
     const juce::File savedPatch = same.getChildFile(patch.getRelativePathFrom(own));
     check(apart.isEmpty(), "a project saved unchanged should hold its files byte for byte: " + apart.toStdString()
                                + "; " + idsMoved(storeOf(patch), storeOf(savedPatch)));
-    check(r.patches == 2 && r.waves == 1 && r.toImport.isEmpty()
+    check(r.patches == 2 && r.waves == 1 && r.written.isEmpty() && r.converted.isEmpty()
               && r.patch == same.getChildFile("Patch").getChildFile(patch.getFileName()),
-          "the save should say 2 patches and 1 wave, none to import, its patch in its slot");
+          "the save should say 2 patches and 1 wave, none for the XT to write, its patch in its slot");
     check(!saveProject(p, patch, same, r, &why), "a project's folder that's there already should be refused");
-
-    setParam(p, Params::oscId(1, Params::kOscType), 1.0f);   // OSC 2 PCM, a plain WAV from outside on it
-    check(work.getChildFile("Outside").createDirectory(), "the outside wave's folder should be made");
-    const juce::File plain = writeTestWave(work.getChildFile("Outside"), 1);
-    p.loadFile(plain, 1);
-    const juce::File added = work.getChildFile("Added.prj");
-    check(saveProject(p, patch, added, r, &why), "a project with an outside wave should save: " + why);
-    const int slot = linkSlot(own) + 1;
-    const juce::File in = added.getChildFile("Wave").getChildFile(
-        juce::String(slot).paddedLeft('0', 3) + " " + patchNameOfFile(plain) + ".wav");
-    check(in.hasIdenticalContentTo(plain) && r.toImport.contains(in.getFileName()),
-          "an outside plain WAV should come in at the next slot as it is, named for the XT to import: "
-              + std::to_string(r.waves) + " waves, to import " + r.toImport.joinIntoString(", ").toStdString()
-              + "; OSC 2 holds " + p.apvts.state["loadedFilePath2"].toString().toStdString() + ", type "
-              + std::to_string(p.currentControls().osc2.oscType));
-    check(savedWave(r.patch, 1) == slot, "the saved patch's OSC 2 should play the outside wave's slot, "
-                                              + std::to_string(slot) + ": " + std::to_string(savedWave(r.patch, 1)));
 
     VSynthEmuProcessor fresh;   // a patch from no project
     fresh.setRomFile(rom);

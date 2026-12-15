@@ -124,3 +124,6 @@ bool xtEditSayable(char c);
 // save names it (xtSavedFileName), with the extension the waves' walk reads it by (0x89496e30: ".wav" and ".aif" by
 // their first three letters, so an ".aiff" an ".aif"; ".vpw").  None for another extension.
 std::optional<std::string> xtImportedWaveFile(int number, const std::string& fileName);
+// Its name alone (v703, for its second user, a project's save writing a wave the XT's writer makes): the name rom.2's
+// loader gives a file named `fileName`, each character a name can't hold made a '_'
+std::string xtImportedWaveName(const std::string& fileName);

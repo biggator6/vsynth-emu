@@ -78,6 +78,8 @@ target_sources(VSynthEmu PRIVATE
     Source/PluginPatchSave.cpp
     Source/PluginPatchInit.cpp
     Source/PluginProjectSave.cpp
+    Source/PluginProjectWaves.cpp   # v703: a wave from outside a saved project
+    Source/PluginPlayedWave.cpp     # v703: what plays a wave, and Save Wave's edits of it
     Source/PluginEncodes.cpp
     Source/PluginEffects.cpp
     Source/PluginState.cpp

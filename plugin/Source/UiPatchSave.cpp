@@ -38,13 +38,17 @@ void saveAs(const PatchSaving& s, std::unique_ptr<juce::FileChooser>& chooser) {
     });
 }
 
-// What a project's save wrote, and the plain audio the XT must import itself
+// What a project's save wrote, and the waves the XT is writing as the plugin plays them (v703, d-29 and d-30)
 juce::String reportOf(const juce::File& dest, const ProjectSaved& r) {
     juce::String text = dest.getFileName() + ": " + juce::String(r.patches) + " patches, " + juce::String(r.waves)
                         + " waves.";
-    if (!r.toImport.isEmpty())
-        text << "\n\nNot V-Synth waves, so the XT must import and encode these itself: "
-             << r.toImport.joinIntoString(", ");
+    if (!r.written.isEmpty())
+        text << "\n\nThe XT's own routines are writing these as the plugin plays them (the status line says when "
+                "they're done): "
+             << r.written.joinIntoString(", ");
+    if (!r.converted.isEmpty())
+        text << "\n\nThe XT can't load these files as they were, so they're written from the audio the plugin plays: "
+             << r.converted.joinIntoString(", ");
     return text;
 }
 
