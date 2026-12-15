@@ -5,7 +5,6 @@
 #include <algorithm>
 #include <array>
 #include <cctype>
-#include <charconv>
 #include <fstream>
 #include <iterator>
 #include <numeric>
@@ -33,10 +32,15 @@ bool kindOfWav(const std::vector<uint8_t>& bytes, XtProjectWave& wave) {
     wave.kind = xtWaveEncodeType(bytes.data(), bytes.size()) ? XtWaveKind::xt : XtWaveKind::plain;
     return true;
 }
-// A .w00's preset wave; false for a file that isn't a link
+// A .w00's preset wave, and its record's name: [FW] the link's own, its first 12 characters as they are, whatever its
+// file is called (rom.2's .w00 loader, 0x89494e00, run in the interpreter on links of other names, v607); false for a
+// file that isn't a link
 bool linkOfW00(const std::vector<uint8_t>& bytes, XtProjectWave& wave) {
     const auto link = xtWaveLinkRead(bytes.data(), bytes.size());
-    if (link) wave.linkTo = link->number;
+    if (link) {
+        wave.linkTo = link->number;
+        wave.record = link->name.substr(0, kXtRecordChars);
+    }
     return link.has_value();
 }
 
@@ -94,6 +98,9 @@ void readWaves(const XtProjectSource& source, XtProject& p) {
         wave.slot = slot.value_or(0);
         wave.file = e.name;
         wave.name = xtNameOfFile(e.name);
+        // [FW] the .wav loader's (0x894939d0): the file's name less its extension and its number, 12 characters, as
+        // they are; its kind's read may give it another (a link's)
+        wave.record = xtNameOfFile(e.name).substr(0, kXtRecordChars);
         wave.bytes = e.bytes;
         wave.kind = kind != kWaveExtensions.end() ? kind->kind : XtWaveKind::plain;
         const bool usable = slot && kind != kWaveExtensions.end()
@@ -103,31 +110,7 @@ void readWaves(const XtProjectSource& source, XtProject& p) {
     }
     sortBySlot(p.waves);
 }
-
-bool isDigit(char c) { return std::isdigit(static_cast<unsigned char>(c)) != 0; }
 } // namespace
-
-std::optional<int> xtSlotOfName(const std::string& fileName) {
-    const std::string stem = fs::path(fileName).stem().string();
-    const auto digits = static_cast<size_t>(kXtSlotDigits);
-    if (stem.size() <= digits || stem[digits] != ' ') return std::nullopt;
-    if (!std::all_of(stem.begin(), stem.begin() + kXtSlotDigits, isDigit)) return std::nullopt;
-    int slot = 0;
-    std::from_chars(stem.data(), stem.data() + kXtSlotDigits, slot);
-    return slot;
-}
-
-std::string xtNameOfFile(const std::string& fileName) {
-    const std::string stem = fs::path(fileName).stem().string();
-    return xtSlotOfName(fileName) ? stem.substr(kXtSlotDigits + 1) : stem;
-}
-
-std::string xtSlotFileName(int slot, const std::string& name, const std::string& extension) {
-    std::string digits = std::to_string(slot);
-    if (digits.size() < static_cast<size_t>(kXtSlotDigits))
-        digits.insert(0, static_cast<size_t>(kXtSlotDigits) - digits.size(), '0');
-    return digits + " " + name + extension;
-}
 
 std::vector<XtWaveRef> xtPatchWaveRefs(const std::vector<uint8_t>& store) {
     std::vector<XtWaveRef> refs;
@@ -197,7 +180,15 @@ template <typename T> const T* firstAtSlot(const std::vector<T>& items, int slot
 }
 } // namespace
 
-const XtProjectWave* xtProjectWaveAt(const XtProject& project, int slot) { return firstAtSlot(project.waves, slot); }
+// [FW] Of two files at a number, the first that isn't empty: rom.2's .wav loader refuses a file of no bytes (-36, run
+// in the interpreter on Emu_test.prj's five empty copies, v607), and a refusal ends the XT's load (0x89496e30), so in a
+// project it loads the empty one can't have come first: the other is what it holds
+const XtProjectWave* xtProjectWaveAt(const XtProject& project, int slot) {
+    const auto held = std::ranges::find_if(project.waves, [slot](const XtProjectWave& w) {
+        return w.slot == slot && w.bytes > 0;
+    });
+    return held != project.waves.end() ? &*held : firstAtSlot(project.waves, slot);
+}
 
 const XtProjectPatch* xtProjectPatchAt(const XtProject& project, int slot) {
     return firstAtSlot(project.patches, slot);

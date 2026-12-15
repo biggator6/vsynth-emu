@@ -1546,6 +1546,93 @@ stage time (+0x6c) and the onset level (+0x58).
 - the TVA's level, pan and LFO terms (the plugin uses level 1, centre pan,
   no LFO; velocity stays a linear gain). (Done in v114.)
 
+### A cleaned project's files as rom.2's save writes them (2026-12-14, v607) {#clean-files}
+
+**The ask** (the user, 2026-12-13: "continue steps as long as tests come back clean"): step 3's second half in
+`research/LIBRARIAN_PLAN.md`, the files a project's Clean Project leaves, after v606's rule (`{#clean-project}`).
+
+**What the task does after the clean** (`0x8948de90`, Ghidra on scratch, never committed). It deletes the preset sets
+nothing uses (`0x89480ff0(0x89cd9f50)`, memory only) and calls `0x8949fd50`. Then `0x89484cd0(project path)` empties the
+whole project folder, recursively through `0x89484ad0`, skipping a file with attribute bit 8. `0x89486ee0` makes the
+folder again (a jump to the kernel's `0x88008e50`), and `0x8948db30(…, 1)` saves the project into it. That save writes,
+in order:
+1. `V-Synth Palette.s00` (`0x89477ce0` → `0x894934d0`), `V-Synth Template.s00` (`0x89477ee0` → `0x89492560`) and
+   `V-Synth System.s00` (`0x89477b90` → `0x89492ef0`), each from its object in memory. The names are at `0x897a7da0`,
+   `0x897a7d00` and `0x897a7d6c`; each path is "%s%s" of the project's path and the name. Their readers are
+   `0x89493100`, `0x89492190` and `0x89492ce0`.
+2. The waves (`0x89497750`). It opens `Wave\` (`0x89486d50`; 0 is error −0x5e) and empties it (`0x89484cd0`), then
+   finds the last number held, counting down from 999. For each n from 1 up to it:
+   - a record whose +0x52 halfword isn't 0 is deleted (`0x8949fc70`);
+   - a record not a user wave (`0x8949e5c0`) whose set index (`0x8949ee20`) is past 0 is written by `0x89496a30` under
+     the name `0x89497670(n, "w00")`;
+   - any other record is written by `0x89496590` under `0x89497670(n, "wav")`.
+3. The patches (`0x8948ff90`). It opens `Patch\` and empties it, then goes through 1 … 512 by their state
+   (`0x894808e0`):
+   - a patch in state 0 or 1 is written by `0x8948fc30` under "%03d %s.p00" of its store's name (`0x89480850`), or
+     "%03d_.p00" with none, and set to state 0;
+   - state 3 becomes 2;
+   - state 2 is passed over.
+
+So a cleaned folder holds the three `.s00`, `Wave\` and `Patch\`, nothing else.
+
+**A file's name** (`0x89497670` for a wave; the patch save the same with its own strings). The record's name
+(`0x8949e6c0`, the entry's +0x54, its length +0x10's low byte) is copied, at most 12 characters, into 13 zeroed bytes,
+then trimmed by `0x894883d0`, a thunk to the kernel's `0x88008a10`, which rom.2 doesn't hold. [COR] for the trim: the
+store's 12-character names padded with spaces become files with none after them ("512 EMU-TEST.p00"), and inner spaces
+stay ("001 Stack     JL.p00"). The patch files of both check projects are 0 different with a trailing-space trim, and
+the 12 names below with it. `0x894881d0` after it only shows the name (a display call, `0x88008a90`).
+
+**A record's name, from its loader**, measured in the interpreter:
+- the `.wav` loader (`0x894939d0`) takes the file's name less its last extension, less a number 001 … 999 and the ' ' or
+  '_' after it ("000 zero" and "1234 four" keep theirs), then its first 12 characters, leading and trailing spaces as
+  they are;
+- the `.w00` loader (`0x89494e00`) takes the link's own name field, its first 12 bytes as they are, whatever the file is
+  called: "001 Name.w00" holding DLP-Crenshaw is written back as "001 DLP-Crenshaw.w00". Its set is the link's set word.
+  The 219 links of the image's Internal.prj are named as their links, so only renamed ones show the difference.
+
+**A file's number, as the project load reads it.** The wave load (`0x89496e30`) takes each file's number with
+`0x894937c0`: three digits (the ctype table's bit 4), then a ' ' or a '_', strtol in base 10, 1 … 999, else none. The
+two patch-folder readers (`0x8948f8c0`, `0x8948fa60`) do the same with 1 … 512. So "007_x.wav" is wave 7, and the
+"NNN_" the save names a nameless wave or patch reads back at its number. v604's model took the ' ' alone
+(`xtSlotOfName`); it takes both now, in the plugin's project browser too (an intended change: a nameless file the XT
+saved is listed at its number). The load then takes a number only if the store holds nothing there (`0x8949e5c0`,
+`0x8949ee20`), so of two files at one number the one held is the first in the folder's order. A loader's refusal ends
+the whole load. In this loop it picks a loader by the extension, `.wav`, `.aif` or `.vpw` (`.w00` links are loaded
+elsewhere).
+
+**An empty file is refused.** Emu_test.prj (the user's copy, gitignored) holds five empty files beside five of its
+waves ("391 erase_crashe 2.wav" of 0 bytes beside "391 erase_crashe.wav"). They are iCloud's leftovers, dated 18
+October, left where they are. Through the `.wav` loader the first faulted on the low page (a write at 0x1d, `0x894a22ec`,
+the page `xtFwWaveFile` maps); with the page mapped, the loader answers −36. Since a refusal ends the load, in a
+project the XT loads at all an empty file can't have come first at its number, and the other file is the one held. So
+the model's wave at a number is now the first file that isn't empty, where v604 took the first. Of two files with
+bytes, the model's first by name stands in for the folder's order, which the model can't see [gap]. No line of the
+baseline changed with it.
+
+**The model.** A wave's `record` is read with it: the name past its number (`xtNameOfFile`), 12 characters, or a
+link's own name. A file's name comes from `xtSavedFileName`. The plan gives each kept wave's new file (`.wav` for a user wave whatever it was loaded from, `.w00`
+for a link) and each kept patch's ("NNN name.p00" from its store's name), and keeps rom.2's three `.s00` files as they
+are. A wave's bytes are its file's, copied: that is the Librarian's save rule (LIBRARIAN_PLAN.md "Its save"). The XT
+rewrites them, and that rewrite is the same file for 42 of its 43 waves (`{#wave-writer}`, `{#wave-loader}`). A plain `.wav` it
+would write as a LITE wave is d-24's, step 4.
+
+**Check.** xt_files' `clean files` lines (`XtProjectCleanFilesCheck.cpp`). Each project is checked as it is keeping
+both options, and with every fifth patch out keeping neither. Against rom.2's save in the interpreter (`XtFwSave`):
+- each patch file's name and bytes: the save run whole on the bank the clean leaves, its writer run, every file caught;
+- each wave file's name: the wave save with each kept wave alone loaded at its new number by its extension's loader;
+- each `.s00` file read by its reader and written back by its writer;
+- the plan's first wave saved again under 12 names at the rules' edges, each file read by the model alone for its
+  record's name (so a renamed link is named by its link).
+
+Image Internal.prj: 512 patch files and 219 waves; with gaps, 410 and 206. Emu_test.prj: 263 and 79; with gaps, 211
+and 41. Every count is 0; the three `.s00` files come back byte for byte. Not checked: a project without one of the
+three `.s00` files, which the XT writes from what it holds; and a link's bytes, whose writer (`0x89496a30`) needs the
+preset set table boot builds (v600's check holds every link's set and name).
+
+**Plants.** On every changed port of the files list, 105 of 105 caught. A first run missed `project-link-record`
+(105 of 106), which broke the model's link rule: the names table took a link's expected name from the model's read of
+the original file, which the renamed files never reached. It now reads each renamed file through the model alone.
+
 ### The files plants 6 at a time, each to its first line that differs (2026-12-14, v701) {#files-plants-faster}
 
 **The ask** (the user, 2026-12-14: "The 162 plant run was expected to take an hour.. it's been six hours. Why is it

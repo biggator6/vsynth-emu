@@ -4808,3 +4808,19 @@ Round-2 recordings.  First build-out after that: real-time granular port
   run, and a terminal run showed xt_files' 37 lines spread over 90 s, where a pipe got them all at the end. The
   files runner moved onto the shared one, a run now stops at its first line not in the baseline, and the whole list
   ran in 42.4 min, all caught. My first estimate of v606's run (an hour) was wrong because I hadn't measured a plant.
+- v607 ({#clean-files}): after the clean the task empties the folder and saves the project again, and each part of
+  that save runs in the interpreter on what the clean leaves. The patch save took 0.06 s for 263 files. Two things
+  the corpus alone wouldn't have shown came from running rom.2 on names it doesn't hold: a link's record is named by
+  its link, not its file (a renamed .w00 comes back under its link's name), and an empty file at a wave's number is
+  refused by the loader (-36). The first came from the table of edge names I added to the check: the 219 factory
+  links all agreed because their files are named as their links. Even then my first table took a link's expected name
+  from the model's read of the original file, so the plant that broke the model's link rule was missed (105 of 106);
+  the table now reads each renamed file through the model alone. Looking at which names the model holds, rom.2's
+  project load numbers "007_x" as 7 (three digits, then ' ' or '_'), the "NNN_" its save gives a nameless file, where
+  v604's model took the space alone. The second came from five empty copies iCloud left
+  in Emu_test.prj, which the model's "first of two" had picked; the model now takes the first that isn't empty, and no
+  baseline line moved. The wave save's first run also faulted on those copies at the low page, which only
+  xtFwWaveFile mapped; the mapping is now in the shared load. XtProject.cpp had reached 248 lines, so its file-name
+  rules went to XtProjectNames.cpp before the record name was added, and seven plants and one of mutate_panel's
+  followed them. I first wrote a check of which writer the save chose, then saw the name's extension comes from the
+  same branch and took it out: it could only have tested my own hooks.

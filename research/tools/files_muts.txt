@@ -72,8 +72,8 @@ patchinit-read-off|    m.cpu.read(kStore, out.store.data(), out.store.size());| 
 # (left 0, or its page unmapped); the blocks read in the wrong order (XtWaveFile.cpp, as the check reads them).  The
 # plants of v482 to v487 on the entry the harness put (its blocks, their places and vtables, its list and node, the
 # band rebuild's call, the store heap's answers) went with it in v488: the XT's own loader puts the wave now
-wavesave-low-word|kLowWordIs = 9;|kLowWordIs = 0;|wavesave
-wavesave-unmapped|    c.mapRam(kLowPage, kLowPageBytes);\n    c.wr32(kLowWord, kLowWordIs);|    ;|wavesave
+waveload-low-word|kLowWordIs = 9;|kLowWordIs = 0;|waveload
+waveload-unmapped|    c.mapRam(kLowPage, kLowPageBytes);\n    c.wr32(kLowWord, kLowWordIs);|    ;|waveload
 wavesave-blocks-order|"vpfl", "vmdl", "vpsc", "vpno", "vplp"|"vpfl", "vmdl", "vpsc", "vplp", "vpno"|wavefile
 # The loops set by rom.2's setter (v486): never set, a forward point set as a backward one, the end as the start, the
 # setter given another wave's number
@@ -124,8 +124,8 @@ project-osc-type|xtPatchOscType(store, zone, osc) == kXtOscPcm|xtPatchOscType(st
 project-osc-count|        for (int osc = 0; osc < kXtOscs; ++osc) {|        for (int osc = 0; osc + 1 < kXtOscs; ++osc) {|project
 project-wave-zero|kXtOscPcm && wave > 0)|kXtOscPcm && wave >= 0)|project
 project-slot-first|*slot >= 1 && *slot <= most|*slot >= 2 && *slot <= most|project
-project-slot-digits|std::from_chars(stem.data(), stem.data() + kXtSlotDigits, slot);|std::from_chars(stem.data(), stem.data() + kXtSlotDigits - 1, slot);|project
-project-link|    if (link) wave.linkTo = link->number;|    if (link) wave.linkTo = 0;|project
+project-slot-digits|std::from_chars(stem.data(), stem.data() + kXtSlotDigits, slot);|std::from_chars(stem.data(), stem.data() + kXtSlotDigits - 1, slot);|projectnames
+project-link|        wave.linkTo = link->number;|        wave.linkTo = 0;|project
 project-wav-kind|? XtWaveKind::xt : XtWaveKind::plain;|? XtWaveKind::plain : XtWaveKind::xt;|project
 project-players|const bool plays = std::ranges::find(patch.refs, slot, &XtWaveRef::wave) != patch.refs.end();|const bool plays = std::ranges::find(patch.refs, slot, &XtWaveRef::wave) == patch.refs.end();|project
 project-patch-ext|extensionOf(e.name) != kPatchExtension|extensionOf(e.name) == kPatchExtension|project
@@ -156,14 +156,14 @@ import-room-waves|    if (!waves->room) {|    if (waves->room && !waves->room) {
 import-wave-taken|const auto waveTaken = [&to](int n) { return xtProjectWaveAt(to, n) != nullptr; };|const auto waveTaken = [&to](int n) { return n < 0; };|import
 import-patch-name|xtSlotFileName(number, name, kPatchExtension)|xtSlotFileName(slots[k], name, kPatchExtension)|import
 import-wave-name|xtSlotFileName(to, file->name, std::filesystem::path(file->file).extension().string())|xtSlotFileName(number, file->name, std::filesystem::path(file->file).extension().string())|import
-project-slot-file|digits.insert(0, static_cast<size_t>(kXtSlotDigits) - digits.size(), '0');|digits.insert(0, static_cast<size_t>(kXtSlotDigits) - digits.size(), ' ');|project
+project-slot-file|digits.insert(0, static_cast<size_t>(kXtSlotDigits) - digits.size(), '0');|digits.insert(0, static_cast<size_t>(kXtSlotDigits) - digits.size(), ' ');|projectnames
 project-patch-at|const XtProjectPatch* xtProjectPatchAt(const XtProject& project, int slot) {\n    return firstAtSlot(project.patches, slot);|const XtProjectPatch* xtProjectPatchAt(const XtProject& project, int slot) {\n    return firstAtSlot(project.patches, slot + 1);|project
 fwclean-kept|s.ret(heldAt(s.r[4]) == XtCleanHeld::user ? 1 : 0);|s.ret(heldAt(s.r[4]) == XtCleanHeld::link ? 1 : 0);|fwclean
 fwclean-data-link|s.ret(h == XtCleanHeld::link ? 0 : h|s.ret(h == XtCleanHeld::link ? kNoRecord : h|fwclean
 fwclean-delete-held|if (n > 0 && n < kTableNumbers) out.held[at(n)] = XtCleanHeld::none;|if (n < 0) out.held[at(0)] = XtCleanHeld::none;|fwclean
 fwclean-move-from|out.held[at(from)] = XtCleanHeld::none;|out.held[at(0)] = XtCleanHeld::none;|fwclean
 fwclean-move-refused|s.ret(can ? kMovedOk : kMoveRefused);|s.ret(can ? kMoveRefused : kMoveRefused);|fwclean
-fwclean-bank-count|c.wr16(kBankCount, static_cast<uint16_t>(kXtProjectPatches));|c.wr16(kBankCount, static_cast<uint16_t>(kXtProjectPatches - 1));|fwclean
+patchsave-bank-count|c.wr16(kXtFwBankCount, static_cast<uint16_t>(stores.size()));|c.wr16(kXtFwBankCount, static_cast<uint16_t>(stores.size() - 1));|patchsave
 fwclean-option-waves|options.keepUnusedWaves ? 0u : 1u|options.keepUnusedWaves ? 1u : 0u|fwclean
 fwclean-option-numbering|options.keepPatchNumbering ? 0 : 1|options.keepPatchNumbering ? 1 : 0|fwclean
 fwclean-on|c.wr32(xtfw::kStack, kOn);|c.wr32(xtfw::kStack, 0);|fwclean
@@ -180,3 +180,25 @@ clean-wave-from|plan.waves.push_back({ n, to,|plan.waves.push_back({ to, to,|cle
 clean-deleted|plan.deleted = cleaned.deleted;|plan.deleted = {};|clean
 clean-bank-empty|bank.push_back(empty);|bank.push_back(std::vector<uint8_t>(empty.size(), 0));|clean
 project-store-at|const std::vector<uint8_t> bytes = source.read("Patch", patch->file);\n    XtPatchFile read;|const std::vector<uint8_t> bytes = source.read("Wave", patch->file);\n    XtPatchFile read;|project
+fwsave-trim|        while (end > s.r[4] && s.rd8(end - 1) == ' ') s.wr8(--end, 0);|        ;|fwsave
+fwsave-on-medium|    c.wr8(kOnMedium, 1);|    c.wr8(kOnMedium, 0);|fwsave
+fwsave-link-loader|{ ".w00", xtfw::kLinkLoader }|{ ".w00", xtfw::kWavLoader }|fwsave
+fwsave-wave-key|xtfw::loadIntoStore(c, in, xtfw::waveKey(slot), why)|xtfw::loadIntoStore(c, in, xtfw::waveKey(slot + 1), why)|fwsave
+fwsave-folder|    const std::string prefix = std::string(kProjectPath) + std::string(folder);|    const std::string prefix = std::string(kProjectPath);|fwsave
+fwsave-system-reader|{ 0x897a7da0, 0x89979dc0, 0x89493100, 0x894934d0 }|{ 0x897a7da0, 0x89979dc0, 0x89492190, 0x894934d0 }|fwsave
+fileout-each-open|        files.push_back({ machineText(s, s.r[4]), {}, false });|        if (files.empty()) files.push_back({ machineText(s, s.r[4]), {}, false });|fileout
+fileout-path|machineText(s, s.r[4]), {}, false|machineText(s, s.r[4] + 1), {}, false|fileout
+fileout-text-end|ch = c.rd8(++at)|ch = c.rd8(at += 2)|fileout
+waveload-loader|if (c.call(in.loader, { kPathAt, key }|if (c.call(kWavLoader, { kPathAt, key }|waveload
+patchsave-bank-read|c.read(kXtFwBank + static_cast<uint32_t>(k * bytes), stores[k].data(), bytes);|c.read(kXtFwBank + static_cast<uint32_t>((k + 1) * bytes), stores[k].data(), bytes);|patchsave
+projectnames-slot-underscore|(stem[digits] != ' ' && stem[digits] != '_')|stem[digits] != ' '|projectnames
+project-saved-trim|    while (!kept.empty() && kept.back() == ' ') kept.pop_back();|    ;|projectnames
+project-saved-empty|kept.empty() ? numbered.substr(0, kXtSlotDigits) + "_." + extension|kept.empty() ? numbered + "." + extension|projectnames
+project-link-record|        wave.record = link->name.substr(0, kXtRecordChars);|        ;|project
+project-record-file|        wave.record = xtNameOfFile(e.name).substr(0, kXtRecordChars);|        wave.record = e.name;|project
+project-record-chars|xtNameOfFile(e.name).substr(0, kXtRecordChars);|xtNameOfFile(e.name);|project
+project-wave-at-empty|return w.slot == slot && w.bytes > 0;|return w.slot == slot;|project
+clean-link-ext|file->kind == XtWaveKind::link ? kLinkExtension : kUserExtension|file->kind == XtWaveKind::link ? kUserExtension : kLinkExtension|clean
+clean-patch-name|xtSavedFileName(n, from ? from->name : "", kPatchExtension)|xtSavedFileName(origin[at(n)], from ? from->name : "", kPatchExtension)|clean
+clean-wave-to|xtSavedFileName(to, file->record, extension)|xtSavedFileName(n, file->record, extension)|clean
+clean-system|return std::ranges::find(project.system, name) != project.system.end();|return std::ranges::find(project.system, name) == project.system.end();|clean

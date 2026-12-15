@@ -42,10 +42,6 @@ constexpr EncodeScreen kEncode { 0x89cecf54, 0x89cecf6c, 0x894a8fc0, 0x894a9020,
 // doesn't read and the writers after it overwrite
 struct EncodeJob { uint32_t queue, vpscWriter, result; int32_t done; };
 constexpr EncodeJob kEncodeJob { 0x893004a0, 0x89515cb0, 0x89ff0dd0, 1 };
-// [HW] the XT's word at address 0x10, in its boot flash: the vpfl's builder (0x894a06d0) reads each block's size
-// through the entry's pointer unchecked, so for a block the wave has none of it reads this, 9 in every vpfl the XT
-// wrote for a SOLO wave with no vmdl (the user's project, analysis/projects/Emu_test.prj)
-constexpr uint32_t kLowPage = 0, kLowPageBytes = 0x1000, kLowWord = 0x10, kLowWordIs = 9;
 // The paths the harness gives: the one written, the one loaded (its name the wave's)
 constexpr uint32_t kPath = xtfw::kSamp;
 constexpr char kPathText[] = "A:\\WAVE.WAV", kLoadPath[] = "A:\\001 WAVE.WAV";
@@ -119,9 +115,7 @@ bool xtFwWaveFile(const std::vector<uint8_t>& wave, std::vector<uint8_t>& file, 
     auto m = std::make_unique<xtfw::Machine>(xtFwRomPath(), wave.size() / 2);
     if (!m->ok) return fail(why, "no firmware image");
     Sh4& c = m->cpu;
-    c.mapRam(kLowPage, kLowPageBytes);
-    c.wr32(kLowWord, kLowWordIs);
-    xtfw::WaveIn in { wave, kLoadPath };
+    xtfw::WaveIn in { wave, kLoadPath };   // the low page mapped by the load (v607)
     if (!xtfw::loadIntoStore(c, in, kNumber, why)) return false;
     uint32_t type = 0;
     if (!c.call(kTypeOf, { kNumber }, xtfw::kStack, &type)) return fail(why, "the wave's type unread");

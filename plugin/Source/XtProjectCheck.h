@@ -57,6 +57,26 @@ inline void xtCheckRenumbered(const std::vector<uint8_t>& was, const std::vector
     bytesMoved += xtfile::storeBytesApart(before, after);
 }
 
+// A project's source with every fifth patch number's file left out, so the renumbering has gaps to close: in 1 … 492,
+// and in Rhythm mode's 493 … 512, which it leaves (v607, out of XtProjectCleanCheck.cpp for its second user,
+// XtProjectCleanFilesCheck.cpp)
+class XtWithGaps final : public XtProjectSource {
+public:
+    explicit XtWithGaps(const XtProjectSource& source) : s(source) {}
+    std::vector<XtProjectEntry> list(const std::string& folder) const override {
+        std::vector<XtProjectEntry> out = s.list(folder);
+        if (folder == "Patch")
+            std::erase_if(out, [](const XtProjectEntry& e) { return xtSlotOfName(e.name).value_or(1) % kEvery == 0; });
+        return out;
+    }
+    std::vector<uint8_t> read(const std::string& folder, const std::string& file) const override {
+        return s.read(folder, file);
+    }
+private:
+    static constexpr int kEvery = 5;
+    const XtProjectSource& s;
+};
+
 // The .prj folders beside the ROM (xtProjectsFolder's), sorted
 inline std::vector<std::filesystem::path> xtProjectFoldersBeside(const std::string& rom) {
     std::vector<std::filesystem::path> out;

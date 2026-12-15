@@ -13,14 +13,23 @@
 // [MAN] The Librarian's project window: patches 001…512 and waves 001…999 (its manual, 3-1); the XT names each file by
 // its number, three digits and a space ("002 HouseOfWax.p00")
 constexpr int kXtProjectPatches = 512, kXtProjectWaves = 999, kXtSlotDigits = 3;
+// [FW] A wave record's or a patch's name: 12 characters at most (0x89497670 copies no more, 0x8948ff90 into 13 bytes)
+constexpr size_t kXtRecordChars = 12;
 
-// A file's number from its name, none for a name without one; and the name past its number ("HouseOfWax"; a name with
-// none is its own).  PluginProject's slotOfFile and patchNameOfFile are these (v604).
+// A file's number from its name, none for a name without one ([FW] three digits, then a ' ' or a '_', as the project
+// load reads it: v607); and the name past its number ("HouseOfWax"; a name with none is its own).  PluginProject's
+// slotOfFile and patchNameOfFile are these (v604).
 std::optional<int> xtSlotOfName(const std::string& fileName);
 std::string xtNameOfFile(const std::string& fileName);
 // And the other way (v605): number `slot`'s file of `name` and `extension` (with its dot), "002 HouseOfWax.p00";
 // PluginProject's nextSlotFile names its file by it
 std::string xtSlotFileName(int slot, const std::string& name, const std::string& extension);
+// [FW] The file rom.2's project save names for number `slot` (0x89497670 a wave's, 0x8948ff90 a patch's): "%03d %s.%s"
+// with the name, a record's (XtProjectWave::record) or a patch's (xtPatchName), 12 characters at most as the save
+// copies it,
+// its trailing spaces off ([COR]: the kernel's trim, 0x88008a10, isn't in rom.2; the factory projects' files against
+// their stores), and "%03d_.%s" for none.  `extension` without its dot.
+std::string xtSavedFileName(int slot, const std::string& name, const std::string& extension);
 
 // One OSC's wave in a patch: its zone (0…15), its OSC (0…1) and the Wave Number it plays
 struct XtWaveRef {
@@ -48,6 +57,8 @@ struct XtProjectWave {
     XtWaveKind kind = XtWaveKind::plain;
     int linkTo = 0;                 // a link's preset wave
     uintmax_t bytes = 0;            // its file's size
+    // The name the XT's loader gives its record (v607): the name past its number, 12 characters; a link's its link's
+    std::string record;
 };
 
 // What a project is read from: a folder on disk (XtProjectFolder), or xt_files' disk image's Internal.prj
@@ -90,7 +101,8 @@ bool xtProjectReadRefs(const XtProjectSource& source, XtProjectPatch& patch, std
 int xtProjectReadAllRefs(const XtProjectSource& source, XtProject& project);
 // The patches that play wave `slot`, by number, each once
 std::vector<int> xtProjectPlayers(const XtProject& project, int slot);
-// A number's wave file, or patch file (v605), the first of two; nullptr for an empty number
+// A number's wave file, or patch file (v605), the first of two (a wave's the first that isn't empty, v607); nullptr for
+// an empty number
 const XtProjectWave* xtProjectWaveAt(const XtProject& project, int slot);
 const XtProjectPatch* xtProjectPatchAt(const XtProject& project, int slot);
 // The store of the patch at `slot` (its first file) as the firmware reads it (xtPatchRead): none (and why) for a number

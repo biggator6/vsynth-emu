@@ -194,10 +194,12 @@ target_sources(VSynthEmu PRIVATE
     Source/XtDiskImage.cpp
     Source/XtPresetWaves.cpp
     Source/XtProject.cpp
+    Source/XtProjectNames.cpp
     Source/XtProjectImport.cpp
     Source/XtFwImport.cpp
     Source/XtProjectClean.cpp
     Source/XtFwClean.cpp
+    Source/XtFwSave.cpp
     Source/XtFwPatchFile.cpp
     Source/XtFwFileOut.cpp
     Source/XtFwWaveFile.cpp

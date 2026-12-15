@@ -2,6 +2,9 @@
 #include "XtProjectClean.h"
 #include "XtFiles.h"
 #include "XtFirmware.h"
+#include "XtFwSave.h"
+#include <algorithm>
+#include <iterator>
 
 using xtfile::fail;
 
@@ -9,6 +12,9 @@ namespace {
 // [FW] A store's first byte is the work area's state of its number (0x894808e0): 2 an empty number, 3 one the
 // renumbering moved a patch from (0x894800d0); a number of state 0 or 1 holds a patch the save writes (0x8948ff90)
 constexpr uint8_t kEmptyState = 2, kVacatedState = 3;
+// [FW] the save's extensions (0x897a7eb8, 0x897a7ec4, 0x897a7bd4): a user wave's, whatever file it was loaded from, a
+// link's, a patch's
+constexpr char kUserExtension[] = "wav", kLinkExtension[] = "w00", kPatchExtension[] = "p00";
 
 size_t at(int number) { return static_cast<size_t>(number); }
 
@@ -64,15 +70,24 @@ XtCleanPlan xtCleanPlanOf(const XtProject& project, const XtFwCleaned& cleaned) 
     XtCleanPlan plan;
     for (int n = 1; n <= kXtProjectWaves; ++n) {
         const XtProjectWave* file = xtProjectWaveAt(project, n);
-        if (const int to = cleaned.number[at(n)]; to > 0) plan.waves.push_back({ n, to, file ? file->file : "" });
+        const int to = cleaned.number[at(n)];
+        if (to <= 0 || !file) continue;
+        const char* extension = file->kind == XtWaveKind::link ? kLinkExtension : kUserExtension;
+        plan.waves.push_back({ n, to, file->file, xtSavedFileName(to, file->record, extension) });
     }
     plan.deleted = cleaned.deleted;
     const std::vector<int> origin = originsOf(cleaned.copied);
     for (int n = 1; n <= kXtProjectPatches; ++n) {
         const std::vector<uint8_t>& store = cleaned.stores[at(n - 1)];
         const XtProjectPatch* from = xtProjectPatchAt(project, origin[at(n)]);
-        if (holdsPatch(store)) plan.patches.push_back({ origin[at(n)], n, from ? from->file : "", store });
+        if (!holdsPatch(store)) continue;
+        const std::string newFile = xtSavedFileName(n, from ? from->name : "", kPatchExtension);
+        plan.patches.push_back({ origin[at(n)], n, from ? from->file : "", newFile, store });
     }
+    // [FW] the save writes rom.2's three .s00 files (XtFwSave.h) into the folder it emptied: of the project's, those
+    std::ranges::copy_if(xtFwSystemNames(), std::back_inserter(plan.system), [&project](const std::string& name) {
+        return std::ranges::find(project.system, name) != project.system.end();
+    });
     return plan;
 }
 

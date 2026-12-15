@@ -155,28 +155,9 @@ int checkClean(const std::string& name, const XtProjectSource& source, const XtP
            + (t.bytesMoved != 0) + t.emptyPlaying + t.loadWrong;
 }
 
-// A project's source with every fifth patch number's file left out, so the renumbering has gaps to close: in 1 … 492,
-// and in Rhythm mode's 493 … 512, which it leaves
-class WithGaps final : public XtProjectSource {
-public:
-    explicit WithGaps(const XtProjectSource& source) : s(source) {}
-    std::vector<XtProjectEntry> list(const std::string& folder) const override {
-        std::vector<XtProjectEntry> out = s.list(folder);
-        if (folder == "Patch")
-            std::erase_if(out, [](const XtProjectEntry& e) { return xtSlotOfName(e.name).value_or(1) % kEvery == 0; });
-        return out;
-    }
-    std::vector<uint8_t> read(const std::string& folder, const std::string& file) const override {
-        return s.read(folder, file);
-    }
-private:
-    static constexpr int kEvery = 5;
-    const XtProjectSource& s;
-};
-
 // Each setting's clean of one project, read with its references; and of the same with gaps
 int checkCleans(const std::string& name, const XtProjectSource& source) {
-    const WithGaps gapped(source);
+    const XtWithGaps gapped(source);
     const std::pair<std::string, const XtProjectSource*> cases[] = {
         { name, &source },
         { name + " with every fifth patch out", &gapped },

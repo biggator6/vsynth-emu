@@ -762,6 +762,32 @@ xt_cosm's check out of XtCosm.cpp v675 (2026-12-07, on claude/v665-cleanup; the 
   (1196 planted, 0 missed, 0 errors) and vc2-mode fast-forwarded to v674 (09a5f34), the tree verify.sh passed at
   v674. The kit's hooks patched on the way, on the user's word: KWB-169 (lesson-checks, a moved line hit twice) and
   KWB-170 (code-shape, template-law, once-only: moved code cut into parts stands), workflow-bugs.md.
+A cleaned project's files as rom.2's save writes them, v607 (2026-12-14, on claude/librarian after v701; the user's
+  "continue steps as long as tests come back clean", step 3 of research/LIBRARIAN_PLAN.md; HARDWARE_FIRMWARE.md
+  {#clean-files}): after the clean the task empties the project's folder and saves it again (0x8948db30): the three
+  .s00 files from memory, the waves (0x89497750: a user wave as "NNN name.wav", a link as "NNN name.w00"), the
+  patches (0x8948ff90: "NNN name.p00" of each store's name, states 0 and 1). XtFwSave runs each part in the
+  interpreter: the patch save whole on the cleaned bank, its writer run and every file caught (xtfw::captureWrites, a
+  file each open, out of runWriter); the wave save on one wave loaded by its extension's loader (XtFwWaveLoad's
+  loader now the caller's, the low page mapped for every load); each .s00 file read and written back by its reader
+  and writer. The model: a wave's record name (XtProjectWave::record: the name past its number, 12 characters; a
+  link's its link's own, as rom.2's .w00 loader takes it whatever the file is called), xtSavedFileName, the file names
+  out of XtProject.cpp into XtProjectNames.cpp. Changed on purpose, no baseline line moved: a file's number three
+  digits and a ' ' or a '_', as rom.2's project load reads it (0x894937c0; v604 took the ' ' alone), so the "NNN_" the
+  save names a nameless one reads back, in the plugin's browser too; a number's wave the first file that isn't empty
+  (Emu_test.prj's five empty copies, iCloud's, which the .wav loader refuses with -36, and a refusal ends the XT's
+  load); the clean's
+  plan with each kept wave's and patch's new file and rom.2's three .s00 files kept. The bank's layout moved into
+  XtFwPatchMachine.h (xtFwPutBank, xtFwBankStores) and WithGaps into XtProjectCheck.h (XtWithGaps), each for its
+  second user. Check: xt_files' 4 clean files lines (XtProjectCleanFilesCheck.cpp): the image's Internal.prj and
+  Emu_test.prj, each as it is keeping both options and with every fifth patch out keeping neither, against rom.2's
+  save: every patch file's name and bytes, every wave file's name, the .s00 files byte for byte, and the first wave
+  saved again under 12 names at the rules' edges, each read by the model alone; every count 0 (Internal 512 patch
+  files and 219 waves, 410 and 206 with gaps; Emu_test 263 and 79, 211 and 41). fcheck's baseline: the 4 new lines,
+  the other 1089 as they were. Plants: mutate_files on every changed port 105 of 105 caught, 0 errors, 45.8 min (a
+  first run missed project-link-record: the names table read a link's name from the original file, now from each
+  renamed file through the model); mutate_panel's box and save-as ones 22 of 22; mutate_tone and mutate_vc2
+  --changed HEAD none.
 The files plants 6 at a time, each to its first line that differs v701 (2026-12-14, on claude/librarian after v606;
   the user's "Why is it taking so long?" of v606's 4.8 h plant run, then "Yes, after v606"; HARDWARE_FIRMWARE.md
   {#files-plants-faster}): mutate_files.py was the one runner still one plant at a time, each running xt_files whole

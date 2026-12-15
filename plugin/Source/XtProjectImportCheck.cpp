@@ -135,7 +135,7 @@ int xtProjectImportCheck(const std::string& rom, const XtDiskImage& disk) {
     const XtImageProject image(disk);
     const XtProject internal = xtProjectRead(image), empty;
     XtProject wavesFull;   // a project whose every wave number is held
-    for (int n = 1; n <= kXtProjectWaves; ++n) wavesFull.waves.push_back({ n, "", "", XtWaveKind::xt, 0, 0 });
+    for (int n = 1; n <= kXtProjectWaves; ++n) wavesFull.waves.push_back({ n, "", "", XtWaveKind::xt, 0, 0, "" });
     const std::vector<int> all = patchNumbersOf(internal, kAll), some = patchNumbersOf(internal, kSome);
     int wrong = checkImport({ "image Internal.prj into a new project", image, internal, all, empty,
                               XtImportRoom::fits });

@@ -43,7 +43,7 @@ IMAGE="$ROM"   # what the planted binary runs on: rom.2, but rom.4 for PORT=vc2p
 S="$REPO/plugin/Source"; M="$WORK/mut"; mkdir -p "$M"
 # The ports that plant in one of xt_files' own files, besides PORT=files (and filesfw, XtFirmware's routines for them)
 FILEPORTS="wavefile|diskimage|patchstore|presetwaves|patchsave|patchinit|wavesave|fileout|waveload|project|import"
-FILEPORTS+="|fwimport|clean|fwclean"
+FILEPORTS+="|fwimport|clean|fwclean|fwsave|projectnames"   # fwsave: XtFwSave.cpp, projectnames: XtProjectNames.cpp (v607)
 # xt_files' own sources, build_lists.sh's VF, the one list build.sh builds it from (v606: both these ports take it)
 vfList() { (cd "$S" && . "$REPO/research/tools/build_lists.sh" && echo "${VF[@]}"); }
 source "$(dirname "$0")/objects.sh"   # keptObject: the fx ports' objects, by their source and every header
@@ -163,6 +163,8 @@ elif [[ "$PORT" =~ ^(files|$FILEPORTS)$ ]]; then
         fwimport) F=XtFwImport.cpp ;;
         clean) F=XtProjectClean.cpp ;;
         fwclean) F=XtFwClean.cpp ;;
+        fwsave) F=XtFwSave.cpp ;;   # the project save after Clean Project (v607)
+        projectnames) F=XtProjectNames.cpp ;;   # a project's file names, out of XtProject.cpp (v607)
         *) F=XtFiles.cpp ;;
     esac
     D=XT_FILES_MAIN

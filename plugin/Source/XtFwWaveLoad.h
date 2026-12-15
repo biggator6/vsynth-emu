@@ -10,15 +10,27 @@
 
 namespace xtfw {
 
-// The file the loader reads, and where it is in it; it must outlive the machine it is given to (its calls stay hooked)
+// [FW] two of the loaders a project's load calls by a file's extension (0x89496e30, research/LIBRARIAN_PLAN.md
+// {#lib-xt}): a .wav's (an XT file, or a plain one it imports) and a .w00's, a link to a preset wave (v607)
+inline constexpr uint32_t kWavLoader = 0x894939d0, kLinkLoader = 0x89494e00;
+// [FW] the store's key for wave number `number` (001…999): number + 2999, wave 001's key 3000 (0x894a9d00, 0x8949f380)
+constexpr uint32_t waveKey(int number) {
+    return static_cast<uint32_t>(number) + 2999u;
+}
+
+// The file a loader reads, and where it is in it; it must outlive the machine it is given to (its calls stay hooked)
 struct WaveIn {
     const std::vector<uint8_t>& bytes;
     std::string path;   // the path the loader is given: its name the wave's (less an "NNN " prefix, 12 characters)
     uint32_t at = 0;
+    uint32_t loader = kWavLoader;
 };
 
-// The store made on `c` and `in` loaded into it as wave `key` (rom.2's: the wave's number + 3000); false, and why (the
-// loader's answer), if it refuses
+// rom.2's file calls a reader makes (open, stat, read, seek, close) answered from `in`'s bytes: the loaders', and the
+// .s00 readers' (v607)
+void answerReads(Sh4& c, WaveIn& in);
+// The store made on `c` and `in` loaded into it by its loader as wave `key` (rom.2's: the wave's number + 3000); false,
+// and why (the loader's answer), if it refuses
 bool loadIntoStore(Sh4& c, WaveIn& in, uint32_t key, std::string* why);
 
 } // namespace xtfw

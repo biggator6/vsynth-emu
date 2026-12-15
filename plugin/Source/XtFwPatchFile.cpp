@@ -53,6 +53,24 @@ std::unique_ptr<xtfw::Machine> xtFwPatchMachine(const std::vector<uint8_t>& stor
     return m;
 }
 
+bool xtFwPutBank(Sh4& c, const std::vector<std::vector<uint8_t>>& stores, std::string* why) {
+    const auto bytes = static_cast<size_t>(kXtPatchBytes);
+    for (size_t k = 0; k < stores.size(); ++k) {
+        if (stores[k].size() != bytes) return fail(why, "not a patch's store");
+        c.write(kXtFwBank + static_cast<uint32_t>(k * bytes), stores[k].data(), bytes);
+    }
+    c.wr32(kXtFwBankWords, kXtFwBank);
+    c.wr16(kXtFwBankCount, static_cast<uint16_t>(stores.size()));
+    return true;
+}
+
+std::vector<std::vector<uint8_t>> xtFwBankStores(Sh4& c, size_t count) {
+    const auto bytes = static_cast<size_t>(kXtPatchBytes);
+    std::vector<std::vector<uint8_t>> stores(count, std::vector<uint8_t>(bytes));
+    for (size_t k = 0; k < count; ++k) c.read(kXtFwBank + static_cast<uint32_t>(k * bytes), stores[k].data(), bytes);
+    return stores;
+}
+
 bool xtFwPatchSet(std::vector<uint8_t>& store, const std::vector<XtPatchSet>& values, std::string* why) {
     const auto m = xtFwPatchMachine(store, why);
     if (!m) return false;
