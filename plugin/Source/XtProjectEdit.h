@@ -92,6 +92,12 @@ public:
     // name the XT's load wouldn't give back from the file (xtLoadedName) or a patch's store wouldn't hold, or a
     // character a file name can't hold
     bool rename(XtEditKind kind, int number, const std::string& name, std::string* why = nullptr);
+    // Import Wave (v610): a wave file from outside, `bytes` named `fileName`, put at `to`, over or before, as it is, at
+    // the name xtImportedWaveFile gives it (d-24: rom.2's project load reads a plain .wav, .aif or a .vpw by the loader
+    // its Import Files uses, so the XT holds what its own import makes).  Refused for an extension no loader takes, or
+    // a file its loader refuses (xtFwImportWave), which would end the XT's load of the project at it
+    bool importWave(const std::vector<uint8_t>& bytes, const std::string& fileName, int to, XtEditPlace place,
+                    std::string* why = nullptr);
     // The state before the last edit back; false when there is none
     bool undo();
     int edits() const { return static_cast<int>(before.size()); }
@@ -111,3 +117,10 @@ private:
 std::string xtEditFileName(int number, const XtEditFile& file);
 // A file's bytes as the states share them
 std::shared_ptr<const std::vector<uint8_t>> xtEditBytes(std::vector<uint8_t> bytes);
+// [PUB] Whether a name may hold `c`: shown on the XT's screen (' ' … '~') and not one a FAT drive's long names refuse
+bool xtEditSayable(char c);
+// An imported wave's file name at `number` (v610): the name rom.2's loader gives a file named `fileName` (xtLoadedName:
+// the 12 characters past an "NNN " number, cut at the last '.'), each character a name can't hold made a '_', as the
+// save names it (xtSavedFileName), with the extension the waves' walk reads it by (0x89496e30: ".wav" and ".aif" by
+// their first three letters, so an ".aiff" an ".aif"; ".vpw").  None for another extension.
+std::optional<std::string> xtImportedWaveFile(int number, const std::string& fileName);

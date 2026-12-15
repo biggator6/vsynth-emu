@@ -3,8 +3,10 @@
 # .claude/claude-packs-review.md).  In a scratch tree with a copy of the tools, the baseline, the project's waves, the
 # inputs and this checkout's kept sections, fcheck runs on this checkout's plugin/Source: once as it is, again after
 # xtrecs.py gains a comment (its section must run), again after a byte of a project wave changes (the sections
-# reading the waves must run, and differ), and again after a project wave is renamed, its bytes as they were (v609:
-# nine empty files deleted had left every key as it was).  Four fcheck runs, a few minutes.  Not in verify.sh.
+# reading the waves must run, and differ), again after a project wave is renamed, its bytes as they were (v609:
+# nine empty files deleted had left every key as it was), and again after a byte of a raw file at the project's top
+# changes (v610: xt_files has read them since v488, its key never named them).  Five fcheck runs, a few minutes.  Not
+# in verify.sh.
 set -euo pipefail
 source "$(dirname "$0")/env.sh"
 G=$(cd "$REPO" && git rev-parse --git-common-dir)
@@ -53,7 +55,16 @@ if ! echo "$fourth" | grep -q 'DIFFERS' && [ "${n:-0}" -lt 1 ]; then
     echo "fcheck keys test: after a project wave was renamed, nothing ran again: $(echo "$fourth" | tail -1)"
     failed=1
 fi
+tops=("$T"/analysis/projects/Emu_test.prj/*.wav)
+size=$(wc -c < "${tops[0]}")
+printf '\x55' | dd of="${tops[0]}" bs=1 seek=$((size / 2)) conv=notrunc 2> /dev/null
+fifth=$(run)
+n=$(ran "$fifth")
+if ! echo "$fifth" | grep -q 'DIFFERS' && [ "${n:-0}" -lt 1 ]; then
+    echo "fcheck keys test: after a raw file at a project's top changed, nothing ran again: $(echo "$fifth" | tail -1)"
+    failed=1
+fi
 if [ "$failed" = 0 ]; then
-    echo "fcheck keys test: a changed script, a changed wave and a renamed wave all run again"
+    echo "fcheck keys test: a changed script, a changed wave, a renamed wave and a changed raw file all run again"
 fi
 exit "$failed"

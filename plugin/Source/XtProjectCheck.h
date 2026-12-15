@@ -104,6 +104,23 @@ inline XtLeavingOut xtWithGaps(const XtProjectSource& source) {
     });
 }
 
+// One wave file alone in a project's Wave folder, `bytes` named `file`, or an empty project for no bytes (v607's, out
+// of XtProjectCleanFilesCheck.cpp in v610 for its second user, XtProjectImportWaveCheck.cpp).  `bytes` must outlive it
+class XtOneWave final : public XtProjectSource {
+public:
+    XtOneWave(std::string file, const std::vector<uint8_t>* bytes) : f(std::move(file)), b(bytes) {}
+    std::vector<XtProjectEntry> list(const std::string& folder) const override {
+        if (folder != "Wave" || !b) return {};
+        return { { f, b->size() } };
+    }
+    std::vector<uint8_t> read(const std::string& folder, const std::string& file) const override {
+        return folder == "Wave" && b && file == f ? *b : std::vector<uint8_t> {};
+    }
+private:
+    std::string f;
+    const std::vector<uint8_t>* b;
+};
+
 // The .prj folders beside the ROM (xtProjectsFolder's), sorted
 inline std::vector<std::filesystem::path> xtProjectFoldersBeside(const std::string& rom) {
     std::vector<std::filesystem::path> out;

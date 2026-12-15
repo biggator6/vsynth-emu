@@ -6,6 +6,7 @@
 #include "XtFwWaveLoad.h"
 #include <array>
 #include <cstdio>
+#include <filesystem>
 #include <memory>
 
 using xtfile::fail;
@@ -42,9 +43,10 @@ constexpr EncodeScreen kEncode { 0x89cecf54, 0x89cecf6c, 0x894a8fc0, 0x894a9020,
 // doesn't read and the writers after it overwrite
 struct EncodeJob { uint32_t queue, vpscWriter, result; int32_t done; };
 constexpr EncodeJob kEncodeJob { 0x893004a0, 0x89515cb0, 0x89ff0dd0, 1 };
-// The paths the harness gives: the one written, the one loaded (its name the wave's)
+// The paths the harness gives: the one written, the one loaded (its name the wave's), and the folder a file Import
+// Files reads is in (the card's, as the XT's DISK screens reach it; v610)
 constexpr uint32_t kPath = xtfw::kSamp;
-constexpr char kPathText[] = "A:\\WAVE.WAV", kLoadPath[] = "A:\\001 WAVE.WAV";
+constexpr char kPathText[] = "A:\\WAVE.WAV", kLoadPath[] = "A:\\001 WAVE.WAV", kImportFolder[] = "B:\\IMPORT\\";
 
 // A failed call's error and where it was called from (its PR)
 std::string failedAt(const Sh4& c) {
@@ -107,16 +109,43 @@ bool setLoops(Sh4& c, const XtWaveLoops& l, std::string* why) {
     }
     return true;
 }
+
+// A machine whose store holds `in`'s file as the harness's one wave, put there by `in`'s loader; none (and why) with no
+// image or a refusal.  `in` must outlive it
+std::unique_ptr<xtfw::Machine> loadedMachine(xtfw::WaveIn& in, std::string* why) {
+    auto m = std::make_unique<xtfw::Machine>(xtFwRomPath(), in.bytes.size() / 2);
+    if (!m->ok) {
+        fail(why, "no firmware image");
+        return nullptr;
+    }
+    if (!xtfw::loadIntoStore(m->cpu, in, kNumber, why)) return nullptr;
+    return m;
+}
 } // namespace
+
+bool xtFwWriteWaveOn(Sh4& c, uint32_t key, std::vector<uint8_t>& file, std::string* why) {
+    c.unhook(kWriter);
+    return xtfw::runWriter(c, { kWriter, kPath, kPathText, key }, file, why);
+}
+
+bool xtFwImportWave(const std::vector<uint8_t>& bytes, const std::string& fileName, std::vector<uint8_t>* file,
+                    std::string* why) {
+    const auto loader = xtfw::loaderFor(std::filesystem::path(fileName).extension().string());
+    if (!loader) return fail(why, ("no loader for " + fileName).c_str());
+    xtfw::WaveIn in { bytes, std::string(kImportFolder) + fileName, 0, *loader };
+    const auto m = loadedMachine(in, why);
+    if (!m) return false;
+    if (file) file->clear();
+    return !file || xtFwWriteWaveOn(m->cpu, kNumber, *file, why);
+}
 
 bool xtFwWaveFile(const std::vector<uint8_t>& wave, std::vector<uint8_t>& file, std::string* why,
                   const XtWaveEdits& edits) {
     file.clear();
-    auto m = std::make_unique<xtfw::Machine>(xtFwRomPath(), wave.size() / 2);
-    if (!m->ok) return fail(why, "no firmware image");
-    Sh4& c = m->cpu;
     xtfw::WaveIn in { wave, kLoadPath };   // the low page mapped by the load (v607)
-    if (!xtfw::loadIntoStore(c, in, kNumber, why)) return false;
+    const auto m = loadedMachine(in, why);
+    if (!m) return false;
+    Sh4& c = m->cpu;
     uint32_t type = 0;
     if (!c.call(kTypeOf, { kNumber }, xtfw::kStack, &type)) return fail(why, "the wave's type unread");
     // [HW] open: rom.2's Truncate takes a wave's audio through the data block's +0x1c, which on a band wave its load
@@ -125,5 +154,5 @@ bool xtFwWaveFile(const std::vector<uint8_t>& wave, std::vector<uint8_t>& file, 
     if (edits.cut && !truncate(c, *edits.cut, why)) return false;       // v487: on the wave as loaded, as on the XT
     if (edits.loops && !setLoops(c, *edits.loops, why)) return false;   // v486: after it, as its screen sets them
     if (edits.encode && !encode(c, *edits.encode, why)) return false;   // v490: the loops as its opening finds them
-    return xtfw::runWriter(c, { kWriter, kPath, kPathText, kNumber }, file, why);
+    return xtFwWriteWaveOn(c, kNumber, file, why);
 }

@@ -33,13 +33,6 @@ constexpr uint32_t kTrim = 0x88008a10, kDisplay = 0x88008a90;
 constexpr uint32_t kPatchSave = 0x8948ff90, kWaveSave = 0x89497750, kUserWriter = 0x89496590,
                    kLinkWriter = 0x89496a30, kSaved = 1;
 constexpr uint64_t kSaveSteps = 100 * xtfw::kCallSteps;
-// [FW] the loader the project's load gives each extension (0x89496e30)
-struct Loader {
-    std::string_view extension;
-    uint32_t at;
-};
-constexpr std::array<Loader, 4> kLoaders { { { ".wav", xtfw::kWavLoader }, { ".aif", 0x89495580 },
-                                             { ".vpw", 0x89494620 }, { ".w00", xtfw::kLinkLoader } } };
 // [FW] the three .s00 files, in the save's order (0x89477ce0, 0x89477ee0, 0x89477b90): the name each one's reader
 // and writer make its path of, its object, its reader and its writer, each given the object
 struct SystemFile { uint32_t name, object, reader, writer; };
@@ -112,8 +105,8 @@ std::optional<std::vector<XtFwSavedFile>> xtFwSavePatchesOn(Sh4& c, std::string*
 std::optional<std::string> xtFwSaveWave(const std::vector<uint8_t>& file, const std::string& fileName, int slot,
                                         std::string* why) {
     const std::string extension = std::filesystem::path(fileName).extension().string();
-    const auto loader = std::ranges::find(kLoaders, std::string_view(extension), &Loader::extension);
-    if (loader == kLoaders.end()) {
+    const auto loader = xtfw::loaderFor(extension);
+    if (!loader) {
         fail(why, ("no loader for " + fileName).c_str());
         return std::nullopt;
     }
@@ -123,7 +116,7 @@ std::optional<std::string> xtFwSaveWave(const std::vector<uint8_t>& file, const 
         return std::nullopt;
     }
     Sh4& c = m->cpu;
-    xtfw::WaveIn in { file, std::string(kXtFwProjectPath) + "Wave\\" + fileName, 0, loader->at };
+    xtfw::WaveIn in { file, std::string(kXtFwProjectPath) + "Wave\\" + fileName, 0, *loader };
     if (!xtfw::loadIntoStore(c, in, xtfw::waveKey(slot), why)) return std::nullopt;
     xtFwAnswerProject(c);
     const auto names = xtFwSaveWavesOn(c, why);

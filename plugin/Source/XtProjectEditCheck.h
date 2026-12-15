@@ -3,15 +3,25 @@
 // the save and load of what they left, share.
 #ifdef XT_FILES_MAIN
 #include "XtEditOracle.h"
+#include "XtImportTestWaves.h"
+#include "XtRng.h"
 #include <optional>
 #include <string>
 
 class XtDiskImage;
 
-// A project the check edits: its name in the lines and its source
+// A file the edits import (v610): a test file, whether rom.2's project load takes it alone in a project (its verdict,
+// XtProjectImportWaveCheck.cpp's), and the name the XT's load gives its record back once imported
+struct XtImportFile {
+    XtImportTestWave wave;
+    bool taken = false;
+    std::string loaded;
+};
+// A project the check edits: its name in the lines, its source and the files its edits import
 struct XtEditProject {
     std::string name;
     const XtProjectSource& source;
+    const std::vector<XtImportFile>& imports;
 };
 // The project files are brought from, opened, and its oracle: none where there is no other project
 struct XtEditOther {
@@ -34,6 +44,29 @@ private:
     std::optional<XtProjectEdit> imageEdit, besideEdit;
     std::optional<XtEditOracle> imageOracle, besideOracle;
 };
+
+// One seed's run (out of XtProjectEditCheck.cpp in v610, for the import's edit): the model and its oracle, the project
+// files are brought from, the files imported, the draws, the edits one took and the other didn't, how they differ
+struct XtEditRun {
+    XtProjectEdit& model;
+    XtEditOracle& oracle;
+    XtEditOther other;
+    const std::vector<XtImportFile>& imports;
+    Rng rng;
+    int unlike = 0;
+    XtEditDiff diff;
+};
+// Where a file goes: a held number half the time (so that a file is put over one, or the files move up), any number
+// of the column else; over or before
+XtEditDrop xtEditDrawDrop(XtEditRun& r, XtEditKind kind);
+// The model took an edit (`took`) as the oracle did (`expected`) or not: one that took it alone has it undone
+void xtEditAgree(XtEditRun& r, bool took, bool expected);
+// Import Wave (v610, XtProjectImportWaveCheck.cpp): a drawn file imported at a drawn number by the model, and by the
+// oracle where rom.2's load takes the file
+bool xtImportEdit(XtEditRun& r);
+// The import files' line (v610): each test file alone in a project as the model names it, loaded by rom.2, against
+// the model's import of it; the files and their verdicts, how many came out wrong added to `wrong`
+std::vector<XtImportFile> xtImportFiles(const std::string& rom, int& wrong);
 
 // What one sequence of edits left (`model`, the oracle's `oracle`), from `opened`: the rewritten patches' stores
 // against their opened ones but for their waves and names (XtEditOracle::bodies); the project saved (Save As) into a

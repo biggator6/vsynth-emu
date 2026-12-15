@@ -762,6 +762,29 @@ xt_cosm's check out of XtCosm.cpp v675 (2026-12-07, on claude/v665-cleanup; the 
   (1196 planted, 0 missed, 0 errors) and vc2-mode fast-forwarded to v674 (09a5f34), the tree verify.sh passed at
   v674. The kit's hooks patched on the way, on the user's word: KWB-169 (lesson-checks, a moved line hit twice) and
   KWB-170 (code-shape, template-law, once-only: moved code cut into parts stands), workflow-bugs.md.
+Import Wave and d-24, v610 (2026-12-15, on claude/librarian after v702; the user's "Yes, v610"; research/
+  LIBRARIAN_PLAN.md step 4's last part; HARDWARE_FIRMWARE.md {#import-wave}): XtProjectEdit::importWave
+  (XtProjectEditImport.cpp) puts a .wav, .aif/.aiff or .vpw from outside at a number, over or before, its bytes as
+  they are, named "NNN name.ext" by the loader's own name rule (xtImportedWaveFile), refused for another extension or
+  a file its loader refuses (xtFwImportWave), as a refusal ends the XT's load of the project. d-24 settled: rom.2's
+  project load reads such a file by the loader Import Files uses and holds the wave Import Files makes of it byte for
+  byte, so a plain file is copied in as it is. Found on the way: the harness's loader runner (v488) took answer 1
+  alone, where the walk and Import Files take 0 or more (an 8-bit .wav answers 0), and left r6 as it was, where the
+  .vpw loader takes a third argument, 0 from both callers (left, it made a LITE wave of an ENSEMBLE .vpw); both
+  fixed in loadIntoStore, no earlier line moved. The loaders' table out of XtFwSave.cpp into XtFwWaveLoad.h
+  (loaderFor); rom.2's project load writes the waves asked of it back (XtFwLoaded::written); v607's one-wave source
+  into XtProjectCheck.h (XtOneWave); xtCaselessSame and xtEditSayable for their second users. Check: xt_files'
+  import wave files line, 29 files (20 made, 9 found, 3 of them .vpw): 20 taken, 9 refused, every count
+  0 against rom.2's load, d-24 20 of 20 the XT's own Import Files byte for byte; an import row among the project edits (each seed's edits drawn again), every
+  sequence 0 unlike the oracle and each saved project loaded by rom.2 0 unlike. fcheck's key for xt_files now names
+  every file at a project's top (the raw WAVs v488 reads, missed till now) and the Roland software's V-Synth
+  projects' waves (the .vpw files, Vsynth_Software/*/Wave); fcheck_keys_test.sh's fifth step. Gaps: the model opens a
+  project holding a file its loader refuses for other than being empty; v603's Save Project As copies a plain file
+  its loader may refuse and says the XT must import it (proposed as v703); the .aif and .vpw loaders' refusals and
+  a cut file's answers measured, not read. Plants: 13 new and every plant of the changed ports and checks,
+  100 of 100 caught, 0 errors, 31 min; mutate_tone and mutate_vc2 --changed HEAD none. verify.sh clean (fcheck as
+  baseline; A/B 4/4 identical; every plugintest bit-identical; the editor 8321/8321; project 100/100; midi 62/62;
+  patch apply 0 failed; release notes 0 misses; auval 767 and 1333). Not pushed.
 A machine's firmware image read in one read, v702 (2026-12-15, on claude/librarian after v609; the user's "Yes, v702
   first"; HARDWARE_FIRMWARE.md {#image-one-read}): v609's sample put 43% of xt_files' run in making machines, 75 s of
   it in Sh4::loadRom reading the 8.7 MB ROM again, the ifstream a buffer's size at a time. Sh4Setup.cpp's

@@ -12,8 +12,14 @@ constexpr uint32_t kHeapInit = 0x8949d990, kStoreHeap = 0x89ce87e8, kStoreHeapBy
 // [FW] the override word every lookup of the store takes over the key it is given when 0 or more: -1, as the init
 // leaves it
 constexpr uint32_t kOverride = 0x89ce87f8, kNoOverride = 0xffffffff;
-// [FW] a loader's answer to (path, key): 1, or the XT's refusal (-60 open, -35 the store full, -39 not PCM …)
-constexpr uint32_t kLoaded = 1;
+// [FW] a loader's answer to (path, key): taken when 0 or more, as the waves' walk (cmp/pz at 0x89496f64) and Import
+// Files' dispatcher (0x8949714a) test it; the .wav loader answers 1, or 0 for an 8-bit file (v610: v488 took 1 alone),
+// else the XT's refusal (-60 open, -35 the store full, -39 not PCM …)
+constexpr int32_t kLoadedFrom = 0;
+// [FW] the .vpw loader's third argument: 0 from both its callers (the waves' walk, 0x8949702e; Import Files, 0x89497234),
+// which keep a .vpw's own encoding (its type, its vpfl); left as the harness's last call left r6, it came out LITE
+// (v610).  The other loaders take two: (path, key)
+constexpr uint32_t kLoaderThird = 0;
 // [FW] its file calls, rom.2's wrappers: open (path, mode), stat (fd, buffer: the size at word 0), read (fd, buffer,
 // count: the count read), seek (fd, offset, whence: 0 from the start, 1 from here; the new place, which it compares),
 // close (fd).  Any fd but 100 and 200, the Z: and V: drives.  On every file here the loader seeks from where it is
@@ -61,6 +67,11 @@ void answerReads(Sh4& c, WaveIn& in) {
     c.hook(kFile.close, [](Sh4& s) { s.ret(0); });
 }
 
+std::optional<uint32_t> loaderFor(std::string_view extension) {
+    const auto at = std::ranges::find(kLoaders, extension, &Loader::extension);
+    return at != kLoaders.end() ? std::optional<uint32_t>(at->at) : std::nullopt;
+}
+
 bool makeStore(Sh4& c, std::string* why) {
     c.mapRam(kLowPage, kLowPageBytes);
     c.wr32(kLowWord, kLowWordIs);
@@ -77,7 +88,8 @@ bool loadIntoStore(Sh4& c, WaveIn& in, uint32_t key, std::string* why) {
     if (!makeStore(c, why)) return false;
     c.write(kPathAt, in.path.c_str(), in.path.size() + 1);
     uint32_t loaded = 0;
-    if (c.call(in.loader, { kPathAt, key }, kStack, &loaded) && loaded == kLoaded) return true;
+    const bool ran = c.call(in.loader, { kPathAt, key, kLoaderThird }, kStack, &loaded);
+    if (ran && static_cast<int32_t>(loaded) >= kLoadedFrom) return true;
     if (why) *why = c.error().empty() ? "the XT's loader refuses it: " + std::to_string((int32_t)loaded)
                                       : "the XT's loader failed: " + c.error();
     return false;

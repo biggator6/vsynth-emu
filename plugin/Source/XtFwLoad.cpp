@@ -5,6 +5,7 @@
 #include "XtFiles.h"
 #include "XtFwMachine.h"
 #include "XtFwPatchMachine.h"
+#include "XtFwWaveFile.h"
 #include "XtFwWaveLoad.h"
 #include <algorithm>
 #include <array>
@@ -86,7 +87,7 @@ bool ProjectDrive::file(const std::string& path, std::vector<uint8_t>& out) cons
 } // namespace
 
 std::optional<XtFwLoaded> xtFwLoadProject(const XtProjectSource& source, const std::vector<uint8_t>& empty,
-                                          std::string* why) {
+                                          std::string* why, const std::vector<int>& write) {
     const auto m = xtFwPatchMachine(empty, why);
     if (!m) return std::nullopt;
     Sh4& c = m->cpu;
@@ -109,7 +110,7 @@ std::optional<XtFwLoaded> xtFwLoadProject(const XtProjectSource& source, const s
             xtFwCallFailed(why, (std::string(w.what) + where).c_str(), c);
             return std::nullopt;
         }
-        if (r0 != kWalked) return XtFwLoaded { {}, {}, static_cast<int32_t>(r0), drive.lastFile() };
+        if (r0 != kWalked) return XtFwLoaded { {}, {}, static_cast<int32_t>(r0), drive.lastFile(), {} };
     }
     if (!kernel.refused.empty()) {
         fail(why, ("the load refused " + kernel.refused).c_str());
@@ -118,5 +119,11 @@ std::optional<XtFwLoaded> xtFwLoadProject(const XtProjectSource& source, const s
     auto waves = xtFwSaveWavesOn(c, why);
     auto patches = waves ? xtFwSavePatchesOn(c, why) : std::nullopt;
     if (!patches) return std::nullopt;
-    return XtFwLoaded { std::move(*patches), std::move(*waves), 0, "" };
+    XtFwLoaded loaded { std::move(*patches), std::move(*waves), 0, "", {} };
+    for (const std::string& name : loaded.waves) {
+        const auto number = xtSlotOfName(name);
+        if (!number || std::ranges::find(write, *number) == write.end()) continue;
+        if (!xtFwWriteWaveOn(c, xtfw::waveKey(*number), loaded.written[*number], why)) return std::nullopt;
+    }
+    return loaded;
 }

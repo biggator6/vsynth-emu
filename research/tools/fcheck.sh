@@ -91,9 +91,12 @@ for spec in "3 drum.bin 2 1.0 1.0 30000" "3 drum.bin 2 1.3 -1.0 30000" "5 chord.
   part xt_fw "${h}echo \"band $spec: \$(\"\$X/xt_fw\" \"\$ROM\" bandcmp $spec 2>&1 | tail -1)\""; h=""; done
 # V-Synth's files: the disk image's preset waves and patches against the firmware's own routines, and the projects'
 # waves written again by its writer (v482: they are read, from the ROM's place), and (v604) the .prj projects read
-# whole by the librarian's model: their patches, every wave file and their system files
+# whole by the librarian's model: their patches, every wave file and their system files; (v610) every file at a
+# project's top (the raw files v488 imports, which the key missed) and the Roland software's V-Synth projects' waves
+# (Import Wave's .vpw files)
 FILES=("$REPO"/analysis/projects/*/Wave/*.wav "$REPO"/analysis/projects/*.prj/Patch/*
-       "$REPO"/analysis/projects/*.prj/Wave/* "$REPO"/analysis/projects/*.prj/*.s00)
+       "$REPO"/analysis/projects/*.prj/Wave/* "$REPO"/analysis/projects/*.prj/*.*
+       "$REPO"/Vsynth_Software/*/Wave/*)
 [ -x "$X/xt_files" ] && part xt_files 'echo "== xt_files"; "$X/xt_files" "$ROM"'
 # The arpeggiator against the firmware's own object: the disk image's patches with it on, and random cases (v188)
 [ -x "$X/xt_arp" ] && part xt_arp 'echo "== xt_arp"; "$X/xt_arp" "$ROM" 1000 2024'

@@ -56,6 +56,9 @@ public:
     bool rename(XtEditKind kind, int number, const std::string& name);
     bool bring(const XtEditOracle& other, XtEditKind kind, int from, const XtEditDrop& drop,
                const XtProjectEdit& model);
+    // A wave file from outside imported at `drop` (v610), where rom.2's load takes it: `file` as the check expects it
+    // (its bytes as they are, its name, the name the XT's load gives it back), an identity of its own
+    bool importWave(XtEditOracleFile file, const XtEditDrop& drop);
     bool undo();
     XtEditDiff compare(const XtProjectEdit& model) const;
     // The patches the edits rewrote, each store's Wave Numbers (every OSC's) and name set back to its opened store's by

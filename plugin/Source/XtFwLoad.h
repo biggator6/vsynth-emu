@@ -15,6 +15,7 @@
 // Needs xtFwOpen.
 #include "XtFwSave.h"
 #include "XtProject.h"
+#include <map>
 #include <optional>
 #include <string>
 #include <vector>
@@ -27,12 +28,15 @@ struct XtFwLoaded {
     // was on, as the project's folder holds it ("Wave\391 erase_crashe 2.wav"); then nothing is read back
     int refusal = 0;
     std::string refusedAt;
+    // The wave at each number asked for that the save names a file for, as rom.2's writer (0x89496590) writes it after
+    // the load (v610: an imported file's wave against the XT's Import Files of it, d-24)
+    std::map<int, std::vector<uint8_t>> written;
 };
 
-// `source`'s project loaded on a bank whose 512 numbers each hold `empty` (xtEmptyBankStore): none (and why) if a walk
-// faults or runs past its steps
+// `source`'s project loaded on a bank whose 512 numbers each hold `empty` (xtEmptyBankStore), then the waves it holds
+// at the numbers in `write` written: none (and why) if a walk faults or runs past its steps, or a writer fails
 std::optional<XtFwLoaded> xtFwLoadProject(const XtProjectSource& source, const std::vector<uint8_t>& empty,
-                                          std::string* why);
+                                          std::string* why, const std::vector<int>& write = {});
 
 #ifdef XT_FILES_MAIN
 class XtDiskImage;

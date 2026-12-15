@@ -103,7 +103,7 @@ waveload-lock|    c.hook(kKernel.lock,|    if (false) c.hook(kKernel.lock,|wavel
 waveload-unlock|    c.hook(kKernel.unlock,|    if (false) c.hook(kKernel.unlock,|waveload
 waveload-base-name|    c.hook(kKernel.baseName,|    if (false) c.hook(kKernel.baseName,|waveload
 waveload-display|    c.hook(kKernel.display,|    if (false) c.hook(kKernel.display,|waveload
-wavesave-load-key|xtfw::loadIntoStore(c, in, kNumber, why)|xtfw::loadIntoStore(c, in, kNumber + 1, why)|wavesave
+wavesave-load-key|xtfw::loadIntoStore(m->cpu, in, kNumber, why)|xtfw::loadIntoStore(m->cpu, in, kNumber + 1, why)|wavesave
 # The encode by rom.2's Encode EXECUTE (v490), by xt_files' waves imported: line: never run, SOLO given as BACKING, its
 # job skipped, the first detection skipped, the job queue unanswered, an add made a delete.  (The screen's close, and
 # its detection again after each edit, change nothing written, so no plant on them could fail; the second went.)
@@ -182,14 +182,14 @@ clean-bank-empty|bank.push_back(*empty);|bank.push_back(std::vector<uint8_t>(emp
 project-store-at|const std::vector<uint8_t> bytes = source.read("Patch", patch->file);\n    XtPatchFile read;|const std::vector<uint8_t> bytes = source.read("Wave", patch->file);\n    XtPatchFile read;|project
 fwsave-trim|        while (end > s.r[4] && s.rd8(end - 1) == ' ') s.wr8(--end, 0);|        ;|fwsave
 fwsave-on-medium|    c.wr8(kOnMedium, 1);|    c.wr8(kOnMedium, 0);|fwsave
-fwsave-link-loader|{ ".w00", xtfw::kLinkLoader }|{ ".w00", xtfw::kWavLoader }|fwsave
+fwsave-link-loader|std::optional<uint32_t>(at->at)|std::optional<uint32_t>(at->extension == ".w00" ? kWavLoader : at->at)|waveload
 fwsave-wave-key|xtfw::loadIntoStore(c, in, xtfw::waveKey(slot), why)|xtfw::loadIntoStore(c, in, xtfw::waveKey(slot + 1), why)|fwsave
 fwsave-folder|    const std::string prefix = std::string(kXtFwProjectPath) + std::string(folder);|    const std::string prefix = std::string(kXtFwProjectPath);|fwsave
 fwsave-system-reader|{ 0x897a7da0, 0x89979dc0, 0x89493100, 0x894934d0 }|{ 0x897a7da0, 0x89979dc0, 0x89492190, 0x894934d0 }|fwsave
 fileout-each-open|        files.push_back({ machineText(s, s.r[4]), {}, false });|        if (files.empty()) files.push_back({ machineText(s, s.r[4]), {}, false });|fileout
 fileout-path|machineText(s, s.r[4]), {}, false|machineText(s, s.r[4] + 1), {}, false|fileout
 fileout-text-end|ch = c.rd8(++at)|ch = c.rd8(at += 2)|fileout
-waveload-loader|if (c.call(in.loader, { kPathAt, key }|if (c.call(kWavLoader, { kPathAt, key }|waveload
+waveload-loader|c.call(in.loader, { kPathAt, key, kLoaderThird }|c.call(kWavLoader, { kPathAt, key, kLoaderThird }|waveload
 patchsave-bank-read|c.read(kXtFwBank + static_cast<uint32_t>(k * bytes), stores[k].data(), bytes);|c.read(kXtFwBank + static_cast<uint32_t>((k + 1) * bytes), stores[k].data(), bytes);|patchsave
 projectnames-slot-underscore|(stem[digits] != ' ' && stem[digits] != '_')|stem[digits] != ' '|projectnames
 project-saved-trim|    while (!kept.empty() && kept.back() == ' ') kept.pop_back();|    ;|projectnames
@@ -230,8 +230,8 @@ edit-name-digits|    std::snprintf(digits, sizeof digits, "%03d", number);|    s
 edit-read-kept|    return kept != now.kept.end() ? *kept->bytes : std::vector<uint8_t> {};|    return std::vector<uint8_t> {};|edit
 editput-room-moved|        moved[n - 1] = n;|        ;|editput
 editput-renumber-value|                values.push_back({ xtOscId(ref.osc, kXtOscWaveAt), to->second, ref.zone });|                values.push_back({ xtOscId(ref.osc, kXtOscWaveAt), ref.wave, ref.zone });|editput
-editput-sayable|        return c >= kFirstShown && c <= kLastShown && kNotInAFileName.find(c) == std::string_view::npos;|        return c >= kFirstShown && c <= kLastShown;|editput
-editput-link|    return !xtCaselessBefore(extension, link) && !xtCaselessBefore(link, extension);|    return false;|editput
+editput-sayable|    return c >= kFirstShown && c <= kLastShown && kNotInAFileName.find(c) == std::string_view::npos;|    return c >= kFirstShown && c <= kLastShown;|editput
+editput-link|    return xtCaselessSame(std::filesystem::path(rest).extension().string(), std::string(kLinkExtension));|    return false;|editput
 editput-move-map|        landing.moved[from] = to;|        ;|editput
 editput-bring-over|    if (place == XtEditPlace::over) std::erase_if(|    if (false) std::erase_if(|editput
 editput-name-roundtrip|    if (xtLoadedName(newName) != name) return fail(|    if (false) return fail(|editput
@@ -243,3 +243,20 @@ patchsave-name-first|constexpr int kNameFirst = 0x103, kNameChars = 12;|constexp
 projectnames-hidden|{ return fileName.empty() \|\| fileName.front() == '.'; }|{ return fileName.empty(); }|projectnames
 # v702: the image read in one fread (Sh4Setup.cpp's readImageFile), every machine's: half of it read, the rest zeros
 sh4setup-read-half|std::fread(out.data(), 1, out.size(), f.get()) == out.size()|std::fread(out.data(), 1, out.size() / 2, f.get()) == out.size() / 2|sh4setup
+# v610: Import Wave (XtProjectEditImport.cpp); the XT's Import Files of a file and the writer on a machine
+# (XtFwWaveFile.cpp); the waves a project's load writes back (XtFwLoad.cpp); a caseless match (XtProjectNames.cpp); the
+# loader by extension (XtFwWaveLoad.cpp)
+editimport-loader-unasked|    if (!xtFwImportWave(bytes, *named, nullptr, why)) return false;|    ;|editimport
+editimport-aiff-as-is|{ ".aiff", "aif" }|{ ".aiff", "aiff" }|editimport
+editimport-vpw-as-wav|{ ".vpw", "vpw" }|{ ".vpw", "wav" }|editimport
+editimport-unsayable-kept|    std::ranges::replace_if(name, [](char c) { return !xtEditSayable(c); }, kNotSayable);|    ;|editimport
+editimport-name-whole|    std::string name = xtLoadedName(path.filename().string());|    std::string name = path.stem().string();|editimport
+editimport-always-over|{ std::move(file), to, place, {} }|{ std::move(file), to, XtEditPlace::over, {} }|editimport
+wavesave-writer-watched|    c.unhook(kWriter);|    ;|wavesave
+wavesave-import-wav-loader|std::string(kImportFolder) + fileName, 0, *loader };|std::string(kImportFolder) + fileName, 0, xtfw::kWavLoader };|wavesave
+fwload-written-none|std::ranges::find(write, *number) == write.end()) continue;|std::ranges::find(write, *number) != write.end()) continue;|fwload
+fwload-written-key|xtfw::waveKey(*number), loaded.written|xtfw::waveKey(*number + 1), loaded.written|fwload
+projectnames-caseless-half|    return !xtCaselessBefore(a, b) && !xtCaselessBefore(b, a);|    return !xtCaselessBefore(a, b);|projectnames
+waveload-loader-for-wav|std::optional<uint32_t>(at->at)|std::optional<uint32_t>(kWavLoader)|waveload
+waveload-taken-one|    if (ran && static_cast<int32_t>(loaded) >= kLoadedFrom) return true;|    if (ran && loaded == 1u) return true;|waveload
+waveload-vpw-third|{ kPathAt, key, kLoaderThird }|{ kPathAt, key, 1u }|waveload

@@ -79,21 +79,6 @@ constexpr NameCase kNameCases[] = {
     { "016 long_name_past_twelve", 456 },
 };
 
-// One wave file alone in a project's Wave folder, for the model to read
-class OneWave final : public XtProjectSource {
-public:
-    OneWave(std::string file, const std::vector<uint8_t>& bytes) : f(std::move(file)), b(bytes) {}
-    std::vector<XtProjectEntry> list(const std::string& folder) const override {
-        return folder == "Wave" ? std::vector<XtProjectEntry> { { f, b.size() } } : std::vector<XtProjectEntry> {};
-    }
-    std::vector<uint8_t> read(const std::string& folder, const std::string& file) const override {
-        return folder == "Wave" && file == f ? b : std::vector<uint8_t> {};
-    }
-private:
-    std::string f;
-    const std::vector<uint8_t>& b;
-};
-
 // The plan's first wave saved by rom.2 under each name, against the name the model gives it: the file under that name
 // read by the model alone (its record, XtProjectWave::record: a user wave's from its file's name, a link's its link's),
 // then xtSavedFileName with the plan's extension
@@ -105,7 +90,7 @@ void tallyNames(const XtProjectSource& source, const XtCleanPlan& plan, FilesTal
     const std::string to = std::filesystem::path(w.newFile).extension().string().substr(1);
     for (const NameCase& c : kNameCases) {
         const std::string file = std::string(c.name) + from;
-        const XtProject alone = xtProjectRead(OneWave(file, bytes));
+        const XtProject alone = xtProjectRead(XtOneWave(file, &bytes));
         std::string why;
         const auto saved = xtFwSaveWave(bytes, file, c.slot, &why);
         if (alone.waves.empty()) {

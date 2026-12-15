@@ -4877,3 +4877,15 @@ Round-2 recordings.  First build-out after that: real-time granular port
   would need a new mutable global, which the kit refuses, or an image passed to every machine; for the 21 s left that
   is deferred, not done. The new plant's first run failed to link: mutate.sh had never had a port planting in the
   interpreter's setup, and added the file a second time (fixed).
+- v610 ({#import-wave}), on the user's "Yes, v610": Import Wave, and d-24 settled by the firmware rather than
+  argued. Each file is put alone in a project and loaded by rom.2's own project load, and the wave it holds is
+  compared with rom.2's Import Files of the same file: the same bytes for every file taken, .vpw included, so a
+  plain file is copied in as it is. The first runs disagreed in three places, and each was the harness, not the
+  XT: v488's loader runner took only answer 1 (an 8-bit WAV answers 0, which both callers take: read at the two
+  cmp/pz), it left r6 as it was where the .vpw loader takes a third argument (0 from both callers; left, an
+  ENSEMBLE .vpw came out LITE), and the XT saves every user wave as a .wav whatever it was loaded from. Ruled out
+  first, by measurement: the step limit, the kernel's answers, the start-up initializers. Two answers I first
+  read for a cut file (-90 and 0) were wrong; measured, a cut file answers -39 or -36, and the section says the
+  tests behind them are unread. fcheck's key for xt_files never named the raw files at a project's top, which
+  it has read since v488: fixed, with the keys test's fifth step. Save Project As (v603) still tells the user the
+  XT must import a plain file itself, where the XT loads it as its own import makes it: proposed as v703.

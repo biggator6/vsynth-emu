@@ -63,16 +63,17 @@ bool renumber(Column& patches, const std::map<int, int>& moved, std::string* why
 }
 
 bool sayable(const std::string& name) {
-    return std::ranges::all_of(name, [](char c) {
-        return c >= kFirstShown && c <= kLastShown && kNotInAFileName.find(c) == std::string_view::npos;
-    });
+    return std::ranges::all_of(name, xtEditSayable);
 }
 
 bool aLink(const std::string& rest) {
-    const std::string extension = std::filesystem::path(rest).extension().string(), link(kLinkExtension);
-    return !xtCaselessBefore(extension, link) && !xtCaselessBefore(link, extension);
+    return xtCaselessSame(std::filesystem::path(rest).extension().string(), std::string(kLinkExtension));
 }
 } // namespace
+
+bool xtEditSayable(char c) {
+    return c >= kFirstShown && c <= kLastShown && kNotInAFileName.find(c) == std::string_view::npos;
+}
 
 bool XtProjectEdit::land(XtEditState next, XtEditKind kind, XtEditLanding landing, std::string* why) {
     Column& column = next.*xtEditColumn(kind).files;

@@ -48,3 +48,14 @@ struct XtWaveEdits {
 // refused or a band wave's (open), a setter that fails, or a write the writer gives up.
 bool xtFwWaveFile(const std::vector<uint8_t>& wave, std::vector<uint8_t>& file, std::string* why = nullptr,
                   const XtWaveEdits& edits = {});
+
+// A file put in the store as rom.2's Import Files puts one (0x8948dff0, {#wave-import-read}): the loader its name's
+// extension picks (xtfw::kLoaders), given the file's path, and, when `file` is given, the wave written by the XT's
+// writer (v610, d-24: what a project's load of the same file must hold).  False, and why, for an extension no loader
+// takes, or the loader's refusal (its answer)
+bool xtFwImportWave(const std::vector<uint8_t>& bytes, const std::string& fileName, std::vector<uint8_t>* file,
+                    std::string* why = nullptr);
+class Sh4;
+// The store's wave `key` (xtfw::waveKey) written by rom.2's writer on `c`, the machine that holds it (v610: after a
+// project's load, XtFwLoad.h, whose save watches the writer, unhooked here); false, and why, as xtfw::runWriter
+bool xtFwWriteWaveOn(Sh4& c, uint32_t key, std::vector<uint8_t>& file, std::string* why);

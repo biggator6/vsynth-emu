@@ -24,14 +24,7 @@ constexpr std::array<const char*, 11> kNames {
     "what?",
 };
 
-struct Run {
-    XtProjectEdit& model;
-    XtEditOracle& oracle;
-    XtEditOther other;   // the project files are brought from, if there is one
-    Rng rng;
-    int unlike = 0;      // edits one of the model and the oracle took and the other didn't
-    XtEditDiff diff;
-};
+using Run = XtEditRun;
 
 XtEditKind drawColumn(Run& r) { return r.rng.one(2) ? XtEditKind::patch : XtEditKind::wave; }
 
@@ -43,29 +36,28 @@ std::optional<int> drawHeld(Rng& rng, const XtProjectEdit& edit, XtEditKind kind
     if (held.empty()) return std::nullopt;
     return held[static_cast<size_t>(rng.range(0, static_cast<int>(held.size()) - 1))];
 }
+} // namespace
 
-// Where a file goes: a held number half the time (so that a file is put over one, or the files move up), any number
-// of the column else; over or before
-XtEditDrop drawDrop(Run& r, XtEditKind kind) {
+XtEditDrop xtEditDrawDrop(XtEditRun& r, XtEditKind kind) {
     const auto held = drawHeld(r.rng, r.model, kind);
     const int to = held && r.rng.one(2) ? *held : r.rng.range(1, xtEditColumn(kind).count);
     return { to, r.rng.one(2) ? XtEditPlace::before : XtEditPlace::over };
 }
 
-// The model took an edit (`took`) as the oracle did (`expected`) or not: one that took it alone has it undone
-void agree(Run& r, bool took, bool expected) {
+void xtEditAgree(XtEditRun& r, bool took, bool expected) {
     if (took == expected) return;
     ++r.unlike;
     if (took) r.model.undo();
     else r.oracle.undo();
 }
 
+namespace {
 // The file at `from` of `kind`'s column put at a drawn number, moved or copied, on both
 bool putFrom(Run& r, XtEditKind kind, int from, bool move) {
-    const XtEditDrop drop = drawDrop(r, kind);
+    const XtEditDrop drop = xtEditDrawDrop(r, kind);
     const bool expected = r.oracle.put(kind, from, drop, move);
     const bool took = r.model.put(kind, from, drop.to, drop.place, move);
-    agree(r, took, expected);
+    xtEditAgree(r, took, expected);
     return took && expected;
 }
 
@@ -91,9 +83,9 @@ bool bringEdit(Run& r) {
     const XtEditKind kind = drawColumn(r);
     const auto from = r.other.edit ? drawHeld(r.rng, *r.other.edit, kind) : std::nullopt;
     if (!from) return false;
-    const XtEditDrop drop = drawDrop(r, kind);
+    const XtEditDrop drop = xtEditDrawDrop(r, kind);
     if (!r.model.bring(*r.other.edit, kind, *from, drop.to, drop.place)) return false;
-    agree(r, true, r.oracle.bring(*r.other.oracle, kind, *from, drop, r.model));
+    xtEditAgree(r, true, r.oracle.bring(*r.other.oracle, kind, *from, drop, r.model));
     return true;
 }
 
@@ -103,7 +95,7 @@ bool removeEdit(Run& r) {
     if (!number) return false;
     const bool expected = r.oracle.remove(kind, *number);
     const bool took = r.model.remove(kind, *number);
-    agree(r, took, expected);
+    xtEditAgree(r, took, expected);
     return took && expected;
 }
 
@@ -112,7 +104,7 @@ bool removeEdit(Run& r) {
 bool renameBoth(Run& r, XtEditKind kind, int number, const char* name) {
     const bool expected = r.oracle.rename(kind, number, name);
     const bool took = r.model.rename(kind, number, name);
-    agree(r, took, expected);
+    xtEditAgree(r, took, expected);
     return took && expected;
 }
 
@@ -154,19 +146,21 @@ bool undoEdit(Run& r) {
     return took;
 }
 
-// An edit of each kind, its share of the draws (of 100) and its name in the line
+// An edit of each kind, its share of the draws (of 100) and its name in the line (v610: Import Wave's row, the
+// others' shares less to make room)
 struct EditRow {
     const char* name;
     int share;
     bool (*edit)(Run&);
 };
-constexpr std::array<EditRow, 6> kEditRows { {
-    { "move", 25, [](Run& r) { return putEdit(r, true); } },
-    { "copy", 20, [](Run& r) { return putEdit(r, false); } },
-    { "bring", 15, bringEdit },
-    { "remove", 10, removeEdit },
-    { "rename", 20, renameEdit },
+constexpr std::array<EditRow, 7> kEditRows { {
+    { "move", 22, [](Run& r) { return putEdit(r, true); } },
+    { "copy", 18, [](Run& r) { return putEdit(r, false); } },
+    { "bring", 13, bringEdit },
+    { "remove", 9, removeEdit },
+    { "rename", 18, renameEdit },
     { "undo", 10, undoEdit },
+    { "import", 10, xtImportEdit },
 } };
 constexpr int kShares = 100;
 
@@ -183,7 +177,7 @@ const EditRow& drawEdit(Rng& rng) {
 int runSeed(const XtEditProject& p, const XtProjectEdit& opened, uint32_t seed, const XtEditOther& other) {
     XtProjectEdit model = opened;
     XtEditOracle oracle(p.source);
-    Run r { model, oracle, other, Rng { seed }, 0, {} };
+    Run r { model, oracle, other, p.imports, Rng { seed }, 0, {} };
     std::array<int, kEditRows.size()> drawn {}, takenOf {};
     const int shadowed = moveShadowed(r, opened);
     r.diff.add(r.oracle.compare(r.model));
@@ -234,12 +228,14 @@ int xtProjectEditCheck(const std::string& rom, const XtDiskImage& disk) {
     std::vector<XtProjectFolder> beside(folders.begin(), folders.end());
     const XtProjectSource* first = beside.empty() ? nullptr : &beside.front();
     const XtEditSides sides(image, first);
-    int wrong = editProject({ "image Internal.prj", image }, sides.ofImage())
-                + editProject({ "image Internal.prj renamed", XtProjectRenamed(image, first) }, sides.ofImage());
+    int wrong = 0;
+    const std::vector<XtImportFile> in = xtImportFiles(rom, wrong);   // v610
+    wrong += editProject({ "image Internal.prj", image, in }, sides.ofImage())
+             + editProject({ "image Internal.prj renamed", XtProjectRenamed(image, first), in }, sides.ofImage());
     for (size_t k = 0; k < beside.size(); ++k) {
         const std::string name = folders[k].filename().string();
-        wrong += editProject({ name, beside[k] }, sides.ofBeside())
-                 + editProject({ name + " renamed", XtProjectRenamed(beside[k], &image) }, sides.ofBeside());
+        wrong += editProject({ name, beside[k], in }, sides.ofBeside())
+                 + editProject({ name + " renamed", XtProjectRenamed(beside[k], &image), in }, sides.ofBeside());
     }
     int moved = 0;
     for (size_t k = 0; k < folders.size(); ++k) moved += xtFolderHash(folders[k]) != was[k];

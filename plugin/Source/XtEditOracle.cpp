@@ -216,6 +216,15 @@ bool XtEditOracle::bringWaves(State& next, int file, const XtEditOracle& other,
     return true;
 }
 
+bool XtEditOracle::importWave(XtEditOracleFile file, const XtEditDrop& drop) {
+    State next = now;
+    const int at = static_cast<int>(next.files.size());
+    next.files.push_back(std::move(file));
+    if (!land(next, XtEditKind::wave, at, drop)) return false;
+    commit(std::move(next));
+    return true;
+}
+
 bool XtEditOracle::undo() {
     if (before.empty()) return false;
     now = std::move(before.back());

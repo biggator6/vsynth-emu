@@ -121,7 +121,9 @@ the ones beside the ROM (`analysis/projects/Emu_test.prj`, 263 patches, 88 waves
    nine empty copies (it now loads: 263 patch files, 79 waves): `XtProjectEdit` (put over or before, move or copy;
    bring from another project; remove; rename; undo of each edit) and `XtProjectSave` (Save As, Save), judged as below
    by an oracle kept apart, at seeds 609 and 1215 on both check projects as they are and renamed, every count 0, each
-   saved project loaded by rom.2 0 unlike; d-27 and d-28 proposed. Left for v610: Import Wave and d-24. Move, copy, insert,
+   saved project loaded by rom.2 0 unlike; d-27 and d-28 proposed. **Import Wave and d-24 done in v610** (2026-12-15;
+   HARDWARE_FIRMWARE.md `{#import-wave}`): a `.wav`, `.aif`/`.aiff` or `.vpw` put as it is where its loader takes it,
+   each test file's verdict and wave rom.2's own, and an import row among the edits. Move, copy, insert,
    overwrite, delete and rename, within a project and between two, that no XT routine does. Their check (d-18): a harness of seeded random
    edit sequences on the check projects, after each one every patch still there playing, OSC for OSC, the same wave
    bytes it played before, every number in range and no two files at one, the files no edit touched byte for byte as
@@ -180,6 +182,9 @@ then what wasn't, so either can be told apart later.
 - **d-23, a double-click.** Decided: it plays the patch. Not taken: it renames it, as in the Librarian.
 - **d-24, a plain `.wav` or `.aif` imported.** Decided: copied in as it is if rom.2's project load takes it, as the
   Librarian does, which step 4 settles; otherwise made a LITE wave by the XT's import loader first.
+  Settled in v610 (`{#import-wave}`): rom.2's project load takes a plain `.wav`, `.aif` or a `.vpw` by the same
+  loader its Import Files uses, and holds the wave Import Files makes of it byte for byte, so each is copied in as
+  it is; a file the loader refuses is refused, as one would end the XT's load of the project.
 - **d-25, the factory project.** Decided: opened read only, saved with Save As alone (the plugin writes it from the
   disk image and would write it again). Not taken: saved over like any other.
 - **d-26, the VC-2.** Decided: none for now, as the Librarian has none. Not taken: a VC-2 librarian in the effect build
@@ -203,6 +208,8 @@ hold:
 
 - Import Files' patch branch and Clean Project's task are unread; either may need more of the work area than a
   harness has loaded so far.
-- d-24's answer may change what PluginProjectSave's report says about plain WAVs (v603).
+- d-24's answer may change what PluginProjectSave's report says about plain WAVs (v603). (v610: it does. The XT loads a plain file
+  as its Import makes it, so nothing is left to import; and a file its loader refuses, which the save copies as it
+  is, ends the XT's load of the saved project [gap], proposed as v703.)
 - Reading 512 stores through the interpreter may be slow; step 1 measures it before the page depends on it.
 - A save writes over the user's project folder: written beside it and swapped whole, never edited in place.

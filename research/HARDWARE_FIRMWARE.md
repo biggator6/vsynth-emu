@@ -1546,6 +1546,71 @@ stage time (+0x6c) and the onset level (+0x58).
 - the TVA's level, pan and LFO terms (the plugin uses level 1, centre pan,
   no LFO; velocity stays a linear gain). (Done in v114.)
 
+### Import Wave, and a plain file in a project as the XT loads it (2026-12-15, v610) {#import-wave}
+
+**The ask** (the user, "Yes, v610"; research/LIBRARIAN_PLAN.md step 4's last part and d-24): the Librarian's Import
+Wave, and whether the XT loads a plain `.wav` or `.aif` in a project's Wave folder as it is.
+
+**d-24, settled.** rom.2's project load reads a file in the Wave folder by the loader its extension picks, the same
+loader Import Files' dispatcher (`0x894970b0`) picks for a file it imports; the waves' walk calls it as Import Files
+does, and the wave it holds, written by rom.2's writer after the load, is the wave Import Files makes of the file byte
+for byte (each file the check imports, below). So a plain `.wav`, an `.aif` or a `.vpw` is copied into the project as
+it is, and the XT holds what its own import would make: a plain file a LITE wave, a `.vpw` as it was encoded. A file
+its loader refuses is refused: a refusal ends the XT's load of the project at it (v608). Whatever the file was, the
+XT's save writes each user wave as a `.wav` ("NNN name.wav", its writer `0x89496590`).
+
+**The loaders, as their callers call them** (read here; the harness's runner, `xtfw::loadIntoStore`, v488, was wrong
+in two ways, neither of which a file it had run could show):
+- *An answer of 0 or more is taken.* The waves' walk (`cmp/pz r0` at `0x89496f64`) and Import Files' dispatcher
+  (`0x8949714a`) go on for any answer of 0 or more. The .wav loader answers 0 for an 8-bit file (at any rate), whose
+  wave the walk holds whole; the runner took 1 alone, so the model refused what the XT takes.
+- *The .vpw loader takes a third argument, 0 from both callers* (`mov #0,r6` at `0x8949702e` and `0x89497234`); the
+  .wav and .aif loaders take two. Left as the harness's last call left r6, the .vpw loader made a LITE wave of a
+  BACKING or ENSEMBLE .vpw; given 0 it keeps the file's encoding (its vpsc type, its vpfl), as the walk holds it.
+- *A file cut short, measured.* A data chunk saying more bytes than the file holds is taken; a file cut inside its fmt
+  chunk answers -39, one cut after its first chunk's tag -36, as an empty file does. The tests that give those are
+  unread [gap]: the -36 answers (`0x89493af0` …) are reached by branches not followed. The loader counts the bytes
+  left from the stat's size (`0x89493a18`) and reads each chunk's tag and size four bytes at a time; a read that comes
+  back short answers its count (`0x89493c00`), and -90 (`0x89493c16`) follows a whole read once the bytes left run
+  out, so neither was reached by these files [gap]. (A first reading here, that a file cut after a tag answers 0 by
+  the short read and is taken, is withdrawn: it answers -36.) {#wave-import-read}'s answers are marked where they
+  stand.
+
+**The model** (`XtProjectEdit::importWave`, XtProjectEditImport.cpp): a file from outside put at a number, over or
+before as any edit puts one, its bytes as they are, named "NNN name.ext": the name rom.2's loader gives a file named so
+(`xtLoadedName`: 12 characters past an "NNN " number, cut at the last '.'), each character a FAT name or the XT's screen
+can't hold made a '_', as the save names it (`xtSavedFileName`), the extension the walk reads it by (`.wav`, `.aif` by
+their first three letters, so an `.aiff` an `.aif`; `.vpw`); refused for another extension, or a file its loader
+refuses (`xtFwImportWave`: the loader its name's extension picks, `xtfw::kLoaders`, out of XtFwSave.cpp). The
+loaders' table and `loaderFor` are in XtFwWaveLoad.h; `xtCaselessSame` (XtProjectNames.cpp) for its second user, a
+link's extension; `xtEditSayable` (XtProjectEditPut.cpp) the rename's rule for its second user.
+
+**The check.** xt_files' `import wave files` line (XtProjectImportWaveCheck.cpp; its files XtImportTestWaves.cpp):
+29 files, 20 made by a table (16- and 24-bit WAVs at three rates, mono and stereo, 8-bit, a 3-channel one, float,
+12-bit, WAVX for WAVE, a data chunk too long, cut inside the fmt chunk and after a tag, an empty file, a text file,
+four AIFFs; names with a number, a trailing space, upper case and characters a FAT name can't hold) and 9 found (the
+raw files beside the projects and the first three waves of each of the Roland software's V-Synth projects, .vpw
+files). Each is put alone in an empty project at the name the model gives it and loaded by rom.2's own project load:
+20 taken, 9 refused, the model's import 0 unlike the load; the 13 answers {#wave-import-read} reads 0 unlike; the
+names 0 unlike the load's save, 0 unlike the table, 0 of 19 unlike the name the XT's Import Files gives; d-24: 20 of
+20, the wave the load holds, as rom.2's writer writes it after the load, byte for byte the XT's Import Files of the
+file. And an import row among the project edits (10 of each 100 draws): 17 imports taken of 31 drawn over the six
+sequences, each 0 unlike the oracle, which follows the imported file as an identity; each saved project loaded by
+rom.2 0 unlike the model (Internal.prj 511 patch files and 226 waves, Emu_test.prj 267 and 83, …). fcheck's baseline:
+the new line and the 12 edit lines whose draws now hold the import row; the other 1100 as they were. Plants: the 13
+new (`editimport-` six, `wavesave-import-wav-loader`, `fwload-written-none` and `-key`, `projectnames-caseless-half`,
+`waveload-loader-for-wav`, `waveload-taken-one`, `waveload-vpw-third`) and every plant of the ports and checks v610
+changed, 100 of 100 caught, 0 errors (four re-planted where v610 moved their text: `fwsave-link-loader` now in
+`loaderFor`), 31 min. xt_files whole 157 s (152 s before).
+
+**Gaps.** The model opens a project that holds a file its loader refuses for a reason other than being empty
+(`xtProjectLoadRefused` knows empty files alone, v608) [gap]. v603's Save Project As copies a plain file the plugin
+plays into the project as it is, with its own extension: one the loader refuses (a float or 3-channel WAV) ends the
+XT's load of the saved project, and its report says the XT "must import and encode these itself", where the XT loads
+them as its own Import makes them [gap], proposed as v703. The .aif and .vpw loaders' refusals are measured, not read
+[gap]. Whether the walk's extension compare (`0x894883b0`, three characters; `0x894883a0` the .vpw's) minds case is
+unread [gap]: the model names an import in lower case.
+
 ### A machine's firmware image read in one read (2026-12-15, v702) {#image-one-read}
 
 v609's sample of xt_files put 43% of its whole run (81 of 188 s sampled) in making machines, 75 s of it in
@@ -4514,7 +4579,13 @@ rom.2 (Ghidra on scratch, never committed; a subagent's read, its notes kept her
 1)`). A project's load (`0x89496e30`) calls the same loaders. So `0x894939d0(path, key)` is the one .wav loader, a
 plain file's import and an XT file's load alike: 1, or -60 (open, stat), -35 (the store full), -36, -38 (channels not
 1 or 2), -39 (not PCM, no WAVE, bits not 8, 16, 24 or 32), -90 (shorter than its chunks), -95 (a seek that lands
-elsewhere). No UI or kernel wait in it; those are the task's.
+elsewhere). No UI or kernel wait in it; those are the task's. (v610, `{#import-wave}`: "1" withdrawn as the only
+answer taken: the loader answers 0 for an 8-bit file, and the waves' walk (`cmp/pz r0` at `0x89496f64`) and Import
+Files' dispatcher (`0x8949714a`) take any answer of 0 or more; the harness took 1 alone till then. "-90 (shorter than
+its chunks)" withdrawn too: a file cut short answers -39 inside its fmt chunk and -36 after its first chunk's tag, and
+a data chunk saying more than the file holds is taken (measured); -90 (`0x89493c16`) is the bytes left by the stat's
+size running out after a whole read, which no file of these reached. And the .vpw loader takes a third argument, 0
+from both callers.)
 
 **Its OS calls** (rom.2's wrappers, each over a kernel thunk): open `0x89484820(path, 0)`, stat `0x894847d0(fd, buf)`
 (word 0 the size), read `0x894848b0(fd, buf, n)` (the count), seek `0x89484970(fd, offset, whence)` (0 set, 1 current;

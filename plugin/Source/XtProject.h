@@ -31,6 +31,8 @@ bool xtListsBefore(const std::string& a, const std::string& b);
 // Whether `a` comes before `b` compared without case, as the kernel's compares answer (Vc2WaveBootKernel.h: their case
 // isn't known [gap]); the save's names (two in one folder alike but for case) by it too (v609)
 bool xtCaselessBefore(const std::string& a, const std::string& b);
+// Whether `a` and `b` are the same but for case (v610, for its second user: an extension's, a link's and an import's)
+bool xtCaselessSame(const std::string& a, const std::string& b);
 // [FW] The name rom.2's project load gives what it reads from file `fileName`, a patch whatever name its store holds
 // (0x8948f820) and a .wav's record (0x89493840, the .wav loader's): the 12 characters past its number and the ' ' or
 // '_' after it (the name's own first 12 where it has none), cut at the last '.' among them (v608; so a long name's

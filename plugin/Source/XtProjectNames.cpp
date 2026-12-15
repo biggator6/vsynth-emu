@@ -32,6 +32,10 @@ bool xtCaselessBefore(const std::string& a, const std::string& b) {
     return std::ranges::lexicographical_compare(a, b, {}, lower, lower);
 }
 
+bool xtCaselessSame(const std::string& a, const std::string& b) {
+    return !xtCaselessBefore(a, b) && !xtCaselessBefore(b, a);
+}
+
 bool xtListsBefore(const std::string& a, const std::string& b) {
     const ListName x = listName(a), y = listName(b);
     if (xtCaselessBefore(x.stem, y.stem) || xtCaselessBefore(y.stem, x.stem)) return xtCaselessBefore(x.stem, y.stem);
