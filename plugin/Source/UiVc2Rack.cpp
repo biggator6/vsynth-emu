@@ -4,8 +4,10 @@
 #include "UiLook.h"
 #include "UiParts.h"
 #include "UiVc2Kinds.h"
+#include "UiVc2PcmDisplay.h"
 #include "UiVc2Text.h"
 #include <cmath>
+#include <memory>
 
 namespace Vc2Rack {
 
@@ -18,6 +20,7 @@ constexpr int kPcm = 1, kExtIn = 2, kVocoder = 3;   // [FW] OSC Type's values: A
 constexpr int kPadMode = 0x4a7, kPadHold = 0x4a8, kXy = 0;   // [FW] Pad Mode X-Y 0, TIME-TRIP 1
 constexpr int kPadX = 0x91, kPadY = 0x92, kTripX = 0x93, kTripY = 0x94;   // [FW] the system's assigns
 constexpr float kMaxValue = 127.0f;
+constexpr const char* kWaveRow = "2fe";   // [FW] the PCM OSC's Wave Number, OSC 1's ID (its face's box)
 
 // Each OSC Type's face, OSC 1's IDs (UI_DESIGN_VC2.md, "An OSC panel"): the box beside Type, four big knobs, six small;
 // Vel Sens is the OSC's Amp envelope's Velocity Sens (0x397 + 13·3), as on D
@@ -115,9 +118,10 @@ void paintBand(juce::Graphics& g, juce::Rectangle<float> r, float high, float lo
 
 // What the VC-2's OSC display draws that D's doesn't: the VOCODER OSC's carrier, the saw's band by its LPF and level and
 // the noise's by its HPF, LPF and level, each by its share of the balance, the saw's in the OSC's colour and the noise's
-// in the modulation's (v661); a PCM wave, by its number, its name and picture waiting for the VC-2's wave library;
-// under EXTIN's words, that the mic's cycles wait for Vc2Synth's view
-void paintVc2Display(juce::AudioProcessorValueTreeState& s, int zone, juce::Graphics& g, const OscPanel::Drawing& d) {
+// in the modulation's (v661); a PCM wave, its number, and its name and picture from the VC-2's wave library, by the
+// panel's own Vc2PcmDisplay (v704); under EXTIN's words, that the mic's cycles wait for Vc2Synth's view
+void paintVc2Display(juce::AudioProcessorValueTreeState& s, int zone, Vc2PcmDisplay& pcm, juce::Graphics& g,
+                     const OscPanel::Drawing& d) {
     const Ui::TextStyle word { Look::sans(10.0f), Look::muted };
     auto r = d.area;
     if (d.face == kVocoder) {
@@ -130,9 +134,8 @@ void paintVc2Display(juce::AudioProcessorValueTreeState& s, int zone, juce::Grap
         return;
     }
     if (d.face == kPcm) {
-        const juce::String number = Controls::currentText(s, Vc2Blocks::param(zone, Kind::osc, d.osc, "2fe"));
-        Ui::drawText(g, "Wave " + number, r.removeFromTop(16), { Look::sans(11.0f), Look::label });
-        Ui::drawText(g, "Its name and picture wait for the VC-2's wave library (step 4.3)", r.removeFromTop(16), word);
+        const juce::String id = Vc2Blocks::param(zone, Kind::osc, d.osc, kWaveRow);
+        pcm.paint(g, r, Controls::paramValue(s, id), Controls::currentText(s, id), d.colour);
         return;
     }
     Ui::drawText(g, "Its cycles wait for the VC-2 synth's view of the mic (step 4.3)", r.removeFromTop(16), word);
@@ -153,7 +156,9 @@ OscPanel::Model oscModel(VSynthEmuProcessor& p, int zone) {
     m.loads = false;
     auto& s = p.apvts;
     m.analog = [&s, zone](int osc) { return analogOf(s, zone, osc); };
-    m.draw = [&s, zone](juce::Graphics& g, const OscPanel::Drawing& d) { paintVc2Display(s, zone, g, d); };
+    const auto pcm = std::make_shared<Vc2PcmDisplay>();   // the panel's own: made again only when its wave moves
+    m.draw = [&s, zone, pcm](juce::Graphics& g, const OscPanel::Drawing& d) { paintVc2Display(s, zone, *pcm, g, d); };
+    m.drawnFrom = [&s, zone, pcm](int osc) { return pcm->state(zoneOscValue(s, zone, osc, kWaveRow)); };
     return m;
 }
 

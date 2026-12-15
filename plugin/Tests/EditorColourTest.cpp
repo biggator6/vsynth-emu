@@ -199,6 +199,8 @@ void drawnOwn(juce::Component& c, juce::Colour own, const juce::String& what, Te
     check(d.accent == 0, (what + " still draws " + juce::String(d.accent) + " pixels in the accent").toStdString());
 }
 
+int ownPixels(juce::Component& c, juce::Colour own) { return countsIn(c, own).own; }
+
 std::optional<int> drawnBlockOf(Blocks::Kind kind) {
     const auto it = std::ranges::find_if(Blocks::kPath, [kind](const Blocks::Block& b) {
         return b.kind == kind && Blocks::colourOf(b) != std::optional<juce::Colour>(Look::accent);

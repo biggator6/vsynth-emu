@@ -45,32 +45,16 @@ constexpr uint32_t kChunkData = 28, kChunkLength = 0x10;
 constexpr size_t kLinkNumberAt = 8, kLinkNameAt = 20, kLinkBytes = 36;
 constexpr uint32_t kLibraryKeys = 2999;
 constexpr const char* kWaveFolder = "A:\\Internal.vc2\\Wave\\";
-// [FW] a record's name, at most 12 characters from +0x58: a sample's its file's name's first, a library record's its
-// link file's name's
-constexpr uint32_t kNameAt = 0x58;
-constexpr size_t kNameMost = 12;
-// [COR] the index's sections, 16 bytes from +0x40 (the number, a flag, the place); the samples' (3): a count, where
-// its entries are, an entry's size, each a 32-byte path; the bank's '"TABLE"', count, 60-byte entries, '"DATA"'
-constexpr uint32_t kSamples = 3, kPathBytes = 32;
-constexpr size_t kCountAt = 7, kBankEntries = 11, kBankEntry = 60, kBankData = 6;
 
 std::string said(const char* what, long n) { return std::string(what) + " " + std::to_string(n); }
 
 // The whole number of the digits a text starts with; false when it starts with none
 bool digitsAt(const char* from, const char* to, uint32_t& n) { return std::from_chars(from, to, n).ptr != from; }
 
-// A record's name as rom.4 left it, and the first characters of a name as the reader keeps them
-std::string recordName(const Vc2LoadedWaves& w, uint32_t record) {
-    std::string s;
-    for (uint32_t k = 0; k < kNameMost; ++k) {
-        const char ch = (char)w.byte(record + kNameAt + k);
-        if (ch == 0) break;
-        s += ch;
-    }
-    return s;
-}
-
-std::string keptName(const std::string& name) { return name.substr(0, std::min(name.find('\0'), kNameMost)); }
+// The first characters of a name as the reader keeps them (a record's name: vc2RecordName, Vc2WaveStore.h); the
+// count the check's own [FW] 12, apart from kVc2RecordNameMost, so a wrong count there shows
+constexpr size_t kKeptChars = 12;
+std::string keptName(const std::string& name) { return name.substr(0, std::min(name.find('\0'), kKeptChars)); }
 
 // The memory the port took against rom.4's (`c`)
 std::string takenDifference(Sh4& c, const Vc2LoadedWaves& w) {
@@ -112,49 +96,25 @@ std::string libraryDifference(const Vc2LoadedWaves& w, const Vc2BootFiles& files
         const uint32_t key = kLibraryKeys + number;
         if (w.store.setIndex(key, w) != (int32_t)le32(&bytes[kLinkNumberAt])) return "the library's " + e.name;
         const std::string name(bytes.begin() + kLinkNameAt, bytes.begin() + kLinkBytes);
-        if (recordName(w, w.store.recordOf(key, w)) != keptName(name)) return "the library's name of " + e.name;
+        if (vc2RecordName(w.store.recordOf(key, w), w) != keptName(name)) return "the library's name of " + e.name;
     }
     return "";
 }
 
-// The index's sample paths by number from 1 (entry 0 none)
-std::vector<std::string> samplePaths(const std::vector<uint8_t>& ix) {
-    std::vector<std::string> out(1);
-    for (uint32_t s = 0; ix.size() >= 0x40 && s < le32(&ix[8]); ++s) {
-        const uint8_t* e = &ix[0x40 + 16 * s];
-        if ((e[0] | e[1] << 8) != kSamples) continue;
-        const uint32_t at = le32(e + 4), count = le32(&ix[at]) & 0xffff, from = at + le32(&ix[at + 4]);
-        for (uint32_t k = 0; k < count; ++k) {
-            const char* p = reinterpret_cast<const char*>(&ix[from + le32(&ix[at + 8]) * k]);
-            out.emplace_back(p, strnlen(p, kPathBytes));
-        }
-    }
-    return out;
-}
-
 // A stream's chunk `name` in the bank by its file's name (a path's last part), as its bytes; false when there is none
 bool bankChunk(const std::vector<uint8_t>& bank, const std::string& path, const char* name, std::vector<uint8_t>& out) {
-    const std::string file = path.substr(path.find_last_of('\\') + 1);
-    uint32_t count = 0;
-    const auto* digits = reinterpret_cast<const char*>(bank.data());
-    if (!digitsAt(digits + kCountAt, digits + kBankEntries, count)) return false;
-    const size_t base = kBankEntries + kBankEntry * count + kBankData;
-    for (uint32_t k = 0; k < count; ++k) {
-        const uint8_t* e = &bank[kBankEntries + kBankEntry * k];
-        if (file != reinterpret_cast<const char*>(e)) continue;
-        const size_t from = base + le32(e + 56), end = from + le32(e + 52);
-        for (size_t at = from; at + 8 <= end; at += 8 + le32(&bank[at + 4]) + (le32(&bank[at + 4]) & 1)) {
-            if (std::memcmp(&bank[at], name, 4)) continue;
-            out.assign(bank.begin() + (long)at + 8, bank.begin() + (long)(at + 8 + le32(&bank[at + 4])));
-            return true;
-        }
+    const std::span<const uint8_t> s = vc2BankStream(bank, path);
+    for (size_t at = 0; at + 8 <= s.size(); at += 8 + le32(&s[at + 4]) + (le32(&s[at + 4]) & 1)) {
+        if (std::memcmp(&s[at], name, 4)) continue;
+        out.assign(s.begin() + (long)at + 8, s.begin() + (long)(at + 8 + le32(&s[at + 4])));
+        return true;
     }
     return false;
 }
 
 // Every sample loaded, its four chunks as its stream has them
 std::string samplesDifference(const Vc2LoadedWaves& w, const Vc2DiskBootFiles& files, long& samples) {
-    const std::vector<std::string> paths = samplePaths(files.index());
+    const std::vector<std::string> paths = vc2IndexSamplePaths(files.index());
     for (uint32_t n = 1; n < paths.size(); ++n, ++samples) {
         const uint32_t record = w.store.loadedRecord(n, w);
         if (record == 0) return said("sample", n) + " isn't loaded";
@@ -166,7 +126,7 @@ std::string samplesDifference(const Vc2LoadedWaves& w, const Vc2DiskBootFiles& f
             for (uint32_t i = 0; i < mine.size(); ++i) mine[i] = w.pool.byte(chunk + kChunkData + i);
             if (there != (chunk != 0) || mine != theirs) return said("sample", n) + "'s " + r.name;
         }
-        if (recordName(w, record) != keptName(paths[n].substr(paths[n].find_last_of('\\') + 1)))
+        if (vc2RecordName(record, w) != keptName(paths[n].substr(paths[n].find_last_of('\\') + 1)))
             return said("sample", n) + "'s name";
     }
     return "";

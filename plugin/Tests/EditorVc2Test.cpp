@@ -17,6 +17,10 @@ namespace {
 using Blocks::Kind;
 constexpr int kCurrentZone = 0x140, kMatrixFirst = 0x16a, kMatrixLast = 0x191, kMatrixStride = 5, kFirstUpper = 0x141;
 constexpr int kOscType = 0x2e5, kCosmType = 0x463, kOscKnobs = OscPanel::kBig + OscPanel::kSmall;
+// v704: the PCM face (OSC Type 1), its Wave Number (0x2fe) at two waves of the library, and the OSC panel checked, an
+// example: the panels are one template
+constexpr int kWaveNumber = 0x2fe, kOscChecked = 0;
+constexpr float kPcmFace = 1.0f, kWaveOne = 1.0f, kWaveTwo = 2.0f;
 
 // A VC-2 host ID read back: its rom.4 ID, zone and COSM, and whether it is a zone's (its zone 2 twin is in the set)
 struct HostId {
@@ -91,6 +95,25 @@ void rack(LayoutCheck& l, SynthEditor& ed, VSynthEmuProcessor& p, TestChecks& ch
         }
     for (AmpPanel* amp : LayoutCheck::allOf<AmpPanel>(page))
         movesOwn(l, *amp, z + "AMP", vc2Owner(Kind::amp, 0, zone, set), check);
+}
+
+// v704: an OSC panel on PCM draws again when its Wave Number moves: what its display is drawn from moves with it
+void pcmDisplayFollows(SynthEditor& ed, VSynthEmuProcessor& p, TestChecks& check, int zone, int osc) {
+    const auto panels = LayoutCheck::allOf<OscPanel>(ed.vc2Synth());
+    if (panels.size() <= (size_t)osc) return;   // said by rack()
+    const auto id = [&](int rom) { return vc2HostParamId(Vc2Blocks::instanceId(Kind::osc, osc, rom), zone, 0); };
+    const auto drawnAt = [&](float wave) {
+        juce::String from;
+        withParams(p, { { id(kOscType), kPcmFace }, { id(kWaveNumber), wave } }, [&] {
+            ed.vc2Synth().refresh();
+            from = panels[(size_t)osc]->drawnFrom();
+        });
+        return from;
+    };
+    const juce::String one = drawnAt(kWaveOne), two = drawnAt(kWaveTwo);
+    check(one.isNotEmpty() && one != two, "the VC-2 OSC's PCM display should follow its Wave Number: drawn from \""
+                                              + one.toStdString() + "\", then \"" + two.toStdString() + "\"");
+    ed.vc2Synth().refresh();
 }
 
 // Each block's SELECTED (each envelope's tab, its LFO, what reaches it) and DETAILS on every face, its own
@@ -184,6 +207,7 @@ void vc2Checks(LayoutCheck& l, SynthEditor& ed, VSynthEmuProcessor& p, TestCheck
     }
     setParam(p, vc2HostParamId(kCurrentZone, 0, 0), (float)was);
     ed.vc2Synth().refresh();
+    pcmDisplayFollows(ed, p, check, ed.vc2Synth().zone(), kOscChecked);   // v704
     pages(l, ed, check, sizes);
     ed.showPage(Blocks::kSynthPage);
     check(!seen(l.buttonOf("INIT"), ed), "INIT is the V-Synth's: the VC-2 mode has none");   // v474

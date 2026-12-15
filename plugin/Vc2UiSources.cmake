@@ -5,6 +5,7 @@ target_sources(VSynthEmu PRIVATE
     Source/UiVc2Kinds.cpp
     Source/UiVc2Details.cpp
     Source/UiVc2Rack.cpp
+    Source/UiVc2PcmDisplay.cpp
     Source/UiVc2Mic.cpp
     Source/UiVc2SynthPage.cpp
     Source/UiVc2Pages.cpp

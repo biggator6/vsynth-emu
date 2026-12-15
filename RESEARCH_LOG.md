@@ -4904,6 +4904,18 @@ Round-2 recordings.  First build-out after that: real-time granular port
   read the code that deletes files before reading the log; the log settled it in one query. The user restored the
   files and every verdict was run again. v705 ({#images-under-runs}), on the user's "Yes, fix it first": both runners
   now call a run that lost an image an ERROR. v704 was already the vc2-pcm-display session's, so this took v705.
+- v704 ({#vc2-pcm-display}), in its own worktree beside v703's session: the user saw the VC-2's OSC 1 say its name
+  and picture wait for the wave library on the factory patches, as if something hadn't loaded. Nothing had: the
+  line was v453's placeholder, a day older than the library's load, and drawn on every PCM face. wlflib.py read the
+  disk image's library apart, 58 waves, 0 differences. On "Yes, after v703": the name from the store's record and
+  the picture of the sample C4 plays at velocity 127, found by PCM's own lookup. The test first failed 65 checks
+  for the reason reported. Its first green run disagreed only on the type: 179 samples are SOLO-encoded streams
+  the index marks LITE, and the words carry the index's kind, which the expectation now reads. The BACKING sample's
+  band 0 is a residual, so its wave is named with no picture. fcheck first differed on 13 of the librarian's lines,
+  none of this version's: the worktree lacked the gitignored Vsynth_Software, whose three .vpw files v610's import
+  line reads; linked, as baseline. Refusals on the way: long lines, a helper name
+  (monoOf) already used for another job, three statements on one line, and git-guard refusing a checkout over
+  uncommitted work after a shell write I undid through Edit instead.
 - v611, the LIBRARY page's first part ({#library-page}), on "Yes, start v611". The page's design went into UI_DESIGN.md
   first. Its marks came from the Librarian's own manual, as the plan's "as the XT marks one" had no source. Two slips
   on the way, both caught by the tools: a plant list handed to mutate_panel from zsh arrived as one word (its guard

@@ -1615,6 +1615,62 @@ One real plant through each runner, read as before: mutate_panel's projwaves-unw
 wavesave-loader-by-name and mutate_vc2 --libm's class-sign, each caught with the line it gave before.
 verify.sh clean, `mutlist images: 15/15` in it; verify_test.sh (verify.sh changed) both cases: a failed auval and an AU publishing other than its mode's parameters each fail the run, for both AUs.
 
+### The VC-2's PCM display from its wave library (2026-12-15, v704) {#vc2-pcm-display}
+
+**The report** (the user, 2026-12-15): loading the VC-2's factory patches, OSC 1 still said "Its name and picture
+wait for the VC-2's wave library", as if something from the ROM hadn't loaded. Nothing had failed to load. The line
+was v453's placeholder (2026-11-22), drawn on every PCM face whatever was loaded, written a day before rom.4's own
+load of the waves (v503) and its run at the plugin's start (v504); the synth has played from that library since, but
+the panel never read it. The user's "Yes, after v703" to the fix proposed: the library's name and the picture of the
+sample C4 plays at velocity 127.
+
+**What it shows** (`Vc2WaveShown`, `Vc2PcmDisplay` in `UiVc2PcmDisplay.cpp`, by `UiVc2Rack.cpp`'s `paintVc2Display`):
+- **The name**: the store's record of the Wave Number (its key the number less 1 plus 3000, `vc2WaveKey`, now one
+  function for `0x8939cd30`'s and PCM's start's `0x8939e120` lookups), its name at most 12 characters from +0x58
+  (`vc2RecordName`, out of xt_vc2waves' check for this second user), the trailing spaces gone. A library record's name
+  is its link file's ("001 LargeCho A S.w02" gives "LargeCho A S").
+- **The sample**: found as PCM's start finds it (`Vc2WaveSets::waveWordsOf`, out of `Vc2SetOscKinds.cpp`'s
+  `pcmWaveFound`, which now calls it): the store's own words when it holds the number loaded, else by its set's index
+  with the key and velocity, on a copy of the sets, as the lookups write their buffers.
+- **The frames**: from the wave's words, band 0 (the data's word 0, +0x30) its 16-bit frames, the channels
+  interleaved, the vpsc's frames (+0x1c) their count and its stereo flag (+0xc) their width. The type is the words'
+  +7: for a library sample the index's kind as the sets give it, not its stream's header (179 SOLO-encoded streams
+  play as LITE; VC2_VOCAL_DESIGNER.md, "The sample bank, loaded").
+- **Drawn only where band 0 is the audio**: LITE and SOLO, every one of the library's samples but its BACKING one,
+  whose band 0 is a residual (VC2_VOCAL_DESIGNER.md, "The wave reader, run"). Wave 58, "116 WahCutG+", plays that
+  sample at C4: its name shows and its note says why there's no picture. ENSEMBLE isn't drawn either: the library
+  holds none, so it is unmeasured.
+- **Said in its place**: with the library not loaded, its load's state (`vc2WavesStatus`: "no disk image taken",
+  "loading from …", a failure); no wave at a number with no record; no sample at the note.
+- **Drawn again** when the Wave Number or the library moves: a mode's drawing names what it is made from besides its
+  face's knobs (`OscPanel::Model::drawnFrom`), which the rack gives as the number and the library's state; the sample
+  read and its view (`PluginWaveView::of`, out of `publishWaveView` for this second user) made again only then.
+
+**Check** (`VSynthEmuRomTest`'s `RomWavesShownTest.cpp`, on the waves the start loaded, against the disk image's own
+files read apart from rom.4 by wlflib.py's reading: `vc2IndexSamplePaths` and `vc2BankStream` out of xt_vc2waves'
+check into `Vc2BootFiles.cpp`): every Wave Number 0…1024; the 58 link files' names, 58 of 58, and no wave at the 967
+numbers without one; each wave's sample at C4 and velocity 127 chosen by the index's splits in the test's own reading
+(the first wave split whose upper velocity isn't below 127, then the first map split whose upper key isn't below 60),
+its kind the index's and its channels the stream's; 57 pictures, 5,365,872 frames against `xtWaveRead`'s decode of the
+stream in the bank, 0 unlike over the whole RDAC blocks (49 end in a part block, which the two decoders end apart);
+the BACKING wave undrawn; the display's words, its picture painted in the OSC's colour and none with no library, and
+what it is made from moving with the number and the library. `VSynthEmuEditorTest`: the VC-2's OSC panel on PCM drawn
+again for another Wave Number (`pcmDisplayFollows`), and drawn in its block's colour on the library's first wave, with
+more of that colour than at the Wave Number's top, where the library has no wave (the picture its own).
+First red, for the reason reported: 65 of 1,067 checks, the display's first `"Wave 1", "Its name and picture wait for
+the VC-2's wave library (step 4.3)"`; then 1,241 of 1,241, and the editor's 8,328 of 8,328.
+
+**Plants**: 24 new on the display (`pcm-`, by VSynthEmuRomTest and VSynthEmuEditorTest) and 3 on the moved readers
+(`files-`, by xt_vc2waves); every plant of the changed ports again. The first run missed two, both the checks'
+fault: `pcm-name-most` (a name cut to 11), as the ROM test and xt_vc2waves' `keptName` cut the link names by the
+display's own `kVc2RecordNameMost`, so a wrong count moved both sides (each check now holds its own 12); and
+`pcm-rack-paint` (the display never painted), as the colour check asked only for some of the OSC's colour, which the
+face has without its picture (the check above). After: `mutate_panel.py` 72 of 72 caught (the `pcm-`, `editor-colour-`,
+`editor-wave-` and `editor-d-wave-` names), `mutate_vc2.py --sets --changed` 246 of 246 (one plant re-planted where
+its line moved), `--waves --changed` 16 of 16, `mutate_tone.py --changed` none. fcheck as baseline (778 checks), once
+the worktree had the gitignored `Vsynth_Software` linked (without it xt_files' import line found 6 of its 9 files).
+verify.sh clean (fcheck as baseline; A/B 4/4 identical; every plugintest bit-identical; the editor 8328/8328; project
+100/100; midi 62/62; patch apply 0 failed; release notes 0 misses; auval 767 and 1333).
 ### A saved project's waves from outside, as the XT would hold what the plugin plays (2026-12-15, v703) {#project-save-played}
 
 **The ask** (the user, "Yes, v703 first", and two choices, 2026-12-15: d-29 "Convert it", d-30 "As Save Wave… does";

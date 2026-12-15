@@ -19,6 +19,7 @@ constexpr uint32_t kBlockData = 28;    // [FW] a block's header, before its chun
 constexpr uint32_t kFramesAt = 0x20;   // [FW] the vpsc's frames in its block (its data's word 1)
 constexpr int32_t kNoRecord = -1, kNoSet = -2;
 constexpr uint32_t kNumberBase = 3000;   // [FW] 0x8939cd30's key: the Wave Number less 1, plus 3000
+constexpr uint32_t kNameAt = 0x58;       // [FW] a record's name (vc2RecordName)
 // [FW] the wave's words: found +0, the level curve's two +4 and +6 and the root's offset +5, the type +7, the root key
 // +8, the stereo flag's word +0xc, the loop switch +0x10, a halfword 0 +0x12, the events' count +0x14, a word 0 +0x18,
 // the frames +0x1c, the vpsc's, vpno's and vplp's data +0x20…+0x28 (as +0x4c…+0x54 hold them), the data's words
@@ -110,5 +111,14 @@ bool vc2WaveLoadedWords(const Vc2WaveStore& store, uint32_t key, uint8_t* wave, 
 bool vc2WaveWords(const Vc2WaveStore& store, uint16_t number, uint8_t* wave, const Vc2WaveMemory& m) {
     if (number == 0) return false;
     put32(wave + kFoundAt, 1);
-    return vc2WaveLoadedWords(store, static_cast<uint16_t>(number - 1 + kNumberBase), wave, m, true);
+    return vc2WaveLoadedWords(store, vc2WaveKey(number), wave, m, true);
+}
+
+uint16_t vc2WaveKey(uint16_t number) { return static_cast<uint16_t>(number - 1 + kNumberBase); }
+
+std::string vc2RecordName(uint32_t record, const Vc2WaveMemory& m) {
+    std::string s;
+    for (uint32_t k = 0; k < kVc2RecordNameMost && m.byte(record + kNameAt + k) != 0; ++k)
+        s += static_cast<char>(m.byte(record + kNameAt + k));
+    return s;
 }

@@ -8,6 +8,7 @@
 // loaded by rom.4 itself".
 #include "XtFiles.h"
 #include <cstdint>
+#include <span>
 #include <string>
 #include <vector>
 
@@ -47,3 +48,9 @@ private:
     // there is none.  The root is a folder with no entry.
     bool onA(const std::string& path, std::string& folder, XtDiskImage::Entry& entry) const;
 };
+
+// The two files read without rom.4, by wlflib.py's reading ([COR]; v704, out of Vc2WaveBootCheck.cpp for their second
+// user, RomWavesShownTest.cpp): the index's sample paths by number from 1 (entry 0 none); and a stream of the bank (as
+// bank() gives it) by its file's name, a path's last part, its bytes: none when no entry has that name
+std::vector<std::string> vc2IndexSamplePaths(const std::vector<uint8_t>& index);
+std::span<const uint8_t> vc2BankStream(const std::vector<uint8_t>& bank, const std::string& path);

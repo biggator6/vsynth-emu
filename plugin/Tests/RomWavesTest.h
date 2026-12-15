@@ -10,6 +10,9 @@ void wavesAtStart(TestChecks& check, const juce::File& rom);
 // v654: two fresh runs, each in an app folder of its own holding rom.4 alone, then given rom.2 or rom.4 from beside
 // `rom`, where the disk image is: each should take it
 void wavesBesideChosen(TestChecks& check, const juce::File& rom);
+// v704, RomWavesShownTest.cpp: what the VC-2's PCM OSC shows of each Wave Number from the waves this process loaded
+// (rom.2 at `rom`, the disk image beside it), against the disk image's own files; and its display's words and picture
+void wavesShown(TestChecks& check, const juce::File& rom);
 // A fresh run's part by its argument (rom.2 at `rom`), what it prints, and what it gives back: -1 when `mode` isn't
 // one of these
 int wavesChild(const juce::String& mode, const juce::File& rom);

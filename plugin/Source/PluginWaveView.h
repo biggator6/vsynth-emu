@@ -3,6 +3,7 @@
 // sample, the channels mixed; made as the wave goes to its encode.  The processor's WaveView (PluginProcessor.h), moved
 // here as it stood (v455) when the processor's header reached the kit's 300 lines.  v479: the WAVE page draws any
 // window of it, so it keeps its frames, mixed, and counts the wave as the XT holds it.
+#include <optional>
 #include <vector>
 
 struct PluginWaveView {
@@ -16,4 +17,7 @@ struct PluginWaveView {
     long frames = 0;
     // n columns of `span` of the XT's frames from `first`, each the lowest and highest of the file's frames under it
     std::vector<Column> window(long first, long span, int n) const;
+    // v704: a view of frames mixed already, at `rate`, the XT's count of them `frames` (none: theirs at 44.1 kHz); the
+    // processor's of a loaded wave and the VC-2 PCM display's of a library's sample
+    static PluginWaveView of(std::vector<float> mono, double rate, std::optional<long> frames = std::nullopt);
 };

@@ -12,7 +12,9 @@
 // The key: a Wave Number less 1 plus 3000, a halfword, or the store's own while not negative, so never negative.  Bit
 // for bit: xt_vc2sets' eighth part.  HARDWARE_FIRMWARE.md, "The VC-2's wave store".  The notes' task.
 #include <array>
+#include <cstddef>
 #include <cstdint>
+#include <string>
 
 // The memory a wave's record and blocks lie in, by rom.4's address: a byte, and a halfword and a word little-endian, as
 // rom.4's loads and its unaligned readers 0x89300db0 and 0x89300dd0 read them
@@ -55,3 +57,10 @@ bool vc2WaveWords(const Vc2WaveStore& store, uint16_t number, uint8_t* wave, con
 // count with no vpno; 0x8939cba0's sets give +4…+7, and it reads the vpno's count untested.  Whether loaded
 bool vc2WaveLoadedWords(const Vc2WaveStore& store, uint32_t key, uint8_t* wave, const Vc2WaveMemory& m,
                         bool fromStore);
+// v704, for the VC-2's PCM display (Vc2WaveShown) beside PCM's start: a Wave Number's key in the store, 0x8939cd30's and
+// PCM's start's (0x8939e120), the number less 1 plus 3000, a halfword
+uint16_t vc2WaveKey(uint16_t number);
+// [FW] a record's name, at most 12 characters from +0x58, to its first 0: a sample's its file's name's first, a library
+// record's its link file's name's (v704, out of xt_vc2waves' check for its second user, Vc2WaveShown)
+inline constexpr size_t kVc2RecordNameMost = 12;
+std::string vc2RecordName(uint32_t record, const Vc2WaveMemory& m);
