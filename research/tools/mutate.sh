@@ -187,10 +187,11 @@ if [ "${D:-}" = XT_ANALOG_MAIN ]; then   # xt_analog's check, out of XtAnalog.cp
     done
 fi
 # The machine XtFirmware's routines run on (v175) and the interpreter's setup they call (its own file from v197) are
-# built wherever they are, the setup unless a port lists it; the tone port has both among its PARTS
+# built wherever they are, the setup unless a port lists it or plants in it (sh4setup, v702: it was linked twice); the
+# tone port has both among its PARTS
 if [ -z "$TF" ] && { [ "$F" = XtFirmware.cpp ] || [[ " ${L[*]} " == *"/XtFirmware.cpp "* ]]; }; then
     L+=("$S/XtFwMachine.cpp")
-    [[ " ${L[*]} " == *"/Sh4Setup.cpp "* ]] || L+=("$S/Sh4Setup.cpp")
+    [ "$F" = Sh4Setup.cpp ] || [[ " ${L[*]} " == *"/Sh4Setup.cpp "* ]] || L+=("$S/Sh4Setup.cpp")
     # the encodes, out of XtFirmware.cpp (v481), and the event edits they call
     [ -f "$S/XtFwEncode.cpp" ] && L+=("$S/XtFwEncode.cpp" "$S/XtFwEvents.cpp")
 fi

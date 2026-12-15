@@ -4871,3 +4871,9 @@ Round-2 recordings.  First build-out after that: real-time granular port
   without the empty files. The first plant run stopped 13 minutes in on my own list line, an unescaped '||'; the
   runner now refuses such a line at once. Sampling showed 43% of xt_files' time is machines reading the ROM file
   again, a version of its own. d-27 and d-28 proposed for the user.
+- v702 ({#image-one-read}), on the user's "Yes, v702 first": the ROM read made one fread. I had offered it as reading
+  the ROM once; measured, the ifstream's buffer-sized reads were most of the cost, and a FILE's one read took a machine's
+  read from 1.37 to 0.39 ms, xt_files whole from 183 to 152 s with the same lines. Holding the image once per process
+  would need a new mutable global, which the kit refuses, or an image passed to every machine; for the 21 s left that
+  is deferred, not done. The new plant's first run failed to link: mutate.sh had never had a port planting in the
+  interpreter's setup, and added the file a second time (fixed).

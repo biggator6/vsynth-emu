@@ -762,6 +762,19 @@ xt_cosm's check out of XtCosm.cpp v675 (2026-12-07, on claude/v665-cleanup; the 
   (1196 planted, 0 missed, 0 errors) and vc2-mode fast-forwarded to v674 (09a5f34), the tree verify.sh passed at
   v674. The kit's hooks patched on the way, on the user's word: KWB-169 (lesson-checks, a moved line hit twice) and
   KWB-170 (code-shape, template-law, once-only: moved code cut into parts stands), workflow-bugs.md.
+A machine's firmware image read in one read, v702 (2026-12-15, on claude/librarian after v609; the user's "Yes, v702
+  first"; HARDWARE_FIRMWARE.md {#image-one-read}): v609's sample put 43% of xt_files' run in making machines, 75 s of
+  it in Sh4::loadRom reading the 8.7 MB ROM again, the ifstream a buffer's size at a time. Sh4Setup.cpp's
+  readImageFile reads through a FILE with no buffer in one fread: 1.37 ms to 0.39 ms a read (measured apart, 300 reads
+  each way, the same bytes). xt_files whole alone 183.3 s to 152.2 s, the same 60 lines (system time 46.4 s to
+  21.2 s); machines now 33 of 116 s sampled, 21 s of it the read. [deferred] reading it once per process: a new mutable
+  global (the kit's cpp-no-mutable-global refuses it) or an image object passed to every machine. A plant for the
+  read, sh4setup-read-half, on a new files port (mutate_fileports.sh), caught; its first run failed to link, as
+  mutate.sh added Sh4Setup.cpp beside the port's planted copy (fixed, workflow-bugs.md). CODE_MAP has the interpreter's
+  entry, missing till now. Check: fcheck with every harness built again, 194 of 194 sections, as the baseline;
+  mutate_tone and every mutate_vc2 list --changed HEAD none. verify.sh clean (fcheck as baseline; A/B 4/4 identical;
+  every plugintest bit-identical; the editor 8321/8321; project 100/100; midi 62/62; patch apply 0 failed; release
+  notes 0 misses; auval 767 and 1333).
 The librarian's own edits and its save, v609 (2026-12-15, on claude/librarian after v608; the user's "I have cleaned
   it up.. proceed with 609", step 4 of research/LIBRARIAN_PLAN.md, its second part; HARDWARE_FIRMWARE.md
   {#project-edits}). First the baseline after the user deleted Emu_test.prj's nine empty iCloud copies: fcheck said

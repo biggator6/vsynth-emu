@@ -7,7 +7,7 @@
 #include <algorithm>
 #include <cstdio>
 #include <cstring>
-#include <fstream>
+#include <memory>
 
 namespace {
 // [FW] where an image loads: its first words jump to 0x89300040, rom.2's and rom.4's alike
@@ -21,21 +21,23 @@ constexpr uint32_t kHeaderBytes = 24;
 constexpr uint32_t kRegionAlign = 0x10000u;
 constexpr uint32_t kImageLimit = 0x8C000000u;
 
-// A firmware image file's bytes into `out`; false, `why` saying so, when it can't be read or is too large for one
+// A firmware image file's bytes into `out`; false, `why` saying so, when it can't be read or is too large for one.
+// Through a FILE with no buffer of its own, in one fread (v702): an ifstream read the 8.7 MB image a buffer's size at
+// a time, 1.37 ms against 0.39 ms, and every machine reads it again (43% of xt_files' time, sampled)
 bool readImageFile(const char* path, std::vector<uint8_t>& out, std::string& why) {
-    std::ifstream f(path ? path : "", std::ios::binary | std::ios::ate);
-    if (!f) {
+    const std::unique_ptr<std::FILE, int (*)(std::FILE*)> f(std::fopen(path ? path : "", "rb"), &std::fclose);
+    if (!f || std::setvbuf(f.get(), nullptr, _IONBF, 0) != 0 || std::fseek(f.get(), 0, SEEK_END) != 0) {
         why = "cannot open rom";
         return false;
     }
-    const std::streamoff size = f.tellg();
-    if (size <= 0 || size > static_cast<std::streamoff>(kImageLimit - kImageBase)) {
+    const long size = std::ftell(f.get());
+    if (size <= 0 || static_cast<unsigned long>(size) > kImageLimit - kImageBase) {
         why = "unexpected rom size";
         return false;
     }
     out.resize(static_cast<size_t>(size));
-    f.seekg(0);
-    if (f.read(reinterpret_cast<char*>(out.data()), size)) return true;
+    if (std::fseek(f.get(), 0, SEEK_SET) == 0 && std::fread(out.data(), 1, out.size(), f.get()) == out.size())
+        return true;
     why = "cannot read rom";
     return false;
 }

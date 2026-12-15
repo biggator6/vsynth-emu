@@ -22,6 +22,7 @@ FILEPORT_ROWS=(
     "edit XtProjectEdit.cpp"               # the librarian's edits: the open, the files, undo (v609)
     "editput XtProjectEditPut.cpp"         #   the edits that put a file at a number, and a rename
     "projectsave XtProjectSave.cpp"        # a project written to a folder: Save As and Save
+    "sh4setup Sh4Setup.cpp"                # the interpreter's image read, every machine's (v702)
 )
 # The ports as one alternation, for mutate.sh's [[ =~ ]]
 FILEPORTS=$(printf '%s\n' "${FILEPORT_ROWS[@]}" | cut -d' ' -f1 | paste -sd'|' -)

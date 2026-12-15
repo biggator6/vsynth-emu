@@ -1546,6 +1546,24 @@ stage time (+0x6c) and the onset level (+0x58).
 - the TVA's level, pan and LFO terms (the plugin uses level 1, centre pan,
   no LFO; velocity stays a linear gain). (Done in v114.)
 
+### A machine's firmware image read in one read (2026-12-15, v702) {#image-one-read}
+
+v609's sample of xt_files put 43% of its whole run (81 of 188 s sampled) in making machines, 75 s of it in
+`Sh4::loadRom`: every machine reads rom.2 again, and the `ifstream` read the 8.7 MB file a buffer's size at a time,
+each refill a `read` call. Measured apart, over 300 reads each, the same bytes every time: the `ifstream` 1.37 ms a
+read, a `FILE` with no buffer of its own in one `fread` 0.39 ms, a `FILE` with a 1 MB buffer 0.39 ms, an `ifstream`
+with a 1 MB buffer 0.51 ms. `readImageFile` (Sh4Setup.cpp) now reads through the unbuffered `FILE`, so each machine's
+read is one copy out of the system's cache. Every caller and every machine is as it was.
+
+xt_files whole, alone on the machine, the same 60 lines: 183.3 s before (136.7 s user, 46.4 s system), 152.2 s after
+(130.5 s user, 21.2 s system). Sampled again, making machines is 33 of 116 s, 21 s of it the read.
+Check: fcheck with every harness built again, all 194 sections run, as the baseline; a plant (`sh4setup-read-half`,
+the files list's new `sh4setup` port: half the image read, the rest zeros) caught by xt_files' first line.
+[deferred] Reading the image once per process would take most of what is left. It would need the image held for every
+machine: a new mutable global, which the kit's `cpp-no-mutable-global` refuses (own the state in an object and pass it
+in), or an image object passed to every machine in place of the ROM's path, a change to every caller. Left for when the
+check's time needs it.
+
 ### The librarian's own edits and its save (2026-12-15, v609) {#project-edits}
 
 The Librarian's edits are its own: no XT routine moves, copies, inserts, overwrites, deletes or renames a project's
@@ -1621,7 +1639,7 @@ the load". Now a refused project's line in v608's load check counts the numbers 
 with the empty files than without them. Without them the XT loads it, and `xtCompareLoad` holds the model to what it
 holds; the renamed Emu_test.prj's `006 !empty.wav`, first at its number, is the case.
 [gap] The check takes about 106 s on top of xt_files' 118 s. 43% of xt_files' whole run is making machines, which read
-the 8.7 MB ROM file again each time (`Sh4::loadRom`, sampled).
+the 8.7 MB ROM file again each time (`Sh4::loadRom`, sampled). (v702, `{#image-one-read}`: the read made one `fread`, xt_files whole 183 s to 152 s.)
 
 ### A project loaded by rom.2's own project load (2026-12-14, v608) {#project-load}
 
