@@ -36,15 +36,23 @@ std::vector<PluginWaveView::Column> PluginWaveView::window(long first, long span
     return out;
 }
 
+PluginWaveView PluginWaveView::of(std::vector<float> mono, double rate, std::optional<long> frames) {
+    PluginWaveView view;
+    view.mono = std::move(mono);
+    const size_t n = view.mono.size();
+    view.rate = rate > 0.0 ? rate : kXtRate;
+    view.frames = frames.value_or((long)std::lround((double)n * kXtRate / view.rate));
+    view.columns = view.window(0, view.frames, (int)std::min<size_t>(kViewColumns, n));
+    return view;
+}
+
 void VSynthEmuProcessor::publishWaveView(int osc, const std::vector<std::vector<float>>& chans, double rate,
                                          long frames) {
     const size_t n = chans.empty() ? 0 : chans[0].size();
-    auto view = std::make_shared<WaveView>();
-    view->mono.resize(n);
-    for (size_t i = 0; i < n; ++i) view->mono[i] = mixed(chans, i);
-    view->rate = rate > 0.0 ? rate : kXtRate;
-    view->frames = frames >= 0 ? frames : (long)std::lround((double)n * kXtRate / view->rate);
-    view->columns = view->window(0, view->frames, (int)std::min<size_t>(WaveView::kViewColumns, n));
+    std::vector<float> mono(n);
+    for (size_t i = 0; i < n; ++i) mono[i] = mixed(chans, i);
+    auto view = std::make_shared<WaveView>(
+        WaveView::of(std::move(mono), rate, frames >= 0 ? std::optional<long>(frames) : std::nullopt));
     const juce::ScopedLock lock(viewLock_);
     waveView_[osc] = std::move(view);
     ++waveViewGen_[osc];

@@ -169,6 +169,7 @@ int romTest(const juce::File& rom, const juce::File& work) {
     twoImages(check, rom, work, inUse);
     check(attackNote() == before, "a note should sound as before the other images were offered");
     wavesAtStart(check, rom);
+    wavesShown(check, rom);   // v704, on the waves the start loaded
     return check.summary();
 }
 

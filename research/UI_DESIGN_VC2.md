@@ -11,7 +11,8 @@ these: the FX page is D's cards, not `FxPanel`, as the types' own parameters nee
 beside it); the VOCODER card's word for the engine that reads its faint controls is one line under the card; what nothing
 found reads (d-6) is faint with a line under DETAILS. What waits for `Vc2Synth` says so on its page: the mic's state and
 NO MIC and NO NOTE, the bands' display (d-14), the switch's audio, a wave's name and picture, the effect types'
-parameters. This file stays until those come, then goes into UI_DESIGN.md.
+parameters. This file stays until those come, then goes into UI_DESIGN.md. (v704, 2026-12-15: a wave's name and picture
+came, from the library rom.4's loaders leave at the plugin's start: the PCM display's row below.)
 
 It is a file beside UI_DESIGN.md, not a section of it, for two reasons: it is longer than UI_DESIGN.md itself (a table of
 IDs for every card of six pages), and it was written as a draft for the user's answers, which the questions keep. As the
@@ -99,7 +100,7 @@ Type, four big knobs (44), six small (30), PCM's line, and the display. IDs are 
 | Face | Box | Big knobs | Small knobs | Display |
 |---|---|---|---|---|
 | ANALOG | Waveform 0x2f1 | Pitch 0x2e7, Pulse W 0x2f3, Impact 0x2f2, Level 0x2ee | Coarse 0x2eb, Fine 0x2ec, PW KF 0x2f4, PW LFO 0x2f5, PW Env 0x2f6, Vel Sens (Amp env's 0x3be) | three cycles, as D's |
-| PCM | Wave 0x2fe | Pitch 0x2e7, Time 0x307, Formant 0x30c, Level 0x2ee | Coarse 0x2eb, Fine 0x2ec, Time KF 0x308, Energy 0x315, Vel Sens (0x3be), Pitch KF 0x2e8 | the wave, its name from the VC-2's library |
+| PCM | Wave 0x2fe | Pitch 0x2e7, Time 0x307, Formant 0x30c, Level 0x2ee | Coarse 0x2eb, Fine 0x2ec, Time KF 0x308, Energy 0x315, Vel Sens (0x3be), Pitch KF 0x2e8 | the wave, its name from the VC-2's library (v704: the sample C4 plays at velocity 127, in the OSC's colour; while the library isn't loaded its load's state, and no wave at the number or a BACKING sample said) |
 | EXTIN | none | Pitch 0x2e7, Harm Fmt 0x371, Coarse 0x2eb, Level 0x2ee | Fine 0x2ec, Harm KF 0x372, Harm Style 0x375, Pitch KF 0x2e8, Gain 0x2e6, Vel Sens (0x3be) | the mic's last cycles, or why there are none |
 | VOCODER | none | Pitch 0x2e7, Balance 0x35f, Growl 0x35b, Level 0x2ee | Coarse 0x2eb, Fine 0x2ec, Saw 0x355, Saw LPF 0x354, Noise 0x358, Noise LP 0x356 (Saw Wave Level and LPF cutoff, Noise Level and LPF cutoff, named short to fit 47) | the carrier: the saw's and the noise's bands by their cutoffs and levels, under the balance |
 

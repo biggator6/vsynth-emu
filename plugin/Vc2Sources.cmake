@@ -148,6 +148,7 @@ target_sources(VSynthEmu PRIVATE
     Source/Vc2WaveBoot.cpp
     Source/Vc2WaveBootKernel.cpp
     Source/Vc2WavesInUse.cpp
+    Source/Vc2WaveShown.cpp
     Source/Vc2PartSettings.cpp
     Source/Vc2PartSettingsTables.cpp
     Source/Vc2PartSettingsWords.cpp

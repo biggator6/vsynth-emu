@@ -196,4 +196,7 @@ files-bank-short|    return { d.begin() + (long)at, d.begin() + (long)(base + en
 files-file-is-folder|    if (!onDrive(path, kDriveA, rest) \|\| !onA(rest, at, entry) \|\| entry.isDir) return false;|    if (!onDrive(path, kDriveA, rest) \|\| !onA(rest, at, entry) \|\| !entry.isDir) return false;|vc2bootfiles
 files-folder-attributes|    for (const XtDiskImage::Entry& e : disk_.list(at)) out.push_back({ e.name, e.shortName, e.attributes, e.size });|    for (const XtDiskImage::Entry& e : disk_.list(at)) out.push_back({ e.name, e.shortName, 0x12, e.size });|vc2bootfiles
 files-folder-short|    for (const XtDiskImage::Entry& e : disk_.list(at)) out.push_back({ e.name, e.shortName, e.attributes, e.size });|    for (const XtDiskImage::Entry& e : disk_.list(at)) out.push_back({ e.shortName, e.shortName, e.attributes, e.size });|vc2bootfiles
+files-paths-short|out.emplace_back(p, strnlen(p, kPathBytes));|out.emplace_back(p, strnlen(p, kPathBytes) - 1);|vc2bootfiles
+files-stream-place|kDataMark + le32(e + kPlaceAt), size|kDataMark + 1 + le32(e + kPlaceAt), size|vc2bootfiles
+files-stream-named|return std::string_view(e, strnlen(e, kSizeAt)) == file;|return std::string_view(e, strnlen(e, kSizeAt)) != file;|vc2bootfiles
 files-index-past|      bank_(bankIn(disk.bytes(), disk.pastPartition())) {}|      bank_(bankIn(disk.bytes(), disk.pastPartition() + 0x4000000)) {}|vc2bootfiles

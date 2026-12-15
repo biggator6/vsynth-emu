@@ -2,6 +2,9 @@
 #include "Vc2BootFiles.h"
 #include <algorithm>
 #include <cctype>
+#include <cstring>
+#include <optional>
+#include <ranges>
 #include <string_view>
 #include <utility>
 
@@ -12,6 +15,10 @@ namespace {
 // 16 bytes from +0x40 (+4 the place, +8 the size), their count at +8 (wlflib.py)
 constexpr std::string_view kLibrary = "WLF08", kVc2Index = "VC2W";
 constexpr size_t kVersionAt = 0x10, kVersionChars = 16, kCountAt = 8, kSectionsAt = 0x40, kSectionBytes = 16;
+// [COR] the samples' section, 3: a count, where its entries are, an entry's size, each a 32-byte path (v704, out of
+// xt_vc2waves' check)
+constexpr uint32_t kSamplesSection = 3;
+constexpr size_t kPathBytes = 32;
 // [FW] the bank: '"TABLE"', a count of 4 ASCII digits (at most 1024, the loader's), 60-byte entries (a 52-byte name,
 // the stream's size and its place from the streams' base), '"DATA"', the streams (0x89350970; wlfbank.py)
 constexpr std::string_view kTable = "\"TABLE\"";
@@ -50,17 +57,25 @@ std::vector<uint8_t> indexIn(const std::vector<uint8_t>& d, size_t from) {
     return {};
 }
 
+// The bank's count, its digits after '"TABLE"' at `at`: none when one isn't a digit (v704: bankIn's and vc2BankStream's)
+std::optional<int> bankCount(std::string_view all, size_t at) {
+    int count = 0;
+    for (const char c : all.substr(at + kTable.size(), kDigits)) {
+        if (!std::isdigit((unsigned char)c)) return std::nullopt;
+        count = 10 * count + (c - '0');
+    }
+    return count;
+}
+
 // The bank past `from`: from '"TABLE"' to the end of its last stream (wlfbank.py's bank_bytes)
 std::vector<uint8_t> bankIn(const std::vector<uint8_t>& d, size_t from) {
     const std::string_view all(reinterpret_cast<const char*>(d.data()), d.size());
     const size_t at = all.find(kTable, from);
     const size_t first = at + kTable.size() + kDigits;
     if (at == std::string_view::npos || first > d.size()) return {};
-    int count = 0;
-    for (const char c : all.substr(at + kTable.size(), kDigits)) {
-        if (!std::isdigit((unsigned char)c)) return {};
-        count = 10 * count + (c - '0');
-    }
+    const std::optional<int> counted = bankCount(all, at);
+    if (!counted) return {};
+    const int count = *counted;
     const size_t base = first + kEntryBytes * (size_t)count + kDataMark;
     if (count > kMostEntries || base > d.size()) return {};
     size_t end = 0;
@@ -126,4 +141,37 @@ bool Vc2DiskBootFiles::folder(const std::string& path, std::vector<Vc2BootEntry>
     if (!onDrive(path, kDriveA, rest) || !onA(rest, at, entry) || !entry.isDir) return false;
     for (const XtDiskImage::Entry& e : disk_.list(at)) out.push_back({ e.name, e.shortName, e.attributes, e.size });
     return true;
+}
+
+std::vector<std::string> vc2IndexSamplePaths(const std::vector<uint8_t>& ix) {
+    std::vector<std::string> out(1);
+    for (uint32_t s = 0; ix.size() >= kSectionsAt && s < le32(&ix[kCountAt]); ++s) {
+        const uint8_t* e = &ix[kSectionsAt + kSectionBytes * s];
+        if ((e[0] | e[1] << 8) != kSamplesSection) continue;
+        const uint32_t at = le32(e + 4), count = le32(&ix[at]) & 0xffff, from = at + le32(&ix[at + 4]);
+        for (uint32_t k = 0; k < count; ++k) {
+            const char* p = reinterpret_cast<const char*>(&ix[from + le32(&ix[at + 8]) * k]);
+            out.emplace_back(p, strnlen(p, kPathBytes));
+        }
+    }
+    return out;
+}
+
+std::span<const uint8_t> vc2BankStream(const std::vector<uint8_t>& bank, const std::string& path) {
+    const std::string_view all(reinterpret_cast<const char*>(bank.data()), bank.size());
+    const std::string_view file = std::string_view(path).substr(path.find_last_of('\\') + 1);
+    const size_t first = kTable.size() + kDigits;
+    const std::optional<int> count = all.starts_with(kTable) ? bankCount(all, 0) : std::nullopt;
+    if (!count || first + kEntryBytes * (size_t)*count > bank.size()) return {};
+    const auto named = [&](int k) {
+        const char* e = all.data() + first + kEntryBytes * (size_t)k;
+        return std::string_view(e, strnlen(e, kSizeAt)) == file;
+    };
+    const auto entries = std::views::iota(0, *count);
+    const auto found = std::ranges::find_if(entries, named);
+    if (found == entries.end()) return {};
+    const uint8_t* e = &bank[first + kEntryBytes * (size_t)*found];
+    const size_t from = first + kEntryBytes * (size_t)*count + kDataMark + le32(e + kPlaceAt), size = le32(e + kSizeAt);
+    if (from > bank.size() || size > bank.size() - from) return {};
+    return { bank.data() + from, size };
 }

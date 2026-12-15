@@ -41,6 +41,9 @@ public:
         bool loads = true;
         std::function<WaveDisplay::AnalogSettings(int osc)> analog;
         std::function<void(juce::Graphics&, const Drawing&)> draw;
+        // v704: what that drawing is made from besides its face's knobs (the VC-2 PCM's Wave Number and its library),
+        // so the display repaints when it moves; none: the knobs alone
+        std::function<juce::String(int osc)> drawnFrom;
     };
     OscPanel(VSynthEmuProcessor& p, int osc);   // the V-Synth's
     OscPanel(VSynthEmuProcessor& p, int osc, Model model);
@@ -61,6 +64,8 @@ public:
     // Whether the display draws the Start Offset's line: while that parameter's gesture runs (its knob held, a drag on
     // the WAVE page, a host's), the user's item 5 (v479)
     bool drawsStartLine() const { return lineAt_ >= 0; }
+    // What a mode's own drawing was last made from, for the checks (v704): its face, its knobs and its drawnFrom
+    const juce::String& drawnFrom() const { return shown_; }
 
 private:
     VSynthEmuProcessor& processor_;

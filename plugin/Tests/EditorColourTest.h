@@ -11,6 +11,8 @@ namespace BlockColour {
 std::vector<juce::Component*> holdersOf(SynthEditor& ed, int block);
 // Drawn in its block's colour with none of the accent left
 void drawnOwn(juce::Component& c, juce::Colour own, const juce::String& what, TestChecks& check);
+// Its pixels in its block's colour (v704: for what a drawing adds)
+int ownPixels(juce::Component& c, juce::Colour own);
 // The block a kind's drawing is checked on: its first whose colour isn't the accent, so a part left in the accent shows
 // (the first OSC's colour is the accent); none if no block of the kind has another
 std::optional<int> drawnBlockOf(Blocks::Kind kind);

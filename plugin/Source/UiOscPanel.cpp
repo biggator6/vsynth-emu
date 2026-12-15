@@ -113,6 +113,7 @@ void OscPanel::refresh() {
     juce::String now;   // a mode's own drawing: its face's knobs as they stand
     now << face();
     for (const auto& k : knobs_[(size_t)juce::jmax(0, face())]) now << '|' << k->dial().getValue();
+    if (model_.drawnFrom) now << '|' << model_.drawnFrom(osc_);
     if (now == shown_) return;
     shown_ = now;
     repaint(display_);

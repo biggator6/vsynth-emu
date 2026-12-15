@@ -20,10 +20,10 @@ using xtf::mul;
 
 namespace {
 constexpr uint32_t kWaveTypeAt = 0xa7;   // [FW] the wave's type, by which PCM's converter calls its words
-// [FW] PCM's start (v397): the input's Playback Mode, Pitch KF, Wave Number and wave words; the number's place in the
-// store (less 1, plus 3000); LEGATO; the key's centre; the kinds by the wave's type, 0…5 (0x8939e270's switch, past 5
+// [FW] PCM's start (v397): the input's Playback Mode, Pitch KF, Wave Number and wave words (the number's place in the
+// store: vc2WaveKey, v704); LEGATO; the key's centre; the kinds by the wave's type, 0…5 (0x8939e270's switch, past 5
 // none)
-constexpr int kPcmModeAt = 0x62, kPcmKfAt = 0x0e, kPcmNumberAt = 0x44, kPcmWaveAt = 0xa0, kStoreBase = 3000;
+constexpr int kPcmModeAt = 0x62, kPcmKfAt = 0x0e, kPcmNumberAt = 0x44, kPcmWaveAt = 0xa0;
 constexpr uint8_t kLegato = 1;
 constexpr int kPcmCentre = 60;
 constexpr std::array<uint32_t, 6> kPcmKinds { 1, 2, 0, 2, 0, 2 };
@@ -140,13 +140,8 @@ void portedConvert(Vc2SetOscInput& in, uint32_t* block, bool vocoder, Vc2SetRead
 // the key and velocity; whether it found them (the store's lookups the port's from v398, the sets' from v399)
 bool pcmWaveFound(Vc2SetOscInput& in, uint8_t key, Vc2SetReads& reads) {
     uint8_t* input = bytesOf(in);
-    uint8_t* wave = input + kPcmWaveAt;
-    const Vc2WaveStore& store = reads.waveStore();
-    const Vc2WaveMemory& memory = reads.waveMemory();
-    const auto number = static_cast<uint16_t>(vc2in::s16(input, kPcmNumberAt) - 1 + kStoreBase);
-    if (store.loadedRecord(number, memory) != 0) return vc2WaveWords(store, u16(input, kPcmNumberAt), wave, memory);
-    const auto index = static_cast<uint16_t>(store.setIndex(number, memory));
-    return index != 0 && reads.waveSets().waveWords(index, wave, key, in.velocity, store, memory);
+    return reads.waveSets().waveWordsOf(u16(input, kPcmNumberAt), input + kPcmWaveAt, key, in.velocity,
+                                        reads.waveStore(), reads.waveMemory());
 }
 
 // Each type's start (0x8939fb40's switch) and converter (0x8939fbd0's).  PCM's (0x8939e120, v397): the starts' words

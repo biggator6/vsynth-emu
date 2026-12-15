@@ -884,3 +884,32 @@ editor-pad-point-y-up|             r.getBottom() - r.getHeight() * (float)(value
 editor-pad-timer-always|    const bool now = drawn(component_);|    const bool now = true;|plugin/Source/UiShowingTimer.cpp|layout
 editor-pad-timer-own-flag|at != nullptr; at = at->getParentComponent())|at != nullptr; at = nullptr)|plugin/Source/UiShowingTimer.cpp|layout
 editor-pad-timer-parents-unheard|void componentVisibilityChanged(juce::Component&) override { update(); }|void componentVisibilityChanged(juce::Component&) override {}|plugin/Source/UiShowingTimer.h|layout
+# The VC-2 PCM OSC's display from its wave library (v704), by VSynthEmuRomTest's RomWavesShownTest.cpp (wavesShown,
+# displayChecks) and VSynthEmuEditorTest's EditorVc2Test.cpp (pcmDisplayFollows) and EditorColourPanelsTest.cpp (on PCM):
+# each Wave Number's record and its name, the sample C4 plays at velocity 127 found as PCM's start finds it and its
+# frames read where rom.4's loader left them, the types drawn, the display's words, picture and state, the bank's
+# stream by name, and the panel drawn again and in its colour by its Wave Number.
+pcm-name-at|constexpr uint32_t kNameAt = 0x58;|constexpr uint32_t kNameAt = 0x59;|plugin/Source/Vc2WaveStore.cpp|rom-image
+pcm-name-most|kVc2RecordNameMost = 12;|kVc2RecordNameMost = 11;|plugin/Source/Vc2WaveStore.h|rom-image
+pcm-name-spaces|    shown.name.erase(shown.name.find_last_not_of(' ') + 1);\n||plugin/Source/Vc2WaveShown.cpp|rom-image
+pcm-record-none|if (record == 0) return std::nullopt;|if (record == 0) return Vc2WaveShown {};|plugin/Source/Vc2WaveShown.cpp|rom-image
+pcm-band-word|kFramesAt = 0x1c, kBandAt = 0x30;|kFramesAt = 0x1c, kBandAt = 0x34;|plugin/Source/Vc2WaveShown.cpp|rom-image
+pcm-frames-word|kFramesAt = 0x1c, kBandAt = 0x30;|kFramesAt = 0x18, kBandAt = 0x30;|plugin/Source/Vc2WaveShown.cpp|rom-image
+pcm-stereo-word|vc2in::u32(wave.data(), kStereoAt) != 0 ? 2 : 1|1|plugin/Source/Vc2WaveShown.cpp|rom-image
+pcm-type-word|    shown.type = wave[kTypeAt];|    shown.type = 0;|plugin/Source/Vc2WaveShown.cpp|rom-image
+pcm-drawn-types|kDrawnTypes { 0, 1 }|kDrawnTypes { 0, 3 }|plugin/Source/Vc2WaveShown.cpp|rom-image
+pcm-sets-key|sets.waveWordsOf(number, wave.data(), key, velocity,|sets.waveWordsOf(number, wave.data(), velocity, velocity,|plugin/Source/Vc2WaveShown.cpp|rom-image
+pcm-sets-velocity|sets.waveWordsOf(number, wave.data(), key, velocity,|sets.waveWordsOf(number, wave.data(), key, key,|plugin/Source/Vc2WaveShown.cpp|rom-image
+pcm-display-status|"The VC-2's wave library: " + juce::String(source_.status())|juce::String("The VC-2's wave library isn't loaded")|plugin/Source/UiVc2PcmDisplay.cpp|rom-image
+pcm-display-no-wave|"No wave at this number in the VC-2's library"|"Its name and picture wait for the VC-2's wave library"|plugin/Source/UiVc2PcmDisplay.cpp|rom-image
+pcm-display-type|"Its sample is " + typeName(shown_->type) +|"Its sample is " + juce::String(shown_->type) +|plugin/Source/UiVc2PcmDisplay.cpp|rom-image
+pcm-display-name|const juce::String named = title + "  " + juce::String(shown_->name);|const juce::String named = title;|plugin/Source/UiVc2PcmDisplay.cpp|rom-image
+pcm-display-unmade|        view_ = std::make_unique<PluginWaveView>(PluginWaveView::of(channelsMixed(*shown_), kXtRate));|        ;|plugin/Source/UiVc2PcmDisplay.cpp|rom-image
+pcm-display-unpainted|    if (view_) WaveDisplay::paintWave(g, area.toFloat(), *view_, {}, colour);\n||plugin/Source/UiVc2PcmDisplay.cpp|rom-image
+pcm-display-state|(waves != nullptr ? juce::String("loaded") : juce::String(source_.status()))|juce::String()|plugin/Source/UiVc2PcmDisplay.cpp|rom-image
+pcm-display-stale|if (number == number_ && waves == waves_) return;|if (number_) return;|plugin/Source/UiVc2PcmDisplay.cpp|rom-image
+pcm-stream-place|kDataMark + le32(e + kPlaceAt), size|kDataMark + 1 + le32(e + kPlaceAt), size|plugin/Source/Vc2BootFiles.cpp|rom-image
+pcm-drawn-from|    if (model_.drawnFrom) now << '\|' << model_.drawnFrom(osc_);\n||plugin/Source/UiOscPanel.cpp|layout
+pcm-rack-drawn-from|    m.drawnFrom = [&s, zone, pcm](int osc) { return pcm->state(zoneOscValue(s, zone, osc, kWaveRow)); };\n||plugin/Source/UiVc2Rack.cpp|layout
+pcm-rack-paint|        pcm.paint(g, r, Controls::paramValue(s, id), Controls::currentText(s, id), d.colour);|        ;|plugin/Source/UiVc2Rack.cpp|layout
+pcm-rack-colour|Controls::currentText(s, id), d.colour);|Controls::currentText(s, id), Look::accent);|plugin/Source/UiVc2Rack.cpp|layout

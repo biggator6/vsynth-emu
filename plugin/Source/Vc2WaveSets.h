@@ -13,6 +13,7 @@
 // VC-2's wave sets".  The notes' task.
 #include "Vc2WaveStore.h"
 #include <array>
+#include <cstddef>
 #include <cstdint>
 #include <vector>
 
@@ -64,4 +65,11 @@ public:
     // the store's record the sets name; whether found
     bool waveWords(uint16_t index, uint8_t* wave, uint8_t key, uint8_t velocity, const Vc2WaveStore& store,
                    const Vc2WaveMemory& m);
+    // PCM's start's wave (0x8939e120, v397; v704 out of Vc2SetOscKinds.cpp for the VC-2's PCM display): the store's own
+    // words when it holds Wave Number `number` loaded, else by the index of its set with the key and the velocity;
+    // whether it found them
+    bool waveWordsOf(uint16_t number, uint8_t* wave, uint8_t key, uint8_t velocity, const Vc2WaveStore& store,
+                     const Vc2WaveMemory& m);
 };
+// [FW] the wave's words' bytes, the OSC input's +0xa0…: to the velocity's mark's word at +0x5c, the last they fill
+inline constexpr size_t kVc2WaveWordsBytes = 0x60;

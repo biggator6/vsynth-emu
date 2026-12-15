@@ -762,6 +762,26 @@ xt_cosm's check out of XtCosm.cpp v675 (2026-12-07, on claude/v665-cleanup; the 
   (1196 planted, 0 missed, 0 errors) and vc2-mode fast-forwarded to v674 (09a5f34), the tree verify.sh passed at
   v674. The kit's hooks patched on the way, on the user's word: KWB-169 (lesson-checks, a moved line hit twice) and
   KWB-170 (code-shape, template-law, once-only: moved code cut into parts stands), workflow-bugs.md.
+The VC-2's PCM display from its wave library, v704 (2026-12-15, on claude/vc2-pcm-display after v610, to land after
+  v703; the user's report that OSC 1 said "Its name and picture wait for the VC-2's wave library" on the factory
+  patches, and "Yes, after v703"; HARDWARE_FIRMWARE.md {#vc2-pcm-display}): nothing had failed to load: the line was
+  v453's placeholder, drawn whatever was loaded. Vc2PcmDisplay (UiVc2PcmDisplay.cpp) now shows the library's name
+  of the Wave Number (vc2RecordName, at most 12 characters from +0x58) over the picture of the sample C4 plays at
+  velocity 127 (Vc2WaveShown: found by Vc2WaveSets::waveWordsOf, PCM's start's lookup, now one function with
+  Vc2SetOscKinds.cpp's pcmWaveFound; band 0's frames), in the OSC's colour; LITE and SOLO drawn, the BACKING sample
+  (Wave 58) named with why there's no picture; the load's state while the library isn't loaded; no wave at a number
+  without one. The panel draws again when the Wave Number or the library moves (OscPanel::Model::drawnFrom). Out for
+  their second users: vc2WaveKey (the store's key of a number), vc2RecordName, vc2IndexSamplePaths and vc2BankStream
+  (Vc2BootFiles.cpp, out of xt_vc2waves' check), PluginWaveView::of. Check: VSynthEmuRomTest's RomWavesShownTest.cpp,
+  first red for the reason reported (65 of 1,067), then 1,241 of 1,241: 58 names of 58 link files, none at 967
+  numbers without; 57 pictures, 5,365,872 frames against xtWaveRead's decode of the bank's stream, 0 unlike over
+  whole blocks; the display's words, picture and state. VSynthEmuEditorTest 8,328 of 8,328 (pcmDisplayFollows, the
+  PCM panel in its colour, and more of it at a wave than at a number with none). Plants: 24 pcm- and 3 files- new;
+  two missed at first, both the checks' (the name's count shared with the display; the colour check met without the
+  picture), then mutate_panel 72 of 72, mutate_vc2 --sets --changed 246 of 246, --waves 16 of 16, mutate_tone
+  --changed none. fcheck as baseline once the worktree had Vsynth_Software linked. verify.sh clean (A/B 4/4
+  identical; every plugintest bit-identical; project 100/100; midi 62/62; patch apply 0 failed; auval 767 and 1333).
+  Not pushed.
 Import Wave and d-24, v610 (2026-12-15, on claude/librarian after v702; the user's "Yes, v610"; research/
   LIBRARIAN_PLAN.md step 4's last part; HARDWARE_FIRMWARE.md {#import-wave}): XtProjectEdit::importWave
   (XtProjectEditImport.cpp) puts a .wav, .aif/.aiff or .vpw from outside at a number, over or before, its bytes as

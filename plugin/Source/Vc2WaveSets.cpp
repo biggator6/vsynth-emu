@@ -113,3 +113,11 @@ bool Vc2WaveSets::waveWords(uint16_t index, uint8_t* wave, uint8_t key, uint8_t 
     wave[kTypeAt] = alias.type;
     return vc2WaveLoadedWords(store, alias.number, wave, m, false);
 }
+
+bool Vc2WaveSets::waveWordsOf(uint16_t number, uint8_t* wave, uint8_t key, uint8_t velocity, const Vc2WaveStore& store,
+                              const Vc2WaveMemory& m) {
+    const uint16_t stored = vc2WaveKey(number);
+    if (store.loadedRecord(stored, m) != 0) return vc2WaveWords(store, number, wave, m);
+    const auto index = static_cast<uint16_t>(store.setIndex(stored, m));
+    return index != 0 && waveWords(index, wave, key, velocity, store, m);
+}
