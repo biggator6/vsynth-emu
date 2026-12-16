@@ -4,13 +4,14 @@
 // (UiLibraryPane.h).  A selection is in one column of one pane at a time: a pane's clears the others'.  The panes open
 // their projects the first time the page shows, so an editor that never shows it reads none: each the folder the
 // session kept for it, or its home (the first the project of the patch browsed, the factory project when none; the
-// others none).  The instrument's alone (d-26).
+// others none).  The instrument's alone (d-26).  It holds the drags of a column's selection (v612), within a pane and
+// between them.
 #include "PluginProcessor.h"
 #include "UiLibraryPane.h"
 #include <memory>
 #include <vector>
 
-class LibraryPage : public juce::Component {
+class LibraryPage : public juce::Component, public juce::DragAndDropContainer {
 public:
     explicit LibraryPage(VSynthEmuProcessor& p);
     LibraryPane& pane(int pane) { return *panes_[static_cast<size_t>(pane)]; }

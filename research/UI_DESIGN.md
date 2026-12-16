@@ -251,11 +251,22 @@ a knob a cell (64) and a box or a switch two, a row as high as its tallest (`Con
   its title line in `warning` with why, and nothing is listed. With no ROM a pane says so, as the patches' references
   need the firmware. The editor opens with the first pane on the project of the patch browsed (the factory project
   when none), the second empty; the session keeps each pane's folder, so the page opens as it was left.
-  Still to come, each a version (v612, v613): drag and drop (d-22: within a pane a drag moves and Option copies,
-  between panes a drag copies and Option moves; a drop on a row overwrites it, asking first when it holds a file, a
-  drop between rows inserts), Rename (Return, or the row's menu), Delete, Undo, Select All, New, Save, Save As…,
-  Clean… and Import Wave… on the title line, the unsaved mark, and the patch played followed when an edit moves or
-  deletes its file. A double-click on a wave does nothing [deferred: a preview].
+  Editing (v612; d-22): a column's selection is dragged by its rows. Within a pane a drag moves and Option copies;
+  between panes a drag copies and Option moves, a patch bringing the waves it plays into the other project, as the
+  model's bring does. A drag over a column draws where it would drop: a row's outline in `accent` over it, a line in
+  `accent` at a row's top when it goes before it (5 px from a row's top or bottom); a drop over rows that hold files
+  asks first ("Replace the file at 004?", the files the selection itself leaves not asked about), a drop between rows
+  inserts, the files from there up to the first empty number moving up one. Several rows land at the next numbers in
+  order, and a drop that would put one over a file still to put is refused. A column takes only its own kind's drag.
+  Delete (or Backspace) takes the selection away; Return, or Rename in a row's menu (a right-click: Rename, Delete),
+  renames a row in a field over its name; Cmd-A selects every number of the column (the list's own). Undo, on the
+  title line after Open…, and Cmd-Z take back the pane's last edit, a whole drop or Delete one edit; it is lit while
+  there is one. A refused edit (a name the XT's files can't hold, a drop that can't land) is said on the title line in
+  `warning`, nothing changed. The edits are the project's model's, not yet the folder's (v613 saves them), so a
+  double-click on a patch that was edited, or whose waves were, says "patch 009 edited: plays once saved" and plays
+  nothing.
+  Still to come (v613): New, Save, Save As…, Clean… and Import Wave… on the title line, the unsaved mark, and the patch
+  played followed when an edit moves or deletes its file. A double-click on a wave does nothing [deferred: a preview].
 
 The footer's keyboard and its zones' ranges are step 1's.
 

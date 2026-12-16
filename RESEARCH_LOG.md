@@ -4924,3 +4924,9 @@ Round-2 recordings.  First build-out after that: real-time granular port
   interrupt after 208, so the runner restored its plant. Those 208 found one plant v611 had moved:
   editor-wave-page-missing's text in the makers' table. The frame bench is deferred to a version of its own, as the
   project has none for any page.
+- v612, the LIBRARY page's edits ({#library-edits}), on "Yes, start v612". The model learnt to edit several files at
+  once (one Undo a drop), checked against the oracle's own in xt_files; the page's drag and drop, Delete, Rename and
+  Undo went through the model. The plants found three gaps in my checks, not in the code: no check edited a wave a
+  patch plays, and the random draws seldom reached Undo of a whole drop or a drop refused partway. A fixed sweep in
+  each seed's run now reaches both, and a check deletes a played wave. Also noted on the way: fcheck prints only its
+  diff's first 20 lines, so the whole diff was kept beside its run to read before moving the baseline.

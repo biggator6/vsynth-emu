@@ -1,13 +1,12 @@
 // A LIBRARY pane (UiLibraryPane.h; v611)
 #include "UiLibraryPane.h"
-#include "PluginFactoryBank.h"
 #include "UiCard.h"
 #include "UiLook.h"
 #include "UiParts.h"
 #include <chrono>
 
 namespace {
-constexpr int kOpenW = 76, kSizeW = 90;
+constexpr int kOpenW = 76, kUndoW = 60, kSizeW = 90;
 constexpr int kTakeMs = 50;   // how often a read is looked at while it runs
 constexpr auto kChoose = juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectDirectories;
 }
@@ -19,11 +18,15 @@ juce::Identifier libraryPaneKey(int pane) {
 LibraryPane::LibraryPane(VSynthEmuProcessor& p, int pane) : processor_(p), pane_(pane) {
     open_.onClick = [this] { choose(); };
     addAndMakeVisible(open_);
+    undo_.onClick = [this] { undo(); };
+    undo_.setEnabled(false);
+    addAndMakeVisible(undo_);
     for (const XtEditColumn& c : kXtEditColumns) {
         auto& made = *columns_.emplace_back(std::make_unique<LibraryColumn>(c.kind));
         made.onSelect = [this](XtEditKind kind, const std::vector<int>& numbers) { selected(kind, numbers); };
         addAndMakeVisible(made);
     }
+    wireEdits();
     column(XtEditKind::patch).onDouble = [this](int number) { play(number); };
 }
 
@@ -63,7 +66,7 @@ void LibraryPane::take() {
     for (auto& c : columns_) c->show(made.get());
     project_ = std::move(made);
     open_.setEnabled(true);
-    repaint();
+    edited({});
 }
 
 void LibraryPane::choose() {
@@ -93,15 +96,11 @@ void LibraryPane::selected(XtEditKind kind, const std::vector<int>& numbers) {
     if (onSelect) onSelect(pane_);
 }
 
-void LibraryPane::play(int number) {
-    if (project_ == nullptr) return;
-    if (const auto file = libraryPatchFile(*project_, number)) browsePatch(processor_, *file);
-}
-
 LibraryPane::Line LibraryPane::line() const {
     if (reading_.valid()) return { "Reading " + readingFolder_.getFileName() + "...", Look::muted };
     if (project_ == nullptr) return { "No project: Open... one", Look::muted };
     if (!project_->edit) return { project_->folder.getFileName() + ": " + juce::String(project_->why), Look::warning };
+    if (!said_.empty()) return { project_->folder.getFileName() + ": " + juce::String(said_), Look::warning };
     return { project_->folder.getFileName() + (project_->readOnly ? " (read only)" : ""), Look::text };
 }
 
@@ -109,7 +108,7 @@ void LibraryPane::paint(juce::Graphics& g) {
     Look::paintPanel(g, getLocalBounds(), false);
     auto title = getLocalBounds().reduced(Card::kPad).removeFromTop(Card::kTitleH);
     const auto size = title.removeFromRight(kSizeW);
-    title.setLeft(open_.getRight() + Card::kGap);
+    title.setLeft(undo_.getRight() + Card::kGap);
     const Line said = line();
     Ui::drawText(g, said.text, title, { Look::sans(12.0f, "Semibold"), said.colour });
     if (project_ != nullptr && project_->edit)
@@ -119,7 +118,10 @@ void LibraryPane::paint(juce::Graphics& g) {
 
 void LibraryPane::resized() {
     auto r = getLocalBounds().reduced(Card::kPad);
-    open_.setBounds(r.removeFromTop(Card::kTitleH).removeFromLeft(kOpenW));
+    auto title = r.removeFromTop(Card::kTitleH);
+    open_.setBounds(title.removeFromLeft(kOpenW));
+    title.removeFromLeft(Card::kGap);
+    undo_.setBounds(title.removeFromLeft(kUndoW));
     r.removeFromTop(Card::kGap);
     const int count = static_cast<int>(columns_.size());
     const int width = (r.getWidth() - Look::gap * (count - 1)) / count;

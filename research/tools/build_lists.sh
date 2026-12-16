@@ -39,11 +39,12 @@ VF=(XtFiles.cpp XtWaveFile.cpp $( [ -f XtDiskImage.cpp ] && echo XtDiskImage.cpp
     $( [ -f XtProjectLoadCompare.cpp ] && echo XtProjectLoadCompare.cpp )
     $( [ -f XtProjectEdit.cpp ] && echo XtProjectEdit.cpp XtProjectEditPut.cpp XtProjectSave.cpp XtEditOracle.cpp \
         XtEditOracleCompare.cpp XtProjectEditCheck.cpp XtProjectEditSaved.cpp )
+    $( [ -f XtProjectEditMany.cpp ] && echo XtProjectEditMany.cpp XtEditOracleMany.cpp XtProjectEditManyCheck.cpp )
     $( [ -f XtProjectEditImport.cpp ] && echo XtProjectEditImport.cpp XtProjectImportWaveCheck.cpp \
         XtImportTestWaves.cpp ))
 # (v608: rom.2's project load, its check, the renamed projects it loads, and the kernel's answers it shares with rom.4;
 # v609: the load's comparison out of its check, and the librarian's edits, its save, their oracle and their check;
-# v610: Import Wave and its check)
+# v610: Import Wave and its check; v612: the edits of several files at once, the oracle's and their check)
 # The arpeggiator in XtSynth (v189): the router and what it sends, the engine (v188), the tempo ticks and a patch's reads
 SARP=($( [ -f XtSynthArp.cpp ] && echo XtSynthArp.cpp XtArpeggio.cpp XtArpeggioStep.cpp XtArpeggioMotifs.cpp \
       XtTempoTicks.cpp ))

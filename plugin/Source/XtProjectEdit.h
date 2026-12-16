@@ -98,6 +98,17 @@ public:
     // a file its loader refuses (xtFwImportWave), which would end the XT's load of the project at it
     bool importWave(const std::vector<uint8_t>& bytes, const std::string& fileName, int to, XtEditPlace place,
                     std::string* why = nullptr);
+    // Several files at once (v612, the LIBRARY page's drop of a selection), the whole one edit for Undo, refused whole
+    // (and why), nothing changed, where one of its edits is.  The files at `from` (each number once, in order) put at
+    // `to`, `to` + 1, …, each as put puts one, those still to put followed to the numbers each put moves them to;
+    // refused besides where a file would go over one still to put
+    bool putMany(XtEditKind kind, const std::vector<int>& from, int to, XtEditPlace place, bool move,
+                 std::string* why = nullptr);
+    // Project `other`'s files at `from` brought to `to`, `to` + 1, …, each as bring brings one
+    bool bringMany(const XtProjectEdit& other, XtEditKind kind, const std::vector<int>& from, int to,
+                   XtEditPlace place, std::string* why = nullptr);
+    // The files at `numbers` gone, each as remove removes one
+    bool removeMany(XtEditKind kind, const std::vector<int>& numbers, std::string* why = nullptr);
     // The state before the last edit back; false when there is none
     bool undo();
     int edits() const { return static_cast<int>(before.size()); }
@@ -105,8 +116,22 @@ public:
 private:
     XtProjectEdit() = default;
     // A file put at its number of `next`'s `kind` column, over or before, the waves the edit moves and those the room
-    // before the number moves given their new numbers in every patch that plays them; then `next` made the state
-    bool land(XtEditState next, XtEditKind kind, XtEditLanding landing, std::string* why);
+    // before the number moves given their new numbers in every patch that plays them; then `next` made the state.
+    // `moved`, if given, has every number the edit moved, old to new, the file put among them.
+    bool land(XtEditState next, XtEditKind kind, XtEditLanding landing, std::string* why,
+              std::map<int, int>* moved = nullptr);
+    // A put: the column, the file's number and where it goes, moved or copied
+    struct Put {
+        XtEditKind kind;
+        int from, to;
+        XtEditPlace place;
+        bool move;
+    };
+    // put, its numbers moved said as land says them
+    bool putTracked(const Put& p, std::map<int, int>* moved, std::string* why);
+    // The edits made since the states before them numbered `start` made one, for one Undo; or, `took` false, each
+    // undone.  `took`.
+    bool asOne(size_t start, bool took);
     // `next` made the state, the state before it kept for undo, and a file `next` changes the number of marked
     void commit(XtEditState next);
     XtEditState now;
@@ -117,6 +142,9 @@ private:
 std::string xtEditFileName(int number, const XtEditFile& file);
 // A file's bytes as the states share them
 std::shared_ptr<const std::vector<uint8_t>> xtEditBytes(std::vector<uint8_t> bytes);
+// Whether two states' files at a number are one: none in both, or the same name and the same bytes (v612: out of
+// XtProjectEdit.cpp, for the LIBRARY page's rule on playing an edited patch)
+bool xtEditSameFile(const std::optional<XtEditFile>& a, const std::optional<XtEditFile>& b);
 // [PUB] Whether a name may hold `c`: shown on the XT's screen (' ' … '~') and not one a FAT drive's long names refuse
 bool xtEditSayable(char c);
 // An imported wave's file name at `number` (v610): the name rom.2's loader gives a file named `fileName` (xtLoadedName:

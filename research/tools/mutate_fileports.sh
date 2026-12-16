@@ -23,6 +23,7 @@ FILEPORT_ROWS=(
     "editput XtProjectEditPut.cpp"         #   the edits that put a file at a number, and a rename
     "projectsave XtProjectSave.cpp"        # a project written to a folder: Save As and Save
     "editimport XtProjectEditImport.cpp"   #   Import Wave (v610)
+    "editmany XtProjectEditMany.cpp"       #   several files at once, one edit for Undo (v612)
     "sh4setup Sh4Setup.cpp"                # the interpreter's image read, every machine's (v702)
 )
 # The ports as one alternation, for mutate.sh's [[ =~ ]]

@@ -1,19 +1,12 @@
 // The LIBRARY page (v611; research/UI_DESIGN.md {#library-page}): on a copy of the factory project less its patch 002,
 // read apart by the model's own reads of the folder (xtProjectRead, xtProjectReadAllRefs), as the page should list it
-#include "EditorTest.h"
+#include "EditorLibraryTest.h"
 #include "../Source/PluginFactoryBank.h"
 #include "../Source/PluginProject.h"
-#include "../Source/UiLibraryPage.h"
 #include "../Source/UiLook.h"
 #include <set>
 #include <string_view>
 
-namespace {
-
-using Mods = juce::ModifierKeys;
-const Mods kShift { Mods::shiftModifier }, kCmd { Mods::commandModifier };
-
-// The page shown, none and said when the instrument hasn't one
 LibraryPage* libraryPage(SynthEditor& ed, TestChecks& check) {
     const auto at = std::ranges::find(Blocks::kPages, std::string_view("LIBRARY"),
                                       [](const char* name) { return std::string_view(name); });
@@ -24,9 +17,12 @@ LibraryPage* libraryPage(SynthEditor& ed, TestChecks& check) {
     return shownPage<LibraryPage>(ed, static_cast<int>(at - Blocks::kPages.begin()), check);
 }
 
-// A row pressed at its painted middle through the drawing's own hit test, with `mods`, and double-clicked when `twice`;
-// false when the press reaches no row of the column
-bool pressRow(SynthEditor& ed, LibraryColumn& column, int number, Mods mods, bool twice = false) {
+void openRead(LibraryPane& pane, const juce::File& folder) {
+    pane.open(folder);
+    pane.waitForRead();
+}
+
+bool pressRow(SynthEditor& ed, LibraryColumn& column, int number, juce::ModifierKeys mods, bool twice) {
     juce::ListBox& list = column.list();
     list.scrollToEnsureRowIsOnscreen(number - 1);
     const auto mid = list.getRowPosition(number - 1, true).getCentre();
@@ -40,6 +36,11 @@ bool pressRow(SynthEditor& ed, LibraryColumn& column, int number, Mods mods, boo
     if (twice) row->mouseDoubleClick(e);
     return true;
 }
+
+namespace {
+
+using Mods = juce::ModifierKeys;
+const Mods kShift { Mods::shiftModifier }, kCmd { Mods::commandModifier };
 
 // Whether a row's played mark is drawn in the accent where the column draws it
 bool markDrawn(LibraryColumn& column, int number) {
@@ -123,8 +124,7 @@ void refusedChecks(LibraryPane& pane, const juce::File& work, TestChecks& check)
     other.getChildFile("notes.txt").replaceWithText("not a project");
     for (const auto& [folder, why] : { std::pair { refused, "the XT's load stops at Wave/001 empty.wav" },
                                        std::pair { other, "not a V-Synth project" } }) {
-        pane.open(folder);
-        pane.waitForRead();
+        openRead(pane, folder);
         const LibraryPane::Line said = pane.line();
         check(said.colour == Look::warning && said.text.contains(why)
                   && listedRows(pane.column(XtEditKind::patch)) == 0,
@@ -145,15 +145,13 @@ void libraryChecks(SynthEditor& ed, VSynthEmuProcessor& p, const juce::File& wor
     if (page == nullptr) return;
     LibraryPane& first = page->pane(0);
     first.waitForRead();   // its home's, read since the page first showed (the walk over every page)
-    first.open(copy);
-    first.waitForRead();
+    openRead(first, copy);
     check(first.line().text == copy.getFileName() && first.line().colour == Look::text,
           "the first pane should list the copy, named on its title line");
     rowChecks(first, read, check);
     selectChecks(ed, first, read, check);
     LibraryPane& second = page->pane(1);
-    second.open(copy);
-    second.waitForRead();
+    openRead(second, copy);
     check(pressRow(ed, second.column(XtEditKind::wave), 1, {}) && first.column(XtEditKind::patch).lit().empty()
               && first.column(XtEditKind::wave).selected().empty(),
           "a selection in the second pane should clear the first pane's, and its lights");
@@ -170,6 +168,7 @@ void libraryChecks(SynthEditor& ed, VSynthEmuProcessor& p, const juce::File& wor
     for (int pane = 0; pane < kLibraryPanes; ++pane) p.apvts.state.removeProperty(libraryPaneKey(pane), nullptr);
     check(fresh.firstFolder(0) == copy && fresh.firstFolder(1) == juce::File(),
           "with none kept, the first pane should open the browsed patch's project and the second none");
+    libraryEditChecks(ed, p, work, check);   // v612
 }
 
 void noLibrary(SynthEditor& vc2, TestChecks& check) {

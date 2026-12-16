@@ -59,6 +59,14 @@ public:
     // A wave file from outside imported at `drop` (v610), where rom.2's load takes it: `file` as the check expects it
     // (its bytes as they are, its name, the name the XT's load gives it back), an identity of its own
     bool importWave(XtEditOracleFile file, const XtEditDrop& drop);
+    // Several files at once (v612; XtEditOracleMany.cpp), each one state made by every step and kept once, apart from
+    // the model's edits one by one made one: the files at `from` (their identities) put at the drop's number and
+    // those after it, each where it is when its turn comes; refused where a file would go over one still to put.  A
+    // bring after the model took it, its patches' waves where the model's patch at each number plays them.
+    bool putMany(XtEditKind kind, const std::vector<int>& from, const XtEditDrop& drop, bool move);
+    bool bringMany(const XtEditOracle& other, XtEditKind kind, const std::vector<int>& from, const XtEditDrop& drop,
+                   const XtProjectEdit& model);
+    bool removeMany(XtEditKind kind, const std::vector<int>& numbers);
     bool undo();
     XtEditDiff compare(const XtProjectEdit& model) const;
     // The patches the edits rewrote, each store's Wave Numbers (every OSC's) and name set back to its opened store's by
@@ -73,6 +81,12 @@ private:
         Column patches, waves;   // each number's file, by number less one
     };
     static Column State::*columnOf(XtEditKind kind);
+    // The identity at `number` of `kind`'s column, none for an empty number or one past the column
+    static std::optional<int> fileAt(const State& state, XtEditKind kind, int number);
+    // A put and a bring made in `next`, uncommitted (put and bring commit them; putMany and bringMany make several)
+    static bool putIn(State& next, XtEditKind kind, int from, const XtEditDrop& drop, bool move);
+    static bool bringIn(State& next, const XtEditOracle& other, XtEditKind kind, int from, const XtEditDrop& drop,
+                        const XtProjectEdit& model);
     // `file` put at its number of `kind`'s column of `next`, over or before: false for a number past the column or no
     // room
     static bool land(State& next, XtEditKind kind, int file, const XtEditDrop& drop);

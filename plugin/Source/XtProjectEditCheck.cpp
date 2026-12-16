@@ -26,17 +26,24 @@ constexpr std::array<const char*, 11> kNames {
 
 using Run = XtEditRun;
 
-XtEditKind drawColumn(Run& r) { return r.rng.one(2) ? XtEditKind::patch : XtEditKind::wave; }
-
 // A number of `kind`'s column `edit` holds a file at, none for none
 std::optional<int> drawHeld(Rng& rng, const XtProjectEdit& edit, XtEditKind kind) {
-    std::vector<int> held;
-    for (int n = 1; n <= xtEditColumn(kind).count; ++n)
-        if (edit.at(kind, n)) held.push_back(n);
+    const std::vector<int> held = xtEditHeld(edit, kind);
     if (held.empty()) return std::nullopt;
     return held[static_cast<size_t>(rng.range(0, static_cast<int>(held.size()) - 1))];
 }
 } // namespace
+
+XtEditKind xtEditDrawColumn(XtEditRun& r) {
+    return r.rng.one(2) ? XtEditKind::patch : XtEditKind::wave;
+}
+
+std::vector<int> xtEditHeld(const XtProjectEdit& edit, XtEditKind kind) {
+    std::vector<int> held;
+    for (int n = 1; n <= xtEditColumn(kind).count; ++n)
+        if (edit.at(kind, n)) held.push_back(n);
+    return held;
+}
 
 XtEditDrop xtEditDrawDrop(XtEditRun& r, XtEditKind kind) {
     const auto held = drawHeld(r.rng, r.model, kind);
@@ -44,25 +51,24 @@ XtEditDrop xtEditDrawDrop(XtEditRun& r, XtEditKind kind) {
     return { to, r.rng.one(2) ? XtEditPlace::before : XtEditPlace::over };
 }
 
-void xtEditAgree(XtEditRun& r, bool took, bool expected) {
-    if (took == expected) return;
+bool xtEditAgree(XtEditRun& r, bool took, bool expected) {
+    if (took == expected) return took;
     ++r.unlike;
     if (took) r.model.undo();
     else r.oracle.undo();
+    return false;
 }
 
 namespace {
 // The file at `from` of `kind`'s column put at a drawn number, moved or copied, on both
 bool putFrom(Run& r, XtEditKind kind, int from, bool move) {
-    const XtEditDrop drop = xtEditDrawDrop(r, kind);
-    const bool expected = r.oracle.put(kind, from, drop, move);
-    const bool took = r.model.put(kind, from, drop.to, drop.place, move);
-    xtEditAgree(r, took, expected);
-    return took && expected;
+    return xtEditAtDrop(
+        r, kind, [&](const XtEditDrop& drop) { return r.oracle.put(kind, from, drop, move); },
+        [&](const XtEditDrop& drop) { return r.model.put(kind, from, drop.to, drop.place, move); });
 }
 
 bool putEdit(Run& r, bool move) {
-    const XtEditKind kind = drawColumn(r);
+    const XtEditKind kind = xtEditDrawColumn(r);
     const auto from = drawHeld(r.rng, r.model, kind);
     return from && putFrom(r, kind, *from, move);
 }
@@ -80,7 +86,7 @@ int moveShadowed(Run& r, const XtProjectEdit& opened) {
 }
 
 bool bringEdit(Run& r) {
-    const XtEditKind kind = drawColumn(r);
+    const XtEditKind kind = xtEditDrawColumn(r);
     const auto from = r.other.edit ? drawHeld(r.rng, *r.other.edit, kind) : std::nullopt;
     if (!from) return false;
     const XtEditDrop drop = xtEditDrawDrop(r, kind);
@@ -90,26 +96,22 @@ bool bringEdit(Run& r) {
 }
 
 bool removeEdit(Run& r) {
-    const XtEditKind kind = drawColumn(r);
+    const XtEditKind kind = xtEditDrawColumn(r);
     const auto number = drawHeld(r.rng, r.model, kind);
     if (!number) return false;
     const bool expected = r.oracle.remove(kind, *number);
-    const bool took = r.model.remove(kind, *number);
-    xtEditAgree(r, took, expected);
-    return took && expected;
+    return xtEditAgree(r, r.model.remove(kind, *number), expected);
 }
 
 // `name` given to the file at `number` by both, a refusal judged as a rename taken is (v609: the model's rules planted
 // out went unseen when only its renames were asked of the oracle)
 bool renameBoth(Run& r, XtEditKind kind, int number, const char* name) {
     const bool expected = r.oracle.rename(kind, number, name);
-    const bool took = r.model.rename(kind, number, name);
-    xtEditAgree(r, took, expected);
-    return took && expected;
+    return xtEditAgree(r, r.model.rename(kind, number, name), expected);
 }
 
 bool renameEdit(Run& r) {
-    const XtEditKind kind = drawColumn(r);
+    const XtEditKind kind = xtEditDrawColumn(r);
     const auto number = drawHeld(r.rng, r.model, kind);
     const char* name = kNames[static_cast<size_t>(r.rng.range(0, static_cast<int>(kNames.size()) - 1))];
     return number && renameBoth(r, kind, *number, name);
@@ -153,14 +155,15 @@ struct EditRow {
     int share;
     bool (*edit)(Run&);
 };
-constexpr std::array<EditRow, 7> kEditRows { {
-    { "move", 22, [](Run& r) { return putEdit(r, true); } },
-    { "copy", 18, [](Run& r) { return putEdit(r, false); } },
-    { "bring", 13, bringEdit },
+constexpr std::array<EditRow, 8> kEditRows { {
+    { "move", 19, [](Run& r) { return putEdit(r, true); } },
+    { "copy", 16, [](Run& r) { return putEdit(r, false); } },
+    { "bring", 12, bringEdit },
     { "remove", 9, removeEdit },
-    { "rename", 18, renameEdit },
+    { "rename", 15, renameEdit },
     { "undo", 10, undoEdit },
     { "import", 10, xtImportEdit },
+    { "many", 9, xtManyEdit },   // v612: several files at once, as the LIBRARY page drops a selection
 } };
 constexpr int kShares = 100;
 
@@ -188,7 +191,7 @@ int runSeed(const XtEditProject& p, const XtProjectEdit& opened, uint32_t seed, 
         takenOf[at] += row.edit(r);
         r.diff.add(r.oracle.compare(r.model));
     }
-    const int named = renameSweep(r);
+    const int named = renameSweep(r), swept = xtManySweep(r);
     std::string took;
     for (size_t k = 0; k < kEditRows.size(); ++k)
         took += std::string(k ? ", " : "") + kEditRows[k].name + " " + std::to_string(takenOf[k]) + "/"
@@ -196,11 +199,12 @@ int runSeed(const XtEditProject& p, const XtProjectEdit& opened, uint32_t seed, 
     const XtEditDiff& d = r.diff;
     const int taken = std::accumulate(takenOf.begin(), takenOf.end(), 0);
     std::printf("project edits %s, seed %u: %d files moved off a number a file waits at, then %d edits taken of "
-                "those drawn (%s), then %d of every name on a patch and a wave taken, each undone; %d unlike the "
+                "those drawn (%s), then %d of every name on a patch and a wave taken, each undone, then %d of 2 "
+                "fixed drops of several as they should be (one refused partway, one undone whole); %d unlike the "
                 "oracle's; after each, %d numbers held, %d waves' bytes, %d patches' waves, %d untouched files, %d "
                 "names, %d kept files, %d numbers read otherwise\n",
-                p.name.c_str(), seed, shadowed, taken, took.c_str(), named, r.unlike, d.held, d.waveBytes, d.refs,
-                d.untouched, d.names, d.kept, d.reader);
+                p.name.c_str(), seed, shadowed, taken, took.c_str(), named, swept, r.unlike, d.held, d.waveBytes,
+                d.refs, d.untouched, d.names, d.kept, d.reader);
     return r.unlike + d.sum() + xtEditSavedCheck(p.name + ", seed " + std::to_string(seed), model, oracle, opened);
 }
 

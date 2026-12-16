@@ -1,0 +1,136 @@
+// A LIBRARY pane's edits: a drop, Delete, Rename, the row's menu and Undo (UiLibraryPane.h, v612)
+#include "UiLibraryPane.h"
+#include "PluginFactoryBank.h"
+#include <algorithm>
+#include <iterator>
+
+namespace {
+constexpr int kNumberDigits = 3;
+
+// The numbers of `numbers` that hold a file in `project`'s `kind` column
+std::vector<int> heldOf(const LibraryProject& project, XtEditKind kind, const std::vector<int>& numbers) {
+    std::vector<int> held;
+    std::ranges::copy_if(numbers, std::back_inserter(held),
+                         [&](int number) { return project.edit && project.edit->at(kind, number) != nullptr; });
+    return held;
+}
+
+juce::String numbersText(const std::vector<int>& numbers) {
+    juce::StringArray said;
+    for (int number : numbers) said.add(juce::String(number).paddedLeft('0', kNumberDigits));
+    return said.joinIntoString(", ");
+}
+
+// What a drop over files asks
+juce::String replaceQuestion(const std::vector<int>& over) {
+    if (over.size() == 1) return "Replace the file at " + numbersText(over) + "?";
+    return "Replace the " + juce::String(static_cast<int>(over.size())) + " files at " + numbersText(over) + "?";
+}
+
+void askByAlert(const juce::String& question, std::function<void(bool)> answer) {
+    const auto options = juce::MessageBoxOptions::makeOptionsOkCancel(juce::MessageBoxIconType::QuestionIcon, "Replace",
+                                                                      question, "Replace", "Cancel");
+    juce::AlertWindow::showAsync(options, [reply = std::move(answer)](int result) { reply(result == 1); });
+}
+
+void showByPopup(const juce::PopupMenu& menu, juce::Component& target, std::function<void(int)> chosen) {
+    juce::PopupMenu shown = menu;
+    shown.showMenuAsync(juce::PopupMenu::Options().withTargetComponent(&target), std::move(chosen));
+}
+} // namespace
+
+void LibraryPane::wireEdits() {
+    ask = askByAlert;
+    showMenu = showByPopup;
+    for (auto& c : columns_) {
+        LibraryColumn& made = *c;
+        made.onDrop = [this](LibraryColumn& source, LibraryColumn::DropPoint at, bool option) {
+            dropped(source, at, option);
+        };
+        made.onDelete = [this, &made](const std::vector<int>& numbers) { remove(made.kind(), numbers); };
+        made.onRename = [this, &made](int number, const juce::String& name) { rename(made.kind(), number, name); };
+        made.onMenu = [this, &made](int number) { menu(made, number); };
+    }
+}
+
+void LibraryPane::dropped(LibraryColumn& source, LibraryColumn::DropPoint at, bool option) {
+    LibraryPane* from = source.findParentComponentOfClass<LibraryPane>();
+    if (from == nullptr || project_ == nullptr || from->project_ == nullptr) return;
+    const LibraryDrop drop { source.kind(), heldOf(*from->project_, source.kind(), source.selected()), at.number,
+                             at.place, option };
+    if (drop.numbers.empty()) return;
+    const std::vector<int> over = libraryOverwrites(*project_, *from->project_, drop);
+    if (over.empty()) {
+        make(*from, drop);
+        return;
+    }
+    juce::Component::SafePointer<LibraryPane> self(this), safeFrom(from);
+    ask(replaceQuestion(over), [self, safeFrom, drop](bool yes) {
+        if (yes && self != nullptr && safeFrom != nullptr) self->make(*safeFrom, drop);
+    });
+}
+
+void LibraryPane::make(LibraryPane& from, const LibraryDrop& drop) {
+    if (project_ == nullptr || from.project_ == nullptr) return;
+    std::string why;
+    const bool took = libraryDrop(*project_, *from.project_, drop, &why);
+    if (&from != this) from.edited({});
+    edited(took ? std::string() : why);
+}
+
+void LibraryPane::remove(XtEditKind kind, const std::vector<int>& numbers) {
+    const std::vector<int> held = project_ != nullptr ? heldOf(*project_, kind, numbers) : std::vector<int> {};
+    if (held.empty()) return;
+    std::string why;
+    edited(libraryRemove(*project_, kind, held, &why) ? std::string() : why);
+}
+
+void LibraryPane::rename(XtEditKind kind, int number, const juce::String& name) {
+    if (project_ == nullptr) return;
+    std::string why;
+    if (libraryRename(*project_, kind, number, name.toStdString(), &why)) edited({});
+    else edited("\"" + name.toStdString() + "\" not taken: " + why);
+}
+
+void LibraryPane::menu(LibraryColumn& column, int number) {
+    const std::vector<int> held = project_ != nullptr ? heldOf(*project_, column.kind(), column.selected())
+                                                      : std::vector<int> {};
+    juce::PopupMenu items;
+    items.addItem(kRenameItem, "Rename", held == std::vector<int> { number });
+    items.addItem(kDeleteItem, "Delete", !held.empty());
+    juce::Component::SafePointer<LibraryPane> self(this);
+    juce::Component::SafePointer<LibraryColumn> safe(&column);
+    showMenu(items, column, [self, safe, held, number](int item) {
+        if (self == nullptr || safe == nullptr) return;
+        if (item == kRenameItem) safe->beginRename(number);
+        else if (item == kDeleteItem) self->remove(safe->kind(), held);
+    });
+}
+
+void LibraryPane::play(int number) {
+    if (project_ == nullptr) return;
+    std::string why;
+    if (const auto file = libraryPatchFile(*project_, number, &why)) browsePatch(processor_, *file);
+    else if (!why.empty()) say("patch " + numbersText({ number }).toStdString() + " " + why);
+}
+
+void LibraryPane::undo() {
+    if (project_ != nullptr && libraryUndo(*project_)) edited({});
+}
+
+bool LibraryPane::keyPressed(const juce::KeyPress& key) {
+    if (key != juce::KeyPress('z', juce::ModifierKeys::commandModifier, 0)) return false;
+    undo();
+    return true;
+}
+
+void LibraryPane::say(const std::string& said) {
+    said_ = said;
+    repaint();
+}
+
+void LibraryPane::edited(const std::string& said) {
+    for (auto& c : columns_) c->show(project_.get());
+    undo_.setEnabled(project_ != nullptr && project_->edit && project_->edit->edits() > 0);
+    say(said);
+}

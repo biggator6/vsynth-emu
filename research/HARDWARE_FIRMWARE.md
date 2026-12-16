@@ -1546,6 +1546,61 @@ stage time (+0x6c) and the onset level (+0x58).
 - the TVA's level, pan and LFO terms (the plugin uses level 1, centre pan,
   no LFO; velocity stays a linear gain). (Done in v114.)
 
+### The LIBRARY page's edits: drag and drop, Rename, Delete, Undo (2026-12-15, v612) {#library-edits}
+
+research/LIBRARIAN_PLAN.md step 5's second part, on the user's "Yes, start v612"; the page's rules are
+research/UI_DESIGN.md {#library-page}'s "Editing", from d-22. No firmware is read here: every edit is the edit model's
+(v609), whose files rom.2's own load takes (xt_files' saved lines), and the page reaches it through `PluginLibrary`.
+
+The model's edits of several files at once (`XtProjectEdit::putMany`, `bringMany`, `removeMany`,
+`XtProjectEditMany.cpp`), as the page drops a selection or deletes it, each one edit for Undo: the edits before it
+kept, each step's state folded into one (`asOne`), and a refusal at any step leaving the project as it was. The k-th
+file goes to the drop's number plus k, over or before; a file still to put is followed through each put's moved
+numbers (a put before a held number moves the files from there up to the first empty one; `land` now hands its
+`moved` map out through `putTracked`), and a put that would go over a file still to put is refused, whole ("a file
+would go over one still to put"), as is a list with no file or a number twice. The oracle's own (`XtEditOracleMany.cpp`)
+follows the files as identities through one state, binding after each step, and keeps it once: apart from the model's
+fold of its commits. xt_files' project edits lines draw them as a "many" row (`XtProjectEditManyCheck.cpp`): two to
+four held numbers of a column in order (one in four with its first number again), half the time dropped among their
+own numbers so the over-a-file-still-to-put rule is drawn at once and partway, moved, copied, brought from the other
+project or removed.
+
+The page (`PluginLibraryEdits.cpp`, `UiLibraryColumnEdit.cpp`, `UiLibraryPaneEdit.cpp`): `LibraryPage` is the drag
+container; a column's ListBox starts a drag of its selection (its description its folder's name) and the column is its
+own drop target, taking only its own kind. Where it drops (`LibraryColumn::dropAt`): within 5 px of a row's top before
+it, of its bottom before the next, else over it, drawn as a line or an outline in `accent`. `libraryDrop`: the same
+project `putMany`, moving unless Option; another `bringMany` into it, and with Option `removeMany` from the source after
+(a patch brought brings the waves it plays, as one bring does). `libraryOverwrites` gives the numbers a drop over would
+replace, leaving out the ones the selection itself leaves; the pane asks ("Replace the file at 004?") and makes the
+drop only on Replace. Delete and Backspace (`deleteKeyPressed`) remove the selection's held numbers; Return
+(`returnKeyPressed`) or Rename in a row's menu (a right-click; Rename for the one row selected, Delete for any) opens a
+field over the row's name, and its Return renames it by the model's rename (its rules v609's: a name the XT's file
+names can't hold refused). Undo, on the title line, and Cmd-Z undo the pane's last edit, lit while the model has one.
+Each edit reads the rows again (`libraryRefresh`), the source pane's too after a move between panes; a refused edit
+is said on the title line in `warning`. Cmd-A is the ListBox's own Select All.
+The edits are the model's, not the folder's until v613's Save, so a double-click plays a patch only as its project
+was read: `LibraryProject::opened` keeps the model's state as opened, and `libraryPatchFile` refuses a patch whose file,
+or any wave file it plays, differs from it (`xtEditSameFile`, out of the model's commit): "patch 009 edited: plays once
+saved".
+
+Check: xt_files' project edits lines, every line 0 unlike the oracle with the many row (seed 609 and 1215, the image's
+project, it renamed, Emu_test.prj): taken 4/6, 1/4, 3/6, 1/3, 5/6, 2/4, the refusals both sides'; then a fixed sweep
+(`xtManySweep`), 2 of 2 on every line: the first, second and fourth held patches moved over the number below the
+fourth, refused by both at the second put with the first put's move gone too, and the first two copied before the
+first, one edit on both and undone once on each, each compared; each saved project loaded by rom.2's load 0 unlike the
+model, every edit undone 0 unlike the project as opened. fcheck's baseline moved for the twelve edits lines alone
+(the saved lines as they were once the sweep joined: it leaves no trace). `VSynthEmuEditorTest`'s
+`EditorLibraryEditTest.cpp`, on two copies of the factory project in the test's own folder, its drops made through
+the target column's own drop target with the description the source's list gives: 8372 of 8372 (24 new checks).
+Written after the code, so each rule's red is its plant.
+Plants: 23 `editor-lib-` new (research/tools/panel_muts.txt), with v611's 19 42 of 42 caught: the first run missed
+`editor-lib-edited-wave-plays` (no check had edited a wave a patch plays; the check now deletes one and double-clicks
+its patch), caught after. 9 files plants new (8 `editmany-`, `editput-moved-unsaid`; `editput-move-map` re-planted on
+`landing.moved[p.from] = p.to;`): the first run of the 31 the change reaches caught 29, missing `editmany-undo-whole`
+and `editmany-refused-kept`, rules the draws seldom reach (an Undo right after a drop of several; three files dropped
+just below the last of them), which the sweep now reaches every line; run again, 31 of 31 caught, 0 errors.
+mutate_tone and every mutate_vc2 list `--changed HEAD`: none. verify.sh clean (fcheck as baseline; A/B 4/4 identical; every plugintest bit-identical; the editor 8372/8372; project 121/121; midi 62/62; patch apply 0 failed; mutlist images 15/15; release notes 0 misses; auval 767 and 1333).
+
 ### The LIBRARY page, to list, select and play (2026-12-15, v611) {#library-page}
 
 research/LIBRARIAN_PLAN.md step 5's first part, on the user's "Yes, start v611"; the page's design is

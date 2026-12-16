@@ -159,7 +159,6 @@ bool xtImportEdit(XtEditRun& r) {
     const bool took = r.model.importWave(*f.wave.bytes, f.wave.name, drop.to, drop.place);
     XtEditOracleFile file { f.wave.bytes, f.wave.name, f.loaded, std::nullopt, std::nullopt, {}, {} };
     const bool expected = f.taken && r.oracle.importWave(std::move(file), drop);
-    xtEditAgree(r, took, expected);
-    return took && expected;
+    return xtEditAgree(r, took, expected);
 }
 #endif

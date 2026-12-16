@@ -963,3 +963,28 @@ editor-lib-folder-unkept|    processor_.apvts.state.setProperty(libraryPaneKey(p
 editor-lib-home-factory|    return browsed.existsAsFile() ? projectOf(browsed, m.extension).project : factoryProject(PluginMode::vsynth);|    return factoryProject(PluginMode::vsynth);|plugin/Source/UiLibraryPage.cpp|layout
 editor-lib-any-folder|    if (!folder.getChildFile("Patch").isDirectory() && !folder.getChildFile("Wave").isDirectory()) {|    if (false) {|plugin/Source/PluginLibrary.cpp|layout
 editor-lib-refusal-plain|    if (!project_->edit) return { project_->folder.getFileName() + ": " + juce::String(project_->why), Look::warning };|    if (!project_->edit) return { project_->folder.getFileName() + ": " + juce::String(project_->why), Look::muted };|plugin/Source/UiLibraryPane.cpp|layout
+# v612: the LIBRARY page's edits (PluginLibraryEdits.cpp, UiLibraryColumnEdit.cpp, UiLibraryPaneEdit.cpp, the play
+# rule in PluginLibrary.cpp), each caught by VSynthEmuEditorTest's EditorLibraryEditTest.cpp
+editor-lib-drop-copies|!drop.option, why));|drop.option, why));|plugin/Source/PluginLibraryEdits.cpp|layout
+editor-lib-other-moves|    return !drop.option \|\| refreshed(from,|    return refreshed(from,|plugin/Source/PluginLibraryEdits.cpp|layout
+editor-lib-into-stale|    libraryRefresh(into);\n    return !drop.option|    return !drop.option|plugin/Source/PluginLibraryEdits.cpp|layout
+editor-lib-rows-stale|    if (took) libraryRefresh(project);|    ;|plugin/Source/PluginLibraryEdits.cpp|layout
+editor-lib-over-unasked|        if (into.edit->at(drop.kind, at) && !dropped) over.push_back(at);|        if (false) over.push_back(at);|plugin/Source/PluginLibraryEdits.cpp|layout
+editor-lib-over-own-asked|        const bool dropped = &into == &from && std::ranges::find(drop.numbers, at) != drop.numbers.end();|        const bool dropped = false;|plugin/Source/PluginLibraryEdits.cpp|layout
+editor-lib-edge-over|    if (within < kEdge) return DropPoint { row + 1, XtEditPlace::before };|    if (false) return DropPoint { row + 1, XtEditPlace::before };|plugin/Source/UiLibraryColumnEdit.cpp|layout
+editor-lib-option-unread|onDrop(*source, *point, juce::ModifierKeys::currentModifiers.isAltDown());|onDrop(*source, *point, false);|plugin/Source/UiLibraryColumnEdit.cpp|layout
+editor-lib-any-kind-taken|    return source != nullptr && source->kind() == kind_ && project_ != nullptr|    return source != nullptr && project_ != nullptr|plugin/Source/UiLibraryColumnEdit.cpp|layout
+editor-lib-no-drag|    return juce::String(xtEditColumn(kind_).folder);|    return {};|plugin/Source/UiLibraryColumnEdit.cpp|layout
+editor-lib-delete-deaf|    if (onDelete) onDelete(selected());|    if (false) onDelete(selected());|plugin/Source/UiLibraryColumnEdit.cpp|layout
+editor-lib-return-deaf|numbers.size() == 1) beginRename(numbers.front());|numbers.size() == 2) beginRename(numbers.front());|plugin/Source/UiLibraryColumnEdit.cpp|layout
+editor-lib-menu-row-off|    if (e.mods.isPopupMenu() && onMenu) onMenu(row + 1);|    if (e.mods.isPopupMenu() && onMenu) onMenu(row);|plugin/Source/UiLibraryColumnEdit.cpp|layout
+editor-lib-rename-blank|    renamer_.setText(juce::String(r->name), juce::dontSendNotification);|    renamer_.setText({}, juce::dontSendNotification);|plugin/Source/UiLibraryColumnEdit.cpp|layout
+editor-lib-rename-unsaid|    else edited("\"" + name.toStdString() + "\" not taken: " + why);|    else edited({});|plugin/Source/UiLibraryPaneEdit.cpp|layout
+editor-lib-rename-menu-off|    items.addItem(kRenameItem, "Rename", held == std::vector<int> { number });|    items.addItem(kRenameItem, "Rename", false);|plugin/Source/UiLibraryPaneEdit.cpp|layout
+editor-lib-delete-menu-off|    items.addItem(kDeleteItem, "Delete", !held.empty());|    items.addItem(kDeleteItem, "Delete", false);|plugin/Source/UiLibraryPaneEdit.cpp|layout
+editor-lib-menu-delete-none|        else if (item == kDeleteItem) self->remove(safe->kind(), held);|        else if (item == kDeleteItem) self->remove(safe->kind(), {});|plugin/Source/UiLibraryPaneEdit.cpp|layout
+editor-lib-undo-lit|    undo_.setEnabled(project_ != nullptr && project_->edit && project_->edit->edits() > 0);|    undo_.setEnabled(true);|plugin/Source/UiLibraryPaneEdit.cpp|layout
+editor-lib-undo-key-y|    if (key != juce::KeyPress('z', juce::ModifierKeys::commandModifier, 0)) return false;|    if (key != juce::KeyPress('y', juce::ModifierKeys::commandModifier, 0)) return false;|plugin/Source/UiLibraryPaneEdit.cpp|layout
+editor-lib-source-pane-stale|    if (&from != this) from.edited({});|    ;|plugin/Source/UiLibraryPaneEdit.cpp|layout
+editor-lib-edited-patch-plays|    if (!asOpened(project, XtEditKind::patch, number) \|\||    if (false \|\||plugin/Source/PluginLibrary.cpp|layout
+editor-lib-edited-wave-plays|return asOpened(project, XtEditKind::wave, r.wave); };|return r.wave > 0; };|plugin/Source/PluginLibrary.cpp|layout

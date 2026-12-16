@@ -29,15 +29,40 @@ struct LibraryProject {
     std::array<std::vector<LibraryRow>, kXtEditColumns.size()> rows;
     std::vector<std::set<int>> wavesOf;
     uintmax_t waveBytes = 0;                // the project's waves' size, as the Librarian shows it
+    XtEditState opened;                     // the files as the folder holds them (v612: what a double-click plays)
 };
 
 // `folder`'s project as the XT's load holds it, its rows read: refused (and why) with no ROM, for a folder holding no
 // Patch or Wave folder, and for a project the XT's load refuses (XtProjectEdit::open)
 LibraryProject libraryOpen(const juce::File& folder);
+// The rows, the partners and the waves' size read again from the edit model, after an edit (v612)
+void libraryRefresh(LibraryProject& project);
 // A column's rows, and how many hold a file
 const std::vector<LibraryRow>& libraryRows(const LibraryProject& project, XtEditKind kind);
 int libraryFilled(const LibraryProject& project, XtEditKind kind);
 // The other column's numbers a selection of `kind`'s numbers lights: a patch's waves, a wave's players
 std::set<int> libraryPartners(const LibraryProject& project, XtEditKind kind, const std::vector<int>& numbers);
-// The file a patch's number holds in the project's folder, none for an empty number
-std::optional<juce::File> libraryPatchFile(const LibraryProject& project, int number);
+// The file a patch's number holds in the project's folder, none for an empty number; and none (and why) for a patch
+// the folder doesn't hold as the edits left it: its file, or a wave it plays, edited since the folder was read (v612)
+std::optional<juce::File> libraryPatchFile(const LibraryProject& project, int number, std::string* why = nullptr);
+
+// The page's edits (v612; PluginLibraryEdits.cpp), each the model's, the rows read again after it.  A drop (d-22):
+// files of a column of `from` dropped at a number of `into`, over it or before it, in a pane (`from` is `into`) moved
+// and with Option copied, between panes copied and with Option moved (brought, a patch with its waves, then removed
+// from `from`); several at the next numbers in order (XtProjectEdit::putMany, bringMany)
+struct LibraryDrop {
+    XtEditKind kind = XtEditKind::patch;
+    std::vector<int> numbers;
+    int to = 0;
+    XtEditPlace place = XtEditPlace::over;
+    bool option = false;
+};
+bool libraryDrop(LibraryProject& into, LibraryProject& from, const LibraryDrop& drop, std::string* why);
+// The numbers a drop over its number would put a file over: those holding a file, but the dropped files themselves
+std::vector<int> libraryOverwrites(const LibraryProject& into, const LibraryProject& from, const LibraryDrop& drop);
+// Delete: the files at `numbers` gone (XtProjectEdit::removeMany)
+bool libraryRemove(LibraryProject& project, XtEditKind kind, const std::vector<int>& numbers, std::string* why);
+// Rename: XtProjectEdit::rename
+bool libraryRename(LibraryProject& project, XtEditKind kind, int number, const std::string& name, std::string* why);
+// Undo: the last edit taken back, false when there is none
+bool libraryUndo(LibraryProject& project);

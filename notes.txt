@@ -762,6 +762,19 @@ xt_cosm's check out of XtCosm.cpp v675 (2026-12-07, on claude/v665-cleanup; the 
   (1196 planted, 0 missed, 0 errors) and vc2-mode fast-forwarded to v674 (09a5f34), the tree verify.sh passed at
   v674. The kit's hooks patched on the way, on the user's word: KWB-169 (lesson-checks, a moved line hit twice) and
   KWB-170 (code-shape, template-law, once-only: moved code cut into parts stands), workflow-bugs.md.
+The LIBRARY page's edits, v612 (2026-12-15, on claude/librarian after the v704 merge 2794eea; the user's "Yes, start
+  v612"; research/LIBRARIAN_PLAN.md step 5's second part; research/UI_DESIGN.md {#library-page}'s Editing and
+  HARDWARE_FIRMWARE.md {#library-edits}): drag and drop by d-22 (within a pane a drag moves and Option copies, between
+  panes a drag copies, a patch with its waves, and Option moves; a drop over held rows asks first, between rows
+  inserts; a column takes only its own kind), Delete, Rename by Return or the row's menu, Undo (its button and Cmd-Z),
+  Select All (the list's Cmd-A), a refusal said on the title line; a double-click on a patch edited since its project
+  was read, or whose waves were, says "edited: plays once saved" (Save is v613). The model's edits of several files at
+  once (XtProjectEdit::putMany, bringMany, removeMany), each one edit for Undo and refused whole, against the oracle's
+  own in xt_files (a many row; a fixed sweep for a refusal partway and Undo of a whole drop). Check: xt_files' edits
+  lines 0 unlike the oracle (fcheck's baseline moved for those twelve lines alone); VSynthEmuEditorTest's
+  EditorLibraryEditTest.cpp, 8372 of 8372. Plants: 42 editor-lib- caught (23 new; edited-wave-plays caught once a
+  check edited a wave); 31 files plants (9 new) caught after the sweep (undo-whole and refused-kept missed before it).
+  mutate_tone and every mutate_vc2 list --changed HEAD none. verify.sh clean (fcheck as baseline; A/B 4/4 identical; every plugintest bit-identical; the editor 8372/8372; project 121/121; midi 62/62; patch apply 0 failed; mutlist images 15/15; release notes 0 misses; auval 767 and 1333). Not pushed.
 The LIBRARY page, to list, select and play, v611 (2026-12-15, on claude/librarian after v705; the user's "Yes,
   start v611"; research/LIBRARIAN_PLAN.md step 5's first part; research/UI_DESIGN.md and HARDWARE_FIRMWARE.md
   {#library-page}): the instrument's seventh page, two panes (kLibraryPanes, d-21) made by index, each a project

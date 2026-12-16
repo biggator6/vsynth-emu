@@ -75,7 +75,8 @@ bool xtEditSayable(char c) {
     return c >= kFirstShown && c <= kLastShown && kNotInAFileName.find(c) == std::string_view::npos;
 }
 
-bool XtProjectEdit::land(XtEditState next, XtEditKind kind, XtEditLanding landing, std::string* why) {
+bool XtProjectEdit::land(XtEditState next, XtEditKind kind, XtEditLanding landing, std::string* why,
+                         std::map<int, int>* moved) {
     Column& column = next.*xtEditColumn(kind).files;
     const int to = landing.to;
     if (to < 1 || to > static_cast<int>(column.size())) return fail(why, "a number past the column");
@@ -86,20 +87,25 @@ bool XtProjectEdit::land(XtEditState next, XtEditKind kind, XtEditLanding landin
     }
     columnFileAt(column, to) = std::move(landing.file);
     if (kind == XtEditKind::wave && !renumber(next.patches, landing.moved, why)) return false;
+    if (moved) *moved = landing.moved;
     commit(std::move(next));
     return true;
 }
 
 bool XtProjectEdit::put(XtEditKind kind, int from, int to, XtEditPlace place, bool move, std::string* why) {
-    const XtEditFile* file = at(kind, from);
+    return putTracked({ kind, from, to, place, move }, nullptr, why);
+}
+
+bool XtProjectEdit::putTracked(const Put& p, std::map<int, int>* moved, std::string* why) {
+    const XtEditFile* file = at(p.kind, p.from);
     if (!file) return fail(why, "no file at that number");
-    XtEditLanding landing { *file, to, place, {} };
+    XtEditLanding landing { *file, p.to, p.place, {} };
     XtEditState next = now;
-    if (move) {
-        columnFileAt(next.*xtEditColumn(kind).files, from).reset();
-        landing.moved[from] = to;
+    if (p.move) {
+        columnFileAt(next.*xtEditColumn(p.kind).files, p.from).reset();
+        landing.moved[p.from] = p.to;
     }
-    return land(std::move(next), kind, std::move(landing), why);
+    return land(std::move(next), p.kind, std::move(landing), why, moved);
 }
 
 bool XtProjectEdit::bring(const XtProjectEdit& other, XtEditKind kind, int from, int to, XtEditPlace place,

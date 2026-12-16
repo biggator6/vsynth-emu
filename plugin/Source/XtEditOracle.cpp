@@ -133,22 +133,30 @@ void XtEditOracle::commit(State next) {
     now = std::move(next);
 }
 
+std::optional<int> XtEditOracle::fileAt(const State& state, XtEditKind kind, int number) {
+    const Column& column = state.*columnOf(kind);
+    return numberInColumn(column, number) ? column[static_cast<size_t>(number - 1)] : std::nullopt;
+}
+
 bool XtEditOracle::put(XtEditKind kind, int from, const XtEditDrop& drop, bool move) {
     State next = now;
-    Column& column = next.*columnOf(kind);
-    if (!numberInColumn(column, from) || !column[static_cast<size_t>(from - 1)]) return false;
-    int file = *column[static_cast<size_t>(from - 1)];
+    if (!putIn(next, kind, from, drop, move)) return false;
+    commit(std::move(next));
+    return true;
+}
+
+bool XtEditOracle::putIn(State& next, XtEditKind kind, int from, const XtEditDrop& drop, bool move) {
+    auto file = fileAt(next, kind, from);
+    if (!file) return false;
     if (move) {
-        column[static_cast<size_t>(from - 1)].reset();
+        (next.*columnOf(kind))[static_cast<size_t>(from - 1)].reset();
     } else {
-        XtEditOracleFile copy = next.files[static_cast<size_t>(file)];
+        XtEditOracleFile copy = next.files[static_cast<size_t>(*file)];
         copy.opened.reset();
         file = static_cast<int>(next.files.size());
         next.files.push_back(std::move(copy));
     }
-    if (!land(next, kind, file, drop)) return false;
-    commit(std::move(next));
-    return true;
+    return land(next, kind, *file, drop);
 }
 
 bool XtEditOracle::remove(XtEditKind kind, int number) {
@@ -173,19 +181,24 @@ bool XtEditOracle::rename(XtEditKind kind, int number, const std::string& name) 
 
 bool XtEditOracle::bring(const XtEditOracle& other, XtEditKind kind, int from, const XtEditDrop& drop,
                          const XtProjectEdit& model) {
-    const Column& theirs = other.now.*columnOf(kind);
-    if (!numberInColumn(theirs, from) || !theirs[static_cast<size_t>(from - 1)]) return false;
     State next = now;
-    XtEditOracleFile brought = other.now.files[static_cast<size_t>(*theirs[static_cast<size_t>(from - 1)])];
+    if (!bringIn(next, other, kind, from, drop, model)) return false;
+    commit(std::move(next));
+    return true;
+}
+
+bool XtEditOracle::bringIn(State& next, const XtEditOracle& other, XtEditKind kind, int from, const XtEditDrop& drop,
+                           const XtProjectEdit& model) {
+    const auto theirs = fileAt(other.now, kind, from);
+    if (!theirs) return false;
+    XtEditOracleFile brought = other.now.files[static_cast<size_t>(*theirs)];
     const std::vector<XtEditOracleRef> theirRefs = std::move(brought.refs);
     brought.refs.clear();
     brought.opened.reset();
     const int file = static_cast<int>(next.files.size());
     next.files.push_back(std::move(brought));
     if (!land(next, kind, file, drop)) return false;
-    if (kind == XtEditKind::patch && !bringWaves(next, file, other, theirRefs, model.at(kind, drop.to))) return false;
-    commit(std::move(next));
-    return true;
+    return kind != XtEditKind::patch || bringWaves(next, file, other, theirRefs, model.at(kind, drop.to));
 }
 
 bool XtEditOracle::bringWaves(State& next, int file, const XtEditOracle& other,

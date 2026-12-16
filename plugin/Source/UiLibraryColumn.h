@@ -5,13 +5,18 @@
 // (the V-Synth Librarian's marks, its manual 3-1); over it the column's name and how many numbers hold a file.  A
 // click selects, Shift a run, Cmd one more or one less; a selection is said (onSelect), and the pane lights its partners
 // in the other column (light).  A double-click is said too (onDouble).  It scrolls by itself (d-19).
+// Its edits (v612; UiLibraryColumnEdit.cpp): a selection dragged (the ListBox's drag, to the page's container) and a
+// drop on a column of its kind (a DragAndDropTarget: on a row over it, at a row's top or bottom edge before it or the
+// next, drawn while the drag is over it), Delete and Return (the ListBox's keys), Cmd-A (the ListBox's, selecting
+// every row), a menu on a row; each said to the pane, which makes it.  Rename's editor over the row's name.
 #include "PluginLibrary.h"
 #include <juce_gui_basics/juce_gui_basics.h>
 #include <functional>
+#include <optional>
 #include <set>
 #include <vector>
 
-class LibraryColumn : public juce::Component, private juce::ListBoxModel {
+class LibraryColumn : public juce::Component, public juce::DragAndDropTarget, private juce::ListBoxModel {
 public:
     explicit LibraryColumn(XtEditKind kind);
     ~LibraryColumn() override;
@@ -31,23 +36,51 @@ public:
     const LibraryRow* rowOf(int number) const;
     juce::ListBox& list() { return list_; }
 
+    // Where a drop at `y` (this column's) lands: the number, over its file or before it; none off the rows
+    struct DropPoint {
+        int number = 0;
+        XtEditPlace place = XtEditPlace::over;
+    };
+    std::optional<DropPoint> dropAt(int y) const;
+    const std::optional<DropPoint>& hovered() const { return hover_; }
+    // Rename's editor over a number's row, its name in it, focused; and the editor
+    void beginRename(int number);
+    juce::TextEditor& renamer() { return renamer_; }
+
     std::function<void(XtEditKind, const std::vector<int>&)> onSelect;
     std::function<void(int number)> onDouble;
+    std::function<void(LibraryColumn& source, DropPoint, bool option)> onDrop;
+    std::function<void(const std::vector<int>&)> onDelete;
+    std::function<void(int number, const juce::String& name)> onRename;
+    std::function<void(int number)> onMenu;
 
     static constexpr int kRowH = 18, kHeadH = 20;
     // Where a row draws its played mark and its number: the mark's middle, the number from its left
     static constexpr int kMarkX = 8, kNumberX = 16, kNumberW = 30;
     void paint(juce::Graphics&) override;
+    void paintOverChildren(juce::Graphics&) override;
     void resized() override;
+    bool isInterestedInDragSource(const SourceDetails&) override;
+    void itemDragMove(const SourceDetails&) override;
+    void itemDragExit(const SourceDetails&) override;
+    void itemDropped(const SourceDetails&) override;
 
 private:
     int getNumRows() override;
     void paintListBoxItem(int row, juce::Graphics&, int width, int height, bool selected) override;
     void selectedRowsChanged(int lastRowSelected) override;
+    void listBoxItemClicked(int row, const juce::MouseEvent&) override;
     void listBoxItemDoubleClicked(int row, const juce::MouseEvent&) override;
+    juce::var getDragSourceDescription(const juce::SparseSet<int>& rows) override;
+    void deleteKeyPressed(int lastRowSelected) override;
+    void returnKeyPressed(int lastRowSelected) override;
+    void endRename();
     XtEditKind kind_;
     const LibraryProject* project_ = nullptr;
     std::set<int> lit_;
     bool quiet_ = false;   // a selection changed by the pane, not the user's: unsaid
+    std::optional<DropPoint> hover_;
+    juce::TextEditor renamer_;
+    int renaming_ = 0;     // the number Rename's editor is over, 0 for none
     juce::ListBox list_;
 };

@@ -232,7 +232,7 @@ editput-room-moved|        moved[n - 1] = n;|        ;|editput
 editput-renumber-value|                values.push_back({ xtOscId(ref.osc, kXtOscWaveAt), to->second, ref.zone });|                values.push_back({ xtOscId(ref.osc, kXtOscWaveAt), ref.wave, ref.zone });|editput
 editput-sayable|    return c >= kFirstShown && c <= kLastShown && kNotInAFileName.find(c) == std::string_view::npos;|    return c >= kFirstShown && c <= kLastShown;|editput
 editput-link|    return xtCaselessSame(std::filesystem::path(rest).extension().string(), std::string(kLinkExtension));|    return false;|editput
-editput-move-map|        landing.moved[from] = to;|        ;|editput
+editput-move-map|        landing.moved[p.from] = p.to;|        ;|editput
 editput-bring-over|    if (place == XtEditPlace::over) std::erase_if(|    if (false) std::erase_if(|editput
 editput-name-roundtrip|    if (xtLoadedName(newName) != name) return fail(|    if (false) return fail(|editput
 editput-rename-store|        if (!rewrite(renamed, xtPatchNameSets(name), why)) return false;|        if (false) return false;|editput
@@ -263,3 +263,14 @@ projectnames-caseless-half|    return !xtCaselessBefore(a, b) && !xtCaselessBefo
 waveload-loader-for-wav|std::optional<uint32_t>(at->at)|std::optional<uint32_t>(kWavLoader)|waveload
 waveload-taken-one|    if (ran && static_cast<int32_t>(loaded) >= kLoadedFrom) return true;|    if (ran && loaded == 1u) return true;|waveload
 waveload-vpw-third|{ kPathAt, key, kLoaderThird }|{ kPathAt, key, 1u }|waveload
+# v612: several files at once, one edit for Undo (XtProjectEditMany.cpp; the moved map handed out of a put,
+# XtProjectEditPut.cpp), each caught by xt_files' project edits lines' many row
+editmany-next-number|        const int at = to + static_cast<int>(k);|        const int at = to;|editmany
+editmany-over-still|        if (place == XtEditPlace::over && std::find(still, left.end(), at) != left.end()) {|        if (false) {|editmany
+editmany-follow-moved|m != moved.end()) *later = m->second;|m != moved.end()) *later = m->first;|editmany
+editmany-undo-whole|        if (before.size() > start + 1) before.resize(start + 1);|        if (false) before.resize(start + 1);|editmany
+editmany-refused-kept|    if (before.size() > start) now = before[start];|    if (false) now = before[start];|editmany
+editmany-twice|    if (std::set<int>(numbers.begin(), numbers.end()).size() != numbers.size()) return fail(why, "a number twice");|    if (false) return fail(why, "a number twice");|editmany
+editmany-bring-one-number|from[k], to + static_cast<int>(k), place, why|from[k], to, place, why|editmany
+editmany-remove-first|        if (!remove(kind, number, why)) return asOne(start, false);|        if (number == numbers.front() && !remove(kind, number, why)) return asOne(start, false);|editmany
+editput-moved-unsaid|    if (moved) *moved = landing.moved;|    ;|editput

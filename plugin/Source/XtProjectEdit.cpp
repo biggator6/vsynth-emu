@@ -10,12 +10,6 @@ namespace {
 // the file is kept and still has no number (xtSlotOfName gives none for it)
 constexpr char kKeptMark = '_';
 
-// Whether two states' files at a number are one: none in both, or the same name and the same bytes
-bool sameFile(const std::optional<XtEditFile>& a, const std::optional<XtEditFile>& b) {
-    if (!a || !b) return !a && !b;
-    return a->rest == b->rest && a->bytes == b->bytes;
-}
-
 // The file `name` of `folder`, read whole
 XtEditFile fileOf(const XtProjectSource& source, const std::string& folder, const std::string& name) {
     XtEditFile file;
@@ -49,6 +43,11 @@ std::string xtEditFileName(int number, const XtEditFile& file) {
 
 std::shared_ptr<const std::vector<uint8_t>> xtEditBytes(std::vector<uint8_t> bytes) {
     return std::make_shared<const std::vector<uint8_t>>(std::move(bytes));
+}
+
+bool xtEditSameFile(const std::optional<XtEditFile>& a, const std::optional<XtEditFile>& b) {
+    if (!a || !b) return !a && !b;
+    return a->rest == b->rest && a->bytes == b->bytes;
 }
 
 std::optional<XtProjectEdit> XtProjectEdit::open(const XtProjectSource& source, std::string* why) {
@@ -127,7 +126,7 @@ void XtProjectEdit::commit(XtEditState next) {
         if (!kept.shadows) continue;
         const auto column = std::ranges::find(kXtEditColumns, kept.folder, &XtEditColumn::folder);
         const auto at = static_cast<size_t>(*kept.shadows - 1);
-        if (sameFile((now.*column->files)[at], (next.*column->files)[at])) continue;
+        if (xtEditSameFile((now.*column->files)[at], (next.*column->files)[at])) continue;
         kept.name.insert(kept.name.begin(), kKeptMark);
         kept.shadows.reset();
     }

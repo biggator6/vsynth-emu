@@ -59,11 +59,32 @@ struct XtEditRun {
 // Where a file goes: a held number half the time (so that a file is put over one, or the files move up), any number
 // of the column else; over or before
 XtEditDrop xtEditDrawDrop(XtEditRun& r, XtEditKind kind);
-// The model took an edit (`took`) as the oracle did (`expected`) or not: one that took it alone has it undone
-void xtEditAgree(XtEditRun& r, bool took, bool expected);
+// The model took an edit (`took`) as the oracle did (`expected`) or not: one that took it alone has it undone; whether
+// both took it
+bool xtEditAgree(XtEditRun& r, bool took, bool expected);
+// An edit at a drawn drop, by the oracle (`expected`, its edit at the drop) and then the model (`took`), judged by
+// xtEditAgree
+template <class Expected, class Took>
+bool xtEditAtDrop(XtEditRun& r, XtEditKind kind, Expected expected, Took took) {
+    const XtEditDrop drop = xtEditDrawDrop(r, kind);
+    const bool fromOracle = expected(drop);
+    return xtEditAgree(r, took(drop), fromOracle);
+}
 // Import Wave (v610, XtProjectImportWaveCheck.cpp): a drawn file imported at a drawn number by the model, and by the
 // oracle where rom.2's load takes the file
 bool xtImportEdit(XtEditRun& r);
+// A drawn column, the patches' or the waves'
+XtEditKind xtEditDrawColumn(XtEditRun& r);
+// The numbers of `kind`'s column `edit` holds a file at, in order
+std::vector<int> xtEditHeld(const XtProjectEdit& edit, XtEditKind kind);
+// Several files at once (v612, XtProjectEditManyCheck.cpp): two to four held numbers of a drawn column, in order,
+// moved, copied, brought from the other project or removed by the model and by the oracle
+bool xtManyEdit(XtEditRun& r);
+// The many edits' Undo and a refusal partway, on fixed numbers, as the draws seldom reach them (v612): the first,
+// second and fourth held patches moved over the number below the fourth, refused by both at the second put, the first
+// put's move gone with it; then the first two copied before the first, one edit on both, undone once on each; each
+// compared.  How many of the two came out as they should (refused, taken)
+int xtManySweep(XtEditRun& r);
 // The import files' line (v610): each test file alone in a project as the model names it, loaded by rom.2, against
 // the model's import of it; the files and their verdicts, how many came out wrong added to `wrong`
 std::vector<XtImportFile> xtImportFiles(const std::string& rom, int& wrong);
