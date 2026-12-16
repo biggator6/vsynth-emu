@@ -151,6 +151,10 @@ the ones beside the ROM (`analysis/projects/Emu_test.prj`, 263 patches, 88 waves
    its own version.
 6. **The merge into vc2-mode**: the whole tone list, the VC-2 lists the changes reach, `verify.sh --full`; landed and
    pushed on the user's word.
+   **Merged 2026-12-16** (the user's "Yes, run and merge"; notes.txt, v613's entry): a fast-forward of vc2-mode from
+   d2ab721, after the whole tone list (1200 caught) and the VC-2 lists the changes reach, whole (`--patch` 59,
+   `--waves` 198, `--sets` 1052 caught), none missed. `verify.sh --full` is left for the push (the user's "Yes,
+   both"), which waits for the user's word.
 
 About 7 to 10 versions in all. Steps 2 and 3 depend on how much of the firmware's work area a harness has to load
 before the routines run; if a whole project's load can't run, the routine's rule is ported and checked case by case

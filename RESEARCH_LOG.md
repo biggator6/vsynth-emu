@@ -4939,3 +4939,9 @@ Round-2 recordings.  First build-out after that: real-time granular port
   wrote its waves into. A copy of the browsed patch, named the same, now tells following by id from following by
   name. One kit refusal was wrong: code-shape counted one assignment from a braced initializer as three statements
   (workflow-bugs.md).
+- The merge into vc2-mode (2026-12-16, the plan's step 6): a fast-forward, as vc2-mode had not moved from where the
+  branch started. The whole tone list took 91 minutes, 10 at a time; the three VC-2 lists the changes reach took 2,
+  3 and 6 minutes once run 10 at a time, where their runner's own default is 6. I had guessed half an hour for
+  `--sets` alone from the tone list's rate, and the user took its reached plants only on that guess; it took 6
+  minutes whole, so it ran whole after all. Every plant caught. A guess at a list's time should come from that
+  list's last run, so each run's time now goes in its record.

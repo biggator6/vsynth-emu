@@ -203,7 +203,9 @@ Moved here as they stood from CLAUDE.md (2026-11-23, the user's "Yes, all five")
 ## What to run when
 From 2026-11-23 (CLAUDE.md, "Each version"; the user's "Yes, all five"): where a line below names a `mutate_vc2.py`
 list or `mutate_tone.py` for a file changed, a version runs it with `--changed <rev>`, the plants whose planted file or
-list line differs from the version before's; the whole lists run before a merge into vc2-mode or master. The other
+list line differs from the version before's; the whole lists run before a merge into vc2-mode or master (the VC-2
+lists 6 at a time unless `JOBS` says more; at `JOBS=10`, 2026-12-16, `--sets`' 1052 plants took 6 minutes, `--waves`'
+198 3 and `--patch`'s 59 2, the whole tone list 91 at its own 10). The other
 runners (`mutate_panel.py` by name, `mutate_files.py`, `mutate_fx.py`, `mutate_arp.py`, `mutate_msm.py`,
 `mutate_enc.py`) run as each line says.
 - While working: the harness of the code you changed, at a few hundred cases (`xt_tone` at 300

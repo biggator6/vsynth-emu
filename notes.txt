@@ -782,6 +782,17 @@ The LIBRARY page's project actions, v613 (2026-12-16, on claude/librarian after 
   plugintest bit-identical; the editor 8404/8404; project 121/121; midi 62/62; patch apply 0 failed; mutlist images
   15/15; release notes 0 misses; auval 767 and 1333). [gap] a pane's unsaved edits go with the plugin instance (they
   aren't in the session). [deferred] a wave's preview on the page. Not pushed.
+  Merged into vc2-mode 2026-12-16 on the user's "Yes, run and merge" (research/LIBRARIAN_PLAN.md step 6), with v604
+  to v612, v701 to v705 and this note: vc2-mode had not moved from the branch's start, d2ab721, so a fast-forward,
+  and the gates on 9862696 are the merged tree's. The whole tone list (mutate_tone.py: planted 1200, missed 0, errors
+  0; 91 minutes, 10 at a time); the VC-2 lists the changes reach, whole and 10 at a time (JOBS=10, the user's "Yes,
+  both"; mutlist's own default is 6): --patch (XtPatchStore.cpp) 59, --waves (Vc2BootFiles, Vc2WaveSets and their
+  lines) 198, --sets (Vc2SetOscKinds, Vc2WaveSets, Vc2WaveStore) 1052, each missed 0, errors 0, in 2, 3 and 6
+  minutes. --sets ran first with its 245 reached plants alone (the user's "and option 3 as well", taken on my guess
+  of half an hour for the whole list), 245 caught; the whole list then ran, as it took 6 minutes. No other VC-2 list
+  has a plant the changes reach. verify.sh --full is left for the push (the user's "Yes, both"): the merged tree is
+  9862696's, where verify.sh passed. vc2-mode fast-forwarded from d2ab721 to this note's commit (git fetch .
+  claude/librarian:vc2-mode, no checkout). Not pushed; master and GitHub's master stay 98e7aad.
 The LIBRARY page's edits, v612 (2026-12-15, on claude/librarian after the v704 merge 2794eea; the user's "Yes, start
   v612"; research/LIBRARIAN_PLAN.md step 5's second part; research/UI_DESIGN.md {#library-page}'s Editing and
   HARDWARE_FIRMWARE.md {#library-edits}): drag and drop by d-22 (within a pane a drag moves and Option copies, between
