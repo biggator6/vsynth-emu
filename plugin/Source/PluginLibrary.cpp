@@ -1,8 +1,14 @@
 // A project as the LIBRARY page lists it (PluginLibrary.h; v611)
 #include "PluginLibrary.h"
+#include "PluginProcessor.h"
 #include "PluginProject.h"
 #include "XtFirmware.h"
 #include <algorithm>
+
+LibraryProjects& VSynthEmuProcessor::library() {
+    if (!library_) library_ = std::make_unique<LibraryProjects>();
+    return *library_;
+}
 
 namespace {
 

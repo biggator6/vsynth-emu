@@ -128,7 +128,7 @@ editor-colour-vc2-drawing|    return { area, osc_, face(), Look::blockColour(*th
 # The patch box's project (v601, moved with the box out of UiHeader.cpp with the three above): the arrows' steps, greys and
 # what follows the session's patch, and a project's patches by slot with a hidden file passed over.
 editor-d-box-step|const int to = *project_.at + by;|const int to = *project_.at - by;|plugin/Source/UiPatchBox.cpp|layout
-editor-d-box-unfollowed|    if (file == browsed_ && (file != juce::File() \|\| bankThere)) return;|    if (true) return;|plugin/Source/UiPatchBox.cpp|layout
+editor-d-box-unfollowed|    if (file == browsed_ && saves == saves_ && (file != juce::File() \|\| bankThere)) return;|    if (true) return;|plugin/Source/UiPatchBox.cpp|layout
 editor-d-box-prev-grey|prev_.setEnabled(listed && at > 0);|prev_.setEnabled(listed);|plugin/Source/UiPatchBox.cpp|layout
 editor-d-box-next-grey|next_.setEnabled(listed && at + 1 < count);|next_.setEnabled(listed);|plugin/Source/UiPatchBox.cpp|layout
 editor-d-box-where|projectName(project_) + ", " + juce::String(at + 1)|projectName(project_) + ", " + juce::String(at)|plugin/Source/UiPatchBox.cpp|layout
@@ -956,13 +956,13 @@ editor-lib-patch-partners-first|            if (const auto* waves = ofPatch(numb
 editor-lib-wave-partners-off|            if (project.wavesOf[at].contains(number)) lit.insert(static_cast<int>(at) + 1);|            if (project.wavesOf[at].contains(number)) lit.insert(static_cast<int>(at));|plugin/Source/PluginLibrary.cpp|layout
 editor-lib-other-kept|        c->clearSelection();\n        c->light(project_|        c->light(project_|plugin/Source/UiLibraryPane.cpp|layout
 editor-lib-own-lit|            c->light({});\n            continue;|            continue;|plugin/Source/UiLibraryPane.cpp|layout
-editor-lib-panes-together|                if (other != chosen) panes_[static_cast<size_t>(other)]->clearSelection();|                ;|plugin/Source/UiLibraryPage.cpp|layout
+editor-lib-panes-together|                other.clearSelection();|                (void) other;|plugin/Source/UiLibraryPage.cpp|layout
 editor-lib-double-unheard|    column(XtEditKind::patch).onDouble = [this](int number) { play(number); };|    ;|plugin/Source/UiLibraryPane.cpp|layout
 editor-lib-play-next|project.edit->at(XtEditKind::patch, number) : nullptr;|project.edit->at(XtEditKind::patch, number + 1) : nullptr;|plugin/Source/PluginLibrary.cpp|layout
 editor-lib-folder-unkept|    processor_.apvts.state.setProperty(libraryPaneKey(pane_), folder.getFullPathName(), nullptr);|    ;|plugin/Source/UiLibraryPane.cpp|layout
 editor-lib-home-factory|    return browsed.existsAsFile() ? projectOf(browsed, m.extension).project : factoryProject(PluginMode::vsynth);|    return factoryProject(PluginMode::vsynth);|plugin/Source/UiLibraryPage.cpp|layout
 editor-lib-any-folder|    if (!folder.getChildFile("Patch").isDirectory() && !folder.getChildFile("Wave").isDirectory()) {|    if (false) {|plugin/Source/PluginLibrary.cpp|layout
-editor-lib-refusal-plain|    if (!project_->edit) return { project_->folder.getFileName() + ": " + juce::String(project_->why), Look::warning };|    if (!project_->edit) return { project_->folder.getFileName() + ": " + juce::String(project_->why), Look::muted };|plugin/Source/UiLibraryPane.cpp|layout
+editor-lib-refusal-plain|    if (!project_->edit) return { name + ": " + juce::String(project_->why), Look::warning };|    if (!project_->edit) return { name + ": " + juce::String(project_->why), Look::muted };|plugin/Source/UiLibraryPane.cpp|layout
 # v612: the LIBRARY page's edits (PluginLibraryEdits.cpp, UiLibraryColumnEdit.cpp, UiLibraryPaneEdit.cpp, the play
 # rule in PluginLibrary.cpp), each caught by VSynthEmuEditorTest's EditorLibraryEditTest.cpp
 editor-lib-drop-copies|!drop.option, why));|drop.option, why));|plugin/Source/PluginLibraryEdits.cpp|layout
@@ -983,8 +983,30 @@ editor-lib-rename-unsaid|    else edited("\"" + name.toStdString() + "\" not tak
 editor-lib-rename-menu-off|    items.addItem(kRenameItem, "Rename", held == std::vector<int> { number });|    items.addItem(kRenameItem, "Rename", false);|plugin/Source/UiLibraryPaneEdit.cpp|layout
 editor-lib-delete-menu-off|    items.addItem(kDeleteItem, "Delete", !held.empty());|    items.addItem(kDeleteItem, "Delete", false);|plugin/Source/UiLibraryPaneEdit.cpp|layout
 editor-lib-menu-delete-none|        else if (item == kDeleteItem) self->remove(safe->kind(), held);|        else if (item == kDeleteItem) self->remove(safe->kind(), {});|plugin/Source/UiLibraryPaneEdit.cpp|layout
-editor-lib-undo-lit|    undo_.setEnabled(project_ != nullptr && project_->edit && project_->edit->edits() > 0);|    undo_.setEnabled(true);|plugin/Source/UiLibraryPaneEdit.cpp|layout
+editor-lib-undo-lit|    return opened(p) && p->edit->edits() > 0;|    return opened(p);|plugin/Source/UiLibraryPaneFile.cpp|layout
 editor-lib-undo-key-y|    if (key != juce::KeyPress('z', juce::ModifierKeys::commandModifier, 0)) return false;|    if (key != juce::KeyPress('y', juce::ModifierKeys::commandModifier, 0)) return false;|plugin/Source/UiLibraryPaneEdit.cpp|layout
 editor-lib-source-pane-stale|    if (&from != this) from.edited({});|    ;|plugin/Source/UiLibraryPaneEdit.cpp|layout
 editor-lib-edited-patch-plays|    if (!asOpened(project, XtEditKind::patch, number) \|\||    if (false \|\||plugin/Source/PluginLibrary.cpp|layout
 editor-lib-edited-wave-plays|return asOpened(project, XtEditKind::wave, r.wave); };|return r.wave > 0; };|plugin/Source/PluginLibrary.cpp|layout
+editor-lib-mark|    if (libraryEdited(*project_)) marks.add("edited");|    ;|plugin/Source/UiLibraryPane.cpp|layout
+editor-lib-kept-shown|    edited({});   // v613: the project an earlier window held shown|    ;   // v613: the project an earlier window held shown|plugin/Source/UiLibraryPane.cpp|layout
+editor-lib-save-opened|    if (!xtProjectSave(*project.edit, folderPath(project.folder), why)) return false;|    if (!xtProjectSave(*project.edit, folderPath(project.folder), why)) return false; return true;|plugin/Source/PluginLibraryFile.cpp|layout
+editor-lib-save-read-only|    if (project.readOnly) return fail(why,|    if (false) return fail(why,|plugin/Source/PluginLibraryFile.cpp|layout
+editor-lib-save-lit|        { "Save", 46, &LibraryPane::save, savable },|        { "Save", 46, &LibraryPane::save, opened },|plugin/Source/UiLibraryPaneFile.cpp|layout
+editor-lib-saveas-read-only|    project.readOnly = false;|    ;|plugin/Source/PluginLibraryFile.cpp|layout
+editor-lib-saveas-key|        if (took) session.setProperty(|        if (false) session.setProperty(|plugin/Source/UiLibraryPaneFile.cpp|layout
+editor-lib-follow|    if (followed != browsed) processor.apvts.state.setProperty(|    if (false) processor.apvts.state.setProperty(|plugin/Source/PluginLibraryFile.cpp|layout
+editor-lib-follow-by-name|return f && f->id == file->id; });|return f && f->rest == file->rest; });|plugin/Source/PluginLibraryFile.cpp|layout
+editor-lib-follow-unsaved|    if (took) libraryAfterSave(processor_, *project_, was);|    ;|plugin/Source/UiLibraryPaneFile.cpp|layout
+editor-lib-saves-count|    ++processor.library().saves;|    ;|plugin/Source/PluginLibraryFile.cpp|layout
+editor-lib-box-relist|if (file == browsed_ && saves == saves_ && (|if (file == browsed_ && (|plugin/Source/UiPatchBox.cpp|layout
+editor-lib-other-pane-untold|    if (took && onSaved) onSaved(project_->folder);|    ;|plugin/Source/UiLibraryPaneFile.cpp|layout
+editor-lib-other-pane-unread|    if (!libraryEdited(*project_)) open(folder);|    if (false) open(folder);|plugin/Source/UiLibraryPaneFile.cpp|layout
+editor-lib-other-pane-unsaid|    else say("its folder was saved from the other pane: Open... it again to see that");|    else say(std::string());|plugin/Source/UiLibraryPaneFile.cpp|layout
+editor-lib-question|!libraryEdited(*project_)) {|false) {|plugin/Source/UiLibraryPaneFile.cpp|layout
+editor-lib-new-key|        processor_.apvts.state.setProperty(libraryPaneKey(pane_), juce::String(), nullptr);|        ;|plugin/Source/UiLibraryPaneFile.cpp|layout
+editor-lib-clean-unread|    if (!project.edit->clean(options, why)) return false;|    if (!project.edit->clean(options, why)) return false; return true;|plugin/Source/PluginLibraryFile.cpp|layout
+editor-lib-import-from|selected.empty() ? 1 : selected.front()|1|plugin/Source/UiLibraryPaneFile.cpp|layout
+editor-lib-import-next|        while (to <= kXtProjectWaves && at(XtEditKind::wave, to) != nullptr) ++to;|        ;|plugin/Source/XtProjectEditMany.cpp|layout
+editor-lib-import-whole|        if (why) *why = file.fileName + ": " + *why;   // which of the files|        return true;|plugin/Source/XtProjectEditMany.cpp|layout
+editor-lib-import-unnamed|        if (why) *why = file.fileName + ": " + *why;   // which of the files|        ;|plugin/Source/XtProjectEditMany.cpp|layout

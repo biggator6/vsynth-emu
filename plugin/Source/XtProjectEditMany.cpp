@@ -54,6 +54,23 @@ bool XtProjectEdit::bringMany(const XtProjectEdit& other, XtEditKind kind, const
     return asOne(start, true);
 }
 
+bool XtProjectEdit::importMany(const std::vector<Import>& files, int from, std::string* why) {
+    if (files.empty()) return fail(why, "no files");
+    const size_t start = before.size();
+    int to = std::max(from, 1);
+    for (const Import& file : files) {
+        while (to <= kXtProjectWaves && at(XtEditKind::wave, to) != nullptr) ++to;
+        if (to > kXtProjectWaves) {
+            fail(why, ("no empty wave number left for " + file.fileName).c_str());
+            return asOne(start, false);
+        }
+        if (importWave(file.bytes, file.fileName, to, XtEditPlace::over, why)) continue;
+        if (why) *why = file.fileName + ": " + *why;   // which of the files
+        return asOne(start, false);
+    }
+    return asOne(start, true);
+}
+
 bool XtProjectEdit::removeMany(XtEditKind kind, const std::vector<int>& numbers, std::string* why) {
     if (!eachOnce(numbers, why)) return false;
     const size_t start = before.size();

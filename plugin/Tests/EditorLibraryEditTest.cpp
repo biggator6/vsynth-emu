@@ -11,8 +11,9 @@ namespace {
 using Mods = juce::ModifierKeys;
 const Mods kCmd { Mods::commandModifier }, kMenu { Mods::rightButtonModifier }, kOption { Mods::altModifier };
 constexpr XtEditKind kPatch = XtEditKind::patch, kWave = XtEditKind::wave;
+} // namespace
 
-// A row's name, none for an empty number
+// The helpers the page's checks share (EditorLibraryTest.h; v613: out of this file's own, for the file checks')
 std::string nameAt(LibraryPane& pane, XtEditKind kind, int number) {
     const LibraryRow* r = pane.column(kind).rowOf(number);
     return r != nullptr && r->filled ? r->name : std::string();
@@ -60,6 +61,7 @@ bool dropOn(LibraryColumn& target, LibraryColumn& source, int number, XtEditPlac
     return drawn;
 }
 
+namespace {
 const juce::KeyPress kUndoKey { 'z', kCmd, 0 };
 
 // Within a pane a drag moves and Option copies; a drop on a held row asks first, and No leaves it
@@ -69,19 +71,19 @@ void moveChecks(SynthEditor& ed, LibraryPane& a, TestChecks& check) {
     check(pressRow(ed, patches, 3, {}) && !dropOn(a.column(kWave), patches, 900, XtEditPlace::over, false),
           "the wave column should take no patch's drag");
     check(pressRow(ed, patches, 3, {}) && dropOn(patches, patches, 511, XtEditPlace::over, false)
-              && nameAt(a, kPatch, 511) == third && nameAt(a, kPatch, 3).empty() && a.undoButton().isEnabled(),
+              && nameAt(a, kPatch, 511) == third && nameAt(a, kPatch, 3).empty() && undoOf(a).isEnabled(),
           "a drag of patch 003 onto the empty 511 should move it there");
     check(keyIn(patches.list(), kUndoKey) && nameAt(a, kPatch, 3) == third && nameAt(a, kPatch, 511).empty(),
           "Cmd-Z should take the move back");
     check(pressRow(ed, patches, 3, {}) && dropOn(patches, patches, 511, XtEditPlace::over, true)
               && nameAt(a, kPatch, 511) == third && nameAt(a, kPatch, 3) == third,
           "Option should copy patch 003 to 511");
-    a.undoButton().onClick();
-    check(nameAt(a, kPatch, 511).empty() && !a.undoButton().isEnabled(), "Undo's button should take the copy back");
+    undoOf(a).onClick();
+    check(nameAt(a, kPatch, 511).empty() && !undoOf(a).isEnabled(), "Undo's button should take the copy back");
     juce::String asked;
     bool reply = false;
     const auto asking = a.ask;
-    a.ask = [&](const juce::String& question, std::function<void(bool)> answer) {
+    a.ask = [&](const juce::String& question, const juce::String&, std::function<void(bool)> answer) {
         asked = question;
         answer(reply);
     };
@@ -151,7 +153,7 @@ void paneChecks(SynthEditor& ed, LibraryPane& a, LibraryPane& b, TestChecks& che
           "a drag of a patch into the other pane should copy it there with its waves");
     check(pressRow(ed, a.column(kPatch), next, {})
               && dropOn(b.column(kPatch), a.column(kPatch), 506, XtEditPlace::over, true)
-              && nameAt(b, kPatch, 506) == nextName && nameAt(a, kPatch, next).empty() && a.undoButton().isEnabled(),
+              && nameAt(b, kPatch, 506) == nextName && nameAt(a, kPatch, next).empty() && undoOf(a).isEnabled(),
           "Option on a drag into the other pane should move the patch, its pane's Undo lit");
     a.undo();
 }
@@ -237,4 +239,5 @@ void libraryEditChecks(SynthEditor& ed, VSynthEmuProcessor& p, const juce::File&
     paneChecks(ed, a, b, check);
     rowEditChecks(ed, p, a, check);
     editedWaveChecks(ed, p, a, check);
+    libraryFileChecks(ed, p, a, b, work, check);   // v613
 }

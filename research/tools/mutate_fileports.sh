@@ -24,6 +24,7 @@ FILEPORT_ROWS=(
     "projectsave XtProjectSave.cpp"        # a project written to a folder: Save As and Save
     "editimport XtProjectEditImport.cpp"   #   Import Wave (v610)
     "editmany XtProjectEditMany.cpp"       #   several files at once, one edit for Undo (v612)
+    "editclean XtProjectEditClean.cpp"     #   Clean Project as one edit (v613)
     "sh4setup Sh4Setup.cpp"                # the interpreter's image read, every machine's (v702)
 )
 # The ports as one alternation, for mutate.sh's [[ =~ ]]

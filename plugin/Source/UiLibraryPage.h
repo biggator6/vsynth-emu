@@ -21,6 +21,8 @@ public:
     void visibilityChanged() override;
 
 private:
+    // `act` done to each pane but `pane` (a selection clears theirs; v613: a Save has them read its folder again)
+    void others(int pane, const std::function<void(LibraryPane&)>& act);
     VSynthEmuProcessor& processor_;
     std::vector<std::unique_ptr<LibraryPane>> panes_;
     bool opened_ = false;

@@ -27,9 +27,9 @@ juce::String replaceQuestion(const std::vector<int>& over) {
     return "Replace the " + juce::String(static_cast<int>(over.size())) + " files at " + numbersText(over) + "?";
 }
 
-void askByAlert(const juce::String& question, std::function<void(bool)> answer) {
-    const auto options = juce::MessageBoxOptions::makeOptionsOkCancel(juce::MessageBoxIconType::QuestionIcon, "Replace",
-                                                                      question, "Replace", "Cancel");
+void askByAlert(const juce::String& question, const juce::String& yes, std::function<void(bool)> answer) {
+    const auto options = juce::MessageBoxOptions::makeOptionsOkCancel(juce::MessageBoxIconType::QuestionIcon, yes,
+                                                                      question, yes, "Cancel");
     juce::AlertWindow::showAsync(options, [reply = std::move(answer)](int result) { reply(result == 1); });
 }
 
@@ -65,7 +65,7 @@ void LibraryPane::dropped(LibraryColumn& source, LibraryColumn::DropPoint at, bo
         return;
     }
     juce::Component::SafePointer<LibraryPane> self(this), safeFrom(from);
-    ask(replaceQuestion(over), [self, safeFrom, drop](bool yes) {
+    ask(replaceQuestion(over), "Replace", [self, safeFrom, drop](bool yes) {
         if (yes && self != nullptr && safeFrom != nullptr) self->make(*safeFrom, drop);
     });
 }
@@ -131,6 +131,6 @@ void LibraryPane::say(const std::string& said) {
 
 void LibraryPane::edited(const std::string& said) {
     for (auto& c : columns_) c->show(project_.get());
-    undo_.setEnabled(project_ != nullptr && project_->edit && project_->edit->edits() > 0);
+    lightTools();
     say(said);
 }

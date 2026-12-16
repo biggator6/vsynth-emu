@@ -4930,3 +4930,12 @@ Round-2 recordings.  First build-out after that: real-time granular port
   patch plays, and the random draws seldom reached Undo of a whole drop or a drop refused partway. A fixed sweep in
   each seed's run now reaches both, and a check deletes a played wave. Also noted on the way: fcheck prints only its
   diff's first 20 lines, so the whole diff was kept beside its run to read before moving the baseline.
+- v613 (2026-12-16), the LIBRARY page's last part: New, Save, Save As, Clean, Import Wave, the unsaved mark and the
+  patch played followed through a Save, with Clean Project made one edit of the model. The new `clean edit` lines in
+  xt_files turned up a fact about the firmware: rom.2's project load sets each patch it loads to state 0
+  (`0x894800d0`), while the clean leaves a moved patch at state 1 and the save writes it so. The model's files equal
+  rom.2's own, so the comparison was what had to learn the rule. Two of my own checks were wrong at first: the oracle
+  reuses an identity an undo freed, which my id check took for a fault, and the editor test never made the folder it
+  wrote its waves into. A copy of the browsed patch, named the same, now tells following by id from following by
+  name. One kit refusal was wrong: code-shape counted one assignment from a braced initializer as three statements
+  (workflow-bugs.md).

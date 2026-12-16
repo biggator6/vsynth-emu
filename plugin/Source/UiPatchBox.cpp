@@ -1,6 +1,7 @@
 // D's patch box: see UiPatchBox.h (v601).
 #include "UiPatchBox.h"
 #include "PluginFactoryBank.h"
+#include "PluginLibrary.h"
 #include "PluginPatchInit.h"
 #include "PluginPatchSave.h"
 #include "UiLook.h"
@@ -129,8 +130,10 @@ void PatchBox::followBrowsed() {
     const juce::String path = processor_.apvts.state[m.browsedKey].toString();
     const juce::File file = path.isEmpty() ? juce::File() : juce::File(path);
     const bool bankThere = !project_.patches.isEmpty() && project_.project.isDirectory();
-    if (file == browsed_ && (file != juce::File() || bankThere)) return;
+    const int saves = processor_.library().saves;
+    if (file == browsed_ && saves == saves_ && (file != juce::File() || bankThere)) return;
     browsed_ = file;
+    saves_ = saves;
     project_ = file == juce::File() ? projectAt(factoryProject(mode_), m.extension) : projectOf(file, m.extension);
 }
 

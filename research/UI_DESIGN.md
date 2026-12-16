@@ -231,8 +231,9 @@ a knob a cell (64) and a box or a switch two, a row as high as its tallest (`Con
   d-19, d-21 … d-23 and d-25): the seventh page, after WAVE, the instrument's alone (d-26: none in the VC-2's). The
   V-Synth Librarian's project windows (its manual, 3-1), in D's palette: the page split into two equal panes (d-21,
   `kLibraryPanes`), each made by one class from its index and each the same. A pane is a card: on its title line
-  Open… (a project's folder, a `NAME.prj`), the project's name, "read only" for the factory project (d-25), and at its
-  right the project's waves' size, as the Librarian shows it at its window's top right; under it the patch column
+  the project's name, "read only" for the factory project (d-25), and at its right the project's waves' size, as the
+  Librarian shows it at its window's top right; under it the tool line (v613, below), whose Open… opens a project's
+  folder, a `NAME.prj` (on the title line until v613); under that the patch column
   (001 … 512) and the wave column (001 … 999) side by side, each with its name and how many numbers hold a file over
   it ("PATCH 263 of 512"). Every number is a row, in order, its three digits then its name: a patch's its own (the
   store's, as the XT lists it), a wave's its record's (the name the XT's loader gives it, a link's its preset wave's).
@@ -259,14 +260,33 @@ a knob a cell (64) and a box or a switch two, a row as high as its tallest (`Con
   inserts, the files from there up to the first empty number moving up one. Several rows land at the next numbers in
   order, and a drop that would put one over a file still to put is refused. A column takes only its own kind's drag.
   Delete (or Backspace) takes the selection away; Return, or Rename in a row's menu (a right-click: Rename, Delete),
-  renames a row in a field over its name; Cmd-A selects every number of the column (the list's own). Undo, on the
-  title line after Open…, and Cmd-Z take back the pane's last edit, a whole drop or Delete one edit; it is lit while
+  renames a row in a field over its name; Cmd-A selects every number of the column (the list's own). Undo (on the
+  title line after Open… until v613, the tool line's last from it) and Cmd-Z take back the pane's last edit, a whole
+  drop or Delete one edit; it is lit while
   there is one. A refused edit (a name the XT's files can't hold, a drop that can't land) is said on the title line in
   `warning`, nothing changed. The edits are the project's model's, not yet the folder's (v613 saves them), so a
   double-click on a patch that was edited, or whose waves were, says "patch 009 edited: plays once saved" and plays
   nothing.
-  Still to come (v613): New, Save, Save As…, Clean… and Import Wave… on the title line, the unsaved mark, and the patch
-  played followed when an edit moves or deletes its file. A double-click on a wave does nothing [deferred: a preview].
+  The project's actions (v613): seven buttons don't fit beside the name in a pane, so they have a line of their own
+  under the title line, one table (`LibraryTool`): New, Open…, Save, Save As…, Clean…, Import Wave…, Undo (Open… and
+  Undo moved down to it). Each is lit by its rule: Save while the project has edits its folder doesn't and is in a
+  folder of its own (not the factory project, d-25, nor a new one, whose Save is Save As…); Save As…, Clean… and Import
+  Wave… while a project is open; Undo while there is an edit; none while a project is read. The title line says
+  "(edited)" after the name while the model holds an edit its folder doesn't ("(read only, edited)" on the factory
+  project), and loses it on a Save, or on Undo back to the folder's state. New and Open… ask first where they would drop
+  edits ("Drop the unsaved edits to NAME.prj?", Drop or Cancel); New makes "New project", of no files. Save writes the
+  project over its folder, the folder as it was kept beside it as `NAME.prj.before` (d-28's proposal, which the model's
+  Save already kept); Save As… asks for a name and writes a new `NAME.prj` there (refused, said, where one is), the pane
+  then on it. Clean… asks the XT's two options ("Keep unused user waves", "Keep patch numbering", both off as the XT
+  starts) and cleans the model as the XT does, one edit. Import Wave… takes `.wav`, `.aif`, `.aiff` and `.vpw` files,
+  several at once, each at the next empty wave number from the wave column's selection (from 001 with none), one edit; a
+  file the XT's loader refuses is said by name and none are taken. After a Save the patch played follows its file: moved,
+  the patch box browses it at its new number; deleted, the box keeps its file, gone, and lists the project with no
+  position; the box lists the project again either way. The other pane, on the same folder, reads it again, or, with
+  edits of its own, says the folder was saved from the other pane. The projects are the processor's, so a pane's edits
+  outlive the editor's window; the session keeps their folders, not their edits [gap: unsaved edits go with the
+  plugin's instance, as no host asks a plugin before it closes]. A double-click on a wave does nothing [deferred: a
+  preview].
 
 The footer's keyboard and its zones' ranges are step 1's.
 

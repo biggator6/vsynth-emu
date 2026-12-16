@@ -63,6 +63,9 @@ std::optional<XtProjectEdit> XtProjectEdit::open(const XtProjectSource& source, 
     openColumn(source, project, project.waves, xtProjectWaveAt, XtEditKind::wave, s);
     for (auto& patch : s.patches)
         if (patch) patch->refs = xtPatchWaveRefs(xtPatchStoreOf(*patch->bytes));
+    for (const XtEditColumn& column : kXtEditColumns)   // v613: each file its identity
+        for (auto& file : s.*column.files)
+            if (file) file->id = edit.newId();
     for (const std::string& other : project.others) {   // "Patch/name", "Wave/name"
         const size_t slash = other.find('/');
         const std::string folder = other.substr(0, slash), name = other.substr(slash + 1);

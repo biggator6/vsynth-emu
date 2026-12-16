@@ -8,6 +8,9 @@
 
 namespace {
 constexpr int kShown = XtCheckTally::kShown;
+// [FW] A patch's state: its store's first byte (0x894808e0), 0 for one loaded (0x894800d0)
+constexpr size_t kXtPatchStateAt = 0;
+constexpr uint8_t kXtPatchLoadedState = 0;
 
 // The name a number's file is saved by, for the line
 const std::string& savedName(const std::string& file) { return file; }
@@ -38,6 +41,9 @@ void tallyLoadedPatches(const XtProjectSource& source, const XtProject& project,
         t.named(file);
         std::string why;
         auto store = xtProjectStoreAt(source, project, n, &why);
+        // [FW] The load sets each patch it loads to state 0 (0x894800d0; {#project-load}); a file written at state 1,
+        // as Clean Project leaves a patch it moved and the save writes it ({#clean-project}), loads at 0 (v613)
+        if (store && !store->empty()) (*store)[kXtPatchStateAt] = kXtPatchLoadedState;
         std::vector<uint8_t> bytes;
         if (!store || !xtFwPatchRewrite(*store, xtPatchNameSets(name), bytes, &why)) {
             t.failure("patch", p->file, why);

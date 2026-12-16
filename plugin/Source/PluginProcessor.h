@@ -1,12 +1,9 @@
 #pragma once
 
-#include <map>
-#include <array>
 #include <juce_audio_processors/juce_audio_processors.h>
 #include <juce_audio_formats/juce_audio_formats.h>
 #include "XtSynth.h"
 #include "XtHostInput.h"
-#include "XtFiles.h"
 #include "XtFxControl.h"
 #include "PluginArp.h"
 #include "PluginControlReads.h"
@@ -21,6 +18,7 @@
 #include <climits>
 #include <mutex>
 #include <optional>
+struct LibraryProjects;   // PluginLibrary.h, v613
 
 class VSynthEmuProcessor : public juce::AudioProcessor,
                            public juce::AudioProcessorValueTreeState::Listener,
@@ -105,6 +103,7 @@ public:
     juce::String getPatchName() const { return patchName_; }
     juce::String getPatchNote() const { return patchNote_; }
     juce::File lastPatchFolder() const;
+    LibraryProjects& library();   // v613: the LIBRARY page's projects, their edits outliving its window (PluginLibrary.h)
     std::vector<uint8_t> keptStore() const;   // the loaded patch's store, kept in the session (PluginZones.cpp); a save's
     XtSynth::Controls currentControls() const { return xtControls(); }
     // The same by each ID's own lookup, as every read was before v664, and whether the list xtControls reads by is
@@ -295,6 +294,7 @@ private:
     const PluginMode mode_;     // v499: the build's, or a test's
     PluginVc2Patch vc2Patch_;   // the VC-2 patch loaded last, or a session's (v452)
     PluginVc2Play vc2Play_ { apvts, vc2Patch_, mode_ };   // the VC-2 mode's part and the patch it plays (v455)
+    std::unique_ptr<LibraryProjects> library_;            // v613: made when the LIBRARY page first asks for it
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(VSynthEmuProcessor)
 };

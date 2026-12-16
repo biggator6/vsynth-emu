@@ -41,6 +41,6 @@ bool XtProjectEdit::importWave(const std::vector<uint8_t>& bytes, const std::str
     const auto named = xtImportedWaveFile(to, fileName);
     if (!named) return fail(why, "an extension no loader of the XT's takes");
     if (!xtFwImportWave(bytes, *named, nullptr, why)) return false;
-    XtEditFile file { named->substr(kXtSlotDigits), xtEditBytes(bytes), {}, false };
+    XtEditFile file { named->substr(kXtSlotDigits), xtEditBytes(bytes), {}, false, newId() };
     return land(now, XtEditKind::wave, { std::move(file), to, place, {} }, why);
 }

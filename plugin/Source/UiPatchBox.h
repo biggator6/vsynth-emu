@@ -35,6 +35,7 @@ private:
     std::unique_ptr<juce::FileChooser> chooser_;
     juce::Rectangle<int> menuMark_;   // the name's menu mark, drawn
     juce::File browsed_;              // the patch the session says was browsed, as last followed
+    int saves_ = 0;                   // the LIBRARY page's Saves, as last followed (v613: its project listed again)
     ProjectPatches project_;          // and its project
     void followBrowsed();
     void load(const juce::File& patch);

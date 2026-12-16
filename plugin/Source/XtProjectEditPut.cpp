@@ -104,6 +104,8 @@ bool XtProjectEdit::putTracked(const Put& p, std::map<int, int>* moved, std::str
     if (p.move) {
         columnFileAt(next.*xtEditColumn(p.kind).files, p.from).reset();
         landing.moved[p.from] = p.to;
+    } else {
+        landing.file.id = newId();   // v613: a copy is a file of its own
     }
     return land(std::move(next), p.kind, std::move(landing), why, moved);
 }
@@ -112,7 +114,11 @@ bool XtProjectEdit::bring(const XtProjectEdit& other, XtEditKind kind, int from,
                           std::string* why) {
     const XtEditFile* file = other.at(kind, from);
     if (!file) return fail(why, "no file at that number");
-    if (kind == XtEditKind::wave) return land(now, kind, { *file, to, place, {} }, why);
+    if (kind == XtEditKind::wave) {
+        XtEditFile wave = *file;
+        wave.id = newId();   // v613: the other project's ids aren't this one's
+        return land(now, kind, { std::move(wave), to, place, {} }, why);
+    }
     // The import numbers the patch's waves in this project as it is, less the patch `to` would lose, so that a full
     // project takes a patch over one of its own
     XtProject here = xtProjectRead(*this);
@@ -127,10 +133,11 @@ bool XtProjectEdit::bring(const XtProjectEdit& other, XtEditKind kind, int from,
         if (!theirs) continue;   // a number with none: the patch points at an empty one, as the import leaves it
         auto& slot = columnFileAt(next.waves, wave.to);
         if (slot) return fail(why, "the import numbered a wave at a number taken");
-        slot = XtEditFile { wave.newFile.substr(kXtSlotDigits), theirs->bytes, {}, false };
+        XtEditFile arrived { wave.newFile.substr(kXtSlotDigits), theirs->bytes, {}, false, newId() };
+        slot = std::move(arrived);
     }
     const XtImportPatch& patch = plan->patches.front();
-    XtEditFile brought { patch.newFile.substr(kXtSlotDigits), xtEditBytes(patch.bytes), {}, true };
+    XtEditFile brought { patch.newFile.substr(kXtSlotDigits), xtEditBytes(patch.bytes), {}, true, newId() };
     brought.refs = xtPatchWaveRefs(xtPatchStoreOf(patch.bytes));
     return land(std::move(next), kind, { std::move(brought), to, place, {} }, why);
 }

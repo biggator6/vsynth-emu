@@ -5,6 +5,7 @@
 // (xtFwLoadProject) and the save writes it (XtProjectSave.h).  A wave given another number rewrites every patch that
 // plays it by rom.2's setter and writer (xtFwPatchSet, xtFwPatchFile); a patch from another project brings its waves as
 // rom.2's Import Files numbers them (xtProjectImport, d-17).  No JUCE.  Needs xtFwOpen.  Not for the audio thread.
+#include "XtFwClean.h"
 #include "XtProject.h"
 #include <algorithm>
 #include <array>
@@ -22,12 +23,15 @@ enum class XtEditPlace { over, before };
 
 // A number's file: its name past its number's three digits ("_Lead.p00", " Pad.wav"), its bytes, a patch's references
 // (xtPatchWaveRefs of its store, kept so that a wave's renumbering reads only the patches that play it), and whether
-// rom.2's writer wrote its bytes (an edit set a value in it) or they are its file's as it was
+// rom.2's writer wrote its bytes (an edit set a value in it) or they are its file's as it was; and (v613) its identity
+// in this model, from 1: a file keeps it when moved, renamed, rewritten or cleaned, and a copy, a file brought and a
+// file imported get one no file of the model had (so the LIBRARY page finds the patch it plays after a Save)
 struct XtEditFile {
     std::string rest;
     std::shared_ptr<const std::vector<uint8_t>> bytes;
     std::vector<XtWaveRef> refs;
     bool rewritten = false;
+    int id = 0;
 };
 // A file kept as it is: the project's own (the .s00 files and any other at its top), in Patch or Wave those the XT
 // can't use, and a file the XT never loads because another at its number comes first (`shadows`, that number).  An
@@ -109,9 +113,23 @@ public:
                    XtEditPlace place, std::string* why = nullptr);
     // The files at `numbers` gone, each as remove removes one
     bool removeMany(XtEditKind kind, const std::vector<int>& numbers, std::string* why = nullptr);
+    // Import Wave… of several files (v613): each as importWave imports one, at the first empty number of the wave column
+    // from `from` on, the next file from the number after it; refused whole where the column has no empty number left
+    struct Import {
+        std::vector<uint8_t> bytes;
+        std::string fileName;
+    };
+    bool importMany(const std::vector<Import>& files, int from, std::string* why = nullptr);
+    // Clean Project (v613; XtProjectClean.h): the project as rom.2's clean with `options` leaves it and its save writes
+    // it, one edit: each wave kept at its new number and name, its bytes as they were; each patch kept at its new
+    // number and name, its store after the clean as rom.2's writer writes it; of the files kept as they are, the .s00
+    // files alone; each file its identity.  Refused (and why), nothing changed, where the clean or a writer fails.
+    bool clean(const XtCleanOptions& options, std::string* why = nullptr);
     // The state before the last edit back; false when there is none
     bool undo();
     int edits() const { return static_cast<int>(before.size()); }
+    // The last identity given (v613): every file's is at most this, and a new file's more than any before it
+    int idsGiven() const { return lastId; }
 
 private:
     XtProjectEdit() = default;
@@ -134,8 +152,11 @@ private:
     bool asOne(size_t start, bool took);
     // `next` made the state, the state before it kept for undo, and a file `next` changes the number of marked
     void commit(XtEditState next);
+    // A file's identity no file of the model had (v613): from 1, never given twice, an undone edit's not given again
+    int newId() { return ++lastId; }
     XtEditState now;
     std::vector<XtEditState> before;
+    int lastId = 0;
 };
 
 // A number's file's name: its number's three digits and its rest

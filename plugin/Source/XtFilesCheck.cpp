@@ -224,7 +224,8 @@ int main(int argc, char** argv) {
                               + xtProjectCleanCheck(argv[1], diskImage)    // XtProjectCleanCheck.cpp, v606
                               + xtProjectCleanFilesCheck(argv[1], diskImage)    // XtProjectCleanFilesCheck.cpp, v607
                               + xtProjectLoadCheck(argv[1], diskImage)    // XtProjectLoadCheck.cpp, v608
-                              + xtProjectEditCheck(argv[1], diskImage);   // XtProjectEditCheck.cpp, v609
+                              + xtProjectEditCheck(argv[1], diskImage)   // XtProjectEditCheck.cpp, v609
+                              + xtProjectEditCleanCheck(argv[1], diskImage);   // XtProjectEditCleanCheck.cpp, v613
     const bool patchesWrong = patches.different || shortBad || savesWrong || initWrong;
     return (wavesWrong || patchesWrong || linksWrong || waveSavesWrong || projectsWrong) ? 1 : 0;
 }

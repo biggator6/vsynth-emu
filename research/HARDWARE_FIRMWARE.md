@@ -1546,6 +1546,77 @@ stage time (+0x6c) and the onset level (+0x58).
 - the TVA's level, pan and LFO terms (the plugin uses level 1, centre pan,
   no LFO; velocity stays a linear gain). (Done in v114.)
 
+### The LIBRARY page's project actions: New, Save, Save As, Clean, Import Wave (2026-12-16, v613) {#library-file}
+
+research/LIBRARIAN_PLAN.md step 5's last part, on the user's "Yes, start v613"; the page's rules are
+research/UI_DESIGN.md {#library-page}'s "The project's actions". Clean Project runs in the interpreter as v606 ran it;
+everything else is the edit model's and the plugin's.
+
+**Clean as an edit.** `XtProjectEdit::clean` reads the model as a project (`xtProjectRead` of the model, its own
+source), runs `xtProjectClean` (v606: rom.2's clean `0x89480a20` whole on the bank the project's load leaves) and makes
+the plan the state, one edit: each kept wave at its new number under the name the save gives it, its bytes as they were;
+each kept patch at its new number, its bytes the cleaned store as rom.2's writer writes it (`xtFwPatchFile`), its
+references read from that store; of the files kept as they are, the `.s00` files alone (the plan's `system`). xt_files'
+`clean edit` lines, each check project keeping both options and, with every fifth patch out, neither: 0 of 512, 410,
+263 and 211 patch files unlike rom.2's save run on what its own clean leaves (`xtFwSavePatches`, v607), names and bytes,
+0 whose waves aren't their store's; 0 of 219, 206, 79 and 41 wave files unlike its save's names, 0 not their files'
+bytes; the `.s00` files kept, no other; every kept file's identity followed; saved and loaded by rom.2's project load,
+0 refused, 0 unlike; undone, 0 unlike the project as opened.
+
+**A patch's state after a load.** The first run of the `clean edit` lines found rom.2's load of the saved project
+unlike the model in 390 and 206 patch files, both "neither" lines, and none where the numbering was kept. One byte
+differed, the file's 32nd (the store's first, past the file's 32-byte header): 01 in the file, 00 in what the load
+holds. It is the patch's state (`0x894808e0`, {#clean-project}): the clean gives a patch it moves state 1, the save
+writes a patch of state 0 or 1 as its store is and only then sets it 0 ({#clean-project}, the save's step 3), so the
+file keeps the 1; the load copies a patch into the bank and sets its state 0 (`0x894800d0`, {#project-load}). Two
+sources agree: the firmware's two routines as read, and the harness, whose load of rom.2's own cleaned files holds 00.
+The model's files are rom.2's to the byte; the comparison (`xtCompareLoad`, v608) had taken a loaded store to be its
+file's, true of every file it had seen, all at state 0. It now sets the state as the load does before it compares
+(`kXtPatchStateAt`, `kXtPatchLoadedState`); every other line is unchanged.
+
+**Each file's identity.** `XtEditFile::id`, from 1 and never given twice: given at the open, kept by a move, a rename,
+a patch rewritten when its waves move and a clean; new for a copy, each file a bring brings (the patch and its waves)
+and an import. xt_files pairs the model's ids with the oracle's identities over each run, one to one
+(`XtProjectEditIdsCheck.cpp`): 0 unlike on all eight edits lines. Its first run said 26 to 152 unlike: the oracle's
+identity is an index into its files, which an undo takes back, so the next new file takes a freed index again, where
+the model's next id is new; the check now forgets the pairs of the identities an undo freed (those past the oracle's
+count). The plants found one gap: `ids-bring-waves`, the waves a bring brings given the other project's ids, was
+missed, as a borrowed id met none of this project's at a compare; the check now also holds a new identity's id newer
+than every id seen before and no more than the model's last (`XtProjectEdit::idsGiven`), and all six `ids-` plants
+are caught. The page uses the ids to follow the patch played through a Save.
+
+**A new project.** New opens the model on a project of no files. xt_files runs the edits on one (a folder not there,
+filled from the image): 0 unlike the oracle, ids 0 unlike, saved and loaded by rom.2, 0 refused and 0 unlike: rom.2's
+project load takes a project with no `.s00` files. Its fixed drops of several don't run, as fewer than four patches are
+held, and its line now says so where it said "0 of 2".
+
+**Import Wave… of several** (`XtProjectEdit::importMany`): each file as `importWave` imports one, at the first empty
+wave number from the selection's, the next file from there on; refused whole, the refused file named, where one is
+refused or no empty number is left.
+
+**The page** (`PluginLibraryFile.cpp`, `UiLibraryPaneFile.cpp`): the tool line under the title line, its seven buttons
+one table; the unsaved mark (`libraryEdited`: a number whose file isn't the folder's, the files compared as the states
+share their bytes, or a kept file); the question before New or Open… drops edits; Save (`xtProjectSave`, the folder kept
+beside it as `NAME.prj.before`), Save As (`xtProjectSaveAs`), Clean (the XT's two options), Import Wave; after a Save
+the patch played followed by its id (`libraryFollowed`) and the patch box listing its project again (the processor's
+count of Saves, `LibraryProjects::saves`), the other pane on the folder reading it again. The projects are the
+processor's (`VSynthEmuProcessor::library`: PluginProcessor.h was at its 300 lines, so its three unused includes went
+for the holder's three lines), so a pane's edits outlive the editor's window.
+
+**Checks.** VSynthEmuEditorTest's `EditorLibraryFileTest.cpp` (written after the code, so each rule's red is its
+plant): 8404 of 8404. Its first run failed the five Import checks alone, the test's fault: its folder for the waves was
+never made, so no wave was written. xt_files 0 unlike on every line; fcheck's baseline moved for the six edits lines'
+ids count and the eight new lines (two a new project's, four `clean edit`), its whole diff read first.
+
+**Plants.** Files: 11 new (5 `editclean-`, 6 `ids-`), 78 of 78 with the 67 whose files changed, once two things were
+put right: the runner had no port for `XtProjectEditClean.cpp` (its row added to `mutate_fileports.sh`), and
+`ids-bring-waves` was missed (the second rule above). Editor: 22 new `editor-lib-`, 83 of 83 with v611's, v612's and
+the patch box's, after four re-planted where v613 moved their text (`editor-d-box-unfollowed`,
+`editor-lib-panes-together`, `editor-lib-refusal-plain`, `editor-lib-undo-lit`, now on the tool table's rule) and one
+missed: `editor-lib-question`, a question asked over a project with no edits, which no check had pressed; one now
+presses New on the new project and holds that nothing is asked. mutate_tone and every mutate_vc2 list `--changed HEAD`
+none.
+
 ### The LIBRARY page's edits: drag and drop, Rename, Delete, Undo (2026-12-15, v612) {#library-edits}
 
 research/LIBRARIAN_PLAN.md step 5's second part, on the user's "Yes, start v612"; the page's rules are

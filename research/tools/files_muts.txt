@@ -274,3 +274,14 @@ editmany-twice|    if (std::set<int>(numbers.begin(), numbers.end()).size() != n
 editmany-bring-one-number|from[k], to + static_cast<int>(k), place, why|from[k], to, place, why|editmany
 editmany-remove-first|        if (!remove(kind, number, why)) return asOne(start, false);|        if (number == numbers.front() && !remove(kind, number, why)) return asOne(start, false);|editmany
 editput-moved-unsaid|    if (moved) *moved = landing.moved;|    ;|editput
+editclean-name|    kept.rest = newFile.substr(kXtSlotDigits);|    kept.rest = newFile;|editclean
+editclean-id|    XtEditFile kept = *was;|    XtEditFile kept = *was; kept.id = 0;|editclean
+editclean-patch-bytes|        patch->bytes = xtEditBytes(std::move(file));|        ;|editclean
+editclean-patch-refs|        patch->refs = xtPatchWaveRefs(p.store);|        ;|editclean
+editclean-kept-none|        if (kept.folder.empty() && std::ranges::find|        if (!kept.folder.empty() && std::ranges::find|editclean
+ids-open|            if (file) file->id = edit.newId();|            if (file) file->id = 1;|edit
+ids-copy|        landing.file.id = newId();   // v613: a copy is a file of its own|        ;|editput
+ids-bring-wave|        wave.id = newId();   // v613: the other project's ids aren't this one's|        ;|editput
+ids-bring-waves|theirs->bytes, {}, false, newId() };|theirs->bytes, {}, false, theirs->id };|editput
+ids-bring-patch|xtEditBytes(patch.bytes), {}, true, newId() };|xtEditBytes(patch.bytes), {}, true, 0 };|editput
+ids-import|xtEditBytes(bytes), {}, false, newId() };|xtEditBytes(bytes), {}, false, 0 };|editimport

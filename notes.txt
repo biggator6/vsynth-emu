@@ -762,6 +762,26 @@ xt_cosm's check out of XtCosm.cpp v675 (2026-12-07, on claude/v665-cleanup; the 
   (1196 planted, 0 missed, 0 errors) and vc2-mode fast-forwarded to v674 (09a5f34), the tree verify.sh passed at
   v674. The kit's hooks patched on the way, on the user's word: KWB-169 (lesson-checks, a moved line hit twice) and
   KWB-170 (code-shape, template-law, once-only: moved code cut into parts stands), workflow-bugs.md.
+The LIBRARY page's project actions, v613 (2026-12-16, on claude/librarian after v612; the user's "Yes, start v613";
+  research/LIBRARIAN_PLAN.md step 5's last part; research/UI_DESIGN.md {#library-page} and HARDWARE_FIRMWARE.md
+  {#library-file}): a tool line under each pane's title line (New, Open…, Save, Save As…, Clean…, Import Wave…, Undo,
+  one table); the unsaved mark and a question before New or Open… drops edits; Save (the folder kept beside it as
+  NAME.prj.before, d-28's proposal, not yet decided), Save As (a project of the factory one), Clean (the XT's two
+  options), Import Wave of several at the next empty numbers, one edit; after a Save the patch played followed by its
+  file's identity and the patch box listing its project again, the other pane on that folder reading it again; the
+  projects held by the processor, so edits outlive the editor's window (PluginProcessor.h's three unused includes went
+  for the holder). The model: XtProjectEdit::clean (rom.2's clean's plan made one edit), each file's id, importMany.
+  Found: rom.2's project load sets a loaded patch's state to 0 (0x894800d0), where its clean leaves a moved patch at
+  state 1 and its save writes it so; the load comparison now sets the state as the load does. Check: xt_files 0 unlike
+  (the ids against the oracle's identities on every edits line, a new project's run, four clean edit lines against
+  rom.2's save after its own clean and loaded by rom.2); fcheck's baseline moved for those lines alone, its diff read;
+  VSynthEmuEditorTest's EditorLibraryFileTest.cpp, 8404 of 8404. Plants: files 78 of 78 (11 new; editclean's port
+  row added, ids-bring-waves missed first, then the id check's second rule), editor 83 of 83 (22 new; four re-planted
+  where their text moved, editor-lib-question missed first, then a check of New over an unedited project). mutate_tone
+  and every mutate_vc2 list --changed HEAD none. verify.sh clean (fcheck as baseline; A/B 4/4 identical; every
+  plugintest bit-identical; the editor 8404/8404; project 121/121; midi 62/62; patch apply 0 failed; mutlist images
+  15/15; release notes 0 misses; auval 767 and 1333). [gap] a pane's unsaved edits go with the plugin instance (they
+  aren't in the session). [deferred] a wave's preview on the page. Not pushed.
 The LIBRARY page's edits, v612 (2026-12-15, on claude/librarian after the v704 merge 2794eea; the user's "Yes, start
   v612"; research/LIBRARIAN_PLAN.md step 5's second part; research/UI_DESIGN.md {#library-page}'s Editing and
   HARDWARE_FIRMWARE.md {#library-edits}): drag and drop by d-22 (within a pane a drag moves and Option copies, between

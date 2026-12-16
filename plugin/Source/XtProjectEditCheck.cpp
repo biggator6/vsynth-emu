@@ -134,7 +134,7 @@ int renameSweep(Run& r) {
         for (const char* name : kNames) {
             if (!number || !renameBoth(r, kind, *number, name)) continue;
             ++taken;
-            r.diff.add(r.oracle.compare(r.model));
+            xtEditCompare(r);
             r.model.undo();
             r.oracle.undo();
         }
@@ -180,18 +180,22 @@ const EditRow& drawEdit(Rng& rng) {
 int runSeed(const XtEditProject& p, const XtProjectEdit& opened, uint32_t seed, const XtEditOther& other) {
     XtProjectEdit model = opened;
     XtEditOracle oracle(p.source);
-    Run r { model, oracle, other, p.imports, Rng { seed }, 0, {} };
+    Run r { model, oracle, other, p.imports, Rng { seed }, 0, {}, {} };
     std::array<int, kEditRows.size()> drawn {}, takenOf {};
     const int shadowed = moveShadowed(r, opened);
-    r.diff.add(r.oracle.compare(r.model));
+    xtEditCompare(r);
     for (int k = 0; k < kEditsDrawn; ++k) {
         const EditRow& row = drawEdit(r.rng);
         const auto at = static_cast<size_t>(&row - kEditRows.data());
         ++drawn[at];
         takenOf[at] += row.edit(r);
-        r.diff.add(r.oracle.compare(r.model));
+        xtEditCompare(r);
     }
-    const int named = renameSweep(r), swept = xtManySweep(r);
+    const int named = renameSweep(r);
+    const auto swept = xtManySweep(r);
+    const std::string sweep = swept ? std::to_string(*swept) + " of 2 fixed drops of several as they should be (one "
+                                          "refused partway, one undone whole)"
+                                    : "no fixed drops of several (fewer than four patches held)";
     std::string took;
     for (size_t k = 0; k < kEditRows.size(); ++k)
         took += std::string(k ? ", " : "") + kEditRows[k].name + " " + std::to_string(takenOf[k]) + "/"
@@ -199,13 +203,13 @@ int runSeed(const XtEditProject& p, const XtProjectEdit& opened, uint32_t seed, 
     const XtEditDiff& d = r.diff;
     const int taken = std::accumulate(takenOf.begin(), takenOf.end(), 0);
     std::printf("project edits %s, seed %u: %d files moved off a number a file waits at, then %d edits taken of "
-                "those drawn (%s), then %d of every name on a patch and a wave taken, each undone, then %d of 2 "
-                "fixed drops of several as they should be (one refused partway, one undone whole); %d unlike the "
-                "oracle's; after each, %d numbers held, %d waves' bytes, %d patches' waves, %d untouched files, %d "
-                "names, %d kept files, %d numbers read otherwise\n",
-                p.name.c_str(), seed, shadowed, taken, took.c_str(), named, swept, r.unlike, d.held, d.waveBytes,
-                d.refs, d.untouched, d.names, d.kept, d.reader);
-    return r.unlike + d.sum() + xtEditSavedCheck(p.name + ", seed " + std::to_string(seed), model, oracle, opened);
+                "those drawn (%s), then %d of every name on a patch and a wave taken, each undone, then %s; %d unlike "
+                "the oracle's; after each, %d numbers held, %d waves' bytes, %d patches' waves, %d untouched files, %d "
+                "names, %d kept files, %d numbers read otherwise, %d ids unlike the oracle's identities\n",
+                p.name.c_str(), seed, shadowed, taken, took.c_str(), named, sweep.c_str(), r.unlike, d.held,
+                d.waveBytes, d.refs, d.untouched, d.names, d.kept, d.reader, r.ids.unlike);
+    const std::string line = p.name + ", seed " + std::to_string(seed);
+    return r.unlike + d.sum() + r.ids.unlike + xtEditSavedCheck(line, model, oracle, opened);
 }
 
 // Each seed's run on `p`, or the line that says the model refused to open it as the XT's load refuses it
@@ -241,6 +245,8 @@ int xtProjectEditCheck(const std::string& rom, const XtDiskImage& disk) {
         wrong += editProject({ name, beside[k], in }, sides.ofBeside())
                  + editProject({ name + " renamed", XtProjectRenamed(beside[k], &image), in }, sides.ofBeside());
     }
+    const XtTempFolder none;   // v613: New, a project of no files (a folder not there), filled from the image
+    wrong += editProject({ "a new project", XtProjectFolder(none.path() / "New.prj"), in }, sides.ofBeside());
     int moved = 0;
     for (size_t k = 0; k < folders.size(); ++k) moved += xtFolderHash(folders[k]) != was[k];
     std::printf("project edits: %d of the %zu projects beside the ROM changed by the check\n", moved, folders.size());

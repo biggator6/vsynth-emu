@@ -3,8 +3,10 @@
 // the save and load of what they left, share.
 #ifdef XT_FILES_MAIN
 #include "XtEditOracle.h"
+#include "XtFwLoad.h"
 #include "XtImportTestWaves.h"
 #include "XtRng.h"
+#include <filesystem>
 #include <optional>
 #include <string>
 
@@ -45,6 +47,14 @@ private:
     std::optional<XtEditOracle> imageOracle, besideOracle;
 };
 
+// The model's file ids against the oracle's identities over a run (v613): each pair seen at a number, each way, and the
+// greatest id seen; how many numbers held a pair unlike one seen before (a move given a new id, a copy given its file's),
+// or a new identity an id not newer than every id seen and given by the model (one taken from another project)
+struct XtEditIds {
+    std::map<int, int> idOfIdentity, identityOfId;
+    int greatest = 0;
+    int unlike = 0;
+};
 // One seed's run (out of XtProjectEditCheck.cpp in v610, for the import's edit): the model and its oracle, the project
 // files are brought from, the files imported, the draws, the edits one took and the other didn't, how they differ
 struct XtEditRun {
@@ -55,7 +65,11 @@ struct XtEditRun {
     Rng rng;
     int unlike = 0;
     XtEditDiff diff;
+    XtEditIds ids;
 };
+// The model and the oracle compared now (XtEditOracle::compare into the run's diff), and their ids and identities at
+// every number held into the run's pairs (v613, XtProjectEditIdsCheck.cpp)
+void xtEditCompare(XtEditRun& r);
 // Where a file goes: a held number half the time (so that a file is put over one, or the files move up), any number
 // of the column else; over or before
 XtEditDrop xtEditDrawDrop(XtEditRun& r, XtEditKind kind);
@@ -83,8 +97,9 @@ bool xtManyEdit(XtEditRun& r);
 // The many edits' Undo and a refusal partway, on fixed numbers, as the draws seldom reach them (v612): the first,
 // second and fourth held patches moved over the number below the fourth, refused by both at the second put, the first
 // put's move gone with it; then the first two copied before the first, one edit on both, undone once on each; each
-// compared.  How many of the two came out as they should (refused, taken)
-int xtManySweep(XtEditRun& r);
+// compared.  How many of the two came out as they should (refused, taken); none where fewer than four patches are held
+// (v613: a new project's run)
+std::optional<int> xtManySweep(XtEditRun& r);
 // The import files' line (v610): each test file alone in a project as the model names it, loaded by rom.2, against
 // the model's import of it; the files and their verdicts, how many came out wrong added to `wrong`
 std::vector<XtImportFile> xtImportFiles(const std::string& rom, int& wrong);
@@ -96,6 +111,16 @@ std::vector<XtImportFile> xtImportFiles(const std::string& rom, int& wrong);
 // project as opened.  A line; how many came out wrong.
 int xtEditSavedCheck(const std::string& line, XtProjectEdit& model, const XtEditOracle& oracle,
                      const XtProjectEdit& opened);
+// How many files two projects' sources list and the other doesn't, or hold otherwise, folder by folder (v613: out of
+// the saved check, for the clean edit's); and `model` saved as a new project in `folder`, then loaded by rom.2: the
+// load, none (and why) if it fails
+int xtEditListingsUnlike(const XtProjectSource& a, const XtProjectSource& b);
+std::optional<XtFwLoaded> xtEditSavedAndLoaded(const XtProjectEdit& model, const std::filesystem::path& folder,
+                                               std::string* why);
 // The whole check: a line each project and seed, and the projects beside the ROM as they were; how many came out wrong
 int xtProjectEditCheck(const std::string& rom, const XtDiskImage& disk);
+// Clean Project as one edit (v613, XtProjectEditCleanCheck.cpp): each project as it is keeping both of the clean's
+// options, and with every fifth patch out keeping neither, cleaned by the model against rom.2's clean and its save
+// after it, each kept file's identity, saved and loaded by rom.2, undone; a line each, how many came out wrong
+int xtProjectEditCleanCheck(const std::string& rom, const XtDiskImage& disk);
 #endif

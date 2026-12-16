@@ -8,6 +8,7 @@
 #include "XtProjectEdit.h"
 #include <juce_core/juce_core.h>
 #include <array>
+#include <memory>
 #include <optional>
 #include <set>
 #include <string>
@@ -31,6 +32,17 @@ struct LibraryProject {
     uintmax_t waveBytes = 0;                // the project's waves' size, as the Librarian shows it
     XtEditState opened;                     // the files as the folder holds them (v612: what a double-click plays)
 };
+
+// [d-21] Two panes: a copy needs two, and the page has room for two projects' columns side by side (v613: out of
+// UiLibraryPane.h, for the processor's hold)
+inline constexpr int kLibraryPanes = 2;
+// The LIBRARY page's projects, a pane's by its index, kept by the processor (VSynthEmuProcessor::library, v613) so that
+// a pane's edits outlive the editor's window; none for a pane that hasn't opened one
+struct LibraryProjects {
+    std::array<std::unique_ptr<LibraryProject>, kLibraryPanes> panes;
+    int saves = 0;   // how many Saves there have been: the patch box lists its project again after one (v613)
+};
+class VSynthEmuProcessor;
 
 // `folder`'s project as the XT's load holds it, its rows read: refused (and why) with no ROM, for a folder holding no
 // Patch or Wave folder, and for a project the XT's load refuses (XtProjectEdit::open)
@@ -66,3 +78,27 @@ bool libraryRemove(LibraryProject& project, XtEditKind kind, const std::vector<i
 bool libraryRename(LibraryProject& project, XtEditKind kind, int number, const std::string& name, std::string* why);
 // Undo: the last edit taken back, false when there is none
 bool libraryUndo(LibraryProject& project);
+
+// The page's project actions (v613; PluginLibraryFile.cpp).  New: a project of no files in no folder, saved with Save
+// As alone; its name, "New project" for one in no folder
+LibraryProject libraryNew();
+juce::String libraryName(const LibraryProject& project);
+// The unsaved mark: whether the model holds a file, or keeps one, its folder doesn't
+bool libraryEdited(const LibraryProject& project);
+// Whether Save writes the project over its folder: one opened from a folder, but the factory project (d-25)
+bool librarySavable(const LibraryProject& project);
+// Save: the project written over its folder (xtProjectSave, the folder as it was kept beside it as <name>.before); then
+// the files as the folder holds them are the model's.  Refused (and why), nothing written, where it isn't savable
+bool librarySave(LibraryProject& project, std::string* why);
+// Save As: the project written as the new project `folder` (xtProjectSaveAs, refused where one is there), then the
+// project that folder's, not read only
+bool librarySaveAs(LibraryProject& project, const juce::File& folder, std::string* why);
+// Clean…: the model's Clean Project with the XT's two options (XtProjectEdit::clean), one edit
+bool libraryClean(LibraryProject& project, const XtCleanOptions& options, std::string* why);
+// Import Wave…: `files` read and imported at the empty wave numbers from `from` on (XtProjectEdit::importMany), one edit
+bool libraryImport(LibraryProject& project, const std::vector<juce::File>& files, int from, std::string* why);
+// The patch file browsed, `browsed`, followed through a Save of `project` whose folder held `was`: the file its patch
+// (by its identity) is now, or `browsed` itself where it isn't one of the folder's patches or its patch is gone
+juce::File libraryFollowed(const LibraryProject& project, const XtEditState& was, const juce::File& browsed);
+// After a Save of `project` (its folder held `was`): the patch box's browsed file followed, and its listing read again
+void libraryAfterSave(VSynthEmuProcessor& processor, const LibraryProject& project, const XtEditState& was);

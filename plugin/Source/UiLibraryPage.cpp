@@ -27,11 +27,22 @@ LibraryPage::LibraryPage(VSynthEmuProcessor& p) : processor_(p) {
     for (int pane = 0; pane < kLibraryPanes; ++pane) {
         auto& made = *panes_.emplace_back(std::make_unique<LibraryPane>(p, pane));
         made.onSelect = [this](int chosen) {
-            for (int other = 0; other < kLibraryPanes; ++other)
-                if (other != chosen) panes_[static_cast<size_t>(other)]->clearSelection();
+            others(chosen, [](LibraryPane& other) {
+                other.clearSelection();
+            });
+        };
+        made.onSaved = [this, pane](const juce::File& folder) {
+            others(pane, [&folder](LibraryPane& other) {
+                other.savedElsewhere(folder);
+            });
         };
         addAndMakeVisible(made);
     }
+}
+
+void LibraryPage::others(int pane, const std::function<void(LibraryPane&)>& act) {
+    for (int other = 0; other < kLibraryPanes; ++other)
+        if (other != pane) act(*panes_[static_cast<size_t>(other)]);
 }
 
 juce::File LibraryPage::firstFolder(int pane) const {
@@ -43,8 +54,9 @@ void LibraryPage::visibilityChanged() {
     if (!isVisible() || opened_) return;
     opened_ = true;
     for (int pane = 0; pane < kLibraryPanes; ++pane) {
+        LibraryPane& shown = *panes_[static_cast<size_t>(pane)];
         const juce::File folder = firstFolder(pane);
-        if (folder != juce::File()) panes_[static_cast<size_t>(pane)]->open(folder);
+        if (folder != juce::File() && shown.project() == nullptr) shown.open(folder);   // v613: none held
     }
 }
 

@@ -71,26 +71,26 @@ constexpr std::array<Some, 4> kSome {
 };
 } // namespace
 
-int xtManySweep(XtEditRun& r) {
+std::optional<int> xtManySweep(XtEditRun& r) {
     const std::vector<int> held = xtEditHeld(r.model, XtEditKind::patch);
     constexpr size_t kNeeded = 4;
-    if (held.size() < kNeeded) return 0;
+    if (held.size() < kNeeded) return std::nullopt;
     // held[1] is at least two below held[3], so the first put goes over no file still to put, and the second does
     const std::vector<int> partway { held[0], held[1], held[3] };
     const XtEditDrop below { held[3] - 1, XtEditPlace::over };
     const bool refused = !r.oracle.putMany(XtEditKind::patch, partway, below, true);
     const bool alike = !r.model.putMany(XtEditKind::patch, partway, below.to, below.place, true) == refused;
     r.unlike += !alike;
-    r.diff.add(r.oracle.compare(r.model));
+    xtEditCompare(r);
     const std::vector<int> two { held[0], held[1] };
     const XtEditDrop before { held[0], XtEditPlace::before };
     const bool expected = r.oracle.putMany(XtEditKind::patch, two, before, false);
     const bool took = xtEditAgree(r, r.model.putMany(XtEditKind::patch, two, before.to, before.place, false), expected);
-    r.diff.add(r.oracle.compare(r.model));
+    xtEditCompare(r);
     if (took) {
         r.model.undo();
         r.oracle.undo();
-        r.diff.add(r.oracle.compare(r.model));
+        xtEditCompare(r);
     }
     return (alike && refused) + took;
 }

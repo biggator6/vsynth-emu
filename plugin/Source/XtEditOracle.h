@@ -69,6 +69,10 @@ public:
     bool removeMany(XtEditKind kind, const std::vector<int>& numbers);
     bool undo();
     XtEditDiff compare(const XtProjectEdit& model) const;
+    // The identity at `number` of `kind`'s column, none for an empty number (v613: the model's ids checked by them)
+    std::optional<int> identityAt(XtEditKind kind, int number) const { return fileAt(now, kind, number); }
+    // How many identities there are now: one undone is freed, and the next new file takes its index again
+    int identities() const { return static_cast<int>(now.files.size()); }
     // The patches the edits rewrote, each store's Wave Numbers (every OSC's) and name set back to its opened store's by
     // rom.2's setter, against its opened store: how many differ (the first few named), how many were set back
     // (`checked`).  So a rewrite changes those and nothing else.

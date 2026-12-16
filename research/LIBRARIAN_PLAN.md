@@ -142,7 +142,11 @@ the ones beside the ROM (`analysis/projects/Emu_test.prj`, 263 patches, 88 waves
    within a pane and between them, asking before a file is replaced, inserting between rows; Rename by Return or the
    row's menu, Delete, Undo (its button and Cmd-Z), Select All; the model's edits of several files at once, each one
    edit for Undo, checked against the oracle in xt_files; a patch edited since its project was read said, not played.
-   Next v613: New, Save, Save As…, Clean…, Import Wave…, the unsaved mark, the patch played followed.
+   **Its last part done in v613** (2026-12-16; HARDWARE_FIRMWARE.md `{#library-file}`): the tool line's New, Open…,
+   Save, Save As…, Clean… and Import Wave… (several at once, one edit), the unsaved mark, a question before edits are
+   dropped, the patch played followed by its file's identity through a Save, the projects kept by the processor;
+   Clean Project as one edit of the model, against rom.2's save after its own clean in xt_files, which also found
+   that rom.2's load sets a patch's state to 0. Step 5 is done but its frame bench.
    [deferred] `editor-frame-bench` on two 512-row lists. The project has no frame bench yet; one for every page gets
    its own version.
 6. **The merge into vc2-mode**: the whole tone list, the VC-2 lists the changes reach, `verify.sh --full`; landed and

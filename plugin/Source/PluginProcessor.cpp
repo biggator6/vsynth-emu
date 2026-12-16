@@ -1,4 +1,5 @@
 #include "PluginProcessor.h"
+#include "PluginLibrary.h"   // v613: the LIBRARY page's projects, which the processor keeps
 #include "UiEditor.h"
 #include "PluginPatchFiles.h"
 #include "PluginParamIds.h"
