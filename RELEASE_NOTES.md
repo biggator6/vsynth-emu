@@ -15,6 +15,32 @@ at run time, and stay silent until they have it. I can't supply the images.
 Roland, V-Synth, VariPhrase, COSM and VC-2 are trademarks of Roland Corporation. This project isn't affiliated with
 Roland, and Roland doesn't endorse it.
 
+## What's new in 0.1.6
+
+- The instrument has a LIBRARY page, after WAVE, that does what Roland's V-Synth Librarian did on a computer. It has
+  two panes, and each opens a project and lists its patches (001 to 512) beside its waves (001 to 999). Select a patch
+  and the waves it plays light up in the other column; select a wave and the patches that play it light up.
+  Double-click a patch to play it.
+- You can rearrange a project on the LIBRARY page. Drag patches or waves to move them, or hold Option to copy. Drag
+  them to the other pane to copy them into that project, and a patch takes the waves it plays along with it. Rename
+  and Delete are on a row's right-click menu, and Undo (or Cmd-Z) takes back the last edit. Import Wave... adds WAV,
+  AIFF and .vpw files at the next free numbers, and Clean... tidies a project with the XT's own two options.
+  Nothing reaches the project's folder until you press Save, which keeps the folder as it was beside it as
+  NAME.prj.before. Save As... writes a new project, and New starts an empty one. The factory project is read only,
+  but Save As... can copy it. Unsaved edits outlast the editor's window but not the plugin, so save before you close
+  the session.
+- Saving a patch into a project, or a project with Save Project As..., now writes each wave from outside the project
+  as the XT's own wave file, as the plugin plays it. Before, a plain WAV was copied in as it was, and a float or
+  12-bit file could stop the XT from loading the whole project.
+- The VC-2's PCM display shows the wave's name and picture. It used to say they were waiting for the wave library,
+  even on the factory patches.
+- A MIDI controller learnt to Start Offset now sweeps the wave the OSC plays, from its first frame to its last.
+  Before, it swept the parameter's whole range, and on a short wave most of the knob's travel was past the end.
+- The Time Trip pad shows where the finger is when MIDI moves it, as it does for the mouse.
+- Editing on the WAVE page is faster when you make several edits in a row. Each edit used to wait for the encode of
+  the one before it to finish. Now a new edit stops the encode it replaces, so four event edits in a row take about
+  as long as one.
+
 ## What's new in 0.1.5
 
 - The instrument draws its Structure Type beside the Structure selector on the path strip, as the XT's PATCH Edit

@@ -762,6 +762,13 @@ xt_cosm's check out of XtCosm.cpp v675 (2026-12-07, on claude/v665-cleanup; the 
   (1196 planted, 0 missed, 0 errors) and vc2-mode fast-forwarded to v674 (09a5f34), the tree verify.sh passed at
   v674. The kit's hooks patched on the way, on the user's word: KWB-169 (lesson-checks, a moved line hit twice) and
   KWB-170 (code-shape, template-law, once-only: moved code cut into parts stands), workflow-bugs.md.
+The 0.1.6 release notes (2026-12-17, on vc2-mode after v707; the user asked to review them before the push, then
+  "Add it as drafted"): RELEASE_NOTES.md's "What's new in 0.1.6", what a user notices from v699 on: the LIBRARY page
+  (v604-v613), a project's outside waves saved as the XT's files (v703), the VC-2's PCM display (v704), a learnt
+  Start Offset over the wave (v699), the Time Trip pad following MIDI (v700), edits in a row encoding faster (v706);
+  the tooling's versions (v701, v702, v705, v707) left out. releasecheck --notes 0 misses. The release itself (the
+  version 0.1.6 in plugin/CMakeLists.txt and release.yml, the run, the draft) is not prepared: the user's word, as
+  v697's was. Docs only. Not pushed.
 The stale panel plants run again, v707 (2026-12-17, on vc2-mode after v706; the user's "Fix stale plants first";
   HARDWARE_FIRMWARE.md {#stale-panel-plants}): mutate_panel.py's seven patch- plants named PluginProcessor.cpp,
   whose applyPatch v683 moved, so each was NOTEXT; they name PluginPatchApply.cpp (PA), two on the code as v677 wrote
