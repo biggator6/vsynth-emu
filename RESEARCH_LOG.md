@@ -4945,3 +4945,26 @@ Round-2 recordings.  First build-out after that: real-time granular port
   `--sets` alone from the tone list's rate, and the user took its reached plants only on that guess; it took 6
   minutes whole, so it ran whole after all. Every plant caught. A guess at a list's time should come from that
   list's last run, so each run's time now goes in its record.
+
+### Session 46 (2026-12-16) — why the WAVE page's encodes took so long; v706
+
+- Before the push of 82ae7e5 the user asked why encoding and re-encoding take so long in the wave editor. Timed
+  with `xt_synth` on looped recordings (depth 64): a 10 s stereo wave 3.1 s SOLO and 7.2 s BACKING or ENSEMBLE, 30 s
+  of BACKING 21.6 s. `sample` put the 10 s BACKING encode 72% in the band encode and 27% in the band rebuild, all in
+  the interpreter at its documented 280 M steps a second. So one encode is slow by nature, and nothing has regressed.
+- What made the page slow was found in the code: the encode pool has one thread, and an encode another had replaced
+  ran to its end before the next began. Each step of a Depth drag and each event edit asks for an encode, so a burst
+  waited one encode an edit. On the user's "Fix it as v706": `PluginLoadedWave::supersede` stops the replaced one
+  ({#encode-superseded}). The burst check was red first (4 adds in 5.04 s, one in 1.32 s). It stayed red on the first
+  build of the fix: I had made the shared stop and never handed it to the job, and `addEncode`'s default stop let that
+  compile. Now a plant holds that slip.
+- The unload calls the same function, so an unload stops an encode too, and the teardown test now holds that (the pool
+  free in 16 ms, where the encode ran 10 s more). The zone switch calls it as well but has no encode to stop: `busy`
+  refuses a switch while the pool holds one.
+- Also found, not v706's: `mutate_panel.py`'s own list still points seven `patch-` plants at PluginProcessor.cpp,
+  where their code left in v683 (PluginPatchApply.cpp), so they plant nothing (NOTEXT). And v492's
+  `editor-status-own-long` is MISSED. Run on 82ae7e5's tree in a scratch worktree, it is MISSED there too, so v706
+  didn't cause it.
+- Refusals, all right and marked: a harness run straight from the shell, a 121-column declaration in a header at its
+  line limit (the type named EncodeStop instead), a script without strict mode, and a stash over uncommitted work. The
+  question that stash was for went to a scratch worktree at 82ae7e5 instead.

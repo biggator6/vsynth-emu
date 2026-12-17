@@ -7,6 +7,10 @@
 #include "XtFiles.h"
 #include <atomic>
 #include <memory>
+#include <mutex>
+
+// v706: an encode job's stop, which the pool raises at a close and the OSC's next encode raises when it replaces it
+using EncodeStop = std::shared_ptr<std::atomic<bool>>;
 
 struct PluginLoadedWave {
     juce::AudioBuffer<float> buffer;
@@ -19,6 +23,13 @@ struct PluginLoadedWave {
     XtWaveFile               own;
     std::atomic<int>         gen { 0 };          // a newer encode request discards an older result
     std::atomic<bool>        reencode { false }; // its Encode Type or Depth changed
+    // v706: an encode under way comes to nothing (a newer encode of this OSC, an unload, the zone panel's switch): the
+    // generation moves on and the encode asked for before stops where it is, its firmware within 65536 steps
+    // (Sh4StopScope), or before its encode begins; `next` the stop of the encode now asked for, if one is. The new
+    // generation returned (PluginEncodes.cpp). The pool has one thread: an encode replaced used to run to its end first
+    int supersede(EncodeStop next = {});
+    EncodeStop               encodeStop;         // v706: the last asked for's, under stopLock
+    std::mutex               stopLock;
     // v479: what the session keeps of it beyond its file (the WAVE page's edits, put on at each encode), and the wave as
     // last encoded with them, as the synth plays it; both under the processor's bufferLock_
     PluginWaveEdit           edit;

@@ -9,6 +9,13 @@ disk-image-bound|(d.size() - data) / cluster + 2|size_t { 0xfff8 }|plugin/Source
 teardown-classifier-unstopped|rate, &stop);|rate);|plugin/Source/PluginEncodes.cpp|teardown
 teardown-classifier-deaf| && !(stop && *stop); start += kStep|; start += kStep|plugin/Source/ContentClassifier.cpp|teardown
 teardown-encode-after-stop|        if (stop) return;   // closing|        // closing|plugin/Source/PluginEncodes.cpp|teardown
+# An encode a newer one replaced stops (PluginLoadedWave::supersede, v706): by VSynthEmuEditorTest's burst of event edits
+# (each edit's encode ran on before the next began) and VSynthEmuTeardownTest's unload mid-encode. The job left on a stop
+# of its own is how v706 first went wrong. Not planted: the zone switch's supersede, which has no encode to stop
+# (PluginZonePanel::busy refuses a switch while the pool holds one).
+encode-replaced-unraised|    if (encodeStop) encodeStop->store(true);|    ;|plugin/Source/PluginEncodes.cpp|layout
+encode-replaced-unpassed|    }, replaced);   // v706|    });   // v706|plugin/Source/PluginEncodes.cpp|layout
+encode-unload-unstopped|    w.supersede();                 // an encode under way|    ++w.gen;                       // an encode under way|plugin/Source/PluginProcessor.cpp|teardown
 # XtSynth's arpeggiator, by VSynthEmuArpTest: the router, the ticks each ms, what it sends, and the Hold pedal (v189).
 arp-router-bypass|    if (known) arp.noteOn(note, vel);\n    arp.noteOn(note, vel);|    tgNoteOn(note, velocity);|plugin/Source/XtSynthArp.cpp|arp
 arp-no-ticks|    if (d != 0) arp.tick(d);|    if (d < 0) arp.tick(d);|plugin/Source/XtSynthArp.cpp|arp

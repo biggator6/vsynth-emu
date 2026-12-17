@@ -112,7 +112,7 @@ void PluginZonePanel::arrive(VSynthEmuProcessor& p, const XtSynth::Zones& set, i
             w.encoded = set.wave[zone][k];
             w.loaded.store(has);
         }
-        ++w.gen;   // an encode under way comes to nothing
+        w.supersede();   // an encode under way comes to nothing (v706: none runs here, as busy refuses a switch)
         w.name = has ? r.file.getFileName() : juce::String();
         p.apvts.state.setProperty(k ? "loadedFilePath2" : "loadedFilePath",
                                   has ? r.file.getFullPathName() : juce::String(), nullptr);

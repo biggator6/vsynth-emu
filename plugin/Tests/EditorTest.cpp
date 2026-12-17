@@ -215,6 +215,7 @@ void wavePageAll(SynthEditor& ed, VSynthEmuProcessor& p, const juce::File& rom, 
     wavePlayChecks(ed, p, work, check);
     waveStepChecks(ed, p, work, check);   // v690
     wavePreviewChecks(ed, p, rom, work, check);   // v696
+    waveBurstChecks(ed, p, work, check);   // v706
     waveSaveChecks(ed, p, work, check);
     waveSaveSlotChecks(ed, p, work, check);   // v678
 }

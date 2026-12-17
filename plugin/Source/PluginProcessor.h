@@ -226,8 +226,8 @@ private:
 
     // ── Encoding (background) ────────────────────────────────────────────────
     juce::ThreadPool encodePool_ { 1 };
-    // A job on the pool whose firmware stops when the pool asks it to (v168), given the stop for what isn't firmware (v185)
-    void addEncode(std::function<void(const std::atomic<bool>& stop)> job);
+    // A job on the pool that stops when the pool, or the caller by `stop`, asks it (v168, v706), given its stop (v185)
+    void addEncode(std::function<void(const std::atomic<bool>& stop)> job, EncodeStop stop = {});
     mutable juce::CriticalSection statusLock_;
     juce::String status_;
     void reencode(int osc);

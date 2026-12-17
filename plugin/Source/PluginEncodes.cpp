@@ -16,28 +16,38 @@ namespace {
 
 using Work = std::function<void(const std::atomic<bool>& stop)>;
 
+// v706: its stop shared with the caller, who raises it too when a newer job replaces this one (supersede)
 class EncodeJob final : public juce::ThreadPoolJob, private juce::Thread::Listener {
 public:
-    explicit EncodeJob(Work work) : juce::ThreadPoolJob("encode"), work_(std::move(work)) {
+    EncodeJob(Work work, EncodeStop stop)
+        : juce::ThreadPoolJob("encode"), work_(std::move(work)), stop_(std::move(stop)) {
         addListener(this);
     }
     ~EncodeJob() override { removeListener(this); }
     JobStatus runJob() override {
-        const Sh4StopScope stop(stop_);
-        work_(stop_);
+        const Sh4StopScope stop(*stop_);
+        work_(*stop_);
         return jobHasFinished;
     }
 
 private:
-    void exitSignalSent() override { stop_.store(true); }   // the pool's signalJobShouldExit, on the thread that asks
+    void exitSignalSent() override { stop_->store(true); }   // the pool's signalJobShouldExit, on the thread that asks
     Work work_;
-    std::atomic<bool> stop_ { false };
+    EncodeStop stop_;
 };
 
 } // namespace
 
-void VSynthEmuProcessor::addEncode(Work job) {
-    encodePool_.addJob(new EncodeJob(std::move(job)), true);   // the pool deletes it when it's done
+void VSynthEmuProcessor::addEncode(Work job, EncodeStop stop) {
+    if (!stop) stop = std::make_shared<std::atomic<bool>>(false);   // a job only the pool stops
+    encodePool_.addJob(new EncodeJob(std::move(job), std::move(stop)), true);   // the pool deletes it when it's done
+}
+
+int PluginLoadedWave::supersede(EncodeStop next) {
+    const std::lock_guard<std::mutex> lock(stopLock);
+    if (encodeStop) encodeStop->store(true);
+    encodeStop = std::move(next);
+    return ++gen;
 }
 
 namespace {
@@ -74,7 +84,8 @@ void VSynthEmuProcessor::encodeWave(int osc, int choice, int depth) {
         bits = w.bits;
     }
     if (!edit.cut) publishWaveView(osc, chans, rate);   // the editor's picture of it (PluginWaveView.cpp, v200)
-    const int gen = ++w.gen;
+    auto replaced = std::make_shared<std::atomic<bool>>(false);   // v706: raised when a newer encode replaces this one
+    const int gen = w.supersede(replaced);   // and the one asked for before stops where it is
     const juce::String who = osc ? "OSC 2: " : "";
     setStatus(who + "Encoding...");
     addEncode([=, this, chans = std::move(chans), ownWave = std::move(ownWave)](const std::atomic<bool>& stop) mutable {
@@ -105,6 +116,8 @@ void VSynthEmuProcessor::encodeWave(int osc, int choice, int depth) {
         auto e = xtSynthEncode(chans, rate, type, depth, &err, bits, ownEvents ? &ownWave.events : nullptr,
                                ownEvents ? &ownWave.vpdt : nullptr);
         screen.reset();
+        // a replaced encode's firmware gave up part way (v706): it fails, or it ends on the port's SOLO encoder, and
+        // the generation's check drops it, saying nothing
         if (gen != wave_[osc].gen.load()) return;
         if (!e) {
             setStatus(who + "Encode failed: " + juce::String(err));
@@ -127,5 +140,5 @@ void VSynthEmuProcessor::encodeWave(int osc, int choice, int depth) {
         if (said.isNotEmpty()) return setStatus(who + said);
         // v492: "its own", short enough that a band type's fits the header's status line, as "auto" does
         setStatus(who + "Encoded as " + names[type] + (choice != 0 ? "" : own >= 0 ? " (its own)" : " (auto)"));
-    });
+    }, replaced);   // v706: the stop the next encode of this OSC raises
 }

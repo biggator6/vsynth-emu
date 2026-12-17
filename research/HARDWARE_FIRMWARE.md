@@ -1546,6 +1546,67 @@ stage time (+0x6c) and the onset level (+0x58).
 - the TVA's level, pan and LFO terms (the plugin uses level 1, centre pan,
   no LFO; velocity stays a linear gain). (Done in v114.)
 
+### An encode a newer one replaced stops (2026-12-16, v706) {#encode-superseded}
+
+On the user's "investigate why encoding and reencoding takes so long in the wave editor" (before the push of 82ae7e5),
+then "Fix it as v706". On vc2-mode after 82ae7e5.
+
+**What an encode costs.** `xt_synth` at Encode Depth 64, one frame rendered, so its time is the encode's; the waves
+real recordings looped (a drum hit and a chord mixed, stereo, and a sung vowel, mono, at 44.1 kHz):
+
+| wave | SOLO | BACKING | ENSEMBLE |
+|---|---|---|---|
+| 5 s stereo | 1.45 s | 3.52 s | 3.54 s |
+| 10 s stereo | 3.13 s | 7.16 s | 7.29 s |
+| 30 s stereo | 8.26 s | 21.62 s | — |
+| 10 s mono vowel | 0.13 s (no attacks: the port's encoder) | 3.76 s | — |
+
+`sample` on the 10 s stereo BACKING encode (6.0 s of samples): the band encode (`0x89516000`) 72%, the band rebuild
+(`xtFwLoadBands`, `0x894a9940`) 27%, the detection under 1%, the machines' set-up and the image's read none to speak
+of. All of it is the interpreter: the steps a sample of the table above (BACKING up to 1,604, the rebuild 576) at its
+275–285 M steps a second give 6.8 s for this wave, against 7.2 s measured, so it hasn't slowed. About 30% is
+`Sh4::call`'s own loop (the fetch, the hook filter, the dispatch), the rest `exec`.
+
+**Why the WAVE page waited so long.** The processor's encode pool has one thread (`encodePool_ { 1 }`), and an encode
+looked at its generation only after `xtSynthEncode` had returned: an encode a newer one had replaced ran to its end,
+and the one asked for last began only after every one before it. Each Encode Depth step of a knob's drag
+(`parameterChanged`, `reencode`), each event Add or Delete, Truncate and Backward asks for an encode, so a burst of N
+of them waited N encodes for its last: on a 10 s stereo BACKING wave about 7 s each. Read in the code, and measured
+by the check below before the fix: 4 event adds in a row took 5.04 s where one took 1.32 s.
+
+**The fix.** `PluginLoadedWave::supersede` (defined in `PluginEncodes.cpp`): the generation moves on, and the encode
+asked for before, waiting or running, has its stop raised, the `EncodeStop` its `EncodeJob` runs under
+(`Sh4StopScope`, so its firmware gives up within 65536 steps, and a job not begun ends at its stop's check before the
+encode). Its result was already dropped by the generation's check, which still does that, saying nothing. One
+function for the three places an encode under way comes to nothing: a new encode of the OSC (`encodeWave`), an unload
+(`unloadWave`) and the zone panel's switch, which runs only with no encode in the pool (`PluginZonePanel::busy`
+refuses it while one is), so it has none to stop. `addEncode` takes the stop as its second argument, a fresh one where
+none is given (the zones' loads, Save Wave). The first build of the fix left `encodeWave`'s job on a stop of its own
+(the argument's default): the check stayed red (5.26 s against 1.32 s), and that slip is a plant now.
+
+**The checks.** VSynthEmuEditorTest's `EditorWaveBurstTest.cpp`, on the BACKING notes wave (`onNotesWave`): one event
+add's encode timed, then 4 adds in a row with no wait, done within 2.5 times the one; each added event played, the
+status line counting the 4 (the last encode judges them all, as several edits in one encode were counted from v657).
+Red before the fix (5.04 s against 1.32 s, the only one of 8414 checks failing), green after: the 4 in 1.28 s, one in
+1.25 s, 8414 of 8414. VSynthEmuTeardownTest:
+the 30 s BACKING wave unloaded 1 s into its encode by the PATCH Init (a patch with no wave): the pool free
+(`busy`) within 2 s; 16 ms measured, where the encode ran on for about 10 s. Plants: `encode-replaced-unraised` (the
+stop not raised), `encode-replaced-unpassed` (the job on a stop of its own) and `encode-unload-unstopped` (an unload's
+generation moved alone), each caught. Every plant set in the changed files, 32: 24 caught (the three new among them);
+seven `patch-` plants of `mutate_panel.py`'s own list NOTEXT, as they name PluginProcessor.cpp, where their code left
+in v683 (PluginPatchApply.cpp), so they plant nothing; `editor-status-own-long` (v492) MISSED, and MISSED as well on
+82ae7e5's tree (run in a scratch worktree): the test's layout walks after the WAVE page's checks no longer see a status
+saying "(its own)", so it went unseen before v706. Both are open, apart from v706.
+
+**Not done** (the investigation's other findings, each a version of its own if wanted):
+- [proposal] a band wave's rebuild (`xtFwLoadBands`) reads only the audio and the type, not the depth or the events,
+  so a Depth change or an event edit rebuilds the same bands: kept from the last encode while the audio and the type
+  are the same, such an encode would lose its 27%; the import at a rate not 44.1 kHz (rom.2's converter in the
+  interpreter) and Auto's classifier (about 0.04 s a second of audio) likewise.
+- [proposal] the band rebuild beside the band encode on a second thread (neither reads the other): a fresh band
+  encode's wait from 7.2 s to about 5.2 s on the 10 s stereo wave, for a second machine's memory.
+- [deferred] the interpreter's own speed (pre-decoded blocks): every firmware check's reference, a large change.
+
 ### The LIBRARY page's project actions: New, Save, Save As, Clean, Import Wave (2026-12-16, v613) {#library-file}
 
 research/LIBRARIAN_PLAN.md step 5's last part, on the user's "Yes, start v613"; the page's rules are

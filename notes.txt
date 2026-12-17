@@ -762,6 +762,29 @@ xt_cosm's check out of XtCosm.cpp v675 (2026-12-07, on claude/v665-cleanup; the 
   (1196 planted, 0 missed, 0 errors) and vc2-mode fast-forwarded to v674 (09a5f34), the tree verify.sh passed at
   v674. The kit's hooks patched on the way, on the user's word: KWB-169 (lesson-checks, a moved line hit twice) and
   KWB-170 (code-shape, template-law, once-only: moved code cut into parts stands), workflow-bugs.md.
+An encode a newer one replaced stops, v706 (2026-12-16, on vc2-mode after 82ae7e5; the user's "Fix it as v706",
+  after "investigate why encoding and reencoding takes so long in the wave editor"; HARDWARE_FIRMWARE.md
+  {#encode-superseded}): the encode pool has one thread, and an encode a newer one had replaced ran to its end before
+  the newer began, so a burst of edits (event adds, a Depth knob's drag) waited one encode an edit. Now
+  PluginLoadedWave::supersede (in PluginEncodes.cpp) moves the generation on and raises the replaced encode's stop
+  (EncodeStop, the job's Sh4StopScope): its firmware gives up within 65536 steps, a job not begun ends at its stop's
+  check; one function for a new encode, an unload and the zone switch (which has none to stop: busy refuses it while
+  the pool holds one). addEncode takes the stop as its second argument. The investigation's numbers: an encode at
+  depth 64, 10 s stereo, SOLO 3.13 s, BACKING 7.16 s, ENSEMBLE 7.29 s; 30 s stereo BACKING 21.62 s; the 10 s BACKING
+  encode 72% band encode, 27% band rebuild, all in the interpreter at its usual speed. Checks: VSynthEmuEditorTest's
+  EditorWaveBurstTest.cpp (4 event adds in a row within 2.5 times one add's encode, each played and counted): red
+  before the fix, 5.04 s against 1.32 s, the one failing check of 8414; red still on the fix's first build, whose job
+  kept a stop of its own (addEncode's default), then 8414 of 8414, the 4 in 1.28 s, one in 1.25 s. VSynthEmuTeardownTest: the 30 s BACKING wave
+  unloaded 1 s into its encode by the PATCH Init, the pool free in 16 ms (under 2 s required), 8 of 8. Plants: the
+  three new encode- caught; every plant set in the changed files, 32: 24 caught, seven of mutate_panel.py's own
+  patch- plants NOTEXT (they name PluginProcessor.cpp, where their code left in v683), editor-status-own-long (v492)
+  MISSED, as on 82ae7e5 (run in a scratch worktree); both open, apart from v706. mutate_tone and every mutate_vc2
+  list --changed HEAD none. verify.sh clean (fcheck as baseline; A/B 4/4 identical; every plugintest bit-identical;
+  teardown 8/8, the pool free 18 ms after the unload; steps 10/10; the editor 8414/8414; project 121/121; midi 62/62;
+  patch apply 0 failed; mutlist images 15/15; release notes 0 misses; auval 767 and 1333).
+  [proposal] the band rebuild kept while the audio and the type are the same (27% of a Depth change's or an event
+  edit's encode); [proposal] the rebuild beside the band encode on a second thread; [deferred] the interpreter's
+  speed. Not pushed.
 The LIBRARY page's project actions, v613 (2026-12-16, on claude/librarian after v612; the user's "Yes, start v613";
   research/LIBRARIAN_PLAN.md step 5's last part; research/UI_DESIGN.md {#library-page} and HARDWARE_FIRMWARE.md
   {#library-file}): a tool line under each pane's title line (New, Open…, Save, Save As…, Clean…, Import Wave…, Undo,

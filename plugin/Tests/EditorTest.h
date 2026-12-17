@@ -114,6 +114,8 @@ void wavePlayChecks(SynthEditor& ed, VSynthEmuProcessor& p, const juce::File& fo
 // Its NEXT NOTE (EditorWaveStepTest.cpp, v690): in STEP each button then a note in the step it asked for, in EVENT the
 // key named for Current's step playing it, in RETRIGGER the buttons greyed
 void waveStepChecks(SynthEditor& ed, VSynthEmuProcessor& p, const juce::File& folder, TestChecks& check);
+// v706 (EditorWaveBurstTest.cpp): a burst of event edits encoded in about one encode's time, each edit played and counted
+void waveBurstChecks(SynthEditor& ed, VSynthEmuProcessor& p, const juce::File& folder, TestChecks& check);
 // The WAVE page's PREVIEW (EditorWavePreviewTest.cpp; v696)
 void wavePreviewChecks(SynthEditor& ed, VSynthEmuProcessor& p, const juce::File& rom, const juce::File& folder,
                        TestChecks& check);

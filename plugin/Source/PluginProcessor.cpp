@@ -124,7 +124,7 @@ void VSynthEmuProcessor::unloadWave(int osc) {
         w.isOwn = false;
         w.ownType = -1;
     }
-    ++w.gen;                       // an encode under way comes to nothing
+    w.supersede();                 // an encode under way comes to nothing, and stops (v706)
     if (osc == 0) { playbackPos_ = -1; activeVoices_ = 0; }
     w.name.clear();
     apvts.state.setProperty(osc ? "loadedFilePath2" : "loadedFilePath", juce::String(), nullptr);
