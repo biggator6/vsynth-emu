@@ -1598,6 +1598,11 @@ V-Synth-Emu-0.1.6-Windows-VST3.zip 10,154,101 bytes. The zips were not downloade
 user's "Skip the check" (0.1.5's were, 0 misses), so their builds' ids, versions and the firmware scan are unread
 for this draft. Not published: the user's word.
 
+**Published** (2026-12-17 15:41:40 UTC, the user's "Publish it"; `gh release edit v0.1.6 --draft=false --latest`):
+https://github.com/biggator6/vsynth-emu/releases/tag/v0.1.6, not a pre-release, the repository's latest (0.1.5 before
+it); the tag v0.1.6 at 79c217e (ls-remote). Without sign-in the page and both zips answer HTTP 200 (headers only),
+the zips at their sizes (31,908,619 and 10,154,101 bytes). Its zips were never read by releasecheck.py (above).
+
 ### The stale panel plants run again (2026-12-17, v707) {#stale-panel-plants}
 
 On the user's "Fix stale plants first" (after v706's plant run, before the push of vc2-mode). v706 ran every plant set
