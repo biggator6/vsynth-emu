@@ -762,6 +762,11 @@ xt_cosm's check out of XtCosm.cpp v675 (2026-12-07, on claude/v665-cleanup; the 
   (1196 planted, 0 missed, 0 errors) and vc2-mode fast-forwarded to v674 (09a5f34), the tree verify.sh passed at
   v674. The kit's hooks patched on the way, on the user's word: KWB-169 (lesson-checks, a moved line hit twice) and
   KWB-170 (code-shape, template-law, once-only: moved code cut into parts stands), workflow-bugs.md.
+The 0.1.6 release run (2026-12-17, the user's "Run the release"; HARDWARE_FIRMWARE.md {#release-0-1-6}, "The
+  release run"): release.yml with 0.1.6 on master, run 50070728528 on 79c217e, every job green (36 minutes). A draft
+  "V-Synth Emu 0.1.6", tag v0.1.6 at 79c217e, its page RELEASE_NOTES.md at 79c217e exactly; the macOS zip 31,908,619
+  bytes, the Windows VST3 zip 10,154,101. The zips not read by releasecheck.py (the user's "Skip the check"). Not
+  published. Docs only, this record not pushed.
 v710, continued: the push (2026-12-17, the user's "Full verify, push. prepare release 0.1.6";
   HARDWARE_FIRMWARE.md {#release-0-1-6}, "The push"). verify.sh --full on 79c217e clean (fcheck as baseline, 194 of
   194 sections run; A/B 4/4 identical; every plugintest bit-identical; windows iterators 483/483, includes 873/873;

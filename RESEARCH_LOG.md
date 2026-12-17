@@ -4984,3 +4984,5 @@ Round-2 recordings.  First build-out after that: real-time granular port
 - verify.sh --full on v709 failed on the Windows includes. The librarian's files had come after the last `--full`
   run (98e7aad), and no other check looks at includes. Fixed as v710, and `--full` then came back clean. GitHub's
   master went from 98e7aad to 79c217e, and the push's Windows run succeeded. release.yml waits for the user's word.
+- On "Run the release", release.yml made the 0.1.6 draft (run 50070728528, green), its page the reviewed notes
+  exactly. The user said to skip reading its zips, so releasecheck.py has not seen them. It is not published.

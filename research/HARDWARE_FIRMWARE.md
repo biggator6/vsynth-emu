@@ -1590,6 +1590,14 @@ from this tree built at 0.1.6 (the effect build is the same `project()`). `git p
 98e7aad..79c217e, a fast-forward; local master fast-forwarded. The push's Windows run 50066706433 succeeded (18
 minutes). release.yml not run, 0.1.6 not published.
 
+**The release run** (continued, 2026-12-17, the user's "Run the release"). `gh workflow run release.yml --ref master
+-f version=0.1.6`: run 50070728528 on 79c217e, every job green (version, macos, windows / build, draft) in 36
+minutes. Its draft "V-Synth Emu 0.1.6": tag v0.1.6 at 79c217e, a draft and not a prerelease, its page
+RELEASE_NOTES.md at 79c217e exactly (11278 characters); V-Synth-Emu-0.1.6-macOS.zip 31,908,619 bytes and
+V-Synth-Emu-0.1.6-Windows-VST3.zip 10,154,101 bytes. The zips were not downloaded or read by releasecheck.py, on the
+user's "Skip the check" (0.1.5's were, 0 misses), so their builds' ids, versions and the firmware scan are unread
+for this draft. Not published: the user's word.
+
 ### The stale panel plants run again (2026-12-17, v707) {#stale-panel-plants}
 
 On the user's "Fix stale plants first" (after v706's plant run, before the push of vc2-mode). v706 ran every plant set
