@@ -4981,3 +4981,6 @@ Round-2 recordings.  First build-out after that: real-time granular port
   push. prepare release 0.1.6": v709 ({#release-0-1-6}) sets the version in CMakeLists.txt and release.yml.
   The band rebuild session, begun from v706 as v707 was here, had taken v707 for itself as well, so by message it is
   now v708 and the release v709.
+- verify.sh --full on v709 failed on the Windows includes. The librarian's files had come after the last `--full`
+  run (98e7aad), and no other check looks at includes. Fixed as v710, and `--full` then came back clean. GitHub's
+  master went from 98e7aad to 79c217e, and the push's Windows run succeeded. release.yml waits for the user's word.

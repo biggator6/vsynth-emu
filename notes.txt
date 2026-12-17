@@ -762,6 +762,13 @@ xt_cosm's check out of XtCosm.cpp v675 (2026-12-07, on claude/v665-cleanup; the 
   (1196 planted, 0 missed, 0 errors) and vc2-mode fast-forwarded to v674 (09a5f34), the tree verify.sh passed at
   v674. The kit's hooks patched on the way, on the user's word: KWB-169 (lesson-checks, a moved line hit twice) and
   KWB-170 (code-shape, template-law, once-only: moved code cut into parts stands), workflow-bugs.md.
+v710, continued: the push (2026-12-17, the user's "Full verify, push. prepare release 0.1.6";
+  HARDWARE_FIRMWARE.md {#release-0-1-6}, "The push"). verify.sh --full on 79c217e clean (fcheck as baseline, 194 of
+  194 sections run; A/B 4/4 identical; every plugintest bit-identical; windows iterators 483/483, includes 873/873;
+  the editor 8415/8415; patch apply 0 failed; release notes 0 misses; auval 767 and 1333); the instrument's installed
+  bundles 0.1.6. Pushed: GitHub's master 98e7aad..79c217e (v707, the 0.1.6 notes, v709, v710 and all from v699 on);
+  local master fast-forwarded. Windows run 50066706433 succeeded. release.yml not run, 0.1.6 not published. Docs only,
+  this record not pushed.
 The Windows includes verify.sh --full found, v710 (2026-12-17, on vc2-mode after v709, before its push;
   HARDWARE_FIRMWARE.md {#win-includes-librarian}): verify.sh --full on v709 failed on winincludes alone (last run in
   --full on 98e7aad, before the librarian): <system_error> in XtProject.cpp and XtProjectSave.cpp, <utility> in

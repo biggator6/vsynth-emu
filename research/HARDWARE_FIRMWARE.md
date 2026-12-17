@@ -1580,6 +1580,16 @@ v706.
 bundles' Info.plist CFBundleShortVersionString read. Its figures, the push and the Windows run are in the push's own
 record after it. release.yml not run, nothing published: each waits for the user's word.
 
+**The push** (continued, 2026-12-17). verify.sh --full on 0e9c571 failed on the Windows includes alone, fixed as v710
+({#win-includes-librarian}); then verify.sh --full on 79c217e clean: fcheck as baseline, 194 of 194 sections run;
+A/B 4/4 identical; every plugintest bit-identical; windows iterators 483 of 483 and includes 873 of 873, each plant
+refused; the editor 8415/8415; patch apply 0 failed; project 121/121; midi 62/62; release notes 0 misses; auval 767
+and 1333. The instrument's installed AU and VST3 this build's, CFBundleShortVersionString 0.1.6; the effect's
+installed pair read 0.1.5, the band rebuild session's build (from v706) having installed after this one, its own
+from this tree built at 0.1.6 (the effect build is the same `project()`). `git push origin 79c217e:refs/heads/master`:
+98e7aad..79c217e, a fast-forward; local master fast-forwarded. The push's Windows run 50066706433 succeeded (18
+minutes). release.yml not run, 0.1.6 not published.
+
 ### The stale panel plants run again (2026-12-17, v707) {#stale-panel-plants}
 
 On the user's "Fix stale plants first" (after v706's plant run, before the push of vc2-mode). v706 ran every plant set
