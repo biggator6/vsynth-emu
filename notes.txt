@@ -762,6 +762,11 @@ xt_cosm's check out of XtCosm.cpp v675 (2026-12-07, on claude/v665-cleanup; the 
   (1196 planted, 0 missed, 0 errors) and vc2-mode fast-forwarded to v674 (09a5f34), the tree verify.sh passed at
   v674. The kit's hooks patched on the way, on the user's word: KWB-169 (lesson-checks, a moved line hit twice) and
   KWB-170 (code-shape, template-law, once-only: moved code cut into parts stands), workflow-bugs.md.
+Release 0.1.6 prepared v709 (2026-12-17, on vc2-mode after ef262de; the user's "Full verify, push. prepare release
+  0.1.6"; HARDWARE_FIRMWARE.md {#release-0-1-6}): plugin/CMakeLists.txt's project() 0.1.6, release.yml's input hint
+  0.1.6; the notes' "What's new in 0.1.6" in since ef262de. v708 is the band rebuild session's (given it by message).
+  verify.sh --full on this commit before its push; its figures, the push and the Windows run in the push's record.
+  release.yml not run, nothing published.
 The 0.1.6 release notes (2026-12-17, on vc2-mode after v707; the user asked to review them before the push, then
   "Add it as drafted"): RELEASE_NOTES.md's "What's new in 0.1.6", what a user notices from v699 on: the LIBRARY page
   (v604-v613), a project's outside waves saved as the XT's files (v703), the VC-2's PCM display (v704), a learnt

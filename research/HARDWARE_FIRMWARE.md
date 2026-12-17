@@ -1546,6 +1546,25 @@ stage time (+0x6c) and the onset level (+0x58).
 - the TVA's level, pan and LFO terms (the plugin uses level 1, centre pan,
   no LFO; velocity stays a linear gain). (Done in v114.)
 
+### Release 0.1.6 prepared (2026-12-17, v709) {#release-0-1-6}
+
+**The ask** (the user, 2026-12-17: "Full verify, push. prepare release 0.1.6", after reviewing the 0.1.6 notes, in
+since ef262de). The published v0.1.5 ({#release-0-1-5}, tag at 27c6205) holds nothing from v699 on: the LIBRARY page
+(v604-v613), a project's outside waves saved as the XT's own files (v703), the VC-2's PCM display (v704), a learnt
+Start Offset over the wave (v699), the Time Trip pad following MIDI (v700), edits in a row encoding faster (v706).
+
+**Now**, as for 0.1.5: `plugin/CMakeLists.txt`'s `project()` is 0.1.6, the version release.yml's first job requires of
+its input, and release.yml's hint for it says 0.1.6. Nothing else names the version (`git grep` outside the notes and
+records: those two lines, and releasecheck.py's history line on 0.1.5's first draft, left as history). The number is
+0.1.6 as 0.1.5 was: no version since adds a parameter (auval 767 and 1333, as at 0.1.5) or changes what a patch holds;
+the session gains two properties of its own (the LIBRARY panes' folders, v611; the waves a save wrote, v703), which
+a 0.1.5 session lacks and is read without, as each version's restore checks hold. v708 is the band rebuild's session's number, given it by message, as both began from
+v706.
+
+**The check.** verify.sh --full on this commit before its push: the plugin built with 0.1.6 and installed, the four
+bundles' Info.plist CFBundleShortVersionString read. Its figures, the push and the Windows run are in the push's own
+record after it. release.yml not run, nothing published: each waits for the user's word.
+
 ### The stale panel plants run again (2026-12-17, v707) {#stale-panel-plants}
 
 On the user's "Fix stale plants first" (after v706's plant run, before the push of vc2-mode). v706 ran every plant set

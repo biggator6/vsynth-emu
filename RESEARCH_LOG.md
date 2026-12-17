@@ -4977,3 +4977,7 @@ Round-2 recordings.  First build-out after that: real-time granular port
   as it reads. The user asked to review the release notes before the push, and a 0.1.6 section is drafted for that
   review, not yet in RELEASE_NOTES.md. My gates script called verify.sh, which git keeps at 100644, directly, so it
   failed with "Permission denied" and ran again under bash.
+- 2026-12-17, later: the user reviewed the 0.1.6 notes ("Add it as drafted", ef262de), then said "Full verify,
+  push. prepare release 0.1.6": v709 ({#release-0-1-6}) sets the version in CMakeLists.txt and release.yml.
+  The band rebuild session, begun from v706 as v707 was here, had taken v707 for itself as well, so by message it is
+  now v708 and the release v709.
