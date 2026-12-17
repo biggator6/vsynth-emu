@@ -762,6 +762,12 @@ xt_cosm's check out of XtCosm.cpp v675 (2026-12-07, on claude/v665-cleanup; the 
   (1196 planted, 0 missed, 0 errors) and vc2-mode fast-forwarded to v674 (09a5f34), the tree verify.sh passed at
   v674. The kit's hooks patched on the way, on the user's word: KWB-169 (lesson-checks, a moved line hit twice) and
   KWB-170 (code-shape, template-law, once-only: moved code cut into parts stands), workflow-bugs.md.
+The Windows includes verify.sh --full found, v710 (2026-12-17, on vc2-mode after v709, before its push;
+  HARDWARE_FIRMWARE.md {#win-includes-librarian}): verify.sh --full on v709 failed on winincludes alone (last run in
+  --full on 98e7aad, before the librarian): <system_error> in XtProject.cpp and XtProjectSave.cpp, <utility> in
+  XtProject.h and XtProjectImport.cpp; winincludes.py's tables given std::scoped_lock (<mutex>) and std::setvbuf
+  (<cstdio>). winincludes 873 of 873, its plant flagged. Files plants of the changed sources 35 of 35 caught;
+  mutate_tone and every mutate_vc2 list --changed HEAD none. verify.sh --full after it, before the push.
 Release 0.1.6 prepared v709 (2026-12-17, on vc2-mode after ef262de; the user's "Full verify, push. prepare release
   0.1.6"; HARDWARE_FIRMWARE.md {#release-0-1-6}): plugin/CMakeLists.txt's project() 0.1.6, release.yml's input hint
   0.1.6; the notes' "What's new in 0.1.6" in since ef262de. v708 is the band rebuild session's (given it by message).

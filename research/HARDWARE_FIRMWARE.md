@@ -1546,6 +1546,21 @@ stage time (+0x6c) and the onset level (+0x58).
 - the TVA's level, pan and LFO terms (the plugin uses level 1, centre pan,
   no LFO; velocity stays a linear gain). (Done in v114.)
 
+### The Windows includes verify.sh --full found (2026-12-17, v710) {#win-includes-librarian}
+
+verify.sh --full on v709 (0e9c571), before its push, failed on winincludes.py alone (v497's check that every `std::`
+name has its own header, as Microsoft's STL needs it; it runs only in `--full`, last on 98e7aad, v698):
+- `XtProject.cpp` and `XtProjectSave.cpp`: `std::error_code` without `<system_error>`;
+- `XtProject.h`: `std::move` without `<utility>`; `XtProjectImport.cpp`: `std::move` and `std::pair` without it;
+- two names its tables didn't know: `std::scoped_lock` (`PluginZonePanel.cpp`) and `std::setvbuf` (`Sh4Setup.cpp`).
+
+The librarian's files (v604 on) came after the last `--full`. The includes are added, each in its file's block, and
+the tables know `scoped_lock` (`<mutex>`, which `PluginZonePanel.cpp` reaches) and `setvbuf` (`<cstdio>`, which
+`Sh4Setup.cpp` includes). winincludes: 873 of 873 files, its planted `bit_cast` without `<bit>` flagged. Nothing
+else changes: an include adds no code. Plants: the 35 files plants set in the changed sources (ports `project`,
+`import`, `projectsave`; `mutate_files.py` takes names, not `--changed`) 35 caught, 0 errors; mutate_tone and every
+mutate_vc2 list `--changed HEAD` none; no panel plant there. The push waited for this, and for verify.sh --full on it.
+
 ### Release 0.1.6 prepared (2026-12-17, v709) {#release-0-1-6}
 
 **The ask** (the user, 2026-12-17: "Full verify, push. prepare release 0.1.6", after reviewing the 0.1.6 notes, in

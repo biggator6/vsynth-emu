@@ -4,6 +4,7 @@
 #include "XtFwImport.h"
 #include "XtFwPatchFile.h"
 #include <filesystem>
+#include <utility>
 
 using xtfile::fail;
 

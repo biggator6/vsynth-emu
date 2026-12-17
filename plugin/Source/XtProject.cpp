@@ -9,6 +9,7 @@
 #include <iterator>
 #include <numeric>
 #include <string_view>
+#include <system_error>
 #include <tuple>
 
 namespace fs = std::filesystem;

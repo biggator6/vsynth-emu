@@ -4,6 +4,7 @@
 #include <array>
 #include <fstream>
 #include <set>
+#include <system_error>
 
 namespace fs = std::filesystem;
 using xtfile::fail;
