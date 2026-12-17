@@ -762,6 +762,19 @@ xt_cosm's check out of XtCosm.cpp v675 (2026-12-07, on claude/v665-cleanup; the 
   (1196 planted, 0 missed, 0 errors) and vc2-mode fast-forwarded to v674 (09a5f34), the tree verify.sh passed at
   v674. The kit's hooks patched on the way, on the user's word: KWB-169 (lesson-checks, a moved line hit twice) and
   KWB-170 (code-shape, template-law, once-only: moved code cut into parts stands), workflow-bugs.md.
+The stale panel plants run again, v707 (2026-12-17, on vc2-mode after v706; the user's "Fix stale plants first";
+  HARDWARE_FIRMWARE.md {#stale-panel-plants}): mutate_panel.py's seven patch- plants named PluginProcessor.cpp,
+  whose applyPatch v683 moved, so each was NOTEXT; they name PluginPatchApply.cpp (PA), two on the code as v677 wrote
+  it, all seven caught, each on its own fault (the four that said `sh4: stopped` read in their whole tail).
+  editor-status-own-long (v492) was MISSED: the layout walks that cut-checked the header's status no longer saw the
+  own encode's status once v678's checks came after it. EditorWaveSaveTest.cpp's statusCutShort checks it where it
+  is said (the header refreshed as its timer does); caught. A scan of all 923 panel plants' texts found
+  arp-said-missing NOTEXT since v206 reflowed its anchor comment; it now plants on xtPatchMissing as it reads, the
+  arpeggio said missing when the Arpeggio Switch is on; caught. After: every panel plant's text once in its file.
+  mutate_tone and every mutate_vc2 list --changed HEAD none. verify.sh clean (fcheck as baseline; A/B 4/4 identical;
+  every plugintest bit-identical; teardown 8/8; the editor 8415/8415; project 121/121; midi 62/62; patch apply 0
+  failed; mutlist images 15/15; release notes 0 misses; auval 767 and 1333). [proposal] the scan as a standing
+  check in verify.sh. Not pushed.
 An encode a newer one replaced stops, v706 (2026-12-16, on vc2-mode after 82ae7e5; the user's "Fix it as v706",
   after "investigate why encoding and reencoding takes so long in the wave editor"; HARDWARE_FIRMWARE.md
   {#encode-superseded}): the encode pool has one thread, and an encode a newer one had replaced ran to its end before

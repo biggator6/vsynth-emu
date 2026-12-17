@@ -9,7 +9,7 @@ from panel_build import build, program   # its own build folder, without link-ti
 sys.stdout.reconfigure(line_buffering=True)   # v660: each plant's line in the log as it ends, not all at the run's end
 REPO = os.path.abspath(os.path.dirname(os.path.abspath(__file__)) + '/../..')
 os.chdir(REPO)
-FP='plugin/Source/FxPanel.cpp'; PP='plugin/Source/PluginProcessor.cpp'; XV='plugin/Source/XtFxControl.cpp'; UP='plugin/Source/UiParts.h'
+FP='plugin/Source/FxPanel.cpp'; XV='plugin/Source/XtFxControl.cpp'; UP='plugin/Source/UiParts.h'
 PE = 'plugin/Source/PluginEffects.cpp'   # the effects' tick, from PluginProcessor.cpp (v172)
 VT = 'plugin/Source/XtFxValueText.cpp'   # the values' text, from XtFxControl.cpp (v199)
 PS = 'plugin/Source/PluginState.cpp'     # the session's state, from PluginProcessor.cpp (v172)
@@ -22,6 +22,7 @@ CC, O2 = 'plugin/Source/PluginCosmControls.cpp', 'plugin/Source/PluginOsc2Contro
 PO = 'plugin/Source/PluginParamsOsc.cpp'   # OSC parameters (v190)
 PZ, PF = 'plugin/Source/PluginZones.cpp', 'plugin/Source/PluginPatchFiles.cpp'   # a patch's zones, its waves' files (v195)
 PR = 'plugin/Source/PluginProcess.cpp'   # processBlock, from PluginProcessor.cpp (v201)
+PA = 'plugin/Source/PluginPatchApply.cpp'   # a patch applied, from PluginProcessor.cpp (v683; NOTEXT until v707)
 TEXT='row.value.textFromValueFunction = [values, id = p.id](double v) { return juce::String(values->text(id, (int)std::lround(v))); };\n        '
 TYPE='row.value.valueFromTextFunction = [values, &row, id = p.id, low = p.low, high = p.high](const juce::String& typed) { return (double)values->value(id, low, high, typed.toStdString(), (int)std::lround(row.value.getValue())); };\n        '
 RANGE='row.value.setRange(p.low, p.high, 1.0);'
@@ -144,18 +145,18 @@ MUTS=[
  ('patch-writer-velocity',CW,'set(oscId(k, kEnvs[e] + "VelSens"), v[e]->sens);',';','patch'),
  ('patch-reader-velocity',CR,' { "TimeKF", &EnvVelocity::timeKF, kf },','','patch'),
  ('patch-scale-range',PO,'juce::String("Scale Tune ") + names[i], -100, 100, 0)','juce::String("Scale Tune ") + names[i], -64, 63, 0)','patch'),
- ('patch-fx-params',PP,'if (!knob) { setFxParam(fx.id, fx.value); continue; }','if (!knob) continue;','patch'),
- ('patch-fx-knobs',PP,'if (auto* p = apvts.getParameter(knob)) p->setValueNotifyingHost(p->convertTo0to1((float)fx.value));',';','patch'),
- ('patch-wave-number',PP,'xtPatchWaveNumber(store, zone, k);','xtPatchWaveNumber(store, zone, 0) + 1;','patch'),
+ ('patch-fx-params',PA,'if (!knob) { setFxParam(fx.id, fx.value); continue; }','if (!knob) continue;','patch'),
+ ('patch-fx-knobs',PA,'if (auto* p = apvts.getParameter(knob)) p->setValueNotifyingHost(p->convertTo0to1((float)fx.value));',';','patch'),
+ ('patch-wave-number',PA,'xtPatchWaveNumber(store, zone, k);','xtPatchWaveNumber(store, zone, 0) + 1;','patch'),
  ('patch-wave-copy',PF,'f.getFileName().length() < best.getFileName().length()',
   'f.getFileName().length() > best.getFileName().length()','patch'),
- ('patch-wave-settings',PP,'if (files[k].existsAsFile() && readVSynthWave(files[k], waves[k], &why)) { found[k] = true; xtWaveOntoControls(waves[k], o); }','if (files[k].existsAsFile() && readVSynthWave(files[k], waves[k], &why)) { found[k] = true; }','patch'),
+ ('patch-wave-settings',PA,'if (found[k]) xtWaveOntoControls(waves[k], o);','if (found[k]) (void)waves[k];','patch'),   # v707: as v677 wrote it
  ('patch-wave-tuning',EN,'if (isOwn) xtWaveOntoEncoded(ownWave, *e);',';','patch'),
- ('patch-wave-left',PP,'else unloadWave(k);',';','patch'),
- ('patch-wave-note',PP,
-  'else notes.add("no wave " + juce::String(number) + (why.empty() ? juce::String() : ": " + juce::String(why)));',
+ ('patch-wave-left',PA,'else unloadWave(k);',';','patch'),
+ ('patch-wave-note',PA,   # v707: as v677 wrote it
+  'else if (!plain[k]) notes.add("no wave " + juce::String(number) + said);',
   ';','patch'),
- ('patch-encode-auto',PP,'p->setValueNotifyingHost(p->convertTo0to1(0.0f));   // Auto',';   // Auto','patch'),
+ ('patch-encode-auto',PA,'p->setValueNotifyingHost(p->convertTo0to1(0.0f));   // Auto',';   // Auto','patch'),
  ('patch-restore-settings',PS,'loadFile(f, k, false);','loadFile(f, k);','patch'),
  ('patch-restore-name',PS,'patchName_ = apvts.state.getProperty("patchName").toString();',';','patch'),
  ('patch-loop-step',PO,'Params::kLoopStart, "Loop Start", juce::NormalisableRange<float>(0.0f, 100.0f)','Params::kLoopStart, "Loop Start", juce::NormalisableRange<float>(0.0f, 100.0f, 0.5f)','patch'),

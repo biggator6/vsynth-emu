@@ -6,6 +6,7 @@
 // - the saved file loaded back into the OSC plays as many frames.
 #include "WavePageTest.h"
 #include "../Source/PluginWaveEdit.h"
+#include "../Source/UiHeader.h"
 #include "../Source/XtFiles.h"
 
 namespace {
@@ -140,6 +141,20 @@ void savesEncode(SynthEditor& ed, VSynthEmuProcessor& p, const juce::File& folde
     keepsOwn(p, bytes, folder, check);
 }
 
+// v707: the processor's status on the header's status line, refreshed as its timer does: true if JUCE cuts it short
+// there, or it isn't shown.  v492 left it to the layout walks after the WAVE page's checks, which stopped seeing the own
+// encode's status once v678's checks came after this one (editor-status-own-long missed), so it's checked where said
+bool statusCutShort(SynthEditor& ed, VSynthEmuProcessor& p) {
+    const juce::String said = p.getStatusText();
+    for (Header* h : LayoutCheck::allOf<Header>(ed.drawing())) {
+        h->refresh();
+        const std::vector<juce::Label*> labels = LayoutCheck::allOf<juce::Label>(*h);
+        const auto shown = std::ranges::find_if(labels, [&said](juce::Label* l) { return l->getText() == said; });
+        if (shown != labels.end()) return cutShort(**shown);
+    }
+    return true;
+}
+
 // v492: a wave encoded ENSEMBLE (Encode Type) and truncated on the page, which the synth plays as the cut encoded
 // ENSEMBLE, saved: ENSEMBLE with the kept frames (cut, then encoded, as the XT's screens make them); loaded back, its
 // own ENSEMBLE with as many frames.  ENSEMBLE, not BACKING: its status is the longest the header shows
@@ -161,6 +176,8 @@ void savesCutBands(SynthEditor& ed, VSynthEmuProcessor& p, const juce::File& fol
     setParam(p, Params::kEncodeType, kAuto);
     p.loadFile(to, 0);
     check(comesToSay(p, "(its own)"), "the saved cut doesn't play as its own ENSEMBLE");
+    check(!statusCutShort(ed, p),
+          "the header cuts the own ENSEMBLE's status short: " + p.getStatusText().toStdString());
     check(waitFor([&] {
               page->refresh();
               return page->view(0).frames() == kept;

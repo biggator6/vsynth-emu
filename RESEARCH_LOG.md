@@ -4968,3 +4968,12 @@ Round-2 recordings.  First build-out after that: real-time granular port
 - Refusals, all right and marked: a harness run straight from the shell, a 121-column declaration in a header at its
   line limit (the type named EncodeStop instead), a script without strict mode, and a stash over uncommitted work. The
   question that stash was for went to a scratch worktree at 82ae7e5 instead.
+- 2026-12-17, on the user's "Fix stale plants first": v707 ({#stale-panel-plants}). The seven `patch-` plants now
+  name PluginPatchApply.cpp, and all seven are caught. Four of them said only `sh4: stopped`, so I reran them to read
+  each run's whole tail, and each fails on its own fault. `editor-status-own-long` was missed because the status it
+  makes too long was no longer on screen when any layout walk ran. v678's checks come after it and say their own
+  status first. Its check now sits where the status is said, and the plant is caught. A scan of all 923 panel plants'
+  texts found one more, `arp-said-missing`, NOTEXT since v206 reflowed its comment, and it now plants on the function
+  as it reads. The user asked to review the release notes before the push, and a 0.1.6 section is drafted for that
+  review, not yet in RELEASE_NOTES.md. My gates script called verify.sh, which git keeps at 100644, directly, so it
+  failed with "Permission denied" and ran again under bash.

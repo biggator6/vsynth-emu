@@ -1546,6 +1546,41 @@ stage time (+0x6c) and the onset level (+0x58).
 - the TVA's level, pan and LFO terms (the plugin uses level 1, centre pan,
   no LFO; velocity stays a linear gain). (Done in v114.)
 
+### The stale panel plants run again (2026-12-17, v707) {#stale-panel-plants}
+
+On the user's "Fix stale plants first" (after v706's plant run, before the push of vc2-mode). v706 ran every plant set
+in the files it changed, and two kinds of plant there proved nothing, both from before v706:
+
+- **Seven `patch-` plants NOTEXT.** `mutate_panel.py`'s own rows patch-fx-params, patch-fx-knobs, patch-wave-number,
+  patch-wave-settings, patch-wave-left, patch-wave-note and patch-encode-auto named `PluginProcessor.cpp`, whose
+  `applyPatch` v683 moved to `PluginPatchApply.cpp`. A plant whose text has gone says NOTEXT (counted missed), and a
+  version runs a panel plant by the file it names, so after v683 none ran where their code was. They now name
+  `PluginPatchApply.cpp` (`PA`; `PP`, used by them alone, gone), patch-wave-settings and patch-wave-note on the code
+  as v677 wrote it (`if (found[k]) xtWaveOntoControls(waves[k], o);`, `else if (!plain[k]) notes.add(...)`). Each is
+  caught on its own fault, read in each run's whole tail (four said only `sh4: stopped`, the line the patch apply
+  test prints after its failures): the patch's effect values not set (441856 of 450125 checks failed), the knobs at
+  0 (3675), the wave's Original Key, Original Tempo, Loop Mode and loop (4), Encode Type not on Auto (1), the wave not
+  found in its note, no wave left on OSC 1, its note missing.
+- **`editor-status-own-long` MISSED** (on 82ae7e5 as well). v492's plant makes the own encode's status too long for
+  the header's status line (ENSEMBLE's, the longest), and left it to the layout walks after the WAVE page's checks
+  (LayoutCheck's `cutShort` over every label), which saw the saved cut's "Encoded as ENSEMBLE (its own)" while it was
+  still the status. From v678 Save Wave's slot checks run after it and say their own status before any walk, so
+  nothing measured it. Now `savesCutBands` (`EditorWaveSaveTest.cpp`) checks it where it is said: `statusCutShort`
+  refreshes the header as its timer does and finds the label showing the processor's status, which must be there and
+  not cut short. The plant caught: "the header cuts the own ENSEMBLE's status short: Encoded as ENSEMBLE (its own) as
+  its file".
+
+A scan of every panel plant's text in its file (923: MUTS and panel_muts.txt; a scratch script, not kept) found one
+more: `arp-said-missing` (v190), anchored on a comment in `xtPatchMissing` that v206 reflowed, its line using the
+`p` and `m` the function no longer has: NOTEXT since v206. It now says the arpeggio missing when the patch's Arpeggio
+Switch (0x42e) is on, as its v190 line did, on the function as it reads (`(void)store; (void)zone; return {};`).
+Caught: "SnakeCharmer: not said to be missing: no wave 203, no wave 97, arpeggio". After: 923 plants, each text once
+in its file.
+
+[proposal] The scan as a standing check in `verify.sh`, with a selftest: every runner's plant texts once in their
+files, so the version that moves planted code is told then. The other runners already stop on a missing text
+(`mutate.sh`: "the old text is not in"), but only when the plant runs.
+
 ### An encode a newer one replaced stops (2026-12-16, v706) {#encode-superseded}
 
 On the user's "investigate why encoding and reencoding takes so long in the wave editor" (before the push of 82ae7e5),

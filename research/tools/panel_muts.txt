@@ -41,7 +41,8 @@ arp-old-session-kept|    XtArpPattern p = xtArpDefaultPattern();|    XtArpPatter
 arp-default-empty|    return xtArpInitPattern();|    return XtArpPattern {};|plugin/Source/PluginArp.cpp|arpplugin
 arp-words-half|for (size_t i = 0; i < kWords; ++i)|for (size_t i = 0; i < kWords / 2; ++i)|plugin/Source/PluginArp.cpp|arpplugin
 arp-patch-tone-only|xtWithPatchArp(store, xtPatchControls(store, zone, xtControls()))|xtPatchControls(store, zone, xtControls())|plugin/Source/PluginPatchApply.cpp|patch
-arp-said-missing|    // The arpeggio is done too: XtSynth plays it (v189), and loadPatch puts it on the plugin's parameters (v190); and the\n    // Multi Step Modulator (v193)|    if (p(0x42e)) m.push_back("arpeggio");|plugin/Source/XtPatch.cpp|arpplugin
+# v707: the switch's arpeggio said missing as the v190 line did; its anchor, a comment v206 reflowed, was NOTEXT from it
+arp-said-missing|    (void)store;\n    (void)zone;\n    return {};|    (void)zone;\n    return xtPatchValue(store, 0x42e) ? std::vector<std::string> { "arpeggio" } : std::vector<std::string> {};|plugin/Source/XtPatch.cpp|arpplugin
 # The Multi Step Modulator's plugin side (v193): its parameters, by VSynthEmuArpPluginTest's MSM checks (MsmPluginTest.cpp);
 # their read and write, by PluginTest's patch apply; a patch's load not stopping it; a track's IDs, by D's editor check
 # (v196; the MSM tab's plants went with today's editor).
