@@ -2,7 +2,7 @@
 // as the part's readers read it (Vc2SynthSettings::value on its reader's block), not through the plugin's own map of the
 // areas (vc2SystemAreaOf).  On a part just made: each the part reads (Clock Source, External In Type, the controller
 // assigns) and v458 the effects' two (Master Level, Output Gain) at its default, that default rom.4's system's as a part
-// given rom.4's defaults alone reads it; all 18 kept.  After a run that moved some (Vc2PlayTest.cpp's play, bit for bit
+// given rom.4's defaults alone reads it (v712: but Clock Source's, the host's clock); all 18 kept.  After a run that moved some (Vc2PlayTest.cpp's play, bit for bit
 // against the part driven directly): the part reading each parameter's value, its settings' tables and the Matrix's
 // settings what the direct part's readers wrote (the front's system and assignments messages run: rom.4's stop after
 // them stops no voice here, so the sound alone doesn't show them), and a part made from the session reading the same.
@@ -33,6 +33,8 @@ std::vector<Read> reads() {
     return r;
 }
 
+constexpr int kClockSource = 0x43, kClockOnHost = 1;   // [FW] system B's Clock Source: 0 INT, 1 MIDI
+
 // What a part's readers read of it
 int readOnItsBlock(Vc2Synth& part, const Read& r) { return part.settings->value(r.block, 0, 0, (int16_t)r.id); }
 
@@ -46,7 +48,9 @@ int unheld(VSynthEmuProcessor& p, Vc2Synth* rom4) {
         auto* prm = p.apvts.getParameter(id);
         const int value = Controls::paramValue(p.apvts, id);
         const int def = (int)std::lround(prm->convertFrom0to1(prm->getDefaultValue()));
-        const bool asRom4 = rom4 == nullptr || (readOnItsBlock(*rom4, r) == value && def == value);
+        // v712: but Clock Source, on MIDI (the host's clock) by the user's word (2026-12-20), where rom.4's is INT
+        const int start = rom4 == nullptr ? value : r.id == kClockSource ? kClockOnHost : readOnItsBlock(*rom4, r);
+        const bool asRom4 = rom4 == nullptr || (start == value && def == value);
         if (!asRom4 || readOnItsBlock(player->part(), r) != value) return r.id;
     }
     return 0;

@@ -48,13 +48,17 @@ void XtSynth::mixBlock(float* lr) {
     // tasks' order on the XT.  From outside: the timer's ms in this block first, then its clocks
     if (clockExt) {
         for (int n = msDue(); n > 0; --n) clockMs();
-        for (int n = clocksDue(); n > 0; --n) { clockIn(); clockTick(); ++hostDone; }
+        for (int n = clocksDue(); n > 0; --n) {
+            clockIn();
+            clockTick();
+            ++host.done;
+        }
     } else {
         for (int n = clocksDue(); n > 0; --n) { clockTick(); clockAcc -= (uint64_t)clockPeriod() * 44100; }
         clockAcc += kClockPerBlock;
     }
     arpBlock();                                   // the arpeggio's ms, then the ms timer on (XtSynthArp.cpp)
-    hostAt += hostStep();
+    host.passed();
     ++clockBlocks;
     // The control clock: the tone update runs between blocks every 441 frames, and
     // the free-running LFOs step with it, a tone sounding or not.

@@ -104,3 +104,5 @@ int vc2PlayMove(VSynthEmuProcessor& p, const juce::String& id);
 // v458: the effects run, on `patch` (Vc2PlayFx.cpp)
 struct DiskPatch;
 void vc2PlayFxChecks(TestChecks& check, const DiskPatch& patch, const juce::File& work);
+// v712: the host's transport as the part's clock (Vc2PlayClock.cpp)
+void vc2PlayClockChecks(TestChecks& check, const juce::File& work);

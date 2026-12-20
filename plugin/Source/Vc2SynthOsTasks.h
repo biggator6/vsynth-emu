@@ -16,12 +16,20 @@
 
 struct Vc2Synth;
 
-// An event from outside the part: a MIDI message and its word, or a block with its input's 32 frames of 8 words
+// An event from outside the part: a MIDI message and its word, or a block with its input's 32 frames of 8 words; or, no
+// block, a real-time byte (v712: 0 none), told the MIDI IN ring
 struct Vc2PartEvent {
     bool block = true;
     Vc2MidiMessage message {};
     uint32_t word = 0;
     const int32_t* input = nullptr;
+    uint8_t realTime = 0;
+    static Vc2PartEvent ofRealTime(uint8_t byte) {
+        Vc2PartEvent e;
+        e.block = false;
+        e.realTime = byte;
+        return e;
+    }
 };
 
 class Vc2SynthOsTasks final : public Vc2OsParts {
@@ -41,6 +49,9 @@ public:
     void post(uint32_t object, uint32_t flags) { os.post(object, flags); }
     void raise(uint32_t object, uint32_t flags) { os.raise(object, flags); }
     void waitFade() { os.waitInPass(kFadeEvent); }
+    // v712: the clock task given its settings' event, as its listener gives it on a parameters' message: for what the
+    // player does without one (a patch given, the host's first tempo)
+    void clockSettings();
     // The notes' task's queue drained through `dispatch` (its waiters woken at its end)
     void drain(const XtFn<void(const Vc2MidiMessage&, uint32_t)>& dispatch) { midi.notesDrain(dispatch); }
     int64_t blocks = 0, messages = 0, ticks = 0;   // what was delivered (v493: on the clock)

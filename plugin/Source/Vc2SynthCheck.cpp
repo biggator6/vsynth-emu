@@ -253,6 +253,7 @@ int main(int argc, char** argv) {
     int rows = 0;
     std::string what = vc2SynthRomStart(fw, rows);   // v347: the system's start after the rows
     const auto synth = std::make_unique<Vc2Synth>();
+    synth->outsideClock = true;   // v712: Clock Source as rom.4 reads it
     synth->start();
     if (vc2SystemDefaults() != nullptr) synth->giveSystem(*vc2SystemDefaults());
     if (what.empty()) what = synthDifference(fw, *synth);
@@ -282,6 +283,7 @@ int main(int argc, char** argv) {
         next([&] { return vc2SynthLoadPart(fw, *synth, *run, posts); });    // v345
         next([&] { return vc2SynthNotesPart(fw, *synth, *run, posts); });   // v346
         next([&] { return vc2SynthNotesPart(fw, *synth, *run, posts, &factory); });   // v363: on the factory patches
+        next([&] { return vc2SynthClockPart(fw, *synth, *run, posts); });   // v712: the outside clock alone
         next([&] { return vc2SynthReadsPart(fw, *synth, *run); });          // v343: after the load, its noise last
         next([&] { return vc2SynthWholePart(argv[1], *run, *waves, past); });   // v355: a fresh pair, on their OSes
     }

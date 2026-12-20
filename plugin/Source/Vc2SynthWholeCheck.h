@@ -22,6 +22,8 @@ struct Vc2SynthWholeCounts {
     std::array<long, 5> markers {};
     // v360: the lead-ins' events, the compares at MIDI IN's full ring, the cases on a pitch
     long leads = 0, fulls = 0, pitched = 0;
+    // v712: the cases on clocks from outside: their F8s and other real-time bytes, the cases on MIDI, the counts of six
+    long clocks = 0, otherBytes = 0, onMidi = 0, sixes = 0;
     void tally(const Vc2MachineRig& rig);
 };
 
@@ -53,6 +55,11 @@ struct Vc2SynthWhole {
     bool pitched = false;               // the case's blocks a pitch, `period` frames
     uint32_t period = 0, phase = 0;
 
+    // v712: the last cases', by `own`: Clock Source drawn and the front's message of it, and before an event of the
+    // case's, real-time bytes told the MIDI IN ring
+    std::string outsideSource();
+    std::string outsideClocks();
+    std::string stepOn(const Vc2PartEvent& e);   // an event given, not drawn
     Vc2PartEvent burstMessage();
     Vc2PartEvent drawn();
     void burstDrawn();

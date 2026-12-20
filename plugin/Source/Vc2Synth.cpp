@@ -133,7 +133,10 @@ void Vc2Synth::clockMs() { tempoClock().ms(); }   // v354
 void Vc2Synth::clockPass(uint32_t events) { tempoClock().pass(events); }   // v354
 
 // v355: the clock's settings, through the getter's blocks (System B's 0x89320760, part 0's 0x893207b0)
-int32_t Vc2Synth::systemBValue(int16_t id) { return settings->value(Vc2ParamBlock::kSystemB, 0, 0, id); }
+int32_t Vc2Synth::systemBValue(int16_t id) {
+    if (id == Vc2SynthClock::kClockSource && !outsideClock) return 0;   // v712: INT
+    return settings->value(Vc2ParamBlock::kSystemB, 0, 0, id);
+}
 
 int32_t Vc2Synth::patchValue(int16_t id) { return settings->value(Vc2ParamBlock::kPart, 0, 0, id); }
 

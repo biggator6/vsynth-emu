@@ -50,6 +50,24 @@ inline void effectsOff(VSynthEmuProcessor& p) {
     return false;
 }
 
+// A host's play head: a tempo (0 for a host that tells none), a place in quarter notes and whether it's running.
+// PluginTest's (TEST_HOST), here from v712 for VSynthEmuVc2PlayTest's clock run too
+struct TestPlayHead : juce::AudioPlayHead {
+    double bpm = 0.0, ppq = 0.0;
+    bool moving = false;
+    juce::Optional<PositionInfo> getPosition() const override {
+        PositionInfo i;
+        if (bpm > 0.0) i.setBpm(bpm);
+        i.setPpqPosition(ppq);
+        i.setIsPlaying(moving);
+        return i;
+    }
+    // A block of `frames` at `rate` played: its place moved on, while it runs
+    void passed(int frames, double rate) {
+        if (moving) ppq += frames / rate * bpm / 60.0;
+    }
+};
+
 // The parameters' values by ID: the VC-2 mode's (v451, by their IDs' prefix), or the V-Synth's
 inline std::map<juce::String, float> parameterValues(VSynthEmuProcessor& p, bool vc2) {
     std::map<juce::String, float> out;

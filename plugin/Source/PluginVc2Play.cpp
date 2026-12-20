@@ -60,8 +60,10 @@ void PluginVc2Play::tick() {
     if (!vc2_ || !xtSynthVc2RomReady() || !xtSynthRomReady()) return;   // the part's ports read rom.2's too
     keepStore();
     keepSystem();
-    const Keeper& k = keeper_;   // v458: the effects given the store and the system as they stand
-    fx_.tick(fxOn_->load() >= 0.5f, k.none ? nullptr : &k.work, k.seq, k.gen, k.system, k.systemSeq);
+    // v458: the effects given the store and the system as they stand; v712 on the clocks the part's on
+    const Keeper& k = keeper_;
+    fx_.tick(fxOn_->load() >= 0.5f, { k.none ? nullptr : &k.work, k.seq, k.gen, k.system, k.systemSeq,
+                                      owned_ ? owned_->sixClocks() : 0 });
     const Vc2LoadedWaves* waves = vc2Waves();
     if (owned_ && !owned_->stuck() && (owned_->waves() != nullptr || waves == nullptr)) return;
     made();

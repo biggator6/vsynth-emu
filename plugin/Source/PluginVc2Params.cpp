@@ -5,6 +5,7 @@
 #include "PluginParamIds.h"
 #include "PluginStartOffset.h"
 #include "Vc2Params.h"
+#include "Vc2SynthClock.h"
 #include "Vc2SystemStore.h"
 #include <algorithm>
 
@@ -85,12 +86,18 @@ juce::String hostName(const Vc2HostParam& p, bool rom4) {
 struct HostRange {
     int lo, hi, def;
 };
+// v712, the one default that isn't rom.4's (INT): Clock Source on MIDI, the clocks the host's transport gives, as the
+// V-Synth's starts on HOST (v711; the user, 2026-12-20: "tempo/clock should default to host, not internal")
+constexpr int kClockOnHost = 1;
+
 HostRange hostRange(int id, bool rom4) {
     if (startOffsetId(id)) return { 0, kStartOffsetMax, 0 };
-    if (!rom4) return { kVc2StandInLo, kVc2StandInHi, 0 };
+    const bool clockSource = id == Vc2SynthClock::kClockSource;
+    if (!rom4) return { kVc2StandInLo, kVc2StandInHi, clockSource ? kClockOnHost : 0 };
     if (const XtTypedDesc* t = vc2TypedDesc(id)) return { t->min, t->max, std::clamp(t->def, t->min, t->max) };
     const XtParamDesc* d = vc2ParamDesc(id);
     const int lo = d->min - d->centre, hi = d->max - d->centre;
+    if (clockSource) return { lo, hi, kClockOnHost };
     // v457: a system ID the part reads starts at rom.4's system default, as the XT starts with no system file to load
     // (its defaults' routines: the controller assigns' are not their descriptors' 0)
     int system = 0;

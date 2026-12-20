@@ -15,11 +15,11 @@ constexpr uint16_t kSinceMost = 0xffff;            // [FW] the since count's end
 constexpr uint32_t kNotesTask = 0x8994fec8u, kScheduleEvent = 0x10;   // [FW] the schedule's post (0x8938feac)
 constexpr uint32_t kScheduleStep = 20;             // [FW] a MIDI clock's ticks, the schedule's step (0x8938feba)
 // [FW] v355: the listener's classes (the parameters' messages) and the kinds of 0x40's it takes (4 and 6, 0x89313d24's
-// table), 0x41's (0); System B's Clock Source (0 INT, 1 MIDI) and Clock Out, the part's Patch Tempo (in 0.1 BPM); a
-// quarter's ms at 1 BPM, over the clock's 20 ticks (3000 × +0x10)
+// table), 0x41's (0); System B's Clock Out, the part's Patch Tempo (in 0.1 BPM); a quarter's ms at 1 BPM, over the
+// clock's 20 ticks (3000 × +0x10)
 constexpr uint8_t kParameters = 0x40, kPartParameters = 0x41;
 constexpr uint32_t kKindBits = 0xff, kSyncKindA = 4, kSyncKindB = 6;
-constexpr int16_t kClockSource = 0x43, kClockOut = 0x44, kPatchTempo = 0x13a;
+constexpr int16_t kClockOut = 0x44, kPatchTempo = 0x13a;
 constexpr int32_t kTempoTenths = 10, kQuarterAtOne = 3000;
 
 XtTempoTicks ticksOf(const Vc2ClockObject& o) {
@@ -100,6 +100,31 @@ void Vc2SynthClock::ms() {
         }
     }
     parts.raise(kTask, kTakeEvent);
+}
+
+// v712: from the ring's head, every node once; the hub's method is a bare return (0x89311310), so the clock object's alone
+void Vc2SynthClock::realTimeTold(uint8_t byte) {
+    uint32_t at = midiIn;
+    if (at == 0) return;
+    do {
+        if (at == kAt) realTime(byte);
+        at = parts.midiInNode(at).next;
+    } while (at != midiIn);
+}
+
+// v712: an F8 while the clocks come from outside (rom.2's 0x894712f0 does the same): the ticks on to the next clock's,
+// the count of six, and at the sixth its ms kept, 1 for none.  Any other byte is nothing to it, start, continue and stop
+// with them
+void Vc2SynthClock::realTime(uint8_t byte) {
+    Vc2ClockObject& o = object;
+    if (byte != kClockByte || o.sync != 0 || o.external == 0) return;
+    XtTempoTicks t = ticksOf(o);
+    t.f8();
+    store(o, t);
+    if (++o.seen < kSixClocks) return;
+    o.seen = 0;
+    o.six = o.since != 0 ? o.since : 1;
+    o.since = 0;
 }
 
 void Vc2SynthClock::fired(uint32_t timer) {

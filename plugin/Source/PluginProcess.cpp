@@ -4,6 +4,27 @@
 #include "PluginParamIds.h"
 #include "PluginOutputFinite.h"
 
+namespace {
+// The host's transport at the block's first frame, for Clock Source HOST: read once, for whichever mode's engine plays
+// (v712).  A host with none, as the Standalone was until v650, or that tells no tempo: 0, and the Patch Tempo stands
+struct HostTransport {
+    double bpm = 0.0, ppq = 0.0;
+    bool moving = false;
+};
+HostTransport hostTransport(juce::AudioPlayHead* head) {
+    HostTransport t;
+    if (head == nullptr) return t;
+    const auto info = head->getPosition();
+    if (!info) return t;
+    t.bpm = info->getBpm().orFallback(0.0);
+    if (const auto ppq = info->getPpqPosition()) {
+        t.ppq = *ppq;
+        t.moving = info->getIsPlaying();
+    }
+    return t;
+}
+} // namespace
+
 // ─── Process ──────────────────────────────────────────────────────────────────
 
 void VSynthEmuProcessor::processBlock(juce::AudioBuffer<float>& buffer,
@@ -15,10 +36,12 @@ void VSynthEmuProcessor::processBlock(juce::AudioBuffer<float>& buffer,
     auto vc2 = vc2Play_.block();
     // MIDI learn's controllers first, the plugin's alone (v463); in the V-Synth mode, rom.2's edits of the patch (v462)
     const juce::MidiBuffer& host = midi_.ahead(midi, !vc2);
+    const HostTransport transport = hostTransport(getPlayHead());
 
     // ── The VC-2 mode: its part plays the block, the editor's messages first (PluginVc2Play.h, v455) ───────
     if (vc2) {
         modView_.none();   // v464: the V-Synth's rings show nothing in the VC-2 mode
+        vc2.hostClock(transport.bpm, transport.moving, transport.ppq);
         takeFromEditor([&vc2](const juce::MidiMessage& m) { vc2.message(m); });
         vc2.process(buffer, host, numIn);
         return;
@@ -35,16 +58,7 @@ void VSynthEmuProcessor::processBlock(juce::AudioBuffer<float>& buffer,
         if (synth_.zonesTaken() == zones_.moves.load())   // v691: a track on MIDI CC on no destination, here alone
             synth_.setControls(midi_.msmCc.routed(xtControls()));
         synth_.useBusSink(midi_.edits.read(reads_.fxOn) >= 0.5f);   // looked up once, as the controls are (v664)
-        // The host's transport, for Clock Source HOST (a host with none, as the Standalone was until v650: the Patch
-        // Tempo stands)
-        double hostBpm = 0.0, hostPpq = 0.0;
-        bool hostMoving = false;
-        if (auto* head = getPlayHead())
-            if (const auto info = head->getPosition()) {
-                hostBpm = info->getBpm().orFallback(0.0);
-                if (const auto ppq = info->getPpqPosition()) { hostPpq = *ppq; hostMoving = info->getIsPlaying(); }
-            }
-        synth_.hostClock(hostBpm, hostMoving, hostPpq);
+        synth_.hostClock(transport.bpm, transport.moving, transport.ppq);
         const int trip = (int)midi_.edits.read(reads_.tripPad);
         if (trip != tripKnob_) { tripKnob_ = trip; synth_.timeTripKnob(trip); }
         float* L = buffer.getWritePointer(0);

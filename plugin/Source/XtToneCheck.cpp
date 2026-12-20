@@ -62,7 +62,7 @@
 #include <unordered_map>
 #include <vector>
 #include "XtToneFirmware.h"
-#include "XtToneCases.h"
+#include "XtToneReport.h"
 #include "XtSoloEncoder.h"
 #include "XtToneCarry.h"
 #include "XtFiles.h"
@@ -393,21 +393,7 @@ int sweepWave(size_t at) {
     return is(c.osc2.tempoSync) || is(c.osc2.timeTrip) || is(c.osc2.beatKeep) || is(c.osc2.vari) || is(c.osc2.startOffset) || is(c.osc2.playbackMode) ? 2 : 0;
 }
 
-struct Report {
-    std::map<std::string, long> kinds;
-    long checks = 0;   XtTonePads pads {};   // v361: check-pad-cc's replays' state (XtToneCases.h)
-    int caseNo = 0, firstCase = -1;
-    bool first = std::getenv("XT_TONE_FIRST") != nullptr;      // only each case's first difference
-    bool stop = std::getenv("XT_TONE_STOP") != nullptr;        // the run ends at its first difference
-    void bad(const std::string& kind, const char* fmt, double a, double b, int blk) {
-        if (stop) { std::printf("tone: 1 different, at case %d: %s\n", caseNo, kind.c_str()); std::exit(0); }
-        long& n = kinds[kind];
-        const bool show = first ? firstCase != caseNo : n < 3;
-        ++n;
-        firstCase = caseNo;
-        if (show) { std::printf("  case %d block %d %s: ", caseNo, blk, kind.c_str()); std::printf(fmt, a, b); std::printf("\n"); }
-    }
-};
+using Report = XtToneReport;
 
 // Equal, the two zeros included: a sign on a zero has no effect on anything after it.
 bool bits(float a, float b) { return a == b || std::memcmp(&a, &b, 4) == 0; }
@@ -2271,46 +2257,42 @@ int XtToneProbe::run(int argc, char** argv, bool extIn) {
                         XtSynth clk;
                         const double from = 3.3;
                         start(clk, rate, bpm, from);
-                        const int64_t done = clk.hostDone;
+                        const int64_t done = clk.host.done;
                         double ppq = from;
                         for (int b = 0; b < nb; ++b) {
-                            const double was = clk.hostAt;
+                            const double was = clk.host.at;
                             clk.hostClock(bpm, true, ppq);
-                            ++rep.checks;
-                            if (b && std::fabs(clk.hostAt - was) > 1e-6) rep.bad("host: where a block is", "said %.6f had %.6f", clk.hostAt, was, b);
+                            rep.held("host: where a block is", b ? was : clk.host.at, clk.host.at, 1e-6, b);
                             clk.render(hl.data(), hr.data(), hb);
                             ppq += perBlock;
                         }
-                        const double exact = std::floor(ppq * 24.0) - std::floor(from * 24.0), got = (double)(clk.hostDone - done);
-                        all += clk.hostDone - done;
-                        ++rep.checks;
-                        if (std::fabs(exact - got) > 2.0) rep.bad("host: clocks running", "transport %.0f port %.0f", exact, got, 0);
+                        const double exact = std::floor(ppq * 24.0) - std::floor(from * 24.0);
+                        all += clk.host.done - done;
+                        rep.held("host: clocks running", exact, (double)(clk.host.done - done), 2.0, 0);
                     }
                     {   // Stopped: the clocks run on at the tempo, and go on at the last it told
                         XtSynth clk;
                         start(clk, rate, bpm, 0.0);
-                        const int64_t done = clk.hostDone;
+                        const int64_t done = clk.host.done;
                         for (int b = 0; b < nb; ++b) {
                             clk.hostClock(b % 2 ? bpm : 0.0, false, 12345.0);
                             clk.render(hl.data(), hr.data(), hb);
                         }
-                        const double exact = (double)nb * perBlock * 24.0, got = (double)(clk.hostDone - done);
-                        ++rep.checks;
-                        if (std::fabs(exact - got) > 2.0) rep.bad("host: clocks stopped", "tempo %.0f port %.0f", exact, got, 0);
+                        const double exact = (double)nb * perBlock * 24.0;
+                        rep.held("host: clocks stopped", exact, (double)(clk.host.done - done), 2.0, 0);
                     }
                     {   // A loop's end and a locate: what it passes gives no clocks, a block never has more than it should
                         XtSynth clk;
                         start(clk, rate, bpm, 8.0);
                         double ppq = 8.0, exact = 0.0;
-                        int64_t done = clk.hostDone;
+                        int64_t done = clk.host.done;
                         for (int b = 0; b < nb; ++b) {
                             if (b % 50 == 49) { ppq = b % 100 == 99 ? 8.0 : ppq + 1000.0; done = (int64_t)std::ceil(ppq * 24.0) - 1; }
                             clk.hostClock(bpm, true, ppq);
-                            const int64_t was = clk.hostDone;
+                            const int64_t was = clk.host.done;
                             clk.render(hl.data(), hr.data(), hb);
                             const double should = std::floor((ppq + perBlock) * 24.0) - (double)done;
-                            ++rep.checks;
-                            if (std::fabs((double)(clk.hostDone - was) - should) > 2.0) rep.bad("host: clocks in a block", "transport %.0f port %.0f", should, (double)(clk.hostDone - was), b);
+                            rep.held("host: clocks in a block", should, (double)(clk.host.done - was), 2.0, b);
                             ppq += perBlock;
                             done = (int64_t)std::floor(ppq * 24.0);
                             exact += should;
@@ -2348,14 +2330,14 @@ int XtToneProbe::run(int argc, char** argv, bool extIn) {
             c.patchTempo = 900;
             clk.hostClock(0.0, true, 16.0);
             clk.setControls(c);
-            rep.checks += 6;
+            rep.checks += 5;
             if (clk.clockExt) rep.bad("host: no tempo", "ext %.0f want %.0f", clk.clockExt, 0, 0);
             if (clk.tempo10Now() != 900) rep.bad("host: no tempo's reading", "port %.0f want %.0f", clk.tempo10Now(), 900, 0);
             clk.render(L, R, 32);
             clk.hostClock(180.0, true, 16.0);
             if (!clk.clockExt) rep.bad("host: its first tempo", "ext %.0f want %.0f", clk.clockExt, 1, 0);
             if (clk.tempo10Now() != 1200) rep.bad("host: its first reading", "port %.0f want %.0f", clk.tempo10Now(), 1200, 0);
-            if (clk.hostDone != 383) rep.bad("host: where it starts", "port %.0f want %.0f", (double)clk.hostDone, 383, 0);
+            rep.held("host: where it starts", 383.0, (double)clk.host.done, 0.0, 0);
             c.clockSource = 0;
             clk.setControls(c);
             if (clk.clockExt || clk.tempo10Now() != 900) rep.bad("host: back to INTERNAL", "ext %.0f reads %.0f", clk.clockExt, clk.tempo10Now(), 0);

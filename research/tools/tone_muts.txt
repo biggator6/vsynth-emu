@@ -730,23 +730,23 @@ ext-limit-hi|return 200 > t ? 20 : t > 2500 ? 250 : t;|return 200 > t ? 20 : t >
 ext-ms-rate|int XtSynth::msDue() const { return (int)((clockMsAcc + 32000) / 44100); }|int XtSynth::msDue() const { return (int)((clockMsAcc + 32000) / 44000); }|toneclock
 ext-ms-acc|clockMsAcc = (clockMsAcc + kBlockMsByRate) % kRate;|clockMsAcc = (clockMsAcc + kBlockMsByRate + 50) % kRate;|tonearp
 ext-no-ms|        for (int n = msDue(); n > 0; --n) clockMs();\n||toneblock
-ext-no-in|{ clockIn(); clockTick(); ++hostDone; }|{ clockTick(); ++hostDone; }|toneblock
-ext-no-tick|{ clockIn(); clockTick(); ++hostDone; }|{ clockIn(); ++hostDone; }|toneblock
-ext-no-done|{ clockIn(); clockTick(); ++hostDone; }|{ clockIn(); clockTick(); }|toneblock
-ext-order|        for (int n = msDue(); n > 0; --n) clockMs();\n        for (int n = clocksDue(); n > 0; --n) { clockIn(); clockTick(); ++hostDone; }\n|        for (int n = clocksDue(); n > 0; --n) { clockIn(); clockTick(); ++hostDone; }\n        for (int n = msDue(); n > 0; --n) clockMs();\n|toneblock
-host-step|hostBpm * (32.0 * 24.0) / (60.0 * 44100.0)|hostBpm * (32.0 * 24.0) / (60.0 * 44000.0)|toneclock
-host-at|    hostAt += hostStep();\n||toneblock
-host-keep|    if (bpm > 0.0) hostBpm = bpm;\n|    hostBpm = bpm;\n|toneclock
-host-moving|if (!moving |if (false |toneclock
-host-pos|(ppq + out.ahead() / 44100.0 * hostBpm / 60.0) * 24.0|ppq * 24.0|toneclock
-host-24|hostBpm / 60.0) * 24.0;\n    if (std::fabs|hostBpm / 60.0) * 25.0;\n    if (std::fabs|toneclock
-host-jump|std::fabs(at - hostAt) > 1.0|std::fabs(at - hostAt) > 1e9|toneclock
-host-jump-ceil|hostDone = (int64_t)std::ceil(at) - 1;   // a locate|hostDone = (int64_t)std::ceil(at);   // a locate|toneclock
-host-follow|    if (bpm > 0.0) hostBpm = bpm;\n    clockFollow();\n|    if (bpm > 0.0) hostBpm = bpm;\n|toneclock
+ext-no-in|            clockIn();\n            clockTick();|            clockTick();|toneblock
+ext-no-tick|            clockIn();\n            clockTick();|            clockIn();|toneblock
+ext-no-done|            ++host.done;\n||toneblock
+ext-order|        for (int n = msDue(); n > 0; --n) clockMs();\n        for (int n = clocksDue(); n > 0; --n) {\n            clockIn();\n            clockTick();\n            ++host.done;\n        }\n|        for (int n = clocksDue(); n > 0; --n) {\n            clockIn();\n            clockTick();\n            ++host.done;\n        }\n        for (int n = msDue(); n > 0; --n) clockMs();\n|toneblock
+host-step|return bpm * (32.0 * 24.0) / (60.0 * 44100.0);|return bpm * (32.0 * 24.0) / (60.0 * 44000.0);|tonehostclock
+host-at|    host.passed();\n||toneblock
+host-keep|        if (told > 0.0) bpm = told;|        bpm = told;|tonehostclock
+host-moving|if (moving && host.bpm > 0.0)|if (host.bpm > 0.0)|toneclock
+host-pos|(ppq + ahead / 44100.0 * bpm / 60.0) * 24.0|ppq * 24.0|tonehostclock
+host-24|* bpm / 60.0) * 24.0;|* bpm / 60.0) * 25.0;|tonehostclock
+host-jump|std::fabs(now - at) > 1.0|std::fabs(now - at) > 1e9|tonehostclock
+host-jump-ceil|        if (jumped) start();|        if (jumped) done = (int64_t)std::ceil(at);|tonehostclock
+host-follow|    host.tempo(bpm);\n    clockFollow();\n|    host.tempo(bpm);\n|toneclock
 set-follow|    ctl = c;\n    clockFollow();\n|    ctl = c;\n|tonezones
-follow-source|ctl.clockSource != 0 && hostBpm > 0.0|hostBpm > 0.0|toneclock
-follow-tempo|ctl.clockSource != 0 && hostBpm > 0.0|ctl.clockSource != 0|toneclock
-follow-start|    hostDone = (int64_t)std::ceil(hostAt) - 1;\n}|}|toneclock
+follow-source|ctl.clockSource != 0 && host.bpm > 0.0|host.bpm > 0.0|toneclock
+follow-tempo|ctl.clockSource != 0 && host.bpm > 0.0|ctl.clockSource != 0|toneclock
+follow-start|    host.start();\n}|}|toneclock
 follow-back|    if (ext == clockExt) return;\n    clockExt = ext;\n    if (!ext) return;|    if (!ext) return;\n    clockExt = ext;|toneclock
 frame-mean|xtf::mul(xtf::add(a, b), 0.5f)|xtf::mul(xtf::add(a, a), 0.5f)|toneblock
 frame-half|xtf::mul(xtf::add(a, b), 0.5f)|xtf::add(a, b)|toneblock

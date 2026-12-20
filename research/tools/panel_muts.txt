@@ -1023,3 +1023,25 @@ editor-lib-import-from|selected.empty() ? 1 : selected.front()|1|plugin/Source/U
 editor-lib-import-next|        while (to <= kXtProjectWaves && at(XtEditKind::wave, to) != nullptr) ++to;|        ;|plugin/Source/XtProjectEditMany.cpp|layout
 editor-lib-import-whole|        if (why) *why = file.fileName + ": " + *why;   // which of the files|        return true;|plugin/Source/XtProjectEditMany.cpp|layout
 editor-lib-import-unnamed|        if (why) *why = file.fileName + ": " + *why;   // which of the files|        ;|plugin/Source/XtProjectEditMany.cpp|layout
+# v712: the VC-2's clock on the host's transport (Vc2PlayClock.cpp's run; RestoreTest's startsOn for the default): the
+# play head not read, its tempo not told the part, the first tempo not raising the clock's settings, a clock due given
+# none or twice, the block's place not moved on, a patch's tempo not told the clock (as it was until v712), Clock Source
+# read as MIDI with no tempo told, the effects' clock not given, not followed or given while it's the part's own, and
+# the default left at rom.4's INT, with the image in and before it.  The transport's arithmetic is tone_muts.txt's
+# (tonehostclock).  Not planted: the effects' six held while the switch is off (it saves the chip's words, no sound's)
+vc2play-clock-no-head|    const HostTransport transport = hostTransport(getPlayHead());|    const HostTransport transport = hostTransport(nullptr);|plugin/Source/PluginProcess.cpp|vc2play
+vc2play-clock-not-moving|        t.moving = info->getIsPlaying();|        t.moving = false;|plugin/Source/PluginProcess.cpp|vc2play
+vc2play-clock-untold|            if (p_ != nullptr) p_->hostClock(bpm, moving, ppq);|            ;|plugin/Source/PluginVc2Play.h|vc2play
+vc2play-clock-no-settings|        part_->osTasks->clockSettings();\n        host_.start();|        host_.start();|plugin/Source/Vc2PartPlayer.cpp|vc2play
+vc2play-clock-no-start|        part_->osTasks->clockSettings();\n        host_.start();|        part_->osTasks->clockSettings();|plugin/Source/Vc2PartPlayer.cpp|vc2play
+vc2play-clock-none-given|    if (host_.due() > 0) {|    if (host_.due() > 99) {|plugin/Source/Vc2PartPlayer.cpp|vc2play
+vc2play-clock-ahead|    if (moving) host_.moved(ppq, out_.ahead());|    if (moving) host_.moved(ppq, 0.0);|plugin/Source/Vc2PartPlayer.cpp|vc2play
+vc2play-clock-stands|    host_.passed();|    ;|plugin/Source/Vc2PartPlayer.cpp|vc2play
+vc2play-clock-patch-untold|    part_->osTasks->clockSettings();   // v712: its Patch Tempo into the clock|    ;|plugin/Source/Vc2PartPlayer.cpp|vc2play
+vc2play-clock-no-tempo-midi|    if (id == Vc2SynthClock::kClockSource && !outsideClock) return 0;   // v712: INT|    ;|plugin/Source/Vc2Synth.cpp|vc2play
+vc2play-clock-six-unkept|    six_.store(clock.external != 0 ? clock.six : 0, std::memory_order_relaxed);|    ;|plugin/Source/Vc2PartPlayer.cpp|vc2play
+vc2play-clock-six-always|    six_.store(clock.external != 0 ? clock.six : 0, std::memory_order_relaxed);|    six_.store(clock.six, std::memory_order_relaxed);|plugin/Source/Vc2PartPlayer.cpp|vc2play
+vc2play-clock-fx-source|    clockSource(six);\n    if (another) c.wantPatch();|    if (another) c.wantPatch();|plugin/Source/PluginVc2Fx.cpp|vc2play
+vc2play-clock-fx-tempo|    c.outsideClock(six);   // nothing on the part's own clock|    ;|plugin/Source/PluginVc2Fx.cpp|vc2play
+vc2-clock-default-int|    if (clockSource) return { lo, hi, kClockOnHost };|    ;|plugin/Source/PluginVc2Params.cpp|restore
+vc2-clock-stand-in-int|kVc2StandInHi, clockSource ? kClockOnHost : 0 };|kVc2StandInHi, 0 };|plugin/Source/PluginVc2Params.cpp|restore

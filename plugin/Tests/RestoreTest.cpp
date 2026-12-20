@@ -19,11 +19,13 @@
 
 namespace {
 
-// A session's state, from a processor that `does` something first
+constexpr int kVc2ClockSource = 0x43;   // [FW] rom.4's Clock Source: 0 INT, 1 MIDI, the host's clock here
+
+// A session's state, from a processor that `does` something first (v712: either build's)
 template <typename Does>
-juce::MemoryBlock saved(const juce::File& rom, Does does) {
+juce::MemoryBlock saved(const juce::File& rom, Does does, PluginMode mode = PluginMode::vsynth) {
     juce::MemoryBlock state;
-    VSynthEmuProcessor p;
+    VSynthEmuProcessor p(mode);
     p.setRomFile(rom);
     does(p);
     p.getStateInformation(state);
@@ -102,16 +104,24 @@ void effectsWithoutRom(TestChecks& check, const juce::File& rom, const juce::Fil
 }
 
 // A setting's default in a new instance, and a session saved on its other value opening on that, as the host saved it:
-// v687, Effects on (the user's word, 2026-12-08); v711, the V-Synth's Clock Source on HOST (the user's, 2026-12-20)
+// v687, Effects on (the user's word, 2026-12-08); v711, the V-Synth's Clock Source on HOST (the user's, 2026-12-20);
+// v712, the VC-2's on the host's clock (its MIDI), by the same word, with rom.4 in and before any image
 struct Default {
     juce::String id, name;
+    PluginMode mode = PluginMode::vsynth;
     float fresh = 1.0f, other = 0.0f;
 };
 void startsOn(TestChecks& check, const juce::File& rom, const Default& d) {
-    VSynthEmuProcessor fresh;
-    check(paramValue(fresh, d.id) == d.fresh, "a new instance should start with " + d.name.toStdString());
-    const juce::MemoryBlock state = saved(rom, [&d](VSynthEmuProcessor& p) { setParam(p, d.id, d.other); });
-    VSynthEmuProcessor q;
+    const auto starts = [&](const std::string& when) {
+        VSynthEmuProcessor fresh(d.mode);
+        const std::string name = d.name.toStdString();
+        check(paramValue(fresh, d.id) == d.fresh, "a new instance" + when + " should start with " + name);
+    };
+    starts("");
+    const juce::MemoryBlock state =
+        saved(rom, [&d](VSynthEmuProcessor& p) { setParam(p, d.id, d.other); }, d.mode);
+    starts(" with the image in");
+    VSynthEmuProcessor q(d.mode);
     q.setStateInformation(state.getData(), (int)state.getSize());
     check(paramValue(q, d.id) == d.other, "a session saved without " + d.name.toStdString() + " should open without it");
 }
@@ -129,6 +139,8 @@ void patchKeepsClock(TestChecks& check, const juce::File& rom) {
 
 int restoreTest(const juce::File& rom, const juce::File& work) {
     TestChecks check { "restore" };
+    // first, before this run has an image in: its parameters then stand in for rom.4's
+    startsOn(check, rom, { vc2HostParamId(kVc2ClockSource, 0, 0), "the VC-2's clock on the host's", PluginMode::vc2 });
     startsOn(check, rom, { Params::kFxOn, "Effects on" });
     startsOn(check, rom, { Params::kClockSource, "the clock on HOST" });
     patchKeepsClock(check, rom);

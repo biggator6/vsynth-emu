@@ -64,6 +64,9 @@ struct Vc2SynthClock {
     static constexpr uint32_t kMask = 0x47;           // [FW] its wait's
     static constexpr uint32_t kSettingsEvent = 0x40;  // [FW] v355: its MIDI listener's (0x89313d3e)
     static constexpr uint32_t kAt = 0x8995cb40u;      // [FW] the clock object, a node of the MIDI IN ring
+    static constexpr int16_t kClockSource = 0x43;     // [FW] System B's Clock Source: 0 INT, 1 MIDI
+    static constexpr uint8_t kClockByte = 0xf8;       // [FW] MIDI's clock, the one real-time byte the object takes
+    static constexpr int kSixClocks = 6;              // [FW] the clocks of one count, whose ms are the outside tempo
     Vc2ClockObject& object;
     Vc2TempoList& list;
     Vc2ScheduleTimer& schedule;
@@ -82,6 +85,10 @@ struct Vc2SynthClock {
     // v355: the clock task's MIDI listener (0x89313cb0, its object 0x8995cc08 on the hub) on a message's class and word:
     // the parameters' message of kind 4 or 6 (0x40) or of kind 0 (0x41) posts the task 0x40
     void heard(uint8_t cls, uint32_t word);
+    // v712: a real-time byte, its receive interrupt's, told every listener on the MIDI IN ring (0x893112d0, each node's
+    // +0x20 method), and the clock object's own method (0x89313210)
+    void realTimeTold(uint8_t byte);
+    void realTime(uint8_t byte);
     void armSchedule();                               // the notes' task's start (0x8938fc50…0x8938fc62)
 
 private:

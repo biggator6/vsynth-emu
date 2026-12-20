@@ -49,12 +49,22 @@ void Vc2PartPlayer::prepare(double hostRate) {
 }
 
 void Vc2PartPlayer::patchGiven(const uint8_t* store) {
-    if (store == nullptr) {
-        part_->patchGiven(nullptr);
-        return;
+    if (store != nullptr) std::memcpy(store_.data(), store, store_.size());
+    part_->patchGiven(store != nullptr ? &store_ : nullptr);
+    part_->osTasks->clockSettings();   // v712: its Patch Tempo into the clock
+}
+
+// v712: the first tempo told puts the part on the host's clocks, where Clock Source has them, the next clock the first
+// not before where it stands
+void Vc2PartPlayer::hostClock(double bpm, bool moving, double ppq) {
+    host_.tempo(bpm);
+    if (!(host_.bpm > 0.0)) return;
+    if (!part_->outsideClock) {
+        part_->outsideClock = true;
+        part_->osTasks->clockSettings();
+        host_.start();
     }
-    std::memcpy(store_.data(), store, store_.size());
-    part_->patchGiven(&store_);
+    if (moving) host_.moved(ppq, out_.ahead());
 }
 
 void Vc2PartPlayer::systemGiven(const Vc2System& system, bool systemB, bool assigns) {   // v457
@@ -105,7 +115,19 @@ bool Vc2PartPlayer::next(Vc2PartEvent& e) {
         ++counts_.messages;
         return true;
     }
-    if (!wanted_ && out_.ahead() + kBlock > (double)kMostAhead) return false;
+    return (wanted_ || out_.ahead() + kBlock <= (double)kMostAhead) && nextBlock(e);
+}
+
+// v712: the host's clocks that land in the block first, each an F8, as XtSynth has them on its next block
+bool Vc2PartPlayer::nextBlock(Vc2PartEvent& e) {
+    if (host_.due() > 0) {
+        ++host_.done;
+        e = Vc2PartEvent::ofRealTime(Vc2SynthClock::kClockByte);
+        return true;
+    }
+    host_.passed();
+    const Vc2ClockObject& clock = part_->clockObject;
+    six_.store(clock.external != 0 ? clock.six : 0, std::memory_order_relaxed);
     counts_.ahead += wanted_ ? 0 : 1;
     wanted_ = false;
     e.input = inputOf(inputBlocks_++);

@@ -27,27 +27,22 @@ int XtSynth::tempo10Now() const {
 float XtSynth::tempoNow() const { return xtf::div(xtf::flt(tempo10Now()), 10.0f); }
 
 int XtSynth::clocksDue() const {
-    if (clockExt) {
-        const double d = std::floor(hostAt + hostStep()) - (double)hostDone;
-        return d > 0.0 ? (int)d : 0;
-    }
+    if (clockExt) return host.due();
     return (int)((clockAcc + kClockPerBlock) / ((uint64_t)clockPeriod() * 44100));
 }
 
 int XtSynth::msDue() const { return (int)((clockMsAcc + 32000) / 44100); }
 
-double XtSynth::hostStep() const { return hostBpm * (32.0 * 24.0) / (60.0 * 44100.0); }
-
 // 0x89471e30, flag 0x40 of the clock's task.  Going to EXTERNAL the object starts over, reading 120 BPM until its first count of six is done.
 void XtSynth::clockFollow() {
-    const bool ext = ctl.clockSource != 0 && hostBpm > 0.0;
+    const bool ext = ctl.clockSource != 0 && host.bpm > 0.0;
     if (ext == clockExt) return;
     clockExt = ext;
     if (!ext) return;
     clockSeen = -1;
     clockSince = 0;
     clockSix = 125;
-    hostDone = (int64_t)std::ceil(hostAt) - 1;
+    host.start();
 }
 
 // An F8 (0x894712f0).  The object's ticks go on to the next 20, which is what makes it a clock (0x894d4210);
@@ -69,13 +64,9 @@ void XtSynth::clockMs() {
 }
 
 void XtSynth::hostClock(double bpm, bool moving, double ppq) {
-    if (bpm > 0.0) hostBpm = bpm;
+    host.tempo(bpm);
     clockFollow();
-    if (!moving || !(hostBpm > 0.0)) return;
-    // Where the next block will sound: the frames between the read position and it, as this host block's first frame stands at ppq
-    const double at = (ppq + out.ahead() / 44100.0 * hostBpm / 60.0) * 24.0;
-    if (std::fabs(at - hostAt) > 1.0) hostDone = (int64_t)std::ceil(at) - 1;   // a locate or a loop's end: what it passed gives no clocks
-    hostAt = at;
+    if (moving && host.bpm > 0.0) host.moved(ppq, out.ahead());   // this host block's first frame stands at ppq
 }
 
 // 0x894f4da0: the time since the last clock from the blocks passed, the free-running LFOs on a

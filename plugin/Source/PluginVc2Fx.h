@@ -3,9 +3,10 @@
 // (XtFxUnit on vc2Fx(), step 4.4's), behind the plugin's one Effects switch as the V-Synth's are (PluginEffects.cpp).
 // - Vc2Fx: the unit and what its driver is given, the processor's and VSynthEmuVc2PlayTest's reference's alike: each ID
 //   it reads as rom.4 answers it (vc2FxGive), the patch loaded at the start and again when another comes, the control
-//   changes it keeps (CC 91 and 93, the MFX's Reverb and Chorus Sends: v402), then the driver's tick and pump.  Not
-//   given: the Matrix's MFX-PRMs (rom.4 sends them to the part's mixer, v401) and an outside clock (the part's clock is
-//   INT until the real-time bytes: VC2_MODE_PLAN.md, step 4.5's [deferred]).
+//   changes it keeps (CC 91 and 93, the MFX's Reverb and Chorus Sends: v402), then the driver's tick and pump.  v712:
+//   Clock Source as the part's clock stands, and on clocks from outside their tempo, the ms over six, as the V-Synth's
+//   effects have them (PluginEffects.cpp).  Not given: the Matrix's MFX-PRMs (rom.4 sends them to the part's mixer,
+//   v401).
 // - PluginVc2Fx: its threads.  The unit made on the control thread the first time the Effects switch is on in the VC-2
 //   mode and started there, then handed to the audio thread; the audio thread's control changes reach the control
 //   thread through a ring.
@@ -29,7 +30,8 @@ inline constexpr uint8_t kVc2FxReverbSend = 91, kVc2FxChorusSend = 93;
 // The driver's IDs as rom.4 answers its reads: the patch's from `store` (rom.4's patch store, the store the part plays:
 // first-bank IDs where the part reads them, zone 1's and COSM 1's; the effect types' own from their blocks' slots,
 // vc2StoreTyped), the effects' system ones from `system` on the areas the driver reads them on (vc2FxSystemAreaOf); IDs
-// 0…2 and 0x34 left at the driver's own defaults.  Control thread
+// 0…2 and 0x34 left at the driver's own defaults, and v712 Clock Source to the caller (Vc2Fx's, by the part's clock).
+// Control thread
 void vc2FxGive(XtFxControl& c, const std::vector<uint8_t>& store, const Vc2System& system);
 
 class Vc2Fx {
@@ -39,15 +41,17 @@ public:
     Vc2Fx& operator=(const Vc2Fx&) = delete;
     bool ok() const { return unit_.ok(); }
     // Control thread, before the audio thread has it: the IDs (no store: every ID's default), the patch loaded, the
-    // chip played until it has all of it
-    void start(const std::vector<uint8_t>* store, const Vc2System& system);
+    // chip played until it has all of it.  v712: `six`, here and in a tick, the part's clock: the ms over the last six
+    // clocks from outside, 0 on its own (Vc2PartPlayer::sixClocks)
+    void start(const std::vector<uint8_t>* store, const Vc2System& system, int six);
     // Control thread, a tick: the IDs again when they `moved`, the patch loaded again when `another` came, the driver's
-    // tick, the control changes, its pump
+    // tick, the control changes, the outside tempo, its pump
     void tick(const std::vector<uint8_t>* store, const Vc2System& system, bool moved, bool another,
-              std::span<const Vc2FxControl> controls);
+              std::span<const Vc2FxControl> controls, int six);
     XtFxUnit& unit() { return unit_; }
 
 private:
+    void clockSource(int six);   // v712
     const std::vector<uint8_t>& storeOf(const std::vector<uint8_t>* store) const { return store ? *store : defaults_; }
     XtFxUnit unit_;
     std::vector<uint8_t> defaults_;   // every ID's default, for no store (vc2DefaultStore)
@@ -55,11 +59,20 @@ private:
 
 class PluginVc2Fx {
 public:
+    // What a tick gives the driver: the store (none for every ID's default) by its number and the patch's generation, the
+    // system by its number, and v712 the part's clock (Vc2Fx's `six`)
+    struct Given {
+        const std::vector<uint8_t>* store;
+        uint64_t storeSeq;
+        long gen;
+        const Vc2System& system;
+        uint64_t systemSeq;
+        int six;
+    };
     // Control thread: `wanted` (the VC-2 mode with the Effects switch on) makes and starts the unit the first time;
-    // once made, each tick gives it what moved: the store by its number `storeSeq` and the patch's generation `gen`,
-    // the system by `systemSeq`, and the control changes heard
-    void tick(bool wanted, const std::vector<uint8_t>* store, uint64_t storeSeq, long gen, const Vc2System& system,
-              uint64_t systemSeq);
+    // once made, each tick gives it what moved and the control changes heard; the part's clock while `wanted` (as it last
+    // was while not: each new tempo is words for the chip, and nothing takes them then)
+    void tick(bool wanted, const Given& g);
     // Audio thread: the unit once started, none before or when it didn't start
     XtBusSink* sink() const { return sink_.load(std::memory_order_acquire); }
     // Audio thread: a control change; the driver's (CC 91 and 93) kept for the next tick, a full ring's dropped
@@ -76,5 +89,6 @@ private:
     std::vector<Vc2FxControl> taken_;
     uint64_t storeSeq_ = 0, systemSeq_ = 0;
     long gen_ = -1;
+    int six_ = 0;   // v712
     std::string failed_;
 };

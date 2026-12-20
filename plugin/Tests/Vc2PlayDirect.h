@@ -6,7 +6,8 @@
 // channel messages go in before the first block made once the host has reached their
 // frame, on channel 1 (system and real-time bytes not taken); the nth block takes the input's frames from 32n, the input a
 // block late (32 frames of silence, then the host's), zeros where the host hasn't given them (a block in a wait, run ahead
-// of the host), each frame's words 1 and 5 the mean of its sides.  The bus: MAIN and MULTI × 2^-30.
+// of the host), each frame's words 1 and 5 the mean of its sides.  The bus: MAIN and MULTI × 2^-30.  v712: the host's
+// transport's clocks (`transport`), each an F8 before the block it lands in.
 #include "../Source/PluginVc2Fx.h"
 #include "../Source/PluginVc2Patch.h"
 #include "../Source/Vc2PartPlayer.h"
@@ -16,6 +17,7 @@
 #include "../Source/XtHostInput.h"
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <deque>
 #include <memory>
 #include <string>
@@ -26,6 +28,7 @@ public:
     static constexpr int kBlock = 32, kWords = 8;
     static constexpr uint8_t kRealTimeFirst = 0xf8, kSystemFirst = 0xf0, kChannelBits = 0x0f;   // MIDI's status bytes
     static constexpr uint8_t kControlChange = 0xb0;
+    static constexpr int kClockSource = 0x43;   // [FW] system B's: 0 INT, 1 MIDI
     // A host message at its frame
     struct Message {
         int frame;
@@ -36,6 +39,7 @@ public:
         s_.start();
         if (const Vc2System* system = vc2SystemDefaults()) {
             system_ = *system;
+            vc2SystemPut(system_, Vc2SystemArea::kB, kClockSource, 1);   // v712: the plugin's one default not rom.4's
             s_.giveSystem(system_);
         }
         if (const Vc2LoadedWaves* w = vc2Waves()) s_.giveWaves(*w);
@@ -48,16 +52,18 @@ public:
         while (!queue_.empty() && !s_.osTasks->os.stuck()) s_.osTasks->deliverNext();
         stream_.assign(2 * kBlock, 0);   // the input's latency at 44.1 kHz: a block of silence
         if (store != nullptr) store_ = *store;
-        s_.patchGiven(store != nullptr ? &store_ : nullptr);
+        patchGiven();
         if (fxRom == nullptr) return;
         fx_ = std::make_unique<Vc2Fx>(*fxRom);
-        fx_->start(store_.empty() ? nullptr : &store_, system_);
+        fx_->start(store_.empty() ? nullptr : &store_, system_, 0);
     }
     // v458: the effects' tick, as the control thread's between two host blocks: the IDs (given each time: the driver
     // takes only what moved), the driver's tick, the control changes it keeps heard since the last
     void fxTick() {
         if (!fx_) return;
-        fx_->tick(store_.empty() ? nullptr : &store_, system_, true, false, controls_);
+        const Vc2ClockObject& clock = s_.clockObject;   // v712: the part's clock
+        const int six = clock.external != 0 ? clock.six : 0;
+        fx_->tick(store_.empty() ? nullptr : &store_, system_, true, false, controls_, six);
         controls_.clear();
     }
     bool fxOk() const { return fx_ && fx_->ok(); }
@@ -66,7 +72,24 @@ public:
     void edit(const Vc2HostParam& h, int value) {
         if (store_.empty()) store_ = vc2DefaultStore();
         vc2PatchPut(store_, h, value);
-        s_.patchGiven(&store_);
+        patchGiven();
+    }
+    // v712: the host's transport at the frame reached, by the player's rule written again from the frames: the part's
+    // next block at a place in clocks, 24 to the quarter, from where the host says it is (or, not running, from where
+    // it stood), each block's clocks those up to its end; the first tempo told puts the part on them, and a move of more
+    // than a clock gives none of what it passed.  A tempo of 0 tells nothing
+    void transport(double bpm, bool moving, double ppq) {
+        if (!(bpm > 0.0)) return;
+        constexpr double kRate = 44100.0, kClocks = 24.0, kSeconds = 60.0;
+        const long from = kBlock * blocks;
+        const double stood = placeAt(from);
+        perFrame_ = bpm * kClocks / (kSeconds * kRate);
+        place_ = moving ? ppq * kClocks + (double)(from - at_) * perFrame_ : stood;
+        placeFrom_ = from;
+        const bool first = !s_.outsideClock;
+        s_.outsideClock = true;
+        if (first) s_.osTasks->clockSettings();
+        if (first || std::fabs(place_ - stood) > 1.0) given_ = (long)std::ceil(place_) - 1;
     }
     // v457: system parameters moved together, at a block's edge (ID, value): written over the system, the system given
     // again, then the front's messages: the system's (kind 4) if one was system B's, the assignments' (5) if one was the
@@ -112,6 +135,11 @@ public:
     const Vc2Synth& part() const { return s_; }   // v457: for the checks of what its readers wrote
 
 private:
+    void patchGiven() {   // v712: the clock task told, as the XT's message of a patch tells it
+        s_.patchGiven(store_.empty() ? nullptr : &store_);
+        s_.osTasks->clockSettings();
+    }
+    double placeAt(long frame) const { return place_ + (double)(frame - placeFrom_) * perFrame_; }   // v712
     void produce() {
         wanted_ = true;
         const size_t had = out_.size();
@@ -127,6 +155,11 @@ private:
             e.word = words_.front();
             queue_.pop_front();
             words_.pop_front();
+            return true;
+        }
+        if (s_.outsideClock && std::floor(placeAt(kBlock * (blocks + 1))) > (double)given_) {   // v712: a clock in it
+            ++given_;
+            e = Vc2PartEvent::ofRealTime(kRealTimeFirst);
             return true;
         }
         ahead += wanted_ ? 0 : 1;
@@ -168,4 +201,6 @@ private:
     std::unique_ptr<Vc2Fx> fx_;              // v458
     std::vector<Vc2FxControl> controls_;     // v458: the control changes for the next tick
     bool fxHeard_ = true;
+    double place_ = 0.0, perFrame_ = 0.0;    // v712: the host's place in clocks at the part's frame placeFrom_
+    long placeFrom_ = 0, given_ = 0;         // and the last clock given
 };

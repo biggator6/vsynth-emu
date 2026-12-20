@@ -9,7 +9,9 @@
 //   periods are 195…630, and the glue clamps every period past 200.45 alike);
 // - at MIDI IN's full ring (its marker 2 just written, 0x89312576), the machine given what the model took and both
 //   compared there, inside the wait, as a cut does: until the next status byte the parser's count holds what the full
-//   ring left it. XT_VC2SYNTH_MAIN only.
+//   ring left it.
+// v712, by `own` in the last cases alone: Clock Source given both sides and real-time bytes told the MIDI IN ring.
+// XT_VC2SYNTH_MAIN only.
 #ifdef XT_VC2SYNTH_MAIN
 #include "Vc2SynthWholeCheck.h"
 #include <algorithm>
@@ -26,6 +28,9 @@ constexpr int kTries = 64;
 constexpr uint32_t kLeadMessageOneIn = 16, kFrameWords = 8;
 constexpr uint8_t kMarkerStatus = 0xfd, kFullCode = 2;
 constexpr int64_t kSawTop = 0x7fffffff;
+// v712: the system's message (its class and kind) [FW]; MIDI's real-time bytes past F8 [FW]; the check's own chances
+constexpr uint8_t kParametersMessage = 0x40;
+constexpr uint32_t kSystemRead = 4, kOtherBytes = 7, kMidiOneIn = 4, kClockOneIn = 4, kOtherOneIn = 8;
 
 // A channel message as the notes part draws them, from `gen`, drawn again until it is one
 Vc2PartEvent channelDrawn(std::mt19937& gen, const Vc2Synth& s) {
@@ -99,7 +104,7 @@ bool Vc2SynthWhole::next(Vc2PartEvent& e) {
 }
 
 std::string Vc2SynthWhole::give(const Vc2PartEvent& e) {
-    if (!e.block) return rig.message(e.message, e.word);
+    if (!e.block) return e.realTime != 0 ? rig.realTime(e.realTime) : rig.message(e.message, e.word);
     std::string d;
     for (msAcc += kBlockFrames * kMsPerSecond; msAcc >= kFramesPerMs && d.empty(); msAcc -= kFramesPerMs) {
         ++n.ticks;
@@ -129,6 +134,36 @@ std::string Vc2SynthWhole::step() {
     while (given < taken && d.empty()) d = give(events[given++]);
     n.sounding += std::ranges::any_of(s.frames, [](float x) { return x != 0.0f; }) ? 1 : 0;
     return d.empty() ? vc2SynthWholeDifference(rig, s) : d;
+}
+
+std::string Vc2SynthWhole::stepOn(const Vc2PartEvent& e) {
+    events.push_back(e);
+    return step();
+}
+
+// v712: Clock Source on both sides, MIDI three times in four, and the system's message, which the clock task's listener
+// hears on the hub
+std::string Vc2SynthWhole::outsideSource() {
+    const bool midi = own() % kMidiOneIn != 0;
+    n.onMidi += midi ? 1 : 0;
+    vc2SynthClockSource(rig.fw, s, midi ? 1 : 0);
+    Vc2PartEvent e;
+    e.block = false;
+    e.message = { kParametersMessage, 0, 0, kMidiIn };
+    e.word = kSystemRead;
+    return stepOn(e);
+}
+
+// v712: one time in four a real-time byte, one in eight of them not an F8
+std::string Vc2SynthWhole::outsideClocks() {
+    if (own() % kClockOneIn != 0) return "";
+    const bool other = own() % kOtherOneIn == 0;
+    const auto byte = (uint8_t)(Vc2SynthClock::kClockByte + (other ? 1 + own() % kOtherBytes : 0));
+    ++(other ? n.otherBytes : n.clocks);
+    const bool sixth = s.clockObject.seen == Vc2SynthClock::kSixClocks - 1;
+    const std::string d = stepOn(Vc2PartEvent::ofRealTime(byte));
+    n.sixes += sixth && s.clockObject.seen == 0 ? 1 : 0;
+    return d.empty() ? "" : "a real-time byte: " + d;
 }
 
 // v360: where the port's MIDI IN ring's last write is a full ring's marker not looked at before, the machine given

@@ -4995,3 +4995,12 @@ Round-2 recordings.  First build-out after that: real-time granular port
 - The VC-2's Clock Source was left on INT on purpose: on MIDI its clock waits for F8s nothing gives it yet, so the
   same default there would have stopped its tempo.
 - Seen on the way: the header's Tempo box shows the Patch Tempo even on HOST, where it isn't the tempo played.
+- The VC-2's half, in a session of its own: v714 ({#vc2-host-clock}). rom.4's clock object takes F8 and nothing else,
+  so start, continue and stop needed no port. The host's transport reaches it through XtSynth's own arithmetic, moved
+  to `XtHostClock.h` so both engines share one copy, and the VC-2's Clock Source now starts on it.
+- My first test listened for a TVA LFO on a quarter note and heard nothing at any tempo. The tempo was right all along:
+  rom.4's note-on clears the flag its tone's update ticks an LFO by, so the VC-2's LFOs never move. The test now
+  measures a tempo-synced delay's echoes.
+- Found on the way: a patch's own tempo had never reached the VC-2's clock, which stayed at 120 BPM.
+- Some of the source edits had gone in by script, past the laws the editing tools check. Running those laws over
+  every changed file found two to fix, and splitting the tone check's tally out of XtToneCheck.cpp settled the second.

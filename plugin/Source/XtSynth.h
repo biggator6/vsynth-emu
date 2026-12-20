@@ -20,6 +20,7 @@
 #include "XtAnalog.h"
 #include "XtCosm.h"
 #include "XtEnvelope.h"
+#include "XtHostClock.h"
 #include "XtKeys.h"
 #include "XtLfo.h"
 #include "XtMultiBandPlayer.h"
@@ -173,10 +174,7 @@ private:
     int clockSince = 0;               // +0x46: its ms
     int clockSix = 125;               // +0x48: the ms over the last six
     uint32_t clockMsAcc = 0;          // the 1 ms timer (0x89471030), on the audio's clock: frames × 1000 against 44100
-    // What stands in for the MIDI clock's F8s: the host's transport, in clocks
-    double hostBpm = 0.0;             // the last it told; 0 before any
-    double hostAt = 0.0;              // the first frame of the next block
-    int64_t hostDone = 0;             // the last whole clock given
+    XtHostClock host;                 // what stands in for the MIDI clock's F8s: the host's transport, in clocks
     float chaosSeed = 0x1.666666p-1f; // the global logistic map the LFOs draw their seeds from (0.7 at power-on, 0x894f4c80)
     double hostRate = 44100;
 
@@ -204,7 +202,6 @@ private:
     void clockCount();             // its count of six
     void clockMs();                // the timer routine's count (0x894710e0, its end)
     int msDue() const;             // ms the next block starts with
-    double hostStep() const;       // clocks in a block, at the host's tempo
     void oscBeat(OscVoice& s, const OscControls& o);   // a block's Tempo Sync, Time Trip and Beat Keep to the player (0x894f3ec0)
     const XtEncoded* waveOf(int zone, int osc) const {
         if (zone == panelZone) return cur[osc].get();

@@ -1413,7 +1413,11 @@ version against rom.4's routines with what it calls hooked:
      before the guard, 5/5 checks after (HARDWARE_FIRMWARE.md, "The plugin's output always numbers"). When the
      VC-2's audio reaches processBlock (this step's second half), it passes the same guard; the plugin test of a
      played block then also holds it on the VC-2's own path.
-   - [deferred] The MIDI input's real-time bytes (v354; v355). [deferred] the coordinator, 2026-11-25: needs rom.4's
+   - [x] The MIDI input's real-time bytes (v354; v355). Done in v714, on the host's transport: the clock object's F8 ported
+     and checked in xt_vc2synth, start, continue and stop found to do nothing to the clock, the host's transport
+     standing in for them through XtSynth's arithmetic (`XtHostClock`), Clock Source on it by default
+     (HARDWARE_FIRMWARE.md, {#vc2-host-clock}). MIDI clock from the host's own MIDI stays untaken, as the V-Synth's
+     is. How it stood until then: [deferred] the coordinator, 2026-11-25: needs rom.4's
      receive parser's real-time branch and the clock object's F8, start and stop ported and checked in a harness
      first; after step 4.5's second half, in step 4.3's numbers; until then Clock Source INT, the patch's tempo. The
      host-transport stand-in decided earlier (below) waits on that port too. Found at v457: the part takes no

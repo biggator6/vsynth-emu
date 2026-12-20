@@ -94,6 +94,8 @@ void setAgainstRom4(TestChecks& check) {
         }
 }
 
+constexpr int kClockSource = 0x43, kClockOnHost = 1;   // [FW] system B's Clock Source: 0 INT, 1 MIDI
+
 // What rom.4 says of an ID: its range and default
 struct Rom4Range {
     int lo, hi, def;
@@ -105,6 +107,8 @@ Rom4Range rom4Range(int id) {
     Rom4Range r { d->min - d->centre, d->max - d->centre, std::clamp(d->def, d->min, d->max) - d->centre };
     // v457: a system ID the part reads starts at rom.4's system default (VSynthEmuVc2PlayTest reads it as the part does)
     if (int system = 0; vc2SystemDefault(id, system)) r.def = std::clamp(system, r.lo, r.hi);
+    // v712: the one exception, the user's word (2026-12-20): Clock Source on MIDI, the host's clock, not rom.4's INT
+    if (id == kClockSource) r.def = kClockOnHost;
     return r;
 }
 

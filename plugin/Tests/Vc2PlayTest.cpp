@@ -8,7 +8,7 @@
 // Then: the session keeps the mode and the store the part played; the V-Synth mode makes no part; at 48 kHz (the first
 // patch) the part is heard through the rate's conversion, finite, near the same level; rom.4's system defaults in, Part 1
 // Receive Switch on and USB-MIDI Thru off, and no parameter holding either.  v458: with the Effects switch on, the part
-// through rom.4's effects (Vc2PlayFx.cpp).  Run: VSynthEmuVc2PlayTest <rom.2.bin>, rom.4 and the disk image beside it.
+// through rom.4's effects (Vc2PlayFx.cpp).  v712: on the host's transport (Vc2PlayClock.cpp).  Run: VSynthEmuVc2PlayTest <rom.2.bin>, rom.4 and the disk image beside it.
 // Exit 0 if every check holds.
 #include "TestChecks.h"
 #include "TestMain.h"
@@ -163,6 +163,7 @@ int run(const juce::File& rom, const juce::File& work) {
         else check(false, "the disk image should hold .p02 " + std::to_string(k));
     }
     if (kFxPatch < patches.size()) vc2PlayFxChecks(check, patches[kFxPatch], work);
+    vc2PlayClockChecks(check, work);
     return check.summary("loudest peak " + std::to_string(level));
 }
 

@@ -17,6 +17,7 @@
 // generator of its own (the run's seed + 15), so no other draw moves: a fresh pair's lead-in before its first patch
 // (Vc2SynthWholeEventsCheck.cpp); one case in two on a pitch, its patch the vocoder's on an EXTIN with Auto Note; and a
 // compare inside a wait where MIDI IN's ring has just filled. The pair's events in Vc2SynthWholeEventsCheck.cpp (v360).
+// v712: kOutsideCases more after them, on clocks from outside.
 // XT_VC2SYNTH_FIRST=1 says what differs. XT_VC2SYNTH_MAIN only.
 #ifdef XT_VC2SYNTH_MAIN
 #include "Vc2KernelWords.h"
@@ -39,6 +40,7 @@ constexpr int16_t kUsbThru = 0x7d;   // [FW] System B's USB-MIDI Thru, off at th
 // A case's events; the cases at the most (a case of the whole machine is a tenth of a second, so --synth's 400 would
 // add 40 s to every plant's run)
 constexpr int kEvents = 120, kMostCases = 40;
+constexpr int kOutsideCases = 6;   // v712: the cases on clocks from outside, after the others, so none of theirs moves
 constexpr int kPatchTempo = 0x13a;                    // [FW] Patch Tempo, 200…2500 (0.1 BPM)
 constexpr uint32_t kTempoFrom = 200, kTempos = 2301;
 // [FW] the machine's OS rows, in the table's order: main's (rows 20, 21, 26…28) with the MIDI library's (14, 15, 18:
@@ -132,8 +134,8 @@ void Vc2SynthWholeCounts::tally(const Rig& rig) {
 namespace {
 // A patch's steer: the notes part's, then half the time Patch Tempo within its range (noise falls outside it almost
 // always, and the default's 120 BPM is the clock's own, so the clock task's tempo would never move); v360: a pitch's
-// case's patch the vocoder's on an EXTIN
-std::string wholeCase(Whole& w, std::vector<uint8_t>& store) {
+// case's patch the vocoder's on an EXTIN; v712: `outside`, a case on clocks from outside
+std::string wholeCase(Whole& w, std::vector<uint8_t>& store, bool outside) {
     w.pitched = w.own() % kPitchOneIn == 0;
     w.period = kPeriodFrom + w.own() % kPeriods;
     w.n.pitched += w.pitched ? 1 : 0;
@@ -146,9 +148,11 @@ std::string wholeCase(Whole& w, std::vector<uint8_t>& store) {
     std::string d = vc2SynthPatchGiven(w.rig.fw, w.s, store, w.rng, steer, kUsbThru);
     if (d.empty()) d = vc2SynthWholeDifference(w.rig, w.s);
     if (!d.empty()) return "the patch: " + d;
+    if (outside) d = w.outsideSource();
     for (int e = 0; e < kEvents && d.empty() && !w.cutting; ++e) {
         ++w.n.events;
-        d = w.step();
+        if (outside) d = w.outsideClocks();
+        if (d.empty()) d = w.step();
         const char* what = w.events[w.taken - 1].block ? ", a block: " : ", a message: ";
         if (!d.empty()) d = "event " + std::to_string(e) + what + d;
     }
@@ -181,6 +185,7 @@ std::string pairMade(const char* rom4, Pair& p, std::mt19937& rng, std::mt19937&
     if (d.empty()) d = vc2SynthRomStart(p.rig->fw, rows, kRigRows);
     if (d.empty()) vc2SynthWavesWritten(p.rig->fw.cpu, g.waves, g.past);
     p.s = std::make_unique<Vc2Synth>();
+    p.s->outsideClock = true;   // v712: Clock Source as rom.4 reads it
     p.s->start();
     vc2SynthWavesGiven(*p.s, g.waves, g.past);
     if (vc2SystemDefaults() != nullptr) p.s->giveSystem(*vc2SystemDefaults());
@@ -206,8 +211,9 @@ long vc2SynthWholePart(const char* rom4, const Vc2Run& run, const Vc2LoadedWaves
     if (!d.empty() && xtSwitch("XT_VC2SYNTH_FIRST")) std::printf("  the whole part: %s\n", d.c_str());
     std::vector<uint8_t> store((size_t)kVc2StoreBytes);
     int c = 0;
-    for (; c < std::min(vc2SynthCaseCount(run), kMostCases) && d.empty(); ++c) {
-        d = wholeCase(*p.w, store);
+    const int ordinary = std::min(vc2SynthCaseCount(run), kMostCases);
+    for (; c < ordinary + kOutsideCases && d.empty(); ++c) {
+        d = wholeCase(*p.w, store, c >= ordinary);
         if (d.empty() && p.w->cutting) d = pairMade(rom4, p, rng, own, n, g);   // the cut pair can't go on
         if (!d.empty() && xtSwitch("XT_VC2SYNTH_FIRST")) std::printf("  the whole part: case %d, %s\n", c, d.c_str());
     }
@@ -222,6 +228,9 @@ long vc2SynthWholePart(const char* rom4, const Vc2Run& run, const Vc2LoadedWaves
                 c, n.pairs, n.events, n.blocks, n.ticks, n.sounding, n.messages, n.bursts, n.floods, n.nested, n.cuts,
                 n.under, n.kept, n.loads, n.suspends, n.semaphoreWaits, n.roomWaits, n.emptyWaits, n.markers[0],
                 n.markers[1], n.markers[2], n.markers[3], n.markers[4], n.leads, n.fulls, n.pitched);
+    std::printf("synth whole: the last %d cases on clocks from outside, %ld on MIDI: %ld F8s (%ld counts of six), %ld "
+                "other real-time bytes\n",
+                kOutsideCases, n.onMidi, n.clocks, n.sixes, n.otherBytes);
     return d.empty() ? 0 : 1;
 }
 #endif

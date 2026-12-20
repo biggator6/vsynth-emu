@@ -39,6 +39,10 @@ public:
         Block& operator=(const Block&) = delete;
         ~Block();
         explicit operator bool() const { return on_; }
+        // v712: the host's transport at the block's first frame, before process (Vc2PartPlayer::hostClock)
+        void hostClock(double bpm, bool moving, double ppq) const {
+            if (p_ != nullptr) p_->hostClock(bpm, moving, ppq);
+        }
         // A channel message from the editor or the host, before the frames rendered after it
         void message(const juce::MidiMessage& m);
         // The block: the host's MIDI at its frames, the input in the buffer's first `inputs` channels, the part's sound

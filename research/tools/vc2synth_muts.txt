@@ -241,7 +241,7 @@ syn-audio-start|void Vc2Synth::audioStart() { mixer.reset(*blockParts); }|void V
 # ms, the clock task's pass, the schedule's firing and arming; vc2tempotimers, Vc2TempoTimers.cpp: the list's set and
 # advance; vc2synth, the start's and the notes' task's start's calls), by the start's compare and xt_vc2synth's notes
 # part's clock events.  Not planted: the waiter (+0x3c, its event a task's not the part's, never drawn), the since
-# count's end (65535 ms, past what the draws reach), the arming's count of 0 (0 from the start already), a fired timer
+# count's end (65535 ms, past what the draws reach; v712 reaches it, clk-since-end), the arming's count of 0 (0 from the start already), a fired timer
 # marked off rather than fired (with the schedule alone on the list, set links it to itself again just the same), the
 # firing's class test (the schedule alone on the list), and two of the advance's that the schedule alone can't tell
 # apart: its early return a tick later (the walk then finds nothing due and keeps the same soonest) and its soonest of
@@ -455,3 +455,19 @@ wav-mapped-skip|            s.r[n] = 0;\n            s.pc += kHalf;\n|\n|vc2synt
 mix-ring-wrap|    if (k < (uint32_t)rings_.size() * kSamples) return|    if (k < (uint32_t)rings_.size() * kSamples && i > -0x10000 && i < 0x10000) return|vc2synthmixrender|4
 mix-ring-count|    if (past != nullptr) ++*past;|    if (past != nullptr) {}|vc2synthmixrender|4
 wav-ring-skip|            s.fb[(s.fpscr >> kBankBit) & 1u][n] = 0;\n            s.pc += kHalf;\n|\n|vc2synthwaves|4
+# v712: rom.4's clocks from outside (vc2synthclock: the ring's tell and the clock object's F8; vc2synthostasks: the
+# event's way in), by the outside clock alone and the whole part's last cases; the since count's end (v354: past its
+# draws) by the first's last silence. Not planted: the F8's ticks themselves (XtTempoTicks::f8, rom.2's port, in
+# tone_muts.txt), and the interrupt's end after a real-time byte (the object's method wakes no task, so none waits on it)
+clk-f8-byte|if (byte != kClockByte \|\| o.sync != 0 \|\| o.external == 0) return;|if (o.sync != 0 \|\| o.external == 0) return;|vc2synthclock
+clk-f8-sync|if (byte != kClockByte \|\| o.sync != 0 \|\| o.external == 0) return;|if (byte != kClockByte \|\| o.external == 0) return;|vc2synthclock
+clk-f8-external|if (byte != kClockByte \|\| o.sync != 0 \|\| o.external == 0) return;|if (byte != kClockByte \|\| o.sync != 0) return;|vc2synthclock
+clk-f8-ticks|    t.f8();\n|\n|vc2synthclock
+clk-f8-count|if (++o.seen < kSixClocks) return;|if (++o.seen <= kSixClocks) return;|vc2synthclock
+clk-f8-seen|    o.seen = 0;\n    o.six = o.since|    o.seen = 1;\n    o.six = o.since|vc2synthclock
+clk-f8-none|o.six = o.since != 0 ? o.since : 1;|o.six = o.since;|vc2synthclock
+clk-f8-since|: 1;\n    o.since = 0;\n}|: 1;\n}|vc2synthclock
+clk-told-every|if (at == kAt) realTime(byte);|realTime(byte);|vc2synthclock
+clk-told-head|        at = parts.midiInNode(at).next;\n    } while (at != midiIn);|        at = midiIn;\n    } while (at != midiIn);|vc2synthclock
+clk-since-end|if (was >= kSinceMost) {|if (was > kSinceMost) {|vc2synthclock
+ost-realtime|interrupt([&] { s_.tempoClock().realTimeTold(e.realTime); });|interrupt([] {});|vc2synthostasks

@@ -124,6 +124,12 @@ std::string vc2SynthMixerBlock(Vc2Fw& fw, Vc2Synth& s, std::mt19937& rng, Vc2Syn
 // v354: one to three of the clock's ms (0x89312f50), then the clock task's pass (its loop body from 0x89313c36)
 std::string vc2SynthClockEvent(Vc2Fw& fw, Vc2Synth& s, std::mt19937& rng, Vc2SynthPosts& posts);
 
+// v712: the clock object alone on clocks from outside (Vc2SynthClockCheck.cpp): real-time bytes told the MIDI IN ring
+// between its ms, on both sides; how many differ. What it moved is put back after
+long vc2SynthClockPart(Vc2Fw& fw, Vc2Synth& s, const Vc2Run& run, Vc2SynthPosts& posts);
+// Clock Source (0 INT, 1 MIDI) in both sides' systems, nothing told of it
+void vc2SynthClockSource(Vc2Fw& fw, Vc2Synth& s, int source);
+
 // The reads part (v343): the regions apart; every read of C's over its arguments reaching only the part's regions; then
 // `run.cases` cases, each the part's memory read by address against rom.4's after noise in drawn regions, the Matrix's
 // ten readers, the OSC's getters and a sum on drawn Ms against rom.4's, and the children's placements; how many differ

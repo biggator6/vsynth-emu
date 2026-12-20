@@ -27,6 +27,8 @@ constexpr uint32_t kObjects = 0x89301730u, kIdleHookSet = 0x89300b90u, kIdleHook
 // [FW] the MIDI on of the VC-2's front (its 0x8942d6b0's last call): the receive objects on, the hub's node on the MIDI
 // IN ring; the hub
 constexpr uint32_t kMidiOn = 0x8931a590u, kHub = 0x89961238u;
+// [FW] v712: the MIDI IN ring and its tell of a real-time byte to every node
+constexpr uint32_t kMidiInRing = 0x899598a0u, kRingTell = 0x893112d0u;
 // [FW] the receive objects of MIDI IN (source 1) and USB MIDI (source 2), and their parser, a byte at a time as the
 // receive interrupt gives it (their class's +0x38, 0x893113a0)
 constexpr uint32_t kReceives[] = { 0x8995662cu, 0x899598b0u }, kParse = 0x893123b0u;
@@ -237,5 +239,10 @@ std::string Vc2MachineRig::message(const Vc2MidiMessage& m, uint32_t word) {
     }
     front_.emplace_back(m, word);
     const std::string d = idleCall(kRaise, { kFrontTcb, kFrontEvent }, "the front's event");
+    return d.empty() ? interruptEnd() : d;
+}
+
+std::string Vc2MachineRig::realTime(uint8_t byte) {
+    const std::string d = idleCall(kRingTell, { kMidiInRing, byte }, "a real-time byte's interrupt");
     return d.empty() ? interruptEnd() : d;
 }

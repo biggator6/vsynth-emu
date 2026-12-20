@@ -1546,6 +1546,65 @@ stage time (+0x6c) and the onset level (+0x58).
 - the TVA's level, pan and LFO terms (the plugin uses level 1, centre pan,
   no LFO; velocity stays a linear gain). (Done in v114.)
 
+### The VC-2's clock on the host's transport (2026-12-20, v714) {#vc2-host-clock}
+
+The rest of the user's "tempo/clock should default to host, not internal" (v711): the VC-2's clock takes clocks from
+outside, the host's transport gives them, and its Clock Source (ID 0x43) starts on them.
+
+**The clock object's byte from outside** (`0x89313210`, its class `0x898c821c`'s +0x20; rom.2's `0x894712f0`). It
+takes 0xf8 alone, and only with +0xe clear and +0x40 set (Clock Source MIDI):
+- the ticks (+0x28) go on to the next 20, the ramp (+0x4a) to 0, and +0x41 counts the clock;
+- at the sixth, +0x41 goes to 0, the ms since the last sixth (+0x46; 1 for 0) into +0x48, and +0x46 to 0. C's tempo is
+  150000 ÷ +0x48, in tenths of a BPM.
+
+**Start, continue, stop and every other byte do nothing to the clock.** The class's +0x14 (`0x893133c0`) is a bare
+return, and `0x89313210` leaves on any byte but 0xf8. So a stopped transport is, to the VC-2, clocks that stop or go on.
+
+**Who hears it.** `0x893112d0(ring, byte)` calls each node's +0x20 on the MIDI IN ring (`0x899598a0`). The hub's node
+there (class `0x898c82f4`) has a bare return (`0x89311310`), and the clock object is on the ring only with Clock
+Source MIDI (v355), so the clock object alone answers.
+
+**How a byte gets there** (read in the listing, not run): the parser's real-time branch (`0x893125b0`; FE sets the
+object's +0xa) calls the receive object's +0x14.
+
+| Receive object | Its +0x14 | Tells the ring |
+|---|---|---|
+| `0x8995662c` (MIDI IN) | `0x89311460` | with [0x8992e344] neither 2 nor 3 (2 puts the byte in its own ring, 3 drops it) |
+| `0x899598b0` (USB) | `0x89312c70` | with [0x8992e340] 1 |
+| `0x899543e8` | `0x8930ee10` | with [0x8992e340] 0 |
+
+[0x8992e340] is system B's ID 0x80, 0 or 1, External Clock Source (MIDI, USB; rom.2's 0x7d). The SCI's receive
+handler (`0x89311340`) gives its bytes to the object [0x8992e33c] names, `0x8995662c` at first and `0x899543e8` once
+`0x89311430(1)` runs. So `0x899543e8`, "the second USB port's" in earlier sections, is more likely MIDI IN's own
+under another setting. The port starts past all this, at the ring's tell, as the plugin has no MIDI clock of its own.
+
+**The port.** `Vc2SynthClock::realTime` (`0x89313210`) and `realTimeTold` (`0x893112d0` on the part's ring);
+`Vc2PartEvent::realTime`, a byte as an event of the part's, given as the receive interrupt gives it.
+
+**The host's transport.** `processBlock` reads the play head once a host block (`hostTransport`, PluginProcess.cpp) and
+gives it to the engine that plays. `XtHostClock` (XtHostClock.h) is v125's arithmetic moved out of XtSynth unchanged,
+so both engines have the one copy: 24 clocks a quarter, each in the block of 32 frames it lands in; a locate gives none;
+a transport that isn't moving runs on at its tempo. `Vc2PartPlayer::hostClock` puts each due clock before its block, as
+an F8. A host that tells no tempo leaves the Patch Tempo (0x13a): `Vc2Synth::outsideClock` is false until the first
+tempo, and Clock Source then reads INT. Two things went with it:
+- **A patch's tempo reaches the clock.** `Vc2Synth::patchGiven` calls the notes' handler itself, not through the hub, so
+  the clock task never heard of a new patch, and the quarter stayed at 120 BPM whatever Patch Tempo said. The player now
+  raises the clock's settings after it (`Vc2SynthOsTasks::clockSettings`).
+- **The effects follow the part's clock.** rom.4's effect driver has its own Clock Source and polls an outside clock's
+  ms over six clocks (`0x8935fde0`). It gets the part's: MIDI and the count while the part's clock is outside, INT else.
+
+**The default.** `vc2_043` starts on 1, MIDI, the host's clock, and not on rom.4's INT: the one VC-2 parameter that
+doesn't start on rom.4's value, by the user's word. A session saved on INT opens on INT. Its text stays rom.4's
+("MIDI"), where the instrument's says HOST.
+
+**Found: rom.4 never ticks a tone's LFOs.** The tone's update (`0x893b4940`) ticks an LFO only with its +0x80 set, and
+the note-on's bindings (`0x893b4380` and its like) write 1 to each envelope's +0x68 and 0 to each LFO's +0x80
+(`mov #0,r4` before the four stores at `0x893b4534`…`0x893b4548`). Nothing else in the port sets it, and the port's
+tones equal rom.4's word for word. rom.2 writes 1. So on the VC-2 an LFO's Rate, at a note value or not, moves nothing
+heard, and the LFO depths do nothing: in the plugin a held note's level came out the same, block by block, with TVA
+Level LFO Depth at +63 and −63 and OSC 1's Level and Pitch LFO Depths at ±63 and 0. Not compared with the user's XT. What does follow the tempo is the effects' note values, an envelope's time at a note value
+(taken at the note-on) and the voices' schedule.
+
 ### The clock on HOST by default (2026-12-20, v711) {#clock-host-default}
 
 **The ask** (the user, 2026-12-20): "tempo/clock should default to host, not internal". Clock Source had been INTERNAL

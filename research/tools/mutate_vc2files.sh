@@ -67,7 +67,8 @@ VC2SYNTH=()
 while read -r f; do
     [[ "$NOT_SYN" == *" $f "* ]] || VC2SYNTH+=("$f")
 done < <(sed -n 's|^ *Source/\(Vc2[A-Za-z0-9]*\)\.cpp$|\1|p' "$REPO/plugin/Vc2Sources.cmake")
-VC2SYNTH+=(Vc2SynthCheck Vc2SynthReadsCheck Vc2SynthLoadCheck Vc2SynthNotesCheck Vc2SynthTasksCheck Vc2CheckWords
+VC2SYNTH+=(Vc2SynthCheck Vc2SynthReadsCheck Vc2SynthLoadCheck Vc2SynthNotesCheck Vc2SynthTasksCheck
+           Vc2SynthClockCheck Vc2CheckWords
            XtLfo XtEnvelope XtCosm XtOsc XtExtIn XtLitePlayer XtAnalog XtFxValueText XtTempoTicks
            Vc2SynthWholeCheck Vc2SynthWholeEventsCheck Vc2KernelRig Vc2KernelWords Vc2MachineRig)   # v345: harnessParts adds the store's,
            # firmware's; v351 the tasks' steps' file; v354 the tempo ticks; v355 the whole part on rom.1's kernel;
