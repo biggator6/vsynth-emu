@@ -102,7 +102,7 @@ void Vc2SynthClock::ms() {
     parts.raise(kTask, kTakeEvent);
 }
 
-// v712: from the ring's head, every node once; the hub's method is a bare return (0x89311310), so the clock object's alone
+// v714: from the ring's head, every node once; the hub's method is a bare return (0x89311310), so the clock object's alone
 void Vc2SynthClock::realTimeTold(uint8_t byte) {
     uint32_t at = midiIn;
     if (at == 0) return;
@@ -112,7 +112,7 @@ void Vc2SynthClock::realTimeTold(uint8_t byte) {
     } while (at != midiIn);
 }
 
-// v712: an F8 while the clocks come from outside (rom.2's 0x894712f0 does the same): the ticks on to the next clock's,
+// v714: an F8 while the clocks come from outside (rom.2's 0x894712f0 does the same): the ticks on to the next clock's,
 // the count of six, and at the sixth its ms kept, 1 for none.  Any other byte is nothing to it, start, continue and stop
 // with them
 void Vc2SynthClock::realTime(uint8_t byte) {

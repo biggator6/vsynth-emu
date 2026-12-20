@@ -15,9 +15,20 @@ namespace {
 constexpr int kLeft = 16, kModeX = 176, kModeW = 64, kPatchW = 400, kPatchH = 32;
 constexpr int kTempoX = 812, kTempoLabelW = 46, kTempoW = 56, kEffectsW = 84, kRomStateW = 96, kRomW = 60;
 constexpr int kButtonH = 26, kMicW = 84, kMicGap = 8;
-constexpr int kVc2Tempo = 0x13a;   // [FW] the VC-2's Patch Tempo
+constexpr int kVc2Tempo = 0x13a, kVc2Clock = 0x43;   // [FW] the VC-2's Patch Tempo and Clock Source (0 INT, 1 MIDI)
 constexpr auto kOpen = juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles;
 constexpr std::array<const char*, 2> kModeName { "V-SYNTH", "VC-2" };   // in PluginMode's order, where the switch was
+
+// The tempo played: the mode's Patch Tempo, or with its Clock Source on the host's the one the host tells, once it has
+// told one (v712, v714 the VC-2's), to the hundredth as hosts show theirs
+juce::String tempoPlayed(const VSynthEmuProcessor& p, juce::AudioProcessorValueTreeState& state) {
+    const bool vc2 = p.mode() == PluginMode::vc2;
+    const juce::String clock = vc2 ? vc2HostParamId(kVc2Clock, 0, 0) : juce::String(Params::kClockSource);
+    const juce::String patch = vc2 ? vc2HostParamId(kVc2Tempo, 0, 0) : juce::String(Params::kPatchTempo);
+    const float told = p.modulation().hostTempo();
+    const bool onHost = state.getRawParameterValue(clock)->load() >= 0.5f;
+    return onHost && told > 0.0f ? juce::String(told, 2) : Controls::currentText(state, patch);
+}
 }
 
 Header::Header(VSynthEmuProcessor& p)
@@ -41,8 +52,7 @@ Header::Header(VSynthEmuProcessor& p)
 void Header::refresh() {
     const bool vc2 = mode_ == PluginMode::vc2;
     patch_.refresh();
-    const juce::String tempoId = vc2 ? vc2HostParamId(kVc2Tempo, 0, 0) : juce::String("patchTempo");
-    tempo_.setText(Controls::currentText(processor_.apvts, tempoId), juce::dontSendNotification);
+    tempo_.setText(tempoPlayed(processor_, processor_.apvts), juce::dontSendNotification);
     Look::showText(romState_, processor_.getStatusText(), processor_.hasRom() ? Look::ready : Look::warning);
     if (!vc2) return;
     const bool heard = Vc2Mic::heard(processor_);   // the MIC chip: the vocoder heard as far as the editor sees, or why not

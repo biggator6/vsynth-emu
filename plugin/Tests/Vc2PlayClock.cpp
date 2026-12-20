@@ -1,4 +1,4 @@
-// VSynthEmuVc2PlayTest's clock run (v712; Vc2PartPlayer::hostClock, XtHostClock.h): the VC-2 on the host's transport.
+// VSynthEmuVc2PlayTest's clock run (v714; Vc2PartPlayer::hostClock, XtHostClock.h): the VC-2 on the host's transport.
 // A patch made for it by rom.4's own setter and writer (Vc2PatchSave.h): a short ANALOG note past the vocoder into the
 // MFX, a Stereo Delay of a quarter note, its Patch Tempo 200 BPM.  The delay is what's heard of the tempo: rom.4's note-on
 // leaves the LFOs it binds unticked (HARDWARE_FIRMWARE.md, {#vc2-host-clock}).
@@ -8,6 +8,7 @@
 // - Bit for bit (`asDirect`) against the part driven directly (Vc2PlayDirect::transport), through the effects: a tempo
 //   moved twice, a stop, a locate back and one on; nothing allocated.
 #include "TestOnsets.h"
+#include "TestPlayHead.h"
 #include "Vc2PlayDirect.h"
 #include "Vc2PlayRig.h"
 #include "../Source/PluginParamIds.h"
@@ -146,14 +147,16 @@ void followed(TestChecks& check, const juce::File& file) {
     }
 }
 
-// The host's moves by block: a tempo, a place to go to (quarters; below 0 for none), running or not
+// The host's moves by block: a tempo, a place to go to (quarters; below 0 for none), running or not.  The first tempo
+// told stands still, so the clocks start from where the part is, not from a place the host goes to
 struct Move {
     int block;
     double bpm, to;
     bool moving;
 };
-constexpr Move kMoves[] = { { 0, 0.0, -1.0, false },    { 12, 97.3, 3.37, true },  { 60, 151.7, -1.0, true },
-                            { 90, 151.7, -1.0, false }, { 110, 88.1, 0.21, true }, { 150, 203.9, 64.03, true } };
+constexpr Move kMoves[] = { { 0, 0.0, -1.0, false },    { 12, 97.3, -1.0, false }, { 36, 97.3, 3.37, true },
+                            { 60, 151.7, -1.0, true },  { 90, 151.7, -1.0, false }, { 110, 88.1, 0.21, true },
+                            { 150, 203.9, 64.03, true } };
 
 void asDirect(TestChecks& check, const juce::File& file) {
     auto p = clockProcessor(check, file);

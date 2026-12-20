@@ -99,10 +99,15 @@ struct Vc2Played {
     bool finite = true;
 };
 Vc2Played vc2PlayRun(VSynthEmuProcessor& p, Vc2PlayDirect* direct, const std::function<void(int)>& before);
+// `n` host blocks on the processor, the saw on the input or silence, `first` (if any) at the first block's start; their
+// RMS, both sides (Vc2PlayRun.cpp; the view's checks' until v713)
+double vc2PlayBlocks(VSynthEmuProcessor& p, int n, const juce::MidiMessage* first, bool input);
 // A parameter of the processor's moved, halfway down or, when that's where it stands, to the top; its value now
 int vc2PlayMove(VSynthEmuProcessor& p, const juce::String& id);
 // v458: the effects run, on `patch` (Vc2PlayFx.cpp)
 struct DiskPatch;
 void vc2PlayFxChecks(TestChecks& check, const DiskPatch& patch, const juce::File& work);
-// v712: the host's transport as the part's clock (Vc2PlayClock.cpp)
+// v713: every parameter a patch holds moved under two held notes, on `patch` (Vc2PlayEdits.cpp)
+void vc2PlayEditChecks(TestChecks& check, const DiskPatch& patch, const juce::File& work);
+// v714: the host's transport as the part's clock (Vc2PlayClock.cpp)
 void vc2PlayClockChecks(TestChecks& check, const juce::File& work);

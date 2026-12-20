@@ -16,7 +16,7 @@ constexpr int kCosmTypedFirst = 0x926;   // [FW] the COSMs' typed IDs from here:
 void vc2FxGive(XtFxControl& c, const std::vector<uint8_t>& store, const Vc2System& system) {
     const int ids = vc2Fx().ids;
     for (int id = 0; id < ids; ++id) {
-        if (id == Vc2SynthClock::kClockSource) continue;   // v712
+        if (id == Vc2SynthClock::kClockSource) continue;   // v714
         Vc2SystemArea area {};
         if (vc2FxSystemAreaOf(id, area)) c.set(id, vc2SystemValue(system, area, id));
         else if (id >= kVc2FirstTyped && id < kCosmTypedFirst) c.set(id, vc2StoreTyped(store, id));

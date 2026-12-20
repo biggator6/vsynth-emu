@@ -53,3 +53,15 @@ int vc2StoreTyped(const std::vector<uint8_t>& store, int id, int zone, int cosm)
     const int base = vc2StoreSlotBase(id);
     return base < 0 ? 0 : xtStoreTyped(vc2Store(), store, base, id, zone, cosm);
 }
+
+// [FW] the blocks' ends of an edit, each sending its kind in the sections' order: 0x89321aa0 (6), 0x89321c90, 0x89321e30,
+// 0x89322000, 0x893221e0, 0x89322510, 0x89322670, 0x89322830, 0x89322a60 and 0x89322bb0 (15)
+std::optional<int> vc2EditKind(int id) {
+    static_assert(std::size(kSections) <= (size_t)kVc2EditKinds);   // a place for each in what counts by kind
+    const int held = id < kVc2FirstTyped ? id : vc2StoreSlotBase(id);   // a typed ID lies in its block's slots
+    const auto s = std::ranges::find_if(kSections, [held](const XtPatchSectionDef& d) {
+        return held >= d.first && held <= d.last;
+    });
+    if (s == std::end(kSections)) return std::nullopt;
+    return kVc2FirstEditKind + (int)std::distance(std::begin(kSections), s);
+}

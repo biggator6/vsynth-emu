@@ -139,7 +139,7 @@ struct Vc2Synth final : Vc2SynthToneWorld, Vc2ClockParts {
     void raise(uint32_t object, uint32_t flags) override;
     bool sendClock() override { return false; }
     int32_t systemBValue(int16_t id) override;   // v355: the clock's settings
-    // v712: whether clocks come from outside: false until the host tells a tempo (Vc2PartPlayer::hostClock), and Clock
+    // v714: whether clocks come from outside: false until the host tells a tempo (Vc2PartPlayer::hostClock), and Clock
     // Source then reads INT, so the Patch Tempo stands (XtSynth::clockFollow's rule).  rom.4 doesn't ask, so its checks'
     // parts have it true
     bool outsideClock = false;

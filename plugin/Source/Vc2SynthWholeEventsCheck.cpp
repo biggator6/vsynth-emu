@@ -10,7 +10,7 @@
 // - at MIDI IN's full ring (its marker 2 just written, 0x89312576), the machine given what the model took and both
 //   compared there, inside the wait, as a cut does: until the next status byte the parser's count holds what the full
 //   ring left it.
-// v712, by `own` in the last cases alone: Clock Source given both sides and real-time bytes told the MIDI IN ring.
+// v714, by `own` in the last cases alone: Clock Source given both sides and real-time bytes told the MIDI IN ring.
 // XT_VC2SYNTH_MAIN only.
 #ifdef XT_VC2SYNTH_MAIN
 #include "Vc2SynthWholeCheck.h"
@@ -28,7 +28,7 @@ constexpr int kTries = 64;
 constexpr uint32_t kLeadMessageOneIn = 16, kFrameWords = 8;
 constexpr uint8_t kMarkerStatus = 0xfd, kFullCode = 2;
 constexpr int64_t kSawTop = 0x7fffffff;
-// v712: the system's message (its class and kind) [FW]; MIDI's real-time bytes past F8 [FW]; the check's own chances
+// v714: the system's message (its class and kind) [FW]; MIDI's real-time bytes past F8 [FW]; the check's own chances
 constexpr uint8_t kParametersMessage = 0x40;
 constexpr uint32_t kSystemRead = 4, kOtherBytes = 7, kMidiOneIn = 4, kClockOneIn = 4, kOtherOneIn = 8;
 
@@ -141,7 +141,7 @@ std::string Vc2SynthWhole::stepOn(const Vc2PartEvent& e) {
     return step();
 }
 
-// v712: Clock Source on both sides, MIDI three times in four, and the system's message, which the clock task's listener
+// v714: Clock Source on both sides, MIDI three times in four, and the system's message, which the clock task's listener
 // hears on the hub
 std::string Vc2SynthWhole::outsideSource() {
     const bool midi = own() % kMidiOneIn != 0;
@@ -154,7 +154,7 @@ std::string Vc2SynthWhole::outsideSource() {
     return stepOn(e);
 }
 
-// v712: one time in four a real-time byte, one in eight of them not an F8
+// v714: one time in four a real-time byte, one in eight of them not an F8
 std::string Vc2SynthWhole::outsideClocks() {
     if (own() % kClockOneIn != 0) return "";
     const bool other = own() % kOtherOneIn == 0;

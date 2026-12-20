@@ -8,8 +8,11 @@
 #include "EditorTest.h"
 #include "TestControls.h"
 #include "TestMidi.h"
+#include "TestPlayHead.h"
 #include "../Source/PluginParamIds.h"
+#include "../Source/UiHeader.h"
 #include "../Source/UiMidiLearn.h"
+#include <algorithm>
 #include <utility>
 
 namespace {
@@ -20,9 +23,51 @@ double shownFor(LayoutCheck& l, const juce::String& id) {
     });
     return c != nullptr ? LayoutCheck::shownOf(*c) : -1.0;
 }
+
+// v714: a mode's Tempo box: the parameters of its clock, on the host's at 1, and of its Patch Tempo, and the value that
+// makes that 110.0 BPM
+struct TempoBoxOf {
+    PluginMode mode;
+    juce::String clock, patch;
+    float patchAt;
+    std::string name;
+};
+constexpr int kVc2ClockSource = 0x43, kVc2PatchTempo = 0x13a;   // [FW] the VC-2's, its tempo in tenths
+
+// v712: the header's Tempo box on a host's transport, on an instance of its own with nothing loaded: on HOST the tempo
+// the host tells, whole in the box and as it changes, a block with none told keeping the last; the Patch Tempo before
+// any is told, and on INTERNAL.  v714: in each mode
+void tempoBox(TestChecks& check, const TempoBoxOf& of) {
+    VSynthEmuProcessor p(of.mode);
+    Header header(p);
+    header.setBounds(0, 0, 1200, 48);
+    setParam(p, of.patch, of.patchAt);
+    p.prepareToPlay(48000.0, 480);
+    TestPlayHead host;
+    p.setPlayHead(&host);
+    const auto shows = [&](const juce::String& text, double told, const std::string& when) {
+        host.bpm = told;
+        playMessages(p, {});
+        header.refresh();
+        const auto labels = LayoutCheck::allOf<juce::Label>(header);
+        const auto at = std::ranges::find_if(labels, [&text](juce::Label* x) { return x->getText() == text; });
+        check(at != labels.end() && !LayoutCheck::textCut(*at),
+              of.name + ", " + when + ": the Tempo box should show " + text.toStdString());
+    };
+    setParam(p, of.clock, 1.0f);
+    shows("110.0", 0.0, "on HOST with no tempo told yet");
+    shows("97.25", 97.25, "on HOST");
+    shows("999.99", 999.99, "on HOST, the host's tempo moved past the Patch Tempo's range");
+    shows("999.99", 0.0, "on HOST, a block with no tempo told");
+    setParam(p, of.clock, 0.0f);
+    shows("110.0", 97.25, "on INTERNAL");
+}
 }  // namespace
 
 void liveChecks(LayoutCheck& l, SynthEditor& ed, VSynthEmuProcessor& p, TestChecks& check) {
+    tempoBox(check, { PluginMode::vsynth, Params::kClockSource, Params::kPatchTempo, 110.0f, "the V-Synth" });
+    tempoBox(check, { PluginMode::vc2, vc2HostParamId(kVc2ClockSource, 0, 0), vc2HostParamId(kVc2PatchTempo, 0, 0),
+                      1100.0f, "the VC-2" });
     const bool pcm = juce::roundToInt(p.apvts.getRawParameterValue(Params::kOscType)->load()) == Params::kOscTypePcm;
     const bool osc2 = p.apvts.getRawParameterValue(Params::oscId(1, Params::kOscSwitch))->load() >= 0.5f;
     check(!p.hasFileLoaded(0) && !p.hasFileLoaded(1) && pcm && !osc2, "the live check should run with nothing "

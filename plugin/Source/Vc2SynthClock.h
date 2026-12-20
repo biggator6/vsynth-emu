@@ -85,7 +85,7 @@ struct Vc2SynthClock {
     // v355: the clock task's MIDI listener (0x89313cb0, its object 0x8995cc08 on the hub) on a message's class and word:
     // the parameters' message of kind 4 or 6 (0x40) or of kind 0 (0x41) posts the task 0x40
     void heard(uint8_t cls, uint32_t word);
-    // v712: a real-time byte, its receive interrupt's, told every listener on the MIDI IN ring (0x893112d0, each node's
+    // v714: a real-time byte, its receive interrupt's, told every listener on the MIDI IN ring (0x893112d0, each node's
     // +0x20 method), and the clock object's own method (0x89313210)
     void realTimeTold(uint8_t byte);
     void realTime(uint8_t byte);

@@ -1,5 +1,5 @@
 #pragma once
-// The host's transport as an outside clock, 24 to the quarter (v125, XtSynth's; v712 its own, so the VC-2's part takes
+// The host's transport as an outside clock, 24 to the quarter (v125, XtSynth's; v714 its own, so the VC-2's part takes
 // the same one: Vc2PartPlayer).  The processor reads the play head once a host block and tells the engine that plays;
 // each clock falls on the block of 32 frames at 44.1 kHz it lands in.  A transport that isn't moving runs on at its
 // tempo; a move of more than a clock is a locate or a loop's end, and what it passed gives none.  In the sound it stands

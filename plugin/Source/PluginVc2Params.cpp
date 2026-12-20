@@ -86,7 +86,7 @@ juce::String hostName(const Vc2HostParam& p, bool rom4) {
 struct HostRange {
     int lo, hi, def;
 };
-// v712, the one default that isn't rom.4's (INT): Clock Source on MIDI, the clocks the host's transport gives, as the
+// v714, the one default that isn't rom.4's (INT): Clock Source on MIDI, the clocks the host's transport gives, as the
 // V-Synth's starts on HOST (v711; the user, 2026-12-20: "tempo/clock should default to host, not internal")
 constexpr int kClockOnHost = 1;
 

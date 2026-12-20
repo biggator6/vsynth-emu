@@ -16,6 +16,7 @@
 #include <cstring>
 #include <functional>
 #include "TestFx.h"
+#include "TestPlayHead.h"
 #include <set>
 #include <string>
 #include <thread>

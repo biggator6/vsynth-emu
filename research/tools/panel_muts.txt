@@ -421,7 +421,20 @@ vc2play-messages-after|    if (head_ != tail_) {|    if (head_ != tail_ && !want
 vc2play-no-front|    for (const uint32_t word : kVc2FrontStart) queue({ kVc2ParametersMessage, 0, 0, kMidiIn }, word);|    ;|plugin/Source/Vc2PartPlayer.cpp|vc2play
 vc2play-allocates|    out_.render(left, right, n, [this] { produce(); });|    float* volatile heap = new float[(size_t)n + 1];\n    delete[] heap;\n    out_.render(left, right, n, [this] { produce(); });|plugin/Source/Vc2PartPlayer.cpp|vc2play
 vc2play-no-room|    out_.prepare(hostRate, kMostAhead + kRoomSlack);|    out_.prepare(hostRate, 4 * kBlock);|plugin/Source/Vc2PartPlayer.cpp|vc2play
-vc2play-patch-not-given|        p_->patchGiven(s->none ? nullptr : s->bytes.data());|        ;|plugin/Source/PluginVc2Play.cpp|vc2play
+vc2play-patch-not-given|p_->patchGiven(s->none ? nullptr : s->bytes.data());|;|plugin/Source/PluginVc2Play.cpp|vc2play
+# An edit given as rom.4's edit message, a patch as a patch (v713, Vc2PlayEdits.cpp; HARDWARE_FIRMWARE.md {#vc2-edit-message}):
+# every edit a patch, as it was to v712; a patch loaded as an edit, by the test and by its mark; an edit's message not sent,
+# or of the next block's kind; its block's number unkept; its store not copied, or not given a part that had none; and a
+# loaded patch's tempo kept from the clock
+vc2play-edit-as-patch|if (s->stands.wholeSeq > had) |if (s->stands.seq > had) |plugin/Source/PluginVc2Play.cpp|vc2play
+vc2play-edit-load-as-edit|if (s->stands.wholeSeq > had) |if (s->none) |plugin/Source/PluginVc2Play.cpp|vc2play
+vc2play-edit-load-unmarked|    if (base) k.stands.wholeSeq = k.stands.seq;|    ;|plugin/Source/PluginVc2Play.cpp|vc2play
+vc2play-edit-untold|        if (kinds[k]) queue({ kVc2ParametersMessage, 0, 0, kMidiIn }, (uint32_t)(kVc2FirstEditKind + k));|        ;|plugin/Source/Vc2PartPlayer.cpp|vc2play
+vc2play-edit-kind-next|(uint32_t)(kVc2FirstEditKind + k)|(uint32_t)(kVc2FirstEditKind + k + 1)|plugin/Source/Vc2PartPlayer.cpp|vc2play
+vc2play-edit-seq-unkept|        k.stands.editSeq[p.edit] = k.stands.seq + 1;|        ;|plugin/Source/PluginVc2Play.cpp|vc2play
+vc2play-edit-store-old|    std::memcpy(store_.data(), store, store_.size());\n    part_->givePatch(&store_);|    part_->givePatch(&store_);|plugin/Source/Vc2PartPlayer.cpp|vc2play
+vc2play-edit-store-ungiven|    part_->givePatch(&store_);|    ;|plugin/Source/Vc2PartPlayer.cpp|vc2play
+vc2play-load-clock-untold|    part_->osTasks->clockSettings();|    ;|plugin/Source/Vc2PartPlayer.cpp|vc2play
 vc2play-edit-not-put|        vc2PatchPut(k.work, *p.h, v);|        ;|plugin/Source/PluginVc2Play.cpp|vc2play
 vc2play-store-not-kept|    if (patch_.gen == k.gen) patch_.store = k.work;|    ;|plugin/Source/PluginVc2Play.cpp|vc2play
 vc2play-mode-unread|    : patch_(patch), vc2_(mode == PluginMode::vc2) {|    : patch_(patch), vc2_(false) {|plugin/Source/PluginVc2Play.cpp|vc2play
@@ -811,6 +824,16 @@ effects-restore-forced-on|    apvts.replaceState(saved);|    apvts.replaceState(
 clock-default-internal|juce::StringArray { "INTERNAL", "HOST" }, 1));|juce::StringArray { "INTERNAL", "HOST" }, 0));|plugin/Source/PluginParamsOsc.cpp|restore
 clock-restore-forced-host|    apvts.replaceState(saved);|    apvts.replaceState(saved);\n    if (auto* c = apvts.getParameter(Params::kClockSource)) c->setValueNotifyingHost(1.0f);|plugin/Source/PluginState.cpp|restore
 clock-patch-resets|    setPatchControls(c);   // and the Multi|    c.clockSource = 0;\n    setPatchControls(c);   // and the Multi|plugin/Source/PluginPatchApply.cpp|restore
+# v712: the header's Tempo box on the host's tempo (EditorLiveTest.cpp's tempoBox): the Patch Tempo whatever the clock,
+# the host's on INTERNAL too, a block with no tempo told forgetting the last, and the tempo kept only while the XT plays.
+editor-tempo-patch-always|    return onHost && told > 0.0f ?|    return onHost && told < 0.0f ?|plugin/Source/UiHeader.cpp|layout
+editor-tempo-host-always|    return onHost && told > 0.0f ?|    return told > 0.0f ?|plugin/Source/UiHeader.cpp|layout
+editor-tempo-forgets|{ if (bpm > 0.0) hostTempo_.store(|{ hostTempo_.store(|plugin/Source/XtSynthView.h|layout
+editor-tempo-only-playing|    modView_.hostTempo(transport.bpm);|    if (xtActive_.load()) modView_.hostTempo(transport.bpm);|plugin/Source/PluginProcess.cpp|layout
+# v714: the VC-2's box: its Patch Tempo whatever its clock, the host's on INT too, and the tempo kept in the instrument alone
+editor-tempo-vc2-patch-always|    return onHost && told > 0.0f ?|    return !vc2 && onHost && told > 0.0f ?|plugin/Source/UiHeader.cpp|layout
+editor-tempo-vc2-host-always|    return onHost && told > 0.0f ?|    return (vc2 \|\| onHost) && told > 0.0f ?|plugin/Source/UiHeader.cpp|layout
+editor-tempo-vc2-untold|    modView_.hostTempo(transport.bpm);|    if (!vc2) modView_.hostTempo(transport.bpm);|plugin/Source/PluginProcess.cpp|layout
 # v688: the WAVE page's Start Offset, coarse and fine (StartKnobs; EditorWavePageTest.cpp's startKnobs): Start's turn
 # the parameter's whole range, not the wave's; Fine a default drag; a value past the wave clamped on the dials; Start
 # typed as a bare number; STEP not counting events; the wave never given; Fine and Start not following the parameter;
@@ -1023,9 +1046,9 @@ editor-lib-import-from|selected.empty() ? 1 : selected.front()|1|plugin/Source/U
 editor-lib-import-next|        while (to <= kXtProjectWaves && at(XtEditKind::wave, to) != nullptr) ++to;|        ;|plugin/Source/XtProjectEditMany.cpp|layout
 editor-lib-import-whole|        if (why) *why = file.fileName + ": " + *why;   // which of the files|        return true;|plugin/Source/XtProjectEditMany.cpp|layout
 editor-lib-import-unnamed|        if (why) *why = file.fileName + ": " + *why;   // which of the files|        ;|plugin/Source/XtProjectEditMany.cpp|layout
-# v712: the VC-2's clock on the host's transport (Vc2PlayClock.cpp's run; RestoreTest's startsOn for the default): the
+# v714: the VC-2's clock on the host's transport (Vc2PlayClock.cpp's run; RestoreTest's startsOn for the default): the
 # play head not read, its tempo not told the part, the first tempo not raising the clock's settings, a clock due given
-# none or twice, the block's place not moved on, a patch's tempo not told the clock (as it was until v712), Clock Source
+# none or twice, the block's place not moved on, a patch's tempo not told the clock (as it was until v714), Clock Source
 # read as MIDI with no tempo told, the effects' clock not given, not followed or given while it's the part's own, and
 # the default left at rom.4's INT, with the image in and before it.  The transport's arithmetic is tone_muts.txt's
 # (tonehostclock).  Not planted: the effects' six held while the switch is off (it saves the chip's words, no sound's)
@@ -1037,8 +1060,7 @@ vc2play-clock-no-start|        part_->osTasks->clockSettings();\n        host_.s
 vc2play-clock-none-given|    if (host_.due() > 0) {|    if (host_.due() > 99) {|plugin/Source/Vc2PartPlayer.cpp|vc2play
 vc2play-clock-ahead|    if (moving) host_.moved(ppq, out_.ahead());|    if (moving) host_.moved(ppq, 0.0);|plugin/Source/Vc2PartPlayer.cpp|vc2play
 vc2play-clock-stands|    host_.passed();|    ;|plugin/Source/Vc2PartPlayer.cpp|vc2play
-vc2play-clock-patch-untold|    part_->osTasks->clockSettings();   // v712: its Patch Tempo into the clock|    ;|plugin/Source/Vc2PartPlayer.cpp|vc2play
-vc2play-clock-no-tempo-midi|    if (id == Vc2SynthClock::kClockSource && !outsideClock) return 0;   // v712: INT|    ;|plugin/Source/Vc2Synth.cpp|vc2play
+vc2play-clock-no-tempo-midi|    if (id == Vc2SynthClock::kClockSource && !outsideClock) return 0;   // v714: INT|    ;|plugin/Source/Vc2Synth.cpp|vc2play
 vc2play-clock-six-unkept|    six_.store(clock.external != 0 ? clock.six : 0, std::memory_order_relaxed);|    ;|plugin/Source/Vc2PartPlayer.cpp|vc2play
 vc2play-clock-six-always|    six_.store(clock.external != 0 ? clock.six : 0, std::memory_order_relaxed);|    six_.store(clock.six, std::memory_order_relaxed);|plugin/Source/Vc2PartPlayer.cpp|vc2play
 vc2play-clock-fx-source|    clockSource(six);\n    if (another) c.wantPatch();|    if (another) c.wantPatch();|plugin/Source/PluginVc2Fx.cpp|vc2play

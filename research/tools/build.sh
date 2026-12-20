@@ -27,6 +27,7 @@ for b in "${BUILT[@]}"; do rm -f "$O/$b"; done
 [ -f Vc2PatchStoreCheck.cpp ] && cc -DXT_VC2PATCH_MAIN Vc2PatchStoreCheck.cpp Vc2PatchFileCheck.cpp Vc2PatchStore.cpp \
    Vc2PatchFile.cpp Vc2Params.cpp XtFxValueText.cpp XtPatchStore.cpp XtDiskImage.cpp "${FW[@]}" XtMultiBandPlayer.cpp \
    $( [ -f Vc2PatchSave.cpp ] && echo Vc2PatchSave.cpp Vc2PatchSaveCheck.cpp ) XtSoloVoice.cpp "${SH4[@]}" \
+   $( [ -f Vc2PatchEditCheck.cpp ] && echo Vc2PatchEditCheck.cpp ) \
    -o "$O/xt_vc2patch" &
 # rom.4's wave loaders (v500) against rom.4's own, their file calls answered alike: the index's parse, the store's pool
 [ -f Vc2WavesCheck.cpp ] && cc -DXT_VC2WAVES_MAIN Vc2WavesCheck.cpp Vc2WaveIndexCheck.cpp Vc2WaveIndex.cpp \

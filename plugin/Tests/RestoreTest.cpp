@@ -21,7 +21,7 @@ namespace {
 
 constexpr int kVc2ClockSource = 0x43;   // [FW] rom.4's Clock Source: 0 INT, 1 MIDI, the host's clock here
 
-// A session's state, from a processor that `does` something first (v712: either build's)
+// A session's state, from a processor that `does` something first (v714: either build's)
 template <typename Does>
 juce::MemoryBlock saved(const juce::File& rom, Does does, PluginMode mode = PluginMode::vsynth) {
     juce::MemoryBlock state;
@@ -105,7 +105,7 @@ void effectsWithoutRom(TestChecks& check, const juce::File& rom, const juce::Fil
 
 // A setting's default in a new instance, and a session saved on its other value opening on that, as the host saved it:
 // v687, Effects on (the user's word, 2026-12-08); v711, the V-Synth's Clock Source on HOST (the user's, 2026-12-20);
-// v712, the VC-2's on the host's clock (its MIDI), by the same word, with rom.4 in and before any image
+// v714, the VC-2's on the host's clock (its MIDI), by the same word, with rom.4 in and before any image
 struct Default {
     juce::String id, name;
     PluginMode mode = PluginMode::vsynth;

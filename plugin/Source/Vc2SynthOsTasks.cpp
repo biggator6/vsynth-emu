@@ -150,7 +150,7 @@ void Vc2SynthOsTasks::clockSettings() {
     interrupt([this] { os.raise(Vc2SynthClock::kTask, Vc2SynthClock::kSettingsEvent); });
 }
 
-// v712: a real-time byte the ring's listeners', in its receive interrupt
+// v714: a real-time byte the ring's listeners', in its receive interrupt
 void Vc2SynthOsTasks::deliver(const Vc2PartEvent& e) {
     if (e.block) block(e.input);
     else if (e.realTime != 0) interrupt([&] { s_.tempoClock().realTimeTold(e.realTime); });

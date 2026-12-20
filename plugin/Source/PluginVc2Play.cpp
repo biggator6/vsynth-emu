@@ -41,7 +41,10 @@ PluginVc2Play::PluginVc2Play(juce::AudioProcessorValueTreeState& apvts, PluginVc
             continue;
         }
         const int def = (int)std::lround(r->convertFrom0to1(r->getDefaultValue()));
-        params_.push_back({ &h, apvts.getRawParameterValue(h.paramId), def });
+        const auto kind = vc2EditKind(h.id);
+        jassert(kind.has_value());   // every parameter of a patch lies in a block of the store
+        if (!kind) continue;
+        params_.push_back({ &h, apvts.getRawParameterValue(h.paramId), def, (size_t)(*kind - kVc2FirstEditKind) });
     }
     keeper_.last.assign(params_.size(), 0);
     keeper_.systemLast.assign(system_.size(), 0);
@@ -60,9 +63,9 @@ void PluginVc2Play::tick() {
     if (!vc2_ || !xtSynthVc2RomReady() || !xtSynthRomReady()) return;   // the part's ports read rom.2's too
     keepStore();
     keepSystem();
-    // v458: the effects given the store and the system as they stand; v712 on the clocks the part's on
+    // v458: the effects given the store and the system as they stand; v714 on the clocks the part's on
     const Keeper& k = keeper_;
-    fx_.tick(fxOn_->load() >= 0.5f, { k.none ? nullptr : &k.work, k.seq, k.gen, k.system, k.systemSeq,
+    fx_.tick(fxOn_->load() >= 0.5f, { k.none ? nullptr : &k.work, k.stands.seq, k.gen, k.system, k.systemSeq,
                                       owned_ ? owned_->sixClocks() : 0 });
     const Vc2LoadedWaves* waves = vc2Waves();
     if (owned_ && !owned_->stuck() && (owned_->waves() != nullptr || waves == nullptr)) return;
@@ -73,7 +76,7 @@ void PluginVc2Play::tick() {
 void PluginVc2Play::made() {
     auto next = std::make_unique<Vc2PartPlayer>(vc2Waves(), rate_, keeper_.hasSystem ? &keeper_.system : nullptr);
     next->patchGiven(keeper_.none ? nullptr : keeper_.work.data());
-    next->patchSeq = keeper_.seq;
+    next->patchSeq = keeper_.stands.seq;
     next->systemSeq = keeper_.systemSeq;
     next->view = &view_;
     live_.store(next.get());
@@ -106,9 +109,11 @@ void PluginVc2Play::keepStore() {
             k.none = false;
         }
         vc2PatchPut(k.work, *p.h, v);
+        k.stands.editSeq[p.edit] = k.stands.seq + 1;
     };
     if (!keepMoved(params_, k.last, base, holds, put) && !base) return;
-    ++k.seq;
+    ++k.stands.seq;
+    if (base) k.stands.wholeSeq = k.stands.seq;
     post();
     if (k.none) return;
     const std::lock_guard<std::mutex> hold(patch_.lock);
@@ -134,9 +139,15 @@ void PluginVc2Play::keepSystem() {
     post();
 }
 
+Vc2PartPlayer::EditKinds PluginVc2Play::Stands::editedSince(uint64_t had) const {
+    Vc2PartPlayer::EditKinds kinds;
+    for (size_t k = 0; k < editSeq.size(); ++k) kinds[k] = editSeq[k] > had;
+    return kinds;
+}
+
 void PluginVc2Play::post() {
     Posted& p = posted_[(size_t)back_];
-    p.seq = keeper_.seq;
+    p.stands = keeper_.stands;
     p.none = keeper_.none;
     if (!p.none) std::copy(keeper_.work.begin(), keeper_.work.end(), p.bytes.begin());
     p.systemSeq = keeper_.systemSeq;
@@ -169,10 +180,12 @@ PluginVc2Play::Block::Block(PluginVc2Play& owner, bool on) : owner_(owner), on_(
                         s->areaSeq[(size_t)Vc2SystemArea::kSystem] > had);
         p_->systemSeq = s->systemSeq;
     }
-    if (s->seq > p_->patchSeq) {
-        p_->patchGiven(s->none ? nullptr : s->bytes.data());
-        p_->patchSeq = s->seq;
-    }
+    const uint64_t had = p_->patchSeq;
+    if (s->stands.seq <= had) return;
+    p_->patchSeq = s->stands.seq;
+    // v713: a patch that came since the part's last is given as a patch; parameters moved over the one it has, as edits
+    if (s->stands.wholeSeq > had) p_->patchGiven(s->none ? nullptr : s->bytes.data());
+    else p_->patchEdited(s->bytes.data(), s->stands.editedSince(had));
 }
 
 PluginVc2Play::Block::~Block() {

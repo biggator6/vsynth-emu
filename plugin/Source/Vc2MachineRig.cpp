@@ -27,7 +27,7 @@ constexpr uint32_t kObjects = 0x89301730u, kIdleHookSet = 0x89300b90u, kIdleHook
 // [FW] the MIDI on of the VC-2's front (its 0x8942d6b0's last call): the receive objects on, the hub's node on the MIDI
 // IN ring; the hub
 constexpr uint32_t kMidiOn = 0x8931a590u, kHub = 0x89961238u;
-// [FW] v712: the MIDI IN ring and its tell of a real-time byte to every node
+// [FW] v714: the MIDI IN ring and its tell of a real-time byte to every node
 constexpr uint32_t kMidiInRing = 0x899598a0u, kRingTell = 0x893112d0u;
 // [FW] the receive objects of MIDI IN (source 1) and USB MIDI (source 2), and their parser, a byte at a time as the
 // receive interrupt gives it (their class's +0x38, 0x893113a0)

@@ -3,7 +3,7 @@
 // (XtFxUnit on vc2Fx(), step 4.4's), behind the plugin's one Effects switch as the V-Synth's are (PluginEffects.cpp).
 // - Vc2Fx: the unit and what its driver is given, the processor's and VSynthEmuVc2PlayTest's reference's alike: each ID
 //   it reads as rom.4 answers it (vc2FxGive), the patch loaded at the start and again when another comes, the control
-//   changes it keeps (CC 91 and 93, the MFX's Reverb and Chorus Sends: v402), then the driver's tick and pump.  v712:
+//   changes it keeps (CC 91 and 93, the MFX's Reverb and Chorus Sends: v402), then the driver's tick and pump.  v714:
 //   Clock Source as the part's clock stands, and on clocks from outside their tempo, the ms over six, as the V-Synth's
 //   effects have them (PluginEffects.cpp).  Not given: the Matrix's MFX-PRMs (rom.4 sends them to the part's mixer,
 //   v401).
@@ -30,7 +30,7 @@ inline constexpr uint8_t kVc2FxReverbSend = 91, kVc2FxChorusSend = 93;
 // The driver's IDs as rom.4 answers its reads: the patch's from `store` (rom.4's patch store, the store the part plays:
 // first-bank IDs where the part reads them, zone 1's and COSM 1's; the effect types' own from their blocks' slots,
 // vc2StoreTyped), the effects' system ones from `system` on the areas the driver reads them on (vc2FxSystemAreaOf); IDs
-// 0…2 and 0x34 left at the driver's own defaults, and v712 Clock Source to the caller (Vc2Fx's, by the part's clock).
+// 0…2 and 0x34 left at the driver's own defaults, and v714 Clock Source to the caller (Vc2Fx's, by the part's clock).
 // Control thread
 void vc2FxGive(XtFxControl& c, const std::vector<uint8_t>& store, const Vc2System& system);
 
@@ -41,7 +41,7 @@ public:
     Vc2Fx& operator=(const Vc2Fx&) = delete;
     bool ok() const { return unit_.ok(); }
     // Control thread, before the audio thread has it: the IDs (no store: every ID's default), the patch loaded, the
-    // chip played until it has all of it.  v712: `six`, here and in a tick, the part's clock: the ms over the last six
+    // chip played until it has all of it.  v714: `six`, here and in a tick, the part's clock: the ms over the last six
     // clocks from outside, 0 on its own (Vc2PartPlayer::sixClocks)
     void start(const std::vector<uint8_t>* store, const Vc2System& system, int six);
     // Control thread, a tick: the IDs again when they `moved`, the patch loaded again when `another` came, the driver's
@@ -51,7 +51,7 @@ public:
     XtFxUnit& unit() { return unit_; }
 
 private:
-    void clockSource(int six);   // v712
+    void clockSource(int six);   // v714
     const std::vector<uint8_t>& storeOf(const std::vector<uint8_t>* store) const { return store ? *store : defaults_; }
     XtFxUnit unit_;
     std::vector<uint8_t> defaults_;   // every ID's default, for no store (vc2DefaultStore)
@@ -60,7 +60,7 @@ private:
 class PluginVc2Fx {
 public:
     // What a tick gives the driver: the store (none for every ID's default) by its number and the patch's generation, the
-    // system by its number, and v712 the part's clock (Vc2Fx's `six`)
+    // system by its number, and v714 the part's clock (Vc2Fx's `six`)
     struct Given {
         const std::vector<uint8_t>* store;
         uint64_t storeSeq;
@@ -89,6 +89,6 @@ private:
     std::vector<Vc2FxControl> taken_;
     uint64_t storeSeq_ = 0, systemSeq_ = 0;
     long gen_ = -1;
-    int six_ = 0;   // v712
+    int six_ = 0;   // v714
     std::string failed_;
 };

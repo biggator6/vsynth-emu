@@ -17,7 +17,7 @@
 // generator of its own (the run's seed + 15), so no other draw moves: a fresh pair's lead-in before its first patch
 // (Vc2SynthWholeEventsCheck.cpp); one case in two on a pitch, its patch the vocoder's on an EXTIN with Auto Note; and a
 // compare inside a wait where MIDI IN's ring has just filled. The pair's events in Vc2SynthWholeEventsCheck.cpp (v360).
-// v712: kOutsideCases more after them, on clocks from outside.
+// v714: kOutsideCases more after them, on clocks from outside.
 // XT_VC2SYNTH_FIRST=1 says what differs. XT_VC2SYNTH_MAIN only.
 #ifdef XT_VC2SYNTH_MAIN
 #include "Vc2KernelWords.h"
@@ -40,7 +40,7 @@ constexpr int16_t kUsbThru = 0x7d;   // [FW] System B's USB-MIDI Thru, off at th
 // A case's events; the cases at the most (a case of the whole machine is a tenth of a second, so --synth's 400 would
 // add 40 s to every plant's run)
 constexpr int kEvents = 120, kMostCases = 40;
-constexpr int kOutsideCases = 6;   // v712: the cases on clocks from outside, after the others, so none of theirs moves
+constexpr int kOutsideCases = 6;   // v714: the cases on clocks from outside, after the others, so none of theirs moves
 constexpr int kPatchTempo = 0x13a;                    // [FW] Patch Tempo, 200…2500 (0.1 BPM)
 constexpr uint32_t kTempoFrom = 200, kTempos = 2301;
 // [FW] the machine's OS rows, in the table's order: main's (rows 20, 21, 26…28) with the MIDI library's (14, 15, 18:
@@ -134,7 +134,7 @@ void Vc2SynthWholeCounts::tally(const Rig& rig) {
 namespace {
 // A patch's steer: the notes part's, then half the time Patch Tempo within its range (noise falls outside it almost
 // always, and the default's 120 BPM is the clock's own, so the clock task's tempo would never move); v360: a pitch's
-// case's patch the vocoder's on an EXTIN; v712: `outside`, a case on clocks from outside
+// case's patch the vocoder's on an EXTIN; v714: `outside`, a case on clocks from outside
 std::string wholeCase(Whole& w, std::vector<uint8_t>& store, bool outside) {
     w.pitched = w.own() % kPitchOneIn == 0;
     w.period = kPeriodFrom + w.own() % kPeriods;
@@ -185,7 +185,7 @@ std::string pairMade(const char* rom4, Pair& p, std::mt19937& rng, std::mt19937&
     if (d.empty()) d = vc2SynthRomStart(p.rig->fw, rows, kRigRows);
     if (d.empty()) vc2SynthWavesWritten(p.rig->fw.cpu, g.waves, g.past);
     p.s = std::make_unique<Vc2Synth>();
-    p.s->outsideClock = true;   // v712: Clock Source as rom.4 reads it
+    p.s->outsideClock = true;   // v714: Clock Source as rom.4 reads it
     p.s->start();
     vc2SynthWavesGiven(*p.s, g.waves, g.past);
     if (vc2SystemDefaults() != nullptr) p.s->giveSystem(*vc2SystemDefaults());

@@ -1,6 +1,6 @@
 #pragma once
 // xt_tone's tally: what it compared and each kind of difference, the first few said with their case and block.  Moved
-// from XtToneCheck.cpp (v712, split as the work reached it), its two switches read through XtSwitches.h, and `held`
+// from XtToneCheck.cpp (v714, split as the work reached it), its two switches read through XtSwitches.h, and `held`
 // beside `bad`.
 #include "XtSwitches.h"
 #include "XtToneCases.h"

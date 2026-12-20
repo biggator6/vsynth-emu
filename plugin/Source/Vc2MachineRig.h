@@ -61,7 +61,7 @@ struct Vc2MachineRig {
     std::string input(const int32_t* frames);               // the input's DMA interrupt, its buffer given `frames`
     std::string output();                                   // the output's DMA interrupt
     std::string message(const Vc2MidiMessage& m, uint32_t word);
-    std::string realTime(uint8_t byte);   // v712: a real-time byte told the MIDI IN ring (0x893112d0), an interrupt's
+    std::string realTime(uint8_t byte);   // v714: a real-time byte told the MIDI IN ring (0x893112d0), an interrupt's
     // A routine run as the idle task's, then the watchdog's interrupt when started (an interrupt's end)
     std::string idleCall(uint32_t f, std::initializer_list<uint32_t> args, const char* what);
     uint32_t word(uint32_t at) { return fw.cpu.rd32(at); }

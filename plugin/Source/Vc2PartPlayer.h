@@ -6,7 +6,8 @@
 // - The front's stand-in: at the start, the parameters' messages a front sends for the system (kFrontStart: the
 //   calibration's, the system's with part 1's receive channel, the assignments', the routing's reset), each the front's
 //   to send through the OS MIDI task as xt_vc2synth's whole part sends them; then a patch as Vc2Synth::patchGiven.  Which
-//   messages rom.4's own front sends, and in what order, isn't traced (VC2_MODE_PLAN.md, step 4.5's "The front").
+//   messages rom.4's own front sends at its start, and in what order, isn't traced (VC2_MODE_PLAN.md, step 4.5's "The
+//   front"); those it sends for an edit of the patch are (v713, patchEdited).
 // - The host's channel messages go in as MIDI IN's (source 1), as their bytes, before the block they come in front of.  A
 //   block is the 32 frames the read needs next (XtRateOut), so a message waits a block at most.
 // - A block's input: the host's through XtHostInput, 32 frames at 44.1 kHz, a block late at 44.1 kHz, read at the block's
@@ -20,12 +21,13 @@
 //   comes, is passed over, so the input keeps its latency.  Their frames wait in XtRateOut ahead of the host, a second's at
 //   most, and the next reads hear them first; meanwhile the host's messages wait for the next block asked for.  A wait
 //   that would run past the second stops the part (stuck), silent from then; the plugin makes another (PluginVc2Play).
-// - The clock (v712): the host's transport stands in for MIDI's F8s, by XtSynth's own rule (XtHostClock).  Each clock goes
+// - The clock (v714): the host's transport stands in for MIDI's F8s, by XtSynth's own rule (XtHostClock).  Each clock goes
 //   in as rom.4's real-time byte, before the block it lands in, and reaches the clock object with Clock Source on MIDI.
 //   Until the host tells a tempo Clock Source reads INT, so the Patch Tempo stands.  A patch given tells the clock task,
 //   as the XT's message of it does.
 // Audio thread, but the constructor and prepare.
 #include "Vc2PartView.h"
+#include "Vc2PatchStore.h"
 #include "Vc2Synth.h"
 #include "XtBus.h"
 #include "XtHostClock.h"
@@ -33,6 +35,7 @@
 #include "XtRateOut.h"
 #include <array>
 #include <atomic>
+#include <bitset>
 #include <cstdint>
 #include <memory>
 #include <vector>
@@ -74,7 +77,13 @@ public:
     // A patch as Vc2Synth::patchGiven gives it, at a block's edge: `store`'s kVc2StoreBytes copied, or none for every ID's
     // default
     void patchGiven(const uint8_t* store);
-    uint64_t patchSeq = 0;   // the plugin's number of the patch given last (PluginVc2Play's)
+    // v713: parameters of the patch edited, at a block's edge, as rom.4's front gives an edit (HARDWARE_FIRMWARE.md,
+    // {#vc2-edit-message}): `store` copied, then the message of each block in `kinds` (by vc2EditKind, less the first)
+    // through the OS MIDI task before the next block.  The part reads the patch again and its sounding voices take it as
+    // they sound; a patch given cuts them
+    using EditKinds = std::bitset<kVc2EditKinds>;
+    void patchEdited(const uint8_t* store, const EditKinds& kinds);
+    uint64_t patchSeq = 0;   // the plugin's number of the patch given or edited last (PluginVc2Play's)
     // v457: the system as a front's edit of it gives it, at a block's edge: copied into the part, then the system's
     // message (kind 4) when system B's area moved, the assignments' (kind 5) when the system's did, both through the OS
     // MIDI task before the next block.  Which messages rom.4's front sends on a system edit isn't traced (the stand-in's)
@@ -84,10 +93,10 @@ public:
     // v458: the effects a block's frames go through (rom.4's unit, PluginVc2Fx), set at each host block's start; none,
     // the copy without the chip (MAIN and MULTI at the unit's level)
     XtBusSink* fx = nullptr;
-    // v712: the host's transport at a host block's first frame, before its frames are rendered: its tempo (0 for none
+    // v714: the host's transport at a host block's first frame, before its frames are rendered: its tempo (0 for none
     // told), whether it's running, and where in quarter notes
     void hostClock(double bpm, bool moving, double ppq);
-    // v712: any thread: the ms over the last six clocks from outside as of the last block, 0 on the part's own clock
+    // v714: any thread: the ms over the last six clocks from outside as of the last block, 0 on the part's own clock
     int sixClocks() const { return six_.load(std::memory_order_relaxed); }
     // A channel message, before the frames rendered after it; false when the queue is full and it's dropped
     bool message(uint8_t status, uint8_t data1, uint8_t data2);
@@ -116,7 +125,7 @@ private:
     void viewed(const float* lr);   // v456: the view, after a block's frames `lr` (L, R) are out
     void viewedBands();             // v459: the vocoder engine's bands into the view
     bool next(Vc2PartEvent& e);
-    bool nextBlock(Vc2PartEvent& e);   // v712: next's block, or a clock due before it
+    bool nextBlock(Vc2PartEvent& e);   // v714: next's block, or a clock due before it
     void produce();
     const int32_t* inputOf(int64_t n);
     const Vc2LoadedWaves* waves_;
@@ -133,6 +142,6 @@ private:
     bool wanted_ = false;    // the block the read asked for not yet given
     int64_t inputBlocks_ = 0;   // the blocks given since the input's start (prepare); v493: × 32 past 2^31 in 13.5 h
     Counts counts_;
-    XtHostClock host_;                // v712
-    std::atomic<int> six_ { 0 };      // v712: sixClocks
+    XtHostClock host_;                // v714
+    std::atomic<int> six_ { 0 };      // v714: sixClocks
 };

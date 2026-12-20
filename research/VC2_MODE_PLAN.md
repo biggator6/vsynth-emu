@@ -1488,6 +1488,8 @@ version against rom.4's routines with what it calls hooked:
      patch, and each move of a VC-2 parameter, given as xt_vc2synth's patch given (Vc2Synth::patchGiven) at a block's
      edge. rom.4's own front task (its panel, its edits' own messages, its start's order) isn't ported or traced: what
      an edit on an XT sends the part may be less than a whole patch given. VSynthEmuVc2PlayTest holds the stand-in.
+     The edits' messages read and sent from v713 (HARDWARE_FIRMWARE.md {#vc2-edit-message}): an edit is the 0x40 of
+     its block's kind, and held notes keep sounding; a patch that came whole is still given as a patch.
    - [x] A wait inside a pass, in the plugin (v355). On its OS model the notes' task's wait for a fade (0x1000, the
      TVA's render posting it in a later block) takes the part's next outside events until the fade ends: the update
      task's passes, the ticks and the blocks run meanwhile, as on an XT. The plugin hands the part a host block's

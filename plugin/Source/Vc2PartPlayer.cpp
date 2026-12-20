@@ -51,10 +51,17 @@ void Vc2PartPlayer::prepare(double hostRate) {
 void Vc2PartPlayer::patchGiven(const uint8_t* store) {
     if (store != nullptr) std::memcpy(store_.data(), store, store_.size());
     part_->patchGiven(store != nullptr ? &store_ : nullptr);
-    part_->osTasks->clockSettings();   // v712: its Patch Tempo into the clock
+    part_->osTasks->clockSettings();   // v713: its Patch Tempo, which the XT's clock hears of by the patch's message
 }
 
-// v712: the first tempo told puts the part on the host's clocks, where Clock Source has them, the next clock the first
+void Vc2PartPlayer::patchEdited(const uint8_t* store, const EditKinds& kinds) {   // v713
+    std::memcpy(store_.data(), store, store_.size());
+    part_->givePatch(&store_);
+    for (size_t k = 0; k < kinds.size(); ++k)
+        if (kinds[k]) queue({ kVc2ParametersMessage, 0, 0, kMidiIn }, (uint32_t)(kVc2FirstEditKind + k));
+}
+
+// v714: the first tempo told puts the part on the host's clocks, where Clock Source has them, the next clock the first
 // not before where it stands
 void Vc2PartPlayer::hostClock(double bpm, bool moving, double ppq) {
     host_.tempo(bpm);
@@ -118,7 +125,7 @@ bool Vc2PartPlayer::next(Vc2PartEvent& e) {
     return (wanted_ || out_.ahead() + kBlock <= (double)kMostAhead) && nextBlock(e);
 }
 
-// v712: the host's clocks that land in the block first, each an F8, as XtSynth has them on its next block
+// v714: the host's clocks that land in the block first, each an F8, as XtSynth has them on its next block
 bool Vc2PartPlayer::nextBlock(Vc2PartEvent& e) {
     if (host_.due() > 0) {
         ++host_.done;

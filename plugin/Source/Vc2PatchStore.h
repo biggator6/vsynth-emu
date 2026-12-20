@@ -5,6 +5,7 @@
 // from vc2PatchRead (Vc2PatchFile.h).  An ID reads 0 until rom.4's tables are in.  Its check is xt_vc2patch's
 // (Vc2PatchStoreCheck.cpp).
 #include "XtFiles.h"
+#include <optional>
 #include <vector>
 
 constexpr int kVc2StoreBytes = 0x13a4;   // [FW] the store's, to the arpeggio pattern's last line, and a file's data at most
@@ -18,3 +19,10 @@ int vc2StoreSlotBase(int id);
 // A typed ID (from kVc2FirstTyped), which its block's Type gives a slot's meaning, as rom.4's typed reader (0x8932b460)
 // reads it from its block's slots: `zone` and `cosm` a COSM's
 int vc2StoreTyped(const std::vector<uint8_t>& store, int id, int zone = 0, int cosm = 0);
+// v713: the kind of the parameters' message (class 0x40) rom.4's front sends when a parameter is edited, by the block the
+// ID lies in: kVc2FirstEditKind the common's, then one a section in the sections' order.  The part takes the common's,
+// the tone's, the envelopes', the LFOs' and the COSMs' (6 and 10…13, Vc2PartSettingsMessages.cpp), the clock the
+// common's; the effects' and the arpeggio's are none of theirs.  None for an ID no patch holds.  Its check is
+// xt_vc2patch's (Vc2PatchEditCheck.cpp).
+constexpr int kVc2FirstEditKind = 6, kVc2EditKinds = 10;   // [FW]
+std::optional<int> vc2EditKind(int id);

@@ -42,7 +42,7 @@ tonefile() {
         toneblock) echo XtSynthBlock.cpp ;;
         tonetva) echo XtSynthTva.cpp ;;
         toneclock) echo XtSynthClock.cpp ;;
-        tonehostclock) echo XtHostClock.h ;;   # the host's transport as a clock, out of XtSynthClock.cpp (v712)
+        tonehostclock) echo XtHostClock.h ;;   # the host's transport as a clock, out of XtSynthClock.cpp (v714)
         toneconsts) echo XtSynthConstants.h ;;
         toneh) echo XtSynth.h ;;   # XtSynth's own header: the zone the panel is, as its readers take it (v682)
         toneextin) echo XtExtIn.cpp ;;

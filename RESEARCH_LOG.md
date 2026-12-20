@@ -4995,12 +4995,27 @@ Round-2 recordings.  First build-out after that: real-time granular port
 - The VC-2's Clock Source was left on INT on purpose: on MIDI its clock waits for F8s nothing gives it yet, so the
   same default there would have stopped its tempo.
 - Seen on the way: the header's Tempo box shows the Patch Tempo even on HOST, where it isn't the tempo played.
+- The user left the Tempo box at first, then on second thought asked for it: v712 ({#tempo-box-host}). On HOST the box
+  shows the host's tempo, read whether or not anything is playing.
+- The user stopped v711's validation: a changed default doesn't need it. The VC-2 following the host's tempo went to a
+  session of its own.
+- The user: "Adjusting any parameter in the VC2 effect cuts off any held notes. Is this expected behavior based on the
+  hardware?" It wasn't: the plugin gave the part a whole patch on every move, a stand-in of v455's. rom.4 sends an edit
+  as a message of its own, read from its ten blocks' edit routines, and the part takes it under sounding notes. On "Fix
+  it": v713 ({#vc2-edit-message}).
+- Found with it: a loaded patch's tempo never reached the VC-2 part's clock (fixed in v713), and rom.4's tone renders
+  COSM 1 alone, so COSM 2's controls are silent as on its own code (left).
+- A probe said a filter's cutoff did nothing on held notes. Its own set-up was wrong: the cutoff's envelope depth stood
+  at full and held the filter open. With the depths at 0, cutoff 0 silences the notes and 127 brings them back.
 - The VC-2's half, in a session of its own: v714 ({#vc2-host-clock}). rom.4's clock object takes F8 and nothing else,
   so start, continue and stop needed no port. The host's transport reaches it through XtSynth's own arithmetic, moved
   to `XtHostClock.h` so both engines share one copy, and the VC-2's Clock Source now starts on it.
 - My first test listened for a TVA LFO on a quarter note and heard nothing at any tempo. The tempo was right all along:
   rom.4's note-on clears the flag its tone's update ticks an LFO by, so the VC-2's LFOs never move. The test now
   measures a tempo-synced delay's echoes.
-- Found on the way: a patch's own tempo had never reached the VC-2's clock, which stayed at 120 BPM.
+- Found on the way, by this session and v713's alike: a patch's own tempo had never reached the VC-2's clock, which
+  stayed at 120 BPM. v713 landed the fix first, so its version stands.
+- v712 and v713 landed while this was being written, so it took them in by a merge and became v714. The Tempo box, which
+  v712 gave the host's tempo in the instrument, has it in the VC-2 too.
 - Some of the source edits had gone in by script, past the laws the editing tools check. Running those laws over
   every changed file found two to fix, and splitting the tone check's tally out of XtToneCheck.cpp settled the second.

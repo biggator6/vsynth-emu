@@ -1,4 +1,4 @@
-// xt_vc2synth's outside clock alone (v712), as xt_tone's "outside clock alone" holds rom.2's (v125): rom.4's clock object
+// xt_vc2synth's outside clock alone (v714), as xt_tone's "outside clock alone" holds rom.2's (v125): rom.4's clock object
 // on the MIDI IN ring (Clock Source on MIDI through the clock task's own 0x40 pass, 0x89313d50), each side given the
 // same real-time bytes told the ring (0x893112d0, every node's +0x20: the hub's a bare return, the clock object's
 // 0x89313210) between its ms (0x89312f50), the object's 0x50 bytes compared after each. A case is a tempo of its own

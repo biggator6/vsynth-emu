@@ -5,25 +5,21 @@
 #include "PluginOutputFinite.h"
 
 namespace {
-// The host's transport at the block's first frame, for Clock Source HOST: read once, for whichever mode's engine plays
-// (v712).  A host with none, as the Standalone was until v650, or that tells no tempo: 0, and the Patch Tempo stands
+// The host's transport as a block begins: 0 BPM with no tempo told, moving only where its place is told too
 struct HostTransport {
     double bpm = 0.0, ppq = 0.0;
     bool moving = false;
 };
-HostTransport hostTransport(juce::AudioPlayHead* head) {
+HostTransport transportOf(const juce::AudioPlayHead* head) {
     HostTransport t;
     if (head == nullptr) return t;
-    const auto info = head->getPosition();
-    if (!info) return t;
-    t.bpm = info->getBpm().orFallback(0.0);
-    if (const auto ppq = info->getPpqPosition()) {
-        t.ppq = *ppq;
-        t.moving = info->getIsPlaying();
+    if (const auto info = head->getPosition()) {
+        t.bpm = info->getBpm().orFallback(0.0);
+        if (const auto ppq = info->getPpqPosition()) { t.ppq = *ppq; t.moving = info->getIsPlaying(); }
     }
     return t;
 }
-} // namespace
+}  // namespace
 
 // ─── Process ──────────────────────────────────────────────────────────────────
 
@@ -36,7 +32,10 @@ void VSynthEmuProcessor::processBlock(juce::AudioBuffer<float>& buffer,
     auto vc2 = vc2Play_.block();
     // MIDI learn's controllers first, the plugin's alone (v463); in the V-Synth mode, rom.2's edits of the patch (v462)
     const juce::MidiBuffer& host = midi_.ahead(midi, !vc2);
-    const HostTransport transport = hostTransport(getPlayHead());
+    // The host's transport, for either mode's clock on the host (a host with none, as the Standalone was until v650: the
+    // Patch Tempo stands), its tempo for the header's Tempo box whatever plays (v712; v714 the VC-2's too)
+    const HostTransport transport = transportOf(getPlayHead());
+    modView_.hostTempo(transport.bpm);
 
     // ── The VC-2 mode: its part plays the block, the editor's messages first (PluginVc2Play.h, v455) ───────
     if (vc2) {
