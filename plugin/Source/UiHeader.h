@@ -2,9 +2,9 @@
 // D's header (research/UI_DESIGN.md, "The window"; UI step 1): the wordmark and the build under it, the mode's name
 // (V-SYNTH or VC-2: the processor's, the build's; v453 to v498 a switch of the session's mode, d-15, gone in v499), the
 // patch box (UiPatchBox.h, its own from v601: the patch's name, what it misses, its project to browse, Browse…), the
-// tempo, the Effects switch, the ROM's state and the ROM… button.  In VC-2 mode the patch box is a .p02's and loads
-// one, the tempo the VC-2's Patch Tempo, and a MIC chip beside the patch box says whether the vocoder is heard, and why not
-// (research/UI_DESIGN_VC2.md, "6. The mic's state").
+// tempo played (v712: the host's on HOST), the Effects switch, the ROM's state and the ROM… button.  In VC-2 mode the
+// patch box is a .p02's and loads one, the tempo the VC-2's Patch Tempo, and a MIC chip beside the patch box says
+// whether the vocoder is heard, and why not (research/UI_DESIGN_VC2.md, "6. The mic's state").
 #include "PluginMode.h"
 #include "PluginProcessor.h"
 #include "UiPatchBox.h"

@@ -4995,3 +4995,7 @@ Round-2 recordings.  First build-out after that: real-time granular port
 - The VC-2's Clock Source was left on INT on purpose: on MIDI its clock waits for F8s nothing gives it yet, so the
   same default there would have stopped its tempo.
 - Seen on the way: the header's Tempo box shows the Patch Tempo even on HOST, where it isn't the tempo played.
+- The user left the Tempo box at first, then on second thought asked for it: v712 ({#tempo-box-host}). On HOST the box
+  shows the host's tempo, read whether or not anything is playing.
+- The user stopped v711's validation: a changed default doesn't need it. The VC-2 following the host's tempo went to a
+  session of its own.

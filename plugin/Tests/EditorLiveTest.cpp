@@ -8,8 +8,11 @@
 #include "EditorTest.h"
 #include "TestControls.h"
 #include "TestMidi.h"
+#include "TestPlayHead.h"
 #include "../Source/PluginParamIds.h"
+#include "../Source/UiHeader.h"
 #include "../Source/UiMidiLearn.h"
+#include <algorithm>
 #include <utility>
 
 namespace {
@@ -20,9 +23,39 @@ double shownFor(LayoutCheck& l, const juce::String& id) {
     });
     return c != nullptr ? LayoutCheck::shownOf(*c) : -1.0;
 }
+
+// v712: the header's Tempo box on a host's transport, on an instance of its own with nothing loaded: on HOST the tempo
+// the host tells, whole in the box and as it changes, a block with none told keeping the last; the Patch Tempo before
+// any is told, and on INTERNAL
+void tempoBox(TestChecks& check) {
+    VSynthEmuProcessor p;
+    Header header(p);
+    header.setBounds(0, 0, 1200, 48);
+    setParam(p, Params::kPatchTempo, 110.0f);
+    p.prepareToPlay(48000.0, 480);
+    TestPlayHead host;
+    p.setPlayHead(&host);
+    const auto shows = [&](const juce::String& text, double told, const std::string& when) {
+        host.bpm = told;
+        playMessages(p, {});
+        header.refresh();
+        const auto labels = LayoutCheck::allOf<juce::Label>(header);
+        const auto at = std::ranges::find_if(labels, [&text](juce::Label* x) { return x->getText() == text; });
+        check(at != labels.end() && !LayoutCheck::textCut(*at),
+              when + ", the Tempo box should show " + text.toStdString());
+    };
+    setParam(p, Params::kClockSource, 1.0f);
+    shows("110.0", 0.0, "on HOST with no tempo told yet");
+    shows("97.25", 97.25, "on HOST");
+    shows("999.99", 999.99, "on HOST, the host's tempo moved past the Patch Tempo's range");
+    shows("999.99", 0.0, "on HOST, a block with no tempo told");
+    setParam(p, Params::kClockSource, 0.0f);
+    shows("110.0", 97.25, "on INTERNAL");
+}
 }  // namespace
 
 void liveChecks(LayoutCheck& l, SynthEditor& ed, VSynthEmuProcessor& p, TestChecks& check) {
+    tempoBox(check);
     const bool pcm = juce::roundToInt(p.apvts.getRawParameterValue(Params::kOscType)->load()) == Params::kOscTypePcm;
     const bool osc2 = p.apvts.getRawParameterValue(Params::oscId(1, Params::kOscSwitch))->load() >= 0.5f;
     check(!p.hasFileLoaded(0) && !p.hasFileLoaded(1) && pcm && !osc2, "the live check should run with nothing "

@@ -811,6 +811,12 @@ effects-restore-forced-on|    apvts.replaceState(saved);|    apvts.replaceState(
 clock-default-internal|juce::StringArray { "INTERNAL", "HOST" }, 1));|juce::StringArray { "INTERNAL", "HOST" }, 0));|plugin/Source/PluginParamsOsc.cpp|restore
 clock-restore-forced-host|    apvts.replaceState(saved);|    apvts.replaceState(saved);\n    if (auto* c = apvts.getParameter(Params::kClockSource)) c->setValueNotifyingHost(1.0f);|plugin/Source/PluginState.cpp|restore
 clock-patch-resets|    setPatchControls(c);   // and the Multi|    c.clockSource = 0;\n    setPatchControls(c);   // and the Multi|plugin/Source/PluginPatchApply.cpp|restore
+# v712: the header's Tempo box on the host's tempo (EditorLiveTest.cpp's tempoBox): the Patch Tempo whatever the clock,
+# the host's on INTERNAL too, a block with no tempo told forgetting the last, and the tempo kept only while the XT plays.
+editor-tempo-patch-always|    return onHost && told > 0.0f ?|    return onHost && told < 0.0f ?|plugin/Source/UiHeader.cpp|layout
+editor-tempo-host-always|    return onHost && told > 0.0f ?|    return told > 0.0f ?|plugin/Source/UiHeader.cpp|layout
+editor-tempo-forgets|{ if (bpm > 0.0) hostTempo_.store(|{ hostTempo_.store(|plugin/Source/XtSynthView.h|layout
+editor-tempo-only-playing|    modView_.hostTempo(transport.bpm);|    if (xtActive_.load()) modView_.hostTempo(transport.bpm);|plugin/Source/PluginProcess.cpp|layout
 # v688: the WAVE page's Start Offset, coarse and fine (StartKnobs; EditorWavePageTest.cpp's startKnobs): Start's turn
 # the parameter's whole range, not the wave's; Fine a default drag; a value past the wave clamped on the dials; Start
 # typed as a bare number; STEP not counting events; the wave never given; Fine and Start not following the parameter;

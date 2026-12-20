@@ -16,6 +16,7 @@
 #include <cstring>
 #include <functional>
 #include "TestFx.h"
+#include "TestPlayHead.h"
 #include <set>
 #include <string>
 #include <thread>
@@ -1453,17 +1454,7 @@ int main(int argc, char** argv) {
         const juce::StringArray w = juce::StringArray::fromTokens(e, ",", "");
         for (int i = 0; i + 1 < w.size(); i += 2) trips.push_back({ w[i].getIntValue(), w[i + 1].getIntValue() / block * block });
     }
-    struct Head : juce::AudioPlayHead {
-        double bpm = 0.0, ppq = 0.0;
-        bool moving = false;
-        juce::Optional<PositionInfo> getPosition() const override {
-            PositionInfo i;
-            i.setBpm(bpm);
-            i.setPpqPosition(ppq);
-            i.setIsPlaying(moving);
-            return i;
-        }
-    } head;
+    TestPlayHead head;
     if (hostBpm > 0.0) p.setPlayHead(&head);
     // TEST_CCS="cc,value,frame[,cc,value,frame...]": controllers at the start of the blocks holding these frames
     struct CcAt { int number, value, frame; };

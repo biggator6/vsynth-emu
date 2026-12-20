@@ -1546,6 +1546,27 @@ stage time (+0x6c) and the onset level (+0x58).
 - the TVA's level, pan and LFO terms (the plugin uses level 1, centre pan,
   no LFO; velocity stays a linear gain). (Done in v114.)
 
+### The header's Tempo box on the host's tempo (2026-12-20, v712) {#tempo-box-host}
+
+**The ask** (the user, 2026-12-20, after leaving it first): "the tempo box should reflect the host tempo when set to
+host". Since v711 a new instance is on HOST, and the box still showed the Patch Tempo.
+
+**The change:**
+- `processBlock` reads the host's transport once a block (`transportOf`, PluginProcess.cpp) before it knows whether the
+  XT's players play, and leaves the tempo in `XtSynthView::hostTempo`; a block with none told keeps the last, as
+  `XtSynth::hostClock` does. `hostClock` is given the same read as before.
+- The header's `tempoPlayed` (UiHeader.cpp) shows that tempo on HOST, to the hundredth; the Patch Tempo on INTERNAL, or
+  with none told yet. The editor's timer refreshes it, so it follows a tempo change.
+- The PLAY page's Tempo knob stays the Patch Tempo, the patch's own.
+- The VC-2's box stays its Patch Tempo: its clock takes no host's yet ({#clock-host-default}).
+
+**The check:** EditorLiveTest.cpp's `tempoBox` (5), on an instance with nothing loaded and a play head of its own
+(`TestPlayHead.h`, PluginTest's, now shared): none told, 97.25, 999.99 (whole in the box), none told again, INTERNAL.
+Red before the change at the second; the editor 8420/8420 after. Plants
+(`mutate_panel.py`): `editor-tempo-patch-always`, `editor-tempo-host-always`, `editor-tempo-forgets` and
+`editor-tempo-only-playing`, 4 caught, 0 missed. `pt.sh`, for `hostClock`'s read: 4/4 bit-identical with no host, and at
+`TEST_HOST="97.3,3.25,1"` with Tempo Sync and a note-value LFO. verify.sh not run; not tried in a DAW.
+
 ### The clock on HOST by default (2026-12-20, v711) {#clock-host-default}
 
 **The ask** (the user, 2026-12-20): "tempo/clock should default to host, not internal". Clock Source had been INTERNAL
@@ -1569,7 +1590,7 @@ the patch load), restore 11/11 after. Plants (`mutate_panel.py`, kind `restore`)
 missed. verify.sh not run: a changed default doesn't need it (the user, 2026-12-20).
 
 **Seen, not changed:** the header's Tempo box shows the Patch Tempo whatever Clock Source says, so on HOST it isn't
-the tempo played.
+the tempo played (v712 changed it: {#tempo-box-host}).
 
 ### The Windows includes verify.sh --full found (2026-12-17, v710) {#win-includes-librarian}
 

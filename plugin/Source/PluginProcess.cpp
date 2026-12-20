@@ -4,6 +4,23 @@
 #include "PluginParamIds.h"
 #include "PluginOutputFinite.h"
 
+namespace {
+// The host's transport as a block begins: 0 BPM with no tempo told, moving only where its place is told too
+struct HostTransport {
+    double bpm = 0.0, ppq = 0.0;
+    bool moving = false;
+};
+HostTransport transportOf(const juce::AudioPlayHead* head) {
+    HostTransport t;
+    if (head == nullptr) return t;
+    if (const auto info = head->getPosition()) {
+        t.bpm = info->getBpm().orFallback(0.0);
+        if (const auto ppq = info->getPpqPosition()) { t.ppq = *ppq; t.moving = info->getIsPlaying(); }
+    }
+    return t;
+}
+}  // namespace
+
 // ─── Process ──────────────────────────────────────────────────────────────────
 
 void VSynthEmuProcessor::processBlock(juce::AudioBuffer<float>& buffer,
@@ -27,6 +44,11 @@ void VSynthEmuProcessor::processBlock(juce::AudioBuffer<float>& buffer,
     const int numOut     = std::min(buffer.getNumChannels(), getTotalNumOutputChannels());
     const int numSamples = buffer.getNumSamples();
 
+    // The host's transport, for Clock Source HOST (a host with none, as the Standalone was until v650: the Patch Tempo
+    // stands), its tempo for the header's Tempo box whatever plays (v712)
+    const HostTransport transport = transportOf(getPlayHead());
+    modView_.hostTempo(transport.bpm);
+
     // ── The XT's own players: one voice per note, sample-accurate MIDI (PluginRender.cpp) ───────
     if ((xtActive_.load() || playsWaveless()) && numOut > 0) {
         // v683: a zone switch's move taken first, then its parameters, as setControls has always come before the block;
@@ -35,16 +57,7 @@ void VSynthEmuProcessor::processBlock(juce::AudioBuffer<float>& buffer,
         if (synth_.zonesTaken() == zones_.moves.load())   // v691: a track on MIDI CC on no destination, here alone
             synth_.setControls(midi_.msmCc.routed(xtControls()));
         synth_.useBusSink(midi_.edits.read(reads_.fxOn) >= 0.5f);   // looked up once, as the controls are (v664)
-        // The host's transport, for Clock Source HOST (a host with none, as the Standalone was until v650: the Patch
-        // Tempo stands)
-        double hostBpm = 0.0, hostPpq = 0.0;
-        bool hostMoving = false;
-        if (auto* head = getPlayHead())
-            if (const auto info = head->getPosition()) {
-                hostBpm = info->getBpm().orFallback(0.0);
-                if (const auto ppq = info->getPpqPosition()) { hostPpq = *ppq; hostMoving = info->getIsPlaying(); }
-            }
-        synth_.hostClock(hostBpm, hostMoving, hostPpq);
+        synth_.hostClock(transport.bpm, transport.moving, transport.ppq);
         const int trip = (int)midi_.edits.read(reads_.tripPad);
         if (trip != tripKnob_) { tripKnob_ = trip; synth_.timeTripKnob(trip); }
         float* L = buffer.getWritePointer(0);

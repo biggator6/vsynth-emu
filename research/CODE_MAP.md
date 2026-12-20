@@ -109,7 +109,9 @@ EditorPadTest.cpp's `padFollows` and `padFollowsDrawn`, the `editor-pad-` plants
   page's playhead, through the block's one choice of player, `xtPcmPlayerOf` in `XtSynthVoice.h`; v700 the Time Trip
   pad's finger, `padFinger`, X and Y in one word, for the editor's pad), `UiModRings` (`ModRings`, the editor's: which knob a sum lands on
   straight, by a table, each instance's by index; each shown knob's ring on the timer). Checked by
-  `VSynthEmuEditorTest`'s `ringChecks` (EditorLiveTest.cpp) and the `editor-d-ring-` plants.
+  `VSynthEmuEditorTest`'s `ringChecks` (EditorLiveTest.cpp) and the `editor-d-ring-` plants; v712 the host's tempo for
+  the header's Tempo box, its `tempoBox` and the `editor-tempo-` plants. `plugin/Tests/TestPlayHead.h`: a host's
+  transport for a test (v712).
 - `research/UI_DESIGN.md`: the editor's design, which new UI work follows.
 - `IOS_companion/`: a companion application for iPhone and iPad, developed separately from the plugin, that works as the XT's Time Trip or X-Y pad over MIDI; tested and working (the user, 2026-11-13). It is not part of the plugin's build, tests or outstanding work; its `IOS_COMPANION_PLAN.md` still reads "Planned" and is out of date.
 - `research/HARDWARE_FIRMWARE.md`: the findings, newest version first (addresses,

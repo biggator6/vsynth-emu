@@ -762,6 +762,12 @@ xt_cosm's check out of XtCosm.cpp v675 (2026-12-07, on claude/v665-cleanup; the 
   (1196 planted, 0 missed, 0 errors) and vc2-mode fast-forwarded to v674 (09a5f34), the tree verify.sh passed at
   v674. The kit's hooks patched on the way, on the user's word: KWB-169 (lesson-checks, a moved line hit twice) and
   KWB-170 (code-shape, template-law, once-only: moved code cut into parts stands), workflow-bugs.md.
+The header's Tempo box on the host's tempo v712 (2026-12-20, on vc2-mode after v711; the user's "the tempo box should
+  reflect the host tempo when set to host"; HARDWARE_FIRMWARE.md {#tempo-box-host}): on HOST the box shows the tempo
+  the host tells, to the hundredth, read once a block whatever plays (transportOf, XtSynthView::hostTempo); the Patch
+  Tempo on INTERNAL or with none told. The VC-2's box as it was. Check: EditorLiveTest's tempoBox, red first, then the
+  editor 8420/8420; pt.sh 4/4 with no host and at 97.3 BPM. Plants: 4 editor-tempo- caught. verify.sh not run. Not
+  pushed.
 The clock on HOST by default v711 (2026-12-20, on vc2-mode after ccfbadd; the user's "tempo/clock should default to
   host, not internal"; HARDWARE_FIRMWARE.md {#clock-host-default}): the instrument's Clock Source starts on HOST; a
   host with no tempo leaves the Patch Tempo standing, a session saved on INTERNAL opens on it, a patch load leaves it.

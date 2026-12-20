@@ -233,6 +233,8 @@ runners (`mutate_panel.py` by name, `mutate_files.py`, `mutate_fx.py`, `mutate_a
   `kCosmFaces` changed (v692): `mutate_panel.py` with the 9 `editor-cosm-` names.
 - If `UiStructureFlow.cpp`, the flow's lines in `UiPath.cpp` or `PathBar::Mode`'s `flow` changed (v695): `mutate_panel.py`
   with the 16 `editor-flow-` names.
+- If `UiHeader.cpp`'s `tempoPlayed`, `XtSynthView`'s host tempo or `PluginProcess.cpp`'s `transportOf` changed (v712):
+  `mutate_panel.py` with the 4 `editor-tempo-` names, and for `transportOf` `pt.sh` with `TEST_HOST` set.
 - If `UiTripPad.cpp`, `UiTripPad.h`, `UiShowingTimer.*`, `XtTripPad.h`'s `finger` or `XtSynthView`'s pad word changed
   (v700): `mutate_panel.py` with the 9 `editor-pad-` and the 7 `editor-d-pad-` names (by name, from bash: zsh hands a
   list in one variable over as one argument).
