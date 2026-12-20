@@ -343,7 +343,7 @@ clk-tempo|parts.patchValue(kPatchTempo) / kTempoTenths;|parts.patchValue(kPatchT
 clk-tempo-sync|if (object.sync == 0) object.quarterMs|if (object.sync == 1) object.quarterMs|vc2synthclock
 clk-tempo-scale|kQuarterAtOne = 3000;|kQuarterAtOne = 3001;|vc2synthclock
 mix-walk-next|        tone = tones.next(at);   // v355: before its update, which may end it and give the notes' task its turn\n        at->update(n);|        at->update(n);\n        tone = tones.next(at);|vc2synthmixer
-syn-system-b|settings->value(Vc2ParamBlock::kSystemB, 0, 0, id); }|settings->value(Vc2ParamBlock::kSystem, 0, 0, id); }|vc2synth
+syn-system-b|return settings->value(Vc2ParamBlock::kSystemB, 0, 0, id);|return settings->value(Vc2ParamBlock::kSystem, 0, 0, id);|vc2synth
 syn-patch-part|settings->value(Vc2ParamBlock::kPart, 0, 0, id); }|settings->value(Vc2ParamBlock::kPart, 1, 0, id); }|vc2synth
 syn-post-os|    if (osTasks) osTasks->post(object, flags);   // v355|    // v355|vc2synth
 syn-raise-os|    if (osTasks) osTasks->raise(object, flags);   // v355|    // v355|vc2synth

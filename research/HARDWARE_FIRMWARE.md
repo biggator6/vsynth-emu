@@ -1581,16 +1581,16 @@ under another setting. The port starts past all this, at the ring's tell, as the
 **The port.** `Vc2SynthClock::realTime` (`0x89313210`) and `realTimeTold` (`0x893112d0` on the part's ring);
 `Vc2PartEvent::realTime`, a byte as an event of the part's, given as the receive interrupt gives it.
 
-**The host's transport.** `processBlock` reads the play head once a host block (v712's `transportOf`, PluginProcess.cpp, now above the mode's branch) and
-gives it to the engine that plays. `XtHostClock` (XtHostClock.h) is v125's arithmetic moved out of XtSynth unchanged,
-so both engines have the one copy: 24 clocks a quarter, each in the block of 32 frames it lands in; a locate gives none;
-a transport that isn't moving runs on at its tempo. `Vc2PartPlayer::hostClock` puts each due clock before its block, as
-an F8. A host that tells no tempo leaves the Patch Tempo (0x13a): `Vc2Synth::outsideClock` is false until the first
-tempo, and Clock Source then reads INT. A patch's own tempo reaches the clock by v713's `clockSettings`
-({#vc2-edit-message}), found here too.
+**The host's transport.** `processBlock` reads the play head once a host block (v712's `transportOf`,
+PluginProcess.cpp, now above the mode's branch) and gives it to the engine that plays. `XtHostClock` (XtHostClock.h)
+is v125's arithmetic moved out of XtSynth unchanged, so both engines have the one copy: 24 clocks a quarter, each in
+the block of 32 frames it lands in; a locate gives none; a transport that isn't moving runs on at its tempo.
+`Vc2PartPlayer::hostClock` puts each due clock before its block, as an F8. A host that tells no tempo leaves the Patch
+Tempo (0x13a): `Vc2Synth::outsideClock` is false until the first tempo, and Clock Source then reads INT. A patch's own
+tempo reaches the clock by v713's `clockSettings` ({#vc2-edit-message}), found here too.
 
-**The effects follow the part's clock.** rom.4's effect driver has its own Clock Source and polls an outside clock's ms
-over six clocks (`0x8935fde0`). It gets the part's: MIDI and the count while the part's clock is outside, INT else.
+**The effects follow the part's clock.** rom.4's effect driver has its own Clock Source and polls an outside clock's
+ms over six clocks (`0x8935fde0`). It gets the part's: MIDI and the count while the part's clock is outside, INT else.
 
 **The Tempo box.** The header's `tempoPlayed` (v712, {#tempo-box-host}) now goes by the mode's own Clock Source and Patch
 Tempo, so in the VC-2 as well it shows the host's tempo while the clock is on it.
@@ -1619,7 +1619,15 @@ the voices' schedule.
   under held notes, none of 1,292 stopping a note, so both hold together.
 - `VSynthEmuRestoreTest` 16/16: a new VC-2 on the host's clock, with the image in and before any, and a session on INT
   opening on INT. EditorLiveTest's `tempoBox` in both modes; the editor 8425/8425.
-- PLANTS_HERE
+- Plants: `mutate_vc2.py --synth 400`, the 140 of the files the change reaches, 12 of them new (`clk-f8-…`,
+  `clk-told-…`, `clk-since-end`, `ost-realtime`); `mutate_tone.py`, XtSynth's 114 over the moved arithmetic;
+  `mutate_panel.py`, 13 `vc2play-clock-…`, 2 `vc2-clock-…` and 3 `editor-tempo-vc2-…`, all new, with v712's 4, the
+  4 of a new instance's defaults (v687, v711), and v713's `vc2play-edit-as-patch` and `vc2play-load-clock-untold` on
+  the merged code. 0 missed. One, `vc2play-clock-no-start`,
+  was missed at first: the run's first tempo came with a locate, which restarts the count anyway, so it now comes
+  standing still.
+- verify.sh clean on the merge with v712 and v713 (193a4f0); `pt.sh` with `TEST_HOST="97.3,3.25,1"` 4/4. Not tried in a
+  DAW.
 
 ### An edit of a VC-2 parameter keeps the held notes (2026-12-20, v713) {#vc2-edit-message}
 

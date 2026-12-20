@@ -769,7 +769,8 @@ The VC-2's clock on the host's transport v714 (2026-12-20, branch claude/cool-mo
   moved to XtHostClock.h for both. The VC-2's Clock Source (0x43) starts on MIDI, the host's clock; a host with no tempo
   leaves the Patch Tempo, a session saved on INT opens on it. The effects' driver counts the same clocks, and the
   header's Tempo box shows the host's tempo in the VC-2 too. Found: rom.4 never ticks a tone's LFOs. Checks:
-  xt_vc2synth 0 different at three seeds, vc2play 187/187, restore 16/16, the editor 8425/8425. NOTES_PLANTS Not pushed.
+  xt_vc2synth 0 different at three seeds, vc2play 187/187, restore 16/16, the editor 8425/8425. Plants: 140 of
+  the VC-2's, 114 of the tone's, the plugin's 28, 0 missed. verify.sh clean. Not in a DAW. Not pushed.
 An edit of a VC-2 parameter keeps the held notes v713 (2026-12-20, on vc2-mode after v712; the user's "Adjusting any
   parameter in the VC2 effect cuts off any held notes" and "Fix it"; HARDWARE_FIRMWARE.md {#vc2-edit-message}): a moved
   parameter goes to the part as rom.4's own edit message (class 0x40, its block's kind, vc2EditKind), not as a whole
