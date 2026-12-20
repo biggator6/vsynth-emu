@@ -4987,3 +4987,11 @@ Round-2 recordings.  First build-out after that: real-time granular port
 - On "Run the release", release.yml made the 0.1.6 draft (run 50070728528, green), its page the reviewed notes
   exactly. The user said to skip reading its zips, so releasecheck.py has not seen them. It is not published.
 - On "Publish it", 0.1.6 went public as the latest release. Signed out, its page and both zips answer 200.
+
+### Session 47 (2026-12-20) — the clock on HOST by default; v711
+
+- The user: "tempo/clock should default to host, not internal". One default in `PluginParamsOsc.cpp`
+  ({#clock-host-default}). Saved sessions keep their own value and patches hold none, so only new instances change.
+- The VC-2's Clock Source was left on INT on purpose: on MIDI its clock waits for F8s nothing gives it yet, so the
+  same default there would have stopped its tempo.
+- Seen on the way: the header's Tempo box shows the Patch Tempo even on HOST, where it isn't the tempo played.

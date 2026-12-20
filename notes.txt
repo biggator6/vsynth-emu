@@ -762,6 +762,12 @@ xt_cosm's check out of XtCosm.cpp v675 (2026-12-07, on claude/v665-cleanup; the 
   (1196 planted, 0 missed, 0 errors) and vc2-mode fast-forwarded to v674 (09a5f34), the tree verify.sh passed at
   v674. The kit's hooks patched on the way, on the user's word: KWB-169 (lesson-checks, a moved line hit twice) and
   KWB-170 (code-shape, template-law, once-only: moved code cut into parts stands), workflow-bugs.md.
+The clock on HOST by default v711 (2026-12-20, on vc2-mode after ccfbadd; the user's "tempo/clock should default to
+  host, not internal"; HARDWARE_FIRMWARE.md {#clock-host-default}): the instrument's Clock Source starts on HOST; a
+  host with no tempo leaves the Patch Tempo standing, a session saved on INTERNAL opens on it, a patch load leaves it.
+  The VC-2's stays INT, its clock taking no host's yet. Check: RestoreTest's startsOn (v687's effectsDefault, over the
+  parameter) and patchKeepsClock, red first, then restore 11/11. Plants: 3 clock- and v687's 2 effects-, 5 caught.
+  verify.sh not run (the user: a changed default doesn't need it). Not pushed.
 The 0.1.6 release published (2026-12-17 15:41:40 UTC, the user's "Publish it"; HARDWARE_FIRMWARE.md
   {#release-0-1-6}, "Published"): gh release edit v0.1.6 --draft=false --latest; not a pre-release, the latest (0.1.5
   before it), tag v0.1.6 at 79c217e; the page and both zips HTTP 200 without sign-in, the zips at their sizes. Its zips

@@ -1431,7 +1431,8 @@ version against rom.4's routines with what it calls hooked:
      plugin takes no system or real-time bytes (PluginVc2Play's Block::message), and the part plays rom.4's system
      defaults, Clock Source INT, since the system's parameters don't reach it yet; this stays open until they do.
      v457: they do, so Clock Source MIDI is the host's to set; with it the part's clock is fed nothing until the port
-     above and the host's transport standing in.
+     above and the host's transport standing in. v711: the V-Synth's Clock Source is on HOST by default (the user's
+     word, 2026-12-20); the VC-2's stays INT until this is done.
    - [gap] The part's input frames (v455). The plugin fills each block's input frames from the host's input by one rule
      in one place (Vc2PartPlayer.h: `vc2InputWord`, `kMicWord`, `kTrackerWord`): the mean of L and R into word 1 (+4,
      the mic, kind 6's ring) and word 5 (+0x14, the tracker), the rest 0; silence gives exactly 0 there. A stand-in, the

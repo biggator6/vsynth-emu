@@ -1546,6 +1546,31 @@ stage time (+0x6c) and the onset level (+0x58).
 - the TVA's level, pan and LFO terms (the plugin uses level 1, centre pan,
   no LFO; velocity stays a linear gain). (Done in v114.)
 
+### The clock on HOST by default (2026-12-20, v711) {#clock-host-default}
+
+**The ask** (the user, 2026-12-20): "tempo/clock should default to host, not internal". Clock Source had been INTERNAL
+by default since it came in (v125), the XT's own default for its ID 0x41.
+
+**The change:** the instrument's `clockSource` parameter's default is HOST (`PluginParamsOsc.cpp`).
+- A host that tells no tempo leaves the Patch Tempo standing, as on INTERNAL (`XtSynth::clockFollow`, v125).
+- A session holds the value it was saved with, so one saved on INTERNAL opens on INTERNAL. Only a new instance, or a
+  host's reset to defaults, gets the new default.
+- A patch holds no Clock Source (the XT's is its system's), so a patch load leaves it.
+- `XtSynth::Controls::clockSource` stays 0, the firmware's: the harnesses and the CLI are as they were.
+
+**Not the VC-2's.** Its Clock Source (ID 0x43) stays on rom.4's default, INT. On MIDI its clock waits for F8s nothing
+gives it yet (VC2_MODE_PLAN.md, "The MIDI input's real-time bytes"), so that default would stop its tempo.
+
+**The check:** RestoreTest.cpp's `effectsDefault` (v687) is now `startsOn`, over the parameter: a new instance on its
+default, and a session saved on the other value opening on that, for Effects and for Clock Source; and
+`patchKeepsClock`, the image's first patch loaded leaving HOST. Red with the old default (9/11, the new instance and
+the patch load), restore 11/11 after. Plants (`mutate_panel.py`, kind `restore`): `clock-default-internal`,
+`clock-restore-forced-host` and `clock-patch-resets`, with v687's two: 5 caught, 0
+missed. verify.sh not run: a changed default doesn't need it (the user, 2026-12-20).
+
+**Seen, not changed:** the header's Tempo box shows the Patch Tempo whatever Clock Source says, so on HOST it isn't
+the tempo played.
+
 ### The Windows includes verify.sh --full found (2026-12-17, v710) {#win-includes-librarian}
 
 verify.sh --full on v709 (0e9c571), before its push, failed on winincludes.py alone (v497's check that every `std::`

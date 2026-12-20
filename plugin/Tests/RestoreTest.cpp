@@ -101,21 +101,37 @@ void effectsWithoutRom(TestChecks& check, const juce::File& rom, const juce::Fil
           "effects whose driver won't start should say so: \"" + p.getStatusText().toStdString() + "\"");
 }
 
-// v687: Effects on in a new instance (the user's word, 2026-12-08), and a session saved with them off opening off, as
-// the host saved it
-void effectsDefault(TestChecks& check, const juce::File& rom) {
-    const auto effects = [](VSynthEmuProcessor& p) { return p.apvts.getRawParameterValue(Params::kFxOn)->load(); };
+// A setting's default in a new instance, and a session saved on its other value opening on that, as the host saved it:
+// v687, Effects on (the user's word, 2026-12-08); v711, the V-Synth's Clock Source on HOST (the user's, 2026-12-20)
+struct Default {
+    juce::String id, name;
+    float fresh = 1.0f, other = 0.0f;
+};
+void startsOn(TestChecks& check, const juce::File& rom, const Default& d) {
     VSynthEmuProcessor fresh;
-    check(effects(fresh) >= 0.5f, "a new instance should start with Effects on");
-    const juce::MemoryBlock off = saved(rom, [](VSynthEmuProcessor& p) { setParam(p, Params::kFxOn, 0.0f); });
+    check(paramValue(fresh, d.id) == d.fresh, "a new instance should start with " + d.name.toStdString());
+    const juce::MemoryBlock state = saved(rom, [&d](VSynthEmuProcessor& p) { setParam(p, d.id, d.other); });
     VSynthEmuProcessor q;
-    q.setStateInformation(off.getData(), (int)off.getSize());
-    check(effects(q) < 0.5f, "a session saved with Effects off should open with them off");
+    q.setStateInformation(state.getData(), (int)state.getSize());
+    check(paramValue(q, d.id) == d.other, "a session saved without " + d.name.toStdString() + " should open without it");
+}
+
+// v711: a patch holds no Clock Source (the XT's is its system's), so one loaded leaves the instance on HOST
+void patchKeepsClock(TestChecks& check, const juce::File& rom) {
+    const auto patches = imagePatches(rom);
+    check(!patches.empty(), "the image's patches should be beside the ROM");
+    if (patches.empty()) return;
+    VSynthEmuProcessor p;
+    p.setRomFile(rom);
+    p.applyPatch(patches[0].name, patches[0].store, 0, juce::File());
+    check(p.currentControls().clockSource == 1, "a patch loaded should leave the clock on HOST");
 }
 
 int restoreTest(const juce::File& rom, const juce::File& work) {
     TestChecks check { "restore" };
-    effectsDefault(check, rom);
+    startsOn(check, rom, { Params::kFxOn, "Effects on" });
+    startsOn(check, rom, { Params::kClockSource, "the clock on HOST" });
+    patchKeepsClock(check, rom);
     waveGone(check, rom, work);
     zonesWithoutWaves(check, rom, work);
     effectsWithoutRom(check, rom, work);   // last: it leaves the process's tables read from a file that's gone

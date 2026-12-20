@@ -12,7 +12,9 @@ juce::StringArray oscTypeNames() { return { "ANALOG", "PCM", "EXT IN" }; }
 
 void VSynthEmuProcessor::addOscParams(ParamList& params, const juce::AudioParameterFloatAttributes& twoPlaces) {
     params.push_back(std::make_unique<juce::AudioParameterFloat>(Params::kPatchTempo, "Patch Tempo", juce::NormalisableRange<float>(20.0f, 250.0f, 0.1f), 120.0f));
-    params.push_back(std::make_unique<juce::AudioParameterChoice>(Params::kClockSource, "Clock Source", juce::StringArray { "INTERNAL", "HOST" }, 0));
+    // On HOST in a new instance (v711, the user's word; the XT's own default is INTERNAL): a host with no tempo leaves
+    // the Patch Tempo standing (XtSynth::clockFollow)
+    params.push_back(std::make_unique<juce::AudioParameterChoice>(Params::kClockSource, "Clock Source", juce::StringArray { "INTERNAL", "HOST" }, 1));
     params.push_back(std::make_unique<juce::AudioParameterInt>(Params::kTripPad, "Time Trip", 0, 127, 0,
         juce::AudioParameterIntAttributes().withStringFromValueFunction([](int v, int) { return v == 0 ? juce::String("OFF") : juce::String(v); })));
     params.push_back(std::make_unique<juce::AudioParameterBool>(Params::kTempoSync, "Tempo Sync", false));
