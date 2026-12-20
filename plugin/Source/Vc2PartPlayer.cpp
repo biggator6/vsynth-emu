@@ -49,12 +49,16 @@ void Vc2PartPlayer::prepare(double hostRate) {
 }
 
 void Vc2PartPlayer::patchGiven(const uint8_t* store) {
-    if (store == nullptr) {
-        part_->patchGiven(nullptr);
-        return;
-    }
+    if (store != nullptr) std::memcpy(store_.data(), store, store_.size());
+    part_->patchGiven(store != nullptr ? &store_ : nullptr);
+    part_->osTasks->clockSettings();   // v713: its Patch Tempo, which the XT's clock hears of by the patch's message
+}
+
+void Vc2PartPlayer::patchEdited(const uint8_t* store, const EditKinds& kinds) {   // v713
     std::memcpy(store_.data(), store, store_.size());
-    part_->patchGiven(&store_);
+    part_->givePatch(&store_);
+    for (size_t k = 0; k < kinds.size(); ++k)
+        if (kinds[k]) queue({ kVc2ParametersMessage, 0, 0, kMidiIn }, (uint32_t)(kVc2FirstEditKind + k));
 }
 
 void Vc2PartPlayer::systemGiven(const Vc2System& system, bool systemB, bool assigns) {   // v457

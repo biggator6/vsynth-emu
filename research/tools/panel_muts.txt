@@ -421,7 +421,20 @@ vc2play-messages-after|    if (head_ != tail_) {|    if (head_ != tail_ && !want
 vc2play-no-front|    for (const uint32_t word : kVc2FrontStart) queue({ kVc2ParametersMessage, 0, 0, kMidiIn }, word);|    ;|plugin/Source/Vc2PartPlayer.cpp|vc2play
 vc2play-allocates|    out_.render(left, right, n, [this] { produce(); });|    float* volatile heap = new float[(size_t)n + 1];\n    delete[] heap;\n    out_.render(left, right, n, [this] { produce(); });|plugin/Source/Vc2PartPlayer.cpp|vc2play
 vc2play-no-room|    out_.prepare(hostRate, kMostAhead + kRoomSlack);|    out_.prepare(hostRate, 4 * kBlock);|plugin/Source/Vc2PartPlayer.cpp|vc2play
-vc2play-patch-not-given|        p_->patchGiven(s->none ? nullptr : s->bytes.data());|        ;|plugin/Source/PluginVc2Play.cpp|vc2play
+vc2play-patch-not-given|p_->patchGiven(s->none ? nullptr : s->bytes.data());|;|plugin/Source/PluginVc2Play.cpp|vc2play
+# An edit given as rom.4's edit message, a patch as a patch (v713, Vc2PlayEdits.cpp; HARDWARE_FIRMWARE.md {#vc2-edit-message}):
+# every edit a patch, as it was to v712; a patch loaded as an edit, by the test and by its mark; an edit's message not sent,
+# or of the next block's kind; its block's number unkept; its store not copied, or not given a part that had none; and a
+# loaded patch's tempo kept from the clock
+vc2play-edit-as-patch|if (s->stands.wholeSeq > had) |if (s->stands.seq > had) |plugin/Source/PluginVc2Play.cpp|vc2play
+vc2play-edit-load-as-edit|if (s->stands.wholeSeq > had) |if (s->none) |plugin/Source/PluginVc2Play.cpp|vc2play
+vc2play-edit-load-unmarked|    if (base) k.stands.wholeSeq = k.stands.seq;|    ;|plugin/Source/PluginVc2Play.cpp|vc2play
+vc2play-edit-untold|        if (kinds[k]) queue({ kVc2ParametersMessage, 0, 0, kMidiIn }, (uint32_t)(kVc2FirstEditKind + k));|        ;|plugin/Source/Vc2PartPlayer.cpp|vc2play
+vc2play-edit-kind-next|(uint32_t)(kVc2FirstEditKind + k)|(uint32_t)(kVc2FirstEditKind + k + 1)|plugin/Source/Vc2PartPlayer.cpp|vc2play
+vc2play-edit-seq-unkept|        k.stands.editSeq[p.edit] = k.stands.seq + 1;|        ;|plugin/Source/PluginVc2Play.cpp|vc2play
+vc2play-edit-store-old|    std::memcpy(store_.data(), store, store_.size());\n    part_->givePatch(&store_);|    part_->givePatch(&store_);|plugin/Source/Vc2PartPlayer.cpp|vc2play
+vc2play-edit-store-ungiven|    part_->givePatch(&store_);|    ;|plugin/Source/Vc2PartPlayer.cpp|vc2play
+vc2play-load-clock-untold|    part_->osTasks->clockSettings();|    ;|plugin/Source/Vc2PartPlayer.cpp|vc2play
 vc2play-edit-not-put|        vc2PatchPut(k.work, *p.h, v);|        ;|plugin/Source/PluginVc2Play.cpp|vc2play
 vc2play-store-not-kept|    if (patch_.gen == k.gen) patch_.store = k.work;|    ;|plugin/Source/PluginVc2Play.cpp|vc2play
 vc2play-mode-unread|    : patch_(patch), vc2_(mode == PluginMode::vc2) {|    : patch_(patch), vc2_(false) {|plugin/Source/PluginVc2Play.cpp|vc2play

@@ -33,6 +33,20 @@ int vc2PlayMove(VSynthEmuProcessor& p, const juce::String& id) {
     return v;
 }
 
+double vc2PlayBlocks(VSynthEmuProcessor& p, int n, const juce::MidiMessage* first, bool input) {
+    juce::AudioBuffer<float> buf(2, kBlock);
+    double sum = 0.0;
+    for (int b = 0; b < n; ++b) {
+        for (int i = 0; i < kBlock; ++i)
+            for (int ch = 0; ch < 2; ++ch) buf.setSample(ch, i, input ? vc2PlayInput(b * kBlock + i, ch) : 0.0f);
+        juce::MidiBuffer midi;
+        if (b == 0 && first != nullptr) midi.addEvent(*first, 0);
+        p.processBlock(buf, midi);
+        for (int ch = 0; ch < 2; ++ch) sum += std::pow((double)buf.getRMSLevel(ch, 0, kBlock), 2.0);
+    }
+    return std::sqrt(sum / (2.0 * n));
+}
+
 Vc2Played vc2PlayRun(VSynthEmuProcessor& p, Vc2PlayDirect* direct, const std::function<void(int)>& before) {
     Vc2Played r;
     const std::vector<Message> messages = hostMessages();

@@ -4999,3 +4999,11 @@ Round-2 recordings.  First build-out after that: real-time granular port
   shows the host's tempo, read whether or not anything is playing.
 - The user stopped v711's validation: a changed default doesn't need it. The VC-2 following the host's tempo went to a
   session of its own.
+- The user: "Adjusting any parameter in the VC2 effect cuts off any held notes. Is this expected behavior based on the
+  hardware?" It wasn't: the plugin gave the part a whole patch on every move, a stand-in of v455's. rom.4 sends an edit
+  as a message of its own, read from its ten blocks' edit routines, and the part takes it under sounding notes. On "Fix
+  it": v713 ({#vc2-edit-message}).
+- Found with it: a loaded patch's tempo never reached the VC-2 part's clock (fixed in v713), and rom.4's tone renders
+  COSM 1 alone, so COSM 2's controls are silent as on its own code (left).
+- A probe said a filter's cutoff did nothing on held notes. Its own set-up was wrong: the cutoff's envelope depth stood
+  at full and held the filter open. With the depths at 0, cutoff 0 silences the notes and 127 brings them back.

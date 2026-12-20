@@ -762,6 +762,14 @@ xt_cosm's check out of XtCosm.cpp v675 (2026-12-07, on claude/v665-cleanup; the 
   (1196 planted, 0 missed, 0 errors) and vc2-mode fast-forwarded to v674 (09a5f34), the tree verify.sh passed at
   v674. The kit's hooks patched on the way, on the user's word: KWB-169 (lesson-checks, a moved line hit twice) and
   KWB-170 (code-shape, template-law, once-only: moved code cut into parts stands), workflow-bugs.md.
+An edit of a VC-2 parameter keeps the held notes v713 (2026-12-20, on vc2-mode after v712; the user's "Adjusting any
+  parameter in the VC2 effect cuts off any held notes" and "Fix it"; HARDWARE_FIRMWARE.md {#vc2-edit-message}): a moved
+  parameter goes to the part as rom.4's own edit message (class 0x40, its block's kind, vc2EditKind), not as a whole
+  patch; a patch that came whole still cuts the notes, as on an XT, and its Patch Tempo now reaches the part's clock.
+  What stops a note on an XT (an OSC's Type, Waveform, Wave Number, Robot and Vari, Vocoder Sw, Modulator Key Mode)
+  stops it here. Checks: xt_vc2patch's edits, 2,073 IDs against rom.4's ends of an edit, 0 different; vc2play's edits
+  under held notes, 1,058 of 1,292 parameters stopped them before, none after. Plants: 18 of
+  vc2play's, 23 of the patch store's and 24 of the OS tasks' caught, 0 missed. verify.sh clean. Not pushed.
 The header's Tempo box on the host's tempo v712 (2026-12-20, on vc2-mode after v711; the user's "the tempo box should
   reflect the host tempo when set to host"; HARDWARE_FIRMWARE.md {#tempo-box-host}): on HOST the box shows the tempo
   the host tells, to the hundredth, read once a block whatever plays (transportOf, XtSynthView::hostTempo); the Patch

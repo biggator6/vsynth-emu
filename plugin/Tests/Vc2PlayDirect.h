@@ -49,6 +49,7 @@ public:
         stream_.assign(2 * kBlock, 0);   // the input's latency at 44.1 kHz: a block of silence
         if (store != nullptr) store_ = *store;
         s_.patchGiven(store != nullptr ? &store_ : nullptr);
+        s_.osTasks->clockSettings();   // v713: the clock told of the patch's tempo
         if (fxRom == nullptr) return;
         fx_ = std::make_unique<Vc2Fx>(*fxRom);
         fx_->start(store_.empty() ? nullptr : &store_, system_);
@@ -62,11 +63,14 @@ public:
     }
     bool fxOk() const { return fx_ && fx_->ok(); }
     void fxHeard(bool on) { fxHeard_ = on; }   // v458: the Effects switch: off, the copy without the chip, as the player
-    // A parameter moved, at a block's edge: written over the store, the patch given again
+    // A parameter moved, at a block's edge: written over the store the part reads, then the front's edit message of its
+    // block's kind before the next block (v713; until then the patch given again)
     void edit(const Vc2HostParam& h, int value) {
         if (store_.empty()) store_ = vc2DefaultStore();
         vc2PatchPut(store_, h, value);
-        s_.patchGiven(&store_);
+        s_.givePatch(&store_);
+        queue_.push_back({ kVc2ParametersMessage, 0, 0, 1 });
+        words_.push_back((uint32_t)vc2EditKind(h.id).value_or(0));
     }
     // v457: system parameters moved together, at a block's edge (ID, value): written over the system, the system given
     // again, then the front's messages: the system's (kind 4) if one was system B's, the assignments' (5) if one was the

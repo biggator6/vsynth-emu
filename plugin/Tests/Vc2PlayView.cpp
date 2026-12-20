@@ -17,18 +17,6 @@ constexpr int kNote = 60;
 constexpr int kVocoderType = 0x194;   // [FW] Vocoder Type
 constexpr juce::uint8 kVelocity = 100;
 
-// `n` host blocks, the saw on the input or silence, `first` (if any) at the first block's start
-void blocks(VSynthEmuProcessor& p, int n, const juce::MidiMessage* first, bool input) {
-    juce::AudioBuffer<float> buf(2, kVc2PlayBlock);
-    for (int b = 0; b < n; ++b) {
-        for (int i = 0; i < kVc2PlayBlock; ++i)
-            for (int ch = 0; ch < 2; ++ch) buf.setSample(ch, i, input ? vc2PlayInput(b * kVc2PlayBlock + i, ch) : 0.0f);
-        juce::MidiBuffer midi;
-        if (b == 0 && first != nullptr) midi.addEvent(*first, 0);
-        p.processBlock(buf, midi);
-    }
-}
-
 // v459: the VOCODER card's bands (d-14), drawn from the view with a note held on the saw: the engine's count by the
 // patch's Vocoder Sw and Type (LEGACY's 10, HIRESO's 32, none off), and while vocoding the mic's and the output's bars
 void bandsChecks(TestChecks& check, VSynthEmuProcessor& p, const std::string& name) {
@@ -56,7 +44,7 @@ void vc2PlayViewChecks(TestChecks& check, VSynthEmuProcessor& p, const std::stri
     using Vc2Mic::State;
     const juce::MidiMessage on = juce::MidiMessage::noteOn(1, kNote, kVelocity);
     const juce::MidiMessage off = juce::MidiMessage::noteOff(1, kNote);
-    blocks(p, kSecond, &on, true);
+    vc2PlayBlocks(p, kSecond, &on, true);
     auto c = Vc2Mic::checks(p);
     check(c[Vc2Mic::kMicCheck].state == State::ok && c[Vc2Mic::kCarrierCheck].state == State::ok,
           name + "with a note held on the saw, the mic's and the carrier's checks should tick");
@@ -64,7 +52,7 @@ void vc2PlayViewChecks(TestChecks& check, VSynthEmuProcessor& p, const std::stri
     check(state[0].endsWith("dBFS") && !state[0].startsWith("-inf") && state[4].getIntValue() > 0,
           name + "the MIC IN card should show the input's level and a note sounding, not " + state[0].toStdString());
     bandsChecks(check, p, name);
-    blocks(p, kSecond + 2, nullptr, false);
+    vc2PlayBlocks(p, kSecond + 2, nullptr, false);
     c = Vc2Mic::checks(p);
     const bool vocoding = c[0].state == State::ok && c[1].state == State::ok;   // the chip's words before NO MIC
     // v460: the vocoder's input is its modulator, the mic as the patch's voices play it or the patch's own wave (018's),
@@ -83,8 +71,8 @@ void vc2PlayViewChecks(TestChecks& check, VSynthEmuProcessor& p, const std::stri
               Vc2Mic::stateLines(p)[0].toStdString());
     std::printf("vc2play view: %sthe modulator %s in the silence\n", name.c_str(), quiet ? "quiet" : "sounding");
     const int held = state[4].getIntValue();
-    blocks(p, 1, &off, false);
-    blocks(p, kReleaseOut, nullptr, false);
+    vc2PlayBlocks(p, 1, &off, false);
+    vc2PlayBlocks(p, kReleaseOut, nullptr, false);
     const int left = Vc2Mic::stateLines(p)[4].getIntValue();
     const bool carrier = Vc2Mic::checks(p)[Vc2Mic::kCarrierCheck].state == State::ok;
     check(left < held && carrier == (left > 0),

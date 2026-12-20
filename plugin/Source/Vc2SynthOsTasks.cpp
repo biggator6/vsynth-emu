@@ -146,6 +146,10 @@ void Vc2SynthOsTasks::message(const Vc2MidiMessage& m, uint32_t word) {
     interrupt([&] { midi.give(m, word); });
 }
 
+void Vc2SynthOsTasks::clockSettings() {
+    interrupt([this] { os.raise(Vc2SynthClock::kTask, Vc2SynthClock::kSettingsEvent); });
+}
+
 void Vc2SynthOsTasks::deliver(const Vc2PartEvent& e) {
     if (e.block) block(e.input);
     else message(e.message, e.word);

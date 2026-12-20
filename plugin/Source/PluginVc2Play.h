@@ -3,7 +3,8 @@
 // processor's mode, PluginMode.h: from v499 the build's, fixed as it's made), the VC-2's part (Vc2PartPlayer), made on
 // the control thread once rom.4 is in and handed to the audio thread, and the patch it plays.  That patch is a store: the .p02 loaded last, or a session's (PluginVc2Patch),
 // or with neither, every ID its default; the VC-2's parameters written over it as they move (vc2PatchPut), on the control
-// thread, and the store given to the part at the next block's edge.  The store written is kept as the session's, so a
+// thread, and the store given to the part at the next block's edge: a patch that came whole as a patch, which cuts the
+// notes, parameters that moved as rom.4's edits, which don't (v713).  The store written is kept as the session's, so a
 // session holds what the part played.  v457: the system's parameters the part reads (Clock Source, External In Type, the
 // controller assigns) written over rom.4's system defaults the same way, and given with the front's messages for them
 // (Vc2PartPlayer::systemGiven); Master Level and Output Gain are the effects', not the part's.  v458: the effects
@@ -65,11 +66,20 @@ public:
     const PluginVc2Fx& fx() const { return fx_; }   // v458: the effects, for the checks
 
 private:
-    // A VC-2 parameter as the store takes it: its ID, its value, its default
+    // A VC-2 parameter as the store takes it: its ID, its value, its default; v713, its block's edit message (Stands'
+    // editSeq's place)
     struct Param {
         const Vc2HostParam* h;
         std::atomic<float>* value;
         int def;
+        size_t edit;
+    };
+    // v713: where the store stands: its number, the number it last came whole at (a patch, not an edit), and the number
+    // each block of it was last edited at
+    struct Stands {
+        uint64_t seq = 0, wholeSeq = 0;
+        std::array<uint64_t, kVc2EditKinds> editSeq {};
+        Vc2PartPlayer::EditKinds editedSince(uint64_t had) const;
     };
     // v457: a system parameter the part reads: its ID, its value, the system's area it's read on
     struct SystemParam {
@@ -79,14 +89,15 @@ private:
     };
     static constexpr size_t kSystemAreas = 2;   // system B's and the system's, the areas SystemParam's are on
     // The store as the control thread writes it: the part's patch, none for every ID's default; each parameter as last
-    // written or taken; the patch's generation it started from; its number.  v457: the system beside it (rom.4's defaults,
-    // the system parameters written over them), each as last taken, its number, and the number each area last moved at
+    // written or taken; the patch's generation it started from; where it stands.  v457: the system beside it (rom.4's
+    // defaults, the system parameters written over them), each as last taken, its number, and the number each area last
+    // moved at
     struct Keeper {
         std::vector<uint8_t> work;
         bool none = true;
         std::vector<int> last;
         long gen = -1;
-        uint64_t seq = 0;
+        Stands stands;
         Vc2System system;
         bool hasSystem = false;
         std::vector<int> systemLast;
@@ -96,7 +107,7 @@ private:
     // A store on its way to the audio thread, three of them (the control thread's, the newest, the audio thread's), and
     // v457 the system with it
     struct Posted {
-        uint64_t seq = 0;
+        Stands stands;
         bool none = true;
         std::array<uint8_t, kVc2StoreBytes> bytes {};
         uint64_t systemSeq = 0;

@@ -1546,6 +1546,70 @@ stage time (+0x6c) and the onset level (+0x58).
 - the TVA's level, pan and LFO terms (the plugin uses level 1, centre pan,
   no LFO; velocity stays a linear gain). (Done in v114.)
 
+### An edit of a VC-2 parameter keeps the held notes (2026-12-20, v713) {#vc2-edit-message}
+
+**The report** (the user, 2026-12-20): "Adjusting any parameter in the VC2 effect cuts off any held notes. Is this
+expected behavior based on the hardware? It breaks real-time editing". It was the plugin's, not the hardware's. Since
+v455 every move of a VC-2 parameter gave the part its whole patch again, a stand-in, and a patch given cuts the notes.
+
+**What rom.4 sends** (read with `sh4dis.py` and `poolrefs.py`):
+- A patch's change sends class 0x41, kind 0. Its one sender is `0x8931a510`, called in the patch's change `0x89325360`.
+  The part answers with All Notes Off and every voice truncated (`0x89392c60`).
+- An edit sends class 0x40 with its block's kind in the word's first byte and the part in its second (sender
+  `0x8931a4e0`, told to the hub's ring by `0x89311250`). A screen edits through the block's object: a set-up aims it at
+  the block in the part's store, the setter `0x893210d0` writes the value, and the block's own end sends the message.
+
+| Kind | Block | IDs | Its end |
+|---|---|---|---|
+| 6 | the common | 0x120…0x1b5 | `0x89321aa0` |
+| 7, 8, 9 | MFX, Chorus, Reverb | 0x1b6…0x2d2 | `0x89321c90`, `0x89321e30`, `0x89322000` |
+| 10 | the tone, both OSCs | 0x2d3…0x38f | `0x893221e0` |
+| 11 | the envelopes | 0x390…0x438 | `0x89322510` |
+| 12 | the LFOs | 0x439…0x461 | `0x89322670` |
+| 13 | the COSMs | 0x462…0x4a5 | `0x89322830` |
+| 14, 15 | Beam Type and the arpeggio, its lines | 0x4a6…0x4f6 | `0x89322a60`, `0x89322bb0` |
+
+So a kind is 6 plus the place of the block among the store's sections ({#vc2-patch-store}'s order), and a typed ID's is
+its block's.
+
+**What the part does with it** (ported since v355): on kinds 6 and 10…13 it reads the patch again and each sounding voice
+takes the new settings; a voice stops only where its OSC's kind changed. Kinds 7…9, 14 and 15 are none of its. The clock
+takes kind 6, so an edit of Patch Tempo reaches it.
+
+**The edits that stop a note on an XT too**, and here: Vocoder Sw (0x193) and Modulator Key Mode (0x1a2), by the mode row's
+All Sound Off (`0x89396e20`); an OSC's Type, Analog Waveform, Wave Number, Robot Voice Sw and Vari Sw (0x2e5, 0x2f1,
+0x2fe, 0x311, 0x314, OSC 2's 0x34 on), by the OSC block's refresh (`0x893a0150`).
+
+**The change:**
+- `vc2EditKind` (Vc2PatchStore) gives an ID's kind.
+- `PluginVc2Play` keeps what moved by block and when the patch last came whole (`Stands`). A patch that came whole is
+  given as a patch (`patchGiven`); parameters that moved are given by the new `Vc2PartPlayer::patchEdited`: the store
+  copied, then one message for each block moved, through the OS MIDI task before the next block.
+- A patch given now tells the clock as well (`Vc2SynthOsTasks::clockSettings`). `Vc2Synth::patchGiven` calls the
+  settings' routines without the message, so a loaded patch's Patch Tempo never reached the part's clock, which stood at
+  120. With edits reaching it, a load would have left the edited tempo in place. The disk image's 15 patches looked at
+  (every ninth) all hold 120.
+
+**Found on the way, left as they are:**
+- Patch Category (0x12c) is a host parameter whose CPU budget the part takes with a patch's message alone. An edit of it
+  waits for the next load, as rom.4's edit message would have it.
+- COSM 2 isn't heard, on a fresh note as on a held one: rom.4's tone renders COSM 1 alone (`Vc2Tone::renderWhole`, v228).
+
+**The checks:**
+- `xt_vc2patch`'s new part (`Vc2PatchEditCheck.cpp`): each block's set-up and end run in rom.4, the message caught at
+  the hub, and its kind against `vc2EditKind` for every ID placed there, in every zone and COSM, then no kind for an ID
+  no patch holds: 13,813 comparisons over 2,073 IDs, 0 different, at seeds 2024, 7 and 31337.
+- `VSynthEmuVc2PlayTest`'s new part (`Vc2PlayEdits.cpp`), two notes held: 1,292 parameters moved one after another, 1,058
+  of which stopped the notes before and none after; TVA Level and a low-pass TVF's Cutoff taken to 0 and back, heard on
+  the held voices; Patch Tempo at the clock, by an edit, a load and a first edit with no patch; OSC 1 Type and a patch's
+  load still stopping the notes. Red before the change (144/147), then 152/152, about 33 s in all.
+- The run against the part driven directly stays bit for bit, its reference's edit now by the same rule (`Vc2PlayDirect`).
+- An edit at rest then two notes sounds the same by either message, for each of zone 1's and COSM 1's 589 parameters on
+  patches 001, 102 and 121 (a probe, not kept), so the lighter message loses nothing.
+- Plants: the eight `vc2play-edit-` new ones (every edit a patch again among them) and `vc2play-load-clock-untold` with
+  nine more of vc2play's the change reaches, 18 caught; `mutate_vc2.py --patch --changed` 23 caught, four of them
+  `vc2EditKind`'s; `--synth --changed` 24 caught; 0 missed. verify.sh clean. Not tried in a DAW.
+
 ### The header's Tempo box on the host's tempo (2026-12-20, v712) {#tempo-box-host}
 
 **The ask** (the user, 2026-12-20, after leaving it first): "the tempo box should reflect the host tempo when set to
@@ -6372,6 +6436,7 @@ where rom.4 reads it (`vc2PatchPut`, a typed ID at its block's slot; `xtStoreRaw
 notes part's `rawPut` now calls), and posts the store through three slots to the audio thread, which gives it at the next
 block's edge as `Vc2Synth::patchGiven`: the store, the part's read, the system's, assignments' and calibration's
 dispatchers and part 0's message, xt_vc2synth's patch given, now one routine its load, notes and whole parts call too.
+From v713 that is a patch that came whole; parameters that moved go as rom.4's edit messages ({#vc2-edit-message}).
 The store written is the session's (the patch's generation guards a load's against it). The part is made on the control
 thread, given the store, and handed to the audio thread by an atomic pointer; the last one goes once no block holds it.
 The VC-2 mode wants rom.2's tables in as well as rom.4's: the part's ports read rom.2's (XtOsc's curves, the envelopes',

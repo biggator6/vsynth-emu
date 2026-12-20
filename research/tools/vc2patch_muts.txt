@@ -68,3 +68,8 @@ save-zone-dropped|v.zone, v.cosm);|0, v.cosm);|vc2save
 save-cosm-dropped|v.zone, v.cosm);|v.zone, 0);|vc2save
 save-value-off|value = (uint32_t)v.value;|value = (uint32_t)(v.value + 1);|vc2save
 save-not-kept|cpu->read(kStore, store.data(), store.size());||vc2save
+# An edit's message by its ID (v713, vc2EditKind): the kinds one on, a typed ID's own number looked up, the sections' ends
+edit-kind-next|return kVc2FirstEditKind + (int)|return kVc2FirstEditKind + 1 + (int)
+edit-typed-itself|id < kVc2FirstTyped ? id : vc2StoreSlotBase(id);   // a typed|id;   // a typed
+edit-first-left-out|held >= d.first && held <= d.last|held > d.first && held <= d.last
+edit-last-left-out|held >= d.first && held <= d.last|held >= d.first && held < d.last
