@@ -6,6 +6,7 @@
 #include "Vc2PatchStore.h"
 #include "XtFwMachine.h"
 #include <memory>
+#include <utility>
 
 namespace {
 

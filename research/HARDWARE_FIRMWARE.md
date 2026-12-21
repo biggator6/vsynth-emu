@@ -1546,6 +1546,20 @@ stage time (+0x6c) and the onset level (+0x58).
 - the TVA's level, pan and LFO terms (the plugin uses level 1, centre pan,
   no LFO; velocity stays a linear gain). (Done in v114.)
 
+### The Windows include verify.sh --full found on v717 (2026-12-21, v718) {#win-includes-vc2save}
+
+verify.sh --full on v717 (73ecceb), before the push the user asked for ("Full verify, push. Prepare release 0.1.7"),
+failed on winincludes.py alone (v497's check, run only in --full): `std::move` without `<utility>` in
+`Vc2PatchSave.cpp` (v505), which includes `<memory>` and no header of the project's that brings `<utility>` or
+`<algorithm>`. `<utility>` is added in the file's own block, as v710 ({#win-includes-librarian}) did for the
+librarian's files. Not found: why 0.1.6's run (79c217e, 873 of 873) passed it, as the file, its includes and
+winincludes.py are as they were then. Every other line of that run was clean: fcheck as baseline (194 of 194
+sections), A/B 4/4, every plugintest bit-identical, the editor 8671/8671, patch apply 0 failed, auval 767 and 1333.
+
+A first run in this session's worktree is not the record: the worktree had no `analysis/projects` and no `JUCE`, so
+the sections and plugintests that read the projects' waves, and winincludes.py, could not run there. verify.sh --full
+runs in the main checkout, which has both.
+
 ### Release 0.1.7 prepared (2026-12-21, v717) {#release-0-1-7}
 
 **The ask** (the user, 2026-12-21: "Full verify, push. Prepare release 0.1.7"). The published v0.1.6
