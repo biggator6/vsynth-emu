@@ -1576,7 +1576,8 @@ panel while COSM 2 is selected, and not otherwise. Red before the change (20 of 
 8671/8671. A first wording in three lines failed the layout check, which reads a label as one line.
 
 **Plants:** 21 new in `panel_muts.txt` (`editor-unheard-`, `editor-showline-`, and DETAILS' and the routes' lines always
-shown), with the 35 already planted in the files the change touches, by `mutate_panel.py` by name.
+shown), with the 35 already planted in the files the change touches, by `mutate_panel.py` by name. 56 planted, 56 caught, 0
+missed. verify.sh clean. Not tried in a DAW.
 
 ### The VC-2's clock on the host's transport (2026-12-20, v714) {#vc2-host-clock}
 

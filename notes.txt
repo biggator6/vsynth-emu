@@ -762,6 +762,15 @@ xt_cosm's check out of XtCosm.cpp v675 (2026-12-07, on claude/v665-cleanup; the 
   (1196 planted, 0 missed, 0 errors) and vc2-mode fast-forwarded to v674 (09a5f34), the tree verify.sh passed at
   v674. The kit's hooks patched on the way, on the user's word: KWB-169 (lesson-checks, a moved line hit twice) and
   KWB-170 (code-shape, template-law, once-only: moved code cut into parts stands), workflow-bugs.md.
+The VC-2's COSM 2 drawn faint v715 (2026-12-20, branch claude/cool-montalcini-e6d8c2 on vc2-mode's v714; the user's
+  "how difficult would it be to just hide it" and "Dim it instead"; HARDWARE_FIRMWARE.md {#vc2-cosm2-faint};
+  UI_DESIGN_VC2.md d-31): rom.4's tone renders COSM 1 alone, so nothing of COSM 2 is heard. Its chip on the path, its
+  rack panel, its views in the lower panel and its tiles in ENVELOPES and LFOs are drawn at d-6's alpha, with "Faint:
+  rom.4 plays COSM 1 alone" under the lower panel's list while it is selected; every control still its parameter's.
+  The mode's tables say it (Blocks::Model::unheard, Blocks::unheardWhy), Blocks::fade draws it; Look::showLine set
+  up the labels' lines, DETAILS' and the routes' with it. Check: VSynthEmuEditorTest's unheardChecks
+  (EditorUnheardTest.cpp), red first (20 of 8599), then 8671/8671. Plants: 21 new and the 35 in the files touched,
+  56 caught, 0 missed. verify.sh clean. Not in a DAW. Not pushed.
 The VC-2's clock on the host's transport v714 (2026-12-20, branch claude/cool-montalcini-e6d8c2, on vc2-mode's v713
   by a merge; the rest of the user's "tempo/clock should default to host, not internal"; HARDWARE_FIRMWARE.md
   {#vc2-host-clock}): rom.4's clock object takes F8 from outside (0x89313210), ported; start, continue and stop do
