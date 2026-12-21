@@ -1591,6 +1591,17 @@ notes 0 misses; auval 767 and 1333. The four installed bundles are this build's,
 (v713 to v718); local master and vc2-mode 78060e9. Windows run 50864277155 succeeded in 21 minutes. release.yml not
 run, 0.1.7 not published: each waits for the user's word.
 
+**The release run** (2026-12-21, the user's "Run the release"). `gh workflow run release.yml --ref master -f
+version=0.1.7`: run 50877157835 on 78060e9. Its first attempt failed with nothing of ours run: the macos job was
+cancelled after 15 minutes with no step started, GitHub's annotation "The job was not acquired by Runner of type hosted
+even after multiple attempts" beside its notice on macOS arm64 runners' capacity; version and windows / build were
+green, draft skipped. `gh run rerun 50877157835 --failed` (attempt 2): macos green in 30 minutes, then draft. Its
+draft "V-Synth Emu 0.1.7": tag v0.1.7 at 78060e9, a draft, not a prerelease, its page RELEASE_NOTES.md at 78060e9
+(12935 characters); V-Synth-Emu-0.1.7-macOS.zip 31,933,722 bytes, V-Synth-Emu-0.1.7-Windows-VST3.zip 10,158,151 bytes.
+releasecheck.py (selftest first, git's build id seen) on both: 0 misses; the six binaries' build id 0.1.7, v716's
+first release (the four Mac binaries x86_64 and arm64, minos 11.0; the two Windows PE32+ x86-64 DLLs); the Info.plists
+0.1.7 and AU 263; README.md, LICENSE, NOTICE.md and PLUGIN_TRUST.md as 78060e9's. Not published: the user's word.
+
 ### A release's build named by its version (2026-12-21, v716) {#release-build-id}
 
 **The ask** (the user, 2026-12-21): "the plugins should display the release version rather than the commit version -

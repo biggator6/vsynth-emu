@@ -5046,3 +5046,6 @@ Round-2 recordings.  First build-out after that: real-time granular port
   v718; a first run in the worktree had no analysis/projects and no JUCE, so the run that counts is the main
   checkout's. verify.sh --full on v718 clean, then the push: GitHub's master e87955b..78060e9; Windows run 50864277155
   succeeded. release.yml not run, 0.1.7 not published.
+- "Run the release": run 50877157835; GitHub gave the macos job no runner in the first attempt (capacity), so its
+  failed job ran again and went green. The draft v0.1.7's zips read clean, every plugin's build id 0.1.7, v716's own
+  first check in the workflows. Not published.
