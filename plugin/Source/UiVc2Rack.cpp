@@ -1,6 +1,7 @@
 // The VC-2 mode's rack for a zone (UiVc2Rack.h; v453)
 #include "UiVc2Rack.h"
 #include "PluginVc2Params.h"
+#include "UiBlockColours.h"
 #include "UiLook.h"
 #include "UiParts.h"
 #include "UiVc2Kinds.h"
@@ -201,9 +202,11 @@ Rack::Panels panels(VSynthEmuProcessor& p, int zone) {
     const auto cosmId = [zone](int cosm, const juce::String& row) {
         return Vc2Blocks::param(zone, Kind::cosm, cosm, row);
     };
-    for (int cosm = 0; cosm < Blocks::kCosms; ++cosm)
+    for (int cosm = 0; cosm < Blocks::kCosms; ++cosm) {
         made.cosms[(size_t)cosm] = std::make_unique<CosmPanel>(
             s, cosm, CosmPanel::Model { kCosmFaces, Vc2Blocks::kCosmFaces, cosmId, "462", "463" });
+        Blocks::fade(*made.cosms[(size_t)cosm], { Kind::cosm, cosm, &Vc2Blocks::model(zone) });   // v715: COSM 2's
+    }
     made.amp = std::make_unique<AmpPanel>(s, ampRow(zone, "2d9"), ampKnobs(zone));
     return made;
 }

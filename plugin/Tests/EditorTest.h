@@ -78,6 +78,9 @@ void vc2CosmCurveChecks(SynthEditor& vc2, VSynthEmuProcessor& p, TestChecks& che
 // VC-2's path
 void structureFlowChecks(SynthEditor& ed, VSynthEmuProcessor& p, TestChecks& check);
 void vc2StructureFlowChecks(SynthEditor& vc2, TestChecks& check);
+// A block nothing of which is heard drawn faint (EditorUnheardTest.cpp; v715): the VC-2's COSM 2 on the path, in the
+// rack, in the lower panel and its overviews, the lower panel's line saying why; every other block, either mode's, whole
+void unheardChecks(SynthEditor& ed, VSynthEmuProcessor& p, TestChecks& check);
 // The LIBRARY page (EditorLibraryTest.cpp; v611): a pane on a copy of the factory project less a patch, every number's
 // row as the model reads the folder, a played wave's mark drawn, a click, Shift and Cmd selecting and each selection's
 // partners lit, the panes' selections apart, a double-click playing a patch and browsing it, a refused project and a

@@ -93,7 +93,13 @@ constexpr Blocks::BlockKind kKinds[] = {
       { { { "2dc", "Level" }, { "2df", "Pan" }, kNoDepth, kNoDepth } }, nullptr, kVc2AmpDetails, 1 },
 };
 
-constexpr Blocks::Model kModels[kZones] = { { kKinds, 0, matrixId }, { kKinds, 1, matrixId } };
+// [FW] v715: rom.4's tone renders OSC 2, OSC 1, their mix, COSM 1 and the TVA (`Vc2Tone::renderWhole`, its +0x18), so
+// COSM 2 is set up on every note and never heard (d-31)
+const char* unheard(const Blocks::Block& b) {
+    return b.kind == Kind::cosm && b.index == 1 ? "Faint: rom.4 plays COSM 1 alone" : nullptr;
+}
+
+constexpr Blocks::Model kModels[kZones] = { { kKinds, 0, matrixId, unheard }, { kKinds, 1, matrixId, unheard } };
 
 }
 

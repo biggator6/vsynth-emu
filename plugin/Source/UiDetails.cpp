@@ -42,8 +42,7 @@ void DetailsView::show(int face) {
     for (size_t f = 0; f < faces_.size(); ++f) faces_[f]->setVisible((int)f == face && faces_[f]->made() > 0);
     auto* type = typeId_.isEmpty() ? nullptr : state_.getParameter(typeId_);
     const juce::String name = type != nullptr ? Controls::currentText(state_, typeId_) : juce::String("this block");
-    none_.setText("Every setting of " + name + " is on its panel above", juce::dontSendNotification);
-    none_.setVisible(faces_[(size_t)face]->made() == 0);
+    Look::showLine(none_, "Every setting of " + name + " is on its panel above", faces_[(size_t)face]->made() == 0);
     faint_.setVisible(faces_[(size_t)face]->dimmed() > 0);
 }
 

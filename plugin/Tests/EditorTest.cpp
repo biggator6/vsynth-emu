@@ -257,6 +257,7 @@ int editorTest(const juce::File& rom, const juce::File& work, const juce::String
     ringChecks(l, ed, p, check);
     colourChecks(ed, p, work, check);   // v658
     structureFlowChecks(ed, p, check);   // v695
+    unheardChecks(ed, p, check);   // v715
     check(!ed.vc2() && l.firstOf<Vc2SynthPage>([](Vc2SynthPage&) { return true; }) == nullptr,
           "the V-Synth's editor has the VC-2's pages");   // v499: its mode's alone
     patchBoxChecks(l, p, rom, work, check);   // its patches load their own controls into the processor
@@ -275,6 +276,7 @@ int editorTest(const juce::File& rom, const juce::File& work, const juce::String
     vc2TextChecks(vc2.ed, vc2.p, check);
     vc2ColourChecks(vc2.ed, vc2.p, check);   // v661
     vc2StructureFlowChecks(vc2.ed, check);   // v695
+    unheardChecks(vc2.ed, vc2.p, check);   // v715
     noLibrary(vc2.ed, check);   // v611: the instrument's alone (d-26)
     reached += coverage(vc2.l, PluginMode::vc2, check, rest[0] == "list");
     if (rest[0] != "list" && !rest.isEmpty())

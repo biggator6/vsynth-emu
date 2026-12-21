@@ -9,6 +9,7 @@ namespace {
 constexpr int kListW = 148, kNameH = 24, kEntryH = 28, kInsetY = 10, kSplit = 12;
 constexpr int kEnvW = 392, kLfoW = 214, kColumnGap = 16;
 constexpr int kLitLineH = 2;   // the top line in the selected block's colour (v658)
+constexpr int kWhyH = 20;      // the line under the list saying why the block is faint (v715)
 const juce::StringArray kViewNames { "SELECTED", "DETAILS", "ENVELOPES", "LFOs" };
 
 }
@@ -49,9 +50,11 @@ LowerPanel::LowerPanel(Controls::State& state, const Blocks::Path& path)
         for (const Column& c : v.columns())
             if (c.view != nullptr) {
                 Blocks::tint(*c.view, b);   // each view in its block's colour (v658)
+                Blocks::fade(*c.view, b);   // faint where nothing of it is heard (v715)
                 addChildComponent(c.view);
             }
         Blocks::tint(*v.details, b);
+        Blocks::fade(*v.details, b);
         addChildComponent(*v.details);
     }
     const auto pick = [this](int block, int env) {
@@ -66,8 +69,10 @@ LowerPanel::LowerPanel(Controls::State& state, const Blocks::Path& path)
     addChildComponent(allLfos_);
     list_.onChoose = [this](int) { showNow(); };
     Look::panelName(name_, {});
+    Look::setTextLook(why_, Look::sans(10.0f), Look::muted, juce::Justification::centredLeft);
     addAndMakeVisible(list_);
     addAndMakeVisible(name_);
+    addChildComponent(why_);
     showNow();
 }
 
@@ -86,6 +91,8 @@ void LowerPanel::showNow() {
     name_.setText(Blocks::blockName(path_[(size_t)selected_]), juce::dontSendNotification);
     lit_ = Blocks::colourOf(path_[(size_t)selected_]);   // v658: the name and the top line in the block's colour
     name_.setColour(juce::Label::textColourId, lit_.value_or(Look::accent));
+    const juce::String why = Blocks::unheardWhy(path_[(size_t)selected_]);   // v715
+    Look::showLine(why_, why, why.isNotEmpty());
     const View v = view();
     for (int block = 0; block < Blocks::kCount; ++block) {
         BlockViews& b = blocks_[(size_t)block];
@@ -117,6 +124,7 @@ void LowerPanel::resized() {
     const auto inside = getLocalBounds().reduced(Look::inset, kInsetY);
     auto left = inside.withWidth(kListW);
     name_.setBounds(left.removeFromTop(kNameH));
+    why_.setBounds(left.removeFromBottom(kWhyH));
     list_.setBounds(left);
     const auto area = inside.withTrimmedLeft(kListW + 2 * kSplit);
     allEnvelopes_.setBounds(area);

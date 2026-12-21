@@ -1067,3 +1067,29 @@ vc2play-clock-fx-source|    clockSource(six);\n    if (another) c.wantPatch();| 
 vc2play-clock-fx-tempo|    c.outsideClock(six);   // nothing on the part's own clock|    ;|plugin/Source/PluginVc2Fx.cpp|vc2play
 vc2-clock-default-int|    if (clockSource) return { lo, hi, kClockOnHost };|    ;|plugin/Source/PluginVc2Params.cpp|restore
 vc2-clock-stand-in-int|kVc2StandInHi, clockSource ? kClockOnHost : 0 };|kVc2StandInHi, 0 };|plugin/Source/PluginVc2Params.cpp|restore
+# v715: the VC-2's COSM 2 drawn faint (VSynthEmuEditorTest's unheardChecks, EditorUnheardTest.cpp): the VC-2's tables
+# naming no block, COSM 1 for COSM 2, zone 2's none; the reason dropped; fade whole or everything faint; the path's chip
+# said heard or drawn whole; the rack's panel, the lower panel's views or DETAILS, an overview's tile or its name left
+# whole; the line never shown, always shown, never placed, never a child; showLine leaving a label shown or its line
+# unset; DETAILS' and the routes' lines always shown (their own sites, showLine's from v715)
+editor-unheard-none|{ { kKinds, 0, matrixId, unheard }, { kKinds, 1, matrixId, unheard } }|{ { kKinds, 0, matrixId }, { kKinds, 1, matrixId } }|plugin/Source/UiVc2Kinds.cpp|layout
+editor-unheard-cosm1|b.kind == Kind::cosm && b.index == 1 ?|b.kind == Kind::cosm && b.index == 0 ?|plugin/Source/UiVc2Kinds.cpp|layout
+editor-unheard-zone2-whole|{ kKinds, 1, matrixId, unheard }|{ kKinds, 1, matrixId }|plugin/Source/UiVc2Kinds.cpp|layout
+editor-unheard-why-dropped|    return why != nullptr ? juce::String(why) : juce::String();|    return juce::String();|plugin/Source/UiBlockKinds.cpp|layout
+editor-unheard-fade-whole|c.setAlpha(unheardWhy(b).isEmpty() ? 1.0f : kFaint);|c.setAlpha(1.0f);|plugin/Source/UiBlockColours.cpp|layout
+editor-unheard-fade-all|c.setAlpha(unheardWhy(b).isEmpty() ? 1.0f : kFaint);|c.setAlpha(kFaint);|plugin/Source/UiBlockColours.cpp|layout
+editor-unheard-chip-on|{}, Blocks::unheardWhy(b).isEmpty() });|{}, true });|plugin/Source/UiPath.cpp|layout
+editor-unheard-chip-whole|const bool faint = !chips.blocks[i].on;|const bool faint = false;|plugin/Source/UiPath.cpp|layout
+editor-unheard-rack|        Blocks::fade(*made.cosms[(size_t)cosm], { Kind::cosm, cosm, &Vc2Blocks::model(zone) });   // v715: COSM 2's|        ;|plugin/Source/UiVc2Rack.cpp|layout
+editor-unheard-views|                Blocks::fade(*c.view, b);   // faint where nothing of it is heard (v715)|                ;|plugin/Source/UiLowerPanel.cpp|layout
+editor-unheard-details|        Blocks::fade(*v.details, b);|        ;|plugin/Source/UiLowerPanel.cpp|layout
+editor-unheard-no-line|    Look::showLine(why_, why, why.isNotEmpty());|    Look::showLine(why_, why, false);|plugin/Source/UiLowerPanel.cpp|layout
+editor-unheard-line-always|    Look::showLine(why_, why, why.isNotEmpty());|    Look::showLine(why_, why, true);|plugin/Source/UiLowerPanel.cpp|layout
+editor-unheard-line-nowhere|    why_.setBounds(left.removeFromBottom(kWhyH));|    ;|plugin/Source/UiLowerPanel.cpp|layout
+editor-unheard-line-orphan|    addChildComponent(why_);|    ;|plugin/Source/UiLowerPanel.cpp|layout
+editor-unheard-tile|    Blocks::fade(*drawing, b);|    ;|plugin/Source/UiOverviews.cpp|layout
+editor-unheard-tile-name|    Blocks::fade(*label, b);|    ;|plugin/Source/UiOverviews.cpp|layout
+editor-showline-shown|    l.setVisible(shown);|    l.setVisible(true);|plugin/Source/UiLook.cpp|layout
+editor-showline-text|    l.setText(words, juce::dontSendNotification);\n    l.setVisible(shown);|    l.setVisible(shown);|plugin/Source/UiLook.cpp|layout
+editor-details-none-always|is on its panel above", faces_[(size_t)face]->made() == 0);|is on its panel above", true);|plugin/Source/UiDetails.cpp|layout
+editor-routes-more-always|shows them all", hidden > 0);|shows them all", true);|plugin/Source/UiRoutes.cpp|layout

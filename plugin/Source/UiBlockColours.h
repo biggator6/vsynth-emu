@@ -14,4 +14,9 @@ std::optional<juce::Colour> colourOf(const Block& b);   // none: a kind and inde
 // The block's colour given to a component, for it and what it holds to draw in (Look::blockColour); with none, nothing
 void tint(juce::Component& c, const Block& b);
 
+// v715: a block nothing of which is heard (unheardWhy, UiBlockKinds.h; the VC-2's COSM 2) drawn faint, as d-6's
+// parameters are (research/UI_DESIGN_VC2.md, d-31): a component of it given that alpha, any other whole
+inline constexpr float kFaint = 0.4f;
+void fade(juce::Component& c, const Block& b);
+
 }

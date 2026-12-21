@@ -266,7 +266,8 @@ column's two, EXTIN's 5, VOCODER's 14), the envelopes' 130, the LFOs' 35 and eac
 None is left for a later page. As on D, a few have a second control on their own page (the faces' shared Pitch, Level,
 Coarse and Fine; Vel Sens on a panel and its envelope's tab; ANALOG's PW Env and Fat Env on the tab too); none is on
 two pages. 36 are shown dimmed (d-6): the Growl's five on both COSMs of both zones (20), Harm Formant's
-LFO and Envelope Depths (8), Wave start offset (4) and the second Wave Number (4).
+LFO and Envelope Depths (8), Wave start offset (4) and the second Wave Number (4). From v715 COSM 2's whole block is
+faint as well, wherever it is drawn (d-31).
 
 ## 4. The fit {#vc2-fit}
 
@@ -405,3 +406,12 @@ Each question is kept as it was put, its recommendation first and the alternativ
 - **d-14, the VOCODER card's display.** Decided as recommended (2026-11-22). Recommended: the engine's bands as they play (LEGACY's 10, HIRESO's 32), the
   mic's envelope in each band and the output's, which needs `Vc2Synth` to hand them out. Or a picture of the settings
   alone (the levels and the formant warp), which needs nothing from it.
+- **d-31, COSM 2, which nothing plays.** Taken (the user, 2026-12-20: "Dim it instead"), v715. rom.4's tone renders
+  OSC 2, OSC 1, their mix, COSM 1 and the TVA, never COSM 2 (`Vc2Tone::renderWhole`; HARDWARE_FIRMWARE.md,
+  {#vc2-cosm2-faint}), so nothing of COSM 2 is heard: its own 135 parameters in each zone, its two envelopes and its
+  LFO. It is drawn faint wherever the block is drawn, as d-6's parameters are: its chip on the path, its rack panel, its
+  views in the lower panel and its tiles in ENVELOPES and LFOs, with "Faint: rom.4 plays COSM 1 alone" under the lower
+  panel's list while it is selected. Each control still sets its parameter, and a session keeps them. The mode's
+  tables say it (`Blocks::Model::unheard`, UiVc2Kinds.cpp), and `Blocks::fade` draws it. Not taken: hiding it (d-6's
+  other way, host-only), which would change the path and the rack the instrument shares and leave 270 parameters with
+  no control. Left as they are: the Matrix's destinations on COSM 2, which are values in its boxes.

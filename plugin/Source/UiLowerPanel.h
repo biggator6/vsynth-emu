@@ -46,6 +46,7 @@ public:
     DetailsView& details(int block) { return *blocks_[(size_t)block].details; }
     Overview& allEnvelopes() { return allEnvelopes_; }
     Overview& allLfos() { return allLfos_; }
+    const juce::Label& why() const { return why_; }   // v715: why the selected block is faint; hidden if it isn't
 
     void paint(juce::Graphics&) override;
     void resized() override;
@@ -64,7 +65,7 @@ private:
         std::array<Column, 3> columns() const;
     };
     ViewList list_;
-    juce::Label name_;
+    juce::Label name_, why_;
     std::array<BlockViews, Blocks::kCount> blocks_;
     EnvelopesOverview allEnvelopes_;
     LfosOverview allLfos_;

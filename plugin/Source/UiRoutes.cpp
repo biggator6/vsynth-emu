@@ -87,8 +87,7 @@ void RoutesView::resized() {
         r.removeFromTop(kGap);
     }
     const int hidden = (int)rows.size() - shown;
-    more_.setText("+" + juce::String(hidden) + " more: the MODULATION page shows them all", juce::dontSendNotification);
-    more_.setVisible(hidden > 0);
+    Look::showLine(more_, "+" + juce::String(hidden) + " more: the MODULATION page shows them all", hidden > 0);
     none_.setVisible(matrix_.empty() && hidden == 0);
     const auto line = r.removeFromTop(Bar::kRowHeight).withTrimmedLeft(kDotW);
     more_.setBounds(line);

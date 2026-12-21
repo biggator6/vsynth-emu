@@ -133,8 +133,8 @@ PathBar::Chips PathBar::laidOut() const {
     Chips chips;
     for (int z = 0; z < (mode_.zoneId.isEmpty() ? 0 : kZones); ++z)
         chips.zones.push_back({ "Z" + juce::String(z + 1), {}, {}, z == zone() });
-    for (const Blocks::Block& b : mode_.path) {
-        chips.blocks.push_back({ Blocks::blockName(b), mode_.setting(state_, b), {}, true });
+    for (const Blocks::Block& b : mode_.path) {   // on: heard (v715)
+        chips.blocks.push_back({ Blocks::blockName(b), mode_.setting(state_, b), {}, Blocks::unheardWhy(b).isEmpty() });
     }
     if (mode_.vocoder != nullptr) {
         const juce::String line = mode_.vocoder(state_);
@@ -186,8 +186,12 @@ void PathBar::paint(juce::Graphics& g) {
         drawChip(g, c, c.on ? ChipColours { colour, Look::ground, Look::ground }
                             : ChipColours { Look::panel, colour, Look::label });
     }
-    for (size_t i = 0; i < chips.blocks.size(); ++i)
+    for (size_t i = 0; i < chips.blocks.size(); ++i) {   // a block nothing of which is heard faint, whole (v715)
+        const bool faint = !chips.blocks[i].on;
+        if (faint) g.beginTransparencyLayer(Blocks::kFaint);
         drawChip(g, chips.blocks[i], blockChipColours(mode_.path[i], (int)i == selected_));
+        if (faint) g.endTransparencyLayer();
+    }
     for (const auto* list : { &chips.vocoder, &chips.effects })
         for (const Chip& c : *list) drawChip(g, c, switchColours(c));
     Ui::drawText(g, kStructureLabel, structureLabel(),

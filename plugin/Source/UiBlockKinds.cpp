@@ -87,4 +87,9 @@ bool reaches(const Block& b, const juce::String& dest) {
     return false;
 }
 
+juce::String unheardWhy(const Block& b) {
+    const char* why = b.model != nullptr && b.model->unheard != nullptr ? b.model->unheard(b) : nullptr;
+    return why != nullptr ? juce::String(why) : juce::String();
+}
+
 }

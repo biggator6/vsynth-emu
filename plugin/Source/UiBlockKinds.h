@@ -43,11 +43,13 @@ struct BlockKind {
 
 // A mode's tables (v453): its kinds in Kind's order, the zone its instances' parameters are a patch's, and its Matrix
 // Controls' IDs (field 0 Source, 1 Destination 1, 2 Sens 1, 3 Destination 2, 4 Sens 2).  A Block with none is the
-// V-Synth's, made from this file's table; the VC-2's are its own (UiVc2Kinds.h), one for each zone.
+// V-Synth's, made from this file's table; the VC-2's are its own (UiVc2Kinds.h), one for each zone.  v715: why a block
+// of the mode is never heard, for each one that isn't (none: every block is)
 struct Model {
     const BlockKind* kinds;
     int zone;
     juce::String (*matrix)(int control, int field);
+    const char* (*unheard)(const Block& b) = nullptr;
 };
 inline constexpr int kMatrixSource = 0, kMatrixFields = 5;
 juce::String matrixParam(const Block& b, int control, int field);   // its mode's Matrix Control's
@@ -59,5 +61,6 @@ juce::String typeIdOf(const Block& b);                         // its Type's ID,
 int envelopesOf(const Block& b);                               // how many envelopes it has
 juce::String lfoNameOf(const Block& b);                        // "LFO 3"; empty if it has no LFO
 bool reaches(const Block& b, const juce::String& dest);        // whether a Matrix destination's name lands on it
+juce::String unheardWhy(const Block& b);                       // v715: why nothing of it is heard; empty if it is
 
 }

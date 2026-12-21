@@ -50,6 +50,11 @@ void showText(juce::Label& l, const juce::String& words, juce::Colour colour) {
     l.setColour(juce::Label::textColourId, colour);
 }
 
+void showLine(juce::Label& l, const juce::String& words, bool shown) {
+    l.setText(words, juce::dontSendNotification);
+    l.setVisible(shown);
+}
+
 namespace {
 
 // A knob's circle: its centre, radius and the width its arcs are drawn

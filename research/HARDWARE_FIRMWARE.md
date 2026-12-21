@@ -1546,6 +1546,38 @@ stage time (+0x6c) and the onset level (+0x58).
 - the TVA's level, pan and LFO terms (the plugin uses level 1, centre pan,
   no LFO; velocity stays a linear gain). (Done in v114.)
 
+### The VC-2's COSM 2 drawn faint (2026-12-20, v715) {#vc2-cosm2-faint}
+
+**The ask** (the user, 2026-12-20): "if cosm2 does nothing in VC2 - how difficult would it be to just hide it in the
+editor?", then, offered hiding or dimming, "Dim it instead". research/UI_DESIGN_VC2.md, d-31.
+
+**Why nothing of it is heard.** rom.4's tone's render (`Vc2Tone::renderWhole`, the tone class's +0x18) runs OSC 2,
+OSC 1, their mix, COSM 1 and the TVA, and nothing else: no call reaches COSM 2's render. The port matches rom.4 at 0
+different in `xt_vc2tone` and `xt_vc2synth`. rom.4 still sets COSM 2 up on every note (its pool, its converter, its two
+envelopes and its LFO), so its parameters are read and do nothing heard. v713 found it ({#vc2-edit-message}, "Found
+on the way"). It hasn't been heard on the user's XT.
+
+**The change** (the editor alone, no sound):
+- `Blocks::Model` (UiBlockKinds.h) gives a mode's reason a block is never heard, and `Blocks::unheardWhy` reads it.
+  The V-Synth's has none. The VC-2's (UiVc2Kinds.cpp, both zones) names COSM 2.
+- `Blocks::fade` (UiBlockColours.cpp, beside `tint`) gives a component of such a block d-6's alpha, 0.4. The VC-2's
+  rack fades COSM 2's panel; the lower panel fades its envelopes, LFO, routes and DETAILS; ENVELOPES and LFOs fade
+  its tiles and their names. The path draws its chip in a layer at that alpha, selected or not.
+- The lower panel says why under its list while the block is selected: "Faint: rom.4 plays COSM 1 alone", one line,
+  as the layout check measures a label.
+- `Look::showLine` sets a label's line and shows or hides it. The template law refused a third copy of that set-up by
+  hand, so DETAILS' and the routes' lines take it too, with no change to what they show.
+- Every control is still its parameter's, so a host's automation and a session reach COSM 2 as before.
+
+**The check:** `VSynthEmuEditorTest`'s new part (EditorUnheardTest.cpp), in both modes and both of the VC-2's zones.
+Each block's chip on the path, read back from a snapshot (its stripe's alpha), and its rack panel, lower-panel views,
+overview tiles and their names, by the alpha down to the drawing. The line is shown, placed and a child of the lower
+panel while COSM 2 is selected, and not otherwise. Red before the change (20 of 8599 checks failed, all COSM 2's), then
+8671/8671. A first wording in three lines failed the layout check, which reads a label as one line.
+
+**Plants:** 21 new in `panel_muts.txt` (`editor-unheard-`, `editor-showline-`, and DETAILS' and the routes' lines always
+shown), with the 35 already planted in the files the change touches, by `mutate_panel.py` by name.
+
 ### The VC-2's clock on the host's transport (2026-12-20, v714) {#vc2-host-clock}
 
 The rest of the user's "tempo/clock should default to host, not internal" (v711): the VC-2's clock takes clocks from

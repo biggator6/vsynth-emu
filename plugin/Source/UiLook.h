@@ -49,6 +49,8 @@ void setTextLook(juce::Label& l, const juce::Font& font, juce::Colour colour,
 
 // A label's text now, in the colour that says what it means (a state: ready or not, a name or none)
 void showText(juce::Label& l, const juce::String& words, juce::Colour colour);
+// A label's line set, and the label shown or hidden (v715: DETAILS', the routes' and the lower panel's)
+void showLine(juce::Label& l, const juce::String& words, bool shown);
 
 // A block's own colour (v658, UiBlockColours.h), set on the component that holds the block's controls (a rack panel,
 // a block's views in the lower panel): what it holds draws in it where it drew the accent

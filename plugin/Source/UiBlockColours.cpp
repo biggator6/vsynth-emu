@@ -1,5 +1,6 @@
 // Each block's own colour (UiBlockColours.h; v658)
 #include "UiBlockColours.h"
+#include "UiBlockKinds.h"
 #include "UiLook.h"
 #include <array>
 
@@ -29,6 +30,10 @@ std::optional<juce::Colour> colourOf(const Block& b) {
 
 void tint(juce::Component& c, const Block& b) {
     if (const auto colour = colourOf(b)) c.setColour(Look::blockColourId, *colour);
+}
+
+void fade(juce::Component& c, const Block& b) {
+    c.setAlpha(unheardWhy(b).isEmpty() ? 1.0f : kFaint);
 }
 
 }

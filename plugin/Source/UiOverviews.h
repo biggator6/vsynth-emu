@@ -12,15 +12,16 @@ public:
     std::function<void(int block, int env)> onPick;   // a block's index in Blocks::kPath, and its envelope's
     int tiles() const { return (int)tiles_.size(); }
     juce::Component& drawing(int tile) { return *tiles_[(size_t)tile].drawing; }
+    const juce::Label& name(int tile) const { return *tiles_[(size_t)tile].name; }
     int blockOf(int tile) const { return tiles_[(size_t)tile].block; }
     int envOf(int tile) const { return tiles_[(size_t)tile].env; }
     void resized() override;
 
 protected:
     explicit Overview(int perRow) : perRow_(perRow) {}
-    // A tile: its drawing, which calls back when clicked, and its name
+    // A tile: its drawing, which calls back when clicked, and its name, both faint where nothing of `b` is heard (v715)
     void add(std::unique_ptr<juce::Component> drawing, std::function<void()>& clicked, const juce::String& name,
-             int block, int env);
+             const Blocks::Block& b, int block, int env);
 
 private:
     struct Tile {

@@ -5019,3 +5019,11 @@ Round-2 recordings.  First build-out after that: real-time granular port
   v712 gave the host's tempo in the instrument, has it in the VC-2 too.
 - Some of the source edits had gone in by script, past the laws the editing tools check. Running those laws over
   every changed file found two to fix, and splitting the tone check's tally out of XtToneCheck.cpp settled the second.
+- The user, after v714 landed by a fast-forward ("Skip the plants, land it now": the whole tone list had already passed,
+  1200 caught): could COSM 2 just be hidden in the VC-2? Hiding means the path and rack the instrument shares, and 270
+  parameters left with no control. Dimming follows d-6 and changes neither. On "Dim it instead": v715
+  ({#vc2-cosm2-faint}, d-31). The mode's tables say which block is never heard and why. Its chip, panel, views and
+  tiles are drawn at d-6's alpha, and a line under the lower panel's list says why.
+- The template law refused a third label set up by hand (its line set, then shown), so `Look::showLine` came first and
+  DETAILS' and the routes' lines use it. A line in three lines failed the layout check, which reads a label as one line,
+  so the line got shorter.
