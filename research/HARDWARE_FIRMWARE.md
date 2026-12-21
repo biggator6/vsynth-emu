@@ -1602,6 +1602,11 @@ releasecheck.py (selftest first, git's build id seen) on both: 0 misses; the six
 first release (the four Mac binaries x86_64 and arm64, minos 11.0; the two Windows PE32+ x86-64 DLLs); the Info.plists
 0.1.7 and AU 263; README.md, LICENSE, NOTICE.md and PLUGIN_TRUST.md as 78060e9's. Not published: the user's word.
 
+**Published** (2026-12-21, the user's "Publish it"). `gh release edit v0.1.7 --draft=false --latest` at 21:31:03 UTC:
+https://github.com/biggator6/vsynth-emu/releases/tag/v0.1.7, not a pre-release, the repository's latest (0.1.6 before
+it), the tag v0.1.7 at 78060e9 (ls-remote). Without sign-in the page and both zips answer HTTP 200 (headers only), the
+zips at their sizes (31,933,722 and 10,158,151 bytes).
+
 ### A release's build named by its version (2026-12-21, v716) {#release-build-id}
 
 **The ask** (the user, 2026-12-21): "the plugins should display the release version rather than the commit version -

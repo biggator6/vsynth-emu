@@ -5049,3 +5049,5 @@ Round-2 recordings.  First build-out after that: real-time granular port
 - "Run the release": run 50877157835; GitHub gave the macos job no runner in the first attempt (capacity), so its
   failed job ran again and went green. The draft v0.1.7's zips read clean, every plugin's build id 0.1.7, v716's own
   first check in the workflows. Not published.
+- "Publish it": v0.1.7 published at 21:31:03 UTC, the latest, tag at 78060e9; the page and both zips answer without
+  sign-in.
