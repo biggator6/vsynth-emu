@@ -1546,6 +1546,28 @@ stage time (+0x6c) and the onset level (+0x58).
 - the TVA's level, pan and LFO terms (the plugin uses level 1, centre pan,
   no LFO; velocity stays a linear gain). (Done in v114.)
 
+### Release 0.1.7 prepared (2026-12-21, v717) {#release-0-1-7}
+
+**The ask** (the user, 2026-12-21: "Full verify, push. Prepare release 0.1.7"). The published v0.1.6
+({#release-0-1-6}, tag at 79c217e) holds nothing from v711 on: Clock Source on HOST by default (v711), the Tempo box
+on the host's tempo (v712), a VC-2 edit keeping the held notes and a loaded patch's tempo reaching its clock (v713),
+the VC-2's clock on the host's transport and on it by default (v714), the VC-2's COSM 2 drawn faint (v715), a
+release's build named by its version (v716).
+
+**Now**, as v709 did for 0.1.6: `plugin/CMakeLists.txt`'s `project()` is 0.1.7, the version release.yml's first job
+requires of its input and, from v716, the build id a release's build gets; release.yml's hint for it says 0.1.7.
+Nothing else names the version (`git grep` outside the notes and records: those two lines, and v716's comments in
+BuildId.cmake and XtBuildId.h, which use 0.1.7 as their example). RELEASE_NOTES.md's "What's new in 0.1.7" says what a
+user notices from v711 to v716, in the notes' own form; release.yml gives the file to the release and to each zip's
+README.md. The number is 0.1.7 as the user gave it: no version since 0.1.6 adds a parameter or changes what a patch
+holds. Two defaults changed (the instrument's Clock Source, v711; the VC-2's, v714), and a session saved with the old
+value opens on it, as RestoreTest holds.
+
+**The check.** verify.sh --full on this commit before its push: the plugin built as 0.1.7 and installed, the bundles'
+Info.plist read. Its figures, the push and the Windows run are in the push's own record after it. release.yml not
+run, nothing published: each waits for the user's word. The notes were written here and not shown to the user before
+the push, as they were for 0.1.6.
+
 ### A release's build named by its version (2026-12-21, v716) {#release-build-id}
 
 **The ask** (the user, 2026-12-21): "the plugins should display the release version rather than the commit version -

@@ -762,6 +762,11 @@ xt_cosm's check out of XtCosm.cpp v675 (2026-12-07, on claude/v665-cleanup; the 
   (1196 planted, 0 missed, 0 errors) and vc2-mode fast-forwarded to v674 (09a5f34), the tree verify.sh passed at
   v674. The kit's hooks patched on the way, on the user's word: KWB-169 (lesson-checks, a moved line hit twice) and
   KWB-170 (code-shape, template-law, once-only: moved code cut into parts stands), workflow-bugs.md.
+Release 0.1.7 prepared v717 (2026-12-21, on vc2-mode after v716; the user's "Full verify, push. Prepare release
+  0.1.7"; HARDWARE_FIRMWARE.md {#release-0-1-7}): plugin/CMakeLists.txt's project() 0.1.7, release.yml's input hint
+  0.1.7, RELEASE_NOTES.md's "What's new in 0.1.7" (v711 to v716 as a user meets them). verify.sh --full on this
+  commit before its push; its figures, the push and the Windows run in the push's record. release.yml not run,
+  nothing published.
 A release's build named by its version v716 (2026-12-21, on vc2-mode's v715; the user's "the plugins should display
   the release version rather than the commit version - can we do this at release time?"; HARDWARE_FIRMWARE.md
   {#release-build-id}): CMakeLists.txt's VSE_RELEASE_VERSION, empty by default, goes to BuildId.cmake as RELEASE at

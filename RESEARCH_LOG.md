@@ -5039,3 +5039,6 @@ Round-2 recordings.  First build-out after that: real-time granular port
 - JUCE's VERSION needed nothing: it is `project()`'s, which a release's run already requires to be the release's.
 - releasecheck.py printed each binary's build id and checked none, so git's id in a release would have passed. It now
   holds them to the version, and its selftest plants one of each.
+- Then "Full verify, push. Prepare release 0.1.7": v717 ({#release-0-1-7}) sets the version in CMakeLists.txt and
+  release.yml and adds "What's new in 0.1.7" to RELEASE_NOTES.md, v711 to v716 as a user meets them. verify.sh
+  --full runs on it before the push.

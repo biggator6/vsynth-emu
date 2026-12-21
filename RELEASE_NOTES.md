@@ -15,6 +15,26 @@ at run time, and stay silent until they have it. I can't supply the images.
 Roland, V-Synth, VariPhrase, COSM and VC-2 are trademarks of Roland Corporation. This project isn't affiliated with
 Roland, and Roland doesn't endorse it.
 
+## What's new in 0.1.7
+
+- The instrument's Clock Source starts on HOST, so a new instance plays at the host's tempo. If the host sends no
+  tempo, the Patch Tempo sets it, as on INTERNAL. A session saved on INTERNAL still opens on INTERNAL, and loading a
+  patch doesn't change the setting.
+- On HOST, the Tempo box in the header shows the tempo the host is sending and follows it as it changes. On INTERNAL,
+  or when the host sends none, it shows the Patch Tempo as before.
+- The VC-2 follows the host's tempo too. Its Clock Source starts on MIDI, which in the plugin is the host's clock, so
+  effect and envelope times set to a note value keep time with the session, and its Tempo box shows the host's tempo.
+  A session saved on INT opens on INT. It's the one VC-2 setting whose default differs from the card's.
+- Moving a VC-2 parameter no longer cuts off the notes you're holding. The plugin used to send the whole patch again
+  on every move. Now it sends the one edit, as the XT does, and a held note stops only where it stops on the XT: on an
+  OSC's Type, Analog Waveform, Wave Number, Robot Voice Sw or Vari Sw, and on Vocoder Sw or Modulator Key Mode.
+- Loading a VC-2 patch now sets the clock to that patch's Patch Tempo. Before, the clock stayed at 120, whatever the
+  patch held.
+- The VC-2 draws COSM 2 faint wherever it appears. The card's firmware plays COSM 1 alone, so nothing on COSM 2 is
+  heard. Its controls still work, and automation and saved sessions keep their values.
+- The header shows the release's version, 0.1.7, where it used to show the commit the build came from. A build made
+  from the source still shows its commit.
+
 ## What's new in 0.1.6
 
 - The instrument has a LIBRARY page, after WAVE, that does what Roland's V-Synth Librarian did on a computer. It has
