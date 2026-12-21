@@ -48,10 +48,13 @@ jobs:
           fi
           echo "v$has, at $GITHUB_SHA"
 
-  # The same build as each push's (windows-vst3.yml), its VST3s kept as the artifact V-Synth-Emu-VST3-Windows
+  # The same build as each push's (windows-vst3.yml), its VST3s kept as the artifact V-Synth-Emu-VST3-Windows, named
+  # by the release's version (v716)
   windows:
     needs: version
     uses: ./.github/workflows/windows-vst3.yml
+    with:
+      release: ${{ inputs.version }}
 
   # Both plugins' AU and VST3, universal (Apple silicon and Intel) for macOS 11 on, installed nowhere
   # (VSE_COPY_PLUGIN off). Zipped here with ditto, which keeps the bundles' links and permissions, as an artifact's own
@@ -73,10 +76,13 @@ jobs:
           xcodebuild -version
           cmake --version
 
+      # VSE_RELEASE_VERSION (v716): the plugins' build id the release's version, as the editor's header shows it, not
+      # git's vNN sha; CMakeLists.txt refuses one that isn't project()'s
       - name: Configure
         run: >
           cmake -S plugin -B build/plugin -DCMAKE_BUILD_TYPE=Release -DVSE_COPY_PLUGIN=OFF
           "-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64" -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0
+          "-DVSE_RELEASE_VERSION=${{ inputs.version }}"
 
       # One bundle at a time, as many compiles as the runner has cores: `--parallel` with no number is a bare `make -j`
       # here, no limit, and the first run (46565998897) starved the runner (3 cores, 7 GB) until it was lost. Each

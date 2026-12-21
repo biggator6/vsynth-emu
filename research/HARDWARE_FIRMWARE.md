@@ -1546,6 +1546,50 @@ stage time (+0x6c) and the onset level (+0x58).
 - the TVA's level, pan and LFO terms (the plugin uses level 1, centre pan,
   no LFO; velocity stays a linear gain). (Done in v114.)
 
+### A release's build named by its version (2026-12-21, v716) {#release-build-id}
+
+**The ask** (the user, 2026-12-21): "the plugins should display the release version rather than the commit version -
+can we do this at release time?" Until now every build was named by git (`BuildId.cmake`, v150): the last `vNN:`
+commit's number and the short hash, so 0.1.6's plugins, built at 79c217e, say "v710 79c217e" in the editor's
+header and in their binaries (worked out from git; their zips weren't read).
+
+**The change.** `plugin/CMakeLists.txt` has a cache string `VSE_RELEASE_VERSION`, empty by default, and gives it to
+`BuildId.cmake` at every build as `RELEASE`. Given, the id is that version: "0.1.7", or "0.1.7+5f3a" if the plugin's
+source has changes not committed, the same mark a local build gets, since it isn't then the release's source. Empty,
+the id is git's as before ("v716 1a2b3c4", with "+5f3a" for changes, "unknown" with no git). Configure stops if the
+string is not `project()`'s version. release.yml passes `-DVSE_RELEASE_VERSION=<version>` to the Mac build, and to
+windows-vst3.yml as its `workflow_call` input `release`. A push's Windows build passes nothing, so it keeps git's id.
+The id still sits in the binary after "V-Synth Emu build ", so `buildid.sh --installed` reads either form. The header
+shows it with the time the id last changed, as before.
+
+**JUCE's VERSION already follows the release.** `juce_add_plugin` takes `PROJECT_VERSION` when given no `VERSION`
+(JUCEUtils.cmake, `_juce_set_property_if_not_set(${target} VERSION ${PROJECT_VERSION})`). That version goes into each
+bundle's CFBundleShortVersionString and CFBundleVersion, the AU's version and the VST3's, which is what hosts show.
+release.yml's first job refuses a run whose version isn't `project()`'s ({#release-prepared}), and releasecheck.py
+holds the bundles' versions to it. So in a release, hosts and the header now show one version. A local build carries
+`project()`'s version too (the last release's, or the next's once it's prepared), and its header tells it apart. Nothing
+there needed changing: making the hosts' version follow git would change it on every commit, and a host keeps an AU by
+its version.
+
+**releasecheck.py** holds every build id in each binary (a universal one has one a slice) to `--version`: git's id in a
+release's zip is a miss. Its `--selftest` plants a binary with git's id beside one with the version's, and passes only
+if the first is caught and the second isn't. Zips made before v716 (0.1.0 to 0.1.6) say git's id, so they miss now.
+
+**Checks:** `buildid_test.sh` 32/32, its four new cases (a release's build, one with a change, one with no git,
+and a local build after it) red first on v715's `BuildId.cmake` (3 of 32 wrong). A build here with no release: the four
+bundles and the two tests "v715 9e37697+95dd" (the change not committed yet), `buildid.sh` clean, the editor 8671/8671.
+The same folder configured with `-DVSE_RELEASE_VERSION=0.1.6`: all six "0.1.6+95dd", the bundles' versions 0.1.6 (the
+AU's 262), the editor 8671/8671, its header check finding the id whole. With 0.1.7 configure stops ("VSE_RELEASE_VERSION
+is 0.1.7, project() 0.1.6"). `releasecheck.py --selftest` sees all three plants, and fails with the new check taken out;
+on a zip of that build's Mac bundles, 4 misses, each binary's "+95dd" and nothing else; `--notes` 0 misses. Plants:
+`mutate_tone.py` and `mutate_vc2.py --changed HEAD` none; the one plant on the header's id (`editor-d-build-text`,
+UiHeader.cpp) is on a file left as it was. release.yml and windows-vst3.yml not run: they run only after a push.
+verify.sh not run (the change is the id's alone). Not pushed.
+
+**Found on the way, left:** `releasecheck.py` stops with a traceback on a zip holding AppleDouble `._` files, as a
+local `ditto` makes of copies with extended attributes; release.yml's zips have none, and a zip made with
+`--norsrc --noextattr` reads clean.
+
 ### The VC-2's COSM 2 drawn faint (2026-12-20, v715) {#vc2-cosm2-faint}
 
 **The ask** (the user, 2026-12-20): "if cosm2 does nothing in VC2 - how difficult would it be to just hide it in the

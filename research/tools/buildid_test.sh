@@ -6,7 +6,8 @@ T="$WORK/buildid_test"; rm -rf "${T:?}"; mkdir -p "$T/plugin/Source" "$T/researc
 SCRIPT="$REPO/plugin/BuildId.cmake"
 git -C "$T" init -q; git -C "$T" config user.email t@t; git -C "$T" config user.name t
 n=0; fail=0
-run() { cmake -DREPO="$1" -DOUT="$T.out" -P "$SCRIPT" || echo "(the script failed)"; sed -n 's/^#define XT_BUILD_ID "\(.*\)"$/\1/p' "$T.out"; }
+# run <checkout> [release]: RELEASE given always, empty but for a release's build, as CMakeLists.txt gives it (v716)
+run() { cmake -DREPO="$1" -DOUT="$T.out" "-DRELEASE=${2-}" -P "$SCRIPT" || echo "(the script failed)"; sed -n 's/^#define XT_BUILD_ID "\(.*\)"$/\1/p' "$T.out"; }
 say() { n=$((n+1)); [ "$2" = "$3" ] || { fail=$((fail+1)); echo "buildid_test: $1: got '$2', wanted '$3'"; }; }
 differs() { n=$((n+1)); [ "$2" != "$3" ] || { fail=$((fail+1)); echo "buildid_test: $1: both '$2'"; }; }
 sha() { git -C "$T" rev-parse --short=7 HEAD; }
@@ -32,8 +33,13 @@ say "the same edit again: the same build" "$(run "$T")" "$one"
 echo other >> "$T/plugin/Source/a.cpp"
 two=$(run "$T")
 differs "a further edit reads differently" "$one" "$two"
+release=$(run "$T" 0.1.7)
+case "$release" in "0.1.7+"????) n=$((n+1)) ;; *) say "a release's build with a source edited" "$release" "0.1.7+abcd" ;; esac
 git -C "$T" checkout -q -- plugin/Source/a.cpp
 say "the edit undone: the commit's own build" "$(run "$T")" "v7 $(sha)"
+# v716: a release's build (release.yml's VSE_RELEASE_VERSION) is its version alone, git's number and hash left out
+say "a release's build: its version" "$(run "$T" 0.1.7)" "0.1.7"
+say "and a local build again: git's" "$(run "$T")" "v7 $(sha)"
 
 echo new > "$T/plugin/Source/new.cpp"
 three=$(run "$T")
@@ -62,6 +68,7 @@ n=$((n+1)); grep -Eq '^#define XT_BUILD_TIME "[0-9]{2} [A-Z][a-z]{2} [0-9]{2}:[0
 
 none=$(mktemp -d)        # outside this checkout, or git finds it
 say "no git: still a build" "$(run "$none")" "unknown"
+say "no git: a release's build still its version" "$(run "$none" 0.1.7)" "0.1.7"
 rm -rf "${none:?}" "${T:?}.out"
 
 # buildid.sh, verify.sh's line, on this repository as a checkout: its own build's test, AU and VST3 hold it to its id,

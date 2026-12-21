@@ -48,11 +48,12 @@ Moved here as they stood from CLAUDE.md (2026-11-23, the user's "Yes, all five")
   when a ROM opens, the image's Internal.prj and Internal.vc2 byte for byte with their counts, no part left; a bank there
   written over by nothing, one taken away whole written again; the ROM... choice's 001 played and browsed in each mode,
   nothing with a patch loaded by hand or browsed. Its plants are `mutate_panel.py`'s kind `project`.
-- `buildid.sh`: the test, the AU and the VST3 this build made (v461: the effect build's AU and VST3 too, in `VSynthEmuFx_artefacts`, "V-Synth Emu VC-2" from v650, "V-Synth Emu FX" before; no Standalone from v650), the bundles in `build/plugin`'s artefacts that it installs, against this checkout's id and git (in `verify.sh`); `~/Library`'s AU and VST3 it names by whose build they are and fails on neither, as another checkout's build may install between this run's build and its check (2026-11-22). `buildid.sh --installed`: every copy found and which build it is, the way to answer "what's installed", as any checkout's build overwrites `~/Library`'s. `buildid_test.sh`: `BuildId.cmake` on a repository of its own, then `buildid.sh` on it as a checkout with planted copies: another build's in `~/Library`'s stand-in (`PLUGINS`) passes, a wrong id in its own build's fails (in `verify.sh`).
+- `buildid.sh`: the test, the AU and the VST3 this build made (v461: the effect build's AU and VST3 too, in `VSynthEmuFx_artefacts`, "V-Synth Emu VC-2" from v650, "V-Synth Emu FX" before; no Standalone from v650), the bundles in `build/plugin`'s artefacts that it installs, against this checkout's id and git (in `verify.sh`); `~/Library`'s AU and VST3 it names by whose build they are and fails on neither, as another checkout's build may install between this run's build and its check (2026-11-22). `buildid.sh --installed`: every copy found and which build it is, the way to answer "what's installed", as any checkout's build overwrites `~/Library`'s. `buildid_test.sh`: `BuildId.cmake` on a repository of its own (v716: and as a release's build, its version alone, with a change marked, with no git), then `buildid.sh` on it as a checkout with planted copies: another build's in `~/Library`'s stand-in (`PLUGINS`) passes, a wrong id in its own build's fails (in `verify.sh`).
 - `.github/workflows/windows-vst3.yml` (v494; not in `research/tools/`, as GitHub reads it from `.github/`): the
   Windows VST3s and the test programs built on GitHub's Windows runner with clang-cl (`VSynthEmuVerify`), kept as
   two artifacts for 14 days; on a push to master that changes `plugin/`, JUCE or itself, and by hand. It reads no
   firmware and runs no test (BUILD_WINDOWS.md, "Built on GitHub"). A failed run's log: `gh run view <id> --log-failed`.
+  v716: its `workflow_call` input `release`, release.yml's version, configures `VSE_RELEASE_VERSION`; a push's has none.
   Its last step lists each file kept, its size first (v498: a table cut the sizes at the console's width). An
   artifact's DLL reads on the Mac with `xcrun llvm-objdump -p` (exports, imports) and `xcrun llvm-size -A`. From
   v651 release.yml calls it too (`workflow_call`), its concurrency group by the caller's name.
@@ -61,14 +62,16 @@ Moved here as they stood from CLAUDE.md (2026-11-23, the user's "Yes, all five")
   release with its tag), windows-vst3.yml's build, the four Mac bundles universal for macOS 11 on (macos-15, installed
   nowhere), each platform's zip with RELEASE_NOTES.md as README.md, LICENSE, NOTICE.md and PLUGIN_TRUST.md, and a draft
   release v<version> at the run's commit with RELEASE_NOTES.md as its text. Publishing it is by hand on GitHub. No
-  firmware is read or zipped.
+  firmware is read or zipped. v716: both platforms configured with `-DVSE_RELEASE_VERSION=<version>`, so the plugins'
+  build id, the editor's header's, is the version (HARDWARE_FIRMWARE.md {#release-build-id}).
 - `releasecheck.py <zip>... --version V --rev REV` (v656; HARDWARE_FIRMWARE.md {#release-0-1-1}): a draft's zips
   (`gh release download` into a fresh folder) read in memory, nothing run or unpacked: their files; none named or sized
   as a firmware file; none of 400 windows of 48 varied bytes from each of rom.2, rom.4 and the disk image; none of the
   firmware's strings, each found first in a firmware file (the unpacked ones and the update's packed V-SynthXT.rom,
   whose section names are only there); the Mac binaries' slices and minimum macOS, the Windows ones' PE kind; each
-  binary's build id; Info.plist's, the AU's and moduleinfo.json's versions against V; the documents byte for byte
-  REV's. `--selftest` plants a window and a string and must see both. 0.1.0's zips were read the same way by hand.
+  binary's build id, which must be V (v716; every one a universal binary holds); Info.plist's, the AU's and
+  moduleinfo.json's versions against V; the documents byte for byte REV's. `--selftest` plants a window, a string and
+  a binary with git's id and must see all three, and must pass a binary with V's. 0.1.0's zips were read the same way by hand.
   `--notes FILE...` (v698, {#notes-firmware-check}; in verify.sh, every run): the release notes read for the firmware
   as each zip's README.md is (`Finder`, the zips' own per-file checks), before any zip is made; each of the strings
   planted in a text first and each must be seen, else exit 1; a miss is exit 1.

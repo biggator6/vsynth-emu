@@ -5027,3 +5027,15 @@ Round-2 recordings.  First build-out after that: real-time granular port
 - The template law refused a third label set up by hand (its line set, then shown), so `Look::showLine` came first and
   DETAILS' and the routes' lines use it. A line in three lines failed the layout check, which reads a label as one line,
   so the line got shorter.
+
+### Session 48 (2026-12-21) — a release's build named by its version; v716
+
+- The user: "the plugins should display the release version rather than the commit version - can we do this at
+  release time?" The build id was git's alone (`BuildId.cmake`), so a release's plugins said "v710 79c217e" where a
+  user looks for 0.1.6. A local build has to keep git's id, which is how `buildid.sh --installed` tells copies apart.
+- The tag is made only after the builds, by the draft's job, so it can't name them. The version release.yml is given
+  is there from the start, and its first job already holds it to `project()`'s. It now goes to CMake as
+  `VSE_RELEASE_VERSION`, and configure refuses one that differs, so the header and the hosts can't show two versions.
+- JUCE's VERSION needed nothing: it is `project()`'s, which a release's run already requires to be the release's.
+- releasecheck.py printed each binary's build id and checked none, so git's id in a release would have passed. It now
+  holds them to the version, and its selftest plants one of each.

@@ -5,10 +5,11 @@ A release's zips read in memory, nothing in them run or unpacked to disk: what e
 as a firmware file, a wave or a patch; none of 400 windows of 48 varied bytes from each of rom.2, rom.4 and the disk
 image in any member; none of the firmware's own strings, each first found in a firmware file (rom.0 to rom.4 and the
 disk image unpacked, in DIR, and the update's packed V-SynthXT.rom, in the update's folder), so the search can fail;
-the Mac binaries' architectures and minimum macOS, the Windows ones' machine; each binary's build id; the bundles'
-versions (Info.plist, the AU's version, moduleinfo.json) against V; the documents byte for byte REV's, README.md its
-RELEASE_NOTES.md. One line each; exit 1 on any miss. --selftest plants a window and a string in a zip made in memory
-and must see both. Written for 0.1.1 from how 0.1.0's zips were read by hand (HARDWARE_FIRMWARE.md
+the Mac binaries' architectures and minimum macOS, the Windows ones' machine; each binary's build id, which must be V
+(v716: a release's build is named by its version, not git's vNN sha); the bundles' versions (Info.plist, the AU's
+version, moduleinfo.json) against V; the documents byte for byte REV's, README.md its
+RELEASE_NOTES.md. One line each; exit 1 on any miss. --selftest plants a window, a string and a binary with git's
+build id in a zip made in memory and must see all three, and must pass a binary with the version's. Written for 0.1.1 from how 0.1.0's zips were read by hand (HARDWARE_FIRMWARE.md
 {#release-prepared}). --notes (v698, {#notes-firmware-check}): the given files, the release notes, read for the
 firmware as each zip's README.md is, before any zip is made, each string planted first; verify.sh runs it.
 """
@@ -145,6 +146,11 @@ def versions_of(name: str, data: bytes) -> list[str]:
     return []
 
 
+def build_ids(data: bytes) -> set[str]:
+    """Every build id a binary holds: a universal one holds one a slice"""
+    return {b.decode(errors="replace") for b in BUILD_ID.findall(data)}
+
+
 def binary_line(name: str, data: bytes) -> str | None:
     """A bundle's binary: what it's built for and its build id"""
     if "/Contents/MacOS/" in name:
@@ -153,8 +159,7 @@ def binary_line(name: str, data: bytes) -> str | None:
         kind = pe_kind(data)
     else:
         return None
-    bid = BUILD_ID.search(data)
-    return f"{kind}; build {bid.group(1).decode() if bid else 'none'}"
+    return f"{kind}; build {', '.join(sorted(build_ids(data))) or 'none'}"
 
 
 def read_zip(name: str, source: Path | IO[bytes], version: str, rev: str | None, finder: Finder,
@@ -175,6 +180,8 @@ def read_zip(name: str, source: Path | IO[bytes], version: str, rev: str | None,
                 miss(found)
             if line := binary_line(m.filename, data):
                 print(f"  {short}: {line}")
+                if build_ids(data) != {version}:   # v716: the release's version, as its header shows
+                    miss(f"{short}'s build id is {', '.join(sorted(build_ids(data))) or 'none'}, not {version}")
             if vs := versions_of(m.filename, data):
                 print(f"  {short}: version {', '.join(vs)}")
                 for v in vs:
@@ -189,19 +196,26 @@ def read_zip(name: str, source: Path | IO[bytes], version: str, rev: str | None,
 
 
 def selftest(images: dict[str, bytes]) -> int:
-    """A zip made in memory with one window of the first image and one of the strings: both must be seen"""
+    """A zip made in memory with one window of the first image, one of the strings and a binary named by git (v716):
+    all three must be seen, and a binary named by the version passed"""
     planted = sorted(windows_of(next(iter(images.values())), 0))[0]
     buf = io.BytesIO()
+    binary = b"MZ" + b"\0" * 62 + b"V-Synth Emu build %s\0"
     with zipfile.ZipFile(buf, "w") as z:
         z.writestr("x/a.txt", b"\x01" * 1001 + planted + b"\x02" * 999)
         z.writestr("x/b.txt", b"..." + STRINGS[0] + b"...")
+        z.writestr("x/Git.vst3/Contents/x86_64-win/Git.vst3", binary % b"v716 9e37697")
+        z.writestr("x/Release.vst3/Contents/x86_64-win/Release.vst3", binary % b"0.0.1")
     misses: list[str] = []
     read_zip("selftest.zip", io.BytesIO(buf.getvalue()), "0.0.1", None, Finder(images, set()), misses)
     window = any("windows" in m for m in misses)
     string = any("string" in m for m in misses)
+    builds = [m for m in misses if "build id" in m]
+    build = len(builds) == 1 and "Git.vst3" in builds[0]
+    ids = "seen, and the version's passed" if build else "NOT seen alone"
     print(f"selftest: the planted window {'seen' if window else 'NOT seen'}, "
-          f"the string {'seen' if string else 'NOT seen'}")
-    return 0 if window and string else 1
+          f"the string {'seen' if string else 'NOT seen'}, git's build id {ids}")
+    return 0 if window and string and build else 1
 
 
 def read_notes(paths: list[Path], finder: Finder) -> int:

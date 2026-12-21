@@ -245,9 +245,15 @@ include(MidiSources.cmake)    # the plugin's MIDI ahead of the firmware's (v462)
 
 # ─── Which build this is ─────────────────────────────────────────────────────
 # Worked out at every build, not at configure, so it can't go stale.  It rewrites the file only when the id changes.
+# v716: a release's build (release.yml) is named by its version, the one project() gives the hosts, not git's vNN sha
+set(VSE_RELEASE_VERSION "" CACHE STRING "A release's version, its build id (release.yml); empty: git's vNN sha")
+if(NOT VSE_RELEASE_VERSION STREQUAL "" AND NOT VSE_RELEASE_VERSION STREQUAL PROJECT_VERSION)
+    message(FATAL_ERROR "VSE_RELEASE_VERSION is ${VSE_RELEASE_VERSION}, project() ${PROJECT_VERSION}: one release, one version")
+endif()
 set(XT_BUILD_ID_H "${CMAKE_CURRENT_BINARY_DIR}/generated/XtBuildIdGenerated.h")
 add_custom_target(VSynthEmuBuildId
-    COMMAND "${CMAKE_COMMAND}" "-DREPO=${CMAKE_CURRENT_SOURCE_DIR}/.." "-DOUT=${XT_BUILD_ID_H}" -P "${CMAKE_CURRENT_SOURCE_DIR}/BuildId.cmake"
+    COMMAND "${CMAKE_COMMAND}" "-DREPO=${CMAKE_CURRENT_SOURCE_DIR}/.." "-DOUT=${XT_BUILD_ID_H}"
+            "-DRELEASE=${VSE_RELEASE_VERSION}" -P "${CMAKE_CURRENT_SOURCE_DIR}/BuildId.cmake"
     BYPRODUCTS "${XT_BUILD_ID_H}"
     VERBATIM)
 set_source_files_properties(Source/XtBuildId.cpp PROPERTIES INCLUDE_DIRECTORIES "${CMAKE_CURRENT_BINARY_DIR}/generated")

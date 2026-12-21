@@ -762,6 +762,19 @@ xt_cosm's check out of XtCosm.cpp v675 (2026-12-07, on claude/v665-cleanup; the 
   (1196 planted, 0 missed, 0 errors) and vc2-mode fast-forwarded to v674 (09a5f34), the tree verify.sh passed at
   v674. The kit's hooks patched on the way, on the user's word: KWB-169 (lesson-checks, a moved line hit twice) and
   KWB-170 (code-shape, template-law, once-only: moved code cut into parts stands), workflow-bugs.md.
+A release's build named by its version v716 (2026-12-21, on vc2-mode's v715; the user's "the plugins should display
+  the release version rather than the commit version - can we do this at release time?"; HARDWARE_FIRMWARE.md
+  {#release-build-id}): CMakeLists.txt's VSE_RELEASE_VERSION, empty by default, goes to BuildId.cmake as RELEASE at
+  every build; given, the build id is the version ("0.1.7", "+5f3a" with changes not committed), and configure stops if
+  it isn't project()'s. release.yml passes it to the Mac build and to windows-vst3.yml (its workflow_call input
+  release); a push's Windows build and every local build keep git's "vNN sha". JUCE's VERSION is project()'s already,
+  so a release's hosts and header now say one version. releasecheck.py holds each binary's build ids to --version, its
+  selftest planting git's id beside the version's. Checks: buildid_test.sh 32/32, the new
+  cases red first on v715's script (3 of 32); built here with no release: every bundle and test "v715 9e37697+95dd",
+  buildid.sh clean, the editor 8671/8671; with -DVSE_RELEASE_VERSION=0.1.6: all six "0.1.6+95dd" (uncommitted), the
+  editor 8671/8671; 0.1.7 stops configure; releasecheck --selftest all three seen (fails without the check), on a zip
+  of that build 4 misses, the four "+95dd", nothing else. Plants: tone and VC-2 --changed none. verify.sh not run. Not
+  pushed.
 The VC-2's COSM 2 drawn faint v715 (2026-12-20, branch claude/cool-montalcini-e6d8c2 on vc2-mode's v714; the user's
   "how difficult would it be to just hide it" and "Dim it instead"; HARDWARE_FIRMWARE.md {#vc2-cosm2-faint};
   UI_DESIGN_VC2.md d-31): rom.4's tone renders COSM 1 alone, so nothing of COSM 2 is heard. Its chip on the path, its
