@@ -5042,3 +5042,7 @@ Round-2 recordings.  First build-out after that: real-time granular port
 - Then "Full verify, push. Prepare release 0.1.7": v717 ({#release-0-1-7}) sets the version in CMakeLists.txt and
   release.yml and adds "What's new in 0.1.7" to RELEASE_NOTES.md, v711 to v716 as a user meets them. verify.sh
   --full runs on it before the push.
+- verify.sh --full on v717 failed on one Windows include (std::move without <utility> in Vc2PatchSave.cpp), fixed in
+  v718; a first run in the worktree had no analysis/projects and no JUCE, so the run that counts is the main
+  checkout's. verify.sh --full on v718 clean, then the push: GitHub's master e87955b..78060e9; Windows run 50864277155
+  succeeded. release.yml not run, 0.1.7 not published.

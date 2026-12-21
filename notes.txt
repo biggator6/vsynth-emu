@@ -762,6 +762,10 @@ xt_cosm's check out of XtCosm.cpp v675 (2026-12-07, on claude/v665-cleanup; the 
   (1196 planted, 0 missed, 0 errors) and vc2-mode fast-forwarded to v674 (09a5f34), the tree verify.sh passed at
   v674. The kit's hooks patched on the way, on the user's word: KWB-169 (lesson-checks, a moved line hit twice) and
   KWB-170 (code-shape, template-law, once-only: moved code cut into parts stands), workflow-bugs.md.
+The push of v713 to v718 (2026-12-21, the user's "Full verify, push. Prepare release 0.1.7"; HARDWARE_FIRMWARE.md
+  {#release-0-1-7}, "The push"): verify.sh --full on v718 (78060e9) clean, auval 767 and 1333, the installed bundles
+  0.1.7; git push origin 78060e97:refs/heads/master, GitHub's master e87955b..78060e9, a fast-forward; local master and
+  vc2-mode 78060e9; Windows run 50864277155 succeeded. release.yml not run, nothing published.
 The Windows include verify.sh --full found v718 (2026-12-21, on vc2-mode after v717, before the push of "Full verify,
   push. Prepare release 0.1.7"; HARDWARE_FIRMWARE.md {#win-includes-vc2save}): <utility> in Vc2PatchSave.cpp, which
   used std::move with <memory> alone; winincludes.py's one miss on v717. A run in a worktree with no analysis/projects

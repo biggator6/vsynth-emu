@@ -1579,8 +1579,17 @@ value opens on it, as RestoreTest holds.
 
 **The check.** verify.sh --full on this commit before its push: the plugin built as 0.1.7 and installed, the bundles'
 Info.plist read. Its figures, the push and the Windows run are in the push's own record after it. release.yml not
-run, nothing published: each waits for the user's word. The notes were written here and not shown to the user before
-the push, as they were for 0.1.6.
+run, nothing published: each waits for the user's word. The user read the notes before the push ("show me the 0.1.7
+release notes", then "proceed"), as they did 0.1.6's.
+
+**The push** (2026-12-21). verify.sh --full on v717 in the main checkout failed on winincludes.py alone, fixed in v718
+({#win-includes-vc2save}). verify.sh --full on v718 (78060e9) clean: fcheck as baseline (779 checks, 194 of 194
+sections run); A/B 4/4 identical; every plugintest bit-identical; windows iterators 487/487 and includes 880/880, each
+plant refused; the editor 8671/8671; patch apply 0 failed; project 121/121; vc2play 187/187; midi 62/62; release
+notes 0 misses; auval 767 and 1333. The four installed bundles are this build's, v718 78060e9, CFBundleShortVersionString
+0.1.7. `git push origin 78060e97:refs/heads/master`: GitHub's master e87955b..78060e9, a fast-forward of 9 commits
+(v713 to v718); local master and vc2-mode 78060e9. Windows run 50864277155 succeeded in 21 minutes. release.yml not
+run, 0.1.7 not published: each waits for the user's word.
 
 ### A release's build named by its version (2026-12-21, v716) {#release-build-id}
 
