@@ -5051,3 +5051,8 @@ Round-2 recordings.  First build-out after that: real-time granular port
   first check in the workflows. Not published.
 - "Publish it": v0.1.7 published at 21:31:03 UTC, the latest, tag at 78060e9; the page and both zips answer without
   sign-in.
+
+### Session 49 (2026-12-22) — the window's size, and skins; v719, v720
+
+- The user asked what resizing and skins would take, then "Resize, then skins". v719 ({#window-size}): the window from
+  75% to 200%, a View menu, the size kept for every project.

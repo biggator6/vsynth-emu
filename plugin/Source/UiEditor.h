@@ -40,6 +40,9 @@ public:
     // the user's choice); kept in the session's state, so the editor opens as it was left
     void showKeyboard(bool shown);
     bool keyboardShown() const { return footer_.isVisible(); }
+    // The window at a scale of the drawing (v719), and an item of the View menu done
+    void setScale(float scale);
+    void chooseView(int item);
     static constexpr const char* kKeyboardShown = "keyboardShown";   // the state's property
     // The mode, the processor's (v499): its pages under the page bar, the header's and the footer's for it
     PluginMode mode() const { return mode_; }
@@ -67,7 +70,9 @@ private:
     std::unique_ptr<Vc2SynthPage> vc2Synth_;
     std::array<std::unique_ptr<juce::Component>, Blocks::kVc2Pages.size()> vc2Pages_;
     const PluginMode mode_;
+    float opened_ = 1.0f;   // v719: the scale it opened at, kept for every project as it closes if it has moved
     juce::Rectangle<int> pageArea() const;
+    void showViewMenu();
     void makeVsynth();
     void makeVc2();
     void timerCallback() override;

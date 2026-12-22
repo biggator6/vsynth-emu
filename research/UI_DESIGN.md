@@ -13,13 +13,16 @@ only description of it; the tabbed editor's files went (UI step 5).
 
 ### The window
 
-Drawn at 1200 × 750 and scaled whole, from 0.8 (960 × 600, the tabbed editor's smallest) to 1.2 (1440 × 900), the aspect
-kept. Top to bottom, in the drawing's own units:
+Drawn at 1200 × 750 and scaled whole, from 0.75 (900 × 563) to 2 (2400 × 1500; v719, the user's "Resize, then skins",
+2026-12-22; 0.8 to 1.2 before), the aspect kept. The size is kept for every project and both plugin formats, in the
+plugin's settings, as an editor resized is closed; the next opens at it, or at the largest that fits the screen the
+mouse is on. The page bar's View button opens a menu of 75, 100, 125, 150, 175 and 200%, the window's own ticked, those
+larger than the screen greyed; the window's corner still drags to any size between. Top to bottom, in the drawing's own units:
 
 | Region | y | Height | Holds |
 |---|---|---|---|
 | Header | 0 | 48 | the wordmark and the build under it; the mode's name, V-SYNTH or VC-2, the build's (v499: the instrument the V-Synth, the effect build the VC-2; from v453 to v498 a switch of the two); the patch box (the patch's name, under it in the warning colour what the patch asks for that isn't here, else its project and where in it; ◀ ▶ and a menu of the project's patches; Browse… to load a patch or a project, v601; Save…, v602: "The patch box"); the tempo played (the Patch Tempo, or with Clock on HOST the host's, v712); the Effects switch; the ROM's state and the ROM… button |
-| Page bar | 48 | 34 | SYNTH, MODULATION, FX, PLAY, ZONES; a line saying what a click on a block does; the Keyboard switch at its right end (v201); left of it, the V-Synth mode's, the panel's zone (v684, `UiZoneSelector`): ‹ ZONE 03 › (120 wide) in the zone's colour, as the XT shows its zone at its screen's top right and SHIFT + cursor moves it; an arrow asks for the zone before or after (none past zone 1 or zone 16), and while a switch would be refused (a wave encoding) both arrows are off, the zone greyed and the reason their tooltip |
+| Page bar | 48 | 34 | SYNTH, MODULATION, FX, PLAY, ZONES; a line saying what a click on a block does; the Keyboard switch at its right end (v201); the View button left of what follows (v719); left of the switch, the V-Synth mode's, the panel's zone (v684, `UiZoneSelector`): ‹ ZONE 03 › (120 wide) in the zone's colour, as the XT shows its zone at its screen's top right and SHIFT + cursor moves it; an arrow asks for the zone before or after (none past zone 1 or zone 16), and while a switch would be refused (a wave encoding) both arrows are off, the zone greyed and the reason their tooltip |
 | Signal path | 82 | 52 | OSC 1, OSC 2, MOD, COSM 1, COSM 2, AMP as blocks to click, the selected one filled with the accent; MFX, CHORUS, REVERB with ON or OFF (a click opens its FX page); the Structure box, and left of its label the Structure's flow (v695: the Type's routing as the XT's own screen draws it, OSC 1's line above OSC 2's joined into MOD, a box a block in its colour; the V-Synth's alone) |
 | Rack | 134 | 304 | 12 in from each side, 8 between: the Time Trip column (184 wide), OSC 1 and OSC 2 (310 each), and a column of COSM 1 (116 high), COSM 2 (116) and AMP (the rest) |
 | Lower panel | 438 | 272 | the list (148 wide): SELECTED, DETAILS, ENVELOPES, LFOs; then the chosen view |

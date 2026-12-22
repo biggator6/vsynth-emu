@@ -46,6 +46,7 @@ vse_add_test(VSynthEmuEditorTest Tests/EditorTest.cpp Tests/EditorRackTest.cpp T
              Tests/EditorStructureFlowTest.cpp   # the Structure's flow beside its box (v695)
              Tests/EditorLibraryTest.cpp Tests/EditorLibraryEditTest.cpp   # the LIBRARY page (v611), its edits (v612)
              Tests/EditorLibraryFileTest.cpp   # its project's actions (v613)
+             Tests/EditorViewTest.cpp   # the window's size and the View menu (v719)
              Tests/EditorUnheardTest.cpp)   # a block nothing of which is heard, faint (v715)
 # The outside input from the plugin's input bus to the EXT IN OSC (v207): the feed alone at each rate, the processor
 # against XtSynth given the input by the law, the Effects off and on

@@ -251,6 +251,7 @@ int editorTest(const juce::File& rom, const juce::File& work, const juce::String
     liveChecks(l, ed, p, check);   // before any wave is loaded: the edits as made with nothing playing
     wavePageAll(ed, p, rom, work, check);
     keyChecks(l, ed, p, check);
+    viewChecks(l, ed, p, check);   // v719
     padChecks(l, ed, p, check);
     patternChecks(l, ed, p, check);
     learnChecks(l, ed, p, check);

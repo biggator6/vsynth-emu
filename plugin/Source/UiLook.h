@@ -29,7 +29,7 @@ inline const Ui::Palette cards { ground, panel, edge, label, text, field, accent
 
 // The drawing's own size, scaled whole between these (UI_DESIGN.md, "The window")
 inline constexpr int width = 1200, height = 750;
-inline constexpr float minScale = 0.8f, maxScale = 1.2f;
+inline constexpr float minScale = 0.75f, maxScale = 2.0f;   // v719; 0.8 to 1.2 before
 // The regions, top to bottom, and the rack's and lower panel's insets
 inline constexpr int headerH = 48, pageBarH = 34, pathH = 52, rackH = 304, lowerH = 272, footerH = 40;
 inline constexpr int inset = 12, gap = 8, radius = 8;

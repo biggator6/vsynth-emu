@@ -1093,3 +1093,15 @@ editor-showline-shown|    l.setVisible(shown);|    l.setVisible(true);|plugin/So
 editor-showline-text|    l.setText(words, juce::dontSendNotification);\n    l.setVisible(shown);|    l.setVisible(shown);|plugin/Source/UiLook.cpp|layout
 editor-details-none-always|is on its panel above", faces_[(size_t)face]->made() == 0);|is on its panel above", true);|plugin/Source/UiDetails.cpp|layout
 editor-routes-more-always|shows them all", hidden > 0);|shows them all", true);|plugin/Source/UiRoutes.cpp|layout
+# The window's size and the View menu (v719), by EditorViewTest.cpp
+editor-view-fold-height|    setSize(juce::roundToInt(Look::width * s), juce::roundToInt((float)drawing_.getHeight() * s));|    setSize(juce::roundToInt(Look::width * s), juce::roundToInt((float)Look::height * s));|plugin/Source/UiEditorView.cpp|layout
+editor-view-choice-lost|    if (const auto s = ViewMenu::sizeAsked(item)) setScale(*s);|    ;|plugin/Source/UiEditorView.cpp|layout
+editor-view-not-kept|    if (!juce::approximatelyEqual(scale(), opened_)) WindowSize::keep(scale());|    ;|plugin/Source/UiEditor.cpp|layout
+editor-view-kept-always|    if (!juce::approximatelyEqual(scale(), opened_)) WindowSize::keep(scale());|    WindowSize::keep(scale());|plugin/Source/UiEditor.cpp|layout
+editor-view-kept-unread|WindowSize::fitting(WindowSize::kept(), |WindowSize::fitting(1.0f, |plugin/Source/UiEditor.cpp|layout
+editor-view-kept-unlimited|    return juce::jlimit(Look::minScale, Look::maxScale, (float)was);|    return (float)was;|plugin/Source/UiWindowSize.cpp|layout
+editor-view-fit-across|juce::jmin(scale, across, down)|juce::jmin(scale, down)|plugin/Source/UiWindowSize.cpp|layout
+editor-view-fit-down|juce::jmin(scale, across, down)|juce::jmin(scale, across)|plugin/Source/UiWindowSize.cpp|layout
+editor-view-grey-none|at <= largest + kNear|true|plugin/Source/UiViewMenu.cpp|layout
+editor-view-tick-none|std::abs(at - scale) < kNear|false|plugin/Source/UiViewMenu.cpp|layout
+editor-view-button-hidden|    addAndMakeVisible(view_);|    addChildComponent(view_);|plugin/Source/UiPageBar.cpp|layout

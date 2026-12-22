@@ -94,6 +94,8 @@ target_sources(VSynthEmu PRIVATE
     Source/UiPatchBox.cpp
     Source/UiPatchSave.cpp
     Source/UiPageBar.cpp
+    Source/UiViewMenu.cpp           # v719: the View menu, the window's sizes
+    Source/UiWindowSize.cpp
     Source/UiZoneSelector.cpp       # v684: the panel's zone at the page bar's right end
     Source/UiTypedValue.cpp         # v686: a bar's value typed
     Source/UiStartKnobs.cpp         # v688: the WAVE page's Start Offset, coarse and fine
@@ -104,6 +106,7 @@ target_sources(VSynthEmu PRIVATE
     Source/UiPath.cpp
     Source/UiFooter.cpp
     Source/UiEditor.cpp
+    Source/UiEditorView.cpp         # v719: its size and the View menu
     Source/UiControls.cpp
     Source/UiFacedPanel.cpp
     Source/UiOscPanel.cpp

@@ -1560,6 +1560,25 @@ A first run in this session's worktree is not the record: the worktree had no `a
 the sections and plugintests that read the projects' waves, and winincludes.py, could not run there. verify.sh --full
 runs in the main checkout, which has both.
 
+### The window from 75% to 200%, its size kept (2026-12-22, v719) {#window-size}
+
+**The ask** (the user, 2026-12-22: "investigate the effort required to make the UI resizable and skinnable", then
+"Resize, then skins"). The editor was already drawn once and scaled whole (UI step 1), from 0.8 to 1.2, and opened at 1
+every time.
+
+**Now.** `Look::minScale` and `maxScale` are 0.75 and 2. `WindowSize` (`UiWindowSize.cpp`) keeps the scale under
+`windowScale` in the plugin's settings.xml, as the images chosen are kept: written as an editor closes if its scale has
+moved from the one it opened at, so an editor opened small by a small screen doesn't change what is kept. An editor
+opens at it, or at the largest that fits the screen the mouse is on, less its menu bar and Dock. `ViewMenu`
+(`UiViewMenu.cpp`) is the page bar's View button's: six sizes, the window's ticked, those the screen can't hold greyed.
+The hint beside it is shorter by six characters for the button's 52. No parameter, nothing in a session or a patch.
+
+**The check.** EditorViewTest.cpp in `VSynthEmuEditorTest`: each size chosen from the menu, the layout held at each; a
+screen too small, too narrow, tiny and unknown; the size kept and opened at by another project's editor, not written by
+an editor nobody resized, a setting past the limits brought inside them; the keyboard folded at a size. The editor
+8780/8780 (8671 before, 109 new). Plants: the 11 `editor-view-` names, 11 caught, 0 missed. Not checked: a host's own window at
+200%, a second screen, Windows' display scaling.
+
 ### Release 0.1.7 prepared (2026-12-21, v717) {#release-0-1-7}
 
 **The ask** (the user, 2026-12-21: "Full verify, push. Prepare release 0.1.7"). The published v0.1.6

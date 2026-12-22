@@ -7,6 +7,7 @@
 #include "UiVc2Pages.h"
 #include "UiVc2VocoderPage.h"
 #include "UiWavePage.h"
+#include "UiWindowSize.h"
 
 namespace {
 constexpr int kRefreshHz = 4;
@@ -43,6 +44,7 @@ SynthEditor::SynthEditor(VSynthEmuProcessor& p)
     setLookAndFeel(&feel_);
     pageBar_.onChoose = [this](int page) { showPage(page); };
     pageBar_.keyboardSwitch().onClick = [this] { showKeyboard(pageBar_.keyboardSwitch().getToggleState()); };
+    pageBar_.viewButton().onClick = [this] { showViewMenu(); };   // v719
     header_.onMic = [this] { showPage(Blocks::kVc2VocoderPage); };
     pageBar_.zoneSelector().onSelect = [this](int zone) { PluginZonePanel::select(processor_, zone); };   // v684
     stack(drawing_, { { &header_, Look::headerH }, { &pageBar_, Look::pageBarH } }, 0);
@@ -55,6 +57,8 @@ SynthEditor::SynthEditor(VSynthEmuProcessor& p)
     addAndMakeVisible(drawing_);
     setResizable(true, true);
     showKeyboard(p.apvts.state.getProperty(kKeyboardShown, true));
+    setScale(WindowSize::fitting(WindowSize::kept(), WindowSize::screenHere(), drawing_.getHeight()));   // v719
+    opened_ = scale();
     pageBar_.showVc2(vc2());
     footer_.setVc2(vc2());
     showPage(Blocks::kSynthPage);
@@ -111,6 +115,7 @@ void SynthEditor::showKeyboard(bool shown) {
 
 SynthEditor::~SynthEditor() {
     stopTimer();
+    if (!juce::approximatelyEqual(scale(), opened_)) WindowSize::keep(scale());   // v719
     setLookAndFeel(nullptr);
 }
 

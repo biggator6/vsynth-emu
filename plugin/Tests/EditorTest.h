@@ -132,6 +132,9 @@ void waveSaveSlotChecks(SynthEditor& ed, VSynthEmuProcessor& p, const juce::File
 // The footer's keyboard (EditorKeysTest.cpp, v201): a key's press, drag and release as their notes, a press sounding
 // through processBlock, and the fold
 void keyChecks(LayoutCheck& l, SynthEditor& ed, VSynthEmuProcessor& p, TestChecks& check);
+// The window's size (EditorViewTest.cpp, v719): each of the View menu's sizes, the size kept as an editor closes and
+// opened at by the next, none kept by one nobody resized, a screen too small for it, the keyboard folded at a size
+void viewChecks(LayoutCheck& l, SynthEditor& ed, VSynthEmuProcessor& p, TestChecks& check);
 // The Time Trip pad (EditorPadTest.cpp, v202): a press's, a drag's and a release's controllers by the assigns as they
 // stand, Hold, an assign OFF
 void padChecks(LayoutCheck& l, SynthEditor& ed, VSynthEmuProcessor& p, TestChecks& check);
