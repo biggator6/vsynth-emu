@@ -762,6 +762,9 @@ xt_cosm's check out of XtCosm.cpp v675 (2026-12-07, on claude/v665-cleanup; the 
   (1196 planted, 0 missed, 0 errors) and vc2-mode fast-forwarded to v674 (09a5f34), the tree verify.sh passed at
   v674. The kit's hooks patched on the way, on the user's word: KWB-169 (lesson-checks, a moved line hit twice) and
   KWB-170 (code-shape, template-law, once-only: moved code cut into parts stands), workflow-bugs.md.
+v719 and v720 landed in vc2-mode (2026-12-22, the user's "tested in Reaper. merge both"): a fast-forward from 6ab3aed.
+  Not pushed. HARDWARE_FIRMWARE.md {#skins}, "Merged into vc2-mode".
+
 The skins v720 (2026-12-22, branch claude/ui-resize-skins after v719; the user's "Resize, then skins";
   HARDWARE_FIRMWARE.md {#skins}, UI_DESIGN.md {#skins}): Dark (as it was, pixel for pixel), Light and High contrast in
   the View menu, for every open editor and project, kept in settings.xml's skin. Look's colours read the skin worn; the

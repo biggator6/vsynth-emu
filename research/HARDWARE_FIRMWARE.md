@@ -1584,6 +1584,11 @@ verify.sh clean: A/B 4/4 identical, every plugintest bit-identical, auval 767 an
 winincludes.py 890/890. Not checked: a host with
 two instances' windows open, Windows.
 
+**Merged into vc2-mode** (2026-12-22, the user's "tested in Reaper. merge both"): v719 and v720, a fast-forward from
+6ab3aed, which had not moved. The gates on the branch are the merged tree's. No plant of the tone list or the VC-2
+list reaches their files (`mutate_tone.py` and `mutate_vc2.py`, `--changed vc2-mode --list`: none), so the whole tone
+list was not run, as for v716. The user tried them in Reaper; Windows is still not checked. Not pushed.
+
 ### The window from 75% to 200%, its size kept (2026-12-22, v719) {#window-size}
 
 **The ask** (the user, 2026-12-22: "investigate the effort required to make the UI resizable and skinnable", then
