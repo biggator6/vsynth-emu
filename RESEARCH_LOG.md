@@ -5060,3 +5060,5 @@ Round-2 recordings.  First build-out after that: real-time granular port
 - verify.sh clean (A/B 4/4 identical, every plugintest bit-identical, auval 767 and 1333), winiter.py 494/494 and winincludes.py 890/890. Not pushed, not landed: the user's word.
 - "tested in Reaper. merge both": vc2-mode fast-forwarded to v720 and this record. No tone or VC-2 plant reaches the
   changed files, so those lists were not run. Not pushed.
+- "Full verify, push": verify.sh --full on 57d7dbe clean, GitHub's master 78060e9..57d7dbe, Windows run 51136300170
+  succeeded.

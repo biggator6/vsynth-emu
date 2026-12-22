@@ -1589,6 +1589,13 @@ two instances' windows open, Windows.
 list reaches their files (`mutate_tone.py` and `mutate_vc2.py`, `--changed vc2-mode --list`: none), so the whole tone
 list was not run, as for v716. The user tried them in Reaper; Windows is still not checked. Not pushed.
 
+**Pushed** (2026-12-22, the user's "Full verify, push"). `verify.sh --full 78060e97` on 57d7dbe clean: fcheck as
+baseline, 194 of 194 sections run; the renders against v718 4/4 identical; every plugintest bit-identical; windows
+iterators 494/494, includes 890/890; the editor 9963/9963; patch apply 0 failed; release notes 0 misses; auval 767 and
+1333. `git push origin 57d7dbea:refs/heads/master`: GitHub's master 78060e9..57d7dbe, a fast-forward of 6 commits;
+local master fast-forwarded. Windows run 51136300170 succeeded in 18 minutes: it compiles there; its window and
+display scaling are not checked.
+
 ### The window from 75% to 200%, its size kept (2026-12-22, v719) {#window-size}
 
 **The ask** (the user, 2026-12-22: "investigate the effort required to make the UI resizable and skinnable", then
