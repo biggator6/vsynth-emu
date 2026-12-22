@@ -94,7 +94,8 @@ target_sources(VSynthEmu PRIVATE
     Source/UiPatchBox.cpp
     Source/UiPatchSave.cpp
     Source/UiPageBar.cpp
-    Source/UiViewMenu.cpp           # v719: the View menu, the window's sizes
+    Source/UiSkin.cpp               # v720: the skins' palettes, the one worn and kept
+    Source/UiViewMenu.cpp           # v719: the View menu, the window's sizes; v720 the skins
     Source/UiWindowSize.cpp
     Source/UiZoneSelector.cpp       # v684: the panel's zone at the page bar's right end
     Source/UiTypedValue.cpp         # v686: a bar's value typed

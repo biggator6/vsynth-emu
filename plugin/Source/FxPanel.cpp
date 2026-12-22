@@ -32,7 +32,7 @@ void styleToggle(juce::ToggleButton& b, const Ui::Palette& c) {
 void FxPanel::addChoice(std::vector<std::unique_ptr<Choice>>& to, const char* text, const char* parameter) {
     auto choice = std::make_unique<Choice>();
     choice->label.setText(text, juce::dontSendNotification);
-    styleLabel(choice->label, *colours);
+    styleLabel(choice->label, colours);
     if (const auto* p = dynamic_cast<juce::AudioParameterChoice*>(processor_.apvts.getParameter(parameter)))
         choice->box.addItemList(p->choices, 1);
     addAndMakeVisible(choice->label);
@@ -44,8 +44,8 @@ void FxPanel::addChoice(std::vector<std::unique_ptr<Choice>>& to, const char* te
 FxPanel::Level& FxPanel::addLevel(std::vector<std::unique_ptr<Level>>& to, const char* text, const char* parameter) {
     auto level = std::make_unique<Level>();
     level->label.setText(text, juce::dontSendNotification);
-    styleLabel(level->label, *colours);
-    styleSlider(level->slider, 34, *colours);
+    styleLabel(level->label, colours);
+    styleSlider(level->slider, 34, colours);
     addAndMakeVisible(level->label);
     addAndMakeVisible(level->slider);
     level->att = Controls::attached<SliderAtt>(level->slider, processor_.apvts, parameter);
@@ -55,9 +55,9 @@ FxPanel::Level& FxPanel::addLevel(std::vector<std::unique_ptr<Level>>& to, const
 
 void FxPanel::addBlock(Block& b, const char* onParam, const char* typeParam, int types) {
     b.on.setButtonText("On");
-    styleToggle(b.on, *colours);
+    styleToggle(b.on, colours);
     b.typeLabel.setText("Type", juce::dontSendNotification);
-    styleLabel(b.typeLabel, *colours);
+    styleLabel(b.typeLabel, colours);
     addAndMakeVisible(b.typeLabel);
     addAndMakeVisible(b.on);
     b.onAtt = Controls::attached<ButtonAtt>(b.on, processor_.apvts, onParam);
@@ -69,9 +69,9 @@ void FxPanel::addBlock(Block& b, const char* onParam, const char* typeParam, int
 FxPanel::FxPanel(VSynthEmuProcessor& p, const Ui::Palette& palette)
     : Ui::Page(palette), processor_(p), pageSeg_({ "MFX", "Chorus", "Reverb", "System" }, 1004, palette) {
     setOpaque(true);
-    styleLabel(status_, *colours);
+    styleLabel(status_, colours);
     status_.setFont(juce::Font(juce::FontOptions(11.0f)));
-    status_.setColour(juce::Label::textColourId, colours->text);
+    status_.setColour(juce::Label::textColourId, colours.text);
     addAndMakeVisible(status_);
 
     addBlock(mfx_, "fxMfxOn", "fxMfxType", 42);
@@ -88,7 +88,7 @@ FxPanel::FxPanel(VSynthEmuProcessor& p, const Ui::Palette& palette)
     addLevel(tone_, "Reverb Send", "tvaRevSend");
     addLevel(system_, "Master", "fxMaster");
     // the one level with a unit
-    styleSlider(addLevel(system_, "Output Gain", "fxGain").slider, 52, *colours);
+    styleSlider(addLevel(system_, "Output Gain", "fxGain").slider, 52, colours);
     addChoice(toneChoices_, "Output Assign", "outputAssign");
     addChoice(toneChoices_, "Output Mode", "outputMode");
     addChoice(systemChoices_, "External In Type", "fxExtInType");
@@ -184,7 +184,7 @@ void FxPanel::showBlocks() {
 }
 
 void FxPanel::paint(juce::Graphics& g) {
-    g.fillAll(colours->ground);
+    g.fillAll(colours.ground);
     Ui::Page::paint(g);
 }
 
@@ -252,8 +252,8 @@ void FxPanel::refresh() {
 void FxPanel::showParams(const std::vector<XtFxParam>& params) {
     while (rows_.size() < params.size()) {
         auto row = std::make_unique<ParamRow>();
-        styleLabel(row->name, *colours);
-        styleSlider(row->value, kValueW, *colours);
+        styleLabel(row->name, colours);
+        styleSlider(row->value, kValueW, colours);
         grid_.addChildComponent(row->name);
         grid_.addChildComponent(row->value);
         rows_.push_back(std::move(row));

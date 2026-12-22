@@ -41,12 +41,12 @@ ZonesPage::Mode vsynthZones() {
 
 }
 
-// The strip in D's look: each zone's band in its colour, rounded, its number in the ground's colour
+// The strip in D's look: each zone's band in its colour, rounded, its number in what is written on a lit part
 void ZoneKeys::paint(juce::Graphics& g) {
     const auto strip = getLocalBounds().removeFromTop(kStripH);
     Ui::fillRounded(g, strip.toFloat(), Look::field, 4.0f);
     const ZoneStripLook look { Footer::zoneColour,
-                               { Look::sans(11.0f, "Bold"), Look::ground, juce::Justification::centred, false },
+                               { Look::sans(11.0f, "Bold"), Look::onLit, juce::Justification::centred, false },
                                { Look::mono(10.0f), Look::label }, 3, 3.0f, kOctaveH };
     paintZoneStrip(g, strip, upper, look);
 }

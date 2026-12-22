@@ -80,6 +80,7 @@ void colourChecks(SynthEditor& ed, VSynthEmuProcessor& p, const juce::File& work
                            { Params::cosmId(cosmIndex, "Type"), kResponseType } };
     panelDrawn(ed, p, { *cosm, curve, "on a curve" }, check);
     ed.select(Blocks::kFirstSelected);
+    skinChecks(p, check);
 }
 
 void vc2ColourChecks(SynthEditor& vc2, VSynthEmuProcessor& p, TestChecks& check) {
@@ -112,4 +113,5 @@ void vc2ColourChecks(SynthEditor& vc2, VSynthEmuProcessor& p, TestChecks& check)
           "the VC-2's PCM display should draw its wave's picture: " + std::to_string(withWave) + " pixels in the OSC's "
               + "colour at Wave 1, " + std::to_string(noWave) + " at Wave " + std::to_string((int)top));
     vc2.select(Blocks::kFirstSelected);
+    skinChecks(p, check);
 }

@@ -58,7 +58,7 @@ std::unique_ptr<juce::Component> noPage(VSynthEmuProcessor&) {
 namespace {
 
 std::unique_ptr<juce::Component> effects(VSynthEmuProcessor& p) {
-    return std::make_unique<FxPanel>(p, Look::cards);
+    return std::make_unique<FxPanel>(p, Look::cards());
 }
 
 // Each page's maker, in Blocks::kPages' order: SYNTH, MODULATION, FX, PLAY, ZONES, WAVE, LIBRARY

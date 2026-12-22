@@ -62,8 +62,9 @@ struct Drawn {
 };
 
 int distanceFromField(juce::Colour c) {
-    return std::abs(c.getRed() - Look::field.getRed()) + std::abs(c.getGreen() - Look::field.getGreen()) +
-           std::abs(c.getBlue() - Look::field.getBlue());
+    const juce::Colour field = Look::field;
+    return std::abs(c.getRed() - field.getRed()) + std::abs(c.getGreen() - field.getGreen()) +
+           std::abs(c.getBlue() - field.getBlue());
 }
 
 // The panel drawn, and its curve read back: in each column the stroke's middle, the pixel farthest from the field

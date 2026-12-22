@@ -5056,3 +5056,5 @@ Round-2 recordings.  First build-out after that: real-time granular port
 
 - The user asked what resizing and skins would take, then "Resize, then skins". v719 ({#window-size}): the window from
   75% to 200%, a View menu, the size kept for every project.
+- v720 ({#skins}): Dark, Light and High contrast in the View menu. Dark is the drawing as it was, pixel for pixel.
+- verify.sh clean (A/B 4/4 identical, every plugintest bit-identical, auval 767 and 1333), winiter.py 494/494 and winincludes.py 890/890. Not pushed, not landed: the user's word.

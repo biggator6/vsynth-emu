@@ -2,30 +2,18 @@
 #include "UiBlockColours.h"
 #include "UiBlockKinds.h"
 #include "UiLook.h"
-#include <array>
+#include "UiSkin.h"
 
 namespace Blocks {
 
-namespace {
+static_assert(Skins::kBlocks == (size_t)kCount, "a skin has a colour for each block on the path");
 
-// Palette A (the user's choice, 2026-12-04, from the mock-up's three): a colour a block, as Blocks::kPath orders them,
-// each 3:1 or more on a panel and none the modulation's, the ROM's ready or the warning colour
-constexpr std::array<juce::uint32, kCount> kPalette {
-    0xFFF5A524,   // the first OSC: amber, D's accent
-    0xFFFF6B8A,   // the second OSC: rose
-    0xFFB9A3FF,   // MOD: lavender
-    0xFF5B8CFF,   // the first COSM: blue
-    0xFFA8D34B,   // the second COSM: lime
-    0xFFC9CCD2,   // AMP: silver
-};
-
-}
-
-// By the block's kind and index alone, so a mode's own tables (the VC-2's) share the V-Synth's colours (v661)
+// The skin worn's (v720; UiSkin.cpp's rows, the dark one's the user's palette A, 2026-12-04), as Blocks::kPath orders
+// them: by the block's kind and index alone, so a mode's own tables (the VC-2's) share the V-Synth's colours (v661)
 std::optional<juce::Colour> colourOf(const Block& b) {
     const int at = indexOf(b.kind, b.index);
     if (at < 0) return std::nullopt;
-    return juce::Colour(kPalette[(size_t)at]);
+    return juce::Colour(Skins::worn().blocks[(size_t)at]);
 }
 
 void tint(juce::Component& c, const Block& b) {

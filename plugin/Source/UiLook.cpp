@@ -90,23 +90,33 @@ void modRing(juce::Graphics& g, juce::Slider& s, const Circle& k, float start, f
 }
 
 // The colours the LookAndFeel gives every control it draws
-const std::pair<int, juce::Colour> kColours[] = {
+constexpr std::pair<int, Tone> kColours[] = {
     { juce::Label::textColourId, text },
     { juce::ComboBox::textColourId, text },
     { juce::ComboBox::arrowColourId, label },
     { juce::PopupMenu::backgroundColourId, panel },
     { juce::PopupMenu::textColourId, text },
     { juce::PopupMenu::highlightedBackgroundColourId, accent },
-    { juce::PopupMenu::highlightedTextColourId, ground },
+    { juce::PopupMenu::highlightedTextColourId, onLit },
     { juce::TextButton::textColourOffId, text },
-    { juce::TextButton::textColourOnId, ground },
+    { juce::TextButton::textColourOnId, onLit },
     { juce::ToggleButton::textColourId, text },
     { juce::Slider::textBoxTextColourId, text },
 };
 
 }
 
+Ui::Palette cards() {
+    return { ground, panel, edge, label, text, field, accent, Tone { &Skin::onChosen } };
+}
+
 Feel::Feel() {
+    wear();
+}
+
+// JUCE's own scheme first, for what kColours doesn't name (a text box, a scroll bar, a tooltip), then D's over it
+void Feel::wear() {
+    setColourScheme(Skins::worn().light ? getLightColourScheme() : getDarkColourScheme());
     for (const auto& [id, colour] : kColours) setColour(id, colour);
 }
 
@@ -206,7 +216,7 @@ void Feel::drawToggleButton(juce::Graphics& g, juce::ToggleButton& b, bool, bool
     const auto pill = r.removeFromLeft(switchPillW).withSizeKeepingCentre(switchPillW, 14.0f);
     Ui::fillRounded(g, pill, lit, 7.0f);
     const float knobX = on ? pill.getRight() - 7.0f : pill.getX() + 7.0f;
-    Ui::dot(g, { knobX, pill.getCentreY() }, 10.0f, on ? ground : label);
+    Ui::dot(g, { knobX, pill.getCentreY() }, 10.0f, on ? onLit : label);
     Ui::drawText(g, b.getButtonText(), r.withTrimmedLeft(switchGap).toNearestInt(),
                  { switchFont(), b.isEnabled() ? text : muted });
 }

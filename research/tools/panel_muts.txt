@@ -91,7 +91,7 @@ zone-pick-patch|    for (int i = 0; i < kXtZones; ++i) c.zoneUpper[i] = p(0x124 
 # (mutate_panel.py's MUTS) MISSED on D's first run, as D's taller FX page held the card left in its own place; the
 # test now holds each FX page's left cards level with its list (cardsLevel, EditorPagesTest.cpp).
 editor-d-unscaled|    drawing_.setTransform(juce::AffineTransform::scale(scale()));|    ;|plugin/Source/UiEditor.cpp|layout
-editor-d-page-stuck|pages_[i]->setVisible((int)i == pageBar_.chosen() && !vc2());|pages_[i]->setVisible(false);|plugin/Source/UiEditor.cpp|layout
+editor-d-page-stuck|pages_[i]->setVisible((int)i == pageBar_->chosen() && !vc2());|pages_[i]->setVisible(false);|plugin/Source/UiEditor.cpp|layout
 editor-d-synth-always|c->setVisible(synth);|c->setVisible(true);|plugin/Source/UiEditor.cpp|layout
 editor-d-effect-page|fx->showPage(effect);|fx->showPage(0);|plugin/Source/UiEditor.cpp|layout
 editor-d-lower-unselected|    lower_->setSelected(block);|    ;|plugin/Source/UiEditor.cpp|layout
@@ -127,7 +127,7 @@ editor-colour-lower-details|        Blocks::tint(*v.details, b);\n||plugin/Sourc
 editor-colour-lower-name|lit_.value_or(Look::accent));|Look::accent);|plugin/Source/UiLowerPanel.cpp|layout
 editor-colour-lower-line|removeFromTop(lit_ ? kLitLineH : 1), lit_.value_or(Look::divider));|removeFromTop(1), Look::divider);|plugin/Source/UiLowerPanel.cpp|layout
 editor-colour-tiles|            Blocks::tint(*curve, b);   // in its block's colour (v658)\n||plugin/Source/UiOverviews.cpp|layout
-editor-colour-palette-twice|    0xFFFF6B8A,   // the second OSC: rose|    0xFFF5A524,   // the second OSC: rose|plugin/Source/UiBlockColours.cpp|layout
+editor-colour-palette-twice|      .blocks = { 0xFFF5A524, 0xFFFF6B8A, |      .blocks = { 0xFFF5A524, 0xFFF5A524, |plugin/Source/UiSkin.cpp|layout
 # v661: the VC-2's blocks in their colours too, by vc2ColourChecks (EditorColourPanelsTest.cpp): v658's model test planted
 # back, the VOCODER OSC's saw band and a mode's own drawing left in the accent.
 editor-colour-vc2-model|    const int at = indexOf(b.kind, b.index);|    if (b.model != nullptr) return std::nullopt;\n    const int at = indexOf(b.kind, b.index);|plugin/Source/UiBlockColours.cpp|layout
@@ -810,7 +810,7 @@ editor-typed-on|    upper_.allowTyping();   // v686: a key number typed on a dou
 # after, the selector never shown the panel's zone, its arrows free while waves encode, a cell's press lost, no ring on
 # the panel's cell, no mark on the footer's keys.
 editor-zone-arrow|    before_.onClick = [this] { ask(-1); };|    before_.onClick = [this] { ask(1); };|plugin/Source/UiZoneSelector.cpp|layout
-editor-zone-show|    pageBar_.zoneSelector().show(processor_.panelZone(), !PluginZonePanel::busy(processor_), kZoneSwitchBusy);|    ;|plugin/Source/UiEditor.cpp|layout
+editor-zone-show|    pageBar_->zoneSelector().show(processor_.panelZone(), !PluginZonePanel::busy(processor_), kZoneSwitchBusy);|    ;|plugin/Source/UiEditor.cpp|layout
 editor-zone-greyed|    before_.setEnabled(free && zone > 0);\n    after_.setEnabled(free && zone < kXtZones - 1);|    before_.setEnabled(zone > 0);\n    after_.setEnabled(zone < kXtZones - 1);|plugin/Source/UiZoneSelector.cpp|layout
 editor-zone-pick|    if (onPick) onPick(zone_);|    ;|plugin/Source/UiZonesPage.cpp|layout
 editor-zone-ring|    Look::paintPanel(g, getLocalBounds(), lit && lit(zone_), Footer::zoneColour(zone_));|    Look::paintPanel(g, getLocalBounds(), false, Footer::zoneColour(zone_));|plugin/Source/UiZonesPage.cpp|layout
@@ -1105,3 +1105,18 @@ editor-view-fit-down|juce::jmin(scale, across, down)|juce::jmin(scale, across)|p
 editor-view-grey-none|at <= largest + kNear|true|plugin/Source/UiViewMenu.cpp|layout
 editor-view-tick-none|std::abs(at - scale) < kNear|false|plugin/Source/UiViewMenu.cpp|layout
 editor-view-button-hidden|    addAndMakeVisible(view_);|    addChildComponent(view_);|plugin/Source/UiPageBar.cpp|layout
+editor-skin-not-kept|        Skins::keep(*skin);|        ;|plugin/Source/UiEditorView.cpp|layout
+editor-skin-page-lost|    showPage(shownPage);|    showPage(Blocks::kSynthPage);|plugin/Source/UiEditorView.cpp|layout
+editor-skin-block-lost|    select(block);|    ;|plugin/Source/UiEditorView.cpp|layout
+editor-skin-view-lost|    lowerPanel().showView(view);|    ;|plugin/Source/UiEditorView.cpp|layout
+editor-skin-unfolds|    showKeyboard(keyboard);|    showKeyboard(true);|plugin/Source/UiEditorView.cpp|layout
+editor-skin-kept-unread|    Skins::wear(Skins::kept());|    ;|plugin/Source/UiEditor.cpp|layout
+editor-skin-others-left|    if (skin_ != &Skins::worn()) wearSkin();|    ;|plugin/Source/UiEditor.cpp|layout
+editor-skin-feel-left|    feel_.wear();|    ;|plugin/Source/UiEditor.cpp|layout
+editor-skin-faint-text|      .muted = 0xFF535A66,|      .muted = 0xFF8E949F,|plugin/Source/UiSkin.cpp|layout
+editor-skin-faint-lit|      .onLit = 0xFFFFFFFF,|      .onLit = 0xFF141518,|plugin/Source/UiSkin.cpp|layout
+editor-skin-scheme-dark|Skins::worn().light ? getLightColourScheme()|Skins::worn().light ? getDarkColourScheme()|plugin/Source/UiLook.cpp|layout
+editor-skin-blocks-dark|Skins::worn().blocks|Skins::all().front().blocks|plugin/Source/UiBlockColours.cpp|layout
+editor-skin-zones-pale|Skins::worn().zoneLift|0.1f|plugin/Source/UiFooter.cpp|layout
+editor-skin-tick-none|&skin == &Skins::worn()|false|plugin/Source/UiViewMenu.cpp|layout
+editor-skin-ground-fixed|    g.fillAll(colours.ground);|    g.fillAll(juce::Colour(0xFF141518));|plugin/Source/FxPanel.cpp|layout

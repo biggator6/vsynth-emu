@@ -28,7 +28,7 @@ public:
 
     void showPage(int page);
     void showEffect(int effect);   // the FX page at an effect's own page, as a click on it on the path
-    int page() const { return pageBar_.chosen(); }
+    int page() const { return pageBar_->chosen(); }
     void select(int block);
     int selected() const { return vc2() ? vc2Synth_->selected() : path_->selected(); }
     LowerPanel& lower() { return *lower_; }   // the V-Synth's; the VC-2's is vc2Synth().lower()
@@ -39,8 +39,8 @@ public:
     // The footer's keyboard shown, or folded away with the window shorter by its height at the scale it is drawn (v201,
     // the user's choice); kept in the session's state, so the editor opens as it was left
     void showKeyboard(bool shown);
-    bool keyboardShown() const { return footer_.isVisible(); }
-    // The window at a scale of the drawing (v719), and an item of the View menu done
+    bool keyboardShown() const { return footer_->isVisible(); }
+    // The window at a scale of the drawing (v719), and an item of the View menu done: a size, or a skin (v720)
     void setScale(float scale);
     void chooseView(int item);
     static constexpr const char* kKeyboardShown = "keyboardShown";   // the state's property
@@ -60,19 +60,22 @@ private:
     ModRings rings_ { processor_ };   // v464: the knobs' modulation rings, on the timer
     Look::Feel feel_;
     juce::Component drawing_;
-    Header header_;
-    PageBar pageBar_;
+    std::unique_ptr<Header> header_;
+    std::unique_ptr<PageBar> pageBar_;
     std::unique_ptr<PathBar> path_;   // the V-Synth's SYNTH page: path, rack and lower panel (v499: its mode's alone)
     std::unique_ptr<Rack> rack_;
     std::unique_ptr<LowerPanel> lower_;
-    Footer footer_;
+    std::unique_ptr<Footer> footer_;
     std::array<std::unique_ptr<juce::Component>, Blocks::kPages.size()> pages_;
     std::unique_ptr<Vc2SynthPage> vc2Synth_;
     std::array<std::unique_ptr<juce::Component>, Blocks::kVc2Pages.size()> vc2Pages_;
     const PluginMode mode_;
     float opened_ = 1.0f;   // v719: the scale it opened at, kept for every project as it closes if it has moved
     juce::Rectangle<int> pageArea() const;
+    const Skins::Skin* skin_ = nullptr;   // v720: the skin the drawing was made in
     void showViewMenu();
+    void makeDrawing();
+    void wearSkin();
     void makeVsynth();
     void makeVc2();
     void timerCallback() override;

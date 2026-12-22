@@ -12,7 +12,6 @@
 #include "TestMain.h"
 #include "TestControls.h"
 #include "TestNote.h"
-#include "TestSnapshot.h"
 #include "../Source/PluginParamIds.h"
 #include "../Source/PluginVc2Params.h"
 #include "../Source/UiBlocks.h"
@@ -122,42 +121,6 @@ void chrome(LayoutCheck& l, SynthEditor& ed, VSynthEmuProcessor& p, TestChecks& 
     l.check("a patch's note");
     withNote(p, ed, {});
     check(!seen(labelOf(note), ed), "a patch's note stays when nothing is missing");
-}
-
-// A mode's pages, then SYNTH with each block selected, each drawn by `shoot` under a name with the mode's prefix
-template <size_t N>
-void eachPageAndBlock(SynthEditor& ed, const std::array<const char*, N>& pages, const juce::String& prefix,
-                      const std::function<void(const juce::String&)>& shoot) {
-    for (int page = 0; page < (int)N; ++page) {
-        ed.showPage(page);
-        shoot(prefix + "page-" + pages[(size_t)page]);
-    }
-    ed.showPage(Blocks::kSynthPage);
-    for (int block = 0; block < Blocks::kCount; ++block) {
-        ed.select(block);
-        shoot(prefix + "synth-block" + juce::String(block));
-    }
-}
-
-// Each page, and SYNTH with each block selected, into a folder; then the VC-2's editor's (v453; v499 its own)
-void snapshots(SynthEditor& ed, SynthEditor& vc2, VSynthEmuProcessor& p, const juce::File& dir, TestChecks& check) {
-    check(dir.createDirectory().wasOk(), "can't make " + dir.getFullPathName().toStdString());
-    const auto shooter = [&](SynthEditor& of) {
-        return [&](const juce::String& name) {
-            check(writeSnapshot(of, dir.getChildFile(name + ".png")), "can't write " + name.toStdString());
-        };
-    };
-    const auto shoot = shooter(ed);
-    eachPageAndBlock(ed, Blocks::kPages, {}, shoot);
-    eachPageAndBlock(vc2, Blocks::kVc2Pages, "vc2-", shooter(vc2));
-    ed.select(Blocks::kFirstSelected);
-    const juce::StringArray views = ed.lower().list().names();
-    for (int v = 0; v < views.size(); ++v) {
-        ed.lower().showView((LowerPanel::View)v);
-        shoot("synth-view-" + views[v]);
-    }
-    ed.lower().showView(LowerPanel::View::selected);
-    structureFlowSnapshots(ed, p, dir, check);   // v695
 }
 
 // Every parameter with a control that has moved it, but those no editor has shown (the engine's three, unread and kept

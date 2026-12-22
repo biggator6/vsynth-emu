@@ -95,6 +95,7 @@ namespace Ui {
     // The colours a page of cards is drawn in (D's are Look::cards, UiLook.h)
     struct Palette {
         juce::Colour ground, card, line, label, text, field, accent;
+        juce::Colour onChosen;   // a chosen button's text, on the accent (v720)
     };
 
     // ─── A page: cards of rows ────────────────────────────────────────────────────
@@ -104,8 +105,8 @@ namespace Ui {
     // show only while shown() holds.
     class Page : public juce::Component {
     public:
-        explicit Page(const Palette& c) : colours(&c) {}
-        const Palette* colours;                             // what its cards are drawn in
+        explicit Page(const Palette& c) : colours(c) {}
+        const Palette colours;                              // what its cards are drawn in
         struct Item { juce::Component* c; int w; };
         struct Row  { std::vector<Item> items; };
         struct Card {
@@ -189,12 +190,12 @@ namespace Ui {
         void paint(juce::Graphics& g) override {
             for (auto& c : cards) {
                 if (c.bare || (c.shown && !c.shown())) continue;
-                g.setColour(colours->card);
+                g.setColour(colours.card);
                 g.fillRect(c.bounds);
-                g.setColour(colours->line);
+                g.setColour(colours.line);
                 g.drawRect(c.bounds, 1);
                 const auto head = c.bounds.reduced(Ui::pad, 0).withHeight(Ui::cardHeadH);
-                drawText(g, (c.titleFn ? c.titleFn() : c.title).toUpperCase(), head, { titleFont(), colours->label });
+                drawText(g, (c.titleFn ? c.titleFn() : c.title).toUpperCase(), head, { titleFont(), colours.label });
             }
         }
     };
@@ -211,7 +212,7 @@ namespace Ui {
                 b->setRadioGroupId(group);
                 b->setConnectedEdges((i > 0 ? juce::Button::ConnectedOnLeft : 0) | (i < names.size() - 1 ? juce::Button::ConnectedOnRight : 0));
                 b->setColour(juce::TextButton::buttonOnColourId, colours.accent);
-                b->setColour(juce::TextButton::textColourOnId, juce::Colours::black);
+                b->setColour(juce::TextButton::textColourOnId, colours.onChosen);
                 b->setColour(juce::TextButton::textColourOffId, colours.text);
                 b->onClick = [this, i] { if (buttons_[i]->getToggleState() && onChange) onChange(i); };
                 addAndMakeVisible(b);

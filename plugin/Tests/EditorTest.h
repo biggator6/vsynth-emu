@@ -87,6 +87,8 @@ void unheardChecks(SynthEditor& ed, VSynthEmuProcessor& p, TestChecks& check);
 // folder that isn't one said, and the session keeping each pane's folder; none in the VC-2's editor
 void libraryChecks(SynthEditor& ed, VSynthEmuProcessor& p, const juce::File& work, TestChecks& check);
 void noLibrary(SynthEditor& vc2, TestChecks& check);
+// With a folder: every page, block and view of both editors drawn into it, in each skin (EditorSnapshots.cpp)
+void snapshots(SynthEditor& ed, SynthEditor& vc2, VSynthEmuProcessor& p, const juce::File& dir, TestChecks& check);
 // With a folder: the editor drawn at each Structure Type into it, synth-structure-1…3.png
 void structureFlowSnapshots(SynthEditor& ed, VSynthEmuProcessor& p, const juce::File& dir, TestChecks& check);
 // The lower panel: each block's views laid out, its tables' rows all made, each instance's controls moving its own
@@ -135,6 +137,8 @@ void keyChecks(LayoutCheck& l, SynthEditor& ed, VSynthEmuProcessor& p, TestCheck
 // The window's size (EditorViewTest.cpp, v719): each of the View menu's sizes, the size kept as an editor closes and
 // opened at by the next, none kept by one nobody resized, a screen too small for it, the keyboard folded at a size
 void viewChecks(LayoutCheck& l, SynthEditor& ed, VSynthEmuProcessor& p, TestChecks& check);
+// The skins (EditorSkinTest.cpp, v720), in either mode, on editors of its own: from colourChecks and vc2ColourChecks
+void skinChecks(VSynthEmuProcessor& p, TestChecks& check);
 // The Time Trip pad (EditorPadTest.cpp, v202): a press's, a drag's and a release's controllers by the assigns as they
 // stand, Hold, an assign OFF
 void padChecks(LayoutCheck& l, SynthEditor& ed, VSynthEmuProcessor& p, TestChecks& check);

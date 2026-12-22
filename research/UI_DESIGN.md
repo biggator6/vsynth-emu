@@ -361,6 +361,25 @@ units are rung (`ModRings`' table: each OSC's Level, LFO Rate and depths, PW and
 TVA's Level, Pan, their LFO depths, LFO Rate and sends; Portamento Time). No note sounding, or nothing added, no ring.
 HARDWARE_FIRMWARE.md, "A modulator as the knob's ring".
 
+### The skins {#skins}
+
+v720 (the user's "Resize, then skins", 2026-12-22). A skin is a whole palette, one row of `UiSkin.cpp`'s table: the tokens above, the blocks' six
+colours, what is written on a lit part (`onLit`, `onChosen`), the keyboard's keys and the zones' steps. Three: Dark, the
+palette above and the one worn until another is chosen; Light; High contrast. The View menu's Skin section chooses one
+for every open editor and every project (`skin` in the plugin's settings); nothing of it is in a session or a patch.
+
+- A colour is always a token (`Look::panel` …), never a number: a token is read from the skin worn as it is used. A
+  control given its colour as it is made is made again: choosing a skin rebuilds the drawing, keeping the page, the
+  block, the lower panel's view, the keyboard's fold and the size. A page's own place (the FX page's effect, the
+  LIBRARY's selections, the MODULATION page's track) goes back to its first.
+- On a lit part write in `onLit`, never in `ground`: on Light they differ in kind.
+- A new skin is one row. It must hold text at 4.5:1 on every surface, `text` on `divider` too; the colours that mean
+  something, the blocks and `dim` at 3:1 on a panel; `onLit` at 4.5:1 on the accent, `mod` and every block; each zone's
+  colour at 3:1 on `ground` and under `onLit`. `VSynthEmuEditorTest`'s `skinChecks` (`EditorSkinTest.cpp`) says which
+  doesn't; with a folder it draws every page in every skin.
+
+Not made: skins of the user's own from a file, artwork, and layouts that reflow.
+
 ### MIDI learn {#midi-learn}
 
 v463 (research/NEXT_ISSUES.md item 1; the user's d-3 and d-4, 2026-11-27). Every control made from a parameter's ID can

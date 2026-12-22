@@ -762,6 +762,10 @@ xt_cosm's check out of XtCosm.cpp v675 (2026-12-07, on claude/v665-cleanup; the 
   (1196 planted, 0 missed, 0 errors) and vc2-mode fast-forwarded to v674 (09a5f34), the tree verify.sh passed at
   v674. The kit's hooks patched on the way, on the user's word: KWB-169 (lesson-checks, a moved line hit twice) and
   KWB-170 (code-shape, template-law, once-only: moved code cut into parts stands), workflow-bugs.md.
+The skins v720 (2026-12-22, branch claude/ui-resize-skins after v719; the user's "Resize, then skins";
+  HARDWARE_FIRMWARE.md {#skins}, UI_DESIGN.md {#skins}): Dark (as it was, pixel for pixel), Light and High contrast in
+  the View menu, for every open editor and project, kept in settings.xml's skin. Look's colours read the skin worn; the
+  drawing is made again as one is chosen. The editor 9963/9963. Plants: 97 (15 editor-skin-), all caught. verify.sh clean (A/B 4/4 identical, every plugintest bit-identical, auval 767 and 1333), winiter.py 494/494 and winincludes.py 890/890. Not pushed.
 The window from 75% to 200%, its size kept v719 (2026-12-22, branch claude/ui-resize-skins on vc2-mode's 6ab3aed; the
   user's "Resize, then skins"; HARDWARE_FIRMWARE.md {#window-size}): the scale 0.75 to 2 (0.8 to 1.2 before), kept in
   settings.xml's windowScale for every project, fitted to the screen as an editor opens; the page bar's View menu, six

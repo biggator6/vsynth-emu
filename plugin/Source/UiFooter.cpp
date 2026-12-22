@@ -2,10 +2,12 @@
 #include "UiFooter.h"
 #include "PluginParamIds.h"
 #include "PluginVc2Params.h"
+#include "UiBlockColours.h"
 #include "UiControls.h"
 #include "UiLook.h"
 #include "UiParts.h"
 #include <algorithm>
+#include <array>
 #include <ranges>
 
 namespace {
@@ -18,9 +20,7 @@ constexpr int kVc2MonoPoly = 0x130, kVc2FirstUpper = 0x141, kVc2Zones = 2;   // 
 // Each semitone of an octave: the white key it is or follows, and whether it is black
 constexpr int kWhiteOf[kOctave] = { 0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6 };
 constexpr bool kBlack[kOctave] = { false, true, false, true, false, false, true, false, true, false, true, false };
-// The zones' first colours (UI_DESIGN.md, "The look"); zones past them take lighter and darker steps of them
-const juce::Colour kZoneBase[] = { Look::accent, Look::mod, juce::Colour(0xFFB9A3FF) };
-const juce::Colour kWhiteKey { 0xFFC9CCD2 };
+constexpr int kZoneBases = 3;   // the zones' first colours (UI_DESIGN.md, "The look"); zones past them take steps of them
 
 bool isBlack(int key) { return kBlack[key % kOctave]; }
 
@@ -37,10 +37,12 @@ Footer::~Footer() {
 }
 
 juce::Colour Footer::zoneColour(int zone) {
-    const int bases = (int)std::size(kZoneBase);
-    const juce::Colour base = kZoneBase[zone % bases];
-    const int step = zone / bases;
-    return step % 2 ? base.darker(0.25f * (float)(step + 1) / 2.0f) : base.brighter(0.2f * (float)step / 2.0f);
+    const std::array<juce::Colour, kZoneBases> bases {
+        Look::accent, Look::mod, Blocks::colourOf({ Blocks::Kind::mod, 0 }).value_or(Look::accent)
+    };
+    const juce::Colour base = bases[(size_t)(zone % kZoneBases)];
+    const int step = zone / kZoneBases;   // lighter and darker by turns
+    return step % 2 ? base.darker(0.25f * (float)(step + 1) / 2.0f) : base.brighter(Skins::worn().zoneLift * (float)step);
 }
 
 // The mode's (v453): the V-Synth's Keys and zones, or the VC-2 patch's Mono/Poly and its two zones' ranges (0x141 on)
@@ -170,7 +172,7 @@ void Footer::paintKeys(juce::Graphics& g) const {
     for (const bool black : { false, true })
         for (int k = kLowKey; k < kLowKey + kKeys; ++k) {
             if (isBlack(k) != black) continue;
-            const juce::Colour face = held_ == k ? Look::accent : black ? Look::ground : kWhiteKey;
+            const juce::Colour face = held_ == k ? Look::accent : black ? Look::blackKey : Look::whiteKey;
             Ui::fillRounded(g, keyBounds(k), face, black ? 1.0f : 1.5f);
         }
 }

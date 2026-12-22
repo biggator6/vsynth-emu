@@ -86,7 +86,7 @@ void drawChip(juce::Graphics& g, const Chip& c, const ChipColours& colours) {
 // stripe at its left; a block with none filled with the accent when selected, no stripe
 ChipColours blockChipColours(const Blocks::Block& b, bool selected) {
     const auto own = Blocks::colourOf(b);
-    if (selected) return { own.value_or(Look::accent), Look::ground, Look::ground, {} };
+    if (selected) return { own.value_or(Look::accent), Look::onLit, Look::onLit, {} };
     return { Look::panel, Look::text, Look::label, own.value_or(juce::Colours::transparentBlack) };
 }
 
@@ -183,7 +183,7 @@ void PathBar::paint(juce::Graphics& g) {
     for (size_t z = 0; z < chips.zones.size(); ++z) {
         const Chip& c = chips.zones[z];
         const juce::Colour colour = Footer::zoneColour((int)z);
-        drawChip(g, c, c.on ? ChipColours { colour, Look::ground, Look::ground }
+        drawChip(g, c, c.on ? ChipColours { colour, Look::onLit, Look::onLit }
                             : ChipColours { Look::panel, colour, Look::label });
     }
     for (size_t i = 0; i < chips.blocks.size(); ++i) {   // a block nothing of which is heard faint, whole (v715)

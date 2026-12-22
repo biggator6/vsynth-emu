@@ -40,31 +40,42 @@ int stack(juce::Component& drawing, std::initializer_list<std::pair<juce::Compon
 // The header, the page bar and the footer, then the mode's SYNTH panels and pages over the space between (v499: the
 // processor's mode's alone)
 SynthEditor::SynthEditor(VSynthEmuProcessor& p)
-    : juce::AudioProcessorEditor(&p), processor_(p), header_(p), footer_(p), mode_(p.mode()) {
+    : juce::AudioProcessorEditor(&p), processor_(p), mode_(p.mode()) {
     setLookAndFeel(&feel_);
-    pageBar_.onChoose = [this](int page) { showPage(page); };
-    pageBar_.keyboardSwitch().onClick = [this] { showKeyboard(pageBar_.keyboardSwitch().getToggleState()); };
-    pageBar_.viewButton().onClick = [this] { showViewMenu(); };   // v719
-    header_.onMic = [this] { showPage(Blocks::kVc2VocoderPage); };
-    pageBar_.zoneSelector().onSelect = [this](int zone) { PluginZonePanel::select(processor_, zone); };   // v684
-    stack(drawing_, { { &header_, Look::headerH }, { &pageBar_, Look::pageBarH } }, 0);
-    stack(drawing_, { { &footer_, Look::footerH } }, Look::height - Look::footerH);
-    if (vc2())
-        makeVc2();
-    else
-        makeVsynth();
+    Skins::wear(Skins::kept());   // v720
+    makeDrawing();
     drawing_.setInterceptsMouseClicks(false, true);
     addAndMakeVisible(drawing_);
     setResizable(true, true);
     showKeyboard(p.apvts.state.getProperty(kKeyboardShown, true));
     setScale(WindowSize::fitting(WindowSize::kept(), WindowSize::screenHere(), drawing_.getHeight()));   // v719
     opened_ = scale();
-    pageBar_.showVc2(vc2());
-    footer_.setVc2(vc2());
     showPage(Blocks::kSynthPage);
     if (!vc2()) showZone();   // v684: from the first frame, not the timer's first tick
     learnMenus_.listenTo(*this);   // v463: a right-click on any control under it, MIDI learn's menu
     startTimerHz(kRefreshHz);
+}
+
+// All that is drawn, made in the skin worn (v720: again as another is worn, SynthEditor::wearSkin)
+void SynthEditor::makeDrawing() {
+    skin_ = &Skins::worn();
+    feel_.wear();
+    header_ = std::make_unique<Header>(processor_);
+    pageBar_ = std::make_unique<PageBar>();
+    footer_ = std::make_unique<Footer>(processor_);
+    pageBar_->onChoose = [this](int page) { showPage(page); };
+    pageBar_->keyboardSwitch().onClick = [this] { showKeyboard(pageBar_->keyboardSwitch().getToggleState()); };
+    pageBar_->viewButton().onClick = [this] { showViewMenu(); };   // v719
+    header_->onMic = [this] { showPage(Blocks::kVc2VocoderPage); };
+    pageBar_->zoneSelector().onSelect = [this](int zone) { PluginZonePanel::select(processor_, zone); };   // v684
+    stack(drawing_, { { header_.get(), Look::headerH }, { pageBar_.get(), Look::pageBarH } }, 0);
+    stack(drawing_, { { footer_.get(), Look::footerH } }, Look::height - Look::footerH);
+    if (vc2())
+        makeVc2();
+    else
+        makeVsynth();
+    pageBar_->showVc2(vc2());
+    footer_->setVc2(vc2());
 }
 
 // Everything under the page bar and over the footer
@@ -103,8 +114,8 @@ void SynthEditor::makeVc2() {
 void SynthEditor::showKeyboard(bool shown) {
     const float s = getWidth() > 0 ? scale() : 1.0f;
     const int h = Look::height - (shown ? 0 : Look::footerH);
-    footer_.setVisible(shown);
-    pageBar_.keyboardSwitch().setToggleState(shown, juce::dontSendNotification);
+    footer_->setVisible(shown);
+    pageBar_->keyboardSwitch().setToggleState(shown, juce::dontSendNotification);
     processor_.apvts.state.setProperty(kKeyboardShown, shown, nullptr);
     drawing_.setBounds(0, 0, Look::width, h);
     setResizeLimits(juce::roundToInt(Look::width * Look::minScale), juce::roundToInt((float)h * Look::minScale),
@@ -126,17 +137,17 @@ juce::Component* SynthEditor::pageView(int page) {
 // A page shown, the others hidden (a hidden page draws nothing): SYNTH's the path, the rack and the lower panel, or the
 // VC-2's SYNTH page; the other mode's none, made in no editor of this one (v499)
 void SynthEditor::showPage(int page) {
-    pageBar_.choose(page);
-    const bool synth = pageBar_.chosen() == Blocks::kSynthPage && !vc2();
+    pageBar_->choose(page);
+    const bool synth = pageBar_->chosen() == Blocks::kSynthPage && !vc2();
     if (!vc2())
         for (juce::Component* c : std::initializer_list<juce::Component*> { path_.get(), rack_.get(), lower_.get() })
             c->setVisible(synth);
     for (size_t i = 0; i < pages_.size(); ++i)
-        if (pages_[i]) pages_[i]->setVisible((int)i == pageBar_.chosen() && !vc2());
+        if (pages_[i]) pages_[i]->setVisible((int)i == pageBar_->chosen() && !vc2());
     if (!vc2Synth_) return;
-    vc2Synth_->setVisible(vc2() && pageBar_.chosen() == Blocks::kSynthPage);
+    vc2Synth_->setVisible(vc2() && pageBar_->chosen() == Blocks::kSynthPage);
     for (size_t i = 0; i < vc2Pages_.size(); ++i)
-        if (vc2Pages_[i]) vc2Pages_[i]->setVisible(vc2() && (int)i == pageBar_.chosen());
+        if (vc2Pages_[i]) vc2Pages_[i]->setVisible(vc2() && (int)i == pageBar_->chosen());
     if (auto* vocoder = dynamic_cast<Vc2VocoderPage*>(vc2Pages_[(size_t)Blocks::kVc2VocoderPage].get()))
         if (vocoder->isVisible()) vocoder->refresh();   // its checks as they stand as it shows, not at the next tick
 }
@@ -165,15 +176,16 @@ void SynthEditor::paint(juce::Graphics& g) {
 }
 
 void SynthEditor::showZone() {
-    pageBar_.zoneSelector().show(processor_.panelZone(), !PluginZonePanel::busy(processor_), kZoneSwitchBusy);
+    pageBar_->zoneSelector().show(processor_.panelZone(), !PluginZonePanel::busy(processor_), kZoneSwitchBusy);
 }
 
 // What the header, the path, the rack, the lower panel and the footer show, each repainting only what moved; in the
 // VC-2 mode its SYNTH page's, and the VOCODER page's checks while it shows
 void SynthEditor::timerCallback() {
-    header_.refresh();
-    footer_.refresh();
-    pageBar_.showLine(MidiLearn::learning(processor_));   // v463: which parameter is learning a controller
+    if (skin_ != &Skins::worn()) wearSkin();   // v720: chosen in another editor
+    header_->refresh();
+    footer_->refresh();
+    pageBar_->showLine(MidiLearn::learning(processor_));   // v463: which parameter is learning a controller
     if (!vc2()) {
         showZone();
         path_->refresh();

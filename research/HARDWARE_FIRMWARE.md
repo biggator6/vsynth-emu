@@ -1560,6 +1560,30 @@ A first run in this session's worktree is not the record: the worktree had no `a
 the sections and plugintests that read the projects' waves, and winincludes.py, could not run there. verify.sh --full
 runs in the main checkout, which has both.
 
+### The skins: Dark, Light and High contrast (2026-12-22, v720) {#skins}
+
+**The ask** as {#window-size}'s: "Resize, then skins". UI_DESIGN.md {#skins} holds the rules for one.
+
+**Now.** `Skins::Skin` (`UiSkin.h`) is a palette whole and `kSkins` (`UiSkin.cpp`) the three. `Look`'s names, constants
+before, are `Skins::Tone`s that read the skin worn as they are used, so the drawing code stands as it was; what was
+taken from them once at start does so no longer: `Look::cards()`, `Feel::wear()` (with JUCE's light scheme under Light),
+the blocks' palette, the zones' first colours. Text on a lit part was drawn in `ground`, right only on a dark skin: it
+is `onLit`. The skin worn is the process's, an atomic pointer into the table; `SynthEditor::wearSkin` makes the drawing
+again, and every other open editor does on its timer (4 a second). The header, page bar and footer are made with the
+rest for it. Kept as `skin` in settings.xml; an id this version doesn't know is Dark.
+
+**Dark is as it was**: the 32 pictures of v719 and of this version at 2400 x 1500, pixel for pixel the same but for the
+header's build stamp.
+
+**The check.** EditorSkinTest.cpp, in both modes: each skin's contrasts; each chosen with a second editor open, worn,
+kept, ticked, the page, block, view, fold and size held, the layout holding, no patch of another skin's surfaces left on
+any page. The editor 9963/9963 (10047 with its 84 pictures). Two faults of Light's were found and mended: a raised button
+all but the header's colour (seen in the pictures), and the zones' paler steps too faint, hence `zoneLift`. Plants:
+the 15 `editor-skin-` names and the 82 `editor-` plants of the files changed, 97 caught, 0 missed. The pictures moved to EditorSnapshots.cpp, EditorTest.cpp having been at 300 lines.
+verify.sh clean: A/B 4/4 identical, every plugintest bit-identical, auval 767 and 1333; winiter.py 494/494,
+winincludes.py 890/890. Not checked: a host with
+two instances' windows open, Windows.
+
 ### The window from 75% to 200%, its size kept (2026-12-22, v719) {#window-size}
 
 **The ask** (the user, 2026-12-22: "investigate the effort required to make the UI resizable and skinnable", then

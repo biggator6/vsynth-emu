@@ -100,7 +100,7 @@ void WaveKey::paint(juce::Graphics& g) {
 
 WavePage::WavePage(VSynthEmuProcessor& p) : processor_(p) {
     addAndMakeVisible(waveCard_);
-    auto oscs = std::make_unique<Ui::Segmented>(juce::StringArray { "OSC 1", "OSC 2" }, kOscsGroup, Look::cards);
+    auto oscs = std::make_unique<Ui::Segmented>(juce::StringArray { "OSC 1", "OSC 2" }, kOscsGroup, Look::cards());
     oscs_ = &waveCard_.toTitle(std::move(oscs), kOscsW);
     oscs_->onChange = [this](int osc) { showOsc(osc); };
     for (size_t b = 0; b < kButtons; ++b) {

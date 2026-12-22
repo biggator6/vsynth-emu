@@ -2,30 +2,36 @@
 // D's look (research/UI_DESIGN.md, "The redesign, D": "The look"): its palette, the drawing's size and regions, its type,
 // and the LookAndFeel that draws knobs, switches, boxes and buttons in it (UI step 1).
 #include "UiParts.h"
+#include "UiSkin.h"
 #include <juce_gui_basics/juce_gui_basics.h>
 
 namespace Look {
 
-inline const juce::Colour ground  { 0xFF141518 };   // window, page bar
-inline const juce::Colour header  { 0xFF0F1012 };   // header, footer
-inline const juce::Colour panel   { 0xFF1C1E22 };   // rack panels, path blocks, the header's boxes
-inline const juce::Colour raised  { 0xFF24272D };   // buttons and boxes on a panel
-inline const juce::Colour lower   { 0xFF1A1C20 };   // the lower panel
-inline const juce::Colour field   { 0xFF0F1012 };   // displays: the wave, curves, the pad, routes
-inline const juce::Colour edge    { 0xFF2C2F36 };   // a panel's border
-inline const juce::Colour divider { 0xFF2A2D33 };   // lines between regions, the selected list entry, a big knob's cap
-inline const juce::Colour track   { 0xFF33363D };   // a knob's track, an outlined button
-inline const juce::Colour text    { 0xFFECEDEF };   // values, names on panels
-inline const juce::Colour label   { 0xFFA3A8B2 };   // a control's name
-inline const juce::Colour muted   { 0xFF8E949F };   // hints, secondary text
-inline const juce::Colour dim     { 0xFF6B717C };   // arrows and marks, never text
-inline const juce::Colour accent  { 0xFFF5A524 };   // value arcs, the selected block, what is on
-inline const juce::Colour mod     { 0xFF46C2E0 };   // modulation, LFO curves, Matrix routes, the Time Trip
-inline const juce::Colour ready   { 0xFF5FD28B };   // the ROM's state when it is loaded
-inline const juce::Colour warning { 0xFFE8743B };   // the ROM's state when it isn't
+// Each the skin worn's as it is used (v720; UiSkin.h, their values UiSkin.cpp's rows)
+using Skins::Skin, Skins::Tone;
+inline constexpr Tone ground { &Skin::ground };       // window, page bar
+inline constexpr Tone header { &Skin::header };       // header, footer
+inline constexpr Tone panel { &Skin::panel };         // rack panels, path blocks, the header's boxes
+inline constexpr Tone raised { &Skin::raised };       // buttons and boxes on a panel
+inline constexpr Tone lower { &Skin::lower };         // the lower panel
+inline constexpr Tone field { &Skin::field };         // displays: the wave, curves, the pad, routes
+inline constexpr Tone edge { &Skin::edge };           // a panel's border
+inline constexpr Tone divider { &Skin::divider };     // lines between regions, the selected list entry, a big knob's cap
+inline constexpr Tone track { &Skin::track };         // a knob's track, an outlined button
+inline constexpr Tone text { &Skin::text };           // values, names on panels
+inline constexpr Tone label { &Skin::label };         // a control's name
+inline constexpr Tone muted { &Skin::muted };         // hints, secondary text
+inline constexpr Tone dim { &Skin::dim };             // arrows and marks, never text
+inline constexpr Tone accent { &Skin::accent };       // value arcs, the selected block, what is on
+inline constexpr Tone mod { &Skin::mod };             // modulation, LFO curves, Matrix routes, the Time Trip
+inline constexpr Tone ready { &Skin::ready };         // the ROM's state when it is loaded
+inline constexpr Tone warning { &Skin::warning };     // the ROM's state when it isn't
+inline constexpr Tone onLit { &Skin::onLit };         // text and marks on the accent or a block's colour
+inline constexpr Tone whiteKey { &Skin::whiteKey };   // the footer's keys
+inline constexpr Tone blackKey { &Skin::blackKey };
 
-// D's colours as a page of cards takes them: the Effects panel on D's FX page (UI step 4)
-inline const Ui::Palette cards { ground, panel, edge, label, text, field, accent };
+// D's colours as a page of cards takes them, in the skin worn: the Effects panel on D's FX page (UI step 4)
+Ui::Palette cards();
 
 // The drawing's own size, scaled whole between these (UI_DESIGN.md, "The window")
 inline constexpr int width = 1200, height = 750;
@@ -80,6 +86,7 @@ inline const juce::Identifier editorsOwn { "editorsOwn" };
 class Feel : public juce::LookAndFeel_V4 {
 public:
     Feel();
+    void wear();   // v720: the skin worn now, for every control drawn from here on
     void drawRotarySlider(juce::Graphics&, int x, int y, int w, int h, float pos, float start, float end,
                           juce::Slider&) override;
     void drawLinearSlider(juce::Graphics&, int x, int y, int w, int h, float pos, float min, float max,

@@ -133,6 +133,6 @@ void StructureFlow::paint(juce::Graphics& g) {
     for (const Box& b : boxes) {
         const auto r = boxArea(b);
         Ui::fillRounded(g, r.toFloat(), Blocks::colourOf(b.block).value_or(Look::accent), kRadius);
-        Ui::drawText(g, Blocks::blockName(b.block), r, { nameFont(), Look::ground, juce::Justification::centred });
+        Ui::drawText(g, Blocks::blockName(b.block), r, { nameFont(), Look::onLit, juce::Justification::centred });
     }
 }
