@@ -37,10 +37,10 @@ that points at one: a place to start reading, not a routine read.
   the firmware's driver loads them.
 - In the plugin: the host's input at 44.1 kHz (`XtHostInput`), the preview player (`XtPreview`), a wave made LITE by
   rom.2's own import and a wave file written by rom.2's writer (`XtFwWaveFile`), the host's transport.
-- Nothing records today.
+- Nothing recorded before v721; from it, RESAMPL by hand (START and STOP).
 
 ### The work
-1. **The recorder and RESAMPL.** Read how rom.2 takes the block for RESAMPL (which words, before or after Master Level,
+1. **The recorder and RESAMPL.** Done, v721 (HARDWARE_FIRMWARE.md {#sampler}). Read how rom.2 takes the block for RESAMPL (which words, before or after Master Level,
    how 24 bits become 16), and port that. The audio thread writes to memory taken before recording starts; no
    allocation, lock or file there. The tap is in the XT's 44.1 kHz frames, before the conversion to the host's rate, so a
    resample isn't converted twice. Sampling Type, Pre Gain and MANUAL. STOP, preview, OK, RETRY, Cancel.
@@ -141,7 +141,17 @@ This is the largest step: item 2 changes what every voice reads.
 3. **Patch Palette**, from and to the project's `.s00` by rom.2's routines; a strip opened from the patch box.
 4. **Compare**: the patch at the save's number played in place of the edited one, then the edit back exactly.
 
-Sound Shaper (pp. 40, 41, 77, 78) isn't in the user's list, so it isn't planned here.
+5. **Sound Shaper** (pp. 40, 41, 77, 78), in the plan from the user's 2026-12-23: "when you get to the 'sound shaper'
+   templates - look into adding randomization and patch morphing capability". The XT's templates and their controls first,
+   from rom.2, not read yet.
+6. **Randomization and patch morphing**, looked into with it (the same ask). Neither is known to be the XT's, so they'd be
+   the plugin's own and are designed and put to the user before any code. To answer then:
+   - Randomize: which parts (an OSC, a COSM, the envelopes, the effects), how far from the patch as it stands, what is
+     never touched (levels, the waves, the zones), whether Sound Shaper's own controls and ranges make good bounds, and
+     one undo for a press.
+   - Morph: between which patches (two, or the pad's four corners), what continuous values do, what a switch, a Type or
+     a wave does part way (it can't be mixed, so it changes at a point), whether the amount is a host parameter, and what
+     moving some 700 parameters costs a held note.
 
 ## Step 5. Arpeggio recording {#feat-arp}
 
@@ -187,7 +197,7 @@ Sound Shaper (pp. 40, 41, 77, 78) isn't in the user's list, so it isn't planned 
 | 1. Resample and sampling | 5 | nothing |
 | 2. Sample editing | 4–5 | step 1's d-32 |
 | 3. Rhythm mode | 5–6 | nothing; the engine change |
-| 4. Patch tools | 3–4 | nothing |
+| 4. Patch tools | 3–4, and Sound Shaper, randomize and morph (not sized) | nothing |
 | 5. Arpeggio recording | 2–3 | step 1's metronome |
 | 6. Step Modulator options | 1–2 | nothing |
 
@@ -215,6 +225,10 @@ All decided by the user, 2026-12-23. Each says what was taken, then what wasn't.
 - **d-38, numbers and branches.** Decided: v721 to v799 here and v800 to v849 for the VC-2's plan, one branch a step
   (`claude/sampling` first), each merged into vc2-mode when done, so both plans can run at once. Not taken: one running
   sequence; one branch a plan.
+
+- **d-43, what is heard while RESAMPL is armed.** Taken while v721 was built, not asked: the plugin's sound stays as it is.
+  The XT turns MAIN out and plays the recorded signal 24 dB lower in its place, which in a host is a drop in the mix for as
+  long as the page is armed. What is recorded is the XT's either way. Not taken: the XT's drop.
 
 ## Risks {#feat-risks}
 

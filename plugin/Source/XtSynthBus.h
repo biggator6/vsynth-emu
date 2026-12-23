@@ -4,6 +4,7 @@
 #include "XtBus.h"
 #include "XtPreview.h"
 #include "XtPreviewAsk.h"
+#include "XtSampling.h"
 #include <atomic>
 
 class XtSynthBus {
@@ -21,8 +22,10 @@ public:
     // v696: the WAVE page's PREVIEW, asked and read back from any thread (XtPreviewAsk.h), played into the bus at each
     // block's end (XtSynthPreview.cpp)
     XtPreviewAsk& preview() { return previewAsk; }
+    XtSampling& sampling() { return sampler; }   // v721: the sampler, its take given and read (XtSampling.h)
 
 protected:
+    XtSampling sampler;
     XtPreviewAsk previewAsk;
     XtPreview previewPlayer;   // rom.2's one sample preview player (XtPreview.h)
     int previewOsc = -1;       // the OSC whose wave it was started on

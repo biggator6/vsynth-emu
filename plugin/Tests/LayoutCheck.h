@@ -192,6 +192,7 @@ struct LayoutCheck {
 
     // How a control is moved: none for what chooses what the others show, or isn't a parameter
     static std::function<void()> moverOf(juce::Component* k) {
+        if (k->getProperties().contains(Look::editorsOwn)) return {};   // v721: a knob of the editor's own too
         if (auto* s = dynamic_cast<juce::Slider*>(k)) {
             const double to = s->getValue() == s->getMaximum() ? s->getMinimum() : s->getMaximum();
             return [s, to] { s->setValue(to, juce::sendNotificationSync); };

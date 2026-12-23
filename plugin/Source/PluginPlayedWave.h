@@ -42,3 +42,6 @@ bool playedAsItsFile(const PluginPlayedWave& w, const XtWaveFile& own);
 // first two channels at its bits through the XT's import (xtSynthImport), whose samples the XT's loader then takes as
 // they are; none if it can't be written
 std::optional<std::vector<uint8_t>> playedPcmWav(const PluginPlayedWave& w);
+// 16-bit samples at 44.1 kHz, `channels` interleaved, as a WAV's bytes (out of playedPcmWav for its second user, the
+// sampler's take, v721); none if it can't be written
+std::optional<std::vector<uint8_t>> pcm16Wav(const std::vector<int16_t>& samples, int channels);

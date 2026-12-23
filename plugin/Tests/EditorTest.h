@@ -87,6 +87,9 @@ void unheardChecks(SynthEditor& ed, VSynthEmuProcessor& p, TestChecks& check);
 // folder that isn't one said, and the session keeping each pane's folder; none in the VC-2's editor
 void libraryChecks(SynthEditor& ed, VSynthEmuProcessor& p, const juce::File& work, TestChecks& check);
 void noLibrary(SynthEditor& vc2, TestChecks& check);
+// The SAMPLING page (EditorSamplingTest.cpp; v721): its buttons, line and bars in each phase of a take, and the
+// folder asked for
+void samplingChecks(SynthEditor& ed, VSynthEmuProcessor& p, const juce::File& work, TestChecks& check);
 // With a folder: every page, block and view of both editors drawn into it, in each skin (EditorSnapshots.cpp)
 void snapshots(SynthEditor& ed, SynthEditor& vc2, VSynthEmuProcessor& p, const juce::File& dir, TestChecks& check);
 // With a folder: the editor drawn at each Structure Type into it, synth-structure-1…3.png

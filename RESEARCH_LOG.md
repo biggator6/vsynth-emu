@@ -5062,3 +5062,14 @@ Round-2 recordings.  First build-out after that: real-time granular port
   changed files, so those lists were not run. Not pushed.
 - "Full verify, push": verify.sh --full on 57d7dbe clean, GitHub's master 78060e9..57d7dbe, Windows run 51136300170
   succeeded.
+
+### Session 50 (2026-12-23) — the missing features planned; the sampler begun; v721
+
+- The user found the resample feature missing and asked what else in the manuals isn't ported, then for plans in an order
+  of theirs (VSYNTH_FEATURES_PLAN.md, VC2_FEATURES_PLAN.md) and changed or took their decisions (d-32 to d-42).
+- "Start Resample": v721 ({#sampler}) on claude/sampling. rom.2's recorder ported, 0 different; the chip routed as the
+  sampler's set-up routes it, the words it hands back measured; the SAMPLING page; a kept take plays back as itself.
+- d-43, taken here and for the user to overturn: the plugin's sound isn't turned down while the sampler is armed, as the
+  XT's is.
+- The user, for the Sound Shaper templates: look into randomization and patch morphing; in the plan's step 4.
+- verify.sh clean; committed and installed on the user's word, not pushed.

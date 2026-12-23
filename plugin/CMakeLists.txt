@@ -58,6 +58,7 @@ target_sources(VSynthEmu PRIVATE
     Source/PluginWaveCut.cpp
     Source/PluginWaveEvents.cpp
     Source/PluginWaveSave.cpp
+    Source/PluginSampling.cpp    # v721: the SAMPLING page's recorder
     Source/PluginParamsCosm.cpp
     Source/PluginParamsTone.cpp
     Source/PluginControlReads.cpp
@@ -149,6 +150,7 @@ target_sources(VSynthEmu PRIVATE
     Source/UiWaveEditPaint.cpp
     Source/UiWaveEditEvents.cpp
     Source/UiWavePage.cpp
+    Source/UiSamplingPage.cpp
     Source/UiTripPad.cpp
     Source/UiShowingTimer.cpp
     Source/FxPanel.cpp
@@ -172,6 +174,8 @@ target_sources(VSynthEmu PRIVATE
     Source/XtSynthOut.cpp
     Source/XtSynthPreview.cpp
     Source/XtPreview.cpp
+    Source/XtSampling.cpp    # v721: the sampler at the synth's output
+    Source/XtSampler.cpp
     Source/XtSynthEncode.cpp
     Source/XtSynthImport.cpp
     Source/XtSinc.cpp
@@ -233,6 +237,7 @@ target_sources(VSynthEmu PRIVATE
     Source/XtFxUnit.cpp
     Source/XtFxImage.cpp
     Source/XtFxInput.cpp
+    Source/XtFxSampling.cpp
     Source/PluginExtIn.cpp
     Source/PluginVc2Params.cpp
     Source/PluginVc2Patch.cpp

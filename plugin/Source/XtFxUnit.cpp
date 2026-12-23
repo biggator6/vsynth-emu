@@ -59,6 +59,7 @@ void XtFxUnit::process(const float* frame, float* lr, int frames) {
         frameIn(in, i);
         chip.runFrame();
         frameBack(i);
+        sampledBack(i);   // v721
         // what a program wrote at a slot reads one on, once the chip has rotated
         lr[2 * i] = fromChip(chip.gram(0xa1)) + fromChip(chip.gram(0xa5));
         lr[2 * i + 1] = fromChip(chip.gram(0xa3)) + fromChip(chip.gram(0xa7));

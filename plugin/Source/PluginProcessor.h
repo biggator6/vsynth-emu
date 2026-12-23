@@ -11,6 +11,8 @@
 #include "PluginMidiIn.h"
 #include "PluginMode.h"
 #include "PluginNextEvent.h"
+#include "PluginProcessorBase.h"
+#include "PluginSampling.h"
 #include "XtSynthView.h"
 #include "PluginVc2Play.h"
 #include "PluginWaveView.h"
@@ -20,7 +22,7 @@
 #include <optional>
 struct LibraryProjects;   // PluginLibrary.h, v613
 
-class VSynthEmuProcessor : public juce::AudioProcessor,
+class VSynthEmuProcessor : public PluginProcessorBase,
                            public juce::AudioProcessorValueTreeState::Listener,
                            private juce::AsyncUpdater
 {
@@ -50,23 +52,7 @@ public:
     int inputLatency() const { return hostIn_.latency(); }   // XtHostInput's, in frames at 44.1 kHz, for the check
     int64_t inputFaults() const { return hostIn_.shortBlocks() + hostIn_.overruns(); }   // and what went wrong in it
 
-    juce::AudioProcessorEditor* createEditor() override;
-    bool hasEditor() const override { return true; }
-
-    const juce::String getName() const override { return "V-Synth Emu"; }
-
-    bool acceptsMidi() const override  { return true; }
-    bool producesMidi() const override { return false; }
-    bool isMidiEffect() const override { return false; }
-
-    double getTailLengthSeconds() const override { return 0.5; }
-
-    int getNumPrograms() override { return 1; }
-    int getCurrentProgram() override { return 0; }
-    void setCurrentProgram(int) override {}
-    const juce::String getProgramName(int) override { return "Default"; }
-    void changeProgramName(int, const juce::String&) override {}
-
+    juce::AudioProcessorEditor* createEditor() override;   // the rest a host asks: PluginProcessorBase.h
     void getStateInformation(juce::MemoryBlock& destData) override;
     void setStateInformation(const void* data, int sizeInBytes) override;
 
@@ -133,6 +119,7 @@ public:
     const XtSynthView& modulation() const { return modView_; }   // v464: the newest note's, for the knobs' rings
     PluginNextEvent& nextEvent() { return nextEvent_; }   // v690: the WAVE page's ask of the next note's STEP count
     XtPreviewAsk& preview() { return synth_.preview(); }   // v696: the WAVE page's PREVIEW (XtPreviewAsk.h)
+    PluginSampling& sampling() { return sampling_; }   // v721: the SAMPLING page's recorder (PluginSampling.h)
 
     // ── The XT's firmware (rom.2) ────────────────────────────────────────────
     // Message thread.  The image the user chose: used now and kept for every project and plugin format, so a new
@@ -199,6 +186,7 @@ private:
     void fxApply(XtFxControl& c);
     bool effectsWanted() const;                 // the Effects switch
     XtFxCatalog fxCatalog_;
+    PluginSampling sampling_ { *this, synth_.sampling() };   // v721: its routing asked for by fxTick
 
     juce::AudioFormatManager formatManager_;
 

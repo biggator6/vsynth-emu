@@ -106,6 +106,8 @@ FILES=("$REPO"/analysis/projects/*/Wave/*.wav "$REPO"/analysis/projects/*.prj/Pa
 [ -x "$X/xt_midi" ] && part xt_midi 'echo "== xt_midi"; "$X/xt_midi" "$ROM" 200 2024'
 # The WAVE page's PREVIEW against rom.2's own sample preview: its start, render and the block's mix (v696)
 [ -x "$X/xt_preview" ] && part xt_preview 'echo "== xt_preview"; "$X/xt_preview" "$ROM" 400 2024'
+# The sampler's recorder against rom.2's own (v721)
+[ -x "$X/xt_sampler" ] && part xt_sampler 'echo "== xt_sampler"; "$X/xt_sampler" "$ROM" 400 2024'
 # rom.4's parameter tables against rom.4's own routines (v199): on rom.4, whose bytes the section's key reads
 if [ -x "$X/xt_vc2params" ] && [ -f "$ROM4" ]; then
   FILES=("$ROM4")

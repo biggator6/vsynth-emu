@@ -1,0 +1,71 @@
+#pragma once
+// The sampler between the plugin's message thread and XtSynth's audio (v721; XtSampler.h, HARDWARE_FIRMWARE.md
+// {#sampler}): a take, its memory made and freed on the message thread, given to the audio thread to record into and
+// play back, and what it has done read back.  The audio thread holds one take at a time and says which it may still
+// touch, so a take let go of is freed only once it can't be read.  Nothing on the audio thread locks or allocates.
+#include "XtPreview.h"
+#include "XtSampler.h"
+#include <array>
+#include <atomic>
+#include <memory>
+#include <vector>
+
+// One recording: its memory, the recorder writing it, and what the two threads say of it
+struct XtTake {
+    enum class Ask : uint8_t { none, start, stop, play, quiet };
+    static constexpr int kMeters = 2;                    // the sound's two words
+    XtTake(const XtSampler::Setup& s, long mostFrames);  // its memory zeroed here, so the audio thread meets no new page
+
+    const XtSampler::Setup setup;
+    std::vector<int16_t> samples, ring;
+    XtSampler recorder;                                  // the audio thread's until `state` says stopped
+    std::atomic<Ask> ask { Ask::none };
+    std::atomic<XtSampler::State> state { XtSampler::State::none };
+    std::atomic<long> recorded { 0 };
+    std::array<std::atomic<int32_t>, kMeters> peaks {};  // the most since the meter was last read
+    std::atomic<bool> playing { false };
+    std::array<float, kMeters> dc {};                    // the audio thread's: each word's DC, without the chip
+    bool whole = false;                                  // the message thread's: the ring put before the rest
+
+    bool stopped() const { return state.load(std::memory_order_acquire) == XtSampler::State::stopped; }
+};
+
+class XtSampling {
+public:
+    // ── The message thread ──
+    // A new take, given to the audio in place of any other; false where it has no room for its Pre Trigger
+    bool arm(const XtSampler::Setup& s, long mostFrames);
+    void start() { ask(XtTake::Ask::start); }
+    void stop() { ask(XtTake::Ask::stop); }
+    // The take played from its start, once it has stopped; its end stops it, or this
+    void play(bool on) { ask(on ? XtTake::Ask::play : XtTake::Ask::quiet); }
+    void letGo();                       // no take: its memory freed once the audio has let go of it too
+    // The take, none before one is armed.  Once it has stopped, whole: its Pre Trigger's frames at its start
+    const XtTake* take();
+    // The most the sound's word `side` has reached since the last read, of the word's full scale
+    float meter(int side);
+
+    // ── The audio thread, at each block's output ──
+    // The take given picked up, and what's asked of it done: before the preview player's block, which plays it
+    void before(XtPreview& player);
+    void playerTaken() { plays_ = false; }   // the player started on something else
+    bool playing() const { return plays_; }   // the player on the take
+    bool listening() const { return held_ != nullptr && held_->recorder.state() < XtSampler::State::stopped; }
+    // The block's words as the effect chip hands them back (XtFxUnit::sampled)
+    void block(const int32_t* words);
+    // Without the chip (Effects off): the block's MAIN, 8 floats a frame in the bus's units, and `added` (int32 L then R)
+    // or none, made into those words by the chip's law: Sampling Type, and Pre Gain as `gain` says
+    void withoutChip(const float* frame, const int32_t* added);
+    void setGain(float times) { gain_.store(times, std::memory_order_relaxed); }   // any thread
+
+private:
+    void ask(XtTake::Ask a);
+    void sweep();
+    void show();
+    std::vector<std::unique_ptr<XtTake>> takes_;   // the message thread's: the one given, last, and those not yet let go
+    std::atomic<XtTake*> given_ { nullptr };       // what the audio is to hold
+    std::atomic<XtTake*> touched_ { nullptr };     // what it may be reading
+    XtTake* held_ = nullptr;                       // the audio thread's
+    bool plays_ = false;                           // the preview player is on the held take
+    std::atomic<float> gain_ { 1.0f };
+};

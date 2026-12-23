@@ -58,6 +58,10 @@ std::optional<std::vector<uint8_t>> playedPcmWav(const PluginPlayedWave& w) {
     for (int c = 0; c < channels; ++c)
         chans.emplace_back(w.audio.getReadPointer(c), w.audio.getReadPointer(c) + w.audio.getNumSamples());
     const std::vector<int16_t> imported = xtSynthImport(chans, w.rate, w.bits);   // interleaved frames
+    return pcm16Wav(imported, channels);
+}
+
+std::optional<std::vector<uint8_t>> pcm16Wav(const std::vector<int16_t>& imported, int channels) {
     const size_t frames = imported.size() / static_cast<size_t>(channels);
     std::vector<std::vector<int>> parts(static_cast<size_t>(channels), std::vector<int>(frames));
     for (size_t i = 0; i < imported.size(); ++i)

@@ -26,7 +26,7 @@
 # PORT=msm: XtMsm.cpp (the Multi Step Modulator, v192) under xt_msm, [cases] its random cases and SEED its seed;
 # PORT=msmtrack: XtMsmTrack.cpp, PORT=msmpatch: XtMsmPatch.cpp, the same.
 # PORT=midi: XtMidiEdits.cpp (rom.2's edits of the patch from MIDI, v462) under xt_midi, PORT=preview: XtPreview.cpp (the
-# WAVE page's PREVIEW, v696) under xt_preview, [cases] its cases, SEED its seed (mutate_parts.sh's SEEDED_PORTS).
+# WAVE page's PREVIEW, v696) under xt_preview, PORT=sampler: XtSampler.cpp (v721) under xt_sampler, [cases] its cases, SEED its seed (mutate_parts.sh's SEEDED_PORTS).
 # PORT=vc2…: rom.4's ports under their checks, on rom.4 ($ROM4): mutate_vc2ports.sh's list (v220).
 # PORT=toneknobs, toneenvknobs, toneupdate, tonezones, tonenotes: XtSynthKnobs.cpp, XtSynthEnvKnobs.cpp, XtSynthUpdate.cpp,
 # XtSynthZones.cpp, XtSynthNotes.cpp under xt_tone (v193: XtSynth's parts by job); tonefwcpp, tonefwh, tonecases,
@@ -68,6 +68,7 @@ if [ -n "$TF" ]; then   # XtSynth's wiring, against xt_tone (the rest built once
            $( [ -f "$S/XtTonePanel.cpp" ] && echo XtTonePanel ) \
            XtSynthStart XtSynthOscStart XtSynthTrip XtSynthBlock XtSynthTva XtSynthClock XtExtIn XtSynthOut XtSinc
            $( [ -f "$S/XtSynthPreview.cpp" ] && echo XtSynthPreview XtPreview XtSynthEncode ) \
+           $( [ -f "$S/XtSampling.cpp" ] && echo XtSampling XtSampler ) \
            $( [ -f "$S/XtRateOut.cpp" ] && echo XtRateOut ) $( [ -f "$S/XtSynthImport.cpp" ] && echo XtSynthImport ) \
            $( [ -f "$S/XtFwEncode.cpp" ] && echo XtFwEncode XtFwEvents ) \
            $(vc2Tables "$S"))   # XtRateOut: render's read (v455)   # rom.4's tables, which XtSynthRom.cpp loads: vc2_tables.sh's list (v231)
@@ -91,19 +92,20 @@ elif [ "$PORT" = solo ]; then      # XtSoloVoice, on the solocmp cases of fcheck
     EXTRA=(-ffp-contract=off)
 elif [ "$PORT" = fx ]; then        # XtFxChip against the reference; [cases] is its samples per type, and XT_FX_STOP stops at the first difference
     F=XtFxChip.cpp
-    fxParts XtFxControl XtFxUnit XtFxImage XtFxValueText XtFxInput XtExtIn
-elif [[ "$PORT" =~ ^(fxc|fxv|fxi|fxe|fxim|fxu|fx4c|fx4i|fx4u|fx4in)$ ]]; then
+    fxParts XtFxControl XtFxUnit XtFxImage XtFxValueText XtFxInput XtFxSampling XtExtIn
+elif [[ "$PORT" =~ ^(fxc|fxv|fxi|fxe|fxim|fxu|fxs|fx4c|fx4i|fx4u|fx4in)$ ]]; then
     # XtFxControl (fxv: its values' text, XtFxValueText.cpp, v199; fxi: the input's way in, XtFxInput.cpp, v204; fxe: the input's ring and its copy without the chip, XtExtIn.cpp,
     # v205; fxim: each image's driver, XtFxImage.cpp) against its checks in xt_fx; [cases] is the events of "xt_fx control";
     # fx4c and fx4i: XtFxControl.cpp and XtFxImage.cpp under "xt_fx <rom.4> vc2"; fxu and fx4u: the unit, XtFxUnit.cpp
     # (v274), under each; fx4in: XtFxInput.cpp under "xt_fx <rom.4> vc2" (v400); the others are kept objects
     case "$PORT" in
-        fxv) F=XtFxValueText.cpp; KEEP=(XtFxControl XtFxUnit XtFxImage XtFxInput XtExtIn) ;;
-        fxi | fx4in) F=XtFxInput.cpp; KEEP=(XtFxControl XtFxUnit XtFxImage XtFxValueText XtExtIn) ;;
-        fxe) F=XtExtIn.cpp; KEEP=(XtFxControl XtFxUnit XtFxImage XtFxValueText XtFxInput) ;;
-        fxim | fx4i) F=XtFxImage.cpp; KEEP=(XtFxControl XtFxUnit XtFxValueText XtFxInput XtExtIn) ;;
-        fxu | fx4u) F=XtFxUnit.cpp; KEEP=(XtFxControl XtFxImage XtFxValueText XtFxInput XtExtIn) ;;
-        *) F=XtFxControl.cpp; KEEP=(XtFxUnit XtFxImage XtFxValueText XtFxInput XtExtIn) ;;
+        fxv) F=XtFxValueText.cpp; KEEP=(XtFxControl XtFxUnit XtFxImage XtFxInput XtFxSampling XtExtIn) ;;
+        fxi | fx4in) F=XtFxInput.cpp; KEEP=(XtFxControl XtFxUnit XtFxImage XtFxValueText XtFxSampling XtExtIn) ;;
+        fxe) F=XtExtIn.cpp; KEEP=(XtFxControl XtFxUnit XtFxImage XtFxValueText XtFxInput XtFxSampling) ;;
+        fxim | fx4i) F=XtFxImage.cpp; KEEP=(XtFxControl XtFxUnit XtFxValueText XtFxInput XtFxSampling XtExtIn) ;;
+        fxs) F=XtFxSampling.cpp; KEEP=(XtFxControl XtFxUnit XtFxImage XtFxValueText XtFxInput XtExtIn) ;;   # v721
+        fxu | fx4u) F=XtFxUnit.cpp; KEEP=(XtFxControl XtFxImage XtFxValueText XtFxInput XtFxSampling XtExtIn) ;;
+        *) F=XtFxControl.cpp; KEEP=(XtFxUnit XtFxImage XtFxValueText XtFxInput XtFxSampling XtExtIn) ;;
     esac
     [[ "$PORT" == fx4* ]] && IMAGE="$ROM4"
     fxParts XtFxChip "${KEEP[@]}"
@@ -246,7 +248,7 @@ if [ "$PORT" = enc ]; then
     echo "enc: $(grep -c . "$M/$N.out") waves differ from the baseline"
     exit
 fi
-[[ "$PORT" =~ ^(fxc|fxv|fxi|fxe|fxim|fxu)$ ]] && ARGS=("$C") && C=control
+[[ "$PORT" =~ ^(fxc|fxv|fxi|fxe|fxim|fxu|fxs)$ ]] && ARGS=("$C") && C=control
 [[ "$PORT" =~ ^fx4 ]] && ARGS=("$C") && C=vc2   # rom.4's driver (IMAGE above): [cases] its events
 # a run the error hangs is stopped as solocmp's alarm stops one (MUT_TIMEOUT seconds, default 1500), and from v312 one
 # that grows past MUT_MEM_MB of resident memory (default 2048) killed (mutate_cap.sh's capped): it counts as one that

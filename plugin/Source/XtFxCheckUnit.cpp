@@ -240,6 +240,7 @@ int main(int argc, char** argv) {
         unitAgainstReference(rom, events, seed, rom2Way());
         unitInput(rom);
         copyWithoutChip(rom, seed);
+        samplerThroughUnit(rom, seed);
         return 0;
     }
     if (argc > 2 && !std::strcmp(argv[2], "vc2")) {   // rom is rom.4 here (XtFxCheckVc2.cpp)

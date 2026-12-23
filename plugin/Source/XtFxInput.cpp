@@ -22,7 +22,10 @@ constexpr int kBlockFrames = 32;   // the most a process() takes, the bus's bloc
 // effect task runs it on a message 0x40 with code 4 (0x8935b090, a vtable's) and the sampling's 0x89359e60, as copies.
 void XtFxControl::routeInput() {
     if (!image_.inputRequest || !call(image_.inputRequest)) return;   // an image with no routing mapped asks for none
+    requestSampling();   // v721: the sampler's bytes, which the request has just cleared, while it is on
     call(image_.inputEvent);
+    keepMain();          // v721: MAIN stays as it was while the sampler takes it
+    setPreEffect();      // and the sampler's next event
     flush(0);
 }
 

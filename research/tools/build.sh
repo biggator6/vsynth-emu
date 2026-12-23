@@ -40,6 +40,7 @@ for b in "${BUILT[@]}"; do rm -f "$O/$b"; done
 source "$REPO/research/tools/build_vc2part.sh"
 source "$REPO/research/tools/build_midi.sh"   # xt_midi, rom.2's edits of the patch from MIDI (v462)
 source "$REPO/research/tools/build_preview.sh"   # xt_preview, the WAVE page's PREVIEW (v696)
+source "$REPO/research/tools/build_sampler.sh"   # xt_sampler, the sampler's recorder (v721)
 # The part's conversion sets C and the notes' Matrix objects M (v280) against rom.4's own, C's children hooked
 [ -f Vc2SetsCheck.cpp ] && cc -DXT_VC2SETS_MAIN Vc2SetsCheck.cpp Vc2SetsDraws.cpp Vc2SetsEvents.cpp Vc2Sets.cpp \
    Vc2NoteMatrix.cpp Vc2MatrixSetup.cpp Vc2MatrixTables.cpp Vc2Matrix.cpp Vc2MatrixSources.cpp Vc2SetMemoryReads.cpp \
@@ -248,7 +249,8 @@ VHI=(Vc2HiresoWarp.cpp Vc2HiresoTables.cpp Vc2HiresoRate.cpp Vc2HiresoAnalysis.c
    XtSoloVoice.cpp XtSoloEncoder.cpp "${SH4[@]}" -o "$O/xt_files" &
 # xt_fx: the chip and its check, the check's parts in XtFxCheck*.cpp from v204
 [ -f XtFxChip.cpp ] && cc -DXT_FX_MAIN -I"$REPO/research/third_party/gearmulator_esp" XtFxChip.cpp XtFxCheck*.cpp \
-   XtFxControl.cpp XtFxUnit.cpp XtFxImage.cpp XtFxValueText.cpp XtFxInput.cpp XtExtIn.cpp "${SH4[@]}" -o "$O/xt_fx" &
+   XtFxControl.cpp XtFxUnit.cpp XtFxImage.cpp XtFxValueText.cpp XtFxInput.cpp XtExtIn.cpp \
+   $( [ -f XtFxSampling.cpp ] && echo XtFxSampling.cpp ) "${SH4[@]}" -o "$O/xt_fx" &
 # The arpeggiator against the firmware's own object (v188), on the disk image's patches; the tempo ticks it steps on
 # (v189); the Pattern Edit's edits against its screen, setter and clears (v468)
 ARP=(XtArpeggio.cpp XtArpeggioStep.cpp XtArpeggioMotifs.cpp XtArpeggioCheck.cpp XtArpeggioCases.cpp XtTempoTicks.cpp

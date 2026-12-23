@@ -60,6 +60,7 @@ SARP+=($( [ -f XtSynthBlock.cpp ] && echo XtSynthStart.cpp XtSynthOscStart.cpp X
 SARP+=($( [ -f XtExtIn.cpp ] && echo XtExtIn.cpp ))   # the EXT IN OSC's player and input (v203)
 SARP+=($( [ -f XtSynthOut.cpp ] && echo XtSynthOut.cpp ))   # its output, busOut and render (v204)
 SARP+=($( [ -f XtSynthPreview.cpp ] && echo XtSynthPreview.cpp XtPreview.cpp ))   # the WAVE page's PREVIEW (v696)
+SARP+=($( [ -f XtSampling.cpp ] && echo XtSampling.cpp XtSampler.cpp ))   # the sampler at its output (v721)
 SARP+=($( [ -f XtSynthEncode.cpp ] && echo XtSynthEncode.cpp ))   # xtSynthEncode, out of XtSynth.cpp (v696)
 SARP+=($( [ -f XtSynthImport.cpp ] && echo XtSynthImport.cpp ))   # a wave's import to 44.1 kHz (v480)
 SARP+=($( [ -f XtSinc.cpp ] && echo XtSinc.cpp ))   # render's windowed sinc, its own file (v207)

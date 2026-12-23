@@ -60,6 +60,7 @@ const XtFxCatalog& VSynthEmuProcessor::fxCatalog() {
 
 void VSynthEmuProcessor::fxTick() {
     const std::lock_guard<std::mutex> lock(fxLock_);
+    if (!effectsWanted() || !fxUnit_) sampling_.withoutChip();   // v721: MAIN recorded straight, not from the chip
     if (!effectsWanted() && !fxUnit_) return;
     if (!fxUnit_) {
         if (romFile_.isEmpty()) return;
@@ -84,6 +85,7 @@ void VSynthEmuProcessor::fxTick() {
     XtFxControl& c = fxUnit_->control();
     fxApply(c);
     if (fxPatchPending_.exchange(false)) c.wantPatch();
+    if (effectsWanted()) sampling_.route(c);   // v721
     c.tick();
     if (effectsWanted()) {    // nothing's taking the words otherwise
         c.setMatrix(synth_.fxMatrix(0), synth_.fxMatrix(1), synth_.fxMatrix(2));

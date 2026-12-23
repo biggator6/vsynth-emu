@@ -16,6 +16,7 @@
 #include <deque>
 #include <initializer_list>
 #include <memory>
+#include <optional>
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -23,6 +24,13 @@
 class Sh4;
 class XtFxChip;
 class XtFxValueText;
+
+// What the chip is to hand the sampler back (v721; XtFxSampling.cpp): Sampling Type (0 stereo, 1 mix, 2 L, 3 R) and Pre
+// Gain, as the parameters 0x4f8 and 0x4fd read.  The source is RESAMPL, the one the plugin has yet
+struct XtFxSampling {
+    int type = 0, preGain = 0;
+    bool operator==(const XtFxSampling&) const = default;
+};
 
 class XtFxControl {
 public:
@@ -70,6 +78,10 @@ public:
     // CC 93 (value / 127), from 127 at the start, a patch keeping them.  An image whose driver takes none does nothing.
     void controller(int number, int value);
 
+    // Control thread (v721).  The chip's routing for the sampler, or none: sent with the next update() or tick(), the
+    // outside input's routing beside it as it was.  False for an image whose sampler isn't mapped.
+    bool sample(const std::optional<XtFxSampling>& s);
+
     // Control thread.  The firmware's poll of an outside clock (0x894acb10): with Clock Source (ID 0x41) at 1 and sent, the tempo as the clock reads it, 150000 / its ms over the last six clocks,
     // reaches the effects if it has moved by more than 2.5 BPM plus 1%.
     void outsideClock(int sixClocksMs);
@@ -105,6 +117,9 @@ private:
 
     void boot();
     void routeInput();   // the outside input's routing by External Input Type and Source (XtFxInput.cpp, v204)
+    void requestSampling();   // the sampler's part of it (XtFxSampling.cpp, v721)
+    void keepMain();          // the plugin's own, not the XT's: MAIN heard as before under RESAMPL (d-43)
+    void setPreEffect();      // and its pre-effect, after the event
     bool call(uint32_t fn, std::initializer_list<uint32_t> args = {}, uint32_t* result = nullptr);
     void send(unsigned blocks, bool patch);
     void hooks();
@@ -121,6 +136,7 @@ private:
     std::vector<int16_t> store_, low_, high_;
     unsigned dirty_ = 0;
     bool patchWanted_ = false;
+    std::optional<XtFxSampling> sampling_;   // v721
 
     // The control thread's side of the queue.
     uint32_t shadow_[2048] = {};
@@ -175,6 +191,8 @@ public:
     void pushInput(const int32_t* lr, int frames) override;
     // What the chip handed back for the EXT IN OSCs in the last process() (XtBus.h): words 4 and 5 of each frame
     const int32_t* returned() const override { return back_; }
+    // What it handed back for the sampler (v721; XtBus.h): words 0 to 3 of each frame, 0 and 1 the sound to record
+    const int32_t* sampled() const override { return sampled_; }
     // Audio thread: int32 L then R a frame for MAIN L and R, added as process() truncates the frame (XtBus.h; v696)
     void pushMain(const int32_t* lr, int frames) override;
 
@@ -196,6 +214,8 @@ private:
     bool feedsUsb_;                           // and whether its USB pair hears the input
     XtExtInput in_;
     int32_t back_[64] = {};
+    void sampledBack(int i);                  // the sampler's words of frame i (XtFxSampling.cpp, v721)
+    int32_t sampled_[128] = {};
     int32_t main_[64] = {};                   // what pushMain gave for MAIN L and R, the frames it gave (v696)
     int mainFrames_ = 0;
 };

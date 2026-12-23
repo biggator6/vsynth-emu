@@ -230,8 +230,19 @@ a knob a cell (64) and a box or a switch two, a row as high as its tallest (`Con
   rule), lit while it plays, a second press a stop; greyed with the event buttons (on LITE, the line saying why). While
   it plays the Playing line is at its place, as the XT draws its one line there; Current stays where Delete and Add act.
   HARDWARE_FIRMWARE.md {#wave-preview}.
+- **SAMPLING** {#sampling-page} (v721 on; research/VSYNTH_FEATURES_PLAN.md step 1, decisions d-32 … d-34, d-43): the
+  XT's SAMPLING screen, after WAVE, the instrument's alone. Two cards. RESAMPLE: on its title line the buttons, from the
+  right OK, Cancel, Preview, Stop, Start, Arm, each grey unless the take can do it; under it the line that says what it
+  is doing or waits for, in `label` (`warning` where it can't record), the time recorded of the time there is
+  ("0:07.4 of 5:00"), and the sound's two levels as bars in `accent` over `field`, `warning` at full scale, their peaks
+  in dB beside them. Arm makes the take's memory and routes MAIN to it, Start records, Stop ends it, Preview plays the
+  take and again stops it, OK keeps it, Cancel lets it go; Arm once a take is made is the XT's RETRY and says "Retry".
+  SETTINGS: Sampling Type (STEREO, MIX, L, R), Pre Gain (a knob, −12 … +36 dB, a double-click 0 dB), the OSC the kept
+  wave loads on, and the folder it is kept in with Folder…. Type and Pre Gain rest while it records. The first OK with
+  no folder chosen opens the picker, on the plugin's own folder. None of it is a parameter: Type, Pre Gain and the
+  folder are kept in settings.xml for every project.
 - **LIBRARY** {#library-page} (v611 on; research/LIBRARIAN_PLAN.md step 5, its outline `{#lib-page}`, decisions d-16,
-  d-19, d-21 … d-23 and d-25): the seventh page, after WAVE, the instrument's alone (d-26: none in the VC-2's). The
+  d-19, d-21 … d-23 and d-25): the last page, after WAVE and (v721) SAMPLING, the instrument's alone (d-26: none in the VC-2's). The
   V-Synth Librarian's project windows (its manual, 3-1), in D's palette: the page split into two equal panes (d-21,
   `kLibraryPanes`), each made by one class from its index and each the same. A pane is a card: on its title line
   the project's name, "read only" for the factory project (d-25), and at its right the project's waves' size, as the

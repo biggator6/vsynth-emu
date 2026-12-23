@@ -933,7 +933,7 @@ editor-preview-chip-unadded|return top24(onMain ? xtBusAdd(word, main_[2 * i + (
 editor-preview-samples-unkept|    e->samples = samples;|    ;|plugin/Source/XtSynthEncode.cpp|layout
 editor-preview-wave-kept|    previewPlayer.stop();   // v696|    ;   // v696|plugin/Source/XtSynthZones.cpp|layout
 editor-preview-ask-to|(long)(w >> kToBit) };|(long)(w >> (kToBit + 1)) };|plugin/Source/XtPreviewAsk.h|layout
-editor-preview-not-shown|    previewAsk.show(previewPlayer.playing() ? previewOsc : -1, previewPlayer.place());|    ;|plugin/Source/XtSynthPreview.cpp|layout
+editor-preview-not-shown|    previewAsk.show(previewPlayer.playing() && !sampler.playing() ? previewOsc : -1, previewPlayer.place());|    ;|plugin/Source/XtSynthPreview.cpp|layout
 # The Time Trip pad's finger as the synth's pad has it (v700), by VSynthEmuEditorTest's EditorPadTest.cpp (padFollows,
 # padFollowsDrawn): the host's controllers drawn, X then Y, the mouse's own finger while it presses, a value's point
 # read back as the value, and the pad's timer only while the pad is drawn.  XtSynthView::none's clear has no plant: no
@@ -980,7 +980,7 @@ pcm-rack-colour|Controls::currentText(s, id), d.colour);|Controls::currentText(s
 # each number's row as the model reads the folder (a patch's own name, a wave's record, empty, a link's mark, a played
 # wave's mark drawn), a click, Shift and Cmd and their partners in the other column, the panes' selections apart, a
 # double-click playing its own patch, a refused project and a folder that isn't one said, the session's folders.
-editor-lib-page-unmade|made<WavePage>, made<LibraryPage> };|made<WavePage>, noPage };|plugin/Source/UiPages.cpp|layout
+editor-lib-page-unmade|made<LibraryPage> };|noPage };|plugin/Source/UiPages.cpp|layout
 editor-lib-patch-file-name|row = { number, patch->name, true };|row = { number, patch->file, true };|plugin/Source/PluginLibrary.cpp|layout
 editor-lib-wave-file-name|row = { number, wave->record, true, false, wave->kind == XtWaveKind::link };|row = { number, wave->file, true, false, wave->kind == XtWaveKind::link };|plugin/Source/PluginLibrary.cpp|layout
 editor-lib-link-unmarked|true, false, wave->kind == XtWaveKind::link };|true, false, false };|plugin/Source/PluginLibrary.cpp|layout
@@ -1120,3 +1120,33 @@ editor-skin-blocks-dark|Skins::worn().blocks|Skins::all().front().blocks|plugin/
 editor-skin-zones-pale|Skins::worn().zoneLift|0.1f|plugin/Source/UiFooter.cpp|layout
 editor-skin-tick-none|&skin == &Skins::worn()|false|plugin/Source/UiViewMenu.cpp|layout
 editor-skin-ground-fixed|    g.fillAll(colours.ground);|    g.fillAll(juce::Colour(0xFF141518));|plugin/Source/FxPanel.cpp|layout
+sampling-multi-left-out|(f[kMainAt + side] + f[kMultiAt + side]) * kBusToWord|f[kMainAt + side] * kBusToWord|plugin/Source/XtSampling.cpp|sampling
+sampling-copy-level|constexpr float kBusToWord = 1.0f / 16.0f;|constexpr float kBusToWord = 1.0f / 8.0f;|plugin/Source/XtSampling.cpp|sampling
+sampling-copy-dc|held_->dc[side] += moved * kDcStep;|;|plugin/Source/XtSampling.cpp|sampling
+sampling-copy-gain|to[side] = wordFrom(moved * gain);|to[side] = wordFrom(moved);|plugin/Source/XtSampling.cpp|sampling
+sampling-copy-mix|{ { { 0.5f, 0.5f }, { 0.5f, 0.5f } } },|{ { { 1.0f, 1.0f }, { 1.0f, 1.0f } } },|plugin/Source/XtSampling.cpp|sampling
+sampling-ring-lost|t->recorder.finish();|;|plugin/Source/XtSampling.cpp|sampling
+sampling-play-unstopped|if (plays_) player.stop();\n            break;|break;|plugin/Source/XtSampling.cpp|sampling
+sampling-chip-deaf|if (const int32_t* words = s->sampled()) sampler.block(words);|(void)s->sampled();|plugin/Source/XtSynthOut.cpp|sampling
+sampling-ready-early|return routed_.load() == wanted_.load().ask ? Phase::ready : Phase::arming;|return Phase::ready;|plugin/Source/PluginSampling.cpp|sampling
+sampling-fades-unwaited|constexpr int kFadeTicks = 21;|constexpr int kFadeTicks = 0;|plugin/Source/PluginSampling.cpp|sampling
+sampling-never-ready|if (!effectsWanted() \|\| !fxUnit_) sampling_.withoutChip();|;|plugin/Source/PluginEffects.cpp|sampling
+sampling-unrouted|if (effectsWanted()) sampling_.route(c);|;|plugin/Source/PluginEffects.cpp|sampling
+sampling-gone-folder-made|if (!into.isDirectory() \|\| !to.replaceWithData|if (!into.createDirectory().wasOk() \|\| !to.replaceWithData|plugin/Source/PluginSampling.cpp|sampling
+sampling-take-lost|                keeping_ = false;   // the take stays|                sampler_.letGo(); keeping_ = false;   // the take stays|plugin/Source/PluginSampling.cpp|sampling
+sampling-folder-any|if (!f.isDirectory() \|\| !f.hasWriteAccess()) return false;|;|plugin/Source/PluginSampling.cpp|sampling
+sampling-folder-forgotten|    keepSetting(kFolderKey, f.getFullPathName());|    ;|plugin/Source/PluginSampling.cpp|sampling
+sampling-type-forgotten|    keepSetting(kTypeKey, juce::String(type_));|    ;|plugin/Source/PluginSampling.cpp|sampling
+sampling-gain-forgotten|    keepSetting(kGainKey, juce::String(preGain_));|    ;|plugin/Source/PluginSampling.cpp|sampling
+sampling-first-osc|processor_.loadFile(file, osc);|processor_.loadFile(file, 0);|plugin/Source/PluginSampling.cpp|sampling
+sampling-take-kept|    cancel();\n    processor_.loadFile|    processor_.loadFile|plugin/Source/PluginSampling.cpp|sampling
+sampling-one-minute|kRate) * kMostSeconds + XtSampler|kRate) * 60 + XtSampler|plugin/Source/PluginSampling.cpp|sampling
+sampling-ring-uncounted|take->whole ? take->recorder.frames()|false ? take->recorder.frames()|plugin/Source/PluginSampling.cpp|sampling
+editor-sampling-start-always|{ "Start", in(Phase::ready)|{ "Start", in(Phase::ready, Phase::off)|plugin/Source/UiSamplingPage.cpp|layout
+editor-sampling-stop-dead|{ "Stop", in(Phase::recording), [](PluginSampling& s) { s.stop(); } }|{ "Stop", in(Phase::recording), [](PluginSampling&) {} }|plugin/Source/UiSamplingPage.cpp|layout
+editor-sampling-no-retry|now == Phase::done ? "Retry" : "Arm"|"Arm"|plugin/Source/UiSamplingPage.cpp|layout
+editor-sampling-refusal-unsaid|refusal_ = taken ? juce::String() : f.getFileName() + " can't be written in";|refusal_ = juce::String();|plugin/Source/UiSamplingPage.cpp|layout
+editor-sampling-picker-keeps|    if (taken && thenKeep) s.keep(osc_);|    if (taken && !thenKeep) s.keep(osc_);|plugin/Source/UiSamplingPage.cpp|layout
+editor-sampling-meter-still|meter_.show({ s.meter(0), s.meter(1) }, listens);|meter_.show({ 0.0f, 0.0f }, listens);|plugin/Source/UiSamplingPage.cpp|layout
+editor-sampling-gain-unsent|processor_.sampling().setPreGain(juce::roundToInt(gain_.dial().getValue()));|;|plugin/Source/UiSamplingPage.cpp|layout
+editor-sampling-type-live|    types_->setEnabled(!rests);|    ;|plugin/Source/UiSamplingPage.cpp|layout

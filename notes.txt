@@ -762,6 +762,11 @@ xt_cosm's check out of XtCosm.cpp v675 (2026-12-07, on claude/v665-cleanup; the 
   (1196 planted, 0 missed, 0 errors) and vc2-mode fast-forwarded to v674 (09a5f34), the tree verify.sh passed at
   v674. The kit's hooks patched on the way, on the user's word: KWB-169 (lesson-checks, a moved line hit twice) and
   KWB-170 (code-shape, template-law, once-only: moved code cut into parts stands), workflow-bugs.md.
+The sampler, RESAMPL v721 (2026-12-23, branch claude/sampling from vc2-mode's 3fcf5d3c; the user's "Start Resample";
+  HARDWARE_FIRMWARE.md {#sampler}, UI_DESIGN.md {#sampling-page}): the SAMPLING page records what the plugin plays, its
+  effects included, by a port of rom.2's recorder and the chip's own routing for RESAMPL. Arm, Start, Stop, Preview, OK,
+  Retry, Cancel; Sampling Type and Pre Gain; five minutes; the wave kept in a folder the user chooses and loaded on an
+  OSC. Unlike the XT, what is heard doesn't drop while it is armed (d-43). Not pushed.
 v719 and v720 landed in vc2-mode (2026-12-22, the user's "tested in Reaper. merge both"): a fast-forward from 6ab3aed.
   Then pushed (the user's "Full verify, push"): verify.sh --full clean, GitHub's master 78060e9..57d7dbe, Windows run
   51136300170 succeeded. HARDWARE_FIRMWARE.md {#skins}, "Merged into vc2-mode" and "Pushed".

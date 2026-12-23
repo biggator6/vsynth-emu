@@ -25,6 +25,12 @@ constexpr Place kMatrixTake { 0x894ad4e0, 0 }, kMatrixApply { 0x894ad4f0, 0 };
 // The EXT IN request and its event's routine (v400: rom.4's 0x8935b050 pairs rom.2's by what it does, External In Type to
 // the routing's wanted byte 6, with no Source byte; its event 0x893620e0 is the effect task's event 0x40, as rom.2's)
 constexpr Place kInputRequest { 0x894a7dd0, 0x8935b050 }, kInputEvent { 0x894aee80, 0x893620e0 };
+// The sampler's setters of that routing (v721), as its set-up (0x894a7100) calls them.  The VC-2's mode has no sampling
+// here, so rom.4's aren't paired
+constexpr Place kSampleSource { 0x894af1e0, 0 }, kSampleType { 0x894af200, 0 };
+constexpr Place kSampleGain { 0x894af290, 0 }, kSampleOn { 0x894af2b0, 0 };
+// Its pre-effect's type (0x4fe) and the routine the effect task runs on the event 0x100 it posts
+constexpr Place kPreEffectType { 0x894d3ed0, 0 }, kPreEffectEvent { 0x894d3bc0, 0 };
 // A control change (v402): rom.4's driver keeps CC 91 and 93 (0x893608a0, from its receiver 0x89360b90) and posts its
 // event 0x10, whose routine (0x89360930) scales the MFX's Reverb and Chorus Sends by them.  rom.2's driver takes none
 constexpr Place kControllerStore { 0, 0x893608a0 }, kControllerEvent { 0, 0x89360930 };
@@ -82,6 +88,9 @@ constexpr XtFxImage imageOn(Side s, const Facts& f) {
         .takeMessage = kTakeMessage.*s, .clockPoll = kClockPoll.*s,
         .matrixTake = kMatrixTake.*s, .matrixApply = kMatrixApply.*s,
         .inputRequest = kInputRequest.*s, .inputEvent = kInputEvent.*s,
+        .sampleSource = kSampleSource.*s, .sampleType = kSampleType.*s,
+        .sampleGain = kSampleGain.*s, .sampleOn = kSampleOn.*s,
+        .preEffectType = kPreEffectType.*s, .preEffectEvent = kPreEffectEvent.*s,
         .controllerStore = kControllerStore.*s, .controllerEvent = kControllerEvent.*s,
         .sleep = kSleep.*s, .putWord = kPutWord.*s, .getWord = kGetWord.*s,
         .putCoefficient = kPutCoefficient.*s, .putOffset = kPutOffset.*s,

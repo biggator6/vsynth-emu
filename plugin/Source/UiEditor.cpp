@@ -4,6 +4,7 @@
 #include "UiBlocks.h"
 #include "UiPages.h"
 #include "UiParts.h"
+#include "UiSamplingPage.h"
 #include "UiVc2Pages.h"
 #include "UiVc2VocoderPage.h"
 #include "UiWavePage.h"
@@ -193,6 +194,8 @@ void SynthEditor::timerCallback() {
         lower_->refresh();
         if (auto* wave = dynamic_cast<WavePage*>(pages_[(size_t)Blocks::kWavePage].get()))   // v479, while it shows
             if (wave->isVisible()) wave->refresh();
+        if (auto* sampling = dynamic_cast<SamplingPage*>(pages_[(size_t)Blocks::kSamplingPage].get()))   // v721
+            if (sampling->isVisible()) sampling->refresh();
         showRings();   // v464
         return;
     }

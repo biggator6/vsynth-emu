@@ -1,0 +1,25 @@
+# xt_sampler's planted errors (v721), each in XtSampler.cpp: name|old|new[|port[|seed]], \n and \| escaped
+sampler-ring-step|constexpr int kStepFrames = 441;|constexpr int kStepFrames = 440;
+sampler-ring-rounded|* kStepFrames / kFrames * kFrames + kFrames;|* kStepFrames + kFrames;
+sampler-ring-block-short|* kStepFrames / kFrames * kFrames + kFrames;|* kStepFrames / kFrames * kFrames;
+sampler-shift|constexpr int kSampleShift = 16;|constexpr int kSampleShift = 15;
+sampler-start-waits|if (setup_.trigger != Trigger::manual) state_ = State::waiting;|if (setup_.trigger == Trigger::level) state_ = State::waiting;
+sampler-no-count-in|else state_ = setup_.countIn > 0 ? State::countIn : State::recording;|else state_ = State::recording;
+sampler-start-again|        case State::recording:\n        case State::stopped:|        case State::stopped: state_ = State::recording; break;\n        case State::recording:
+sampler-stop-ready|void XtSampler::stop() { state_ = State::stopped; }|void XtSampler::stop() { state_ = State::ready; }
+sampler-peak-kept|std::fill(std::begin(peak_), std::end(peak_), 0);|;
+sampler-peak-signed|const int32_t size = v < 0 ? static_cast<int32_t>(0u - static_cast<uint32_t>(v)) : v;|const int32_t size = v;
+sampler-idle-meters|for (int w = 2; w < kWords; ++w) meter(w, words[kWords * i + w]);\n        return;|;\n        return;
+sampler-mono-second|if (peak_[0] != before) peak_[1] = peak_[0];|;
+sampler-mono-meter|        meter(2, f[2]);\n|
+sampler-mono-word|for (int c = 0; c < ch; ++c) block_[ch * i + c] = f[c];|for (int c = 0; c < ch; ++c) block_[ch * i + c] = f[c + 2 - ch];
+sampler-level-above|setup_.threshold <= peak_[0] \|\||setup_.threshold < peak_[0] \|\||sampler|2024
+sampler-level-left|\|\| setup_.threshold <= peak_[1];|;
+sampler-level-armed|setup_.trigger == Trigger::level && state_ == State::waiting && loud|setup_.trigger == Trigger::level && loud
+sampler-level-late|    take(words);\n    put();|    put();\n    take(words);
+sampler-spare|if (capacity_ - ring_ < recorded_ + kSpare)|if (capacity_ - ring_ < recorded_)
+sampler-capacity-ring|if (capacity_ - ring_ < recorded_ + kSpare)|if (capacity_ < recorded_ + kSpare)
+sampler-take-over-ring|to = memory_.take + ch * (ring_ + recorded_);|to = memory_.take + ch * recorded_;
+sampler-ring-wrap|if (ring_ < ringAt_ + kFrames) ringAt_ = 0;|if (ring_ <= ringAt_ + kFrames) ringAt_ = 0;
+sampler-ring-order|std::copy(memory_.ring + ch * ringAt_, memory_.ring + ch * ring_, memory_.take);|std::copy(memory_.ring, memory_.ring + ch * (ring_ - ringAt_), memory_.take);
+sampler-ring-rest|    std::copy(memory_.ring, memory_.ring + ch * ringAt_, out);|    (void)out;

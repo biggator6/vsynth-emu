@@ -227,6 +227,7 @@ int editorTest(const juce::File& rom, const juce::File& work, const juce::String
     patchBoxChecks(l, p, rom, work, check);   // its patches load their own controls into the processor
     zoneChecks(l, ed, p, rom, work, check);   // v684, after it: a kit loaded, the panel switched
     libraryChecks(ed, p, work, check);   // v611
+    samplingChecks(ed, p, work, check);   // v721
     int reached = coverage(l, PluginMode::vsynth, check, rest[0] == "list");
 
     // The effect build's, the VC-2's (v453; from v499 a processor and editor of its own).  rom.4 in before the processor

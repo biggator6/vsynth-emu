@@ -1560,6 +1560,70 @@ A first run in this session's worktree is not the record: the worktree had no `a
 the sections and plugintests that read the projects' waves, and winincludes.py, could not run there. verify.sh --full
 runs in the main checkout, which has both.
 
+### The sampler: RESAMPL recorded, kept and loaded (2026-12-23, v721) {#sampler}
+
+**The ask.** "Start Resample": research/VSYNTH_FEATURES_PLAN.md's step 1, item 1. The XT's SAMPLING screen with Input
+Source on RESAMPL and its trigger on MANUAL. The other triggers' states are in the port and its check; the page has
+MANUAL alone until the input's version.
+
+**Where the XT records.** The audio task (`0x894daac0`) copies words 0 to 3 of each of a block's 32 returned frames
+(`0x894db220`, to `0x89cf76f8`; word k is the chip's GRAM 0x90 + 2k, read at 0x91 + 2k once it has rotated) and hands
+them to the recorder (`0x894a6e80`, the object at `0x89ceb8f4`). So the chip, not the CPU, chooses what is recorded.
+
+**The recorder** (`XtSampler`). Set-up `0x894a7100`, START `0x894a6a10`, STOP `0x894a6ad0`, the ring's join
+`0x894a7c90`. Its states: ready 0, waiting for a trigger 1, count-in 2, recording 3, stopped 4, failed 5. A sample is its
+word's top 16 bits, no dither or rounding. Until it records, each block goes into a ring of value x 441 / 32 x 32 + 32
+frames (Pre Trigger's 10 ms steps), which STOP puts at the take's start, so a take with no Pre Trigger is 32 frames longer
+than what was recorded. It stops itself when fewer than 0x100 frames are left. LEVEL starts on a peak that reaches its
+threshold (the table at `0x897a7fe0` by 0x7f less the level), the block that reaches it recorded.
+
+**What the chip is asked for.** Setters for the source (`0x894af1e0`, RESAMPL 4), Sampling Type (`0x894af200`), Pre Gain
+(`0x894af290`, -12 to +36 dB) and the switch (`0x894af2b0`), sent by event 0x40's routine (`0x894aee80`, the route
+`0x894aea70`); then the pre-effect's (`0x894d3ed0`, event 0x100), OFF.
+
+**What comes back**, measured on the ported chip under the firmware's own driver:
+- Words 0 and 1 are MAIN, the effects' returns in it, before Master Level and Output Gain, three frames late, through a
+  one-pole DC blocker (1/512 a frame), at Pre Gain. STEREO is L and R, MIX their mean on both, L and R one side on both.
+  The chip's truncation leaves about one 16-bit step of offset. DIR is not recorded.
+- MAIN reaches it at a sixteenth of the frame's word, so a full-scale voice records near -24 dB at Pre Gain 0. That is the
+  XT's own level; Pre Gain is there for it.
+- The routing fades in over about 0.2 s.
+
+**Where the plugin differs from the XT, on purpose (d-43).** While RESAMPL is armed the XT fades MAIN out and plays the
+recorded signal in its place a sixteenth as loud, and its switch adds DIR to MAIN's outs. In a host that is a 24 dB drop
+for as long as the page is armed. `XtFxControl::keepMain` puts those five words back in the same batch: what is heard is
+the unrouted plugin's to the bit, and what is recorded is the XT's.
+
+**Without the chip** (Effects off) `XtSampling::withoutChip` makes the words from the bus by that law: MAIN and MULTI
+(which comes back into MAIN), not DIR, without the three
+frames. Its DC starts from nothing at Arm, so Start waits the 0.2 s the chip's fades take there too: without the wait a
+take began up to 1% off.
+
+**The threads.** A take's memory (five minutes of stereo, d-33, about 53 MB) is made, zeroed and freed on the message
+thread; the audio thread says which take it may still touch, so one let go of is freed only after it. No lock, file or
+allocation in processBlock. OK writes the take by rom.2's own wave writer, on the encode pool, at the folder's next number
+(`NNN Resample.wav`), and loads it on the OSC chosen. The folder is the user's (d-32): asked for at the first OK, kept in
+settings.xml; one that can't be written says so and leaves the take. The plugin deletes no kept wave.
+
+**Checks.** `xt_sampler` 0 different (400 cases). `xt_fx control`'s "the sampler's words through the unit": four Types at
+six Pre Gains, the words in the law, what is heard identical. `VSynthEmuSamplingTest`: the take kept against MAIN, Effects
+off within two 16-bit steps, on within that and 0.1% of the peak (the chip's gains are 16-bit words); what is heard
+bit-identical to a processor that isn't recording; no allocation in any block; previewed, kept, refused, cancelled, made
+again, stopped at five minutes; a kept take played back at its root with Vari off and LITE, -120 dB from itself, the
+measure's floor. `VSynthEmuEditorTest`: the page in each phase.
+
+**Plants**, all caught: `mutate_sampler.py` 24, `mutate_fx.py --control` 193 (9 new, `sampling-`) and `--vc2` 82,
+`mutate_tone.py --changed` 4, `mutate_panel.py` 74 (30 new, and the changed files' old ones). Two were missed at first, the
+ring and the fades' wait: the test compared a take only from its 6000th frame, and from its first it also found the fault
+in the copy's DC above. verify.sh clean (A/B 4/4 identical, plugintests bit-identical, editor 9990, sampling 115, auval 767
+and 1333); winiter.py 502/502, winincludes.py 904/904.
+
+**Found on the way.** `Allocations::watchHeap`'s hook read a thread-local, whose first touch on a new thread allocates and
+calls the hook again without end; it now knows the counted thread by its handle.
+
+**Not checked.** A resample recorded on the user's XT against this one: the last bit's rule and the chip's offset are the
+ported chip's. A host.
+
 ### The skins: Dark, Light and High contrast (2026-12-22, v720) {#skins}
 
 **The ask** as {#window-size}'s: "Resize, then skins". UI_DESIGN.md {#skins} holds the rules for one.

@@ -24,6 +24,10 @@ struct XtFxImage {
     uint32_t takeMessage, clockPoll;        // (self): the message's readers; the poll of an outside clock
     uint32_t matrixTake, matrixApply;       // (self, values), (self): the Matrix's MFX-PRMs; 0 where nothing reaches them
     uint32_t inputRequest, inputEvent;      // the outside input's routing, () each; 0 where it isn't mapped
+    // The sampler's part of that routing (v721), (value) each: its wanted bytes 1 (Input Source's code), 0 (Sampling
+    // Type), 2 (Pre Gain) and 5 (on); 0 where it isn't mapped
+    uint32_t sampleSource, sampleType, sampleGain, sampleOn;
+    uint32_t preEffectType, preEffectEvent; // (type): the sampler's pre-effect wanted; (): its event's routine
     uint32_t controllerStore;               // (self, number, value): a control change as the driver keeps it (v402)
     uint32_t controllerEvent;               // (self): the event that store posts; both 0 where the image takes none
     uint32_t sleep, putWord, getWord;       // the bus's primitives, each hooked with what it sends, byte for byte

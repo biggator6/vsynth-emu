@@ -21,8 +21,10 @@ void XtSynth::busOut(float* lr) {
         s->process(frame, lr, 32);
         // what the chip hands back of the input: the EXT IN OSCs' next block (v204; XtExtIn.h, XtBus.h)
         if (const int32_t* back = s->returned()) input.push(back, 32);
+        if (const int32_t* words = s->sampled()) sampler.block(words);   // v721: and of MAIN, for the sampler
         return;
     }
+    sampler.withoutChip(frame, main);   // v721
     if (outside) feed->withoutChip(input, outside);
     for (int i = 0; i < 32; ++i) {
         const float* f = frame + kFrameWords * i;
