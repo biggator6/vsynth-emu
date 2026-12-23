@@ -1,0 +1,230 @@
+# The V-Synth's missing features: the plan {#features-plan}
+
+Proposed 2026-12-23, its decisions d-32 to d-38 taken the same day; nothing here has started. The user's order (2026-12-23): "Plan in order: resample/input sample,
+sample editing, rhythm mode, patch tools, arpeggio recording, step modulator options. Plan VC-2 changes listed above
+separately." The VC-2's are in `research/VC2_FEATURES_PLAN.md`.
+
+Pages are the printed ones of the XT Owner's Manual (`research/V-SYNTH_XT_OM.txt`; the PDF's own page number is one more).
+What the manual says is in our words. An address marked *string* is only a screen's title in rom.2, or the word in its code
+that points at one: a place to start reading, not a routine read.
+
+## What holds for every step {#feat-rules}
+
+- Each version is as CLAUDE.md's "Each version" says: one part whole, its harness at 0 different, its plants, the
+  per-file runs, `verify.sh`, its facts once. Names first, then the code.
+- Load-time and edit-time firmware runs in the interpreter; only what runs in the audio thread is ported by hand.
+- New host parameters are added after the last, so a session's and a host's automation keep their places.
+- `PluginProcessor.h` (300 lines) and `XtSynth.h` (293) are at the limit: the first change to either starts with its split.
+- UI work follows `research/UI_DESIGN.md`, which gets each new page's section before the page's code.
+
+## Step 1. Resample, then sampling the input {#feat-sampling}
+
+### What the XT does (pp. 104–112)
+- Eight templates, each a set of: Sampling Type (stereo, mono mix, mono L, mono R), Input Source (analog, optical,
+  coaxial, RESAMPL, USB), Trigger Mode (MANUAL, MIDI start, LEVEL, NOTE), Trigger Level, Pre Trigger 0–1000 ms, Pre Gain
+  −12…+36 dB, a pre-effect (compressor, limiter, each with a noise suppressor, or the suppressor alone), and a
+  metronome (when it sounds, level, count-in of 0–2 measures, tempo, time signature).
+- RESAMPL records what goes to MAIN OUT, effects included, through the Pre Gain and pre-effect.
+- After STOP: preview, then OK (kept at the sample number), RETRY or Cancel. A new sample is encoded LITE.
+
+### What there is
+- The parameters by name in rom.2: Sampling Type to Count In at IDs `0x4f8`…`0x50c`, the signature `0x50e`, `0x50f`,
+  template names `0x4f0`…`0x4f7`, the template chosen `0x34`. The factory values are in the manual (pp. 104, 105).
+- `V-Synth Template.s00` holds the templates in a project (loaded by `0x89477ee0`).
+- The audio task's flags beside the preview's (`0x89cf7e78` + 0x10 and + 0x14) add the sampling input's two ways, and
+  `0x89cf76f8` is the sampling input: found, not read. "NOW SAMPLING" is pointed at from `0x89448508` (*string*).
+- The pre-effects are programs of the effect chip (they write its slots 0x90 and 0x92), so `XtFxChip` can run them once
+  the firmware's driver loads them.
+- In the plugin: the host's input at 44.1 kHz (`XtHostInput`), the preview player (`XtPreview`), a wave made LITE by
+  rom.2's own import and a wave file written by rom.2's writer (`XtFwWaveFile`), the host's transport.
+- Nothing records today.
+
+### The work
+1. **The recorder and RESAMPL.** Read how rom.2 takes the block for RESAMPL (which words, before or after Master Level,
+   how 24 bits become 16), and port that. The audio thread writes to memory taken before recording starts; no
+   allocation, lock or file there. The tap is in the XT's 44.1 kHz frames, before the conversion to the host's rate, so a
+   resample isn't converted twice. Sampling Type, Pre Gain and MANUAL. STOP, preview, OK, RETRY, Cancel.
+   Check: the recorder's frames against rom.2's on the same blocks, 0 different; a note resampled and played back at its
+   root with everything flat against the first take, its difference stated; no allocation in the audio thread.
+   The samples folder with it (d-32): asked for the first time a recording is kept, the picker opening on the plugin's
+   own folder; kept in `settings.xml` and changed from the page. A take stays in memory until OK, so RETRY and Cancel
+   leave no file. A folder that can't be written says so and keeps the take.
+2. **The input.** Input Source as RESAMPL or INPUT (d-34). The triggers LEVEL, NOTE and MIDI, the Pre Trigger, the level
+   meter with the trigger's mark. Check: each trigger's first frame against rom.2's on seeded input, 0 different.
+3. **The metronome and count-in.** The click's sound and timing from rom.2; heard, never recorded. Written as a part of
+   its own, as step 5's Real Rec uses it.
+4. **The pre-effects.** The driver's loading of the programs, then the chip on them, held to the driver in the harness as the
+   other effects are. There is no recording of the XT's pre-effects to hold the chip's result to.
+5. **The templates and the page.** Eight templates with rom.2's defaults, read from and saved to a project's
+   `V-Synth Template.s00` by rom.2's own routines; the SAMPLING page's General, Pre-Effect and Metronome cards.
+
+Done when the user resamples a patch with its effects in Reaper, plays the result on an OSC, and reopens the session
+with it there.
+
+## Step 2. Sample editing {#feat-editing}
+
+### What the XT does (pp. 107–109, 112–118)
+- Twelve functions on a region or at Current: Cut, Truncate, Copy, Clear, Paste, Insert, Zero Insert (a length), LR-Mix,
+  Trim (a length), Normalize (a percentage), Reverse, Region (to a sample of its own). Undo. Copy and paste work between
+  samples. An edit drops the encode.
+- Sample tools: Name, Copy, Move, Exchange, Delete; Info with Original Pitch, Fine Tune, Loop Mode.
+- Aids: Zero Cross Search, Adjust, Length Lock; Original Tempo worked out from the loop, time signature and length.
+
+### What there is
+- Truncate and the loop setters are read and in the plugin ({#wave-truncate-read}). The other eleven share its engine:
+  the edit function is `0x13a8`, 0…11 in the manual's order; `0x894a8990` makes the function's object, `0x894a8b80`
+  gives its range, `0x894a8c00` and `0x894a8c70` run it; `0x894a9e00` keeps the audio for Undo.
+- The WAVE page has the region, both loops, the events, Preview, Revert and Save Wave.
+- The LIBRARY page has rename, copy, move and delete for a project's waves; no exchange.
+- Original Tempo is a parameter; nothing works it out from the loop.
+
+### The work
+1. **The engine in the interpreter**, for all twelve functions, with Truncate through it held to what the plugin has now.
+   Check: each function on mono and stereo waves at seeded regions against rom.2's whole edit, screen included, 0
+   different, refusals too.
+2. **The edits that need no clipboard** on the WAVE page: Cut, Clear, Zero Insert, LR-Mix, Trim, Normalize, Reverse, with
+   Undo. Normalize, Reverse, Trim and Cut are the ones most wanted, so they are the first on the page.
+3. **The clipboard**: Copy, Paste, Insert, Region, between OSCs and zones.
+4. **The aids**: Zero Cross Search, Adjust, Length Lock, and Original Tempo from the loop, by rom.2's own arithmetic.
+5. **Exchange** on the LIBRARY page, one edit for Undo, as the others there; and the wave's Info: Original Pitch, Fine
+   Tune and Loop Mode.
+
+Done when a resample from step 1 is cut, normalized, encoded and saved, and rom.2's loader takes the file.
+
+## Step 3. Rhythm mode {#feat-rhythm}
+
+### What the XT does (pp. 102, 103)
+- Four kits, R01–R04, each five patches: 493–497, 498–502, 503–507, 508–512. Each patch plays an octave from C2, the last
+  C6 to C7 with thirteen keys, so 61 sounds, each a zone.
+- The arpeggiator and the MFX, chorus and reverb come from the kit's first patch.
+- A Setup screen of each key's level, pan and three sends, as knobs and a graph, the key picked from the keyboard.
+- Kits are named, copied, initialized, listed, deleted and written.
+
+### What there is
+- A patch's sixteen zones, each with its waves, play already (`XtSynth::Zones`). Clean Project keeps 493–512.
+- rom.2's Rhythm Map Mode and Number are IDs `0x51b` and `0x51c`. RHYTHM PLAY is pointed at from `0x893eb868`, the level setting's
+  screen from `0x89408fe4`, RHYTHM Copy from `0x893c7e44` (*strings*).
+
+### The work
+1. **Read how a kit plays**: which patch and zone a key picks, what is taken from the key's own patch and what from the
+   first, how voices are shared, what the octave does to the key's pitch.
+2. **The engine.** One `XtSynth` with a kit's five patches behind it, a voice reading the patch of its key; not five synths
+   added together, which would have five times the voices and five sets of LFOs. Everything patch-wide a voice reads (key
+   assign, portamento, bend, Matrix, Step Modulator, tune) must go by its patch, as a zone's goes by its zone today.
+   Check: `xt_tone`'s cases on kits, 0 different; every existing case and A/B render unchanged.
+3. **Loading, the switch and the session.** PATCH or RHYTHM and the kit's number; the five patches from the project, their
+   waves encoded on the pool.
+4. **The kit's page**: 61 keys, the selected key's sound edited on the pages as they are, the Setup graph, pick by MIDI.
+5. **The kit's tools**: name, copy, initialize, delete, and write as five patches in the project by rom.2's writers.
+
+Done when a kit of the user's project plays over C2–C7, is edited, saved, and loaded by rom.2.
+
+This is the largest step: item 2 changes what every voice reads.
+
+## Step 4. Patch tools {#feat-patch}
+
+### What the XT does (pp. 61, 73–77)
+- PATCH Copy: a zone, OSC, COSM, TVA, MFX, chorus, reverb, arpeggio or Step Modulator from any patch, or the current one,
+  between zones and between OSC 1 and 2 or COSM 1 and 2.
+- A category for each patch, and the patch list searched by it.
+- Patch Palette: favourites in banks. Compare: hear the patch a write would replace. Patch Delete.
+
+### What there is
+- A patch's store read and set by rom.2's setters (`xtFwPatchSet`), saved by its writer, initialized; browsing by project;
+  the LIBRARY page's edits, delete among them. The category is ID `0x10f`, its names in rom.2; the palette is IDs `0x35`,
+  `0x36` and a project's `V-Synth Palette.s00`. PATCH Copy is pointed at from `0x893c7528` (*string*).
+
+### The work
+1. **PATCH Copy**, rom.2's own copy run in the interpreter on the two stores, applied as a patch is, one edit for the
+   host's undo. A dialog from the patch box. Check: every part, zone pair and OSC pair against rom.2's, 0 different.
+2. **Categories**: set beside the name, saved; a filter in the patch box's Browse and on the LIBRARY page.
+3. **Patch Palette**, from and to the project's `.s00` by rom.2's routines; a strip opened from the patch box.
+4. **Compare**: the patch at the save's number played in place of the edited one, then the edit back exactly.
+
+Sound Shaper (pp. 40, 41, 77, 78) isn't in the user's list, so it isn't planned here.
+
+## Step 5. Arpeggio recording {#feat-arp}
+
+### What the XT does (pp. 66, 67)
+- Real Rec: with Grid and End Point set, a metronome sounds and playing is recorded over the pattern's length, pass after
+  pass, each adding notes and controllers.
+- Step Rec: keys played and a cursor press enter a step; a key held over a cursor press ties.
+- At most 16 pitches and controllers in all; another isn't recorded.
+
+### What there is
+- The pattern's grid, its values, clears and INIT ({#arp-pattern-edit}). The recorder is the Pattern Edit object
+  `0x8987f7b8` (constructor `0x89304bb0`), its pattern writes `0x89304e2e`…`0x89305fc8`: found, not read. The user's d-10
+  left both recordings for later as an item of their own; this is it.
+
+### The work
+1. **Step Rec**, its keys, ties, controllers, advance and the 16-line limit, against that object in `xt_arp`, 0 different.
+2. **Real Rec**, on the arpeggio's own clock, how it rounds a note to a step and measures its length, the count of passes;
+   step 1's metronome. Same check, on seeded playing.
+3. **The card**: Real Rec, Step Rec and Stop, the cursor's advance on screen and by a key.
+
+## Step 6. Step Modulator options {#feat-msm}
+
+### What the XT does (pp. 68, 83, 84)
+- A menu on a track's sixteen steps: Reset, Invert, Reverse, Shift Right, Shift Left, a preset graph, Copy Graph between
+  tracks and between patches, and Hand Draw.
+
+### What there is
+- The four tracks, their settings and their steps as bars, each dragged by itself. In rom.2 the menu's names are at
+  `0x8978723c`…`0x8978729c`, "Preset Graph Pattern" at `0x89777f44` with sixteen presets named before it, and Copy Graph
+  Pattern is pointed at from `0x893f4650` (*strings*).
+
+### The work
+1. **The menu's operations**, each rom.2's: how Invert treats the centre and whether Shift and Reverse go by End Point or by
+   all sixteen are read, not guessed. Check: each against rom.2 on seeded tracks, 0 different.
+2. **The preset graphs**, their values read from the user's rom.2 at run time, never copied into the repository, and
+   **Copy Graph**.
+3. **Hand Draw**: one stroke across the bars sets each one it passes. One edit for the host's undo.
+
+## Order and size {#feat-order}
+
+| Step | Versions, about | Needs |
+|---|---|---|
+| 1. Resample and sampling | 5 | nothing |
+| 2. Sample editing | 4–5 | step 1's d-32 |
+| 3. Rhythm mode | 5–6 | nothing; the engine change |
+| 4. Patch tools | 3–4 | nothing |
+| 5. Arpeggio recording | 2–3 | step 1's metronome |
+| 6. Step Modulator options | 1–2 | nothing |
+
+About 20 to 25 versions. Each step is merged and can be released on its own. The counts are estimates: steps 1, 3 and 5
+rest on firmware not read yet.
+
+## Decisions {#feat-decisions}
+
+All decided by the user, 2026-12-23. Each says what was taken, then what wasn't.
+
+- **d-32, where a recorded or edited wave is kept.** Decided: in a folder the user chooses, not the recommendation: a file
+  written by rom.2's writer, which the session points to as it does to any wave; Save Wave and Save Project As copy it
+  into a project. The wave loaded from disk is never written over. Not taken: the plugin's own folder alone; inside the
+  session.
+- **d-33, how long a recording can be.** Decided: 5 minutes in stereo, about 53 MB, taken only while recording is armed,
+  the time left shown. Not taken: 10 minutes; a setting.
+- **d-34, Input Source.** Decided: RESAMPL and INPUT, the plugin's one input standing for the XT's jacks and USB; a
+  template that names another keeps its value when saved. Not taken: RESAMPL alone; all five names.
+- **d-35, the MIDI trigger.** Decided: the host's transport starting, or a MIDI start message if one comes. Not taken: the
+  message alone; the host's next bar.
+- **d-36, the metronome's way out.** Decided: the main output, never the recording, silent when the host is rendering. Not
+  taken: an output of its own; no metronome.
+- **d-37, Rhythm mode's place.** Decided: a PATCH / RHYTHM switch in the instrument's patch box. Not taken: a page of its
+  own; a plugin of its own.
+- **d-38, numbers and branches.** Decided: v721 to v799 here and v800 to v849 for the VC-2's plan, one branch a step
+  (`claude/sampling` first), each merged into vc2-mode when done, so both plans can run at once. Not taken: one running
+  sequence; one branch a plan.
+
+## Risks {#feat-risks}
+
+- **RESAMPL's exact point.** If rom.2 takes the chip's 24 bits to 16 in the hardware, the last bit's rule can't be seen in
+  the firmware; a resample recorded on the user's XT would settle it.
+- **The pre-effects' sound** has no reference until the XT is recorded through them.
+- **Rhythm mode touches every voice's reads.** A read left on the first patch sounds right on most kits and wrong on a
+  few, so the harness's kits must differ in every patch-wide value.
+- **Host undo.** An edit of many parameters at once must reach the host as one gesture; hosts differ, so Reaper is tried.
+- **Wave files left behind** by Undo or a deleted session. The folder is the user's (d-32), so the plugin never deletes a
+  kept wave there by itself.
+- **The samples folder moved or missing** (another computer, a drive not mounted): the session's wave isn't found, and is
+  said missing as any wave's file is.
