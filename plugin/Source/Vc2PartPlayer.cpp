@@ -13,6 +13,7 @@
 
 namespace {
 constexpr uint8_t kMidiIn = 1;   // [FW] a message's source: MIDI IN
+constexpr float kWordLevel = 0x1p-31f;   // an input word's level, ±1 at the int32's ends (XtHostInput::wordOf)
 constexpr int kLegacyHeld = 12;  // [FW] a LEGACY analysis band's word: its held envelope
 // [FW] a LEGACY band's stereo words: the second resonator's left and right last outputs (Vc2Legacy::stereo)
 constexpr int kLegacySecondLeft = 4, kLegacySecondRight = 5;
@@ -45,6 +46,7 @@ Vc2PartPlayer::~Vc2PartPlayer() = default;
 void Vc2PartPlayer::prepare(double hostRate) {
     out_.prepare(hostRate, kMostAhead + kRoomSlack);
     in_.prepare(hostRate);
+    carrier_.prepare(hostRate);
     inputBlocks_ = 0;
 }
 
@@ -52,6 +54,7 @@ void Vc2PartPlayer::patchGiven(const uint8_t* store) {
     if (store != nullptr) std::memcpy(store_.data(), store, store_.size());
     part_->patchGiven(store != nullptr ? &store_ : nullptr);
     part_->osTasks->clockSettings();   // v713: its Patch Tempo, which the XT's clock hears of by the patch's message
+    if (part_->rows.heldNote != 0) part_->post(kVc2SynthNotesTask, kVc2SynthHeldNoteEvent);   // v800
 }
 
 void Vc2PartPlayer::patchEdited(const uint8_t* store, const EditKinds& kinds) {   // v713
@@ -97,7 +100,10 @@ bool Vc2PartPlayer::queue(const Vc2MidiMessage& m, uint32_t word) {
 
 bool Vc2PartPlayer::stuck() const { return part_->osTasks->os.stuck(); }
 
-void Vc2PartPlayer::input(const float* inL, const float* inR, int n) { in_.push(inL, inR != nullptr ? inR : inL, n); }
+void Vc2PartPlayer::input(const Sides& mic, const Sides& carrier, int n) {
+    in_.push(mic.l, mic.r != nullptr ? mic.r : mic.l, n);
+    carrier_.push(carrier.l, carrier.r != nullptr ? carrier.r : carrier.l, n);
+}
 
 void Vc2PartPlayer::render(float* left, float* right, int n) {
     out_.render(left, right, n, [this] { produce(); });
@@ -147,15 +153,22 @@ bool Vc2PartPlayer::nextBlock(Vc2PartEvent& e) {
 const int32_t* Vc2PartPlayer::inputOf(int64_t n) {
     const int32_t behind = (int32_t)((uint32_t)(kBlock * n) - in_.taken());
     if (behind > 0) counts_.inputDropped += in_.drop(behind);
+    if (behind > 0) carrier_.drop(behind);
     const int32_t* lr = in_.block();
+    const int32_t* carrier = carrier_.block();
     std::array<int32_t, kBlock * kWords>& frames = inputs_[std::min(inputDepth_, kInputs - 1)];
     if (inputDepth_ < kInputs) ++inputDepth_;
     frames.fill(0);
+    int64_t peak = 0;
     for (int i = 0; i < kBlock; ++i) {
         const int32_t w = vc2InputWord(lr[2 * i], lr[2 * i + 1]);
         frames[(size_t)(kWords * i + kMicWord)] = w;
         frames[(size_t)(kWords * i + kTrackerWord)] = w;
+        const int32_t c = vc2InputWord(carrier[2 * i], carrier[2 * i + 1]);   // v800
+        frames[(size_t)(kWords * i + kCarrierWord)] = c;
+        peak = std::max(peak, std::abs((int64_t)c));
     }
+    carrierPeak_ = (float)peak * kWordLevel;
     return frames.data();
 }
 
@@ -193,6 +206,9 @@ void Vc2PartPlayer::viewed(const float* lr) {
     view->outputPeak.store(out, relaxed);
     const int64_t quiet = view->quietFrames.load(relaxed);
     view->quietFrames.store(in >= Vc2PartView::kQuiet ? 0 : quiet + kBlock, relaxed);
+    view->carrierPeak.store(carrierPeak_, relaxed);   // v800
+    const int64_t still = view->carrierQuietFrames.load(relaxed);
+    view->carrierQuietFrames.store(carrierPeak_ >= Vc2PartView::kQuiet ? 0 : still + kBlock, relaxed);
     viewedBands();
     view->playing.store(true, relaxed);
 }

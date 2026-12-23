@@ -762,6 +762,11 @@ xt_cosm's check out of XtCosm.cpp v675 (2026-12-07, on claude/v665-cleanup; the 
   (1196 planted, 0 missed, 0 errors) and vc2-mode fast-forwarded to v674 (09a5f34), the tree verify.sh passed at
   v674. The kit's hooks patched on the way, on the user's word: KWB-169 (lesson-checks, a moved line hit twice) and
   KWB-170 (code-shape, template-law, once-only: moved code cut into parts stands), workflow-bugs.md.
+The VC-2's carrier input v800 (2026-12-23, branch claude/vc2-carrier; the user's "begin work on that plugin";
+  HARDWARE_FIRMWARE.md {#vc2-sidechain}): the effect build's second input, "Carrier", a sidechain, for Processor patches; and
+  their held C4 asked for as a patch is given, without which they were silent. The MIC IN card and chip say when no
+  carrier comes in. The play test 242/242; 97 plants, all caught (two of v714's that matched
+  nothing refitted); verify.sh clean; auval on the new effect succeeded, 1333 parameters. Not tried in a host. Not pushed.
 v719 and v720 landed in vc2-mode (2026-12-22, the user's "tested in Reaper. merge both"): a fast-forward from 6ab3aed.
   Then pushed (the user's "Full verify, push"): verify.sh --full clean, GitHub's master 78060e9..57d7dbe, Windows run
   51136300170 succeeded. HARDWARE_FIRMWARE.md {#skins}, "Merged into vc2-mode" and "Pushed".

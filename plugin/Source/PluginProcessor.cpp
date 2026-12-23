@@ -1,4 +1,5 @@
 #include "PluginProcessor.h"
+#include "PluginBuses.h"
 #include "PluginLibrary.h"   // v613: the LIBRARY page's projects, which the processor keeps
 #include "UiEditor.h"
 #include "PluginPatchFiles.h"
@@ -10,9 +11,8 @@
 
 VSynthEmuProcessor::VSynthEmuProcessor(PluginMode mode)
     // Instrument: a stereo input for the EXT IN OSCs (v207; a host may turn it off), and a stereo output.  The VC-2's
-    // mic is the same input.  The parameters the mode's (v499)
-    : AudioProcessor(BusesProperties().withInput("Input", juce::AudioChannelSet::stereo(), true)
-                                      .withOutput("Output", juce::AudioChannelSet::stereo(), true)),
+    // mic is the same input, its carrier a second (v800, PluginBuses.h).  The parameters the mode's (v499)
+    : AudioProcessor(busesOf(mode, BusesProperties())),
       apvts(*this, nullptr, "VSynthEmu", createParameterLayout(mode)),
       mode_(mode)
 {

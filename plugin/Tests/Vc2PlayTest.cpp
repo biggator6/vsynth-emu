@@ -9,7 +9,7 @@
 // patch) the part is heard through the rate's conversion, finite, near the same level; rom.4's system defaults in, Part 1
 // Receive Switch on and USB-MIDI Thru off, and no parameter holding either.  v458: with the Effects switch on, the part
 // through rom.4's effects (Vc2PlayFx.cpp); v713: edits under held notes (Vc2PlayEdits.cpp); v714: on the host's
-// transport (Vc2PlayClock.cpp).  Run: VSynthEmuVc2PlayTest <rom.2.bin>, rom.4 and the disk image beside it.  Exit 0 if
+// transport (Vc2PlayClock.cpp); v800: a carrier on the second input (Vc2PlayCarrier.cpp).  Run: VSynthEmuVc2PlayTest <rom.2.bin>, rom.4 and the disk image beside it.  Exit 0 if
 // every check holds.
 #include "TestChecks.h"
 #include "TestMain.h"
@@ -166,6 +166,7 @@ int run(const juce::File& rom, const juce::File& work) {
     if (kFxPatch < patches.size()) vc2PlayFxChecks(check, patches[kFxPatch], work);
     vc2PlayEditChecks(check, patches[kPatchesPlayed[0]], work);   // v713
     vc2PlayClockChecks(check, work);                              // v714
+    vc2PlayCarrierChecks(check, patches, work);                   // v800
     return check.summary("loudest peak " + std::to_string(level));
 }
 

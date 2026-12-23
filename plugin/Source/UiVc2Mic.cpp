@@ -10,14 +10,23 @@ namespace {
 
 // [FW] Vocoder Sw, Vocoder Type, Vocoder Sound Level; zone 1's MFX Send, which takes the vocoder's output to the MFX
 constexpr int kSwitch = 0x193, kType = 0x194, kSound = 0x196, kMfxSend = 0x2e0;
+constexpr int kCategory = 0x12c, kProcessorFirst = 10, kProcessorLast = 11;   // [FW] Patch Category, Processor Type 1, 2
 constexpr double kPartRate = 44100.0;   // [FW] the part's rate: a tracked period in its samples
 const char* const kWaits = "waits for the VC-2 part, made once the VC-2 mode plays";
 const char* const kLineWaits = "waits for the VC-2 part";   // a state line's, in its narrower box
 const char* const kQuiet = "The input is quiet on the channels External In Type takes (under -60 dBFS for a second)";
 const char* const kNoNote = "No note sounds: hold a key, set Modulator Key Mode ALWAYS-ON, or turn Auto Note on";
+const char* const kNoCarrier =
+    "No carrier: a Processor patch takes it from the plugin's sidechain input, which has been quiet for a second";
 
 int patchValue(VSynthEmuProcessor& p, int id) {
     return Controls::paramValue(p.apvts, vc2HostParamId(id, 0, 0));
+}
+
+// v800: whether the patch takes its carrier from the outside sound (Processor Type 1 or 2), not from the keys
+bool isProcessor(VSynthEmuProcessor& p) {
+    const int category = patchValue(p, kCategory);
+    return category >= kProcessorFirst && category <= kProcessorLast;
 }
 
 // A check the part's view decides: waiting while no part has written it, else ok or silent
@@ -43,11 +52,15 @@ std::vector<Check> checks(VSynthEmuProcessor& p) {
     // the vocoder's input, its modulator (v460: the mic, or the patch's own sound when no voice plays the mic)
     const bool mic = v.quietFrames.load(std::memory_order_relaxed) < Vc2PartView::kQuietFrames;
     const bool note = v.sounding.load(std::memory_order_relaxed) > 0;
+    // v800: a Processor patch's carrier note is rom.4's own, held; what can be missing is the sound it plays
+    const bool outside = !isProcessor(p) ||
+                         v.carrierQuietFrames.load(std::memory_order_relaxed) < Vc2PartView::kQuietFrames;
+    const juce::String none = outside ? kNoNote : kNoCarrier;
     return {
         { "Vocoder", on ? State::ok : State::silent, "Vocoder Sw is OFF: only the Direct Sound passes" },
         { "Input", p.hasInput() ? State::ok : State::silent, "The host gives the plugin no input bus" },
         { "Mic signal", byView(v, mic), playing ? juce::String(kQuiet) : juce::String("The input's level ") + kWaits },
-        { "Carrier", byView(v, note), playing ? juce::String(kNoNote) : juce::String("The notes sounding ") + kWaits },
+        { "Carrier", byView(v, note && outside), playing ? none : juce::String("The notes sounding ") + kWaits },
         { "Level", level ? State::ok : State::silent, low },
     };
 }
@@ -66,6 +79,7 @@ std::vector<juce::String> stateLines(VSynthEmuProcessor& p) {
         autoNote >= 0 ? noteText(autoNote) : juce::String("none"),
         juce::String(v.sounding.load(relaxed)),
         dbText(v.outputPeak.load(relaxed)),
+        dbText(v.carrierPeak.load(relaxed)),   // v800
     };
 }
 
@@ -85,7 +99,7 @@ juce::String chipWord(VSynthEmuProcessor& p) {
     if (!p.hasInput()) return "NO INPUT";
     const std::vector<Check> c = checks(p);
     if (c[kMicCheck].state == State::silent) return "NO MIC";
-    if (c[kCarrierCheck].state == State::silent) return "NO NOTE";
+    if (c[kCarrierCheck].state == State::silent) return isProcessor(p) ? "NO CARRIER" : "NO NOTE";
     if (patchValue(p, kSound) == 0 || patchValue(p, kMfxSend) == 0) return "LEVEL 0";
     return Controls::currentText(p.apvts, vc2HostParamId(kType, 0, 0));
 }

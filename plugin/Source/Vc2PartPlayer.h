@@ -13,6 +13,8 @@
 // - A block's input: the host's through XtHostInput, 32 frames at 44.1 kHz, a block late at 44.1 kHz, read at the block's
 //   own place (the nth block since the input's start reads its frames from 32n), zeros where the host hasn't given them;
 //   each frame's words 1 (the mic, kind 6's ring) and 5 (the tracker) the mean of its L and R (vc2InputWord), the rest 0.
+//   v800: and word 4 (kind 7's, a Processor patch's carrier) the same of the carrier's input, a bus of its own (d-39),
+//   brought to 44.1 kHz and placed as the mic is, so the two keep step; with nothing on it, 0 as before.
 //   Which slots the two are on an XT waits on a capture (VC2_MODE_PLAN.md, step 5's items 2 and 4).
 // - The bus out: MAIN and MULTI as rom.4's unit sums them, a word at the XT's full scale heard at 2^-30 of it (the unit's
 //   +6 dB on rom.4: HARDWARE_FIRMWARE.md, "rom.4's frame through the unit"), DIR and the sends nowhere.
@@ -62,6 +64,7 @@ class Vc2PartPlayer final : private Vc2BlockSink {
 public:
     static constexpr int kBlock = 32, kWords = 8;
     static constexpr int kMicWord = 1, kTrackerWord = 5;              // [FW] the part mixer's +4 and +0x14; UNSOURCED inputs
+    static constexpr int kCarrierWord = 4;                            // [FW] v800: kind 7's, INPUT L by v204's mapping
     static constexpr int kMainL = 0, kMainR = 1, kMultiL = 4, kMultiR = 5;   // [FW] the bus frame's words
     static constexpr float kLevel = 0x1p-30f;                         // a word's level out, the unit's on rom.4
     static constexpr size_t kMostAhead = 44100;                       // frames a wait may run ahead: a second
@@ -75,7 +78,8 @@ public:
     // Not on the audio thread: the host's rate, for the output and the input
     void prepare(double hostRate);
     // A patch as Vc2Synth::patchGiven gives it, at a block's edge: `store`'s kVc2StoreBytes copied, or none for every ID's
-    // default
+    // default.  v800: then a Processor patch's held C4, its carrier's note, which on the XT the effects' driver posts as it
+    // takes a patch (0x89360790; HARDWARE_FIRMWARE.md, {#vc2-sidechain}): here, as that driver runs with the Effects alone
     void patchGiven(const uint8_t* store);
     // v713: parameters of the patch edited, at a block's edge, as rom.4's front gives an edit (HARDWARE_FIRMWARE.md,
     // {#vc2-edit-message}): `store` copied, then the message of each block in `kinds` (by vc2EditKind, less the first)
@@ -103,7 +107,13 @@ public:
     // A piece of the host's input, `n` frames, most() at the most (inL and inR, both nullptr for none; inR nullptr with
     // inL a mono input), before the frames out that it covers are rendered: a block's input is what the pieces given
     // so far hold at its place
-    void input(const float* inL, const float* inR, int n);
+    void input(const float* inL, const float* inR, int n) { input({ inL, inR }, {}, n); }
+    // v800: the same with the carrier's piece beside the mic's, each a side's frames or none (r none: a mono input)
+    struct Sides {
+        const float *l = nullptr, *r = nullptr;
+        Sides from(int at) const { return { l != nullptr ? l + at : nullptr, r != nullptr ? r + at : nullptr }; }
+    };
+    void input(const Sides& mic, const Sides& carrier, int n);
     int most() const { return in_.most(); }
     // `n` host frames of the part out
     void render(float* left, float* right, int n);
@@ -131,7 +141,8 @@ private:
     const Vc2LoadedWaves* waves_;
     std::unique_ptr<Vc2Synth> part_;
     XtRateOut out_;
-    XtHostInput in_;
+    XtHostInput in_, carrier_;   // v800: the carrier's beside the mic's, pushed and taken frame for frame with it
+    float carrierPeak_ = 0.0f;   // v800: the last block's given, for the view
     std::vector<uint8_t> store_;
     std::array<Vc2MidiMessage, kMessages> queue_ {};
     std::array<uint32_t, kMessages> words_ {};   // each message's word: a parameters' message's kind, else 0

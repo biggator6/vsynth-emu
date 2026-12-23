@@ -1,6 +1,7 @@
 // The processor's processBlock, moved as it stood from PluginProcessor.cpp (v201), which had grown past the kit's
 // 300 lines: the XT's players with their sample-accurate MIDI, or without the firmware the loaded file as it is.
 #include "PluginProcessor.h"
+#include "PluginBuses.h"
 #include "PluginParamIds.h"
 #include "PluginOutputFinite.h"
 
@@ -42,7 +43,7 @@ void VSynthEmuProcessor::processBlock(juce::AudioBuffer<float>& buffer,
         modView_.none();   // v464: the V-Synth's rings show nothing in the VC-2 mode
         vc2.hostClock(transport.bpm, transport.moving, transport.ppq);
         takeFromEditor([&vc2](const juce::MidiMessage& m) { vc2.message(m); });
-        vc2.process(buffer, host, numIn);
+        vc2.process(buffer, host, numIn, carrierIn(*this, buffer));   // v800: the sidechain (PluginBuses.h)
         return;
     }
 

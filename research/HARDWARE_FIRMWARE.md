@@ -1560,6 +1560,48 @@ A first run in this session's worktree is not the record: the worktree had no `a
 the sections and plugintests that read the projects' waves, and winincludes.py, could not run there. verify.sh --full
 runs in the main checkout, which has both.
 
+### The VC-2's carrier input for Processor patches (2026-12-23, v800) {#vc2-sidechain}
+
+VC2_FEATURES_PLAN.md's step 1. On the XT a Processor patch (Category 10, 11: Processor Type 1, 2) takes an outside sound
+on INPUT L as the carrier and the mic on INPUT R, and plays with no key held. In the plugin it was silent.
+
+**The input.** The effect build has a second input bus, "Carrier" (stereo, d-39; `PluginBuses.h`), the main input staying
+the mic; the instrument's buses are as they were. `Vc2PartPlayer::input` takes both (`Sides`), each through an
+`XtHostInput` of its own at 44.1 kHz, and puts the carrier's two sides' mean in the frame's word 4, which voice kind 7 plays.
+With the bus off, missing or silent, word 4 is 0, as before. Words 1 and 5 are the mic's as they were.
+
+**Found: the held C4 was never asked for.** The plan had said the C4 rom.4 holds for these patches was ported. Its way is
+(`Vc2SynthNotes::heldC4`, event 0x200 of the notes' task), but nothing in the plugin sent the event after a patch, so no
+voice started, with a carrier or without. The poster `0x89391e50` has three callers in rom.4:
+- `0x89394340`, the receive channel's change (ported);
+- `0x89360790`, the effects' driver's: called once, from `0x8935f2d0` (its call at `0x8935f386`), which reads a patch's
+  switches. With its flag 1, a patch's load, it mutes, clears the vocoder's bypass word, and with Category 10 or 11 posts the event;
+  with the flag 0 (an edit) it doesn't post;
+- `0x893602e0`, the same test and post alone: no caller found, by the image's words, pools and branches.
+
+`XtFxControl` answers that call with nothing ({#vc2-fx-driver}, left "for step 4.3", which never took it up), and the
+driver isn't there with Effects off. So `Vc2PartPlayer::patchGiven` posts it, after the patch and the clock's settings, when
+the part's own held-note word says so. An edit of the Category posts nothing, as on the XT. Not held to rom.4: the moment of the
+post against the patch's first block (the driver sleeps 10 ms beside it).
+
+**The MIC IN card.** For a Processor patch the Carrier line needs the carrier heard as well as the note, says that nothing
+comes in on the sidechain input, and the header's chip says NO CARRIER. Other patches' line is as it was.
+
+**The check.** Vc2PlayCarrier.cpp, in `VSynthEmuVc2PlayTest`: the disk image's patches 063 and 064, one of each type,
+through the plugin against the part driven directly with the same frames, 0 different; sound with a carrier (power
+1.3e-5 and 4.5e-5) and none without; the bus off, mono, silent; an 8192-frame block; 48 kHz, at its own pitch; loaded after
+a Keyboard patch whose stolen voices had 143 blocks run ahead of the host; a Keyboard patch unmoved by a
+carrier; the card and chip; the buses of both modes. `VSynthEmuVc2PlayTest` 242/242, ExtInTest 54/54, the editor 9963/9963.
+Plants: the 97 whose file changed, all caught: 95 as first written, two (the carrier passed over with the mic, its rate) only
+once the test had been given the stolen voices and the 48 kHz pitch. Two of v714's, `vc2play-clock-no-head` and
+`-not-moving`, had matched no text since v712's merge renamed it, so they planted nothing; refitted, caught.
+verify.sh clean (fcheck as baseline, A/B 4/4 identical, every plugintest bit-identical); auval on this build's effect,
+installed for it: succeeded, 1333 parameters, its inputs "Input" and "Carrier".
+
+**Open.** Not tried in a host with a sidechain routed. The carrier's word is v204's mapping, not held to an XT, and
+word 1 is still the stand-in it was. A host that shows an effect's sidechain only when its track sends to it is the
+user's routing (in Reaper, channels 3 and 4).
+
 ### The skins: Dark, Light and High contrast (2026-12-22, v720) {#skins}
 
 **The ask** as {#window-size}'s: "Resize, then skins". UI_DESIGN.md {#skins} holds the rules for one.
@@ -6556,7 +6598,7 @@ ran through the driver's boot, patches and edits. Each read belongs to the set-u
 - system C's: 0x52b Attenuation;
 - the patch's: `0x89320700` and part 0's `0x893207b0`;
 - IDs 0…2 and 0x34 weren't read in that run (an earlier run with the routines the image answers logged instead had
-  them after `0x89391e50`, the Category's event).
+  them after `0x89391e50`, the Category's event; v800 posts that event, {#vc2-sidechain}).
 
 So Master Level and Output Gain now sit on system B's area in the kept system as well. Their defaults are rom.4's
 system's (`vc2SystemDefault`), and all 18 system parameters are kept.

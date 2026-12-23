@@ -202,14 +202,15 @@ void PluginVc2Play::Block::message(const juce::MidiMessage& m) {
     if ((raw[0] & kClassBits) == kControlClass && size > 2) owner_.fx_.controller(raw[1], raw[2]);   // v458
 }
 
-void PluginVc2Play::Block::process(juce::AudioBuffer<float>& buffer, const juce::MidiBuffer& midi, int inputs) {
+void PluginVc2Play::Block::process(juce::AudioBuffer<float>& buffer, const juce::MidiBuffer& midi, int inputs,
+                                   const Vc2PartPlayer::Sides& carrier) {
     const int n = buffer.getNumSamples(), channels = buffer.getNumChannels();
     if (p_ == nullptr || channels == 0) {
         buffer.clear();
         return;
     }
-    inL_ = inputs > 0 ? buffer.getReadPointer(0) : nullptr;
-    inR_ = inputs > 1 ? buffer.getReadPointer(1) : nullptr;
+    const Vc2PartPlayer::Sides mic { inputs > 0 ? buffer.getReadPointer(0) : nullptr,
+                                     inputs > 1 ? buffer.getReadPointer(1) : nullptr };
     L_ = buffer.getWritePointer(0);
     R_ = channels > 1 ? buffer.getWritePointer(1) : nullptr;
     // The block in pieces the input takes whole (the player's most(), the host's block as a rule): each piece's input in
@@ -217,7 +218,7 @@ void PluginVc2Play::Block::process(juce::AudioBuffer<float>& buffer, const juce:
     auto next = midi.cbegin();
     for (int piece = 0; piece < n;) {
         const int end = std::min(n, piece + p_->most());
-        p_->input(inL_ != nullptr ? inL_ + piece : nullptr, inR_ != nullptr ? inR_ + piece : nullptr, end - piece);
+        p_->input(mic.from(piece), carrier.from(piece), end - piece);
         int pos = piece;
         for (; next != midi.cend() && (*next).samplePosition < end; ++next) {
             const auto meta = *next;

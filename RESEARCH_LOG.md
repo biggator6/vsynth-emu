@@ -5062,3 +5062,12 @@ Round-2 recordings.  First build-out after that: real-time granular port
   changed files, so those lists were not run. Not pushed.
 - "Full verify, push": verify.sh --full on 57d7dbe clean, GitHub's master 78060e9..57d7dbe, Windows run 51136300170
   succeeded.
+
+### Session 50 (2026-12-23) — the VC-2's missing features begun; v800
+
+- The user: read the VC-2 plan, begin work, and say whether to fork. Recommended as it is, not forked: the VC-2 is already
+  a plugin of its own from the shared source, and a fork would double every fix to the shell, the chip, the UI kit and
+  the tools. Its own branch and worktree (claude/vc2-carrier), another session having the main checkout for v721.
+- v800 ({#vc2-sidechain}): the carrier input. The plan's claim that the held C4 was ported was wrong in the plugin:
+  nothing asked for it, so Processor patches were silent. Found by the new test, traced to rom.4's effects' driver.
+- The play test 242/242, 97 plants all caught, verify.sh clean, auval on the new effect succeeded. Not pushed, not landed.

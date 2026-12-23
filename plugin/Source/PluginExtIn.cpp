@@ -4,7 +4,9 @@
 // through kFxKnobs (PluginEffects.cpp); HARDWARE_FIRMWARE.md, "The input's way in, the chip's side".
 // And its audio (v207; "The input's audio"): the input bus, and the host's frames into XtHostInput before each render.
 #include "PluginProcessor.h"
+#include "PluginBuses.h"
 #include "PluginSetting.h"
+#include <algorithm>
 
 namespace {
 constexpr int kMostInputs = 2;   // the bus at its widest, stereo: L and R, the chip's two slots of each pair
@@ -13,15 +15,17 @@ constexpr int kMostInputs = 2;   // the bus at its widest, stereo: L and R, the 
 // Off, mono or stereo in: the host decides, and may turn the bus off (the Standalone's device did until v650).  The
 // output as before v207, any.
 bool VSynthEmuProcessor::isBusesLayoutSupported(const BusesLayout& layout) const {
-    const juce::AudioChannelSet in = layout.getMainInputChannelSet();
-    return in.isDisabled() || in == juce::AudioChannelSet::mono() || in == juce::AudioChannelSet::stereo();
+    return std::ranges::all_of(layout.inputBuses, [](const juce::AudioChannelSet& in) {   // v800: the carrier's too
+        return in.isDisabled() || in == juce::AudioChannelSet::mono() || in == juce::AudioChannelSet::stereo();
+    });
 }
 
-bool VSynthEmuProcessor::hasInput() const { return getTotalNumInputChannels() > 0; }
+bool VSynthEmuProcessor::hasInput() const { return getMainBusNumInputChannels() > 0; }
 
 int VSynthEmuProcessor::inputBlock(juce::AudioBuffer<float>& buffer) {
-    const int inputs = std::min({ getTotalNumInputChannels(), kMostInputs, buffer.getNumChannels() });
-    for (int ch = inputs; ch < buffer.getNumChannels(); ++ch) buffer.clear(ch, 0, buffer.getNumSamples());
+    const int inputs = std::min({ getMainBusNumInputChannels(), kMostInputs, buffer.getNumChannels() });
+    // The channels past every input's cleared; the VC-2's carrier, after the mic's, stays for its part (v800)
+    for (int ch = std::max(inputs, getTotalNumInputChannels()); ch < buffer.getNumChannels(); ++ch) buffer.clear(ch, 0, buffer.getNumSamples());
     // The V-Synth's EXT IN OSCs' feed; the VC-2's mic is its own system's External In Type, and its build has none of
     // the V-Synth's parameters (v499)
     if (mode_ == PluginMode::vsynth) hostIn_.setType((int)std::lround(reads_.extInType->load()));

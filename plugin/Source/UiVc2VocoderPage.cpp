@@ -20,7 +20,7 @@ constexpr int kHiresoOnly[] = { 0x19a, 0x19b, 0x1a0, 0x197 }, kLegacyOnly[] = { 
 constexpr float kFaint = 0.4f;
 const char* const kWaits = "waits for the VC-2 part";
 const char* const kStateNames[] = { "Input level", "Voiced", "Tracked pitch", "Auto Note", "Notes sounding",
-                                    "Output level" };
+                                    "Output level", "Carrier level" };
 
 // A line of text in a face and colour, a label so the layout's check sees it whole
 std::unique_ptr<juce::Label> line(const juce::String& text, juce::Colour colour) {

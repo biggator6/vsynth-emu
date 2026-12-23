@@ -301,6 +301,8 @@ runners (`mutate_panel.py` by name, `mutate_files.py`, `mutate_fx.py`, `mutate_a
 - If the host's clock changed (`XtHostClock.h`; `Vc2PartPlayer::hostClock`, `sixClocks`; `Vc2SynthClock`'s `realTime`;
   v714): `mutate_tone.py 2000` with the `ext-`, `host-` and `follow-` names (the case count always comes first),
   `mutate_vc2.py --synth 400` with the `clk-` names, and `mutate_panel.py` with the `vc2play-clock-` ones.
+- If the VC-2's carrier input changed (`PluginBuses.h`, `Vc2PartPlayer::input` and `Sides`, `patchGiven`'s held note, the
+  MIC IN card's Carrier line; v800): `mutate_panel.py` with the 18 `vc2play-sidechain-` names and the `extin-` ones.
 - If how an edit or a patch reaches the VC-2's part changed (`patchEdited`, `Stands`, `clockSettings`; v713):
   `mutate_panel.py` with the 8 `vc2play-edit-` names, `vc2play-load-clock-untold` and `vc2play-patch-not-given`; for
   `vc2EditKind`, `mutate_vc2.py --patch`.

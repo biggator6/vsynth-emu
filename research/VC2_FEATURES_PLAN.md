@@ -1,6 +1,6 @@
 # The VC-2's missing features: the plan {#vc2-features-plan}
 
-Proposed 2026-12-23, its decisions d-39 to d-42 taken the same day; nothing here has started. The user's words (2026-12-23): "Plan VC-2 changes listed above separately."
+Proposed 2026-12-23, its decisions d-39 to d-42 taken the same day; step 1 is done (v800). The user's words (2026-12-23): "Plan VC-2 changes listed above separately."
 It takes the list given that day in its order. The V-Synth's plan is `research/VSYNTH_FEATURES_PLAN.md`; the rules there
 ({#feat-rules}) hold here too, with rom.4 for rom.2.
 
@@ -9,13 +9,14 @@ numbers agree. An address marked *string* is only a screen's title in rom.4, or 
 
 "By the code" below means read in the source. Nothing in the list was run in the plugin.
 
-## Step 1. The carrier input for Processor patches {#vc2-feat-carrier}
+## Step 1. The carrier input for Processor patches: done in v800 {#vc2-feat-carrier}
 
 **The XT** (pp. 17, 19, 29, 37). Processor Type 1 and 2 take an outside sound on INPUT L as the carrier, the mic as the
 modulator, and don't follow the keyboard.
 
 **What there is.** rom.4 posts a held C4 for these patches (Category 10 and 11), its EXTIN converter then picks voice
-kind 7, and kind 7 plays the input frame's word 4 on both sides. All of that is ported. `Vc2PartPlayer::inputOf` fills
+kind 7, and kind 7 plays the input frame's word 4 on both sides. All of that is ported. (Withdrawn, v800: the C4's way was
+ported, but nothing asked for it after a patch, so these patches were silent; HARDWARE_FIRMWARE.md {#vc2-sidechain}.) `Vc2PartPlayer::inputOf` fills
 words 1 and 5 with the mean of left and right and leaves word 4 at 0, so by the code these patches have no carrier.
 
 **Which side is which.** By v204's mapping word 4 is the chip's slot 0x98 and word 5 its slot 0x9a. On rom.4's program the left

@@ -11,6 +11,7 @@
 // sound of the zone's voices that aren't carriers, which may play the mic (kind 6, the mic ring) or the patch's own
 // wave.  So its peak is the modulator's, and `quietFrames` the frames since the modulator last reached −60 dBFS; the
 // mic's own level is its block's peak in the mixer's mic buffer (`micPeak`), which the MIC IN card shows.
+// v800: the carrier input's peak over the block given last, and the frames since it last reached −60 dBFS.
 #include <array>
 #include <atomic>
 #include <cstdint>
@@ -20,9 +21,9 @@ struct Vc2PartView {
     static constexpr int64_t kQuietFrames = 44100;    // the input under kQuiet that long, a second, is no mic
     static constexpr int kMostBands = 32;             // [FW] HIRESO's bands, the most an engine has
     std::atomic<bool> playing { false }, voiced { false };
-    std::atomic<float> micPeak { 0.0f }, period { 0.0f }, outputPeak { 0.0f };
+    std::atomic<float> micPeak { 0.0f }, period { 0.0f }, outputPeak { 0.0f }, carrierPeak { 0.0f };
     std::atomic<int32_t> lock { 0 }, autoNote { -1 }, sounding { 0 };
-    std::atomic<int64_t> quietFrames { 0 };
+    std::atomic<int64_t> quietFrames { 0 }, carrierQuietFrames { 0 };
     std::atomic<int32_t> bands { 0 };                                         // v459: the engine's, 0 with it off
     std::array<std::atomic<float>, kMostBands> micBands {}, outBands {};      // v459: by band
 };

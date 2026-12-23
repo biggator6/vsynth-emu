@@ -59,7 +59,9 @@ EditorPadTest.cpp's `padFollows` and `padFollowsDrawn`, the `editor-pad-` plants
   reference `Vc2PlayDirect.h`, its set-up `Vc2PlayRig.h` (v461: `vc2PlayPatchAt`, `vc2ProcessorFromState`), its run
   `Vc2PlayRun.cpp`, its timing mode `Vc2PlayTime.cpp`, its render mode `Vc2PlayRender.cpp` (v461),
   the view's checks `Vc2PlayView.cpp`, the system's `Vc2PlaySystem.cpp`, the effects run `Vc2PlayFx.cpp`, the edits
-  under held notes `Vc2PlayEdits.cpp` (v713), on the host's clock `Vc2PlayClock.cpp` (v714)).
+  under held notes `Vc2PlayEdits.cpp` (v713), on the host's clock `Vc2PlayClock.cpp` (v714), the carrier input
+  `Vc2PlayCarrier.cpp` (v800)). v800: `PluginBuses.h` (each mode's buses, the VC-2's "Carrier" and its channels in a
+  block) and `Vc2PartPlayer::Sides`, the mic's and the carrier's two channels.
 - `plugin/FxPlugin.cmake` (v461): the effect build, VSynthEmuFx ("V-Synth Emu FX", AU aumf VsEf Gato, VST3 Fx), on
   VSynthEmu's own sources read back from its target, with `vse_plugin_setup` (CMakeLists.txt, both targets' set-up);
   REAPER plays an instrument's track audio beside its output (HARDWARE_FIRMWARE.md, "The VC-2 heard dry in REAPER").

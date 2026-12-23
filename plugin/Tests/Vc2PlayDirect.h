@@ -6,7 +6,8 @@
 // channel messages go in before the first block made once the host has reached their
 // frame, on channel 1 (system and real-time bytes not taken); the nth block takes the input's frames from 32n, the input a
 // block late (32 frames of silence, then the host's), zeros where the host hasn't given them (a block in a wait, run ahead
-// of the host), each frame's words 1 and 5 the mean of its sides.  The bus: MAIN and MULTI × 2^-30.  v714: the host's
+// of the host), each frame's words 1 and 5 the mean of its sides (v800: and word 4 the
+// carrier's, a second input given beside it, by the same rule).  The bus: MAIN and MULTI × 2^-30.  v714: the host's
 // transport's clocks (`transport`), each an F8 before the block it lands in.
 #include "../Source/PluginVc2Fx.h"
 #include "../Source/PluginVc2Patch.h"
@@ -51,12 +52,20 @@ public:
         }
         while (!queue_.empty() && !s_.osTasks->os.stuck()) s_.osTasks->deliverNext();
         stream_.assign(2 * kBlock, 0);   // the input's latency at 44.1 kHz: a block of silence
+        carrier_ = stream_;
         if (store != nullptr) store_ = *store;
         s_.patchGiven(store != nullptr ? &store_ : nullptr);
         s_.osTasks->clockSettings();   // v713: the clock told of the patch's tempo
+        held();
         if (fxRom == nullptr) return;
         fx_ = std::make_unique<Vc2Fx>(*fxRom);
         fx_->start(store_.empty() ? nullptr : &store_, system_, 0);
+    }
+    // v800: another patch in its place, at a block's edge
+    void give(const std::vector<uint8_t>& store) {
+        store_ = store;
+        patchGiven();
+        held();
     }
     // v458: the effects' tick, as the control thread's between two host blocks: the IDs (given each time: the driver
     // takes only what moved), the driver's tick, the control changes it keeps heard since the last
@@ -115,10 +124,14 @@ public:
             }
     }
     // The host's `n` frames: its input in (l, r), its messages at their frames, the part's frames out into left, right
-    void host(const float* l, const float* r, int n, const std::vector<Message>& messages, float* left, float* right) {
+    // v800: `carrier`, the second input's sides, silence for none
+    void host(const float* l, const float* r, int n, const std::vector<Message>& messages, float* left, float* right,
+              const Vc2PartPlayer::Sides& carrier = {}) {
         for (int i = 0; i < n; ++i) {
             stream_.push_back(XtHostInput::wordOf(l[i]));
             stream_.push_back(XtHostInput::wordOf(r[i]));
+            for (const float* side : { carrier.l, carrier.r })
+                carrier_.push_back(side != nullptr ? XtHostInput::wordOf(side[i]) : 0);
         }
         for (int i = 0; i < n; ++i, ++at_) {
             for (const Message& m : messages)
@@ -142,6 +155,11 @@ private:
     void patchGiven() {   // v714: the clock task told, as the XT's message of a patch tells it
         s_.patchGiven(store_.empty() ? nullptr : &store_);
         s_.osTasks->clockSettings();
+    }
+    // v800: [FW] a patch of Category 10 or 11 posts the notes' task its held C4 (0x89391e50: event 0x200)
+    void held() {
+        constexpr int kCategory = 0x12c, kFirstHeld = 10;
+        if (!store_.empty() && xtStoreValue(vc2Store(), store_, kCategory) >= kFirstHeld) s_.post(0x8994fec8, 0x200);
     }
     double placeAt(long frame) const { return place_ + (double)(frame - placeFrom_) * perFrame_; }   // v714
     void produce() {
@@ -175,6 +193,9 @@ private:
             const int32_t w = vc2InputWord(stream_[(size_t)(2 * (from + i))], stream_[(size_t)(2 * (from + i) + 1)]);
             f[(size_t)(kWords * i + Vc2PartPlayer::kMicWord)] = w;
             f[(size_t)(kWords * i + Vc2PartPlayer::kTrackerWord)] = w;
+            constexpr int kKind7 = 4;   // [FW] the word kind 7 plays on both sides (v800)
+            f[(size_t)(kWords * i + kKind7)] = vc2InputWord(carrier_[(size_t)(2 * (from + i))],
+                                                            carrier_[(size_t)(2 * (from + i) + 1)]);
         }
         e.input = f.data();
         return true;
@@ -198,7 +219,7 @@ private:
     std::deque<Vc2MidiMessage> queue_;
     std::deque<uint32_t> words_;                // each message's word
     std::deque<std::vector<int32_t>> inputs_;   // each block's input, kept: a block's outlives the waits inside it
-    std::vector<int32_t> stream_;               // the input as the part takes it, L and R a frame
+    std::vector<int32_t> stream_, carrier_;     // the inputs as the part takes them, L and R a frame (v800: the carrier's)
     std::vector<float> out_;
     long at_ = 0;
     bool wanted_ = false;

@@ -47,8 +47,9 @@ public:
         // A channel message from the editor or the host, before the frames rendered after it
         void message(const juce::MidiMessage& m);
         // The block: the host's MIDI at its frames, the input in the buffer's first `inputs` channels, the part's sound
-        // into the buffer (silence while there's no part)
-        void process(juce::AudioBuffer<float>& buffer, const juce::MidiBuffer& midi, int inputs);
+        // into the buffer (silence while there's no part).  v800: `carrier`, the sidechain's channels in the buffer
+        void process(juce::AudioBuffer<float>& buffer, const juce::MidiBuffer& midi, int inputs,
+                     const Vc2PartPlayer::Sides& carrier);
 
     private:
         friend class PluginVc2Play;
@@ -57,7 +58,6 @@ public:
         PluginVc2Play& owner_;
         bool on_;
         Vc2PartPlayer* p_ = nullptr;
-        const float *inL_ = nullptr, *inR_ = nullptr;
         float *L_ = nullptr, *R_ = nullptr;
     };
     Block block();

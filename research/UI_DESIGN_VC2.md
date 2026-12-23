@@ -327,7 +327,7 @@ A silent VC-2 says why, in three places (d-12):
   input's level, the dot `ready` while the vocoder is heard, in the warning colour (the patch box's, for what a patch
   misses) when it is silent for a reason, the reason as the chip's tooltip. A click opens the VOCODER page.
 - **The path's VOCODER chip**: under its name, the Type when it plays, or the reason in a word (OFF, NO INPUT, NO MIC,
-  NO NOTE, LEVEL 0).
+  NO NOTE, NO CARRIER for a Processor patch with nothing on the sidechain (v800), LEVEL 0).
 - **The VOCODER page's MIC IN card**: the input's meter (dBFS), VOICED or UNVOICED, the tracked pitch as a note and its
   lock, Auto Note's note, the notes sounding, the vocoder's output level, and a checklist, each line ticked or not, the
   first one not ticked said in full on the status line under it:
@@ -338,6 +338,7 @@ A silent VC-2 says why, in three places (d-12):
 | Input | the host gives the plugin no input bus | the processor's `hasInput()` |
 | Mic signal | the input is quiet on the channels External In Type takes (under −60 dBFS for a second) | the input stage's largest peak of the last eight blocks (`Vc2Unvoiced`'s, rom.4's 0x899d9a5c) |
 | Carrier | no note sounds (hold a key, set Modulator Key Mode ALWAYS-ON, or turn Auto Note on) | the part's sounding voices (`Vc2PartVoices`) |
+| Carrier, a Processor patch's (v800) | nothing comes in on the plugin's sidechain input, or its held note isn't sounding | the same, and the carrier's peak in the view (`carrierPeak`, `carrierQuietFrames`) |
 | Level | Vocoder Sound Level or zone 1's MFX Send is 0 | the parameters |
 
 When every line is ticked the status says "Vocoding" and the Type. The checks are the editor's, on a small view the
