@@ -43,6 +43,9 @@ public:
     bool start();
     // [FW 0x894a6ad0] STOP: nothing more is taken.  finish() then puts the take together, on any thread.
     void stop();
+    // [FW 0x894a7e20] A MIDI message by its status byte (v722): waiting, NOTE's trigger is a note-on of any channel and
+    // MIDI's the sequencer's start (0xfa); recording on MIDI's, its stop (0xfc) is STOP
+    void message(uint8_t status);
     // [FW 0x894a6e80] A block of the chip's words, kFrames × kWords
     void block(const int32_t* words);
     // [FW 0x894a7c90] The ring, oldest first, before what was recorded; once, after a stop

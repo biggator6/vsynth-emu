@@ -1,6 +1,7 @@
 #pragma once
 // What VSynthEmuSamplingTest's parts share (v721): a processor on an analog note at 44.1 kHz with the Effects off or
-// on, its control thread's ticks given by hand between blocks, and a take armed, recorded and kept by it.
+// on, its control thread's ticks given by hand between blocks, what comes into its input (v722: nothing till a test says),
+// and a take armed, recorded and kept by it.
 #include "TestAllocations.h"
 #include "TestChecks.h"
 #include "TestControls.h"
@@ -8,6 +9,7 @@
 #include "../Source/PluginParamIds.h"
 #include "../Source/PluginSampling.h"
 #include <chrono>
+#include <functional>
 #include <initializer_list>
 #include <string>
 #include <thread>
@@ -23,6 +25,7 @@ struct Rig {
     VSynthEmuProcessor p;
     bool ready = false;
     long made = 0;   // the last block's calls of the allocator
+    std::function<void(juce::AudioBuffer<float>&)> input;
 
     Rig(const juce::File& rom, bool effects) {
         p.fxManualTicks();
@@ -37,6 +40,7 @@ struct Rig {
         p.fxTick();
         juce::AudioBuffer<float> buffer(2, kBlock);
         buffer.clear();
+        if (input) input(buffer);
         juce::MidiBuffer midi;
         for (const auto& m : messages) midi.addEvent(m, 0);
         Allocations::takeHeap();
@@ -79,3 +83,5 @@ inline Phase kept(PluginSampling& s, const juce::File& folder, int osc) {
 // SamplingKeepTest.cpp: the take previewed, kept, let go and made again, and its end at five minutes
 void samplingKeeps(TestChecks& check, const juce::File& rom, const juce::File& work);
 void samplingEnds(TestChecks& check, const juce::File& rom);
+// SamplingTriggerTest.cpp: what starts a take, and its Pre Trigger (v722)
+void samplingTriggers(TestChecks& check, const juce::File& rom, const juce::File& work);

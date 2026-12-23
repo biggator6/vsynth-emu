@@ -762,6 +762,10 @@ xt_cosm's check out of XtCosm.cpp v675 (2026-12-07, on claude/v665-cleanup; the 
   (1196 planted, 0 missed, 0 errors) and vc2-mode fast-forwarded to v674 (09a5f34), the tree verify.sh passed at
   v674. The kit's hooks patched on the way, on the user's word: KWB-169 (lesson-checks, a moved line hit twice) and
   KWB-170 (code-shape, template-law, once-only: moved code cut into parts stands), workflow-bugs.md.
+The sampler's input and triggers v722 (2026-12-23, branch claude/sampling after v721; the user's "Start v722";
+  HARDWARE_FIRMWARE.md {#sampler-triggers}): the SAMPLING page records the plugin's input too, and Start can wait for a
+  trigger: the host's transport or a MIDI start, a level, or a note, with up to a second kept from before it (Pre
+  Trigger). Not pushed.
 The sampler, RESAMPL v721 (2026-12-23, branch claude/sampling from vc2-mode's 3fcf5d3c; the user's "Start Resample";
   HARDWARE_FIRMWARE.md {#sampler}, UI_DESIGN.md {#sampling-page}): the SAMPLING page records what the plugin plays, its
   effects included, by a port of rom.2's recorder and the chip's own routing for RESAMPL. Arm, Start, Stop, Preview, OK,

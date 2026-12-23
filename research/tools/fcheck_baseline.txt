@@ -806,7 +806,7 @@ xt_midi: 0 different
 preview: 400 cases, 800 starts, 9885 blocks, 8293 heard, 2561015 compared, 0 different
 xt_preview: 0 different
 == xt_sampler
-sampler: 400 cases, 31604 blocks, 400 takes, 70 stopped full, 69 by level, 4550554 compared, 0 different
+sampler: 400 cases, 33464 blocks, 400 takes, 71 stopped full, 55 by level, 2703 messages, 4459262 compared, 0 different
 xt_sampler: 0 different
 == xt_vc2params
 before rom.4's tables are in: nothing answered
@@ -1109,7 +1109,7 @@ the frame through the unit: 9 samples, 0 different
 the frame through the unit against the reference: 184755 samples, 0 different
 the input through the unit: 8 samples, 0 different
 the copy without the chip against the chip: 9 samples, 0 different
-the sampler's words through the unit: 48 samples, 0 different
+the sampler's words through the unit: 96 samples, 0 different
 vc2 control's start against the firmware's task: 59052 samples, 0 different
 vc2 control against the reference: 479645 samples, 0 different
 vc2 control's live edits against a patch: 12 samples, 0 different

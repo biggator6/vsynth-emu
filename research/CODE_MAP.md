@@ -89,14 +89,15 @@ EditorPadTest.cpp's `padFollows` and `padFollowsDrawn`, the `editor-pad-` plants
   `VSynthEmuProcessor::raw`, which the controls' reads go through, and handed to the parameter as a gesture by the
   message thread, the later setter winning), `PluginGesture.h` (`setAsGesture`, Controls::setValue's and the edits').
 - The sampler (v721; HARDWARE_FIRMWARE.md {#sampler}): `XtSampler` (rom.2's recorder: its states, triggers, ring and
-  meters; no JUCE, no memory of its own; checked by `xt_sampler`, `XtSamplerCheck.cpp`, XT_SAMPLER_MAIN only, built by
+  meters, v722 the messages that trigger it; no JUCE, no memory of its own; checked by `xt_sampler`, `XtSamplerCheck.cpp`, XT_SAMPLER_MAIN only, built by
   `research/tools/build_sampler.sh`), `XtFxSampling.cpp` (the chip routed for RESAMPL and the words it hands back,
   XtFxControl's and XtFxUnit's; `XtFxCheckSampling.cpp` in `xt_fx control`), `XtSampling` (a take between the message and
   the audio thread, held in `XtSynthBus`; the chip's law without the chip; the take previewed by `XtPreview`),
   `PluginSampling` (the page's recorder: its phases, Type, Pre Gain and folder in settings.xml, the wave written on the
-  encode pool and loaded), `UiSamplingPage` (the page). `PluginProcessorBase.h` (v721, out of PluginProcessor.h): what the
+  encode pool and loaded), `UiSamplingPage` (the page), `UiSamplingMeter` (its bars),
+  `XtSamplerLevels` (v722: Trigger Level's thresholds, read from the image). `PluginProcessorBase.h` (v721, out of PluginProcessor.h): what the
   processor answers a host the same whatever it plays. Checked by `VSynthEmuSamplingTest` (`SamplingTest.cpp`,
-  `SamplingKeepTest.cpp`, `SamplingRig.h`) and `EditorSamplingTest.cpp`.
+  `SamplingKeepTest.cpp`, `SamplingTriggerTest.cpp`, `SamplingRig.h`) and `EditorSamplingTest.cpp`.
 - The WAVE page's PREVIEW (v696; HARDWARE_FIRMWARE.md {#wave-preview}): `XtPreview` (rom.2's sample preview player as
   the SAMPLE Encode screen starts it: from Current to the next event, its 32-frame render and stop, and its add onto
   MAIN after the bus's truncation; no JUCE; checked by `xt_preview`, `XtPreviewCheck.cpp`, XT_PREVIEW_MAIN only, built

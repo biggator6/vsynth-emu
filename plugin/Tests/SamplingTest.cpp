@@ -4,12 +4,14 @@
 // - the wave kept holds MAIN by the XT's law (its words half the outs' floats, their DC taken out by the chip's
 //   one-pole), from the take's first frame, to two 16-bit steps;
 // - the outs are to the bit a processor's that isn't recording, and no block allocates.
-// The rest is SamplingKeepTest.cpp's.  Exit 0 if every check holds.
+// The same of the plugin's input as the source (v722), a level for a level, with the note playing beside it.
+// The rest is SamplingKeepTest.cpp's and SamplingTriggerTest.cpp's.  Exit 0 if every check holds.
 #include "SamplingRig.h"
 #include "TestMain.h"
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <functional>
 #include <vector>
 
 namespace {
@@ -18,7 +20,8 @@ constexpr int kTakeBlocks = 60;
 constexpr int kFurthestLag = 300;    // frames between the outs and the take, either way
 constexpr int kLeadBlocks = 20;      // kept before Arm: the one-pole's own start forgotten by the take's first frame
 constexpr double kDcStep = 1.0 / 512.0;
-constexpr double kHalf = 0.5;        // the words of the outs
+constexpr double kHalf = 0.5;        // the words of the outs; of the input, all
+constexpr double kLow = 220.0, kHigh = 331.0, kLoud = 0.1, kOff = 0.02;   // the input's tones, and the right one's DC
 constexpr double kMostOff = 2.0 / 32768.0;
 constexpr double kGainStep = 0.001;  // and of the wave's peak: the chip's gains are 16-bit words near their decibels
 constexpr int kTypes = 4;
@@ -26,8 +29,10 @@ constexpr int kTypes = 4;
 struct Way {
     bool effects;
     int type, gain;
+    bool input = false;
     std::string name() const {
-        return std::string(effects ? "Effects on" : "Effects off") + ", Type " + std::to_string(type) + ", Pre Gain " +
+        const std::string way = std::string(input ? "Input, " : "") + (effects ? "Effects on" : "Effects off");
+        return way + ", Type " + std::to_string(type) + ", Pre Gain " +
                std::to_string(gain);
     }
     int channels() const { return type == 0 ? 2 : 1; }
@@ -41,7 +46,7 @@ double offAt(const juce::AudioBuffer<float>& wave, const std::vector<float>& out
         { { 1.0, 0.0 }, { 0.0, 1.0 }, { 0.5, 0.5 }, { 1.0, 0.0 }, { 0.0, 1.0 } }
     };
     const auto& share = kShares[static_cast<size_t>(w.type == 0 ? ch : w.type + 1)];
-    const double by = kHalf * std::pow(10.0, w.gain / 20.0);
+    const double by = (w.input ? 1.0 : kHalf) * std::pow(10.0, w.gain / 20.0);
     const long frames = std::min<long>(wave.getNumSamples(), static_cast<long>(outs.size() / 2) - start);
     double dc = 0.0, furthest = 0.0;
     for (long i = -start; i < frames && furthest <= most; ++i) {
@@ -73,14 +78,37 @@ struct Trio {
     long made = 0;
     std::vector<float> outs;
     long start = 0;   // the outs' frame at Start
+    std::array<long, 3> at {};   // each input's frame
+    std::function<void(juce::AudioBuffer<float>&)> heardIn;
     Trio(const juce::File& rom, bool effects) : r(rom, effects), plain(rom, effects), straight(rom, false) {}
+    // The input's two tones into the two compared, and in the outs kept in place of the third's
+    void listen() {
+        const auto tones = [](long& at) {
+            return [&at](juce::AudioBuffer<float>& b) {
+                for (int i = 0; i < kBlock; ++i, ++at) {
+                    const double turn = juce::MathConstants<double>::twoPi * static_cast<double>(at) / kXtRate;
+                    b.setSample(0, i, static_cast<float>(kLoud * std::sin(turn * kLow)));
+                    b.setSample(1, i, static_cast<float>(kLoud * std::sin(turn * kHigh) + kOff));
+                }
+            };
+        };
+        r.input = tones(at[0]);
+        plain.input = tones(at[1]);
+        heardIn = tones(at[2]);
+        for (int b = 0; b < kSettle; ++b) {
+            r.block();
+            plain.block();
+        }
+    }
     void noteOn() {
         for (Rig* each : { &r, &plain, &straight }) each->noteOn();
+        at[2] = at[0];   // the third heard none of it: its next block is the others'
     }
     void block(bool keeping) {
         const auto a = r.block();
         const auto b = plain.block();
-        const auto main = straight.block();
+        auto main = straight.block();
+        if (heardIn) heardIn(main);
         made += r.made;
         for (int i = 0; i < kBlock; ++i) {
             for (int ch = 0; ch < 2; ++ch) unlike += !juce::exactlyEqual(a.getSample(ch, i), b.getSample(ch, i));
@@ -116,17 +144,20 @@ void records(TestChecks& check, const juce::File& rom, const juce::File& work, c
     Trio three(rom, w.effects);
     check(three.r.ready && three.plain.ready, w.name() + ": the ROM should load");
     PluginSampling& s = three.r.p.sampling();
-    s.setType(w.type);
-    s.setPreGain(w.gain);
+    s.set(PluginSampling::kType, w.type);
+    s.set(PluginSampling::kPreGain, w.gain);
+    s.set(PluginSampling::kSource, w.input ? PluginSampling::kInput : PluginSampling::kResample);
+    if (w.input) three.listen();
     three.noteOn();
     takes(check, three, w);
     const double seconds = s.seconds();
     check(std::abs(seconds - kTakeBlocks * kBlock / kXtRate) < 0.012,
           w.name() + ": it lasts " + std::to_string(seconds));
-    const juce::File folder = work.getChildFile("Law " + juce::String(w.type) + (w.effects ? " on" : " off"));
+    const juce::File folder = work.getChildFile(juce::String(w.input ? "Input " : "Law ") + juce::String(w.type) +
+                                                (w.effects ? " on" : " off"));
     folder.createDirectory();
     check(kept(s, folder, 1) == Phase::off, w.name() + ": not kept: " + three.r.p.getStatusText().toStdString());
-    const juce::AudioBuffer<float> wave = readWav(folder.getChildFile("001 Resample.wav"));
+    const juce::AudioBuffer<float> wave = readWav(folder.getChildFile(w.input ? "001 Input.wav" : "001 Resample.wav"));
     check(wave.getNumChannels() == w.channels() && std::abs(wave.getNumSamples() / kXtRate - seconds) < 1e-6,
           w.name() + ": the wave has " + std::to_string(wave.getNumChannels()) + " channels, " +
               std::to_string(wave.getNumSamples()) + " frames");
@@ -142,8 +173,12 @@ int run(const juce::File& rom, const juce::File& work) {
     check(Allocations::watchHeap(), "the allocator's calls can't be counted");
     samplingKeeps(check, rom, work);   // first: it starts with no folder chosen
     samplingEnds(check, rom);
+    samplingTriggers(check, rom, work);
     for (const bool effects : { false, true })
-        for (int type = 0; type < kTypes; ++type) records(check, rom, work, { effects, type, type % 2 ? 18 : 0 });
+        for (int type = 0; type < kTypes; ++type) {
+            records(check, rom, work, { effects, type, type % 2 ? 18 : 0 });
+            records(check, rom, work, { effects, type, type % 2 ? 12 : 0, true });
+        }
     Allocations::watchHeap(false);
     return check.summary();
 }

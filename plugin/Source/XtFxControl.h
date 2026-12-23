@@ -26,9 +26,10 @@ class XtFxChip;
 class XtFxValueText;
 
 // What the chip is to hand the sampler back (v721; XtFxSampling.cpp): Sampling Type (0 stereo, 1 mix, 2 L, 3 R) and Pre
-// Gain, as the parameters 0x4f8 and 0x4fd read.  The source is RESAMPL, the one the plugin has yet
+// Gain, as the parameters 0x4f8 and 0x4fd read; and the source, RESAMPL or the plugin's one input as ANALOG (v722)
 struct XtFxSampling {
     int type = 0, preGain = 0;
+    bool input = false;
     bool operator==(const XtFxSampling&) const = default;
 };
 

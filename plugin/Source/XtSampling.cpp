@@ -27,13 +27,14 @@ constexpr std::array<TypeShares, 4> kTypeShares { {
 } };
 }
 
-XtTake::XtTake(const XtSampler::Setup& s, long mostFrames)
+XtTake::XtTake(const XtSampler::Setup& s, long mostFrames, bool outside)
     : setup(s),
+      input(outside),
       samples(static_cast<size_t>(mostFrames * XtSampler::channelsOf(s.type))),
       ring(static_cast<size_t>(XtSampler::ringFrames(s.preTrigger) * XtSampler::channelsOf(s.type))) {}
 
-bool XtSampling::arm(const XtSampler::Setup& s, long mostFrames) {
-    auto made = std::make_unique<XtTake>(s, mostFrames);
+bool XtSampling::arm(const XtSampler::Setup& s, long mostFrames, bool input) {
+    auto made = std::make_unique<XtTake>(s, mostFrames, input);
     const XtSampler::Memory memory { made->samples.data(), static_cast<long>(made->samples.size()), made->ring.data() };
     if (!made->recorder.arm(s, memory)) return false;
     made->state.store(made->recorder.state(), std::memory_order_relaxed);
@@ -128,9 +129,10 @@ void XtSampling::block(const int32_t* words) {
     show();
 }
 
-// The chip's law (xt_fx control's "the sampler's words through the unit"): MAIN's word, MULTI's with it, by Sampling
-// Type, its DC taken out, at Pre Gain, held to the word's ends; DIR isn't recorded, as on the XT.  Not the chip's three frames of delay, nor the last bits of its roundings
-void XtSampling::withoutChip(const float* frame, const int32_t* added) {
+// The chip's law (xt_fx control's "the sampler's words through the unit"): MAIN's word, MULTI's with it, or the input's
+// as it came (v722), by Sampling Type, its DC taken out, at Pre Gain, held to the word's ends; DIR isn't recorded, as on
+// the XT.  Not the chip's two or three frames of delay, nor the last bits of its roundings
+void XtSampling::withoutChip(const float* frame, const int32_t* added, const int32_t* outside) {
     if (!listening()) return;
     const float gain = gain_.load(std::memory_order_relaxed);
     std::array<int32_t, XtSampler::kFrames * XtSampler::kWords> words {};
@@ -138,12 +140,13 @@ void XtSampling::withoutChip(const float* frame, const int32_t* added) {
     const TypeShares& type = kTypeShares[static_cast<size_t>(std::clamp(held_->setup.type, 0, last))];
     for (int i = 0; i < XtSampler::kFrames; ++i) {
         const float* f = frame + kFrameWords * i;
-        const auto mainOf = [&](int side) {
+        const auto soundOf = [&](int side) {
+            if (held_->input) return outside ? static_cast<float>(outside[2 * i + side]) : 0.0f;
             const float bus = (f[kMainAt + side] + f[kMultiAt + side]) * kBusToWord;
             return bus + (added ? static_cast<float>(added[2 * i + side]) : 0.0f);
         };
-        const float l = mainOf(0);
-        const float r = mainOf(1);
+        const float l = soundOf(0);
+        const float r = soundOf(1);
         int32_t* to = words.data() + XtSampler::kWords * i;
         for (size_t side = 0; side < type.size(); ++side) {
             const float moved = l * type[side].left + r * type[side].right - held_->dc[side];

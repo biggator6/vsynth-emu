@@ -231,15 +231,18 @@ a knob a cell (64) and a box or a switch two, a row as high as its tallest (`Con
   it plays the Playing line is at its place, as the XT draws its one line there; Current stays where Delete and Add act.
   HARDWARE_FIRMWARE.md {#wave-preview}.
 - **SAMPLING** {#sampling-page} (v721 on; research/VSYNTH_FEATURES_PLAN.md step 1, decisions d-32 … d-34, d-43): the
-  XT's SAMPLING screen, after WAVE, the instrument's alone. Two cards. RESAMPLE: on its title line the buttons, from the
+  XT's SAMPLING screen, after WAVE, the instrument's alone. Two cards. TAKE (RESAMPLE until v722): on its title line the buttons, from the
   right OK, Cancel, Preview, Stop, Start, Arm, each grey unless the take can do it; under it the line that says what it
   is doing or waits for, in `label` (`warning` where it can't record), the time recorded of the time there is
   ("0:07.4 of 5:00"), and the sound's two levels as bars in `accent` over `field`, `warning` at full scale, their peaks
   in dB beside them. Arm makes the take's memory and routes MAIN to it, Start records, Stop ends it, Preview plays the
   take and again stops it, OK keeps it, Cancel lets it go; Arm once a take is made is the XT's RETRY and says "Retry".
-  SETTINGS: Sampling Type (STEREO, MIX, L, R), Pre Gain (a knob, −12 … +36 dB, a double-click 0 dB), the OSC the kept
-  wave loads on, and the folder it is kept in with Folder…. Type and Pre Gain rest while it records. The first OK with
-  no folder chosen opens the picker, on the plugin's own folder. None of it is a parameter: Type, Pre Gain and the
+  With Trigger Mode on LEVEL a line in `text` over both bars marks its level (v722). SETTINGS, a row each: Input Source
+  (RESAMPL, INPUT; v722), Sampling Type (STEREO, MIX, L, R), Trigger Mode (MANUAL, MIDI, LEVEL, NOTE; v722), the OSC the
+  kept wave loads on, and the folder it is kept in with Folder…; at the right the knobs Pre Gain (−12 … +36 dB, a
+  double-click 0 dB), Trigger Level (in dB, LEVEL's alone) and Pre Trigger (0 … 1000 ms). With a trigger Start waits
+  and the line says for what; Start again records. The settings rest from Start until the take is stopped. The first OK with
+  no folder chosen opens the picker, on the plugin's own folder. None of it is a parameter: the settings and the
   folder are kept in settings.xml for every project.
 - **LIBRARY** {#library-page} (v611 on; research/LIBRARIAN_PLAN.md step 5, its outline `{#lib-page}`, decisions d-16,
   d-19, d-21 … d-23 and d-25): the last page, after WAVE and (v721) SAMPLING, the instrument's alone (d-26: none in the VC-2's). The

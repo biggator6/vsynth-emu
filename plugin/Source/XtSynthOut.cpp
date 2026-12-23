@@ -24,7 +24,7 @@ void XtSynth::busOut(float* lr) {
         if (const int32_t* words = s->sampled()) sampler.block(words);   // v721: and of MAIN, for the sampler
         return;
     }
-    sampler.withoutChip(frame, main);   // v721
+    sampler.withoutChip(frame, main, outside);   // v721
     if (outside) feed->withoutChip(input, outside);
     for (int i = 0; i < 32; ++i) {
         const float* f = frame + kFrameWords * i;

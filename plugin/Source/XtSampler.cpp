@@ -5,6 +5,8 @@
 
 namespace {
 constexpr int kStepFrames = 441;   // [FW 0x894a71e6] 0x1b9: ten milliseconds of 44.1 kHz
+constexpr uint8_t kNoteOn = 0x90, kChannelOf = 0x0f, kSystem = 0xf0;      // [FW 0x894a7f7e] a status, less its channel
+constexpr uint8_t kSequencerStart = 0xfa, kSequencerStop = 0xfc;          // [FW 0x894a7f3c] [FW 0x894a8066]
 constexpr int kSampleShift = 16;   // [FW 0x894a7c0a] a word's top 16 bits are the sample
 }
 
@@ -41,6 +43,17 @@ bool XtSampler::start() {
 }
 
 void XtSampler::stop() { state_ = State::stopped; }
+
+void XtSampler::message(uint8_t status) {
+    const uint8_t kind = status < kSystem ? status & static_cast<uint8_t>(~kChannelOf) : status;
+    if (state_ == State::waiting) {
+        const bool note = setup_.trigger == Trigger::note && kind == kNoteOn;
+        const bool sequencer = setup_.trigger == Trigger::midi && kind == kSequencerStart;
+        if (note || sequencer) start();
+    } else if (state_ == State::recording && setup_.trigger == Trigger::midi && kind == kSequencerStop) {
+        stop();
+    }
+}
 
 void XtSampler::clearPeaks() { std::fill(std::begin(peak_), std::end(peak_), 0); }
 

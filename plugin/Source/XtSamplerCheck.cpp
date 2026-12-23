@@ -1,16 +1,18 @@
 // xt_sampler (XT_SAMPLER_MAIN, v721): XtSampler against rom.2's own recorder in the interpreter.  Each case draws a
 // SAMPLING screen's settings and runs the firmware's set-up (0x894a7100) on them, its parameter reader hooked to answer
 // from the case, the wave store's getters for a take in sample memory; what it asks of the effect chip's routing is
-// kept and compared with what the plugin asks for RESAMPL.  Then block after block, as the audio task does, the recorder
-// (0x894a6e80) on random int32 words, quiet and loud and at the ends of the range, with START (0x894a6a10), which a
-// trigger's message and the count-in's end also call, and STOP (0x894a6ad0) at any block, against the port's.  Each
-// block compares the state, the frames recorded and the four peaks; a stop compares the whole take.  The take's
-// capacity is made small in some cases, so that the recorder stops itself.
+// kept and compared with what the plugin asks for RESAMPL and for its input (ANALOG).  Then block after block, as the
+// audio task does, the recorder (0x894a6e80) on random int32 words, quiet and loud and at the ends of the range, with
+// START (0x894a6a10), which a trigger's message and the count-in's end also call, and STOP (0x894a6ad0) at any block,
+// and (v722) MIDI messages into its handler (0x894a7e20), against the port's.  Each block compares the state, the
+// frames recorded and the four peaks; a stop compares the whole take.  The take's capacity is made small in some cases,
+// so that the recorder stops itself.
 // xt_sampler <rom> [cases] [seed]; XT_SAMPLER_FIRST=1 says where the first cases differ, XT_SAMPLER_STOP=1 stops there.
 #ifdef XT_SAMPLER_MAIN
 #include "XtFwMachine.h"
 #include "XtHarnessRun.h"
 #include "XtSampler.h"
+#include "XtSamplerLevels.h"
 #include <algorithm>
 #include <array>
 #include <cstdio>
@@ -23,6 +25,9 @@ namespace {
 constexpr uint32_t kRecorder = 0x89ceb8f4;                             // [FW 0x894daac0] the recorder object
 constexpr uint32_t kSetup = 0x894a7100, kBlock = 0x894a6e80;          // [FW] its set-up and the audio task's call
 constexpr uint32_t kStart = 0x894a6a10, kStop = 0x894a6ad0;           // [FW] START and STOP
+constexpr uint32_t kMessage = 0x894a7e20;                              // [FW 0x894a8110] (recorder, bytes, an argument)
+constexpr uint32_t kScreenOpen = 0x1b8;                                // [FW] a message is dropped without it
+constexpr uint32_t kBytes = xtfw::kHeap - 0x100;                       // the message's, below the heap
 constexpr uint32_t kParameter = 0x8947d310;                           // [FW 0x894a738c] (block, ID) → the value
 constexpr uint32_t kSizeOf = 0x8949ea30, kChunkOf = 0x8949ed70;       // [FW 0x894a73a4] [FW 0x894a73ac] the take's memory
 constexpr uint32_t kWords = 0x89cf76f8;                               // [FW 0x894db232] the words the audio task copies
@@ -38,7 +43,8 @@ constexpr uint32_t kThreshold = 0x114, kCapacity = 0x118, kRecorded = 0x11c, kRi
 constexpr uint32_t kPeaks = 0x130, kState = 0x148, kSourceHeld = 0x150, kRingMemory = 0x12c;                   // [FW]
 constexpr int kTypeId = 0x4f8, kSourceId = 0x4f9, kTriggerId = 0x4fa, kLevelId = 0x4fb, kPreId = 0x4fc;        // [FW]
 constexpr int kGainId = 0x4fd, kMetronomeId = 0x50a, kCountInId = 0x50c;                                       // [FW]
-constexpr int kResample = 3, kResampleCode = 4;                       // [FW 0x894a7464] Input Source, and its routing's
+constexpr int kAnalog = 0, kResample = 3;                             // [MAN] Input Source's first and fourth
+constexpr int kAnalogCode = 0, kResampleCode = 4;                     // [FW 0x894a7446] [FW 0x894a7464] their routing's
 constexpr long kTakeSamples = 0x100000;                               // more than any case records
 constexpr int kBlockWords = XtSampler::kFrames * XtSampler::kWords;
 constexpr int kSaid = 20;
@@ -50,15 +56,17 @@ struct Draws {
 };
 
 struct Tally {
-    long cases = 0, blocks = 0, takes = 0, itself = 0, level = 0, compared = 0, different = 0;
+    long cases = 0, blocks = 0, takes = 0, itself = 0, level = 0, midi = 0, compared = 0, different = 0;
     bool failed = false;
 };
 
 struct Fw {
     xtfw::Machine m;
+    XtSamplerLevels levels;                         // the port's reading of the same image
     std::map<int, int> settings;                    // the screen's, by parameter ID; 0 for the rest
     std::map<uint32_t, int> asked;                  // the routing's calls and their value
     explicit Fw(const std::string& rom) : m(rom) {
+        levels.load(rom);
         for (const uint32_t a : kOutside) m.cpu.hook(a, [](Sh4& c) { c.ret(0); });
         m.cpu.hook(kParameter, [this](Sh4& c) {
             const auto at = settings.find(static_cast<int>(c.r[5]));
@@ -108,8 +116,10 @@ struct Case {
         s.preTrigger = static_cast<int>(d.one(3) ? d.in(0, 100) : d.in(0, 3));   // [MAN] 0 to 1000 ms
         s.countIn = static_cast<int>(d.one(3) ? d.in(1, 2) : 0);
         const int gain = static_cast<int>(d.in(-12, 36));                         // [MAN] Pre Gain's range
-        fw.settings = { { kTypeId, s.type }, { kSourceId, kResample }, { kTriggerId, static_cast<int>(s.trigger) },
-                        { kLevelId, static_cast<int>(d.in(0, 127)) }, { kPreId, s.preTrigger }, { kGainId, gain },
+        const bool input = d.one(2);
+        const int level = static_cast<int>(d.in(0, 127));
+        fw.settings = { { kTypeId, s.type }, { kSourceId, input ? kAnalog : kResample },
+                        { kTriggerId, static_cast<int>(s.trigger) }, { kLevelId, level }, { kPreId, s.preTrigger }, { kGainId, gain },
                         { kMetronomeId, s.countIn ? 1 : 0 }, { kCountInId, s.countIn } };
         fw.asked.clear();
         fw.m.heap = xtfw::kHeap;
@@ -117,7 +127,9 @@ struct Case {
         fw.put(kSourceHeld, -1);
         for (uint32_t w = 0; w < XtSampler::kWords; ++w) fw.put(kPeaks + 4 * w, 0);
         run(kSetup, { kRecorder });
-        s.threshold = fw.field(kThreshold);
+        fw.put(kScreenOpen, 1);
+        s.threshold = fw.levels.threshold(level);
+        same("the threshold", fw.field(kThreshold), s.threshold);
         const int channels = XtSampler::channelsOf(s.type);
         ring.assign(static_cast<size_t>(XtSampler::ringFrames(s.preTrigger) * channels), 0);
         long samples = kTakeSamples;
@@ -128,7 +140,7 @@ struct Case {
         const bool armed = port.arm(s, { take.data(), samples, ring.data() });
         same("armed", 1, armed);
         same("the ring's frames", fw.field(kRing), port.frames());
-        same("the routing's source", fw.asked[kSource], kResampleCode);
+        same("the routing's source", fw.asked[kSource], input ? kAnalogCode : kResampleCode);
         same("the routing's type", fw.asked[kType], s.type);
         same("the routing's gain", fw.asked[kGain], gain);
         same("the routing's switch", fw.asked[kOn], 1);
@@ -161,6 +173,20 @@ struct Case {
         ++t.blocks;
         places();
     }
+    // A MIDI message, those the handler knows more often, into both; true if it stopped the take
+    bool message() {
+        static constexpr int kStatuses[] = { 0x90, 0x9f, 0xfa, 0xfc, 0x80, 0xb0, 0xf8, 0xfb };
+        const int status = d.one(4) ? static_cast<int>(d.in(0x80, 0xff)) : kStatuses[d.in(0, 7)];
+        const bool going = port.state() == XtSampler::State::recording;
+        const std::array<uint8_t, 4> bytes { static_cast<uint8_t>(status), static_cast<uint8_t>(d.in(0, 127)),
+                                             static_cast<uint8_t>(d.in(0, 127)), 0 };
+        fw.m.cpu.write(kBytes, bytes.data(), bytes.size());
+        run(kMessage, { kRecorder, kBytes, kBytes });
+        port.message(bytes[0]);
+        ++t.midi;
+        places();
+        return going && port.state() == XtSampler::State::stopped;
+    }
     void whole() {
         port.finish();
         ++t.takes;
@@ -188,6 +214,7 @@ struct Case {
                 port.start();
             }
             if (b == stopAt && port.state() != XtSampler::State::stopped) stop();
+            if (d.one(12) && message()) whole();
             if (d.one(20)) shift = static_cast<int>(d.in(0, 16));
             if (d.one(10)) {   // the screen's meter read
                 for (uint32_t w = 0; w < XtSampler::kWords; ++w) fw.put(kPeaks + 4 * w, 0);
@@ -215,8 +242,8 @@ int main(int argc, char** argv) {
         Case c { .fw = fw, .d = d, .t = t, .first = args->first, .n = n };
         c.play();
     });
-    std::printf("sampler: %ld cases, %ld blocks, %ld takes, %ld stopped full, %ld by level, ", t.cases, t.blocks,
-                t.takes, t.itself, t.level);
+    std::printf("sampler: %ld cases, %ld blocks, %ld takes, %ld stopped full, %ld by level, %ld messages, ",
+                t.cases, t.blocks, t.takes, t.itself, t.level, t.midi);
     std::printf("%ld compared, %ld different\n", t.compared, t.different);
     return xtHarnessVerdict("xt_sampler", t, fw.m.cpu.error());
 }

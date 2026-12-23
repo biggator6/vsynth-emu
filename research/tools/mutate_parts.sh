@@ -8,7 +8,7 @@
 SEEDED_PORTS=(
     "midi XT_MIDI_MAIN midi_obj XtMidiEdits XtMidiEditsCheck"           # rom.2's edits of the patch from MIDI (v462)
     "preview XT_PREVIEW_MAIN preview_obj XtPreview XtPreviewCheck"     # the WAVE page's PREVIEW (v696)
-    "sampler XT_SAMPLER_MAIN sampler_obj XtSampler XtSamplerCheck"     # the sampler's recorder (v721)
+    "sampler XT_SAMPLER_MAIN sampler_obj XtSampler XtSamplerCheck XtSamplerLevels"     # the sampler's recorder (v721)
 )
 seededRow() {   # seededRow <port>: its row, said; false for a port with none
     local row

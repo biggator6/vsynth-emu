@@ -1560,11 +1560,47 @@ A first run in this session's worktree is not the record: the worktree had no `a
 the sections and plugintests that read the projects' waves, and winincludes.py, could not run there. verify.sh --full
 runs in the main checkout, which has both.
 
+### The sampler's input and its triggers (2026-12-23, v722) {#sampler-triggers}
+
+**The ask.** "Start v722": research/VSYNTH_FEATURES_PLAN.md's step 1, item 2, on {#sampler}'s recorder.
+
+**The input.** The set-up maps Input Source to the chip's code (`0x894a7404` on): ANALOG 0, OPTICAL and COAXIAL 2, RESAMPL
+4, USB 5. The plugin's one input is asked for as ANALOG (`XtFxSampling::input`), whose slots the unit already gives it.
+Measured on the ported chip, words 0 and 1 are the input by RESAMPL's law (Sampling Type, the DC blocker, Pre Gain) but
+at its own level, so 0 dB in records at 0 dB, and two frames late, not three. Words 2 and 3 are the input as it came,
+a frame late, before Pre Gain: what the recorder's other two meters watch. What is heard, and what the EXT IN OSCs are
+handed, are the unrouted plugin's to the bit. Without the chip `XtSampling::withoutChip` makes the same from the input.
+
+**The triggers.** START with a trigger set waits (state 1); START again records at once. MIDI messages reach the recorder
+through `0x894a7e20` (`XtSampler::message`): waiting, NOTE's is a note-on of any channel and MIDI's a sequencer's start
+(0xfa); recording on MIDI's trigger, a stop (0xfc) is STOP; a continue is nothing. LEVEL's is in the audio block, a peak at
+or over the threshold. The threshold is the 128 words at `0x897a7fe0` read from the end by Trigger Level
+(`XtSamplerLevels`): 127 is 0 dB, 63 is -12 dB, 31 is -24 dB, by steps of 1/8 dB at the top and 3/4 at the bottom, 0 the
+manual's minus infinity (-64 dB in the table).
+
+**In the plugin.** NOTE's note is any that reaches the synth, the editor's keys too. MIDI's start is the host's transport
+beginning to move, or a MIDI start (d-35), and its stop ends the take; a transport already moving when Start is pressed is
+not a start. A setting changed before Start arms the take again, as the XT's screen runs its set-up again; once started
+they rest. The page: Input Source, Trigger Mode, Trigger Level (its mark over the bars), Pre Trigger; a kept wave of the
+input is `NNN Input.wav`. With INPUT chosen and no input from the host, the page says so.
+
+**Checks.** `xt_sampler` 0 different, the handler, the thresholds and ANALOG's code among them. `xt_fx control`'s "the
+sampler's words through the unit" 96 of 96, half of them the input. `VSynthEmuSamplingTest` 277/277: the input kept to two
+16-bit steps in every Type, Effects on and off; each trigger's start and what isn't one; LEVEL's take beginning with Pre
+Trigger's silence, the sound where the ring ends; no allocation. `VSynthEmuEditorTest`: the switches, knobs, the mark,
+the wait.
+
+**Plants**, all caught: `mutate_sampler.py` 30 (6 new), `mutate_fx.py --control` 195 (2 new) and `--vc2` 82,
+`mutate_tone.py --changed` 4, `mutate_panel.py` 66 (18 new; vc2play-clock-no-head and -not-moving had found no text since
+v714's merge, and have theirs again). verify.sh clean (A/B 4/4 identical, plugintests bit-identical, editor 10005, auval
+767 and 1333); winiter.py 505/505, winincludes.py 909/909, which now knows `std::greater`.
+
+**Not checked.** A host's transport or input beyond the test's; an XT recording of either.
+
 ### The sampler: RESAMPL recorded, kept and loaded (2026-12-23, v721) {#sampler}
 
 **The ask.** "Start Resample": research/VSYNTH_FEATURES_PLAN.md's step 1, item 1. The XT's SAMPLING screen with Input
-Source on RESAMPL and its trigger on MANUAL. The other triggers' states are in the port and its check; the page has
-MANUAL alone until the input's version.
+Source on RESAMPL and its trigger on MANUAL. The input and the other triggers: {#sampler-triggers}.
 
 **Where the XT records.** The audio task (`0x894daac0`) copies words 0 to 3 of each of a block's 32 returned frames
 (`0x894db220`, to `0x89cf76f8`; word k is the chip's GRAM 0x90 + 2k, read at 0x91 + 2k once it has rotated) and hands

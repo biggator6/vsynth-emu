@@ -5073,3 +5073,5 @@ Round-2 recordings.  First build-out after that: real-time granular port
   XT's is.
 - The user, for the Sound Shaper templates: look into randomization and patch morphing; in the plan's step 4.
 - verify.sh clean; committed and installed on the user's word, not pushed.
+- "Start v722": the input as the sampler's source, and its triggers ({#sampler-triggers}). The chip's law for the input
+  measured, rom.2's message handler ported, 0 different. verify.sh clean, committed and installed, not pushed.

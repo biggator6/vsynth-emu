@@ -1052,8 +1052,8 @@ editor-lib-import-unnamed|        if (why) *why = file.fileName + ": " + *why;  
 # read as MIDI with no tempo told, the effects' clock not given, not followed or given while it's the part's own, and
 # the default left at rom.4's INT, with the image in and before it.  The transport's arithmetic is tone_muts.txt's
 # (tonehostclock).  Not planted: the effects' six held while the switch is off (it saves the chip's words, no sound's)
-vc2play-clock-no-head|    const HostTransport transport = hostTransport(getPlayHead());|    const HostTransport transport = hostTransport(nullptr);|plugin/Source/PluginProcess.cpp|vc2play
-vc2play-clock-not-moving|        t.moving = info->getIsPlaying();|        t.moving = false;|plugin/Source/PluginProcess.cpp|vc2play
+vc2play-clock-no-head|    const HostTransport transport = transportOf(getPlayHead());|    const HostTransport transport = transportOf(nullptr);|plugin/Source/PluginProcess.cpp|vc2play
+vc2play-clock-not-moving|t.moving = info->getIsPlaying(); }|t.moving = false; }|plugin/Source/PluginProcess.cpp|vc2play
 vc2play-clock-untold|            if (p_ != nullptr) p_->hostClock(bpm, moving, ppq);|            ;|plugin/Source/PluginVc2Play.h|vc2play
 vc2play-clock-no-settings|        part_->osTasks->clockSettings();\n        host_.start();|        host_.start();|plugin/Source/Vc2PartPlayer.cpp|vc2play
 vc2play-clock-no-start|        part_->osTasks->clockSettings();\n        host_.start();|        part_->osTasks->clockSettings();|plugin/Source/Vc2PartPlayer.cpp|vc2play
@@ -1136,17 +1136,35 @@ sampling-gone-folder-made|if (!into.isDirectory() \|\| !to.replaceWithData|if (!
 sampling-take-lost|                keeping_ = false;   // the take stays|                sampler_.letGo(); keeping_ = false;   // the take stays|plugin/Source/PluginSampling.cpp|sampling
 sampling-folder-any|if (!f.isDirectory() \|\| !f.hasWriteAccess()) return false;|;|plugin/Source/PluginSampling.cpp|sampling
 sampling-folder-forgotten|    keepSetting(kFolderKey, f.getFullPathName());|    ;|plugin/Source/PluginSampling.cpp|sampling
-sampling-type-forgotten|    keepSetting(kTypeKey, juce::String(type_));|    ;|plugin/Source/PluginSampling.cpp|sampling
-sampling-gain-forgotten|    keepSetting(kGainKey, juce::String(preGain_));|    ;|plugin/Source/PluginSampling.cpp|sampling
+sampling-type-forgotten|    keepSetting(def.key, juce::String(to));|    if (s != kType) keepSetting(def.key, juce::String(to));|plugin/Source/PluginSampling.cpp|sampling
+sampling-gain-forgotten|    keepSetting(def.key, juce::String(to));|    if (s != kPreGain) keepSetting(def.key, juce::String(to));|plugin/Source/PluginSampling.cpp|sampling
 sampling-first-osc|processor_.loadFile(file, osc);|processor_.loadFile(file, 0);|plugin/Source/PluginSampling.cpp|sampling
 sampling-take-kept|    cancel();\n    processor_.loadFile|    processor_.loadFile|plugin/Source/PluginSampling.cpp|sampling
-sampling-one-minute|kRate) * kMostSeconds + XtSampler|kRate) * 60 + XtSampler|plugin/Source/PluginSampling.cpp|sampling
+sampling-one-minute|kRate) * kMostSeconds + room|kRate) * 60 + room|plugin/Source/PluginSampling.cpp|sampling
 sampling-ring-uncounted|take->whole ? take->recorder.frames()|false ? take->recorder.frames()|plugin/Source/PluginSampling.cpp|sampling
-editor-sampling-start-always|{ "Start", in(Phase::ready)|{ "Start", in(Phase::ready, Phase::off)|plugin/Source/UiSamplingPage.cpp|layout
+editor-sampling-start-always|{ "Start", in(Phase::ready, Phase::waiting)|{ "Start", in(Phase::ready, Phase::waiting, Phase::off)|plugin/Source/UiSamplingPage.cpp|layout
 editor-sampling-stop-dead|{ "Stop", in(Phase::recording), [](PluginSampling& s) { s.stop(); } }|{ "Stop", in(Phase::recording), [](PluginSampling&) {} }|plugin/Source/UiSamplingPage.cpp|layout
 editor-sampling-no-retry|now == Phase::done ? "Retry" : "Arm"|"Arm"|plugin/Source/UiSamplingPage.cpp|layout
 editor-sampling-refusal-unsaid|refusal_ = taken ? juce::String() : f.getFileName() + " can't be written in";|refusal_ = juce::String();|plugin/Source/UiSamplingPage.cpp|layout
 editor-sampling-picker-keeps|    if (taken && thenKeep) s.keep(osc_);|    if (taken && !thenKeep) s.keep(osc_);|plugin/Source/UiSamplingPage.cpp|layout
 editor-sampling-meter-still|meter_.show({ s.meter(0), s.meter(1) }, listens);|meter_.show({ 0.0f, 0.0f }, listens);|plugin/Source/UiSamplingPage.cpp|layout
-editor-sampling-gain-unsent|processor_.sampling().setPreGain(juce::roundToInt(gain_.dial().getValue()));|;|plugin/Source/UiSamplingPage.cpp|layout
-editor-sampling-type-live|    types_->setEnabled(!rests);|    ;|plugin/Source/UiSamplingPage.cpp|layout
+editor-sampling-gain-unsent|            processor_.sampling().set(setting, juce::roundToInt(shown->dial().getValue()));|            if (setting != PluginSampling::kPreGain) processor_.sampling().set(setting, juce::roundToInt(shown->dial().getValue()));|plugin/Source/UiSamplingPage.cpp|layout
+editor-sampling-type-live|        switches_[i]->setEnabled(!rests);|        ;|plugin/Source/UiSamplingPage.cpp|layout
+sampling-input-main|if (held_->input) return outside ?|if (false) return outside ?|plugin/Source/XtSampling.cpp|sampling
+sampling-input-side|outside[2 * i + side]|outside[2 * i]|plugin/Source/XtSampling.cpp|sampling
+sampling-input-unrouted|XtFxSampling { w.type, w.preGain, w.input }|XtFxSampling { w.type, w.preGain, false }|plugin/Source/PluginSampling.cpp|sampling
+sampling-input-name|kWaveNames[input ? 1 : 0]|kWaveNames[0]|plugin/Source/PluginSampling.cpp|sampling
+sampling-note-off|m.getRawDataSize() == 0 \|\| (m.isNoteOnOrOff() && !m.isNoteOn())|m.getRawDataSize() == 0|plugin/Source/PluginSampling.cpp|sampling
+sampling-note-deaf|    sampling_.heard(msg);|    ;|plugin/Source/PluginProcess.cpp|sampling
+sampling-transport-deaf|        sampling_.transport(transport.moving);|        ;|plugin/Source/PluginProcess.cpp|sampling
+sampling-transport-going|if (moving != moving_) sampler_.message(|sampler_.message(|plugin/Source/PluginSampling.cpp|sampling
+sampling-transport-stop|kSequencerStart : kSequencerStop);|kSequencerStart : 0xfb);|plugin/Source/PluginSampling.cpp|sampling
+sampling-level-unread|if (readLevels()) setup.threshold =|if (false) setup.threshold =|plugin/Source/PluginSampling.cpp|sampling
+sampling-level-reversed|words_[static_cast<size_t>(kLevels - 1 - std::clamp(level, 0, kLevels - 1))]|words_[static_cast<size_t>(std::clamp(level, 0, kLevels - 1) / 2)]|plugin/Source/XtSamplerLevels.cpp|sampling
+sampling-pre-trigger-lost|    setup.preTrigger = get(kPreTrigger);|    ;|plugin/Source/PluginSampling.cpp|sampling
+sampling-start-once|if (now == Phase::ready \|\| now == Phase::waiting) sampler_.start();|if (now == Phase::ready) sampler_.start();|plugin/Source/PluginSampling.cpp|sampling
+editor-sampling-mark-lost|    meter_.mark(byLevel && known|    meter_.mark(false && known|plugin/Source/UiSamplingPage.cpp|layout
+editor-sampling-level-always|(i != kLevelDial \|\| byLevel)|true|plugin/Source/UiSamplingPage.cpp|layout
+editor-sampling-no-input-unsaid|source == PluginSampling::kInput && !processor_.hasInput()|false|plugin/Source/UiSamplingPage.cpp|layout
+editor-sampling-level-text|juce::String(s.decibels(v), 1) + " dB"|juce::String(v)|plugin/Source/UiSamplingPage.cpp|layout
+editor-sampling-source-unsaid|line += kReadyLines[static_cast<size_t>(source)];|line += kReadyLines[0];|plugin/Source/UiSamplingPage.cpp|layout

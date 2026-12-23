@@ -4,7 +4,7 @@
 //   there the wave is written at the folder's next number, loaded on the OSC asked for, and the take is let go;
 // - played back at its root by the OSC it is on, the wave is the take again;
 // - Cancel and Retry leave no file;
-// - Sampling Type, Pre Gain and the folder are the next processor's too;
+// - the settings and the folder are the next processor's too;
 // - and a take stops itself at five minutes.
 #include "SamplingRig.h"
 #include <algorithm>
@@ -102,6 +102,25 @@ void playsBack(TestChecks& check, const juce::File& rom, const juce::File& file)
                                r.p.getStatusText().toStdString());
 }
 
+// Each setting at its most, a new processor's too, and none past it; then each as it is at first
+void settingsKept(TestChecks& check, PluginSampling& s, const juce::File& rom, const juce::File& folder) {
+    const auto each = [](auto&& of) {
+        for (size_t i = 0; i < PluginSampling::kSettings; ++i) {
+            const auto setting = static_cast<PluginSampling::Setting>(i);
+            of(setting, PluginSampling::range(setting));
+        }
+    };
+    each([&](auto setting, const auto& range) { s.set(setting, range.most + 1); });
+    Rig next(rom, false);
+    const PluginSampling& its = next.p.sampling();
+    each([&](auto setting, const auto& range) {
+        check(its.get(setting) == range.most, "setting " + std::to_string(setting) + " isn't a new processor's: " +
+                                                  std::to_string(its.get(setting)));
+    });
+    check(its.folder() == folder, "the folder isn't a new processor's");
+    each([&](auto setting, const auto& range) { s.set(setting, range.first); });
+}
+
 void letGo(TestChecks& check, Rig& r, const juce::File& folder) {
     PluginSampling& s = r.p.sampling();
     const int files = folder.getNumberOfChildFiles(juce::File::findFiles);
@@ -120,8 +139,8 @@ void letGo(TestChecks& check, Rig& r, const juce::File& folder) {
 void samplingKeeps(TestChecks& check, const juce::File& rom, const juce::File& work) {
     Rig r(rom, false);
     PluginSampling& s = r.p.sampling();
-    s.setType(0);
-    s.setPreGain(24);
+    s.set(PluginSampling::kType, 0);
+    s.set(PluginSampling::kPreGain, 24);
     r.noteOn();
     check(recorded(r, kTakeBlocks), "keep: no take");
     previews(check, r);
@@ -142,10 +161,7 @@ void samplingKeeps(TestChecks& check, const juce::File& rom, const juce::File& w
     playsBack(check, rom, folder.getChildFile("008 Resample.wav"));
 
     letGo(check, r, folder);
-    s.setType(2);
-    Rig next(rom, false);
-    const PluginSampling& its = next.p.sampling();
-    check(its.type() == 2 && its.preGain() == 24 && its.folder() == folder, "the settings aren't a new processor's");
+    settingsKept(check, s, rom, folder);
 }
 
 // Silence, the voices idle, for five minutes and a little

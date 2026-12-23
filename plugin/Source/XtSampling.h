@@ -14,9 +14,12 @@
 struct XtTake {
     enum class Ask : uint8_t { none, start, stop, play, quiet };
     static constexpr int kMeters = 2;                    // the sound's two words
-    XtTake(const XtSampler::Setup& s, long mostFrames);  // its memory zeroed here, so the audio thread meets no new page
+    // `outside` (v722): the plugin's input its source, not MAIN.  Its memory zeroed here, so the
+    // audio thread meets no new page
+    XtTake(const XtSampler::Setup& s, long mostFrames, bool outside);
 
     const XtSampler::Setup setup;
+    const bool input;
     std::vector<int16_t> samples, ring;
     XtSampler recorder;                                  // the audio thread's until `state` says stopped
     std::atomic<Ask> ask { Ask::none };
@@ -33,8 +36,9 @@ struct XtTake {
 class XtSampling {
 public:
     // ── The message thread ──
-    // A new take, given to the audio in place of any other; false where it has no room for its Pre Trigger
-    bool arm(const XtSampler::Setup& s, long mostFrames);
+    // A new take of `mostFrames`, its Pre Trigger's among them, of MAIN or the plugin's `input`, given to the audio in
+    // place of any other; false where it has no room for its Pre Trigger
+    bool arm(const XtSampler::Setup& s, long mostFrames, bool input);
     void start() { ask(XtTake::Ask::start); }
     void stop() { ask(XtTake::Ask::stop); }
     // The take played from its start, once it has stopped; its end stops it, or this
@@ -51,11 +55,16 @@ public:
     void playerTaken() { plays_ = false; }   // the player started on something else
     bool playing() const { return plays_; }   // the player on the take
     bool listening() const { return held_ != nullptr && held_->recorder.state() < XtSampler::State::stopped; }
+    // A MIDI message by its status, as it reaches the synth (v722): the take's trigger, or its stop
+    void message(uint8_t status) {
+        if (held_) held_->recorder.message(status);
+    }
     // The block's words as the effect chip hands them back (XtFxUnit::sampled)
     void block(const int32_t* words);
     // Without the chip (Effects off): the block's MAIN, 8 floats a frame in the bus's units, and `added` (int32 L then R)
-    // or none, made into those words by the chip's law: Sampling Type, and Pre Gain as `gain` says
-    void withoutChip(const float* frame, const int32_t* added);
+    // or none, or the block of the plugin's input (`outside`, int32 L then R, or none: silence) where that is the take's
+    // source, made into those words by the chip's law: Sampling Type, and Pre Gain as `gain` says
+    void withoutChip(const float* frame, const int32_t* added, const int32_t* outside);
     void setGain(float times) { gain_.store(times, std::memory_order_relaxed); }   // any thread
 
 private:

@@ -58,6 +58,7 @@ void VSynthEmuProcessor::processBlock(juce::AudioBuffer<float>& buffer,
             synth_.setControls(midi_.msmCc.routed(xtControls()));
         synth_.useBusSink(midi_.edits.read(reads_.fxOn) >= 0.5f);   // looked up once, as the controls are (v664)
         synth_.hostClock(transport.bpm, transport.moving, transport.ppq);
+        sampling_.transport(transport.moving);   // v722: a take's MIDI trigger, before the block's sound
         const int trip = (int)midi_.edits.read(reads_.tripPad);
         if (trip != tripKnob_) { tripKnob_ = trip; synth_.timeTripKnob(trip); }
         float* L = buffer.getWritePointer(0);
@@ -146,6 +147,7 @@ void VSynthEmuProcessor::playFile(juce::AudioBuffer<float>& buffer, const juce::
 // One message to the synth, as the host's MIDI and the editor's reach it (the block's own chain, v201): the mode
 // messages are controllers too.  A host's controller has made its edits of the patch already (PluginMidiIn::ahead)
 void VSynthEmuProcessor::toSynth(const juce::MidiMessage& msg) {
+    sampling_.heard(msg);   // v722: a take's trigger
     if (msg.isNoteOn()) synth_.noteOn(msg.getNoteNumber(), msg.getFloatVelocity());
     else if (msg.isNoteOff()) synth_.noteOff(msg.getNoteNumber(), msg.getFloatVelocity());
     else if (msg.isPitchWheel()) synth_.pitchBend(msg.getPitchWheelValue());

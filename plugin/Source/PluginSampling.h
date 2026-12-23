@@ -1,11 +1,14 @@
 #pragma once
-// The SAMPLING page's recorder (v721; research/UI_DESIGN.md {#sampling-page}, HARDWARE_FIRMWARE.md {#sampler}): the XT's
-// RESAMPL, its own MAIN recorded.  Armed, a take's memory is made (d-33: five minutes, only while there is a take) and
-// the effect chip is asked for the sampler's routing; Start and Stop are the XT's; the take is then played, kept or let
-// go.  Kept (d-32), it is written by the XT's own writer as the wave of its project at the next free number of the
-// folder the user chose, and loaded on an OSC; until then there is no file, and one that won't write leaves the take.
-// Sampling Type, Pre Gain and the folder are in settings.xml, for every project and format.
+// The SAMPLING page's recorder (v721; research/UI_DESIGN.md {#sampling-page}, HARDWARE_FIRMWARE.md {#sampler}): the
+// XT's RESAMPL, its own MAIN recorded, or (v722) its input, from Start or the trigger Start waits for. Armed, a take's
+// memory is made (d-33: five minutes, only while there is a take) and the effect chip is asked for the sampler's
+// routing; Start and Stop are the XT's; the take is then played, kept or let go.  Kept (d-32), it is written by the
+// XT's own writer as the wave of its project at the next free number of the folder the user chose, and loaded on an
+// OSC; until then there is no file, and one that won't write leaves the take. The settings and the folder are in
+// settings.xml, for every project and format.
 #include "XtSampling.h"
+#include "XtSamplerLevels.h"
+#include <juce_audio_basics/juce_audio_basics.h>
 #include <juce_core/juce_core.h>
 #include <juce_events/juce_events.h>
 #include <atomic>
@@ -16,12 +19,17 @@ class XtFxControl;
 class PluginSampling : private juce::AsyncUpdater {
 public:
     static constexpr int kRate = 44100, kMostSeconds = 300;        // [d-33]
-    static constexpr int kLowestGain = -12, kHighestGain = 36;     // [FW] Pre Gain's descriptor (0x4fd), in dB
-    static constexpr int kTypes = 4;                               // STEREO, MIX, L, R
+    // The SAMPLING screen's settings, each an int in its range (range()): Sampling Type (STEREO, MIX, L, R), Pre Gain in
+    // dB, Input Source (RESAMPL or the input), Trigger Mode (XtSampler::Trigger), Trigger Level as its descriptor
+    // counts it, Pre Trigger in tens of milliseconds
+    enum Setting : size_t { kType, kPreGain, kSource, kTrigger, kLevel, kPreTrigger, kSettings };
+    struct Range { int least, most, first; };
+    static const Range& range(Setting s);
+    enum Source { kResample, kInput };
 
-    // off, no take; arming, until the chip's routing plays; ready to start; recording; done, stopped, the take whole;
-    // keeping, its file being written
-    enum class Phase { off, arming, ready, recording, done, keeping };
+    // off, no take; arming, until the chip's routing plays; ready to start; waiting for its trigger (v722); recording;
+    // done, stopped, the take whole; keeping, its file being written
+    enum class Phase { off, arming, ready, waiting, recording, done, keeping };
 
     PluginSampling(VSynthEmuProcessor& p, XtSampling& sampler);
     ~PluginSampling() override;
@@ -29,7 +37,7 @@ public:
     // ── The message thread ──
     Phase phase();
     void arm();                                  // a new take in place of any other: ARM, and RETRY
-    void start();                                // from ready
+    void start();                                // from ready; and from waiting, with no trigger
     void stop() { sampler_.stop(); }
     void play(bool on) { sampler_.play(on); }    // from done
     void cancel();
@@ -40,26 +48,35 @@ public:
     bool playing();
     float meter(int side) { return sampler_.meter(side); }
 
-    int type() const { return type_; }
-    int preGain() const { return preGain_; }
-    void setType(int type);                      // a take that hasn't started is armed again in it
-    void setPreGain(int dB);                     // both ignored while it records
+    int get(Setting s) const { return settings_[s]; }
+    // A take not started is armed again in it, but for Pre Gain, which only the routing has; not once it is started
+    void set(Setting s, int value);
+    static constexpr int kPreTriggerMs = 10;     // [MAN] a step of Pre Trigger
+    bool readLevels();                           // Trigger Level's words, read from the ROM once there is one: false before
+    bool knowsLevels() const { return levels_.loaded(); }
+    float decibels(int level) const { return levels_.decibels(level); }   // a Trigger Level's, of full scale
     juce::File folder() const { return folder_; }   // the one chosen, or none
     bool setFolder(const juce::File& f);         // kept; false, and not, for one that can't be written in
     juce::File firstFolder() const;              // where the picker opens
+
+    // ── The audio thread, before the block they come in is rendered (v722) ──
+    void heard(const juce::MidiMessage& m);      // as it reaches the synth: NOTE's trigger, or a sequencer's start
+    void transport(bool moving);                 // the host's, whose start and stop are a sequencer's (d-35)
 
     // ── The effects' control thread, each tick, one or the other ──
     void route(XtFxControl& c);    // the chip asked for the routing wanted, and watched until it plays
     void withoutChip();            // no chip in the path: the same wait
 
 private:
-    void want(bool routed);
+    void want(bool routed, bool again = false);  // `again`: asked for anew, though it is the same
     void settle(uint32_t ask, bool busy);        // the ask played once it has gone unbusy for the fades' time
-    bool started();                              // recording: what's set rests
+    bool started();                              // waiting or recording: what's set rests
     void handleAsyncUpdate() override;           // a kept wave written, loaded on its OSC
     VSynthEmuProcessor& processor_;
     XtSampling& sampler_;
-    int type_ = 0, preGain_ = 0;
+    std::array<int, kSettings> settings_ {};
+    XtSamplerLevels levels_;
+    bool moving_ = false;                        // the audio thread's: the host's transport, the block before
     juce::File folder_;
     std::atomic<bool> keeping_ { false };
     juce::CriticalSection keptLock_;
@@ -69,7 +86,7 @@ private:
     struct Wanted {
         uint32_t ask = 0;
         int8_t type = 0, preGain = 0;
-        bool on = false;
+        bool on = false, input = false;
         bool operator==(const Wanted&) const = default;
     };
     std::atomic<Wanted> wanted_ { Wanted {} };

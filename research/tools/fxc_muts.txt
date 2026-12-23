@@ -207,3 +207,5 @@ sampling-dir-twice|{ 0x1fa, 0 }, { 0x1fe, 0 }|{ 0x1fa, 0x7fff }, { 0x1fe, 0x7fff
 sampling-kept-same|    dirty_ \|= BlockInput;|    ;|fxs
 sampling-word-place|constexpr unsigned kFirstBack = 0x91;|constexpr unsigned kFirstBack = 0x93;|fxs
 sampling-word-shift|chip_->gram(kFirstBack + 2 * k)) << 8);|chip_->gram(kFirstBack + 2 * k)) << 7);|fxs
+sampling-input-source|sampling_->input ? kAnalog : kResample|kResample|fxs
+sampling-input-usb|constexpr uint32_t kAnalog = 0;|constexpr uint32_t kAnalog = 5;|fxs

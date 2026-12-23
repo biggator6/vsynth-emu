@@ -5,6 +5,7 @@
 
 namespace {
 constexpr uint32_t kResample = 4;   // [FW 0x894a7464] Input Source RESAMPL's code, the routing's wanted byte 1
+constexpr uint32_t kAnalog = 0;     // [FW 0x894a741a] and ANALOG's, whose slots the unit gives the plugin's input
 constexpr uint32_t kNoPreEffect = 0;   // [FW] PreEffect Type (0x4fe) OFF, the one the plugin has yet
 constexpr int kBlockFrames = 32;   // the most a process() takes, the bus's block
 constexpr unsigned kWords = 4;      // [FW 0x894db220] the words of a returned frame the sampler is given
@@ -20,11 +21,11 @@ bool XtFxControl::sample(const std::optional<XtFxSampling>& s) {
     return true;
 }
 
-// [FW 0x894a7100] The sampler's set-up, its calls in its order: the source, the type, the gain, on.  Its end (0x894a6c10)
+// [FW 0x894a7100] The sampler's set-up, its calls in its order: the source (v722: the input as ANALOG), the type, the gain, on.  Its end (0x894a6c10)
 // puts bytes 1, 2 and 5 back to 0 as the EXT IN request does, so with no sampling the request alone is the end.
 void XtFxControl::requestSampling() {
     if (!sampling_) return;
-    call(image_.sampleSource, { kResample });
+    call(image_.sampleSource, { sampling_->input ? kAnalog : kResample });
     call(image_.sampleType, { static_cast<uint32_t>(sampling_->type) });
     call(image_.sampleGain, { static_cast<uint32_t>(sampling_->preGain) });
     call(image_.sampleOn, { 1 });

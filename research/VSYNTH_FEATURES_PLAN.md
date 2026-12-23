@@ -49,7 +49,7 @@ that points at one: a place to start reading, not a routine read.
    The samples folder with it (d-32): asked for the first time a recording is kept, the picker opening on the plugin's
    own folder; kept in `settings.xml` and changed from the page. A take stays in memory until OK, so RETRY and Cancel
    leave no file. A folder that can't be written says so and keeps the take.
-2. **The input.** Input Source as RESAMPL or INPUT (d-34). The triggers LEVEL, NOTE and MIDI, the Pre Trigger, the level
+2. **The input.** Done, v722 (HARDWARE_FIRMWARE.md {#sampler-triggers}). Input Source as RESAMPL or INPUT (d-34). The triggers LEVEL, NOTE and MIDI, the Pre Trigger, the level
    meter with the trigger's mark. Check: each trigger's first frame against rom.2's on seeded input, 0 different.
 3. **The metronome and count-in.** The click's sound and timing from rom.2; heard, never recorded. Written as a part of
    its own, as step 5's Real Rec uses it.

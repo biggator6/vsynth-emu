@@ -150,6 +150,7 @@ target_sources(VSynthEmu PRIVATE
     Source/UiWaveEditPaint.cpp
     Source/UiWaveEditEvents.cpp
     Source/UiWavePage.cpp
+    Source/UiSamplingMeter.cpp
     Source/UiSamplingPage.cpp
     Source/UiTripPad.cpp
     Source/UiShowingTimer.cpp
@@ -176,6 +177,7 @@ target_sources(VSynthEmu PRIVATE
     Source/XtPreview.cpp
     Source/XtSampling.cpp    # v721: the sampler at the synth's output
     Source/XtSampler.cpp
+    Source/XtSamplerLevels.cpp   # v722: Trigger Level's words
     Source/XtSynthEncode.cpp
     Source/XtSynthImport.cpp
     Source/XtSinc.cpp

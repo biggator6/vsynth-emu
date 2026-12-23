@@ -1,7 +1,8 @@
 // VSynthEmuEditorTest's checks of the SAMPLING page (EditorTest.h; v721): in each phase of a take the buttons that can be
 // pressed and no other, the line and the time with it; Retry in Arm's place once a take is made; the bars moving while
 // it listens; a folder that can't be written in said and the take left, the picker closed with none changing nothing,
-// one that can keeping the take; Sampling Type and Pre Gain the recorder's, at rest while it records.  What is recorded
+// one that can keeping the take; the switches and knobs the recorder's, at rest while it records;
+// LEVEL's wait and its mark (v722).  What is recorded
 // is VSynthEmuSamplingTest's to check.
 #include "EditorTest.h"
 #include "TestControls.h"
@@ -9,13 +10,34 @@
 #include "../Source/PluginParamIds.h"
 #include "../Source/UiSamplingPage.h"
 #include <chrono>
+#include <cmath>
 #include <string>
 #include <thread>
 
 namespace {
 using Phase = PluginSampling::Phase;
 constexpr int kBlock = 480, kMostArming = 200;
-constexpr int kSteppedGain = 7;
+
+struct SetDial {
+    SamplingPage::Dial dial;
+    PluginSampling::Setting setting;
+    int to;
+    const char* text;
+};
+constexpr SetDial kSetDials[] = {   // -24 dB [MAN] p. 104's third template
+    { SamplingPage::kGainDial, PluginSampling::kPreGain, 7, "+7 dB" },
+    { SamplingPage::kLevelDial, PluginSampling::kLevel, 31, "-24.0 dB" },
+    { SamplingPage::kPreTriggerDial, PluginSampling::kPreTrigger, 0, "0 ms" },
+};
+struct SetSwitch {
+    SamplingPage::Switch row;
+    PluginSampling::Setting setting;
+};
+constexpr SetSwitch kSetSwitches[] = {
+    { SamplingPage::kSourceRow, PluginSampling::kSource },
+    { SamplingPage::kTypeRow, PluginSampling::kType },
+    { SamplingPage::kTriggerRow, PluginSampling::kTrigger },
+};
 
 struct Shown {
     Phase phase;
@@ -23,6 +45,7 @@ struct Shown {
     const char* line;     // what the line starts with
 };
 constexpr Shown kOff { Phase::off, "Arm", "Arm" }, kReady { Phase::ready, "Cancel Start", "Ready" },
+    kWaiting { Phase::waiting, "Cancel Start", "Waiting for a level" },
     kRecording { Phase::recording, "Cancel Stop", "Recording" },
     kDone { Phase::done, "OK Cancel Preview Retry", "OK keeps" };
 
@@ -59,14 +82,20 @@ void untilReady(VSynthEmuProcessor& p) {
 
 void settingsKept(SamplingPage& page, VSynthEmuProcessor& p, TestChecks& check) {
     PluginSampling& s = p.sampling();
-    page.gain().setValue(kSteppedGain, juce::sendNotificationSync);
-    check(s.preGain() == kSteppedGain && page.gain().getTextFromValue(kSteppedGain) == "+7 dB",
-          "sampling: Pre Gain's knob isn't the recorder's: " + std::to_string(s.preGain()));
-    for (int type = PluginSampling::kTypes - 1; type >= 0; --type) {
-        page.types().onChange(type);
-        page.refresh();
-        check(s.type() == type, "sampling: Type " + std::to_string(type) + " isn't the recorder's");
+    for (const SetDial& d : kSetDials) {
+        juce::Slider& dial = page.dial(d.dial);
+        dial.setValue(d.to, juce::sendNotificationSync);
+        const juce::String text = dial.getTextFromValue(d.to);
+        check(s.get(d.setting) == d.to && text == d.text, "sampling: " + std::string(d.text) + "'s knob says " +
+                                                              text.toStdString() + ", the recorder has " +
+                                                              std::to_string(s.get(d.setting)));
     }
+    for (const SetSwitch& w : kSetSwitches)
+        for (int to = PluginSampling::range(w.setting).most; to >= 0; --to) {
+            page.choice(w.row).onChange(to);
+            check(s.get(w.setting) == to, "sampling: switch " + std::to_string(w.row) + " at " + std::to_string(to) +
+                                              " isn't the recorder's");
+        }
 }
 
 // The take of a held note, each phase as the page shows it; the page's picture in the last with a level
@@ -80,7 +109,8 @@ void takeShown(SamplingPage& page, VSynthEmuProcessor& p, TestChecks& check) {
     press(page, SamplingPage::kStart);
     for (int b = 0; b < 100; ++b) turn(p);
     shows(page, p, kRecording, check);
-    check(!page.types().isEnabled() && !page.gain().isEnabled(), "sampling: Type or Pre Gain can move as it records");
+    check(!page.choice(SamplingPage::kTypeRow).isEnabled() && !page.dial(SamplingPage::kGainDial).isEnabled(),
+          "sampling: Type or Pre Gain can move as it records");
     const juce::Image moved = page.meter().createComponentSnapshot(page.meter().getLocalBounds());
     int unlike = 0;
     for (int x = 0; x < still.getWidth(); ++x) unlike += still.getPixelAt(x, 4) != moved.getPixelAt(x, 4);
@@ -88,8 +118,41 @@ void takeShown(SamplingPage& page, VSynthEmuProcessor& p, TestChecks& check) {
     press(page, SamplingPage::kStop);
     turn(p);
     shows(page, p, kDone, check);
-    check(page.time().startsWith("0:01.") && page.types().isEnabled(),
+    check(page.time().startsWith("0:01.") && page.choice(SamplingPage::kTypeRow).isEnabled(),
           "sampling: a second's take says " + page.time().toStdString());
+}
+
+// LEVEL's wait: marked on the bars at the knob's decibels, its knob live for it alone; the input, and none said; Start
+// from the wait records; Cancel lets it go
+void waitShown(SamplingPage& page, VSynthEmuProcessor& p, TestChecks& check) {
+    const auto live = [&page] { return page.dial(SamplingPage::kLevelDial).isEnabled(); };
+    page.refresh();
+    check(!live() && !page.meter().marked(), "sampling: a level or its mark with no LEVEL to use it");
+    page.choice(SamplingPage::kTriggerRow).onChange(static_cast<int>(XtSampler::Trigger::level));
+    page.choice(SamplingPage::kSourceRow).onChange(PluginSampling::kInput);
+    const float mark = page.meter().marked().value_or(0.0f);
+    check(live() && std::abs(mark + 24.0f) < 0.01f, "sampling: LEVEL's mark is at " + std::to_string(mark));
+    press(page, SamplingPage::kArm);
+    untilReady(p);
+    page.refresh();
+    check(page.said().startsWith("Ready. Play into"), "sampling: INPUT says " + page.said().toStdString());
+    const auto was = p.getBusesLayout();
+    auto off = was;
+    off.inputBuses.getReference(0) = juce::AudioChannelSet::disabled();
+    p.setBusesLayout(off);
+    page.refresh();
+    check(page.said().startsWith("The host gives"), "sampling: with no input it says " + page.said().toStdString());
+    p.setBusesLayout(was);
+    press(page, SamplingPage::kStart);
+    turn(p);
+    shows(page, p, kWaiting, check);
+    check(!live(), "sampling: the level can move as it waits");
+    press(page, SamplingPage::kStart);
+    turn(p);
+    shows(page, p, kRecording, check);
+    press(page, SamplingPage::kCancel);
+    page.choice(SamplingPage::kTriggerRow).onChange(0);
+    page.choice(SamplingPage::kSourceRow).onChange(PluginSampling::kResample);
 }
 
 void folderAsked(SamplingPage& page, VSynthEmuProcessor& p, const juce::File& work, TestChecks& check) {
@@ -120,6 +183,7 @@ void samplingChecks(SynthEditor& ed, VSynthEmuProcessor& p, const juce::File& wo
         settingsKept(*page, p, check);
         takeShown(*page, p, check);
         folderAsked(*page, p, work, check);
+        waitShown(*page, p, check);
         press(*page, SamplingPage::kArm);
         press(*page, SamplingPage::kCancel);
         shows(*page, p, kOff, check);
