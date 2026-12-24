@@ -90,16 +90,35 @@ void LibraryPane::rename(XtEditKind kind, int number, const juce::String& name) 
 void LibraryPane::menu(LibraryColumn& column, int number) {
     const std::vector<int> held = project_ != nullptr ? heldOf(*project_, column.kind(), column.selected())
                                                       : std::vector<int> {};
+    const std::vector<int> chosen = column.selected();   // v730: Exchange's two numbers, one of which may be empty
+    struct Row {
+        int id;
+        const char* name;
+        bool lit;
+        std::function<void(LibraryPane&, LibraryColumn&)> act;
+    };
+    const std::vector<Row> rows {
+        { kRenameItem, "Rename", held == std::vector<int> { number },
+          [number](LibraryPane&, LibraryColumn& c) { c.beginRename(number); } },
+        { kDeleteItem, "Delete", !held.empty(),
+          [held](LibraryPane& p, LibraryColumn& c) { p.remove(c.kind(), held); } },
+        { kExchangeItem, "Exchange", chosen.size() == 2 && !held.empty(),
+          [chosen](LibraryPane& p, LibraryColumn& c) { p.swapFiles(c.kind(), chosen); } },
+    };
     juce::PopupMenu items;
-    items.addItem(kRenameItem, "Rename", held == std::vector<int> { number });
-    items.addItem(kDeleteItem, "Delete", !held.empty());
+    for (const Row& row : rows) items.addItem(row.id, row.name, row.lit);
     juce::Component::SafePointer<LibraryPane> self(this);
     juce::Component::SafePointer<LibraryColumn> safe(&column);
-    showMenu(items, column, [self, safe, held, number](int item) {
-        if (self == nullptr || safe == nullptr) return;
-        if (item == kRenameItem) safe->beginRename(number);
-        else if (item == kDeleteItem) self->remove(safe->kind(), held);
+    showMenu(items, column, [self, safe, rows](int item) {
+        const auto row = std::ranges::find(rows, item, &Row::id);
+        if (self != nullptr && safe != nullptr && row != rows.end()) row->act(*self, *safe);
     });
+}
+
+void LibraryPane::swapFiles(XtEditKind kind, const std::vector<int>& two) {
+    if (project_ == nullptr) return;
+    std::string why;
+    edited(libraryExchange(*project_, kind, two, &why) ? std::string() : why);
 }
 
 void LibraryPane::play(int number) {

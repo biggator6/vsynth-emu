@@ -242,6 +242,8 @@ a knob a cell (64) and a box or a switch two, a row as high as its tallest (`Con
   v729: the aids' row under it, 24 high, out of the wave's (now 248): the name of the point they move, whose handle has a ring in
   `accent`; Adjust and Zero Cross, a button each way; Length Lock, lit while on; then Sign (beats and unit), Meas and Beat, a
   bar each, Set with the tempo they make on it, and the OSC's Original Tempo. {#sample-edit-aids} there.
+  v730: the last card has a second row: Original Key (the OSC's), Fine Tune (the wave's, a knob in cents) and Backward Loop
+  Mode (One Shot, One Way, Alternate), the wave 8 less high for it. {#wave-info} there.
 - **SAMPLING** {#sampling-page} (v721 on; research/VSYNTH_FEATURES_PLAN.md step 1, decisions d-32 … d-36, d-43 … d-48): the
   XT's SAMPLING screen, after WAVE, the instrument's alone. Four cards. TAKE (RESAMPLE until v722): on its title line the buttons, from the
   right OK, Cancel, Preview, Stop, Start, Arm, each grey unless the take can do it; under it the line that says what it
@@ -297,7 +299,8 @@ a knob a cell (64) and a box or a switch two, a row as high as its tallest (`Con
   inserts, the files from there up to the first empty number moving up one. Several rows land at the next numbers in
   order, and a drop that would put one over a file still to put is refused. A column takes only its own kind's drag.
   Delete (or Backspace) takes the selection away; Return, or Rename in a row's menu (a right-click: Rename, Delete),
-  renames a row in a field over its name; Cmd-A selects every number of the column (the list's own). Undo (on the
+  renames a row in a field over its name; Exchange in the menu (v730) swaps two
+  numbers' files, lit with exactly two chosen and a file at one of them, the patches following their waves (d-58); Cmd-A selects every number of the column (the list's own). Undo (on the
   title line after Open… until v613, the tool line's last from it) and Cmd-Z take back the pane's last edit, a whole
   drop or Delete one edit; it is lit while
   there is one. A refused edit (a name the XT's files can't hold, a drop that can't land) is said on the title line in

@@ -238,6 +238,7 @@ void libraryEditChecks(SynthEditor& ed, VSynthEmuProcessor& p, const juce::File&
     insertChecks(ed, a, check);
     paneChecks(ed, a, b, check);
     rowEditChecks(ed, p, a, check);
+    libraryExchangeChecks(ed, a, check);   // v730
     editedWaveChecks(ed, p, a, check);
     libraryFileChecks(ed, p, a, b, work, check);   // v613
 }

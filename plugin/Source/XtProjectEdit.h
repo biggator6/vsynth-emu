@@ -86,6 +86,11 @@ public:
     // nothing changed, for an empty `from`, a number past the column, no empty number to move the files up into, or a
     // patch's rewrite that fails
     bool put(XtEditKind kind, int from, int to, XtEditPlace place, bool move, std::string* why = nullptr);
+    // The files at two numbers in each other's place (v730, the XT's SAMPLE Exchange, 0x8949f940), the patches that play
+    // a wave exchanged following it as a move's do (d-58; the XT's keep their numbers, and so play the other wave).
+    // Either number may be empty: the other's file is then moved there.  Refused for one number twice, two empty
+    // numbers or one past the column
+    bool exchange(XtEditKind kind, int first, int second, std::string* why = nullptr);
     // Project `other`'s file at `from` copied to `to`, over or before: a patch with its waves at the numbers rom.2's
     // Import Files gives them in this project (d-17), refused as the import refuses (too few free wave numbers)
     bool bring(const XtProjectEdit& other, XtEditKind kind, int from, int to, XtEditPlace place,

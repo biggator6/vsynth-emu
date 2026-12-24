@@ -14,6 +14,7 @@
 #include "UiStartKnobs.h"
 #include "UiWaveAidsRow.h"
 #include "UiWaveEdit.h"
+#include "UiWaveInfo.h"
 #include <array>
 #include <memory>
 #include <vector>
@@ -54,6 +55,7 @@ public:
     WaveKey& key() { return key_; }
     StartKnobs& start(int osc) { return *starts_[(size_t)osc]; }   // v688: an OSC's Start and Fine, in its card
     NextEvent& nextNote(int osc) { return *nexts_[(size_t)osc]; }   // v690: an OSC's NEXT NOTE, in its card
+    WaveInfo& info(int osc) { return *infos_[(size_t)osc]; }   // v730: an OSC's Fine Tune and backward Loop Mode
     void refresh();                                         // the editor's timer, while the page shows
     void resized() override;
 
@@ -72,5 +74,6 @@ private:
     std::array<std::unique_ptr<Card>, kOscs> points_;
     std::array<StartKnobs*, kOscs> starts_ {};   // v688: each in its card's grid, which owns it
     std::array<NextEvent*, kOscs> nexts_ {};     // v690: the same
+    std::array<WaveInfo*, kOscs> infos_ {};      // v730: the same
     juce::String says() const;
 };

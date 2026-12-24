@@ -27,6 +27,19 @@ std::optional<XtWaveEncode> encodeOf(const PluginPlayedWave& w) {
     if (played == 0 || asItsOwn) return std::nullopt;
     return XtWaveEncode { played, w.depth, w.edit.events };
 }
+
+XtWaveInfo infoOf(const PluginPlayedWave& w, const PluginWaveEdit& bwd) {
+    return { w.originalKey, w.encoded ? w.encoded->headerCents : 0, w.tempo, w.loopMode,
+             bwd.backward ? bwd.bwdMode : w.loopMode };
+}
+
+// A file's own Information as the OSC takes it: xtWaveOntoControls' and xtWaveBackwardOnto's ranges, and Original
+// Tempo's parameter's
+XtWaveInfo infoTaken(const XtWaveFile& own) {
+    constexpr int kKeys = 127, kModes = 2, kTempoLeast = 200'000, kTempoMost = 3'000'000;
+    return { std::clamp(own.originalKey, 0, kKeys), own.headerCents, std::clamp(own.tempo, kTempoLeast, kTempoMost),
+             std::clamp(own.fwdMode, 0, kModes), std::clamp(own.bwdMode, 0, kModes) };
+}
 } // namespace
 
 PluginWaveEdit waveBackwardOf(const XtEncoded* e) {
@@ -38,8 +51,10 @@ PluginWaveEdit waveBackwardOf(const XtEncoded* e) {
 XtWaveEdits playedWaveEdits(const PluginPlayedWave& w) {
     XtWaveEdits edits;
     if (w.edit.cut) edits.cut = XtWaveCut { w.edit.keepFrom, w.edit.keepTo };
-    edits.loops = loopsOf(w, waveBackwardOf(w.encoded.get()));
+    const PluginWaveEdit bwd = waveBackwardOf(w.encoded.get());
+    edits.loops = loopsOf(w, bwd);
     edits.encode = encodeOf(w);
+    edits.info = infoOf(w, bwd);   // v730
     return edits;
 }
 
@@ -48,7 +63,7 @@ bool playedAsItsFile(const PluginPlayedWave& w, const XtWaveFile& own) {
     if (e.cut || e.encode || !e.loops) return false;
     const std::array<int64_t, 4> played { e.loops->loopStart, e.loops->loopEnd, e.loops->bwdStart, e.loops->bwdEnd };
     const std::array<int64_t, 4> its { own.loopStart, own.loopEnd, own.bwdStart, own.bwdEnd };
-    return played == its;
+    return played == its && e.info == infoTaken(own);
 }
 
 std::optional<std::vector<uint8_t>> playedPcmWav(const PluginPlayedWave& w) {

@@ -291,3 +291,14 @@ fwtemplates-name|        out[t].name.erase(out[t].name.find_last_not_of(' ') + 1
 fwtemplates-values|kXtTemplateFirst, from.values, why|kXtTemplateFirst + 1, from.values, why|fwtemplates
 fwtemplates-plain|{ templateAt(t), kPlain }|{ templateAt(t), 0 }|fwtemplates
 fwsave-templates-writer|0x89979e80, 0x89492190, 0x89492560 }|0x89979e80, 0x89492190, 0x89492ef0 }|fwsave
+# v730: a wave's Information by rom.2's setters, and Exchange
+wavesave-info-never|    if (edits.info && !setInfo(c, *edits.info, why)) return false;|    ;|wavesave
+wavesave-info-pitch|kSetPitchAt = 0x894a6360|kSetPitchAt = 0x894a62e0|wavesave
+wavesave-info-fine|{ kSetFineAt, kNumber, info.headerCents }|{ kSetFineAt, kNumber, 0 }|wavesave
+wavesave-info-tempo|{ kSetTempoAt, kNumber, info.tempo }|{ kSetFineAt, kNumber, info.headerCents }|wavesave
+wavesave-info-modes|info.bwdMode } } };|info.fwdMode } } };|wavesave
+wavesave-info-number|    c.wr32(kLoopSet.numberWord, kNumber);\n    const bool set|    c.wr32(kLoopSet.numberWord, kNumber + 1);\n    const bool set|wavesave
+editput-exchange-unfollowed|kind == XtEditKind::wave && !renumber(next.patches, moved, why)) return false;\n    commit(std::move(next));\n    return true;\n}\n\nbool XtProjectEdit::bring|false) return false;\n    commit(std::move(next));\n    return true;\n}\n\nbool XtProjectEdit::bring|editput
+editput-exchange-half-followed|    if (at(kind, second)) moved[second] = first;|    ;|editput
+editput-exchange-one-number|    if (first == second) return fail(|    if (false) return fail(|editput
+editput-exchange-two-empty|    if (!at(kind, first) && !at(kind, second)) return fail(|    if (false) return fail(|editput

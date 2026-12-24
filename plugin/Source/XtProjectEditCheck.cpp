@@ -209,6 +209,10 @@ int runSeed(const XtEditProject& p, const XtProjectEdit& opened, uint32_t seed, 
                 p.name.c_str(), seed, shadowed, taken, took.c_str(), named, sweep.c_str(), r.unlike, d.held,
                 d.waveBytes, d.refs, d.untouched, d.names, d.kept, d.reader, r.ids.unlike);
     const std::string line = p.name + ", seed " + std::to_string(seed);
+    const int before = r.unlike + d.sum() + r.ids.unlike;
+    const std::string exchanged = xtExchangeSweep(r);   // v730: left in, so the save and the undo below have them
+    std::printf("project edits %s: %s, %d unlike the oracle's\n", line.c_str(), exchanged.c_str(),
+                r.unlike + d.sum() + r.ids.unlike - before);
     return r.unlike + d.sum() + r.ids.unlike + xtEditSavedCheck(line, model, oracle, opened);
 }
 

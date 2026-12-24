@@ -198,6 +198,7 @@ int run(const juce::File& rom, const juce::File& work) {
     pass(1, all().first(1));   // the other OSC by one edit
     clipboardChecks(check, rom, work);
     aidsChecks(check, rom, work);
+    infoChecks(check, rom, work);
     return check.summary();
 }
 } // namespace

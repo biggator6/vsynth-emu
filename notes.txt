@@ -762,6 +762,11 @@ xt_cosm's check out of XtCosm.cpp v675 (2026-12-07, on claude/v665-cleanup; the 
   (1196 planted, 0 missed, 0 errors) and vc2-mode fast-forwarded to v674 (09a5f34), the tree verify.sh passed at
   v674. The kit's hooks patched on the way, on the user's word: KWB-169 (lesson-checks, a moved line hit twice) and
   KWB-170 (code-shape, template-law, once-only: moved code cut into parts stands), workflow-bugs.md.
+Exchange and a wave's Information v730 (2026-12-24, branch claude/sampling after v729; the user's "Start v730";
+  HARDWARE_FIRMWARE.md {#wave-info}): Exchange in the LIBRARY page's row menu swaps two numbers' files, the patches following
+  their waves (d-58), one step of Undo. The WAVE page has Original Key, Fine Tune and the backward Loop Mode. A wave saved
+  now holds the key, tempo and loop modes it is played with (d-59); before, the ones it was loaded with. This ends the
+  sample editing (step 2). Not pushed.
 The SAMPLE screens' aids v729 (2026-12-24, branch claude/sampling after v728; the user's "Start v729";
   HARDWARE_FIRMWARE.md {#sample-edit-aids}): a second row on the WAVE page. Adjust and Zero Cross each way move the point last
   pressed; Length Lock keeps a region's length, on them and on a drag; Original Tempo set from the loop's time signature,

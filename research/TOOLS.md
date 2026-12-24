@@ -340,6 +340,8 @@ runners (`mutate_panel.py` by name, `mutate_files.py`, `mutate_fx.py`, `mutate_a
   `mutate_files.py` with the 6 `fwtemplates-` names, and `mutate_panel.py sampling-tmpl-short-read`.
 - If `XtFwWaveEdit.cpp`, `XtFwWaveLoad.cpp`, `XtFwWaveFile.cpp` or `XtFwMachine.cpp` changed (v726): `xt_waveedit` and
   `mutate_waveedit.py`, beside `mutate_files.py` with the `wavesave-` and `waveload-` names.
+- If `UiWaveInfo.cpp` or `XtFwWaveFile.cpp`'s `setInfo` changed (v730): `mutate_panel.py`'s `sampleedit-info-` plants, `mutate_files.py`'s `wavesave-info-`; for
+  Exchange, `editput-exchange-` and `editor-lib-exchange-`.
 - If `XtFwWaveAids.cpp`, `XtFwWaveScreen.h` or `XtFwMachine.cpp` changed (v729): `xt_waveaids` and `mutate_waveaids.py`; the header
   is `xt_waveedit`'s too. If `UiWaveEditAids.cpp`, `UiWaveAidsRow.cpp` or `UiLoopMeter.cpp`: the `sampleedit-aids-` panel plants.
 - Before a push: `verify.sh --full`, which runs `winiter.py` (v496) and `winincludes.py` (v497), so what the Windows

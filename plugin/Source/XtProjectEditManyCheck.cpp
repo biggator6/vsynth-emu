@@ -95,6 +95,36 @@ std::optional<int> xtManySweep(XtEditRun& r) {
     return (alike && refused) + took;
 }
 
+std::string xtExchangeSweep(XtEditRun& r) {
+    constexpr int kDrawn = 4;   // pairs of held numbers a column, each the last pair's edit after it
+    std::array<int, 2> refusedTaken {};
+    const auto both = [&](XtEditKind kind, int first, int second) {
+        const bool expected = r.oracle.exchange(kind, first, second);
+        ++refusedTaken[xtEditAgree(r, r.model.exchange(kind, first, second), expected) ? 1 : 0];
+        xtEditCompare(r);
+    };
+    for (const XtEditKind kind : { XtEditKind::patch, XtEditKind::wave }) {
+        const auto drawn = [&] {
+            const std::vector<int> held = xtEditHeld(r.model, kind);
+            return held.empty() ? 1 : held[static_cast<size_t>(r.rng.range(0, static_cast<int>(held.size()) - 1))];
+        };
+        const int last = xtEditColumn(kind).count;
+        std::vector<int> empty;
+        for (int n = last; n >= 1; --n)
+            if (!r.model.at(kind, n)) empty.push_back(n);
+        for (int k = 0; k < kDrawn; ++k) both(kind, drawn(), drawn());
+        const int held = drawn();
+        both(kind, held, held);
+        both(kind, held, last + 1);
+        both(kind, 0, held);
+        if (empty.size() < 2) continue;
+        both(kind, empty[0], empty[1]);
+        both(kind, held, empty[0]);
+        both(kind, held, empty[0]);   // back again: the held number is the empty one now
+    }
+    return std::to_string(refusedTaken[1]) + " exchanges taken and " + std::to_string(refusedTaken[0]) + " refused";
+}
+
 bool xtManyEdit(XtEditRun& r) {
     const XtEditKind kind = xtEditDrawColumn(r);
     return kSome[static_cast<size_t>(r.rng.range(0, static_cast<int>(kSome.size()) - 1))](r, kind);

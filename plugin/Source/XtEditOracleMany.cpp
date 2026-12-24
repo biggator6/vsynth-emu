@@ -40,6 +40,18 @@ bool XtEditOracle::bringMany(const XtEditOracle& other, XtEditKind kind, const s
     return true;
 }
 
+bool XtEditOracle::exchange(XtEditKind kind, int first, int second) {
+    State next = now;
+    const auto one = fileAt(next, kind, first), other = fileAt(next, kind, second);
+    Column& column = next.*columnOf(kind);
+    const int last = static_cast<int>(column.size());
+    if (first == second || (!one && !other) || first < 1 || second < 1 || first > last || second > last) return false;
+    column[static_cast<size_t>(first - 1)] = other;
+    column[static_cast<size_t>(second - 1)] = one;
+    commit(std::move(next));
+    return true;
+}
+
 bool XtEditOracle::removeMany(XtEditKind kind, const std::vector<int>& numbers) {
     if (numbers.empty()) return false;
     State next = now;

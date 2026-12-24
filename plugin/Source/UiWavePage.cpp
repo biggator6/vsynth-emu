@@ -11,9 +11,9 @@
 namespace {
 
 // The wave's line, the wave and the key (v484: the line taller for its buttons, the key's height out of the wave's)
-// (v727: the edits' row's out of it too; v729: and the aids')
+// (v727: the edits' row's out of it too; v729: and the aids'; v730: 8 for the points' card's second row)
 constexpr int kRowsH = SampleEditRow::kHeight + WaveAidsRow::kHeight + 2 * Look::gap;
-constexpr int kInfoH = 22, kViewH = 312 - kRowsH, kKeyH = 16, kOscsW = 150, kButtonW = 76;
+constexpr int kInfoH = 22, kViewH = 304 - kRowsH, kKeyH = 16, kOscsW = 150, kButtonW = 76;
 constexpr int kZoomW = 30, kFitW = 44, kLineGap = 4, kShownW = 250;   // the line's buttons and its readout
 constexpr int kSaveW = 100;   // Save Wave's, the title line's widest (v489)
 constexpr float kSwatchW = 10.0f, kSwatchGap = 6.0f, kItemGap = 18.0f;   // the key's
@@ -21,10 +21,12 @@ constexpr double kZoomStep = 2.0;   // - widens the window twice over, + narrows
 constexpr int kOscsGroup = 1005;   // the OSC buttons' radio group, after the FX page's 1004
 // The points' card: each row an OSC's own parameter, made for each OSC by index (Params::oscId), and its name; Start
 // Offset its own two knobs in front of them (v688, StartKnobs)
-const std::array<std::pair<juce::String, const char*>, 7> kPointRows { {
+// (v730: Original Key too, the wave's Original Pitch, on the second row before Fine Tune and the backward Loop Mode)
+const std::array<std::pair<juce::String, const char*>, 8> kPointRows { {
     { Params::kLoop, "Loop" }, { Params::kLoopMode, "Loop Mode" },
     { Params::kLoopStart, "Loop Start" }, { Params::kLoopEnd, "Loop End" }, { Params::kPlaybackMode, "Playback" },
     { Params::kEncodeType, "Encode" }, { Params::kEncodeDepth, "Depth" },   // v481: the events' depth, as the XT's screen
+    { Params::kRootKey, "Original Key" },
 } };
 
 // v690: where NEXT NOTE goes in a points' grid: after Playback Mode's row, Start's two knobs in front of the rows
@@ -146,6 +148,9 @@ WavePage::WavePage(VSynthEmuProcessor& p)
         auto next = std::make_unique<NextEvent>(p, osc, *views_[(size_t)osc]);   // v690: after Playback Mode
         nexts_[(size_t)osc] = next.get();
         grid.insert(nextNoteAt(), std::move(next), {}, NextEvent::kCells, NextEvent::height());
+        auto info = std::make_unique<WaveInfo>(p, *views_[(size_t)osc]);   // v730: the last
+        infos_[(size_t)osc] = info.get();
+        grid.insert((size_t)grid.made(), std::move(info), {}, WaveInfo::kCells, WaveInfo::height());
         addChildComponent(*points_[(size_t)osc]);
     }
     showOsc(0);
@@ -166,6 +171,7 @@ void WavePage::refresh() {
     view.refresh();
     starts_[(size_t)osc_]->setWave(view.frames(), (long)view.events().size());   // v688: Start's whole turn
     nexts_[(size_t)osc_]->refresh();   // v690: the step the next note plays
+    infos_[(size_t)osc_]->refresh();   // v730
     setText(info_, says());
     setText(shown_, view.shown());
     edits_.refresh();   // v727
@@ -186,10 +192,15 @@ juce::String WavePage::says() const {
     if (views_[(size_t)osc_]->lite()) s << "    LITE: no events to edit";   // v657: why the event buttons are grey
     if (frames > XtPreviewAsk::kMostFrames) s << "    too long to preview";    // v696: why Preview is
     const PluginWaveEdit edit = PluginWaveEdits::edit(processor_, osc_);
-    juce::StringArray kept;   // what isn't its file's (d-8)
-    if (edit.cut) kept.add("its cut (Revert for the file's)");
-    if (edit.backward) kept.add("its own backward loop");
-    if (!edit.events.empty()) kept.add(juce::String((int)edit.events.size()) + " event edits");   // v481
+    const std::array<std::pair<bool, juce::String>, 4> keeps { {   // what isn't its file's (d-8)
+        { edit.cut, "its cut (Revert for the file's)" },
+        { edit.backward, "its own backward loop" },
+        { !edit.events.empty(), juce::String((int)edit.events.size()) + " event edits" },   // v481
+        { edit.fine.has_value(), "its own fine tune" },                                       // v730
+    } };
+    juce::StringArray kept;
+    for (const auto& [has, name] : keeps)
+        if (has) kept.add(name);
     if (!kept.isEmpty()) s << "    the session keeps " << kept.joinIntoString(", ");
     return s;
 }

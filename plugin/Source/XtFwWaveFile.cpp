@@ -4,6 +4,7 @@
 #include "XtFwFileOut.h"
 #include "XtFwMachine.h"
 #include "XtFwWaveLoad.h"
+#include <algorithm>
 #include <array>
 #include <cstdio>
 #include <filesystem>
@@ -110,6 +111,26 @@ bool setLoops(Sh4& c, const XtWaveLoops& l, std::string* why) {
     return true;
 }
 
+// [FW] the SAMPLE Information screen's setters, as its values' sets call them (0x893787f0 → 0x8937c620; v730,
+// {#wave-info}): Original Tempo, Pitch and Fine Tune (the wave's key, the value), the forward and backward Loop Modes
+// (&number, the value: 0x894a5020, which leaves a mode past 2 unset)
+constexpr uint32_t kSetTempoAt = 0x894a6440, kSetPitchAt = 0x894a6360, kSetFineAt = 0x894a6320,
+                   kSetFwdModeAt = 0x894a4a50, kSetBwdModeAt = 0x894a4a70;
+
+// The wave's Information set by rom.2's own setters; false, and why, if a call fails
+bool setInfo(Sh4& c, const XtWaveInfo& info, std::string* why) {
+    struct Set { uint32_t at, wave; int value; };
+    const std::array<Set, 5> sets { { { kSetPitchAt, kNumber, info.originalKey },
+                                      { kSetFineAt, kNumber, info.headerCents },
+                                      { kSetTempoAt, kNumber, info.tempo },
+                                      { kSetFwdModeAt, kLoopSet.numberWord, info.fwdMode },
+                                      { kSetBwdModeAt, kLoopSet.numberWord, info.bwdMode } } };
+    c.wr32(kLoopSet.numberWord, kNumber);
+    const bool set = std::ranges::all_of(
+        sets, [&c](const Set& s) { return c.call(s.at, { s.wave, (uint32_t)s.value }, xtfw::kStack); });
+    if (!set && why) *why = "the firmware's Information setter failed: " + failedAt(c);
+    return set;
+}
 
 // The loader Import Files picks for `fileName`, by its extension; none (and why) for one no loader takes (v703:
 // xtFwWaveFile's as xtFwImportWave's)
@@ -149,6 +170,7 @@ bool xtFwWaveFile(const std::vector<uint8_t>& wave, std::vector<uint8_t>& file, 
     if (edits.cut && !xtfw::openForEdit(c, kWave, why)) return false;
     if (edits.cut && !truncate(c, *edits.cut, why)) return false;       // v487: on the wave as loaded, as on the XT
     if (edits.loops && !setLoops(c, *edits.loops, why)) return false;   // v486: after it, as its screen sets them
+    if (edits.info && !setInfo(c, *edits.info, why)) return false;      // v730
     if (edits.encode && !encode(c, *edits.encode, why)) return false;   // v490: the loops as its opening finds them
     return xtFwWriteWaveOn(c, kNumber, file, why);
 }

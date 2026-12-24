@@ -100,6 +100,10 @@ bool xtManyEdit(XtEditRun& r);
 // compared.  How many of the two came out as they should (refused, taken); none where fewer than four patches are held
 // (v613: a new project's run)
 std::optional<int> xtManySweep(XtEditRun& r);
+// Exchange (v730): in each column two held numbers drawn, and a held number with an empty one each way round, and the
+// numbers it refuses (one twice, two empty, one past the column), each by the model and by the oracle and compared;
+// what they took is left in, for the save and the undo after it.  How many were taken and how many refused, in words
+std::string xtExchangeSweep(XtEditRun& r);
 // The import files' line (v610): each test file alone in a project as the model names it, loaded by rom.2, against
 // the model's import of it; the files and their verdicts, how many came out wrong added to `wrong`
 std::vector<XtImportFile> xtImportFiles(const std::string& rom, int& wrong);

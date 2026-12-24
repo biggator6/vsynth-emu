@@ -86,7 +86,7 @@ with it there.
    Undo. Normalize, Reverse, Trim and Cut are the ones most wanted, so they are the first on the page.
 3. **The clipboard.** Done, v728 (HARDWARE_FIRMWARE.md {#sample-edit-clipboard}). Copy, Paste, Insert, Region, between OSCs and zones.
 4. **The aids.** Done, v729 (HARDWARE_FIRMWARE.md {#sample-edit-aids}). Zero Cross Search, Adjust, Length Lock, and Original Tempo from the loop, by rom.2's own arithmetic.
-5. **Exchange** on the LIBRARY page, one edit for Undo, as the others there; and the wave's Info: Original Pitch, Fine
+5. **Exchange and Info.** Done, v730 (HARDWARE_FIRMWARE.md {#wave-info}); step 2 is whole. Exchange on the LIBRARY page, one edit for Undo, as the others there; and the wave's Info: Original Pitch, Fine
    Tune and Loop Mode.
 
 Done when a resample from step 1 is cut, normalized, encoded and saved, and rom.2's loader takes the file.
@@ -262,6 +262,12 @@ The next four were taken while v729 was built, not asked:
 - **d-56, Meas and Beat set by hand stay** as the loop is changed, until another wave is loaded. The XT counts them again
   each time its screen opens. Not taken: that, since the page is always open and a drag would undo what was typed.
 - **d-57, a plain drag leaves Current where it is**, as before. The XT's takes Current with a region's start as it passes.
+
+The next two were taken while v730 was built, not asked:
+- **d-58, Exchange carries the patches.** A patch goes on playing the wave it played, at its new number, as after the
+  page's moves. Not taken: the XT's, which leaves the patches' numbers and so changes what they play.
+- **d-59, a saved wave holds what is played.** Original Key, Original Tempo and the Loop Modes go into the file, as the loops
+  already did. Not taken: the values the wave was loaded with, which lost a change made on the page.
 
 ## Risks {#feat-risks}
 

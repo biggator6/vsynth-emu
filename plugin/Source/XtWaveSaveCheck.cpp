@@ -67,6 +67,7 @@ struct SaveTally {
     int lite = 0, solo = 0, bands = 0;   // of the XT's
     int stable = 0, most = 0;   // of the XT's band waves not back: saved again as first saved; the most a sample moved
     int looped = 0, loopsBack = 0;   // of those back, with a vplp: its loops set to marks (v486), and written so
+    int infoBack = 0;                // of the same: its Information set (v730), and written so
     int cut = 0, cutAsLaw = 0;       // of those back: truncated by rom.2 (v487), and as the law says
     int bandCut = 0;                 // of them band waves (v726), and the law for one: its samples made again from its
     int bandMost = 2;                // bands as the edit opens, so each may be off by this much
@@ -98,6 +99,61 @@ bool loopsSetAsMarks(const XtWaveBlocks& w, const std::vector<uint8_t>& bytes) {
         for (size_t b = 0; b < 4; ++b) vplp[kLoopWordsAt + 4 * i + b] = (uint8_t)(words[i] >> (8 * b));
     want.bytes[XtWaveBlocks::kVpfl] = got.bytes[XtWaveBlocks::kVpfl];   // the writer's own
     return got.bytes == want.bytes;
+}
+
+constexpr int kEncodedOneIn = 8;   // of the waves given Information, those encoded after it too, as a save's is
+
+// The `n`th wave's Information as the check sets it: each value over its range, the tempo over the screen's
+XtWaveInfo drawnInfo(int n) {
+    constexpr int kKeys = 128, kFines = 101, kFineLeast = -50, kModes = 3, kTempoLeast = 200'000, kTempoStep = 27'183;
+    XtWaveInfo info;
+    info.originalKey = n * 5 % kKeys;
+    info.headerCents = n * 7 % kFines + kFineLeast;
+    info.tempo = kTempoLeast + n * kTempoStep;
+    info.fwdMode = n % kModes;
+    info.bwdMode = n / kModes % kModes;
+    return info;
+}
+
+// `info` in a wave's own blocks, false where they are too short for it.  [FW] v730, {#wave-info}: the vpsc's key (a
+// byte at +0xa), fine tune (+0x18) and tempo (+0x1c), the vplp's two Loop Modes (+0x18, +0x19)
+bool infoOntoBlocks(const XtWaveInfo& info, XtWaveBlocks& w) {
+    constexpr size_t kKeyAt = 0xa, kFineAt = 0x18, kTempoAt = 0x1c, kModesAt = 0x18, kWord = 4;
+    std::vector<uint8_t>& vpsc = *w.bytes[XtWaveBlocks::kVpsc];
+    std::vector<uint8_t>& vplp = *w.bytes[XtWaveBlocks::kVplp];
+    if (vpsc.size() < kTempoAt + kWord || vplp.size() < kModesAt + 2) return false;
+    for (size_t b = 0; b < kWord; ++b) {
+        vpsc[kFineAt + b] = (uint8_t)(info.headerCents >> (8 * b));
+        vpsc[kTempoAt + b] = (uint8_t)(info.tempo >> (8 * b));
+    }
+    vpsc[kKeyAt] = (uint8_t)info.originalKey;
+    vplp[kModesAt] = (uint8_t)info.fwdMode;
+    vplp[kModesAt + 1] = (uint8_t)info.bwdMode;
+    return true;
+}
+
+// Whether `info` stands in the file written once an Encode EXECUTE came after it
+bool infoStandsEncoded(const XtWaveInfo& info, const std::vector<uint8_t>& bytes) {
+    XtWaveEdits edits;
+    edits.info = info;
+    edits.encode = XtWaveEncode {};
+    std::vector<uint8_t> file;
+    XtWaveFile read;
+    if (!xtFwWaveFile(bytes, file, nullptr, edits) || !xtWaveRead(file.data(), file.size(), read)) return false;
+    return XtWaveInfo { read.originalKey, read.headerCents, read.tempo, read.fwdMode, read.bwdMode } == info;
+}
+
+// A wave's Information set by rom.2's own setters (v730): whether the file then written is its file's blocks but for
+// those five values, and, for one in kEncodedOneIn, whether they stand through an encode
+bool infoSetAsGiven(const XtWaveBlocks& w, const std::vector<uint8_t>& bytes, int n, std::string& why) {
+    XtWaveEdits edits;
+    edits.info = drawnInfo(n);
+    std::vector<uint8_t> file;
+    XtWaveBlocks got, want = w;
+    if (!xtFwWaveFile(bytes, file, &why, edits) || !xtWaveBlocksOf(file.data(), file.size(), got)) return false;
+    if (!infoOntoBlocks(*edits.info, want)) return false;
+    want.bytes[XtWaveBlocks::kVpfl] = got.bytes[XtWaveBlocks::kVpfl];   // the writer's own
+    return got.bytes == want.bytes && (n % kEncodedOneIn != 0 || infoStandsEncoded(*edits.info, bytes));
 }
 
 // A wave saved again from what its first save wrote: whether it comes back as that.  A band wave's bands are made
@@ -170,6 +226,12 @@ void saveOne(const fs::path& path, bool first, SaveTally& t) {
     if (same && w.bytes[XtWaveBlocks::kVplp]) {
         ++t.looped;
         t.loopsBack += loopsSetAsMarks(w, bytes);
+        std::string infoWhy;
+        const bool given = infoSetAsGiven(w, bytes, t.looped, infoWhy);
+        t.infoBack += given;
+        if (first && !given) {
+            std::printf("%s: Information not as set %s\n", path.filename().c_str(), infoWhy.c_str());
+        }
     }
     if (same) {
         ++t.cut;
@@ -200,6 +262,8 @@ int xtWaveSaveCheck(const std::string& rom, bool first) {
                 "its law, %d of them band waves, whose samples may move by %d\n",
                 t.waves, t.unread, t.xt, t.lite, t.solo, t.bands, t.xtSame, t.stable, t.most, t.others, t.othersSame,
                 t.looped, t.loopsBack, t.cut, t.cutAsLaw, t.bandCut, t.bandMost);
-    return t.xt - t.xtSame + t.looped - t.loopsBack + t.cut - t.cutAsLaw;
+    std::printf("waves saved, their Information set by the XT's setters: on %d, %d so, one in %d encoded after it\n",
+                t.looped, t.infoBack, kEncodedOneIn);
+    return t.xt - t.xtSame + t.looped - t.loopsBack + t.looped - t.infoBack + t.cut - t.cutAsLaw;
 }
 #endif

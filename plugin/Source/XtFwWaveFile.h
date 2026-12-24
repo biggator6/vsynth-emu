@@ -33,6 +33,13 @@ struct XtWaveEncode {
     int type = 1, depth = 64;
     std::vector<XtFwEventEdit> events;
 };
+// The SAMPLE Information screen's settings of a wave (v730, [MAN] p. 112): its Original Pitch (a key, 0 … 127), its
+// Original Fine Tune in cents (-50 … +50), its Original Tempo (BPM x 10000) and its two Loop Modes (0 One Shot, 1 One
+// Way, 2 Alternate), named and kept as XtWaveFile has them.  HARDWARE_FIRMWARE.md {#wave-info}
+struct XtWaveInfo {
+    int originalKey = 60, headerCents = 0, tempo = 1200000, fwdMode = 1, bwdMode = 1;
+    bool operator==(const XtWaveInfo&) const = default;
+};
 // What the session changes of a wave before it's saved, each set on the store's entry as the XT's own screens set it:
 // Truncate by rom.2's edit engine (the edit screen's, v487), then the loops by its loop setter (0x894a4e30, the Loop
 // FWD and BWD screens', v486), as the XT's screen sets them after a Truncate, then the encode (the Encode screen's,
@@ -41,6 +48,7 @@ struct XtWaveEdits {
     std::optional<XtWaveCut> cut;
     std::optional<XtWaveLoops> loops;
     std::optional<XtWaveEncode> encode;
+    std::optional<XtWaveInfo> info;
 };
 
 // The .wav `wave` (an XT file, or a plain one the loader imports) loaded as the XT loads it, `edits` set on it, then

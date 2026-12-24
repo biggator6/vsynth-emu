@@ -19,6 +19,9 @@ void libraryEditChecks(SynthEditor& ed, VSynthEmuProcessor& p, const juce::File&
 void libraryFileChecks(SynthEditor& ed, VSynthEmuProcessor& p, LibraryPane& a, LibraryPane& b, const juce::File& work,
                        TestChecks& check);
 
+// Exchange by the row's menu (EditorLibraryExchangeTest.cpp, v730), on a copy of the factory project
+void libraryExchangeChecks(SynthEditor& ed, LibraryPane& a, TestChecks& check);
+
 // What the checks share (v613: out of EditorLibraryEditTest.cpp's own).  A row's name, none for an empty number; the
 // names of a run of rows
 std::string nameAt(LibraryPane& pane, XtEditKind kind, int number);

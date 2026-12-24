@@ -58,10 +58,17 @@ bool copyAsItIs(const juce::File& wave, ProjectWaveTaking& t, std::optional<int>
     return true;
 }
 
+// v730: a wave's Information in words, for madeOf
+juce::String infoWords(const XtWaveInfo& i) {
+    juce::StringArray words;
+    for (const int v : { i.originalKey, i.headerCents, i.tempo, i.fwdMode, i.bwdMode }) words.add(juce::String(v));
+    return words.joinIntoString(kPart);
+}
+
 // What made a written wave, as the session keeps it: the file and its time, and what the save set on it
 juce::String madeOf(const PluginPlayedWave& w, const XtWaveEdits& e) {
     juce::StringArray parts { w.file.getFullPathName(), juce::String(w.file.getLastModificationTime().toMilliseconds()),
-                              waveEditText(w.edit) };
+                              waveEditText(w.edit), infoWords(e.info.value_or(XtWaveInfo {})) };
     if (e.loops)
         for (const int64_t at : { e.loops->loopStart, e.loops->loopEnd, e.loops->bwdStart, e.loops->bwdEnd })
             parts.add(juce::String(at));

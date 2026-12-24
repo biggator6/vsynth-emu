@@ -5094,3 +5094,6 @@ Round-2 recordings.  First build-out after that: real-time granular port
   verify.sh clean, committed and installed, not pushed.
 - "Start v729": the SAMPLE screens' aids ({#sample-edit-aids}), step 2's fourth item. d-54 to d-57, taken here. verify.sh clean,
   committed and installed, not pushed.
+- "Start v730": Exchange on the LIBRARY page and a wave's Information ({#wave-info}), step 2's fifth and last item. d-58 and
+  d-59, taken here. The pitch's setter was first read a row off; the file written showed it. verify.sh clean, committed and
+  installed, not pushed.

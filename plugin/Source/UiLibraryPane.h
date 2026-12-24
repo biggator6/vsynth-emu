@@ -69,7 +69,7 @@ public:
     // How the row's menu is shown (a pop-up by default; the checks pick its item)
     MidiLearn::Menus::Shower showMenu;
     // The row menu's items, by their ids
-    static constexpr int kRenameItem = 1, kDeleteItem = 2;
+    static constexpr int kRenameItem = 1, kDeleteItem = 2, kExchangeItem = 3;
 
     void undo();
     bool keyPressed(const juce::KeyPress& key) override;
@@ -108,6 +108,7 @@ private:
     void dropped(LibraryColumn& source, LibraryColumn::DropPoint at, bool option);
     void make(LibraryPane& from, const LibraryDrop& drop);
     void remove(XtEditKind kind, const std::vector<int>& numbers);
+    void swapFiles(XtEditKind kind, const std::vector<int>& two);   // v730: the menu's Exchange
     void rename(XtEditKind kind, int number, const juce::String& name);
     void menu(LibraryColumn& column, int number);
     // What the title line says besides the project's name (none: nothing); and after an edit, that and each column

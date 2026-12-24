@@ -1560,6 +1560,41 @@ A first run in this session's worktree is not the record: the worktree had no `a
 the sections and plugintests that read the projects' waves, and winincludes.py, could not run there. verify.sh --full
 runs in the main checkout, which has both.
 
+### Exchange, and a wave's Information (2026-12-24, v730) {#wave-info}
+
+**The ask.** "Start v730": research/VSYNTH_FEATURES_PLAN.md's step 2, item 5, its last [MAN p. 112].
+
+**Exchange** [FW]. The SAMPLE screen's Copy, Move and Exchange are 0x8949f460, 0x8949f6d0 and 0x8949f940 (destination,
+source). Exchange swaps the two waves' numbers; with no wave at the destination it is a move, with none at the source, or a
+preset's there, it answers -1 ("Src Not Exists !"). It touches no patch, so on the XT a patch plays the other wave after it.
+Ours, on the LIBRARY page, renumbers the patches both ways, as the page's moves do (d-58).
+
+**The Information screen's values** [FW]. Ranges at 0x89379c70, the getters' dispatch 0x8937c210, the setters' 0x8937c620.
+The first three setters take the wave's key (its number from 0, + 3000), the last two a pointer to its number:
+
+| Value | ID | Range | Setter | In the file |
+|---|---|---|---|---|
+| Original Tempo | 0x13ae | 20 to 250 BPM, x 10,000 | 0x894a6440 | vpsc +0x1c, 32 bits |
+| Original Pitch | 0x13b1 | 0 to 127 | 0x894a6360 | vpsc +0xa, a byte |
+| Fine Tune | 0x13b3 | -50 to +50 cents | 0x894a6320 | vpsc +0x18, 32 bits |
+| Forward Loop Mode | 0x13b8 | 0 One Shot, 1 One Way, 2 Alternate | 0x894a4a50 | vplp +0x18, a byte |
+| Backward Loop Mode | 0x13b9 | the same | 0x894a4a70 | vplp +0x19, a byte |
+
+Value 0x13b2 has a setter of its own too (0x894a62e0), which writes the 16 bits before the pitch's byte. It was first taken for the
+pitch; the file written showed it isn't. What it is isn't read.
+
+**In a save** (`XtWaveInfo`, `XtFwWaveFile.cpp`). The setters run after the loops' and before the encode. Every wave written, Save Wave's,
+a sample edit's and a project's, now holds the Original Key, Original Tempo and Loop Modes it is played with, and its Fine
+Tune; before v730 it kept those it was loaded with. A project's save copies a wave's own file only where these are the file's too, and a wave
+a session had written into a project before v730 is written once more, at a new number.
+
+**On the page.** Original Key and Loop Mode are the OSC's own parameters. Fine Tune and the backward Loop Mode are the
+wave's, kept with its edits in the session.
+
+**Checks.** `xt_files`: Exchange against rom.2's own load, 0 different at each seed; all five values set on each looped wave of the image, the
+file otherwise byte for byte the same, one wave in eight encoded after it. `VSynthEmuSampleEditTest`: the page's controls to the file and back, on
+both OSCs; `VSynthEmuProjectTest` and `VSynthEmuArpPluginTest`: a project's save, a zone's wave. Not checked: anything against a real XT.
+
 ### The SAMPLE screens' aids: Adjust, Zero Cross Search, Length Lock, Original Tempo (2026-12-24, v729) {#sample-edit-aids}
 
 **The ask.** "Start v729": research/VSYNTH_FEATURES_PLAN.md's step 2, item 4 [MAN pp. 114-118]. rom.2's own buttons run in

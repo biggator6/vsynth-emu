@@ -102,7 +102,10 @@ EditorPadTest.cpp's `padFollows` and `padFollowsDrawn`, the `editor-pad-` plants
   `XtFwWaveAids` (v729, {#sample-edit-aids}: the SAMPLE screens' Adjust, Zero Cross, Length Lock and Original Tempo by rom.2's
   buttons; the screens' values' IDs `XtFwWaveScreen.h`; checked by `XtWaveAidsCheck.cpp` against `XtWaveAidsLaw`, `xt_waveaids`);
   on the WAVE page `UiWaveEditAids.cpp` (the view's part), `UiWaveAidsRow` (the row), `UiLoopMeter` (the count and its tempo),
-  `UiValueBar` (a number in a bar, both rows'); `Tests/SampleEditAidsTest.cpp`.
+  `UiValueBar` (a number in a bar, both rows'); `Tests/SampleEditAidsTest.cpp`;
+  `UiWaveInfo` (v730, {#wave-info}: Fine Tune and the backward Loop Mode in the WAVE page's last card; `XtWaveInfo` in
+  `XtFwWaveFile` puts them, the key, the tempo and the forward mode in a file; `Tests/SampleInfoTest.cpp`); Exchange is
+  `XtProjectEdit::exchange`, checked by `xtExchangeSweep` (`XtProjectEditManyCheck.cpp`), `Tests/EditorLibraryExchangeTest.cpp`.
   `XtFwTemplates` (v725: the factory's eight and the file, by rom.2's routines in the interpreter, `XtFwSave`'s reader and
   writer of a .s00; checked by `XtFwTemplatesCheck.cpp` in `xt_files`), `UiSamplingTemplates` (v725: their names and
   buttons on the card's title line), `UiAsk` (v725: a question by an alert and a name's editor, out of the LIBRARY page's; v727 a folder's picker, `pickFolder`, out of the SAMPLING page's two), `UiSamplingPage` (the page), `UiSamplingMeter` (its bars), `UiSamplingRows` (v723: a card's switches and knobs, from its two tables),

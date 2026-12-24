@@ -142,6 +142,9 @@ std::optional<PluginPlayedWave> PluginZonePanel::played(VSynthEmuProcessor& p, i
         const XtSynth::OscControls& o = osc ? set->ctl[zone].osc2 : set->ctl[zone];
         w.loopStart = o.loopStart;
         w.loopEnd = o.loopEnd;
+        w.originalKey = o.rootKey;   // v730
+        w.tempo = o.origTempo;
+        w.loopMode = o.loopMode;
     }
     w.file = kept.file;
     w.edit = kept.edit;

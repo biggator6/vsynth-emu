@@ -46,6 +46,7 @@ vse_add_test(VSynthEmuEditorTest Tests/EditorTest.cpp Tests/EditorRackTest.cpp T
              Tests/EditorStructureFlowTest.cpp   # the Structure's flow beside its box (v695)
              Tests/EditorLibraryTest.cpp Tests/EditorLibraryEditTest.cpp   # the LIBRARY page (v611), its edits (v612)
              Tests/EditorLibraryFileTest.cpp   # its project's actions (v613)
+             Tests/EditorLibraryExchangeTest.cpp   # its Exchange (v730)
              Tests/EditorSamplingTest.cpp   # the SAMPLING page (v721)
              Tests/EditorSamplingTemplateTest.cpp   # its templates (v725)
              Tests/EditorViewTest.cpp   # the window's size and the View menu (v719)
@@ -69,7 +70,7 @@ vse_add_test(VSynthEmuSamplingTest Tests/SamplingTest.cpp Tests/SamplingKeepTest
              Tests/TestMain.cpp Tests/TestWave.cpp)
 # The WAVE page's edits of the samples (v727): each pressed on the page, its file, Undo
 vse_add_test(VSynthEmuSampleEditTest Tests/SampleEditTest.cpp Tests/SampleEditClipboardTest.cpp
-             Tests/SampleEditAidsTest.cpp
+             Tests/SampleEditAidsTest.cpp Tests/SampleInfoTest.cpp
              Tests/SampleEditLaws.cpp Tests/TestMain.cpp Tests/TestWave.cpp)
 # A project's own files (v600 on): a link to a preset wave followed to the wave it names; the PATCH Init (v473); the
 # factory banks (v659)

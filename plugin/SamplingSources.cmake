@@ -9,6 +9,7 @@ target_sources(VSynthEmu PRIVATE
     Source/XtFwWaveAids.cpp      # v729: the SAMPLE screens' aids, rom.2's own, and their row
     Source/UiWaveEditAids.cpp
     Source/UiWaveAidsRow.cpp
+    Source/UiWaveInfo.cpp
     Source/UiLoopMeter.cpp
     Source/UiValueBar.cpp        # v729: a number in a bar, both rows'
     Source/PluginSampling.cpp    # v721: the SAMPLING page's recorder

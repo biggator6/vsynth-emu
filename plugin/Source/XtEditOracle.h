@@ -67,6 +67,9 @@ public:
     bool bringMany(const XtEditOracle& other, XtEditKind kind, const std::vector<int>& from, const XtEditDrop& drop,
                    const XtProjectEdit& model);
     bool removeMany(XtEditKind kind, const std::vector<int>& numbers);
+    // Two numbers' identities in each other's place (v730), the OSCs bound to each following it as they do any move;
+    // refused for one number twice, two empty numbers or one past the column
+    bool exchange(XtEditKind kind, int first, int second);
     bool undo();
     XtEditDiff compare(const XtProjectEdit& model) const;
     // The identity at `number` of `kind`'s column, none for an empty number (v613: the model's ids checked by them)

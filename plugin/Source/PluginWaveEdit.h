@@ -26,6 +26,8 @@ struct PluginWaveEdit {
     // v657: how many of `events`, from the first, an encode has judged (those kept the XT took); the rest are new to
     // the next encode, whose verdict on them the status line says.  Not in the session's words: a restore's are new
     size_t eventsJudged = 0;
+    // v730, the SAMPLE Information screen's Original Fine Tune in cents, in place of the wave's own; none keeps that
+    std::optional<int> fine;
     bool operator==(const PluginWaveEdit&) const = default;
 };
 
@@ -42,8 +44,11 @@ int waveLoopFrameOfShare(float share, long frames);
 // shares a float holds near the wave's end are more than a frame apart, and it gives the nearest frame it can
 float waveLoopPercentFor(const juce::RangedAudioParameter& p, int frame, long frames);
 
-// The edit onto a wave just encoded, after its own (the encode job's)
-void waveEditOnto(const PluginWaveEdit& edit, XtEncoded& e);
+// The edit onto a wave just encoded, after its own (the encode job's): `own`, what a V-Synth wave says of itself, a
+// plain wave's as made
+void waveEditOnto(const PluginWaveEdit& edit, const XtWaveFile& own, XtEncoded& e);
+// [MAN] p. 112: Original Fine Tune's range, -50 … +50 cents (v730)
+inline constexpr int kWaveFineMost = 50;
 // Truncate's cut, before the encode (v480; HARDWARE_FIRMWARE.md {#wave-truncate-read}): the channels as the XT imports
 // them (xtSynthImport, 44.1 kHz), the kept frames of that, at 44.1 kHz and 16 bits, which the encode takes as they are;
 // and what the XT does to a V-Synth wave's own then: its type LITE (vpsc byte 1, 0x894a2270), its events and their list
@@ -90,6 +95,9 @@ struct PluginWaveEdits {
     // wave's encode, which puts it on after the wave's own as a session's restore does (an encoded wave can't be copied:
     // its band player reads its own)
     static void setBackward(VSynthEmuProcessor& p, int osc, const PluginWaveEdit& edit);
+    // v730: the wave's Original Fine Tune in cents as it plays, and the session's own, kept and played as setBackward's
+    static int fine(const VSynthEmuProcessor& p, int osc);
+    static void setFine(VSynthEmuProcessor& p, int osc, int cents);
     // Truncate (v480): frames `from` … `to` of the wave as it plays kept, false (nothing done) unless from < to inside
     // it, as the XT's refuses (0x894aa0f0); the backward loop the whole wave, its mode `bwdMode` (0x893810f0), the cut
     // kept in the session and the wave encoded again on it.  The forward loop is the OSC's parameters, the caller's

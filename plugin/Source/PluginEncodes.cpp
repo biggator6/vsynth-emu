@@ -128,7 +128,7 @@ void VSynthEmuProcessor::encodeWave(int osc, int choice, int depth) {
         {   // v479: the session's edits after the wave's own, and the wave as the synth now plays it, for the WAVE
             // page; v655: with the event edits as the XT took them, so the page never reads the wave without its verdict
             const juce::ScopedLock lock(bufferLock_);
-            waveEditOnto(wave_[osc].edit, *e);
+            waveEditOnto(wave_[osc].edit, ownWave, *e);
             wave_[osc].encoded = e;
             said = PluginWaveEdits::eventsDone(*this, osc, edit, depth, results);   // the lock is re-entrant
         }

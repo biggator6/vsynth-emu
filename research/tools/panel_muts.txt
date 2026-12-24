@@ -576,7 +576,7 @@ editor-wave-zoom-none|    span_ = std::clamp((long)std::lround((double)span_ * w
 editor-wave-zoom-unpinned|    first_ = within(pinned - (long)std::lround(share * (double)span_), 0, frames_ - span_);|    first_ = within(first_, 0, frames_ - span_);|plugin/Source/UiWaveEdit.cpp|layout
 editor-wave-percent-plain|    long off = std::abs((long)waveLoopFrame(held(p, plain), frames) - frame);|    long off = 0;|plugin/Source/PluginWaveEdit.cpp|layout
 editor-wave-bwd-unkept|        if (edit.backward) waveEditBackward(kept, edit.bwdMode, edit.bwdStart, edit.bwdEnd);|        if (edit.backward) {}|plugin/Source/PluginWaveEdit.cpp|layout
-editor-wave-bwd-unplayed|            waveEditOnto(wave_[osc].edit, *e);|            ;|plugin/Source/PluginEncodes.cpp|layout
+editor-wave-bwd-unplayed|            waveEditOnto(wave_[osc].edit, ownWave, *e);|            ;|plugin/Source/PluginEncodes.cpp|layout
 editor-wave-edit-unsaved|    PluginWaveEdits::toState(*this, state);|    ;|plugin/Source/PluginState.cpp|layout
 editor-wave-edit-unrestored|    PluginWaveEdits::fromState(*this, apvts.state);|    ;|plugin/Source/PluginState.cpp|layout
 editor-wave-restore-forgets|    if (waveSettings) PluginWaveEdits::forget(*this, osc);|    PluginWaveEdits::forget(*this, osc);|plugin/Source/PluginProcessor.cpp|layout
@@ -633,7 +633,7 @@ editor-event-next-is-prev|[](WaveEditView& v) { v.toEvent(true); }, hasEvents }|
 editor-event-next-at|std::upper_bound(events_.begin(), events_.end(), frame)|std::lower_bound(events_.begin(), events_.end(), frame)|plugin/Source/UiWaveEditEvents.cpp|layout
 editor-event-prev-at|setCurrent(at != events_.begin() ? *(at - 1) : events_.front());|setCurrent(at != events_.begin() ? *at : events_.front());|plugin/Source/UiWaveEditEvents.cpp|layout
 editor-event-add-deletes|PluginWaveEdits::editEvent(processor_, osc_, { true, (uint32_t)current_ });|PluginWaveEdits::editEvent(processor_, osc_, { false, (uint32_t)current_ });|plugin/Source/UiWaveEditEvents.cpp|layout
-editor-event-kept-unsaid|    if (!edit.events.empty()) kept.add(|    if (false) kept.add(|plugin/Source/UiWavePage.cpp|layout
+editor-event-kept-unsaid|{ !edit.events.empty(), juce|{ false, juce|plugin/Source/UiWavePage.cpp|layout
 editor-event-unread|        readEvents();   // v481|        ;   // v481|plugin/Source/UiWaveEdit.cpp|layout
 # The WAVE page's event edits drawn at once (v655), by waveEventChecks' drawnAtOnce and the zoom checks' colours: an add a
 # grey ▼ until encoded, a delete's ▼ gone. Not planted: the XT's verdict set under the wave's lock (PluginEncodes.cpp), as
@@ -702,7 +702,7 @@ editor-play-as-current|        case Mark::playing: return Look::ready;|        c
 # swapped, the loops in the wrong frames, the file never written.  (The event edits' refusal and the button's act no
 # check here can reach: the first goes with v490's encode, the second opens the save dialog.)
 editor-save-no-cut|    if (w.edit.cut) edits.cut = XtWaveCut { w.edit.keepFrom, w.edit.keepTo };|    ;|plugin/Source/PluginPlayedWave.cpp|layout
-editor-save-no-loops|    edits.loops = loopsOf(w, waveBackwardOf(w.encoded.get()));|    ;|plugin/Source/PluginPlayedWave.cpp|layout
+editor-save-no-loops|    edits.loops = loopsOf(w, bwd);|    ;|plugin/Source/PluginPlayedWave.cpp|layout
 editor-save-bwd-fwd|    l.bwdStart = bwd.backward ? bwd.bwdStart : l.loopStart;|    l.bwdStart = l.loopStart;|plugin/Source/PluginPlayedWave.cpp|layout
 editor-save-ends-swapped|{ waveLoopFrameOfShare(w.loopStart, w.frames), waveLoopFrameOfShare(w.loopEnd, w.frames), 0, 0 }|{ waveLoopFrameOfShare(w.loopEnd, w.frames), waveLoopFrameOfShare(w.loopStart, w.frames), 0, 0 }|plugin/Source/PluginPlayedWave.cpp|layout
 editor-save-frames|playedWaveEdits(played(p, osc, view->frames));|playedWaveEdits(played(p, osc, view->frames * 2));|plugin/Source/PluginWaveSave.cpp|layout
@@ -762,7 +762,7 @@ projwaves-unwritten|    if (writes.empty()) return;|    return;|plugin/Source/Pl
 projwaves-unrecorded|    keepWritten(p, made, write.to);|    ;|plugin/Source/PluginProjectWaves.cpp|project
 projwaves-record-elsewhere| == made && file.getParentDirectory() == waves| == made|plugin/Source/PluginProjectWaves.cpp|project
 projwaves-record-no-loops|    if (e.loops)\n|    if (false)\n|plugin/Source/PluginProjectWaves.cpp|project
-played-loops-uncompared|    return played == its;|    return true;|plugin/Source/PluginPlayedWave.cpp|project
+played-loops-uncompared|    return played == its && e.info == infoTaken(own);|    return e.info == infoTaken(own);|plugin/Source/PluginPlayedWave.cpp|project
 played-pcm-one-channel|    const int channels = std::min(kPlayedChannels, w.audio.getNumChannels());|    const int channels = 1;|plugin/Source/PluginPlayedWave.cpp|project
 played-pcm-low-bits|imported[i] * (1 << kLeftJustify);|imported[i];|plugin/Source/PluginPlayedWave.cpp|project
 project-bytes-unread|    if (!file.loadFileAsData(bytes)) return std::nullopt;|    return std::nullopt;|plugin/Source/PluginProject.cpp|project
@@ -1016,9 +1016,9 @@ editor-lib-return-deaf|numbers.size() == 1) beginRename(numbers.front());|number
 editor-lib-menu-row-off|    if (e.mods.isPopupMenu() && onMenu) onMenu(row + 1);|    if (e.mods.isPopupMenu() && onMenu) onMenu(row);|plugin/Source/UiLibraryColumnEdit.cpp|layout
 editor-lib-rename-blank|    renamer_.begin(row.withTrimmedLeft(kNumberX + kNumberW), juce::String(r->name));|    renamer_.begin(row.withTrimmedLeft(kNumberX + kNumberW), {});|plugin/Source/UiLibraryColumnEdit.cpp|layout
 editor-lib-rename-unsaid|    else edited("\"" + name.toStdString() + "\" not taken: " + why);|    else edited({});|plugin/Source/UiLibraryPaneEdit.cpp|layout
-editor-lib-rename-menu-off|    items.addItem(kRenameItem, "Rename", held == std::vector<int> { number });|    items.addItem(kRenameItem, "Rename", false);|plugin/Source/UiLibraryPaneEdit.cpp|layout
-editor-lib-delete-menu-off|    items.addItem(kDeleteItem, "Delete", !held.empty());|    items.addItem(kDeleteItem, "Delete", false);|plugin/Source/UiLibraryPaneEdit.cpp|layout
-editor-lib-menu-delete-none|        else if (item == kDeleteItem) self->remove(safe->kind(), held);|        else if (item == kDeleteItem) self->remove(safe->kind(), {});|plugin/Source/UiLibraryPaneEdit.cpp|layout
+editor-lib-rename-menu-off|"Rename", held == std::vector<int> { number },|"Rename", false,|plugin/Source/UiLibraryPaneEdit.cpp|layout
+editor-lib-delete-menu-off|"Delete", !held.empty(),|"Delete", false,|plugin/Source/UiLibraryPaneEdit.cpp|layout
+editor-lib-menu-delete-none|p.remove(c.kind(), held);|p.remove(c.kind(), {});|plugin/Source/UiLibraryPaneEdit.cpp|layout
 editor-lib-undo-lit|    return opened(p) && p->edit->edits() > 0;|    return opened(p);|plugin/Source/UiLibraryPaneFile.cpp|layout
 editor-lib-undo-key-y|    if (key != juce::KeyPress('z', juce::ModifierKeys::commandModifier, 0)) return false;|    if (key != juce::KeyPress('y', juce::ModifierKeys::commandModifier, 0)) return false;|plugin/Source/UiLibraryPaneEdit.cpp|layout
 editor-lib-source-pane-stale|    if (&from != this) from.edited({});|    ;|plugin/Source/UiLibraryPaneEdit.cpp|layout
@@ -1310,3 +1310,32 @@ sampleedit-aids-meter-kept-always|loop_->frames != now.frames) byHand_ = false;|
 sampleedit-aids-meter-uncounted|    if (!byHand_) meter_ = xtFwWaveMeasures(now.length, meter_, now.tempo).value_or(meter_);|    ;|plugin/Source/UiLoopMeter.cpp|sampleedit
 sampleedit-aids-meter-tempo-old|    tempo_ = xtFwWaveTempo(now.length, meter_);\n|    if (!tempo_) tempo_ = xtFwWaveTempo(now.length, meter_);\n|plugin/Source/UiLoopMeter.cpp|sampleedit
 sampleedit-aids-meter-by-hand-old|    if (loop_) tempo_ = xtFwWaveTempo(loop_->length, meter_);|    ;|plugin/Source/UiLoopMeter.cpp|sampleedit
+# v730: the wave's Information on the WAVE page, in a save and a project's; the LIBRARY page's Exchange
+sampleedit-info-unsaved|    edits.info = infoOf(w, bwd);|    ;|plugin/Source/PluginPlayedWave.cpp|sampleedit
+sampleedit-info-fine-unsaved|w.encoded ? w.encoded->headerCents : 0, w.tempo|0, w.tempo|plugin/Source/PluginPlayedWave.cpp|sampleedit
+sampleedit-info-bwd-as-fwd|bwd.backward ? bwd.bwdMode : w.loopMode };|w.loopMode };|plugin/Source/PluginPlayedWave.cpp|sampleedit
+sampleedit-info-uncompared|played == its && e.info == infoTaken(own);|played == its;|plugin/Source/PluginPlayedWave.cpp|sampleedit
+sampleedit-info-key-default|    w.originalKey = juce::roundToInt(|    std::ignore = juce::roundToInt(|plugin/Source/PluginWaveEdit.cpp|sampleedit
+sampleedit-info-tempo-default|    w.tempo = ControlReads::|    std::ignore = ControlReads::|plugin/Source/PluginWaveEdit.cpp|sampleedit
+sampleedit-info-mode-default|    w.loopMode = juce::roundToInt(|    std::ignore = juce::roundToInt(|plugin/Source/PluginWaveEdit.cpp|sampleedit
+sampleedit-info-fine-unplayed|    e.tune = xtWaveTune(e.headerCents, own.tuneFine, own.tune);|    ;|plugin/Source/PluginWaveEdit.cpp|sampleedit
+sampleedit-info-fine-unheld|    e.headerCents = *edit.fine;|    ;|plugin/Source/PluginWaveEdit.cpp|sampleedit
+sampleedit-info-fine-unsaid|    if (edit.fine) words.add(|    if (false) words.add(|plugin/Source/PluginWaveEdit.cpp|sampleedit
+sampleedit-info-fine-unread|if (key == kFine && v.size() == 1)|if (false)|plugin/Source/PluginWaveEdit.cpp|sampleedit
+sampleedit-info-fine-unencoded|        p.wave_[osc].edit.fine = cents;\n    }\n    p.reencode(osc);|        p.wave_[osc].edit.fine = cents;\n    }|plugin/Source/PluginWaveEdit.cpp|sampleedit
+sampleedit-info-own-fine-lost|    e.headerCents = w.headerCents;|    ;|plugin/Source/XtPatch.cpp|sampleedit
+sampleedit-info-typed-unkept|if (!fine_.dial().isMouseButtonDown()) keepFine();|;|plugin/Source/UiWaveInfo.cpp|sampleedit
+sampleedit-info-mode-unkept|    PluginWaveEdits::setBackward(processor_, view_.osc(), loop);|    ;|plugin/Source/UiWaveInfo.cpp|sampleedit
+sampleedit-info-mode-by-item|backward_.getSelectedId() - kFirstMode|backward_.getSelectedId()|plugin/Source/UiWaveInfo.cpp|sampleedit
+sampleedit-info-loop-to-start|static_cast<int>(view_.at(Point::fwdEnd));|static_cast<int>(view_.at(Point::fwdStart));|plugin/Source/UiWaveInfo.cpp|sampleedit
+sampleedit-info-unshown|        dial.setValue(cents, juce::dontSendNotification);|        ;|plugin/Source/UiWaveInfo.cpp|sampleedit
+sampleedit-info-mode-unshown|loop.backward ? loop.bwdMode : juce|false ? loop.bwdMode : juce|plugin/Source/UiWaveInfo.cpp|sampleedit
+sampleedit-info-unsaid|{ edit.fine.has_value(), |{ false, |plugin/Source/UiWavePage.cpp|sampleedit
+projwaves-record-no-info|infoWords(e.info.value_or(XtWaveInfo {}))|juce::String()|plugin/Source/PluginProjectWaves.cpp|project
+zone-played-key-default|        w.originalKey = o.rootKey;|        ;|plugin/Source/PluginZonePanel.cpp|arpplugin
+zone-played-tempo-default|        w.tempo = o.origTempo;|        ;|plugin/Source/PluginZonePanel.cpp|arpplugin
+zone-played-mode-default|        w.loopMode = o.loopMode;|        ;|plugin/Source/PluginZonePanel.cpp|arpplugin
+editor-lib-exchange-any-count|chosen.size() == 2 && !held.empty()|!held.empty()|plugin/Source/UiLibraryPaneEdit.cpp|layout
+editor-lib-exchange-empty-lit|chosen.size() == 2 && !held.empty()|chosen.size() == 2|plugin/Source/UiLibraryPaneEdit.cpp|layout
+editor-lib-exchange-undone|p.swapFiles(c.kind(), chosen);|p.remove(c.kind(), chosen);|plugin/Source/UiLibraryPaneEdit.cpp|layout
+editor-lib-exchange-one|exchange(kind, two.front(), two.back(), why)|exchange(kind, two.back(), two.back(), why)|plugin/Source/PluginLibraryEdits.cpp|layout

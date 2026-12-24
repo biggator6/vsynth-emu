@@ -105,4 +105,6 @@ void copyWithNoFolder(TestChecks& check, const juce::File& rom, const juce::File
 void clipboardChecks(TestChecks& check, const juce::File& rom, const juce::File& work);
 // The SAMPLE screens' aids (SampleEditAidsTest.cpp, v729)
 void aidsChecks(TestChecks& check, const juce::File& rom, const juce::File& work);
+// The wave's Information (SampleInfoTest.cpp, v730)
+void infoChecks(TestChecks& check, const juce::File& rom, const juce::File& work);
 } // namespace SampleEditRigged

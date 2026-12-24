@@ -32,6 +32,7 @@ struct XtEncoded {
     // What a V-Synth wave brings of its own (0 in anything imported): its fine tuning (xtWaveTune), and a backward loop
     // that isn't the forward one, its region in frames and Loop Mode (the loop record's +0x10, +0xc and +0x19).  -1: the same.
     XtWaveTune tune;
+    int headerCents = 0;   // v730: the wave's Original Fine Tune `tune` was made with, for the WAVE page and a save
     int bwdMode = -1, bwdStart = 0, bwdEnd = 0;
     float loopRate[2] = { 1.0f, 1.0f };   // forward and backward: what Vari off walks by inside the loop (xtWaveLoopRate)
     // The wave's `vpno`: the events Playback Mode STEP and EVENT play between, by the vpdt's numbers, and its count (+4).  A band wave
