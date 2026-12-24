@@ -209,3 +209,9 @@ sampling-word-place|constexpr unsigned kFirstBack = 0x91;|constexpr unsigned kFi
 sampling-word-shift|chip_->gram(kFirstBack + 2 * k)) << 8);|chip_->gram(kFirstBack + 2 * k)) << 7);|fxs
 sampling-input-source|sampling_->input ? kAnalog : kResample|kResample|fxs
 sampling-input-usb|constexpr uint32_t kAnalog = 0;|constexpr uint32_t kAnalog = 5;|fxs
+# The sampler's pre-effects (v724)
+sampling-pre-type|call(image_.preEffectType, { static_cast<uint32_t>(p[0]) });|call(image_.preEffectType, { 0 });|fxs
+sampling-pre-values|    call(image_.preEffectValues, { kValuesAt });|    ;|fxs
+sampling-pre-unsent|    call(image_.preEffectEvent);|    ;|fxs
+sampling-pre-ratio-kept|    if (chosen) {|    if (false) {|fxs
+sampling-pre-values-where|kPreEffectValues { 0x894d3ee0, 0 };|kPreEffectValues { 0x894d3ed0, 0 };|fxim

@@ -2,6 +2,8 @@
 # out of it as they stood, that file at its line limit).  A new file of theirs goes here.
 target_sources(VSynthEmu PRIVATE
     Source/PluginSampling.cpp    # v721: the SAMPLING page's recorder
+    Source/PluginSamplingRoute.cpp   # v724: its routing through the effect chip
+    Source/UiSamplingCards.cpp   # v724: the page's cards' tables
     Source/UiSamplingMeter.cpp
     Source/UiSamplingPage.cpp
     Source/UiSamplingRows.cpp    # v723: a card's switches and knobs

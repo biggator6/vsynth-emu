@@ -25,7 +25,6 @@ long copyAgainstChip(const char* rom, int from, int to, int source, uint32_t see
     if (from >= 0) copy.setType(from);
     XtExtInput copied;
     Rng r(seed);
-    float frame[8] = {}, lr[2];
     long off = 0;
     for (int i = 0; i < 2 * kFrames; ++i) {
         if (i == kFrames && to != from) {
@@ -35,8 +34,7 @@ long copyAgainstChip(const char* rom, int from, int to, int source, uint32_t see
         }
         int32_t in[2];
         noiseFrame(r, in);
-        u->pushInput(in, 1);
-        u->process(frame, lr, 1);
+        playInput(*u, in);
         copy.into(copied, in, 1);
         const int32_t* c = copied.take(1);
         const bool settling = to != from && i >= kFrames && i < kFrames + kSettle;

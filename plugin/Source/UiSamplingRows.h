@@ -26,6 +26,7 @@ public:
         Setting setting;
         juce::String (*text)(const PluginSampling&, int);
         Live live;
+        bool hides = false;   // not shown while it does nothing, its place another's (v724); or else greyed
     };
     // `group`: the first radio group free for its switches, one each.  `changed`: after a switch is chosen
     SamplingRows(PluginSampling& s, std::span<const SwitchDef> switches, std::span<const DialDef> dials, int group,

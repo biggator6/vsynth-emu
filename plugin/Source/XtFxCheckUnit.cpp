@@ -241,6 +241,7 @@ int main(int argc, char** argv) {
         unitInput(rom);
         copyWithoutChip(rom, seed);
         samplerThroughUnit(rom, seed);
+        preEffectsThroughUnit(rom, events, seed + 7);
         return 0;
     }
     if (argc > 2 && !std::strcmp(argv[2], "vc2")) {   // rom is rom.4 here (XtFxCheckVc2.cpp)

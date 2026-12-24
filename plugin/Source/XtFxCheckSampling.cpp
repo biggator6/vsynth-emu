@@ -34,7 +34,7 @@ struct SamplerOff {
     int words = 0, heard = 0;
 };
 SamplerOff samplerOff(const char* rom, const XtFxSampling& asked, uint32_t seed) {
-    const auto [type, gain, input] = asked;
+    const auto [type, gain, input, none] = asked;
     const auto routed = settledUnit(rom, xtVSynthFx(), {}), plain = settledUnit(rom, xtVSynthFx(), {});
     routed->control().sample(asked);
     routed->control().update();

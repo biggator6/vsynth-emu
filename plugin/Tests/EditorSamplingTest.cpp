@@ -2,8 +2,8 @@
 // pressed and no other, the line and the time with it; Retry in Arm's place once a take is made; the bars moving while
 // it listens; a folder that can't be written in said and the take left, the picker closed with none changing nothing,
 // one that can keeping the take; the switches and knobs the recorder's, at rest while it records;
-// LEVEL's wait and its mark (v722); the count-in and the METRONOME card's rows (v723).  What is recorded
-// is VSynthEmuSamplingTest's to check.
+// LEVEL's wait and its mark (v722); the count-in and the METRONOME card's rows (v723); the PRE-EFFECT card's (v724).
+// What is recorded is VSynthEmuSamplingTest's to check.
 #include "EditorTest.h"
 #include "TestControls.h"
 #include "TestMidi.h"
@@ -11,6 +11,7 @@
 #include "../Source/UiSamplingPage.h"
 #include <chrono>
 #include <cmath>
+#include <initializer_list>
 #include <string>
 #include <thread>
 
@@ -28,11 +29,17 @@ constexpr SetDial kSetDials[] = {   // -24 dB [MAN] p. 104's third template
     { PluginSampling::kLevel, 31, "-24.0 dB" },
     { PluginSampling::kPreTrigger, 0, "0 ms" },
     { PluginSampling::kBeats, 3, "3/4" },
+    { PluginSampling::kUnit, 0, "/2" },
     { PluginSampling::kClickLevel, 90, "90" },
+    { PluginSampling::kCompSustain, 100, "100" },
+    { PluginSampling::kCompTone, 12, "+12" },
+    { PluginSampling::kLimitThreshold, -20, "-20 dB" },
+    { PluginSampling::kNoiseRelease, 5, "5" },
 };
 constexpr PluginSampling::Setting kSetSwitches[] = { PluginSampling::kSource, PluginSampling::kType,
-                                                     PluginSampling::kTrigger, PluginSampling::kUnit,
-                                                     PluginSampling::kCountIn, PluginSampling::kMetronome };
+                                                     PluginSampling::kTrigger, PluginSampling::kLimitRatio,
+                                                     PluginSampling::kPreEffect, PluginSampling::kCountIn,
+                                                     PluginSampling::kMetronome };
 
 struct Shown {
     Phase phase;
@@ -155,7 +162,7 @@ void waitShown(SamplingPage& page, VSynthEmuProcessor& p, TestChecks& check) {
 void countShown(SamplingPage& page, VSynthEmuProcessor& p, TestChecks& check) {
     const auto live = [&page, &check](bool on, bool counts, const std::string& when) {
         page.refresh();
-        check(page.choice(PluginSampling::kUnit).isEnabled() == on &&
+        check(page.dial(PluginSampling::kUnit).isEnabled() == on &&
                   page.dial(PluginSampling::kClickLevel).isEnabled() == on &&
                   page.choice(PluginSampling::kCountIn).isEnabled() == counts,
               "sampling: the metronome's rows are live, or not, " + when);
@@ -178,6 +185,48 @@ void countShown(SamplingPage& page, VSynthEmuProcessor& p, TestChecks& check) {
     shows(page, p, kRecording, check);
     press(page, SamplingPage::kCancel);
     page.choice(PluginSampling::kMetronome).onChange(0);
+}
+
+// The PRE-EFFECT card (v724): each type's knobs shown and no other's, the limiter's Ratio live for it alone, all of it
+// at rest as a take is made; and every card within the page
+struct PreEffectShows {
+    int type;
+    bool compressor, limiter, suppressor;
+};
+constexpr PreEffectShows kPreEffectShows[] = {
+    { 1, true, false, true }, { 2, false, true, true }, { 3, false, false, true }, { 0, false, false, false }
+};
+
+void preEffectShown(SamplingPage& page, VSynthEmuProcessor& p, TestChecks& check) {
+    const auto seen = [&page](std::initializer_list<PluginSampling::Setting> knobs, bool want, bool live = true) {
+        for (const PluginSampling::Setting s : knobs) {
+            const juce::Component* knob = page.dial(s).getParentComponent();
+            const bool shown = knob->isVisible() && !knob->getBounds().isEmpty();
+            if (shown != want || (want && knob->isEnabled() != live)) return false;
+        }
+        return true;
+    };
+    for (const PreEffectShows& want : kPreEffectShows) {
+        page.choice(PluginSampling::kPreEffect).onChange(want.type);
+        check(seen({ PluginSampling::kCompSustain, PluginSampling::kCompLevel }, want.compressor) &&
+                  seen({ PluginSampling::kLimitThreshold, PluginSampling::kLimitLevel }, want.limiter) &&
+                  seen({ PluginSampling::kNoiseThreshold, PluginSampling::kNoiseRelease }, want.suppressor) &&
+                  page.choice(PluginSampling::kLimitRatio).isEnabled() == want.limiter,
+              "sampling: PreEffect Type " + std::to_string(want.type) + " shows other knobs than its own");
+    }
+    const juce::Component* card = page.choice(PluginSampling::kMetronome).getParentComponent()->getParentComponent();
+    check(page.getLocalBounds().contains(card->getBounds()), "sampling: the cards don't fit the page");
+    page.choice(PluginSampling::kPreEffect).onChange(1);
+    press(page, SamplingPage::kArm);
+    untilReady(p);
+    press(page, SamplingPage::kStart);
+    turn(p);
+    page.refresh();
+    check(!page.choice(PluginSampling::kPreEffect).isEnabled() &&
+              seen({ PluginSampling::kCompSustain }, true, false),
+          "sampling: the pre-effect can move as it records");
+    press(page, SamplingPage::kCancel);
+    page.refresh();
 }
 
 void folderAsked(SamplingPage& page, VSynthEmuProcessor& p, const juce::File& work, TestChecks& check) {
@@ -210,6 +259,7 @@ void samplingChecks(SynthEditor& ed, VSynthEmuProcessor& p, const juce::File& wo
         folderAsked(*page, p, work, check);
         waitShown(*page, p, check);
         countShown(*page, p, check);
+        preEffectShown(*page, p, check);
         press(*page, SamplingPage::kArm);
         press(*page, SamplingPage::kCancel);
         shows(*page, p, kOff, check);

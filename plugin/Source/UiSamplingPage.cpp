@@ -1,12 +1,14 @@
 // D's SAMPLING page (UiSamplingPage.h, v721)
 #include "UiSamplingPage.h"
 #include "UiLook.h"
+#include <algorithm>
 #include <cmath>
 #include <initializer_list>
 
 namespace {
 using Phase = PluginSampling::Phase;
-constexpr int kButtonW = 76, kLineH = 22, kTimeW = 160, kMeterH = 44, kChooseW = 80, kFolderW = 760;
+constexpr int kButtonW = 76, kLineH = 22, kTimeW = 160, kMeterH = 44, kChooseW = 80;
+constexpr int kKeepNameW = 60, kKeepW = 1040, kOscs = 2;
 constexpr int kFirstGroup = 1006;   // radio groups, after the WAVE page's 1005: the cards' switches', then Load on's
 
 // A set of phases, a bit each
@@ -59,79 +61,38 @@ constexpr std::array<const char*, 4> kWaitingLines {   // by Trigger Mode
     "for a note; Start again records now",
 };
 
-// What a setting needs before it does anything
-bool byLevel(const PluginSampling& s) {
-    return s.get(PluginSampling::kTrigger) == static_cast<int>(XtSampler::Trigger::level);
-}
-bool clicks(const PluginSampling& s) {
-    return s.get(PluginSampling::kMetronome) != static_cast<int>(XtMetronome::Type::off);
-}
-bool counts(const PluginSampling& s) {   // [MAN] p. 111: Count In with MANUAL alone
-    return clicks(s) && s.get(PluginSampling::kTrigger) == static_cast<int>(XtSampler::Trigger::manual);
-}
-
-// The cards' switches and knobs (v723: METRONOME's), as they are laid
-const std::array<SamplingRows::SwitchDef, 3> kSwitchDefs { {
-    { "Input Source", PluginSampling::kSource, { "RESAMPL", "INPUT" }, nullptr },
-    { "Sampling Type", PluginSampling::kType, { "STEREO", "MIX", "L", "R" }, nullptr },
-    { "Trigger Mode", PluginSampling::kTrigger, { "MANUAL", "MIDI", "LEVEL", "NOTE" }, nullptr },
-} };
-const std::array<SamplingRows::SwitchDef, 3> kClickSwitchDefs { {
-    { "Metro Type", PluginSampling::kMetronome, { "OFF", "REC", "ALWAYS" }, nullptr },
-    { "Count In", PluginSampling::kCountIn, { "OFF", "1 MEASURE", "2 MEASURES" }, counts },
-    { "Beat Unit", PluginSampling::kUnit, { "/2", "/4", "/8", "/16", "/32" }, clicks },
-} };
-
-juce::String gainText(const PluginSampling&, int v) {
-    return (v > 0 ? "+" : "") + juce::String(v) + " dB";
-}
-juce::String levelText(const PluginSampling& s, int v) {   // [MAN] p. 110: minus infinity to 0 dB
-    if (v == 0) return "-inf dB";
-    return s.knowsLevels() ? juce::String(s.decibels(v), 1) + " dB" : juce::String(v);
-}
-juce::String preTriggerText(const PluginSampling&, int v) {
-    return juce::String(v * PluginSampling::kPreTriggerMs) + " ms";
-}
-juce::String numberText(const PluginSampling&, int v) {
-    return juce::String(v);
-}
-juce::String beatText(const PluginSampling& s, int v) {   // the signature: "4/4"
-    return juce::String(v) + "/" + juce::String(2 << s.get(PluginSampling::kUnit));
-}
-constexpr std::array<SamplingRows::DialDef, 3> kDialDefs { {
-    { "Pre Gain", PluginSampling::kPreGain, gainText, nullptr },
-    { "Trigger Level", PluginSampling::kLevel, levelText, byLevel },
-    { "Pre Trigger", PluginSampling::kPreTrigger, preTriggerText, nullptr },
-} };
-constexpr std::array<SamplingRows::DialDef, 2> kClickDialDefs { {
-    { "Beat", PluginSampling::kBeats, beatText, clicks },
-    { "Level", PluginSampling::kClickLevel, numberText, clicks },
-} };
-
 juce::String timeText(double seconds) {   // "0:07.4"
     const int tenths = static_cast<int>(std::floor(seconds * 10.0));
     return juce::String(tenths / 600) + ":" + juce::String(tenths / 10 % 60).paddedLeft('0', 2) + "." +
            juce::String(tenths % 10);
 }
 
-// The folder's button and its path
-struct FolderRow : juce::Component {
-    FolderRow(juce::Label& path, juce::Button& choose) : path_(path), choose_(choose) {
-        addAndMakeVisible(path_);
-        addAndMakeVisible(choose_);
+// Where a kept wave goes: the OSC it loads on, then the folder's button and its path
+struct KeepRow : juce::Component {
+    KeepRow(std::unique_ptr<Ui::Segmented> osc, juce::Label& path, juce::Button& choose)
+        : osc_(std::move(osc)), path_(path), choose_(choose) {
+        Look::setTextLook(name_, Look::sans(11.0f, "Semibold"), Look::label, juce::Justification::centredLeft);
+        name_.setText("Keep in", juce::dontSendNotification);
+        for (juce::Component* c : std::initializer_list<juce::Component*> { osc_.get(), &name_, &path_, &choose_ })
+            addAndMakeVisible(*c);
     }
     void resized() override {
         auto r = getLocalBounds();
+        osc_->setBounds(r.removeFromLeft(SamplingRows::widthOf(kOscs)));
+        r.removeFromLeft(2 * Look::gap);
+        name_.setBounds(r.removeFromLeft(kKeepNameW));
         choose_.setBounds(r.removeFromLeft(kChooseW));
         path_.setBounds(r.withTrimmedLeft(Look::gap));
     }
+    std::unique_ptr<Ui::Segmented> osc_;
+    juce::Label name_;
     juce::Label& path_;
     juce::Button& choose_;
 };
 }
 
 SamplingPage::SamplingPage(VSynthEmuProcessor& p) : processor_(p) {
-    for (Card* card : { &take_, &settings_, &metronome_ }) addAndMakeVisible(*card);
+    addAndMakeVisible(take_);
     makeButtons();
     Look::setTextLook(line_, Look::sans(11.0f), Look::label, juce::Justification::centredLeft);
     Look::setTextLook(time_, Look::mono(12.0f), Look::text, juce::Justification::centredRight);
@@ -157,20 +118,25 @@ void SamplingPage::makeButtons() {
 void SamplingPage::makeCards() {
     const auto changed = [this] { refresh(); };
     PluginSampling& s = processor_.sampling();
-    const int groups[] = { kFirstGroup, kFirstGroup + static_cast<int>(kSwitchDefs.size()) };
-    auto rows = std::make_unique<SamplingRows>(s, kSwitchDefs, kDialDefs, groups[0], changed);
-    auto clicks = std::make_unique<SamplingRows>(s, kClickSwitchDefs, kClickDialDefs, groups[1], changed);
-    const int last = groups[1] + static_cast<int>(kClickSwitchDefs.size());
-    rows->addRow("Load on", SamplingRows::switchOf({ "OSC 1", "OSC 2" }, last, [this](int osc) { osc_ = osc; }),
-                 SamplingRows::widthOf(2));
-    rows->addRow("Keep in", std::make_unique<FolderRow>(folder_, choose_), kFolderW);
+    int group = kFirstGroup;
+    for (size_t i = 0; i < cards_.size(); ++i) {
+        const SamplingCard& def = samplingCards()[i];
+        cards_[i] = std::make_unique<Card>(def.title);
+        addAndMakeVisible(*cards_[i]);
+        rows_[i] = &cards_[i]->setBody(std::make_unique<SamplingRows>(s, def.switches, def.dials, group, changed));
+        group += static_cast<int>(def.switches.size());
+    }
+    auto osc = SamplingRows::switchOf({ "OSC 1", "OSC 2" }, group, [this](int to) { osc_ = to; });
+    auto keeps = std::make_unique<KeepRow>(std::move(osc), folder_, choose_);
+    rowsOf(PluginSampling::kSource).addRow("Load on", std::move(keeps), kKeepW);
     Look::setTextLook(folder_, Look::sans(11.0f), Look::text, juce::Justification::centredLeft);
     choose_.onClick = [this] { chooseFolder(false); };
-    rows_ = { &settings_.setBody(std::move(rows)), &metronome_.setBody(std::move(clicks)) };
 }
 
+// The last card whose first setting isn't past it
 SamplingRows& SamplingPage::rowsOf(PluginSampling::Setting s) {
-    return *rows_[s < PluginSampling::kMetronome ? 0 : 1];
+    const auto after = std::ranges::upper_bound(samplingCards(), s, {}, &SamplingCard::first);
+    return *rows_[static_cast<size_t>(after - samplingCards().begin()) - 1];
 }
 
 void SamplingPage::keep() {
@@ -232,7 +198,8 @@ void SamplingPage::showSettings(bool rests) {
     PluginSampling& s = processor_.sampling();
     const bool known = s.readLevels();
     for (SamplingRows* rows : rows_) rows->show(rests);
-    meter_.mark(byLevel(s) && known ? std::optional(s.decibels(s.get(PluginSampling::kLevel))) : std::nullopt);
+    const bool byLevel = s.get(PluginSampling::kTrigger) == static_cast<int>(XtSampler::Trigger::level);
+    meter_.mark(byLevel && known ? std::optional(s.decibels(s.get(PluginSampling::kLevel))) : std::nullopt);
 }
 
 void SamplingPage::resized() {
@@ -244,9 +211,8 @@ void SamplingPage::resized() {
     line_.setBounds(line);
     body.removeFromTop(Look::gap);
     meter_.setBounds(body);
-    const std::array<Card*, 2> cards { &settings_, &metronome_ };
-    for (size_t i = 0; i < cards.size(); ++i) {
+    for (size_t i = 0; i < cards_.size(); ++i) {
         r.removeFromTop(Look::gap);
-        cards[i]->setBounds(r.removeFromTop(cards[i]->heightFor(rows_[i]->height())));
+        cards_[i]->setBounds(r.removeFromTop(cards_[i]->heightFor(rows_[i]->height())));
     }
 }

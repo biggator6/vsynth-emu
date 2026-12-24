@@ -28,6 +28,7 @@ struct XtFxImage {
     // Type), 2 (Pre Gain) and 5 (on); 0 where it isn't mapped
     uint32_t sampleSource, sampleType, sampleGain, sampleOn;
     uint32_t preEffectType, preEffectEvent; // (type): the sampler's pre-effect wanted; (): its event's routine
+    uint32_t preEffectValues;               // (bytes): its eleven values wanted, in the driver's order (v724)
     uint32_t controllerStore;               // (self, number, value): a control change as the driver keeps it (v402)
     uint32_t controllerEvent;               // (self): the event that store posts; both 0 where the image takes none
     uint32_t sleep, putWord, getWord;       // the bus's primitives, each hooked with what it sends, byte for byte

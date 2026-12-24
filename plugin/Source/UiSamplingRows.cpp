@@ -90,16 +90,22 @@ void SamplingRows::show(bool rests) {
         switches_[i]->setEnabled(!rests && hasEffect(switchDefs_[i], sampling_));
         switches_[i]->setIndex(sampling_.get(switchDefs_[i].setting));
     }
+    bool moved = false;
     for (size_t i = 0; i < knobs_.size(); ++i) {
-        knobs_[i]->setEnabled(!rests && hasEffect(dialDefs_[i], sampling_));
-        knobs_[i]->showValue();   // Trigger Level's in decibels, once there is a ROM to read them from
+        Knob& knob = *knobs_[i];
+        const bool live = hasEffect(dialDefs_[i], sampling_), shown = live || !dialDefs_[i].hides;
+        moved = moved || shown != knob.isVisible();
+        knob.setVisible(shown);
+        knob.setEnabled(!rests && live);
+        knob.showValue();   // Trigger Level's in decibels, once there is a ROM to read them from
     }
+    if (moved) resized();
 }
 
 void SamplingRows::resized() {
     auto r = getLocalBounds();
     for (size_t i = knobs_.size(); i-- > 0;)
-        knobs_[i]->setBounds(r.removeFromRight(kKnobW).withHeight(Knob::heightFor(kDial)));
+        if (knobs_[i]->isVisible()) knobs_[i]->setBounds(r.removeFromRight(kKnobW).withHeight(Knob::heightFor(kDial)));
     for (Row& row : rows_) {
         auto at = r.removeFromTop(kRowH);
         r.removeFromTop(Look::gap);

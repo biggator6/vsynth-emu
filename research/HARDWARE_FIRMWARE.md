@@ -1560,6 +1560,52 @@ A first run in this session's worktree is not the record: the worktree had no `a
 the sections and plugintests that read the projects' waves, and winincludes.py, could not run there. verify.sh --full
 runs in the main checkout, which has both.
 
+### The sampler's pre-effects (2026-12-23, v724) {#sampler-pre-effects}
+
+**The ask.** "Start v724": research/VSYNTH_FEATURES_PLAN.md's step 1, item 4, on {#sampler}'s routing.
+
+**In the image.** PreEffect Type (parameter `0x4fe`: OFF, COMP+NS, LMT+NS, NS) and eleven values (`0x4ff` to `0x509`):
+Compressor Sustain, Attack, Tone, Level; Limiter Ratio, Threshold, Release, Tone, Level; Noise Suppressor Threshold,
+Release. The effects' programs always have the three at `0x230` to `0x2bb`, between the sampler's Pre Gain and the
+words handed back; the type is two words (`0x251`, `0x298`). The sampler's set-up (`0x894a76ac` to `0x894a7742`) gives
+the driver the type (`0x894d3ed0`), then eleven bytes (`0x894d3ee0`) in the driver's own order, Attack before Sustain
+and the limiter's Threshold, Release, Ratio, then posts event `0x100` (`0x894d3b70`), whose routine (`0x894d3bc0`)
+sends what changed.
+
+**In the port** nothing of the driver is written by hand: `XtFxControl` runs it. `XtPreEffect.h` has the order.
+
+**A fault of the XT's, not kept** (d-45). As LMT+NS is chosen the routine notes the Ratio wanted as sent (`0x894d3e02`)
+and sends every value but it, so on the XT the limiter keeps the ratio the chip had, 100:1 from power on, until Ratio is
+moved. The plugin asks with another ratio first, so the driver itself sends the one shown.
+
+**What they do**, on `XtFxChip`, a 1 kHz tone. Limiter at Threshold −36, fed 0 dB: 6.6 dB down at 1.5:1, 11.6 at 2:1, 17.0
+at 4:1, 22.1 at 100:1, so its curve isn't the plain one from the threshold; under about −24 dB it changes nothing. Its
+Release at 80 takes over a second to let go of a full-scale tone. Compressor at Sustain 64: 0 dB to −8.6, −12 to
+−16.6, −36 and under as they were. Noise suppressor at Threshold −20: −36 to −43, −48 to −67. Both Levels are decibels.
+
+**With Effects off** (d-46) the plugin's chip isn't run, and the pre-effects are its programs. The sampler then has a
+chip of its own, made the first time a take wants one, fed MAIN with MULTI in it and the input; what it plays is heard by
+nobody, and it runs only while the sampler listens.
+
+**On the page** the PRE-EFFECT card: Type, Limiter Ratio, and the type's own knobs, the others' not shown. To fit it Load
+on and the folder share a row, and Beat Unit is a knob.
+
+**Checks.** `xt_sampler` 0 different: 400 cases of drawn settings, the set-up's type and bytes against `XtPreEffect.h`'s.
+`xt_fx control`: 19 levels by what the manual says each setting does, 0 different; the unit against the reference chip on
+the same driver, 200 changes of all twelve, 692158 samples, whole states, 0 different. `VSynthEmuSamplingTest`
+617/617: each type and setting in the kept take, alike to 0.1 dB with Effects on and off, for the input and RESAMPL (output on MULTI and MAIN); a
+type chosen while armed; what is heard the same to the bit; no allocation. `VSynthEmuEditorTest`: each type's knobs shown
+and no other's, the cards within the page.
+
+**Plants**, all caught: `mutate_fx.py --control` 200 and `--vc2` 82, `mutate_sampler.py` 30, `mutate_panel.py` 84. Four
+were missed at first: the tests didn't record a patch whose output is MAIN, tell a take made anew from the one armed, or
+tell a knob hidden from one at rest, and the sampler's own chip was told twice to send. fxthreads.sh found no races.
+verify.sh clean (A/B 4/4 identical, plugintests bit-identical, sampling 617, editor 10038, auval 767 and 1333);
+winiter.py 512/512, winincludes.py 921/921.
+
+**Not checked.** Their sound against the XT's: there is no recording of it. The chip's core is JE-8086's, and the MFX
+programs run on it were held to captures; these were not.
+
 ### The sampler's metronome and count-in (2026-12-23, v723) {#sampler-metronome}
 
 **The ask.** "Start v723": research/VSYNTH_FEATURES_PLAN.md's step 1, item 3, on {#sampler}'s recorder.

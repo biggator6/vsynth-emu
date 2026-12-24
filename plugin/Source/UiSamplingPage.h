@@ -1,14 +1,15 @@
 #pragma once
 // D's SAMPLING page (v721; research/UI_DESIGN.md {#sampling-page}): the XT's SAMPLING screen.  The TAKE card: its
 // buttons, the line saying what it does or waits for, the time and the sound's two levels with LEVEL's mark; the
-// SETTINGS card: a switch a row (Input Source, Sampling Type, Trigger Mode, the OSC a kept wave loads on), the folder
-// it is kept in, and the knobs (Pre Gain, Trigger Level, Pre Trigger; v722); the METRONOME card (v723): Metro Type,
-// Count In, Beat and Level, on the plugin's tempo.  All of it the processor's PluginSampling,
+// SETTINGS card: a switch a row (Input Source, Sampling Type, Trigger Mode, the OSC a kept wave loads on with the folder
+// it is kept in), and the knobs (Pre Gain, Trigger Level, Pre Trigger; v722); the PRE-EFFECT card (v724): its Type, the
+// limiter's Ratio and the type's knobs; the METRONOME card (v723): Metro Type, Count In, Beat, its unit and Level, on
+// the plugin's tempo (the cards' tables: UiSamplingCards.cpp).  All of it the processor's PluginSampling,
 // read by refresh(), the editor's timer's; none of it a parameter.
 #include "PluginProcessor.h"
 #include "UiCard.h"
+#include "UiSamplingCards.h"
 #include "UiSamplingMeter.h"
-#include "UiSamplingRows.h"
 #include <array>
 #include <functional>
 #include <memory>
@@ -43,11 +44,12 @@ private:
     VSynthEmuProcessor& processor_;
     int osc_ = 0;
     juce::String refusal_;   // a folder that wouldn't do, until the next press
-    Card take_ { "TAKE" }, settings_ { "SETTINGS" }, metronome_ { "METRONOME" };
+    Card take_ { "TAKE" };
+    std::array<std::unique_ptr<Card>, kSamplingCards> cards_;
     std::array<juce::TextButton*, kButtons> buttons_ {};
     juce::Label line_, time_, folder_;
     SamplingMeter meter_;
-    std::array<SamplingRows*, 2> rows_ {};   // SETTINGS's and METRONOME's, their cards' bodies
+    std::array<SamplingRows*, kSamplingCards> rows_ {};   // the cards' bodies
     juce::TextButton choose_ { "Folder..." };
     std::unique_ptr<juce::FileChooser> chooser_;
 };

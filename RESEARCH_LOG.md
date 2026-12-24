@@ -5078,3 +5078,6 @@ Round-2 recordings.  First build-out after that: real-time granular port
 - "Start v723": the metronome and count-in ({#sampler-metronome}). rom.2's metronome ported with the recorder, 0
   different; its clicks and gains from the image. d-44, taken here: no Tempo of its own, OFF until chosen. verify.sh
   clean, committed and installed, not pushed.
+- "Start v724": the pre-effects ({#sampler-pre-effects}), run by rom.2's own driver; the chip equals the reference on
+  them. d-45 and d-46, taken here: the limiter takes the Ratio it shows, and with Effects off the sampler has a chip of
+  its own. verify.sh clean, committed and installed, not pushed.

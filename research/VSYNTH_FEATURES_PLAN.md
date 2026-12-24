@@ -53,7 +53,7 @@ that points at one: a place to start reading, not a routine read.
    meter with the trigger's mark. Check: each trigger's first frame against rom.2's on seeded input, 0 different.
 3. **The metronome and count-in.** Done, v723 (HARDWARE_FIRMWARE.md {#sampler-metronome}). The click's sound and timing from rom.2; heard, never recorded. Written as a part of
    its own, as step 5's Real Rec uses it.
-4. **The pre-effects.** The driver's loading of the programs, then the chip on them, held to the driver in the harness as the
+4. **The pre-effects.** Done, v724 (HARDWARE_FIRMWARE.md {#sampler-pre-effects}). The driver's loading of the programs, then the chip on them, held to the driver in the harness as the
    other effects are. There is no recording of the XT's pre-effects to hold the chip's result to.
 5. **The templates and the page.** Eight templates with rom.2's defaults, read from and saved to a project's
    `V-Synth Template.s00` by rom.2's own routines; the SAMPLING page's General, Pre-Effect and Metronome cards.
@@ -233,6 +233,11 @@ All decided by the user, 2026-12-23. Each says what was taken, then what wasn't.
   one tempo, so the click goes by the header's Tempo or the host's. Metro Type is OFF until chosen, where the XT's
   templates have REC, so nobody hears a click they didn't ask for; Count In begins at 1 measure, Beat at 4/4, Level at
   100. ALWAYS's clicks end when the take is made, so Preview is heard alone.
+- **d-45, the limiter's Ratio.** Taken while v724 was built, not asked. The XT forgets to send Ratio as LMT+NS is chosen,
+  so its limiter is at the last ratio sent (100:1 from power on) whatever the screen shows, until Ratio is moved. The
+  plugin sends the one it shows. Not taken: the XT's fault.
+- **d-46, the pre-effects with Effects off.** Taken while v724 was built, not asked. The sampler runs a chip of its own for
+  them, about an eighth of a core while the sampler is armed or records. Not taken: the card at rest with Effects off.
 
 ## Risks {#feat-risks}
 

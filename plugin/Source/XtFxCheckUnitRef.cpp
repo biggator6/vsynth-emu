@@ -45,12 +45,13 @@ struct FrameBlock {
 };
 } // namespace
 
-void unitAgainstReference(const char* rom, int randomEvents, uint32_t seed, const UnitWay& way) {
+void unitAgainstReference(const char* rom, int randomEvents, uint32_t seed, const UnitWay& way, const char* what,
+                          const BothEdits& edits) {
     auto ref = std::make_unique<Reference>();
     auto unit = std::make_unique<XtFxUnit>(rom, way.fx.image);
     auto block = std::make_unique<FrameBlock>(rom, way, seed);
     long samples = 0, different = 0, firstAt = -1, outs = 0, dir = 0, faults = 0;
-    std::string what;
+    std::string where;
     const auto sample = [&] {
         faults += block->next(samples) ? 0 : 1;
         float lr[2] = {};
@@ -65,7 +66,7 @@ void unitAgainstReference(const char* rom, int randomEvents, uint32_t seed, cons
         if (!d.empty()) {
             if (!different) {
                 firstAt = samples;
-                what = d;
+                where = d;
             }
             different++;
         }
@@ -80,21 +81,24 @@ void unitAgainstReference(const char* rom, int randomEvents, uint32_t seed, cons
     XtFxControl direct(rom, &bus, way.fx.image);                    // starts the reference: its start's waits run samples
     Editor ed(rom, unit->control(), seed + 2, way.fx);
     for (int i = 0; i < randomEvents; i++) {
-        const Edit e = ed.any();
-        apply(unit->control(), e);
-        apply(direct, e);
+        if (edits) edits(unit->control(), direct, ed.r);
+        else {
+            const Edit e = ed.any();
+            apply(unit->control(), e);
+            apply(direct, e);
+        }
         const int after = ed.r.below(4) ? ed.r.below(64) : ed.r.below(2048);
         for (int s = 0; s < after; s++) sample();
     }
     if (different && xtSwitch("XT_FX_FIRST"))
-        std::printf("  %s frame through the unit: first at sample %ld, %s\n", way.whose, firstAt, what.c_str());
+        std::printf("  %s %s through the unit: first at sample %ld, %s\n", way.whose, what, firstAt, where.c_str());
     if ((outs || dir || faults) && xtSwitch("XT_FX_FIRST"))
-        std::printf("  %s frame through the unit: %ld outputs apart, %ld with DIR out, %ld faults\n", way.whose, outs, dir,
-                    faults);
+        std::printf("  %s %s through the unit: %ld outputs apart, %ld with DIR out, %ld faults\n", way.whose, what, outs,
+                    dir, faults);
     const bool ran = unit->ok() && direct.ok();
-    if (!ran) std::printf("  %s frame through the unit: a fault: %s %s\n", way.whose, unit->control().error().c_str(),
-                          direct.error().c_str());
-    std::printf("%s frame through the unit against the reference: %ld samples, %ld different\n", way.whose, samples,
+    if (!ran) std::printf("  %s %s through the unit: a fault: %s %s\n", way.whose, what,
+                          unit->control().error().c_str(), direct.error().c_str());
+    std::printf("%s %s through the unit against the reference: %ld samples, %ld different\n", way.whose, what, samples,
                 different + outs + dir + faults + (ran ? 0 : 1));
 }
 } // namespace xtfxcheck

@@ -11,6 +11,7 @@
 #include "XtExtIn.h"
 #include "XtFxImage.h"
 #include "XtFxValueText.h"
+#include "XtPreEffect.h"
 #include <atomic>
 #include <cstdint>
 #include <deque>
@@ -26,10 +27,12 @@ class XtFxChip;
 class XtFxValueText;
 
 // What the chip is to hand the sampler back (v721; XtFxSampling.cpp): Sampling Type (0 stereo, 1 mix, 2 L, 3 R) and Pre
-// Gain, as the parameters 0x4f8 and 0x4fd read; and the source, RESAMPL or the plugin's one input as ANALOG (v722)
+// Gain, as the parameters 0x4f8 and 0x4fd read; and the source, RESAMPL or the plugin's one input as ANALOG (v722).
+// And the pre-effect (v724)
 struct XtFxSampling {
     int type = 0, preGain = 0;
     bool input = false;
+    XtPreEffect preEffect {};
     bool operator==(const XtFxSampling&) const = default;
 };
 
@@ -121,6 +124,7 @@ private:
     void requestSampling();   // the sampler's part of it (XtFxSampling.cpp, v721)
     void keepMain();          // the plugin's own, not the XT's: MAIN heard as before under RESAMPL (d-43)
     void setPreEffect();      // and its pre-effect, after the event
+    void sendPreEffect(const XtPreEffect& p);
     bool call(uint32_t fn, std::initializer_list<uint32_t> args = {}, uint32_t* result = nullptr);
     void send(unsigned blocks, bool patch);
     void hooks();
@@ -138,6 +142,7 @@ private:
     unsigned dirty_ = 0;
     bool patchWanted_ = false;
     std::optional<XtFxSampling> sampling_;   // v721
+    int8_t preEffectSent_ = 0;               // the pre-effect's type last asked of the driver (v724)
 
     // The control thread's side of the queue.
     uint32_t shadow_[2048] = {};

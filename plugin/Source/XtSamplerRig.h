@@ -4,7 +4,9 @@
 // take in sample memory, what it asks of the effect chip's routing kept, a case's draws, and the two sides compared.
 // XT_*_MAIN only.
 #include "XtFwMachine.h"
+#include "XtPreEffect.h"
 #include "XtSamplerLevels.h"
+#include <array>
 #include <cstdint>
 #include <cstdio>
 #include <initializer_list>
@@ -26,15 +28,17 @@ inline constexpr uint32_t kSizeOf = 0x8949ea30, kChunkOf = 0x8949ed70;  // [FW 0
 inline constexpr uint32_t kWords = 0x89cf76f8;                          // [FW 0x894db232] the words the audio task copies
 inline constexpr uint32_t kSource = 0x894af1e0, kType = 0x894af200;     // [FW 0x894a74b8] [FW 0x894a7820] the routing's
 inline constexpr uint32_t kGain = 0x894af290, kOn = 0x894af2b0;         // [FW 0x894a7824] [FW 0x894a7828]
-inline constexpr uint32_t kPreEffect = 0x894d3ed0;                      // [FW 0x894a7830]
+inline constexpr uint32_t kPreEffect = 0x894d3ed0;                      // [FW 0x894a7830] its type
+inline constexpr uint32_t kPreEffectBytes = 0x894d3ee0;                 // [FW 0x894a7834] and its values (v724)
 // [FW] What the recorder calls outside itself and its metronome: the parameter block's object, the monitors, the
-// events' posts, the pre-effect's parameters, and at a stop the take's size, loop, stereo flag and store
-inline constexpr uint32_t kOutside[] = { 0x894792e0, 0x894792f0, 0x89479bf0, 0x894da6d0, 0x894aee70, 0x894d3ee0,
-                                         0x894d3b70, 0x894a1770, 0x894a27c0, 0x894a1960, 0x894a2560, 0x894a3250,
+// events' posts, and at a stop the take's size, loop, stereo flag and store
+inline constexpr uint32_t kOutside[] = { 0x894792e0, 0x894792f0, 0x89479bf0, 0x894da6d0, 0x894aee70, 0x894d3b70,
+                                         0x894a1770, 0x894a27c0, 0x894a1960, 0x894a2560, 0x894a3250,
                                          0x894a11f0 };
 inline constexpr int kTypeId = 0x4f8, kSourceId = 0x4f9, kTriggerId = 0x4fa, kLevelId = 0x4fb, kPreId = 0x4fc;   // [FW]
 inline constexpr int kGainId = 0x4fd, kMetronomeId = 0x50a, kClickLevelId = 0x50b, kCountInId = 0x50c;           // [FW]
 inline constexpr int kBeatsId = 0x50e, kUnitId = 0x50f;                 // [FW]
+inline constexpr int kPreEffectId = 0x4fe;                              // [FW 0x894a7516] Type, the values after it
 inline constexpr long kTakeSamples = 0x100000;                          // more than any case records
 inline constexpr int kSaid = 20;
 
@@ -49,6 +53,7 @@ struct Fw {
     XtSamplerLevels levels;                         // the port's reading of the same image
     std::map<int, int> settings;                    // the screen's, by parameter ID; 0 for the rest
     std::map<uint32_t, int> asked;                  // the routing's calls and their value
+    std::array<uint8_t, kXtPreEffectValues> preEffectBytes {};   // the pre-effect's
     // `idle`: what else its check has no part in, doing nothing
     explicit Fw(const std::string& rom, std::initializer_list<uint32_t> idle = {}) : m(rom) {
         levels.load(rom);
@@ -61,6 +66,10 @@ struct Fw {
         });
         m.cpu.hook(kSizeOf, [](Sh4& c) { c.ret(static_cast<uint32_t>(kTakeSamples * 2)); });
         m.cpu.hook(kChunkOf, [](Sh4& c) { c.ret(xtfw::kSamp); });
+        m.cpu.hook(kPreEffectBytes, [this](Sh4& c) {
+            c.read(c.r[4], preEffectBytes.data(), preEffectBytes.size());
+            c.ret(0);
+        });
         for (const uint32_t a : { kSource, kType, kGain, kOn, kPreEffect })
             m.cpu.hook(a, [this, a](Sh4& c) {
                 asked[a] = static_cast<int8_t>(c.r[4]);

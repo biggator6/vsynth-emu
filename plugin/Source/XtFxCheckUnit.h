@@ -3,6 +3,7 @@
 // image's way as the check knows it, and the image's own truncation of the bus.  XT_FX_MAIN only.
 #ifdef XT_FX_MAIN
 #include "XtFxCheck.h"
+#include <functional>
 #include <numbers>
 
 namespace xtfxcheck {
@@ -31,25 +32,39 @@ struct Truncation {
     static constexpr int kWords = 256;
 };
 
+// What the unit's driver was asked for, and the sampler's routing where given (v724), sent and played until the chip
+// has it
+inline void sendAsked(XtFxUnit& u, const std::optional<XtFxSampling>& sampler = {}) {
+    XtFxControl& c = u.control();
+    if (sampler) c.sample(sampler);
+    c.update();
+    u.settle();
+}
+
 // A unit on an image with these parameters set by ID, sent and played until the chip has them (v400: what the input's
 // checks each start from)
 inline std::unique_ptr<XtFxUnit> settledUnit(const char* rom, const XtFxImage& image,
                                              const std::vector<std::pair<int, int>>& sets) {
     auto u = std::make_unique<XtFxUnit>(rom, image);
     for (const auto& [id, value] : sets) u->control().set(id, value);
-    u->control().update();
-    u->settle();
+    sendAsked(*u);
     return u;
+}
+
+// A frame of the outside input (int32 L then R) through the unit, a silent bus beside it (v724, handedBack's)
+inline void playInput(XtFxUnit& u, const int32_t* in) {
+    const float frame[8] = {};
+    float lr[2] = {};
+    u.pushInput(in, 1);
+    u.process(frame, lr, 1);
 }
 
 // The outside input `in` (int32 L then R a frame) through the unit a frame at a time, a silent bus beside it: the words
 // handed back for each frame, words 4 and 5
 inline std::vector<int32_t> handedBack(XtFxUnit& u, const std::vector<int32_t>& in) {
     std::vector<int32_t> back(in.size());
-    float frame[8] = {}, lr[2] = {};
     for (size_t i = 0; i + 1 < in.size(); i += 2) {
-        u.pushInput(&in[i], 1);
-        u.process(frame, lr, 1);
+        playInput(u, &in[i]);
         back[i] = u.returned()[0];
         back[i + 1] = u.returned()[1];
     }
@@ -58,6 +73,12 @@ inline std::vector<int32_t> handedBack(XtFxUnit& u, const std::vector<int32_t>& 
 
 void unitConversion(const char* rom, uint32_t seed, const UnitWay& way);   // XtFxCheckUnit.cpp
 void unitLevels(const char* rom, bool print, const UnitWay& way);
-void unitAgainstReference(const char* rom, int randomEvents, uint32_t seed, const UnitWay& way);   // XtFxCheckUnitRef.cpp
+// XtFxCheckUnitRef.cpp.  `edits`, where given, makes each event's change to the unit's driver and the reference's in the
+// place of the image's own (v724), and `what` is what its line calls the frame
+using BothEdits = std::function<void(XtFxControl& unit, XtFxControl& reference, Rng& r)>;
+void unitAgainstReference(const char* rom, int randomEvents, uint32_t seed, const UnitWay& way,
+                          const char* what = "frame", const BothEdits& edits = {});
+// XtFxCheckPreEffect.cpp (v724): the sampler's pre-effects, their levels and against the reference
+void preEffectsThroughUnit(const char* rom, int randomEvents, uint32_t seed);
 } // namespace xtfxcheck
 #endif

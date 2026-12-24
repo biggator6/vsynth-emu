@@ -5,7 +5,8 @@
 //   one-pole), from the take's first frame, to two 16-bit steps;
 // - the outs are to the bit a processor's that isn't recording, and no block allocates.
 // The same of the plugin's input as the source (v722), a level for a level, with the note playing beside it.
-// The rest is SamplingKeepTest.cpp's, SamplingTriggerTest.cpp's and SamplingMetronomeTest.cpp's.  Exit 0 if every check holds.
+// The rest is SamplingKeepTest.cpp's, SamplingTriggerTest.cpp's, SamplingMetronomeTest.cpp's and
+// SamplingPreEffectTest.cpp's.  Exit 0 if every check holds.
 #include "SamplingRig.h"
 #include "TestMain.h"
 #include <algorithm>
@@ -175,6 +176,7 @@ int run(const juce::File& rom, const juce::File& work) {
     samplingEnds(check, rom);
     samplingTriggers(check, rom, work);
     samplingClicks(check, rom, work);
+    samplingPreEffects(check, rom, work);
     for (const bool effects : { false, true })
         for (int type = 0; type < kTypes; ++type) {
             records(check, rom, work, { effects, type, type % 2 ? 18 : 0 });

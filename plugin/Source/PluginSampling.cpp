@@ -6,9 +6,7 @@
 #include "PluginProject.h"
 #include "XtEncoded.h"
 #include "XtFwWaveFile.h"
-#include "XtFxControl.h"
 #include <cmath>
-#include <optional>
 
 namespace {
 const char* const kFolderKey = "samplingFolder";
@@ -25,6 +23,20 @@ constexpr std::array<SettingDef, PluginSampling::kSettings> kSettingDefs { {
     { "samplingTrigger", { 0, 3, 0 } },
     { "samplingLevel", { 0, 127, 63 } },          // [MAN] -12 dB, the first template's (p. 104)
     { "samplingPreTrigger", { 0, 100, 0 } },      // [MAN] 0 to 1000 ms (p. 110)
+    // [FW] the ranges, 0x4fe to 0x509's descriptors; [MAN] p. 104: first the values of the templates Comp and Limiter,
+    // as the others' leave each doing nothing.  OFF, as the first template
+    { "samplingPreEffect", { 0, 3, 0 } },
+    { "samplingCompSustain", { 0, 127, 64 } },
+    { "samplingCompAttack", { 0, 127, 12 } },
+    { "samplingCompTone", { -50, 50, 0 } },
+    { "samplingCompLevel", { 0, 24, 0 } },
+    { "samplingLimitRatio", { 0, 3, 2 } },
+    { "samplingLimitThreshold", { -60, 0, -36 } },
+    { "samplingLimitRelease", { 0, 127, 80 } },
+    { "samplingLimitTone", { -50, 50, 0 } },
+    { "samplingLimitLevel", { 0, 24, 0 } },
+    { "samplingNoiseThreshold", { -60, 0, -60 } },
+    { "samplingNoiseRelease", { 0, 127, 0 } },
     { "samplingMetronome", { 0, 2, 0 } },         // OFF, the plugin's own (d-44): the XT's templates have REC
     { "samplingClickLevel", { 0, 127, 100 } },
     { "samplingCountIn", { 0, 2, 1 } },           // [MAN] 1MES, the first template's (p. 104)
@@ -32,9 +44,6 @@ constexpr std::array<SettingDef, PluginSampling::kSettings> kSettingDefs { {
     { "samplingBeatUnit", { 0, 4, 1 } },
 } };
 constexpr uint8_t kSequencerStart = 0xfa, kSequencerStop = 0xfc;   // MIDI's
-// Ticks of the control thread (10 ms) from the chip having the routing's words to its fades having played: 0.2 s of them
-// (xt_fx control's lead), and a tick over
-constexpr int kFadeTicks = 21;
 
 float timesOf(int dB) {
     return std::pow(10.0f, static_cast<float>(dB) / 20.0f);
@@ -76,17 +85,7 @@ PluginSampling::Phase PluginSampling::phase() {
     if (state == XtSampler::State::waiting) return Phase::waiting;
     if (state == XtSampler::State::countIn) return Phase::counting;
     if (state != XtSampler::State::ready) return Phase::recording;
-    return routed_.load() == wanted_.load().ask ? Phase::ready : Phase::arming;
-}
-
-void PluginSampling::want(bool routed, bool again) {
-    Wanted w = wanted_.load();
-    const auto type = static_cast<int8_t>(get(kType)), preGain = static_cast<int8_t>(get(kPreGain));
-    const Wanted asked { w.ask, type, preGain, routed, get(kSource) == kInput };
-    if (!again && (asked == w || (!routed && !w.on))) return;
-    w = asked;
-    ++w.ask;
-    wanted_.store(w);
+    return routed_.load() == wanted().ask ? Phase::ready : Phase::arming;
 }
 
 void PluginSampling::arm() {
@@ -142,9 +141,9 @@ void PluginSampling::set(Setting s, int value) {
     if (to == settings_[s] || started()) return;
     settings_[s] = to;
     keepSetting(def.key, juce::String(to));
-    if (s == kPreGain) {
-        sampler_.setGain(timesOf(to));
-        if (wanted_.load().on) want(true);
+    if (s == kPreGain) sampler_.setGain(timesOf(to));
+    if (s == kPreGain || (s >= kPreEffect && s < kMetronome)) {
+        if (wanted().on) want(true);
         return;
     }
     if (s == kClickLevel) {
@@ -243,27 +242,4 @@ void PluginSampling::transport(bool moving, bool rendering) {
     sampler_.setRendering(rendering);
     if (moving != moving_) sampler_.message(moving ? kSequencerStart : kSequencerStop);
     moving_ = moving;
-}
-
-// ── The effects' control thread ──────────────────────────────────────────────
-
-void PluginSampling::route(XtFxControl& c) {
-    const Wanted w = wanted_.load();
-    c.sample(w.on ? std::optional(XtFxSampling { w.type, w.preGain, w.input }) : std::nullopt);
-    settle(w.ask, c.pending() || !c.drained());
-}
-
-// The copy's own DC is taken out from the take's arming, so it is given the chip's time to settle in
-void PluginSampling::withoutChip() {
-    settle(wanted_.load().ask, false);
-}
-
-void PluginSampling::settle(uint32_t ask, bool busy) {
-    if (settling_ != ask || busy) {
-        settling_ = ask;
-        settled_ = 0;
-        return;
-    }
-    if (settled_ < kFadeTicks) ++settled_;
-    else routed_ = ask;
 }

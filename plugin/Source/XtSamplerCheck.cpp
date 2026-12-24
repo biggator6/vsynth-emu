@@ -1,7 +1,8 @@
 // xt_sampler (XT_SAMPLER_MAIN, v721): XtSampler against rom.2's own recorder in the interpreter.  Each case draws a
 // SAMPLING screen's settings and runs the firmware's set-up (0x894a7100) on them, its parameter reader hooked to answer
 // from the case, the wave store's getters for a take in sample memory; what it asks of the effect chip's routing is
-// kept and compared with what the plugin asks for RESAMPL and for its input (ANALOG).  Then block after block, as the
+// kept and compared with what the plugin asks for RESAMPL and for its input (ANALOG), and what it hands the pre-effects'
+// driver with XtPreEffect.h's bytes (v724).  Then block after block, as the
 // audio task does, the recorder (0x894a6e80) on random int32 words, quiet and loud and at the ends of the range, with
 // START (0x894a6a10), which a trigger's message and the count-in's end also call, and STOP (0x894a6ad0) at any block,
 // and (v722) MIDI messages into its handler (0x894a7e20), against the port's.  Each block compares the state, the
@@ -50,6 +51,9 @@ struct Case : SideBySide {
         fw.settings = { { kTypeId, s.type }, { kSourceId, input ? kAnalog : kResample },
                         { kTriggerId, static_cast<int>(s.trigger) }, { kLevelId, level }, { kPreId, s.preTrigger }, { kGainId, gain },
                         { kMetronomeId, s.countIn ? 1 : 0 }, { kCountInId, s.countIn } };
+        const XtPreEffect pre = preEffect();
+        for (size_t i = 0; i < pre.size(); ++i) fw.settings[kPreEffectId + static_cast<int>(i)] = pre[i];
+        fw.preEffectBytes = {};
         t.failed |= !fw.setUp();
         s.threshold = fw.levels.threshold(level);
         same("the threshold", fw.field(kThreshold), s.threshold);
@@ -67,8 +71,21 @@ struct Case : SideBySide {
         same("the routing's type", fw.asked[kType], s.type);
         same("the routing's gain", fw.asked[kGain], gain);
         same("the routing's switch", fw.asked[kOn], 1);
-        same("the pre-effect", fw.asked[kPreEffect], 0);
+        same("the pre-effect", fw.asked[kPreEffect], pre[0]);
+        const auto bytes = xtPreEffectBytes(pre);
+        for (size_t i = 0; i < bytes.size(); ++i) same("a pre-effect's byte", fw.preEffectBytes[i], bytes[i]);
         places();
+    }
+    // Its settings (v724), of draws of their own so the rest of the case is what it was
+    XtPreEffect preEffect() const {
+        static constexpr std::array<std::array<int, 2>, std::tuple_size_v<XtPreEffect>> kRanges {   // [MAN] pp. 110-111
+            { { 0, 3 }, { 0, 127 }, { 0, 127 }, { -50, 50 }, { 0, 24 }, { 0, 3 }, { -60, 0 }, { 0, 127 }, { -50, 50 },
+              { 0, 24 }, { -60, 0 }, { 0, 127 } }
+        };
+        Draws own { std::mt19937(static_cast<uint32_t>(n) + 1) };
+        XtPreEffect pre {};
+        for (size_t i = 0; i < pre.size(); ++i) pre[i] = static_cast<int8_t>(own.in(kRanges[i][0], kRanges[i][1]));
+        return pre;
     }
     void places() {
         same("the state", fw.field(kState), static_cast<long>(port.state()));

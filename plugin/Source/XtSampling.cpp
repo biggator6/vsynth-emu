@@ -156,11 +156,31 @@ void XtSampling::block(const int32_t* words) {
     show();
 }
 
+// The block's MAIN with MULTI's in it, the rest of the frame silent, and the input, through the sampler's own chip: its
+// words back are the take's, its outs heard by nobody
+void XtSampling::throughOwn(XtBusSink& own, const float* frame, const int32_t* added, const int32_t* outside) {
+    std::array<float, XtSampler::kFrames * kFrameWords> bus {};
+    std::array<float, XtSampler::kFrames * 2> outs {};
+    for (int i = 0; i < XtSampler::kFrames; ++i) {
+        const float* f = frame + kFrameWords * i;
+        float* to = bus.data() + kFrameWords * i;
+        for (int side = 0; side < 2; ++side) to[kMainAt + side] = f[kMainAt + side] + f[kMultiAt + side];
+    }
+    if (outside) own.pushInput(outside, XtSampler::kFrames);
+    if (added) own.pushMain(added, XtSampler::kFrames);
+    own.process(bus.data(), outs.data(), XtSampler::kFrames);
+    if (const int32_t* words = own.sampled()) block(words);
+}
+
 // The chip's law (xt_fx control's "the sampler's words through the unit"): MAIN's word, MULTI's with it, or the input's
 // as it came (v722), by Sampling Type, its DC taken out, at Pre Gain, held to the word's ends; DIR isn't recorded, as on
 // the XT.  Not the chip's two or three frames of delay, nor the last bits of its roundings
 void XtSampling::withoutChip(const float* frame, const int32_t* added, const int32_t* outside) {
     if (!listening()) return;
+    if (XtBusSink* own = own_.load(std::memory_order_acquire)) {
+        throughOwn(*own, frame, added, outside);
+        return;
+    }
     const float gain = gain_.load(std::memory_order_relaxed);
     std::array<int32_t, XtSampler::kFrames * XtSampler::kWords> words {};
     const int last = static_cast<int>(kTypeShares.size()) - 1;

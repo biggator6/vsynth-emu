@@ -762,6 +762,11 @@ xt_cosm's check out of XtCosm.cpp v675 (2026-12-07, on claude/v665-cleanup; the 
   (1196 planted, 0 missed, 0 errors) and vc2-mode fast-forwarded to v674 (09a5f34), the tree verify.sh passed at
   v674. The kit's hooks patched on the way, on the user's word: KWB-169 (lesson-checks, a moved line hit twice) and
   KWB-170 (code-shape, template-law, once-only: moved code cut into parts stands), workflow-bugs.md.
+The sampler's pre-effects v724 (2026-12-23, branch claude/sampling after v723; the user's "Start v724";
+  HARDWARE_FIRMWARE.md {#sampler-pre-effects}): the XT's compressor, limiter and noise suppressor on what the SAMPLING
+  page records, run by rom.2's own driver on the effect chip, with Effects on or off. OFF until chosen. The limiter
+  takes its Ratio as LMT+NS is chosen, which the XT's doesn't (d-45). Their sound has no recording of the XT's to go by.
+  Not pushed.
 The sampler's metronome and count-in v723 (2026-12-23, branch claude/sampling after v722; the user's "Start v723";
   HARDWARE_FIRMWARE.md {#sampler-metronome}): the XT's clicks, from the user's image, heard in the main output and in no
   take, silent when the host renders; Count In of 1 or 2 measures before a MANUAL take. On the plugin's one tempo, OFF

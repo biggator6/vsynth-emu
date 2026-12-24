@@ -3,6 +3,7 @@
 // {#sampler}): a take, its memory made and freed on the message thread, given to the audio thread to record into and
 // play back, and what it has done read back.  The audio thread holds one take at a time and says which it may still
 // touch, so a take let go of is freed only once it can't be read.  Nothing on the audio thread locks or allocates.
+#include "XtBus.h"
 #include "XtMetronome.h"
 #include "XtPreview.h"
 #include "XtSampler.h"
@@ -75,6 +76,9 @@ public:
     // or none, or the block of the plugin's input (`outside`, int32 L then R, or none: silence) where that is the take's
     // source, made into those words by the chip's law: Sampling Type, and Pre Gain as `gain` says
     void withoutChip(const float* frame, const int32_t* added, const int32_t* outside);
+    // A chip of the sampler's own (v724), routed for it, which the block goes through there instead, or none: what the
+    // pre-effects need with Effects off.  Any thread; it outlives the audio
+    void setChip(XtBusSink* own) { own_.store(own, std::memory_order_release); }
     void setGain(float times) { gain_.store(times, std::memory_order_relaxed); }   // any thread
     void setClickLevel(int level) { clickLevel_.store(level, std::memory_order_relaxed); }   // any thread
 
@@ -82,6 +86,7 @@ private:
     void ask(XtTake::Ask a);
     void sweep();
     void show();
+    void throughOwn(XtBusSink& own, const float* frame, const int32_t* added, const int32_t* outside);
     template <class Act>
     void moved(Act&& act);              // the held take's recorder moved by `act`, its metronome following
     std::vector<std::unique_ptr<XtTake>> takes_;   // the message thread's: the one given, last, and those not yet let go
@@ -90,6 +95,7 @@ private:
     XtTake* held_ = nullptr;                       // the audio thread's
     bool plays_ = false;                           // the preview player is on the held take
     bool rendering_ = false;                       // the audio thread's (v723)
+    std::atomic<XtBusSink*> own_ { nullptr };
     std::atomic<float> gain_ { 1.0f };
     std::atomic<int> clickLevel_ { 0 };
 };
