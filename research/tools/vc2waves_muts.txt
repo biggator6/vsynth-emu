@@ -200,3 +200,29 @@ files-paths-short|out.emplace_back(p, strnlen(p, kPathBytes));|out.emplace_back(
 files-stream-place|kDataMark + le32(e + kPlaceAt), size|kDataMark + 1 + le32(e + kPlaceAt), size|vc2bootfiles
 files-stream-named|return std::string_view(e, strnlen(e, kSizeAt)) == file;|return std::string_view(e, strnlen(e, kSizeAt)) != file;|vc2bootfiles
 files-index-past|      bank_(bankIn(disk.bytes(), disk.pastPartition())) {}|      bank_(bankIn(disk.bytes(), disk.pastPartition() + 0x4000000)) {}|vc2bootfiles
+lib-folder|Internal.vc2\\Wave";|Internal.vc2\\Waves";|vc2wavelibrary
+lib-number-zero|return number >= 1 &&|return number >= 2 &&|vc2wavelibrary
+lib-last-number|number <= Vc2WaveLibrary::kNumbers; }|number <= 59; }|vc2wavelibrary
+lib-room-links|return !f.second.link(); });|return f.second.link(); });|vc2wavelibrary
+lib-room-first|library.files() \| std::views::reverse,\n                                               [](const auto& f) { return !f.second.link(); });\n        return last == library.files().rend()|library.files(),\n                                               [](const auto& f) { return !f.second.link(); });\n        return last == library.files().end()|vc2wavelibrary
+lib-blame-none|    return number && library.at(*number) ? number : std::nullopt;|    return std::nullopt;|vc2wavelibrary
+lib-read-digits|put(*number, { e.name.substr(kDigits),|put(*number, { e.name.substr(kDigits + 1),|vc2wavelibrary
+lib-name-digits|.substr(0, kDigits) + f->rest|.substr(0, kDigits) + "_" + f->rest|vc2wavelibrary
+lib-empty-from|std::views::iota(1, kNumbers + 1)|std::views::iota(2, kNumbers + 1)|vc2wavelibrary
+lib-copy-moves|    return f && from != to && put(to, *f);|    return f && from != to && put(to, *f) && remove(from);|vc2wavelibrary
+lib-copy-over|    return f && from != to && put(to, *f);|    return f && from != to && !at(to) && put(to, *f);|vc2wavelibrary
+lib-move-stays|{ return copy(from, to) && remove(from); }|{ return copy(from, to); }|vc2wavelibrary
+lib-exchange-empty|    if (!at(to)) return move(from, to);\n|    if (!at(to)) return false;\n|vc2wavelibrary
+lib-exchange-one|    std::swap(files_[from], files_[to]);|    files_[to] = files_[from];|vc2wavelibrary
+lib-remove-none|{ return files_.erase(number) != 0; }|{ return own(number) && files_.erase(number) != 0; }|vc2wavelibrary
+lib-file-base|    if (!isWaveFolder(folder)) return base_.file(path, out);|    return base_.file(path, out);|vc2wavelibrary
+lib-folder-base|    if (!isWaveFolder(path)) return base_.folder(path, out);|    return base_.folder(path, out);|vc2wavelibrary
+lib-folder-size|static_cast<uint32_t>(f.bytes->size()) });|0 });|vc2wavelibrary
+lib-left-stays|        library.remove(*number);\n|        if (left.size() > 20) return false;\n|vc2wavelibrary
+lib-left-answer|left.push_back({ *number, library.fileName(*number), answer,|left.push_back({ *number, library.fileName(*number), {},|vc2wavelibrary
+boot-no-flash|    c.mapRam(0, kFlashBytes);\n||vc2waveboot
+boot-no-user|    { "the user waves", 0x89349ef0,|    { "the user waves", 0x89352fd0,|vc2waveboot
+boot-blame-room|    { 0x8934d2d0, Vc2WaveRefusal::At::room },\n||vc2waveboot
+boot-blame-file|    { 0x89349ef0, Vc2WaveRefusal::At::file },\n||vc2waveboot
+boot-answer-none|    if (answer) *answer = (int32_t)r0;\n||vc2waveboot
+kernel-last-none|    lastOpened = path;\n||vc2wavekernel

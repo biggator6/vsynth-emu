@@ -2,12 +2,12 @@
 #include "PluginVc2Play.h"
 #include "PluginParamIds.h"
 #include "Vc2ChordSettings.h"
-#include "Vc2WavesInUse.h"
 #include "XtEncoded.h"
 #include <algorithm>
 #include <chrono>
 #include <cmath>
 #include <thread>
+#include <utility>
 
 namespace {
 constexpr uint8_t kChannelFirst = 0x80, kSystemFirst = 0xf0, kClassBits = 0xf0;   // [FW] MIDI's status bytes
@@ -74,14 +74,15 @@ void PluginVc2Play::tick() {
     const PluginVc2Mics::Asked mic = mics_.asked();
     fx_.tick(fxOn_->load() >= 0.5f, { k.none ? nullptr : &k.work, k.stands.seq, k.gen, k.system, k.systemSeq,
                                       owned_ ? owned_->sixClocks() : 0, mic });
-    const Vc2LoadedWaves* waves = vc2Waves();
-    if (owned_ && !owned_->stuck() && (owned_->waves() != nullptr || waves == nullptr)) return;
-    made();
+    ownWaves_.begin();   // v810: the session's, or the process's; the part made again whenever they are others
+    PluginVc2Waves::Waves waves = ownWaves_.waves();
+    if (owned_ && !owned_->stuck() && (waves == nullptr || owned_->waves() == waves.get())) return;
+    made(std::move(waves));
 }
 
 // The part made again, the store given it before the audio thread has it; the last one goes once no block holds it
-void PluginVc2Play::made() {
-    auto next = std::make_unique<Vc2PartPlayer>(vc2Waves(), rate_, keeper_.hasSystem ? &keeper_.system : nullptr);
+void PluginVc2Play::made(PluginVc2Waves::Waves waves) {
+    auto next = std::make_unique<Vc2PartPlayer>(waves.get(), rate_, keeper_.hasSystem ? &keeper_.system : nullptr);
     next->patchGiven(keeper_.none ? nullptr : keeper_.work.data());
     next->patchSeq = keeper_.stands.seq;
     next->systemSeq = keeper_.systemSeq;
@@ -89,6 +90,7 @@ void PluginVc2Play::made() {
     live_.store(next.get());
     while (inUse_.load()) std::this_thread::sleep_for(std::chrono::milliseconds(1));
     owned_ = std::move(next);
+    partsWaves_ = std::move(waves);   // the last part's let go after it
     ++built_;
 }
 

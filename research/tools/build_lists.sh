@@ -43,7 +43,8 @@ VF=(XtFiles.cpp XtWaveFile.cpp $( [ -f XtDiskImage.cpp ] && echo XtDiskImage.cpp
     $( [ -f XtProjectEditClean.cpp ] && echo XtProjectEditClean.cpp XtProjectEditCleanCheck.cpp \
         XtProjectEditIdsCheck.cpp )
     $( [ -f XtProjectEditImport.cpp ] && echo XtProjectEditImport.cpp XtProjectImportWaveCheck.cpp \
-        XtImportTestWaves.cpp ))
+        XtImportTestWaves.cpp )
+    $( [ -f XtMadeWaves.cpp ] && echo XtMadeWaves.cpp ))
 # (v608: rom.2's project load, its check, the renamed projects it loads, and the kernel's answers it shares with rom.4;
 # v609: the load's comparison out of its check, and the librarian's edits, its save, their oracle and their check;
 # v610: Import Wave and its check; v612: the edits of several files at once, the oracle's and their check; v613:

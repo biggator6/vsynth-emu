@@ -118,6 +118,7 @@ bool Kernel::answers(uint32_t at) {
 void Kernel::open(Sh4& c) {
     const std::string path = text(c, c.r[4], kPathMost);
     if (c.r[5] != kReading) refused = "a write to " + path;
+    lastOpened = path;
     File f;
     const bool found = c.r[5] == kReading && files.file(path, f.bytes);
     keep(openFiles, c, found, std::move(f), kNone);

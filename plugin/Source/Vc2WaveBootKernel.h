@@ -45,6 +45,7 @@ struct Vc2WaveBoot::Kernel {
     std::map<uint32_t, Folder> folders;
     uint32_t nextMapped = kMappedFrom;
     std::string refused;   // a call the load refused, said when the stage ends
+    std::string lastOpened;   // v810: the path opened last, which a loader's refusal is about
 
     void open(Sh4& c);
     void close(Sh4& c);

@@ -81,6 +81,8 @@ long vc2WaveRecordsPart(Vc2Fw& fw, const Vc2Run& run);
 // The waves loaded by rom.4 itself (v503, Vc2WaveBootCheck.cpp): Vc2WaveBoot on `files`, what it left against them and
 // against rom.4's memory, the lookups, and the load again after every static initializer
 long vc2WaveBootPart(const std::string& rom4, const Vc2Run& run, const Vc2DiskBootFiles& files);
+// The library as files (v810, Vc2WaveLibraryCheck.cpp): imports, the four tools and the pool's room against rom.4's
+long vc2WaveLibraryPart(const std::string& rom4, const Vc2Run& run, const Vc2BootFiles& disk);
 // The port's lookups on `w`, what the load on `c` left, against rom.4's on `c` (Vc2WaveLookupCheck.cpp), each call an
 // outcome in `tally`; how many calls
 long vc2WaveLookups(Sh4& c, Vc2LoadedWaves& w, const Vc2Run& run, Vc2WavesTally& tally);

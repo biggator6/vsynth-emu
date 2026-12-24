@@ -20,8 +20,9 @@
 #include "Vc2SynthCheck.h"
 #include "Vc2Synth.h"
 #include "Vc2PatchFile.h"
-#include "Vc2WaveBoot.h"
+#include "Vc2WaveLibrary.h"
 #include "XtFiles.h"
+#include "XtImportTestWaves.h"
 #include <array>
 #include <vector>
 
@@ -103,6 +104,23 @@ bool diskOpened(const char* rom4, XtDiskImage& disk) {
     const std::string r = rom4;
     return disk.open(r.substr(0, r.find_last_of('/') + 1) + kDiskImage);
 }
+
+// v810, with XT_VC2SYNTH_OWN: a user's own waves in the factory's place, the made ones rom.4's loaders take, one after
+// another over every number, so whatever patch a part draws plays an imported wave
+bool loadOwnWaves(const std::string& rom4, const Vc2BootFiles& disk, Vc2LoadedWaves& w, std::string* why) {
+    std::vector<XtImportTestWave> made = xtMadeTestWaves();
+    std::erase_if(made, [](const XtImportTestWave& m) { return !m.loaded; });
+    Vc2WaveLibrary own;
+    for (int n = 1; n <= Vc2WaveLibrary::kNumbers; ++n) {
+        const XtImportTestWave& m = made[(size_t)n % made.size()];
+        own.put(n, { " " + *m.loaded + m.name.substr(m.name.rfind('.')), m.bytes });
+    }
+    std::vector<Vc2WaveLeftOut> left;
+    const bool ok = vc2LoadLibrary(rom4, disk, own, w, left, why);
+    std::printf("synth: %zu numbers of the user's own waves in the factory's place, %zu left out\n",
+                own.files().size(), left.size());
+    return ok;
+}
 } // namespace
 
 void vc2SynthWavesWritten(Sh4& c, const Vc2LoadedWaves& w, Vc2SynthPast& past) {
@@ -130,7 +148,8 @@ void vc2SynthWavesGiven(Vc2Synth& s, const Vc2LoadedWaves& w, Vc2SynthPast& past
 bool vc2SynthWavesBoth(const char* rom4, Vc2Fw& fw, Vc2Synth& s, Vc2LoadedWaves& w, Vc2SynthPast& past) {
     XtDiskImage disk;
     std::string why = "no disk image beside rom.4";
-    const bool loaded = diskOpened(rom4, disk) && vc2LoadWaves(rom4, Vc2DiskBootFiles(disk), w, &why);
+    const auto load = xtSwitch("XT_VC2SYNTH_OWN") != nullptr ? &loadOwnWaves : &vc2LoadWaves;
+    const bool loaded = diskOpened(rom4, disk) && load(rom4, Vc2DiskBootFiles(disk), w, &why);
     if (!loaded) {
         std::printf("xt_vc2synth: the waves: %s\n", why.c_str());
         return false;

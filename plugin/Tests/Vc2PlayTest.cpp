@@ -171,17 +171,23 @@ int run(const juce::File& rom, const juce::File& work) {
     vc2PlayClockChecks(check, work);                              // v714
     vc2PlayChordChecks(check, patches[kPatchesPlayed[0]], work);  // v808
     vc2PlayCarrierChecks(check, patches, work);                   // v800
+    vc2PlayWaveChecks(check, work);                               // v810
     return check.summary("loudest peak " + std::to_string(level));
 }
 
 } // namespace
 
 // The check, or with `time` after the image the timing mode (Vc2PlayTime.cpp), with `render` the render mode
-// (Vc2PlayRender.cpp)
+// (Vc2PlayRender.cpp), and with `waves` the session's waves' checks alone (v810, for their planted errors)
 int main(int argc, char** argv) {
     const auto chosen = [](const juce::File& rom, const juce::File& work, const juce::StringArray& rest) {
         if (rest[0] == "time") return vc2PlayTime(rom, work, rest);
-        return rest[0] == "render" ? vc2PlayRender(rom, work, rest) : run(rom, work);
+        if (rest[0] == "render") return vc2PlayRender(rom, work, rest);
+        if (rest[0] != "waves") return run(rom, work);
+        TestChecks check { "vc2play" };
+        vc2PlayImages(check, rom);
+        vc2PlayWaveChecks(check, work);
+        return check.summary();
     };
     return testMain(argc, argv, "vc2play", chosen);
 }

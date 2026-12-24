@@ -762,6 +762,13 @@ xt_cosm's check out of XtCosm.cpp v675 (2026-12-07, on claude/v665-cleanup; the 
   (1196 planted, 0 missed, 0 errors) and vc2-mode fast-forwarded to v674 (09a5f34), the tree verify.sh passed at
   v674. The kit's hooks patched on the way, on the user's word: KWB-169 (lesson-checks, a moved line hit twice) and
   KWB-170 (code-shape, template-law, once-only: moved code cut into parts stands), workflow-bugs.md.
+The VC-2's own waves, the library and the session's v810
+  A project's Wave folder as files: the factory's links and your own WAV, AIFF or .vpw at numbers 1 to 127, loaded by rom.4
+  itself, with its Copy, Move, Exchange and Delete.  A file rom.4 refuses is left out and named.  With the factory's waves in
+  there is room for about 32 seconds of stereo.  A session keeps where its waves are, a project saved has the files, and the
+  Keyboard patches play them; the page to import them on is v811.  An imported wave needs the OSC's Loop or Vari on: with
+  both off rom.4's player is silent.  HARDWARE_FIRMWARE.md {#vc2-own-waves}, {#vc2-session-waves}.  Not held to an XT.  Not pushed.
+
 The VC-2's CHORD MEMORY card v809
   The PLAY page has the XT's Multi Chord Memory: one key plays a chord of up to four notes, a chord for each of the twelve
   key names, the notes a Grid step apart in time.  Its Switch, Hold and Grid are host parameters.  Click a key's name,

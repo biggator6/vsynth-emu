@@ -1560,6 +1560,71 @@ A first run in this session's worktree is not the record: the worktree had no `a
 the sections and plugintests that read the projects' waves, and winincludes.py, could not run there. verify.sh --full
 runs in the main checkout, which has both.
 
+### The VC-2's own waves in a session, a project and the part (2026-12-24, v810) {#vc2-session-waves}
+
+`PluginVc2Waves`: a session starts on the factory's library, which the process loads once (Vc2WavesInUse.h). A wave imported, a
+tool used or a project's waves read gives it a library of its own, loaded by rom.4 again on its own thread (about 2 s); the
+part is made again on it, notes held end. One load at a time: a change while one runs is refused. A change with a wave rom.4
+refuses is undone and the reason kept to show.
+
+**Kept.** The session's state has a child `vc2Waves` with a row a number that isn't the factory's: the factory number it is a
+link to, or the file's name and path, or neither for one emptied. A wave not at its path when a session opens is said, its row
+kept and saved again. A project saved has the session's files in its Wave folder and no others; one saved from the factory's
+keeps the folder it was copied from. Session files hold paths, not the waves, as the V-Synth's do.
+
+**An imported wave under Vari Sw and Loop Sw both off is silent, and rom.4 makes it so.** An import comes out LITE with its
+loop record's switch on (`vplp`), which hands the choice to the OSC's Loop Sw. With that off the plain player (Vari off,
+`0x893c63c0`) gets mode 0, and its table's mode 0 goes straight to the end: it writes nothing. The factory's waves have the
+switch off and loop by their own modes, so they sound either way. rom.4's default patch has both off. Loop Sw or Vari Sw on
+plays it. Read in rom.4 and run on both sides below; not heard on an XT.
+
+**Checked.** xt_vc2synth with `XT_VC2SYNTH_OWN=1` (new, in fcheck): the whole part against rom.4 with made waves imported at
+every number in the factory's place (73 fit, 54 left out for room), 0 different, no read past the waves. VSynthEmuVc2PlayTest:
+a factory wave copied to 100 plays bit for bit as at 1; an imported 440 Hz sine plays 612 zero crossings in 0.7 s of the 613 its
+pitch gives, half as many an octave down, and nothing with both switches off. VSynthEmuArpPluginTest's vc2patch part: the
+session, the tools, a refused import, a missing wave, projects. Of its 15 planted errors 13 were caught at
+once; one hung its test instead of failing it and was planted another way, and one was missed until the display's
+check swapped the library under a wave already drawn. All 15 caught.
+
+### The VC-2's own waves: a library of files, loaded by rom.4 (2026-12-24, v810) {#vc2-own-waves}
+
+**The Import screen and the start-up load are the same loaders.** The screen's routine (`0x8934a280`: a folder's handle, the
+entry in it, the Wave Number) takes a file by its extension: `w02`, a link, by `0x89347f40`; `wav` by `0x89345d70`; `aif`
+(its first three letters) by `0x893486c0`; `vpw` by `0x893469c0`; any other gives -60. The walk of a project's Wave folder
+at start-up (`0x89349ef0`) calls the same four, by the number a file's name starts with (`0x89345b60`: three digits, then
+' ' or '_'), key 2999 + the number, a number already taken passed over. After an import the screen runs the start-up load
+of the samples again (`0x8934d2a0`, `0x8934d2d0`). It offers numbers to 128 (`0x8933fcb8`); the manual gives 127, which the
+plugin keeps to [MAN p. 34].
+
+**So the library is files** (`Vc2WaveLibrary`): each number's file, the factory's 58 links at 1 to 58 or the user's own. It is
+loaded by rom.4's whole load (`Vc2WaveBoot`, about 2.2 s) with that folder in the disk image's place. Nothing is ported by hand.
+
+**What rom.4 refuses.** Its .wav loader: -36 for a file cut short or empty, -38 for channels other than 1 or 2, -39 for what
+isn't PCM of 8, 16, 24 or 32 bits; the pool: -35 for no room, at the file or at the samples' load after it. The XT stops with
+its error there; the port leaves that file out (for the samples' load, the user's last), says so and loads again. A .wav
+refused before a chunk is made has a flag written through a null address (`0x8935558c`, to `0x1d`), which on the XT is flash and
+takes no write; the interpreter's machine now has RAM there.
+
+**The room.** The pool is 32 MB. With the factory's 58 waves in, 5.6 MB is free: about 32 s of stereo or a minute of mono at
+44.1 kHz. With none of them in, all of it is.
+
+**The menu's tools** take their keys the one they go to first: Copy `0x893526e0`, Move `0x89352950`, Exchange `0x89352bc0`,
+Delete `0x89352ec0`; the screen's handler is at `0x8948a560`. They work on links as on waves. -1 is no wave at the source
+("Src Not Exist"); -2 a wave at the destination, which the screen deletes on EXECUTE before it calls the tool again.
+Exchange with an empty number moves. Move leaves a record of nothing behind (`0x89353b40`), read as none.
+
+**Checked**: xt_vc2waves' fifth part. The factory's folder read and loaded again is the plain load's; 19 made files (WAV and
+AIFF of each kind the loaders read or refuse) imported by rom.4's own routine and by the library: the same 8 refused with the
+same answers, every number's name, set and four chunks the same; 72 drawn tools on both, compared after each 24; and more
+waves than fit. 0 different at three seeds. Its 59
+planted errors are caught, the last one (a file's size in the folder) once the folder's own list was compared with the
+disk image's: rom.4's load never reads the size.
+
+**Its preview** is rom.2's sample preview player at rom.4's addresses: the player `0x8997cbc0`, start `0x893588b0`, stop
+`0x89358bb0`, render `0x89358be0`. rom.4's audio task renders it at `0x89395b5e`, before the tones, and `0x89396300` adds it to
+MAIN's two words while the task's flag at +0x18 is up, as rom.2 does. So `XtPreview` serves both: xt_preview runs its cases
+on rom.4 with XT_PREVIEW_VC2=1, 0 different at seeds 2024 (2,561,015 values) and 7 (3,751,379). The page that uses it is v811's.
+
 ### The VC-2's chords in a project's system file (2026-12-24, v809) {#vc2-chord-file}
 
 **The file**, "VC-2 System.s00" (name at `0x89515f90`), 136 bytes, read by rom.4's `0x89344860`: a 16-byte header, its model "VC20"

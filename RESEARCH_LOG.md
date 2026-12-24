@@ -5063,7 +5063,7 @@ Round-2 recordings.  First build-out after that: real-time granular port
 - "Full verify, push": verify.sh --full on 57d7dbe clean, GitHub's master 78060e9..57d7dbe, Windows run 51136300170
   succeeded.
 
-### Session 50 (2026-12-23) — the VC-2's missing features begun; v800, v801, v802, v803, v804, v805, v806, v807, v808, v809
+### Session 50 (2026-12-23) — the VC-2's missing features begun; v800, v801, v802, v803, v804, v805, v806, v807, v808, v809, v810
 
 - The user: read the VC-2 plan, begin work, and say whether to fork. Recommended as it is, not forked: the VC-2 is already
   a plugin of its own from the shared source, and a fork would double every fix to the shell, the chip, the UI kit and
@@ -5088,7 +5088,7 @@ Round-2 recordings.  First build-out after that: real-time granular port
   SysEx map's table; rom.4's own reads, all different, showed it, and v347's note had the right one. Step 4 done.
   Open: VSynthEmuArpPluginTest's "the Switch off: the processor should play what XtSynth does" failed in two runs in a
   row under v807's plants, off by 0.098773 both times, with no mic setting in it, and in none of eight runs after. The
-  cause isn't known. That test's work folder is one for every copy, so two of it at once fail each other.
+  cause wasn't known till v810 (Session 50's step 6, below). That test's work folder is one for every copy, so two of it at once fail each other.
 - "Start step 5" (2026-12-24): v808 ({#vc2-chord-memory}), the Multi Chord Memory's player. rom.4 plays it with the V-Synth's
   arpeggio object, so the port is that one with a step of its own. Two readings made along the way were wrong (that the patch's
   arpeggio settings never reach it, that its pattern is empty) and a third came from the harness: rom.4 sets Motif to 5 itself.
@@ -5098,3 +5098,13 @@ Round-2 recordings.  First build-out after that: real-time granular port
   UiVc2ProjectCard.cpp falsely, taking a leftover copy for the repo's code ("plugin/Source/UiVc2ProjectCard.cpp:37-43 repeats
   build.nosync/tools/ab/src/plugin/Source/UiVc2MicCard.cpp:138-144"): the A/B's and the plants' own copies were removed, and
   it went through. The kit's scan should leave out a worktree's build.nosync.
+- "Start step 6" (2026-12-24): v810 ({#vc2-own-waves}, {#vc2-session-waves}), your own waves: the library as files loaded by
+  rom.4, a session's, a project's and the part's. An imported wave was silent in the first test, which looked like a fault of
+  the port's. The whole part run against rom.4 on imported waves came out 0 different, so it's rom.4's: with Loop Sw and Vari Sw
+  off its plain player writes nothing for a wave whose own loop switch is on, as every import's is. A half pitch chased at
+  the same time was the default patch's octave down.
+  VSynthEmuArpPluginTest's failure by 0.098773 (step 4's open question) came back in a plant run's clean pass and was found:
+  the test holds the processor to XtSynth, which has no effect chip, with the Effects on, their default since v687, so the
+  unit's own thread could start the chip mid-render on a busy machine. Held 3 s after prepareToPlay it failed every time;
+  with effectsOff, as every other such test has, it passed held the same (430/430). The test's fault, not the plugin's.
+  Two of its planted errors in v807's run (vc2mics-project-none-given, -unwritten) counted as caught by that failure.

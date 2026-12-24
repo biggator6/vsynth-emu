@@ -29,7 +29,7 @@ vse_add_test(VSynthEmuArpPluginTest Tests/ArpPluginTest.cpp Tests/MsmPluginTest.
              Tests/Vc2ParamPluginTest.cpp Tests/Vc2PatchPluginTest.cpp Tests/StartOffsetPluginTest.cpp Tests/TestMain.cpp
              Tests/Vc2PatchSaveTest.cpp Tests/Vc2CosmTypePluginTest.cpp   # a VC-2 patch's save, a COSM's types (v802)
              Tests/Vc2ProjectSaveTest.cpp Tests/Vc2ManageTest.cpp   # a VC-2 project's (v803), its patches managed (v804)
-             Tests/Vc2MicsTest.cpp Tests/Vc2ChordsTest.cpp   # the eight mic settings (v807), the chords (v809)
+             Tests/Vc2MicsTest.cpp Tests/Vc2ChordsTest.cpp Tests/Vc2WavesKeptTest.cpp   # mic settings, chords, waves (v807 on)
              Tests/ZoneSwitchTest.cpp Tests/TestNote.cpp Tests/ZoneProjectTest.cpp Tests/TestWave.cpp)
 # The editor, D (research/UI_DESIGN.md; v196): its layout, every control on its parameter, every press's route
 vse_add_test(VSynthEmuEditorTest Tests/EditorTest.cpp Tests/EditorRackTest.cpp Tests/EditorLowerTest.cpp
@@ -65,6 +65,7 @@ vse_add_test(VSynthEmuOutputTest Tests/OutputTest.cpp Tests/TestAllocations.cpp 
 vse_add_test(VSynthEmuVc2PlayTest Tests/Vc2PlayTest.cpp Tests/Vc2PlayRun.cpp Tests/Vc2PlayTime.cpp Tests/Vc2PlayView.cpp
              Tests/Vc2PlaySystem.cpp Tests/Vc2PlayFx.cpp Tests/Vc2PlayEdits.cpp Tests/Vc2PlayRender.cpp Tests/TestAllocations.cpp Tests/TestMain.cpp Tests/TestWave.cpp
              Tests/Vc2PlayTypes.cpp Tests/Vc2PlayCarrier.cpp Tests/Vc2PlayBuses.cpp Tests/Vc2PlayMic.cpp Tests/Vc2PlayChords.cpp
+             Tests/Vc2PlayWaves.cpp
              Tests/Vc2PlayClock.cpp)   # the host's clock (v714), on a patch rom.4's writer makes
 # A project's own files (v600 on): a link to a preset wave followed to the wave it names; the PATCH Init (v473); the
 # factory banks (v659)

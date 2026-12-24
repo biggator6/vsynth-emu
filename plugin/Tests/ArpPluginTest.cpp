@@ -169,6 +169,7 @@ void throughProcessor(TestChecks& check, const juce::File& rom, bool on) {
     p.setRomFile(rom);
     const Setting set[] = { { "oscType", 0 }, { "ampAttack", 0 }, { "ampRelease", 0 },
                             { "arpSwitch", on ? 1.0f : 0.0f }, { "arpGrid", 0 }, { "arpDuration", 25 } };
+    effectsOff(p);   // v810: against XtSynth, which has no chip; its unit could start mid-render on a busy machine
     for (const auto& [id, v] : set) setParam(p, id, v);
     const Heard h = play(p, 2.1);
     const std::vector<double> at = onsetsMs(h.rms, 1000.0 * kBlock / kRate);

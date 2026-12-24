@@ -30,9 +30,9 @@ std::vector<float> channelsMixed(const Vc2WaveShown& s) {
 }
 } // namespace
 
-Vc2PcmDisplay::Vc2PcmDisplay() : Vc2PcmDisplay(Source { vc2Waves, vc2WavesStatus }) {}
+Vc2PcmDisplay::Vc2PcmDisplay() : Vc2PcmDisplay(Source { vc2WavesShared, vc2WavesStatus }) {}
 
-Vc2PcmDisplay::Vc2PcmDisplay(Source source) : source_(source) {}
+Vc2PcmDisplay::Vc2PcmDisplay(Source source) : source_(std::move(source)) {}
 
 Vc2PcmDisplay::Words Vc2PcmDisplay::words(int number, const juce::String& text) {
     make(number);
@@ -52,8 +52,9 @@ const PluginWaveView* Vc2PcmDisplay::view(int number) {
 }
 
 juce::String Vc2PcmDisplay::state(int number) const {
-    const Vc2LoadedWaves* waves = source_.waves();
-    return juce::String(number) + "|" + (waves != nullptr ? juce::String("loaded") : juce::String(source_.status()));
+    const auto waves = source_.waves();
+    const juce::String loaded = waves == waves_ ? "as drawn" : "loaded";   // v810: others than the last drawn
+    return juce::String(number) + "|" + (waves != nullptr ? loaded : juce::String(source_.status()));
 }
 
 void Vc2PcmDisplay::paint(juce::Graphics& g, juce::Rectangle<int> area, int number, const juce::String& text,
@@ -66,7 +67,7 @@ void Vc2PcmDisplay::paint(juce::Graphics& g, juce::Rectangle<int> area, int numb
 }
 
 void Vc2PcmDisplay::make(int number) {
-    const Vc2LoadedWaves* waves = source_.waves();
+    const auto waves = source_.waves();
     if (number == number_ && waves == waves_) return;
     number_ = number;
     waves_ = waves;

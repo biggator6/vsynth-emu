@@ -159,7 +159,7 @@ void displayChecks(TestChecks& check, const std::string& name, uint16_t number, 
     const Vc2PcmDisplay::Words band = shown.words(backing, juce::String(backing));
     check(band.note.contains("BACKING") && shown.view(backing) == nullptr,
           "the BACKING wave should say why it has no picture: \"" + band.note.toStdString() + "\"");
-    Vc2PcmDisplay unloaded(Vc2PcmDisplay::Source { [] { return static_cast<const Vc2LoadedWaves*>(nullptr); },
+    Vc2PcmDisplay unloaded(Vc2PcmDisplay::Source { [] { return std::shared_ptr<const Vc2LoadedWaves>(); },
                                                    [] { return std::string(kNotTaken); } });
     const Vc2PcmDisplay::Words waiting = unloaded.words(number, juce::String(number));
     check(waiting.note.contains(kNotTaken) && unloaded.view(number) == nullptr,
@@ -169,6 +169,17 @@ void displayChecks(TestChecks& check, const std::string& name, uint16_t number, 
     const long drawn = paintedRed(shown, number), blank = paintedRed(unloaded, number);
     check(drawn > 0 && blank == 0, "the picture should be painted in the OSC's colour, and none with no library: "
                                        + std::to_string(drawn) + " and " + std::to_string(blank) + " pixels");
+}
+
+// v810: a session's library taking another's place under a wave drawn, which is to be drawn again
+void changedChecks(TestChecks& check, uint16_t number) {
+    std::shared_ptr<const Vc2LoadedWaves> waves = vc2WavesShared();
+    Vc2PcmDisplay shown(Vc2PcmDisplay::Source { [&waves] { return waves; }, [] { return std::string(kNotTaken); } });
+    const bool had = shown.view(number) != nullptr;
+    const juce::String drawn = shown.state(number);
+    waves = std::make_shared<const Vc2LoadedWaves>();
+    check(had && shown.state(number) != drawn, "another library loaded should have the wave drawn again");
+    check(shown.view(number) == nullptr, "and drawn from it: none at this number");
 }
 } // namespace
 
@@ -204,4 +215,5 @@ void wavesShown(TestChecks& check, const juce::File& rom) {
                 "unlike, %ld with a last part block; %ld BACKING undrawn\n",
                 t.names, links.size(), t.none, t.pictures, t.frames, t.unlike, t.partBlocks, t.undrawn);
     if (!links.empty()) displayChecks(check, links.begin()->second.name, links.begin()->first, t.backing);
+    if (!links.empty()) changedChecks(check, links.begin()->first);
 }

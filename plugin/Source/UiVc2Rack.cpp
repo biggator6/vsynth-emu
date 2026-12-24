@@ -7,6 +7,7 @@
 #include "UiVc2Kinds.h"
 #include "UiVc2PcmDisplay.h"
 #include "UiVc2Text.h"
+#include "Vc2WavesInUse.h"
 #include <cmath>
 #include <memory>
 
@@ -157,7 +158,9 @@ OscPanel::Model oscModel(VSynthEmuProcessor& p, int zone) {
     m.loads = false;
     auto& s = p.apvts;
     m.analog = [&s, zone](int osc) { return analogOf(s, zone, osc); };
-    const auto pcm = std::make_shared<Vc2PcmDisplay>();   // the panel's own: made again only when its wave moves
+    // The panel's own: made again only when its wave moves; v810 out of the session's library
+    const auto pcm = std::make_shared<Vc2PcmDisplay>(
+        Vc2PcmDisplay::Source { [&p] { return p.vc2Play().ownWaves().waves(); }, vc2WavesStatus });
     m.draw = [&s, zone, pcm](juce::Graphics& g, const OscPanel::Drawing& d) { paintVc2Display(s, zone, *pcm, g, d); };
     m.drawnFrom = [&s, zone, pcm](int osc) { return pcm->state(zoneOscValue(s, zone, osc, kWaveRow)); };
     return m;

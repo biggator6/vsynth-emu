@@ -7,16 +7,19 @@
 #include "PluginWaveView.h"
 #include "Vc2WaveShown.h"
 #include <juce_gui_basics/juce_gui_basics.h>
+#include <functional>
 #include <memory>
+#include <optional>
 #include <string>
 
 class Vc2PcmDisplay {
 public:
     static constexpr uint8_t kKey = 60, kVelocity = 127;
-    // Where the loaded waves and their load's state come from: the process's (vc2Waves(), vc2WavesStatus()), or a check's
+    // Where the loaded waves and their load's state come from: the process's (vc2Waves(), vc2WavesStatus()), from v810 a
+    // session's (PluginVc2Waves), or a check's
     struct Source {
-        const Vc2LoadedWaves* (*waves)();
-        std::string (*status)();
+        std::function<std::shared_ptr<const Vc2LoadedWaves>()> waves;
+        std::function<std::string()> status;
     };
     Vc2PcmDisplay();
     explicit Vc2PcmDisplay(Source source);
@@ -35,7 +38,7 @@ public:
 private:
     Source source_;
     std::optional<int> number_;   // none till the first draw
-    const Vc2LoadedWaves* waves_ = nullptr;
+    std::shared_ptr<const Vc2LoadedWaves> waves_;   // held, so others are never taken for them
     std::optional<Vc2WaveShown> shown_;
     std::unique_ptr<PluginWaveView> view_;
     void make(int number);

@@ -36,6 +36,7 @@ sectionKey() {
 }
 part() {   # part <binary> <command>: the next section, from the store or run in the background
   local f k
+  [ -f "$X/$1" ] || { echo "fcheck: no binary $1, so its key would not move with it"; exit 2; }   # v810
   f="$P/$(printf %03d $n)"
   n=$((n+1))
   k=$(sectionKey "$1" "$2" | shasum | cut -c1-24)
@@ -106,6 +107,11 @@ FILES=("$REPO"/analysis/projects/*/Wave/*.wav "$REPO"/analysis/projects/*.prj/Pa
 [ -x "$X/xt_midi" ] && part xt_midi 'echo "== xt_midi"; "$X/xt_midi" "$ROM" 200 2024'
 # The WAVE page's PREVIEW against rom.2's own sample preview: its start, render and the block's mix (v696)
 [ -x "$X/xt_preview" ] && part xt_preview 'echo "== xt_preview"; "$X/xt_preview" "$ROM" 400 2024'
+# and against rom.4's, the same player at its own addresses (v810)
+if [ -x "$X/xt_preview" ] && [ -f "$ROM4" ]; then
+  FILES=("$ROM4")
+  part xt_preview 'echo "== xt_preview, rom.4"; XT_PREVIEW_VC2=1 "$X/xt_preview" "$ROM4" 400 2024'
+fi
 # rom.4's parameter tables against rom.4's own routines (v199): on rom.4, whose bytes the section's key reads
 if [ -x "$X/xt_vc2params" ] && [ -f "$ROM4" ]; then
   FILES=("$ROM4")
@@ -220,6 +226,9 @@ fi
 if [ -x "$X/xt_vc2synth" ] && [ -f "$ROM4" ]; then
   FILES=("$ROM4")
   part xt_vc2synth 'echo "== xt_vc2synth"; "$X/xt_vc2synth" "$ROM4" 1 2024 | grep -v "^  "'
+  # v810: and with imported waves at every number, which rom.4's players must play as the port's do
+  part xt_vc2synth 'echo "== xt_vc2synth, own waves"
+    XT_VC2SYNTH_OWN=1 "$X/xt_vc2synth" "$ROM4" 1 2024 | grep -v "^  "'
 fi
 # rom.4's patch store and its .p02 reader against rom.4's own routines (v450): on rom.4 and the disk image's patches
 if [ -x "$X/xt_vc2patch" ] && [ -f "$ROM4" ]; then

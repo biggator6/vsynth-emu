@@ -6,6 +6,7 @@
 #include "PluginVc2Params.h"
 #include "PluginVc2Save.h"
 #include "Vc2ChordSettings.h"
+#include "XtFiles.h"
 #include <cmath>
 
 namespace {
@@ -18,6 +19,9 @@ bool saveVc2Project(VSynthEmuProcessor& p, const juce::File& patch, const juce::
     const ModePatches& kind = modePatches(PluginMode::vc2);
     std::vector<uint8_t> bytes;   // asked first: no folder is begun that can't be finished
     if (!vc2PatchFileOf(p, name, bytes, why)) return false;
+    const PluginVc2Waves& waves = p.vc2Play().ownWaves();   // v810
+    const PluginVc2Waves::Now w = waves.now();
+    if (w.loading) return xtfile::fail(why, "the VC-2's waves aren't loaded yet");
     const bool browsed = patch.existsAsFile();
     juce::File own = browsed ? projectOf(patch, kind.extension).project : juce::File();
     if (!browsed || !own.getChildFile("Wave").isDirectory()) {   // from no project: the factory's links and system files
@@ -29,6 +33,8 @@ bool saveVc2Project(VSynthEmuProcessor& p, const juce::File& patch, const juce::
     if (!p.vc2Play().mics().writeProject(dest, why)) return false;   // v807
     const long grid = std::lround(p.apvts.getRawParameterValue(vc2HostParamId(kVc2ChordGrid, 0, 0))->load());
     if (!p.vc2Play().chords().writeProject(dest, static_cast<int>(grid), why)) return false;   // v809
+    if (!waves.writeProject(dest, why)) return false;   // v810
+    if (w.own) report.waves = static_cast<int>(w.library.files().size());
     const juce::File patches = dest.getChildFile("Patch");
     report.patch = browsed ? patches.getChildFile(patch.getFileName()) : nextSlotFile(patches, name, kind.extension);
     if (!browsed) report.patches = 1;

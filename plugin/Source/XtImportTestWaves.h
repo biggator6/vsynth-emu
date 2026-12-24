@@ -4,7 +4,7 @@
 // formats, a file cut short, an empty one), AIFFs of the same kinds, a file of another extension; then the files found:
 // at the top of each project beside the ROM (the user's raw WAVs), the first few in its Wave folder (XT waves), and the
 // first few .vpw waves of each V-Synth project among the Roland software beside analysis/ (<repo>/Vsynth_Software).
-#ifdef XT_FILES_MAIN
+#if defined(XT_FILES_MAIN) || defined(XT_VC2WAVES_MAIN) || defined(XT_VC2SYNTH_MAIN)
 #include <cstdint>
 #include <memory>
 #include <optional>
@@ -21,6 +21,8 @@ struct XtImportTestWave {
     std::optional<std::string> loaded;
     bool made = false;   // made by the check, not found
 };
-// The files the check makes, then those found beside the ROM's projects, in their names' order
+// The files the checks make (XtMadeWaves.cpp)
+std::vector<XtImportTestWave> xtMadeTestWaves();
+// They, then those found beside the ROM's projects, in their names' order
 std::vector<XtImportTestWave> xtImportTestWaves(const std::string& rom);
 #endif

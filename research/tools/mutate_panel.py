@@ -206,6 +206,7 @@ ENV={
  'midi':{'_bin':'VSynthEmuMidiTest'},   # the plugin's MIDI ahead of the firmware's: its edits of the patch (v462)
  'output':{'_bin':'VSynthEmuOutputTest'},   # the file played with no image: every sample a number, nothing allocated (v665)
  'vc2play':{'_bin':'VSynthEmuVc2PlayTest'},   # the VC-2 mode's audio against the part driven directly (v455)
+ 'vc2waves':{'_bin':'VSynthEmuVc2PlayTest','_args':'waves'},   # its checks of a session's own waves alone (v810)
  'patch':{'TEST_PATCH_APPLY':'1'},
  'solo-own':{'TEST_PLAYBACK':'3','TEST_NOTE2':'64,30000','_preset':'270','_term':'8','_mode':'auto'},   # encoded again on its own events: a terminator too short to reach its last event
  'stored':{'TEST_NOTE2':'64,30000','_file':'analysis/projects/Emu_test.prj/Wave/376 Synth014.wav','_mode':'auto'},
@@ -239,10 +240,11 @@ def run(kind):
         if '_term' in e:                 # its stream's terminator that long (vpdt_term.py)
             t=e.pop('_term'); g=f[:-4]+'_term'+t+'.vpw'
             subprocess.run([sys.executable,REPO+'/research/tools/vpdt_term.py',f,g,t],capture_output=True); f=g
-    test=e.pop('_bin',None)   # a test binary of its own, given only the ROM
+    test=e.pop('_bin',None)   # a test binary of its own, given only the ROM and its part's name
+    args=e.pop('_args','').split()
     env=dict(os.environ, TEST_STOP_AT_FIRST='1')   # v660: a caught plant ends at its first failure, said last
     env.update(e)
-    cmd=[program(test),ROM] if test else [program('VSynthEmuTest'),ROM,f,'60',m]
+    cmd=[program(test),ROM]+args if test else [program('VSynthEmuTest'),ROM,f,'60',m]
     return subprocess.run(cmd,capture_output=True,text=True,env=env,timeout=300)
 missed=0
 # ENV and MUTS are above; a build first, so the first error's time isn't the source's own.

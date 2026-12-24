@@ -23,6 +23,7 @@
 #include "Vc2WavePool.h"
 #include "Vc2WaveSets.h"
 #include <memory>
+#include <optional>
 #include <string>
 
 // What rom.4's loaders leave, as the port's objects: the store's words, the sets, and the pool with its records, chunks
@@ -38,6 +39,16 @@ struct Vc2LoadedWaves : public Vc2WaveMemory {
     }
 };
 
+// v810: what a load that failed failed at: a file of the Wave folder its loader refuses (`path`, as rom.4 opened it),
+// the room its waves and the samples need in the pool, or the load itself; and the answer, none when the routine
+// faulted
+struct Vc2WaveRefusal {
+    enum class At { load, file, room };
+    At at = At::load;
+    std::optional<int32_t> answer;
+    std::string path;
+};
+
 class Vc2WaveBoot {
 public:
     // rom.4's machine: its image at `rom4`, the heap and the kernel's answers from `files`, which must outlive this
@@ -51,6 +62,8 @@ public:
     bool initialize(std::string* why);
     // The stages: false, said, when one faults, runs past its steps or gives what the boot doesn't go on from
     bool load(std::string* why);
+    // v810: what the last load() that gave false failed at
+    const Vc2WaveRefusal& refusal() const { return refusal_; }
     // What the loaders left, by rom.4's addresses
     void take(Vc2LoadedWaves& out);
     // rom.4's machine after the load, for rom.4's own lookups on the same memory (xt_vc2waves)
@@ -65,6 +78,7 @@ private:
     const std::string rom4_;
     std::unique_ptr<Sh4> cpu_;
     std::unique_ptr<Kernel> kernel_;
+    Vc2WaveRefusal refusal_;
 };
 
 // The whole load: rom.4 at `rom4` on `files`, its waves taken into `out`; false, said, when it fails

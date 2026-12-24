@@ -278,6 +278,7 @@ VC2PORTS=(
     "vc2waveboot|Vc2WaveBoot.cpp|XT_VC2WAVES_MAIN|vc2waves_obj|VC2WAVES"
     "vc2wavekernel|Vc2WaveBootKernel.cpp|XT_VC2WAVES_MAIN|vc2waves_obj|VC2WAVES"
     "vc2bootfiles|Vc2BootFiles.cpp|XT_VC2WAVES_MAIN|vc2waves_obj|VC2WAVES"
+    "vc2wavelibrary|Vc2WaveLibrary.cpp|XT_VC2WAVES_MAIN|vc2waves_obj|VC2WAVES"
 )
 
 # vc2Port <port>: mutate.sh's IMAGE, ARGS and F for the port, and its check's other files kept (harnessParts); a port

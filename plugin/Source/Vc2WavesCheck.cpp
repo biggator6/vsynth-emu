@@ -144,7 +144,7 @@ int main(int argc, char** argv) {
     const std::vector<uint8_t>& index = files.index();
     if (index.empty()) std::printf("xt_vc2waves: no disk image beside rom.4, or no VC-2 index in it\n");
     long different = vc2WaveIndexPart(fw, *run, index) + vc2WavePoolPart(fw, *run) + vc2WaveRecordsPart(fw, *run);
-    if (!index.empty()) different += vc2WaveBootPart(rom, *run, files);
+    if (!index.empty()) different += vc2WaveBootPart(rom, *run, files) + vc2WaveLibraryPart(rom, *run, files);
     std::printf("xt_vc2waves: %ld different\n", different);
     return different || index.empty() ? 1 : 0;
 }

@@ -7,25 +7,33 @@
 // it plays and, while it plays, its place.  Now and then a stop between blocks (0x894a58d0, the screen's second press),
 // and after an end a start again on the same wave, the screen's update having turned state 7 back to 1 (0x8943e300).
 // xt_preview <rom> [cases] [seed]; XT_PREVIEW_FIRST=1 says where the first case to differ does, XT_PREVIEW_STOP=1
-// stops there.
+// stops there.  v810: XT_PREVIEW_VC2=1 and rom.4 for <rom> hold it to the VC-2's instead, the same player and the same
+// mix at rom.4's own addresses.
 #ifdef XT_PREVIEW_MAIN
 #include "XtFwMachine.h"
 #include "XtHarnessRun.h"
 #include "XtPreview.h"
+#include "XtSwitches.h"
 #include <cstdio>
 #include <iterator>
 #include <random>
 #include <vector>
 
 namespace {
-constexpr uint32_t kPlayer = 0x89ce8e84;                              // [FW 0x8943e0ce] the preview player object
-constexpr uint32_t kStart = 0x894a55d0, kStop = 0x894a58d0;          // [FW 0x8943e0d2] [FW 0x8943dd72]
-constexpr uint32_t kRender = 0x894a5900, kMix = 0x894db3e0;          // [FW 0x894dab54] the audio task's two
-constexpr uint32_t kTask = 0x89cf7e78;                               // [FW 0x894da73e] the audio task's flags
-constexpr uint32_t kBuffer = 0x89cf78f8, kBlock = 0x89cf7a78;        // [FW 0x894dab52] [FW 0x894db2ce]
-constexpr uint32_t kDmaIndex = 0x89cf76e8, kListener = 0x89ceb8f0;   // [FW 0x894db60e] [FW 0x894a5fce]
-constexpr uint32_t kStereoOf = 0x8949e740, kFramesOf = 0x8949e790;   // [FW 0x894a55ec] [FW 0x894a55f4]
-constexpr uint32_t kChunkOf = 0x8949ed70, kByteOf = 0x8949e800;      // [FW 0x894a55fe] [FW 0x894a5606]
+// Where a firmware keeps its preview: the player object, its start and stop, the audio task's render and mix, the task's
+// flags, the preview's buffer, the bus's block, the DMA's index, who listens to the player, and the store's four getters
+struct Addresses {
+    uint32_t player, start, stop, render, mix, task, buffer, block, dmaIndex, listener;
+    uint32_t stereoOf, framesOf, chunkOf, byteOf;
+};
+// [FW] each from where rom.2 reads it: 0x8943e0ce, 0x8943e0d2, 0x8943dd72, 0x894dab54 (the task's two), 0x894da73e,
+// 0x894dab52, 0x894db2ce, 0x894db60e, 0x894a5fce; the getters the start's, 0x894a55ec, …f4, …fe, 0x894a5606
+constexpr Addresses kRom2 { 0x89ce8e84, 0x894a55d0, 0x894a58d0, 0x894a5900, 0x894db3e0, 0x89cf7e78, 0x89cf78f8,
+                            0x89cf7a78, 0x89cf76e8, 0x89ceb8f0, 0x8949e740, 0x8949e790, 0x8949ed70, 0x8949e800 };
+// [FW] v810: and rom.4: its wave screens' 0x8948211c and 0x89482120, 0x8947f2e8, the audio task's 0x89395b5e to
+// 0x89395b74 and 0x89396310 to 0x8939637e, the update's 0x89359340, the start's 0x893588cc to 0x893588e6
+constexpr Addresses kRom4 { 0x8997cbc0, 0x893588b0, 0x89358bb0, 0x89358be0, 0x89396300, 0x8998a480, 0x89989f00,
+                            0x8998a080, 0x89989cf0, 0x8997f62c, 0x893519c0, 0x89351a10, 0x89351ff0, 0x89351a80 };
 constexpr uint32_t kMixArg = 0x8C0F4000;                             // the mix's r4, read only by a flag left down
 constexpr uint32_t kState = 0x18, kWaveId = 0x1c, kPlace = 0x40, kWay = 0x44, kMode = 0x4c;   // [FW] the player's
 constexpr uint32_t kFlag = 0x18;                                     // [FW 0x894da740] the preview's, of the task's
@@ -88,28 +96,29 @@ std::pair<long, long> drawSpan(Draws& d, const Wave& w) {
 
 struct Fw {
     xtfw::Machine m;
+    const Addresses& at;
     const Wave* wave = nullptr;
-    explicit Fw(const std::string& rom) : m(rom) {
-        m.cpu.hook(kStereoOf, [this](Sh4& c) { c.ret(wave && wave->channels == 2 ? 1 : 0); });
-        m.cpu.hook(kFramesOf, [this](Sh4& c) { c.ret(wave ? (uint32_t)wave->frames : 0); });
-        m.cpu.hook(kChunkOf, [](Sh4& c) { c.ret(xtfw::kSamp); });
-        m.cpu.hook(kByteOf, [](Sh4& c) { c.ret(0); });
+    Fw(const std::string& rom, const Addresses& a) : m(rom), at(a) {
+        m.cpu.hook(at.stereoOf, [this](Sh4& c) { c.ret(wave && wave->channels == 2 ? 1 : 0); });
+        m.cpu.hook(at.framesOf, [this](Sh4& c) { c.ret(wave ? (uint32_t)wave->frames : 0); });
+        m.cpu.hook(at.chunkOf, [](Sh4& c) { c.ret(xtfw::kSamp); });
+        m.cpu.hook(at.byteOf, [](Sh4& c) { c.ret(0); });
     }
     bool call(uint32_t addr, std::initializer_list<uint32_t> args, uint32_t* r0 = nullptr) {
         return m.cpu.call(addr, args, xtfw::kStack, r0);
     }
-    uint32_t player(uint32_t field) { return m.cpu.rd32(kPlayer + field); }
-    bool flag() { return m.cpu.rd32(kTask + kFlag) != 0; }
+    uint32_t player(uint32_t field) { return m.cpu.rd32(at.player + field); }
+    bool flag() { return m.cpu.rd32(at.task + kFlag) != 0; }
     // The wave given: its samples in sample memory, the player idle on it in mode 0, walking forward, no one listening
     void give(const Wave& w) {
         wave = &w;
         m.cpu.write(xtfw::kSamp, w.samples.data(), w.samples.size() * sizeof(int16_t));
-        for (const uint32_t field : { kState, kWaveId, kPlace, kWay, kMode }) m.cpu.wr32(kPlayer + field, 0);
-        m.cpu.wr32(kPlayer + kState, 1);
-        m.cpu.wr32(kPlayer + kWaveId, 1);
-        m.cpu.wr32(kListener, 0);
-        m.cpu.wr32(kDmaIndex, 0);
-        for (uint32_t o = 0x10; o <= 0x1c; o += 4) m.cpu.wr32(kTask + o, 0);
+        for (const uint32_t field : { kState, kWaveId, kPlace, kWay, kMode }) m.cpu.wr32(at.player + field, 0);
+        m.cpu.wr32(at.player + kState, 1);
+        m.cpu.wr32(at.player + kWaveId, 1);
+        m.cpu.wr32(at.listener, 0);
+        m.cpu.wr32(at.dmaIndex, 0);
+        for (uint32_t o = 0x10; o <= 0x1c; o += 4) m.cpu.wr32(at.task + o, 0);
     }
 };
 
@@ -125,8 +134,9 @@ struct Case {
     }
     void start(const Wave& w, long from, long to) {
         uint32_t r0 = 0;
-        fw.m.cpu.wr32(kPlayer + kState, 1);   // [FW 0x8943e300] the screen's update: a finished preview idle again
-        if (!fw.call(kStart, { kPlayer, (uint32_t)from, (uint32_t)to }, &r0)) t.failed = true;
+        // [FW 0x8943e300] the screen's update: a finished preview idle again
+        fw.m.cpu.wr32(fw.at.player + kState, 1);
+        if (!fw.call(fw.at.start, { fw.at.player, (uint32_t)from, (uint32_t)to }, &r0)) t.failed = true;
         const bool started = port.start({ w.samples.data(), w.channels, w.frames }, from, to);
         ++t.starts;
         ++t.compared;
@@ -134,15 +144,15 @@ struct Case {
     }
     // One block of the audio task: the render while the flag is up, then the mix on the tones' words
     void block(Draws& d) {
-        if (fw.flag() && !fw.call(kRender, { kPlayer, kBuffer })) t.failed = true;
+        if (fw.flag() && !fw.call(fw.at.render, { fw.at.player, fw.at.buffer })) t.failed = true;
         port.block();
         std::vector<int32_t> words(kWords);
         for (int32_t& w : words) w = (int32_t)d.r();
-        fw.m.cpu.write(kBlock, words.data(), words.size() * sizeof(int32_t));
-        if (!fw.call(kMix, { kMixArg })) t.failed = true;
+        fw.m.cpu.write(fw.at.block, words.data(), words.size() * sizeof(int32_t));
+        if (!fw.call(fw.at.mix, { kMixArg })) t.failed = true;
         port.mix(words.data());
         for (int i = 0; i < kWords; ++i, ++t.compared) {
-            const int32_t want = (int32_t)fw.m.cpu.rd32(kBlock + 4 * (uint32_t)i);
+            const int32_t want = (int32_t)fw.m.cpu.rd32(fw.at.block + 4* (uint32_t)i);
             if (want != words[(size_t)i]) differs(i % 8 ? "a word past MAIN L" : "MAIN L", want, words[(size_t)i]);
         }
         const bool playing = fw.player(kState) == kStatePlaying;
@@ -161,7 +171,7 @@ struct Case {
         const long stopAt = d.in(0, 3) == 0 ? d.in(0, 20) : -1;   // the second press, after so many blocks
         for (long b = 0; b < kMostBlocks && !t.failed && (port.playing() || b == 0); ++b) {
             if (b == stopAt) {
-                if (!fw.call(kStop, { kPlayer })) t.failed = true;
+                if (!fw.call(fw.at.stop, { fw.at.player })) t.failed = true;
                 port.stop();
             }
             block(d);
@@ -174,8 +184,10 @@ struct Case {
 int main(int argc, char** argv) {
     const auto args = xtHarnessArgs(argc, argv, "xt_preview", 400, "XT_PREVIEW_FIRST", "XT_PREVIEW_STOP");
     if (!args) return 2;
-    Fw fw(args->rom);
-    if (!fw.m.ok || !fw.m.cpu.ptr(kTask, 0x20) || !fw.m.cpu.ptr(xtfw::kSamp, 4)) return xtHarnessNoImage("xt_preview");
+    const Addresses& at = xtSwitch("XT_PREVIEW_VC2") != nullptr ? kRom4 : kRom2;
+    Fw fw(args->rom, at);
+    const bool mapped = fw.m.ok && fw.m.cpu.ptr(at.task, 0x20) && fw.m.cpu.ptr(xtfw::kSamp, 4);
+    if (!mapped) return xtHarnessNoImage("xt_preview");
     Draws d { std::mt19937(args->seed) };
     Tally t;
     xtHarnessCases(*args, t, [&](long n) {

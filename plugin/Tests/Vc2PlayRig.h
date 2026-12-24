@@ -131,5 +131,7 @@ void vc2PlayEditChecks(TestChecks& check, const DiskPatch& patch, const juce::Fi
 void vc2PlayClockChecks(TestChecks& check, const juce::File& work);
 // v808: the Multi Chord Memory, on `patch`, and v809 the processor's (Vc2PlayChords.cpp)
 void vc2PlayChordChecks(TestChecks& check, const DiskPatch& patch, const juce::File& work);
+// v810: a session's own waves (Vc2PlayWaves.cpp)
+void vc2PlayWaveChecks(TestChecks& check, const juce::File& work);
 // v800: the carrier's input, on the image's Processor patches (Vc2PlayCarrier.cpp)
 void vc2PlayCarrierChecks(TestChecks& check, const std::vector<DiskPatch>& patches, const juce::File& work);

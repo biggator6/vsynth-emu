@@ -38,6 +38,7 @@ done < <(sed -n 's|^ *Source/\(Vc2[A-Za-z0-9]*\.cpp\)$|\1|p' ../Vc2Sources.cmake
 [ -f Vc2SynthCheck.cpp ] && cc -DXT_VC2SYNTH_MAIN Vc2Synth*Check.cpp Vc2CheckWords.cpp "${VSYN[@]}" XtLfo.cpp \
    Vc2KernelRig.cpp Vc2KernelWords.cpp Vc2MachineRig.cpp \
    XtEnvelope.cpp XtCosm.cpp XtOsc.cpp XtExtIn.cpp XtTempoTicks.cpp XtDiskImage.cpp \
+   $( [ -f Vc2WaveLibrary.cpp ] && echo XtMadeWaves.cpp XtProjectNames.cpp ) \
    $( [ -f Vc2OscBeat.cpp ] && echo XtMultiBandPlayer.cpp ) \
    $( [ -f Vc2OscHeads.cpp ] && echo XtLitePlayer.cpp ) $( [ -f Vc2OscAnalogRender.cpp ] && echo XtAnalog.cpp ) \
    "${SYNX[@]}" "${SH4[@]}" -o "$O/xt_vc2synth" &

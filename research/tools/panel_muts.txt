@@ -1279,3 +1279,18 @@ editor-vc2chord-store-enabled|n.ready && !entry_.notes().empty()|n.ready|plugin/
 editor-vc2chord-unseen|    if (isVisible() && between_.shown) between_.shown();|    ;|plugin/Source/UiPlayPage.cpp|layout
 editor-vc2chord-processor|on && processor ? kNoChord|false ? kNoChord|plugin/Source/UiVc2Chords.cpp|layout
 editor-vc2chord-grid-unset|    if (grid) Controls::setValue(p_.apvts, chordParam(kVc2ChordGrid), *grid);|    ;|plugin/Source/UiVc2Chords.cpp|layout
+vc2waves-part-kept|owned_->waves() == waves.get())) return;|owned_->waves() != nullptr)) return;|plugin/Source/PluginVc2Play.cpp|vc2waves
+vc2waves-always-shared|return loaded_ ? loaded_ : vc2WavesShared();|return vc2WavesShared();|plugin/Source/PluginVc2Waves.cpp|vc2waves
+vc2waves-change-loading|    if (now_.ready && !now_.loading && !waiting_) return true;|    if (now_.ready && !waiting_) return !now_.loading;|plugin/Source/PluginVc2Waves.cpp|arpplugin
+vc2waves-refused-kept|const bool taken = loaded && (left.empty() \|\| !job.whole);|const bool taken = loaded;|plugin/Source/PluginVc2Waves.cpp|arpplugin
+vc2waves-unsaid|    now_.said = said.joinIntoString("; ");|    now_.said = {};|plugin/Source/PluginVc2Waves.cpp|arpplugin
+vc2waves-over-taken|    if (library.at(*to)) return xtfile::fail(why, "that Wave Number is taken");\n||plugin/Source/PluginVc2Waves.cpp|arpplugin
+vc2waves-emptied-unsaved|if (!mine) rows.push_back({ n, 0, {}, {} });\n        else rows|if (mine) rows|plugin/Source/PluginVc2WavesKept.cpp|arpplugin
+vc2waves-link-lost|{ n, factoryNumber(*factory, *mine), |{ n, 0, |plugin/Source/PluginVc2WavesKept.cpp|arpplugin
+vc2waves-missing-dropped|    std::vector<Row> rows = missing_;|    std::vector<Row> rows;|plugin/Source/PluginVc2WavesKept.cpp|arpplugin
+vc2waves-waiting-unsaved|    if (waiting_) return *waiting_;\n||plugin/Source/PluginVc2WavesKept.cpp|arpplugin
+vc2waves-project-factory|    if (!n.own) return true;\n||plugin/Source/PluginVc2WavesKept.cpp|arpplugin
+vc2waves-project-stale|        if (!f.deleteFile()) return|        if (!f.exists()) return|plugin/Source/PluginVc2WavesKept.cpp|arpplugin
+vc2waves-state-unsaved|    vc2Play().ownWaves().toState(state);   // v810|    ;|plugin/Source/PluginState.cpp|arpplugin
+vc2waves-state-unread|        vc2Play().ownWaves().fromState(apvts.state);   // v810|        ;|plugin/Source/PluginState.cpp|arpplugin
+vc2waves-display-stale|waves == waves_ ? "as drawn" : "loaded"|waves != nullptr ? "as drawn" : "loaded"|plugin/Source/UiVc2PcmDisplay.cpp|rom-image

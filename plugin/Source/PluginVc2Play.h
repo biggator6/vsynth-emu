@@ -15,6 +15,7 @@
 #include "PluginVc2Fx.h"
 #include "PluginVc2Mics.h"
 #include "PluginVc2Patch.h"
+#include "PluginVc2Waves.h"
 #include "Vc2FxTypes.h"
 #include "Vc2PartPlayer.h"
 #include "Vc2PatchStore.h"
@@ -84,6 +85,7 @@ public:
     const PluginVc2Mics& mics() const { return mics_; }
     PluginVc2Chords& chords() { return chords_; }   // v809: the twelve chords, and the keys the part is sent
     PluginKeysHeard& keys() { return keys_; }
+    PluginVc2Waves& ownWaves() { return ownWaves_; }   // v810: the session's wave library
 
 private:
     // A VC-2 parameter as the store takes it: its ID, its value, its default; v713, its block's edit message (Stands'
@@ -147,7 +149,7 @@ private:
     bool keepChords();   // v809: the chords in it as they stand; true when they moved
     void post();
     const Posted* taken();   // audio thread: the newest posted since, or none
-    void made();             // the part made again
+    void made(PluginVc2Waves::Waves waves);   // the part made again, on them
     PluginVc2Patch& patch_;
     const bool vc2_;   // the processor's mode the VC-2's (v499: fixed as it's made)
     std::vector<Param> params_;
@@ -161,6 +163,8 @@ private:
     int back_ = 0, front_ = 2;
     std::atomic<bool> inUse_ { false };
     std::atomic<Vc2PartPlayer*> live_ { nullptr };
+    PluginVc2Waves ownWaves_;            // v810
+    PluginVc2Waves::Waves partsWaves_;   // the part's, held as long as it plays from them, so before it here
     std::unique_ptr<Vc2PartPlayer> owned_;
     int built_ = 0;
     Vc2PartView view_;

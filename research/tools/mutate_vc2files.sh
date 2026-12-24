@@ -104,4 +104,5 @@ VC2CHORD=(Vc2ChordMemory Vc2ChordStore Vc2ChordStoreCheck Vc2ChordSettings Vc2Ch
 # xt_vc2waves' (v500): the wave loaders and the sets and store they fill; (v503) rom.4's own load and its files
 VC2WAVES=(Vc2WavesCheck Vc2WaveIndexCheck Vc2WaveIndex Vc2WaveSets Vc2WaveStore Vc2PartSettingsWords Vc2WavePool
           Vc2WavePoolCheck Vc2WavePoolDraws Vc2WaveRecords Vc2WaveRecordsCheck Vc2WaveBoot Vc2WaveBootKernel
-          Vc2BootFiles Vc2WaveBootCheck Vc2WaveLookupCheck)
+          Vc2BootFiles Vc2WaveBootCheck Vc2WaveLookupCheck
+          Vc2WaveLibrary Vc2WaveLibraryCheck XtMadeWaves XtProjectNames)   # v810

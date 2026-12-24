@@ -2,11 +2,25 @@
 #include "Vc2WaveBoot.h"
 #include "Vc2WaveBootKernel.h"
 #include "XtFwMachine.h"
+#include <algorithm>
 #include <cstdio>
 #include <tuple>
 
 namespace {
 using Kernel = Vc2WaveBoot::Kernel;
+// v810: what a stage that fails is about, any other the load itself
+struct Blame {
+    uint32_t at;
+    Vc2WaveRefusal::At what;
+};
+constexpr Blame kBlames[] = {
+    { 0x89349d00, Vc2WaveRefusal::At::file },
+    { 0x89349ef0, Vc2WaveRefusal::At::file },
+    { 0x8934d2d0, Vc2WaveRefusal::At::room },
+};
+// [FW] v810: the XT's flash, from address 0: a .wav its loader refuses before a chunk is made has a flag written
+// through the chunk's null address (0x8935558c, to 0x1d), which the XT's flash drops.  RAM here, which nothing reads
+constexpr uint32_t kFlashBytes = 0x1000;
 // The machine's RAM below the heap: the stack, the stages' states (the boot keeps them on its own stack) and the
 // kernel's folder entry
 constexpr uint32_t kRam = 0x8C000000, kRamBytes = 0x100000, kIndexState = 0x8C0F1000, kLoadState = 0x8C0F1100;
@@ -39,7 +53,7 @@ constexpr Stage kStages[] = {
     { "the index", 0x8934d120, kIndexState, Goes::notNegative, xtfw::kCallSteps },
     { "the project's path", 0x89342cb0, 0x8997ab20, Goes::any, xtfw::kCallSteps },
     { "the link files", 0x89349d00, 0, Goes::notNegative, xtfw::kCallSteps },
-    { "the user waves", 0x89349ef0, 0, Goes::notNegative, xtfw::kCallSteps },
+    { "the user waves", 0x89349ef0, 0, Goes::notNegative, kLoadSteps },   // v810: a minute of WAV runs past kCallSteps
     { "the start-up load's state", 0x8934d2a0, kLoadState, Goes::any, xtfw::kCallSteps },
     { "the start-up load", 0x8934d2d0, kLoadState, Goes::notNegative, kLoadSteps },
 };
@@ -57,13 +71,14 @@ std::string hex(uint32_t v) {
 
 // One stage on the machine: false, said, when it faults, runs past its steps, reaches a kernel entry the load doesn't
 // answer, opens a file to write, or gives what the boot doesn't go on from
-bool ran(Sh4& c, Kernel& kernel, const Stage& s, std::string* why) {
+bool ran(Sh4& c, Kernel& kernel, const Stage& s, std::string* why, std::optional<int32_t>* answer = nullptr) {
     uint32_t r0 = 0;
     const bool returned = c.call(s.at, { s.arg }, Vc2WaveBoot::kStack, &r0, s.steps);
     const std::string where = std::string("rom.4's ") + s.what + " (" + hex(s.at) + ")";
     if (!returned && c.pc >= kKernelFrom && c.pc < kKernelTo)
         return fail(why, where + " called the kernel at " + hex(c.pc) + ", which the load doesn't answer");
     if (!returned) return fail(why, where + ": " + c.error());
+    if (answer) *answer = (int32_t)r0;
     if (!kernel.refused.empty()) return fail(why, where + " asked for " + kernel.refused);
     const bool goes[] = { true, (int32_t)r0 >= 0, r0 == 1 };
     return goes[(int)s.goes] || fail(why, where + " gave " + std::to_string((int32_t)r0));
@@ -101,6 +116,7 @@ bool Vc2WaveBoot::start(std::string* why) {
         return fail(why, "not rom.4: its heap isn't where rom.4's is");
     c.mapRam(kRam, kRamBytes);
     c.mapRam(first, last + 4 - first);
+    c.mapRam(0, kFlashBytes);
     kernel_->serve(c);
     return true;
 }
@@ -109,7 +125,19 @@ bool Vc2WaveBoot::initialize(std::string* why) {
     return cpu_ ? ranAll(*cpu_, *kernel_, kInitializers, why) : unstarted(why);
 }
 
-bool Vc2WaveBoot::load(std::string* why) { return cpu_ ? ranAll(*cpu_, *kernel_, kStages, why) : unstarted(why); }
+bool Vc2WaveBoot::load(std::string* why) {
+    refusal_ = {};
+    if (!cpu_) return unstarted(why);
+    const auto failed = std::ranges::find_if(kStages, [&](const Stage& s) {
+        refusal_.answer.reset();
+        return !ran(*cpu_, *kernel_, s, why, &refusal_.answer);
+    });
+    if (failed == std::end(kStages)) return true;
+    const auto blame = std::ranges::find(kBlames, failed->at, &Blame::at);
+    if (blame != std::end(kBlames)) refusal_.at = blame->what;
+    refusal_.path = kernel_->lastOpened;
+    return false;
+}
 
 void Vc2WaveBoot::take(Vc2LoadedWaves& out) {
     Sh4& c = *cpu_;
