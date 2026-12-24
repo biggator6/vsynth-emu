@@ -60,7 +60,8 @@ EditorPadTest.cpp's `padFollows` and `padFollowsDrawn`, the `editor-pad-` plants
   `Vc2PlayRun.cpp`, its timing mode `Vc2PlayTime.cpp`, its render mode `Vc2PlayRender.cpp` (v461),
   the view's checks `Vc2PlayView.cpp`, the system's `Vc2PlaySystem.cpp`, the effects run `Vc2PlayFx.cpp`, the edits
   under held notes `Vc2PlayEdits.cpp` (v713), on the host's clock `Vc2PlayClock.cpp` (v714), the carrier input
-  `Vc2PlayCarrier.cpp` (v800)). v802: `PluginVc2Save` (a patch saved and named by rom.4's writer, `Vc2PatchSave`, in the plugin from
+  `Vc2PlayCarrier.cpp` (v800)). v802: `PluginVc2Save` (v803: `PluginVc2Project`, a .vc2 project saved, on `PluginProjectSave`'s `startProject`, checked by
+  `Vc2ProjectSaveTest.cpp`; a patch saved and named by rom.4's writer, `Vc2PatchSave`, in the plugin from
   here; {#vc2-patch-save}), a COSM's types in `Vc2FxTypes` (`vc2CosmTypePut`; `Vc2CosmTypesCheck.cpp`, xt_vc2patch's "COSM
   types" line), checked by `Vc2PatchSaveTest.cpp` and `Vc2CosmTypePluginTest.cpp`. v800: `PluginBuses.h` (each mode's buses, the VC-2's "Carrier" and its channels in a
   block) and `Vc2PartPlayer::Sides`, the mic's and the carrier's two channels. v801: the effect types' own parameters

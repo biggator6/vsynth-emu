@@ -12,20 +12,6 @@
 #include <vector>
 
 namespace {
-// Every file under `a` is under `b` at the same place, byte for byte, and no more: empty if so, else the first that
-// isn't
-juce::String filesApart(const juce::File& a, const juce::File& b) {
-    juce::Array<juce::File> files, others;
-    a.findChildFiles(files, juce::File::findFiles | juce::File::ignoreHiddenFiles, true);
-    b.findChildFiles(others, juce::File::findFiles | juce::File::ignoreHiddenFiles, true);
-    if (files.size() != others.size() || files.isEmpty())
-        return juce::String(files.size()) + " files against " + juce::String(others.size());
-    const auto differs = std::ranges::find_if(files, [&a, &b](const juce::File& f) {
-        return !f.hasIdenticalContentTo(b.getChildFile(f.getRelativePathFrom(a)));
-    });
-    return differs == files.end() ? juce::String() : differs->getRelativePathFrom(a);
-}
-
 // A patch file's store, empty if it isn't one
 std::vector<uint8_t> storeOf(const juce::File& patch) {
     juce::MemoryBlock bytes;

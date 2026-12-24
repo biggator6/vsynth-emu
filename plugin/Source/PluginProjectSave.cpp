@@ -68,23 +68,29 @@ std::optional<ZoneWaveSlots> wavesIn(VSynthEmuProcessor& p, const juce::File& ow
 }
 } // namespace
 
-bool saveProject(VSynthEmuProcessor& p, const juce::File& patch, const juce::File& dest, ProjectSaved& report,
-                 std::string* why) {
+bool startProject(const juce::File& own, const juce::File& ownPatches, const juce::File& dest, PluginMode mode,
+                  ProjectSaved& report, std::string* why) {
     report = {};
     if (dest.exists()) return fail(why, "the project's folder is there already");
     if (!dest.createDirectory()) return fail(why, "the project's folder can't be made");
+    if (own == juce::File()) return true;
+    const juce::String kind = juce::String("*.") + modePatches(mode).extension;
+    const auto system = copyFiles(own, dest, "*.s00");
+    const auto patchCount = copyFiles(ownPatches, dest.getChildFile(kPatchFolder), kind);
+    const auto waveCount = copyFiles(own.getChildFile(kWaveFolder), dest.getChildFile(kWaveFolder), "*");
+    if (!system || !patchCount || !waveCount) return fail(why, "the project's files won't copy");
+    report.patches = *patchCount;
+    report.waves = *waveCount;
+    return true;
+}
+
+bool saveProject(VSynthEmuProcessor& p, const juce::File& patch, const juce::File& dest, ProjectSaved& report,
+                 std::string* why) {
     const bool fromProject = patch.existsAsFile();
     const juce::File own = fromProject ? projectOf(patch, "p00").project : juce::File();
     const juce::File patches = dest.getChildFile(kPatchFolder), waves = dest.getChildFile(kWaveFolder);
     const juce::String name = p.getPatchName();
-    if (fromProject) {
-        const auto system = copyFiles(own, dest, "*.s00");
-        const auto patchCount = copyFiles(patch.getParentDirectory(), patches, "*.p00");
-        const auto waveCount = copyFiles(own.getChildFile(kWaveFolder), waves, "*");
-        if (!system || !patchCount || !waveCount) return fail(why, "the project's files won't copy");
-        report.patches = *patchCount;
-        report.waves = *waveCount;
-    }
+    if (!startProject(own, patch.getParentDirectory(), dest, PluginMode::vsynth, report, why)) return false;
     ProjectWaveTaking taking { waves, report, 0, {} };
     const auto slots = wavesIn(p, fromProject ? own.getChildFile(kWaveFolder) : juce::File(), taking, why);
     if (!slots) return false;

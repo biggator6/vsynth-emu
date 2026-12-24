@@ -28,6 +28,7 @@ vse_add_test(VSynthEmuArpTest Tests/ArpTest.cpp Tests/TestMain.cpp)
 vse_add_test(VSynthEmuArpPluginTest Tests/ArpPluginTest.cpp Tests/MsmPluginTest.cpp Tests/MsmCcPluginTest.cpp Tests/ZonePluginTest.cpp Tests/ZonePanelTest.cpp
              Tests/Vc2ParamPluginTest.cpp Tests/Vc2PatchPluginTest.cpp Tests/StartOffsetPluginTest.cpp Tests/TestMain.cpp
              Tests/Vc2PatchSaveTest.cpp Tests/Vc2CosmTypePluginTest.cpp   # a VC-2 patch's save, a COSM's types (v802)
+             Tests/Vc2ProjectSaveTest.cpp   # a VC-2 project's (v803)
              Tests/ZoneSwitchTest.cpp Tests/TestNote.cpp Tests/ZoneProjectTest.cpp Tests/TestWave.cpp)
 # The editor, D (research/UI_DESIGN.md; v196): its layout, every control on its parameter, every press's route
 vse_add_test(VSynthEmuEditorTest Tests/EditorTest.cpp Tests/EditorRackTest.cpp Tests/EditorLowerTest.cpp

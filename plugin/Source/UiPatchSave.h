@@ -14,6 +14,7 @@ struct PatchSaving {
     juce::File folder;             // where Save As… opens: the project's Patch folder, or the last patch's
     juce::String name;             // the patch's name now
     juce::String extension;        // its kind's files'
+    juce::String projectEnd;       // and its projects' folders' names' end, ".prj" or ".vc2" (v803)
     std::function<bool(const juce::String& name, const juce::File& file, std::string* why)> save;
     std::function<void(const juce::File& file)> saved;
     // The project's save (v603), none for a mode without one: into a new project's folder

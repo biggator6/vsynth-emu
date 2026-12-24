@@ -4,7 +4,6 @@
 #include <vector>
 
 namespace {
-const juce::String kProjectExtension = "prj";
 constexpr auto kSaveFlags = juce::FileBrowserComponent::saveMode | juce::FileBrowserComponent::canSelectFiles
                             | juce::FileBrowserComponent::warnAboutOverwriting;
 
@@ -53,12 +52,12 @@ juce::String reportOf(const juce::File& dest, const ProjectSaved& r) {
 }
 
 void saveProjectAs(const PatchSaving& s, std::unique_ptr<juce::FileChooser>& chooser) {
-    const juce::File offered = s.folder.getParentDirectory().getSiblingFile(s.name + "." + kProjectExtension);
-    chooser = std::make_unique<juce::FileChooser>("Save the project as", offered, "*." + kProjectExtension);
+    const juce::File offered = s.folder.getParentDirectory().getSiblingFile(s.name + s.projectEnd);
+    chooser = std::make_unique<juce::FileChooser>("Save the project as", offered, "*" + s.projectEnd);
     chooser->launchAsync(kSaveFlags, [s](const juce::FileChooser& fc) {
         const juce::File chosen = fc.getResult();
         if (chosen == juce::File()) return;
-        const juce::File dest = chosen.withFileExtension(kProjectExtension);
+        const juce::File dest = chosen.withFileExtension(s.projectEnd);
         ProjectSaved report;
         std::string why;
         if (!s.saveProject(dest, report, &why)) {

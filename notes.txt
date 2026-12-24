@@ -762,6 +762,13 @@ xt_cosm's check out of XtCosm.cpp v675 (2026-12-07, on claude/v665-cleanup; the 
   (1196 planted, 0 missed, 0 errors) and vc2-mode fast-forwarded to v674 (09a5f34), the tree verify.sh passed at
   v674. The kit's hooks patched on the way, on the user's word: KWB-169 (lesson-checks, a moved line hit twice) and
   KWB-170 (code-shape, template-law, once-only: moved code cut into parts stands), workflow-bugs.md.
+A VC-2 project saved v803
+  The VC-2 effect's Save... has Save Project As...: a new NAME.vc2 folder with the browsed patch's project's patches,
+  its links to preset waves and its three system files, and the patch playing in its slot.  A patch from no project takes
+  the factory project's links and system files.  System parameters moved in the plugin aren't written into it.
+  HARDWARE_FIRMWARE.md {#vc2-project-save}.  vc2patch 292/292, the V-Synth's project saves 121/121, the editor
+  21570/21570; 53 plants, all caught; verify.sh clean.  Not tried in a host or on an XT.  Not pushed.
+
 A VC-2 patch saved and named v802 (2026-12-23, branch claude/vc2-carrier; the user's "Start step 3";
   HARDWARE_FIRMWARE.md {#vc2-patch-save}): Save... on the VC-2's patch box, Save over or Save As, the .p02 by rom.4's own
   writer. With it two older faults put right: a COSM's Type changed now takes its own values, as on the XT, and a session

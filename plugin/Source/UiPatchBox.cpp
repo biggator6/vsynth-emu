@@ -4,6 +4,7 @@
 #include "PluginLibrary.h"
 #include "PluginPatchInit.h"
 #include "PluginPatchSave.h"
+#include "PluginVc2Project.h"
 #include "PluginVc2Save.h"
 #include "UiLook.h"
 #include "UiParts.h"
@@ -21,7 +22,7 @@ constexpr auto kOpen = juce::FileBrowserComponent::openMode | juce::FileBrowserC
                        | juce::FileBrowserComponent::canSelectDirectories;
 
 // A mode's patches: what Browse… asks for, the name and note shown, the save (v602; the VC-2's, by rom.4, v802) and the
-// project's (v603), none for the VC-2's; the PATCH Init (v473): none for the VC-2's (v474, the user's "vc-2 mode doesn't
+// project's (v603; the VC-2's, v803); the PATCH Init (v473): none for the VC-2's (v474, the user's "vc-2 mode doesn't
 // need an init").  Their files' extension and where the session keeps the one browsed are PluginProject.h's
 // modePatches, and their load browsePatch (PluginFactoryBank.h), from v659.
 struct PatchKind {
@@ -39,7 +40,7 @@ constexpr std::array<PatchKind, 2> kPatchKinds { {
     { "Load a V-Synth patch, or a project's folder", [](const VSynthEmuProcessor& p) { return p.getPatchName(); },
       [](const VSynthEmuProcessor& p) { return p.getPatchNote(); }, savePatchInProject, saveProject, initPatch },
     { "Load a VC-2 patch, or a project's folder", [](const VSynthEmuProcessor& p) { return p.vc2PatchName(); },
-      [](const VSynthEmuProcessor&) { return juce::String(); }, saveVc2Patch, nullptr, nullptr },
+      [](const VSynthEmuProcessor&) { return juce::String(); }, saveVc2Patch, saveVc2Project, nullptr },
 } };
 
 const PatchKind& patchKindOf(PluginMode mode) { return kPatchKinds[static_cast<size_t>(mode)]; }
@@ -108,6 +109,7 @@ void PatchBox::save() {
     const juce::File folder = browsed_ != juce::File() ? browsed_.getParentDirectory() : processor_.lastPatchFolder();
     const juce::Component::SafePointer<PatchBox> box(this);
     PatchSaving s { browsed_, folder, kind.name(processor_), modePatches(mode_).extension,
+                    factoryProject(mode_).getFileExtension(),   // v803: the mode's projects are named as its own is
                     [box, save = kind.save](const juce::String& name, const juce::File& f, std::string* why) {
                         return box != nullptr && save(box->processor_, name, f, why);
                     },

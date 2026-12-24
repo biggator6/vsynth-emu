@@ -8,6 +8,7 @@
 // written on the encode pool after the save by rom.2's routines as Save Wave… writes one (PluginProjectWaves.h), from
 // the file, or from the audio the plugin plays where the XT's loader refuses the file.  With no project browsed, the
 // project is the current patch at slot 001 and its waves.  Message thread.
+#include "PluginMode.h"
 #include <juce_core/juce_core.h>
 #include <string>
 
@@ -20,6 +21,12 @@ struct ProjectSaved {
     // whose files its loader refuses, written from the audio the plugin plays (d-29)
     juce::StringArray written, converted;
 };
+
+// A new project's folder begun, either mode's (v803): made, and `own`'s .s00 files, its Wave folder and the mode's patches
+// of `ownPatches` copied in as they are, counted in `report`; no `own`, the folder alone.  False (and why) for a folder
+// that's there or can't be made, or a file that won't copy
+bool startProject(const juce::File& own, const juce::File& ownPatches, const juce::File& dest, PluginMode mode,
+                  ProjectSaved& report, std::string* why);
 
 // `patch` the browsed patch's file (none for a patch not from one); `dest` the new project's folder, which mustn't be
 // there yet.  False (and why) for a folder that's there, a file that can't be copied or written, a wave from outside

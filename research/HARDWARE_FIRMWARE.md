@@ -1560,6 +1560,25 @@ A first run in this session's worktree is not the record: the worktree had no `a
 the sections and plugintests that read the projects' waves, and winincludes.py, could not run there. verify.sh --full
 runs in the main checkout, which has both.
 
+### A VC-2 project saved (2026-12-23, v803) {#vc2-project-save}
+
+The second part of the plan's step 3 (VC2_FEATURES_PLAN.md {#vc2-feat-patches}). The patch box's Save... in the VC-2 effect
+has Save Project As..., as the V-Synth's has had from v603. `saveVc2Project` (PluginVc2Project.cpp) makes NAME.vc2.
+
+- **What a project holds** (the disk image's Internal.vc2): `Patch` (128 .p02), `Wave` (58 .w02, links to preset waves) and
+  three system files, VC-2 Palette.s00, VC-2 System.s00 and VC-2 Template.s00.
+- **From a project's patch:** its project's patches, links and system files as they are, the patch playing over its own slot.
+- **From a loose patch:** the patches beside it, with the factory project's links and system files. **With no patch:**
+  001 NAME.p02 alone (INIT PATCH, rom.4's own name at `0x8950dd40`, if it has none), with the factory's too.
+- A folder that's there already is refused. The patch's bytes are made before the folder is begun.
+- The start of a project's folder, `startProject` (PluginProjectSave.cpp), is out of `saveProject` and both saves call it.
+- **Not in it:** system parameters moved in the plugin. The .s00 files are the source project's.
+- **Not verified:** the saved project loaded by a real XT.
+
+**Checks.** VSynthEmuArpPluginTest's VC-2 patch part 292 of 292 (272 before): the bank saved unchanged is its 189 files byte for
+byte; an edit is in its slot's file and in no other. VSynthEmuProjectTest 121 of 121, the V-Synth's save unchanged. Plants
+`vc2proj-*` in panel_muts.txt.
+
 ### A VC-2 patch saved and named, and a COSM's types (2026-12-23, v802) {#vc2-patch-save}
 
 VC2_FEATURES_PLAN.md's step 3, its first version (the user's "Start step 3"): Save... on the VC-2's patch box, as on the
