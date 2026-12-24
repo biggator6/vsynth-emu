@@ -152,6 +152,7 @@ target_sources(VSynthEmu PRIVATE
     Source/UiTripPad.cpp
     Source/UiShowingTimer.cpp
     Source/FxPanel.cpp
+    Source/FxParamList.cpp
     Source/ContentClassifier.cpp
     Source/XtSoloEncoder.cpp
     Source/XtEnvelope.cpp
@@ -237,6 +238,7 @@ target_sources(VSynthEmu PRIVATE
     Source/PluginVc2Params.cpp
     Source/PluginVc2Patch.cpp
     Source/PluginVc2Play.cpp
+    Source/PluginVc2Edits.cpp
     Source/PluginVc2Fx.cpp
     Source/PluginRender.cpp
     Source/XtHostInput.cpp

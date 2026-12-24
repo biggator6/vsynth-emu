@@ -11,6 +11,7 @@
 // transport's clocks (`transport`), each an F8 before the block it lands in.
 #include "../Source/PluginVc2Fx.h"
 #include "../Source/PluginVc2Patch.h"
+#include "../Source/Vc2FxTypes.h"
 #include "../Source/Vc2PartPlayer.h"
 #include "../Source/Vc2SynthOsTasks.h"
 #include "../Source/Vc2SystemStore.h"
@@ -64,6 +65,7 @@ public:
     // v800: another patch in its place, at a block's edge
     void give(const std::vector<uint8_t>& store) {
         store_ = store;
+        types_.forget();
         patchGiven();
         held();
     }
@@ -82,7 +84,7 @@ public:
     // block's kind before the next block (v713; until then the patch given again)
     void edit(const Vc2HostParam& h, int value) {
         if (store_.empty()) store_ = vc2DefaultStore();
-        vc2PatchPut(store_, h, value);
+        types_.put(store_, h.id, value, h.zone, h.cosm);   // v801: an effect's Type with its slots' change
         s_.givePatch(&store_);
         queue_.push_back({ kVc2ParametersMessage, 0, 0, 1 });
         words_.push_back((uint32_t)vc2EditKind(h.id).value_or(0));
@@ -216,6 +218,7 @@ private:
     Vc2Synth s_;
     Vc2System system_;   // v457: rom.4's defaults, the system parameters moved written over them
     std::vector<uint8_t> store_;
+    Vc2TypeMemory types_;   // v801: the effect types left since the patch
     std::deque<Vc2MidiMessage> queue_;
     std::deque<uint32_t> words_;                // each message's word
     std::deque<std::vector<int32_t>> inputs_;   // each block's input, kept: a block's outlives the waits inside it

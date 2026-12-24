@@ -23,9 +23,18 @@ PO = 'plugin/Source/PluginParamsOsc.cpp'   # OSC parameters (v190)
 PZ, PF = 'plugin/Source/PluginZones.cpp', 'plugin/Source/PluginPatchFiles.cpp'   # a patch's zones, its waves' files (v195)
 PR = 'plugin/Source/PluginProcess.cpp'   # processBlock, from PluginProcessor.cpp (v201)
 PA = 'plugin/Source/PluginPatchApply.cpp'   # a patch applied, from PluginProcessor.cpp (v683; NOTEXT until v707)
-TEXT='row.value.textFromValueFunction = [values, id = p.id](double v) { return juce::String(values->text(id, (int)std::lround(v))); };\n        '
-TYPE='row.value.valueFromTextFunction = [values, &row, id = p.id, low = p.low, high = p.high](const juce::String& typed) { return (double)values->value(id, low, high, typed.toStdString(), (int)std::lround(row.value.getValue())); };\n        '
-RANGE='row.value.setRange(p.low, p.high, 1.0);'
+PL = 'plugin/Source/FxParamList.cpp'   # the effects' list, from FxPanel.cpp (v801)
+TEXT='''    row.value.textFromValueFunction = [this, p](double v) {
+        return juce::String(source_.text(p, (int)std::lround(v)));
+    };
+'''
+TYPE='''    row.value.valueFromTextFunction = [this, &row, p](const juce::String& typed) {
+        const auto text = [this, &p](int v) { return source_.text(p, v); };
+        const int now = (int)std::lround(row.value.getValue());
+        return (double)xtValueOfText(text, p.low, p.high, typed.toStdString(), now);
+    };
+'''
+RANGE='    row.value.setRange(p.low, p.high, 1.0);\n'
 MUTS=[
  # The editor's layout by VSynthEmuEditorTest, and TEST_FX_PANEL (v196: the plants on today's editor went with its
  # files; D's are panel_muts.txt's editor- lines)
@@ -47,28 +56,28 @@ MUTS=[
  ('editor-fx-never',FP,'show(reverb_, page_ == 2);','show(reverb_, false);','layout'),
  ('editor-fx-system-never',FP,'const bool sys = page_ == 3;','const bool sys = false;','layout'),
  ('editor-fx-no-levels',FP,'for (auto& l : b.levels) c.rows.push_back(row(l->label, l->slider));',';','layout'),
- ('editor-fx-names',FP,'kNameW = 130','kNameW = 30','layout'),
+ ('editor-fx-names',PL,'kNameW = 130','kNameW = 30','layout'),
  ('editor-fx-left',FP,'kLeftW = 250','kLeftW = 100','layout'),
  ('editor-fx-fill',UP,'const int h = c.fill ? juce::jmax(0, area.getBottom() - y[juce::jmax(0, c.col)]) : heightOf(c);','const int h = heightOf(c);','layout'),
  ('editor-fx-same-place',FP,'if (page > 0) c.sameAs = firstCard;',';','layout'),
- ('panel-no-set',FP,'processor_.setFxParam(row.id, (int)std::lround(row.value.getValue()));',';','panel'),
- ('panel-range',FP,'row.value.setRange(p.low, p.high, 1.0);','row.value.setRange(p.low, p.high + 1, 1.0);','panel'),
- ('panel-value',FP,'row->value.setValue(processor_.fxParam(row->id, row->def), juce::dontSendNotification);','row->value.setValue(row->def, juce::dontSendNotification);','panel'),
- ('panel-no-follow',FP,'row->value.setValue(processor_.fxParam(row->id, row->def), juce::dontSendNotification);',';','panel'),
- ('panel-name',FP,'row.name.setText(p.name, juce::dontSendNotification);','row.name.setText(p.name + " ", juce::dontSendNotification);','panel'),
+ ('panel-no-set',PL,'source_.set(row.id, (int)std::lround(row.value.getValue()));',';','panel'),
+ ('panel-range',PL,'row.value.setRange(p.low, p.high, 1.0);','row.value.setRange(p.low, p.high + 1, 1.0);','panel'),
+ ('panel-value',PL,'row->value.setValue(source_.get(row->id, row->def), juce::dontSendNotification);','row->value.setValue(row->def, juce::dontSendNotification);','panel'),
+ ('panel-no-follow',PL,'row->value.setValue(source_.get(row->id, row->def), juce::dontSendNotification);',';','panel'),
+ ('panel-name',PL,'row.name.setText(p.name, juce::dontSendNotification);','row.name.setText(p.name + " ", juce::dontSendNotification);','panel'),
  ('panel-stale-type',FP,'if (page != shownPage_ || type != shownType_) {','if (page != shownPage_) {','panel'),
  ('panel-stale-page',FP,'if (page != shownPage_ || type != shownType_) {','if (type != shownType_) {','panel'),
  ('panel-eq-page',FP,'page == 3 ? cat.eq :','page == 3 ? cat.mfx[1] :','panel'),
  ('panel-wrong-type',FP,'page == 1 ? chorus_.type.getSelectedItemIndex() : page == 2 ? reverb_.type.getSelectedItemIndex() : 0;','page == 1 ? reverb_.type.getSelectedItemIndex() : page == 2 ? chorus_.type.getSelectedItemIndex() : 0;','panel'),
- ('panel-extra-row',FP,'const bool shown = i < params.size();','const bool shown = true;','crash-or-panel'),
- ('panel-grid-height',FP,'grid_.setSize(view_.getWidth() - kScrollBarW, (int)params.size() * kParamH);','grid_.setSize(view_.getWidth() - kScrollBarW, 10);','panel'),
+ ('panel-extra-row',PL,'const bool shown = i < params.size();','const bool shown = true;','crash-or-panel'),
+ ('panel-grid-height',PL,'grid_.setSize(width, juce::jmin(down, shown_) * kParamH);','grid_.setSize(width, 10);','panel'),
  # The text in the box: the panel's side
- ('box-no-text',FP,'row.value.textFromValueFunction = [values, id = p.id](double v) { return juce::String(values->text(id, (int)std::lround(v))); };',';','panel'),
- ('box-wrong-id',FP,'[values, id = p.id](double v) { return juce::String(values->text(id, (int)std::lround(v))); };','[values, id = p.id](double v) { return juce::String(values->text(id + 1, (int)std::lround(v))); };','panel'),
- ('box-order',FP,TEXT+TYPE+RANGE,RANGE+'\n        '+TEXT+TYPE.rstrip(),'panel'),
- ('box-no-typing',FP,'row.value.valueFromTextFunction = [values, &row, id = p.id, low = p.low, high = p.high](const juce::String& typed) { return (double)values->value(id, low, high, typed.toStdString(), (int)std::lround(row.value.getValue())); };',';','panel'),
- ('box-typing-lost',FP,'(double)values->value(id, low, high, typed.toStdString(),','(double)values->value(id, low, high, std::string(),','panel'),
- ('box-typing-range',FP,'(double)values->value(id, low, high, typed.toStdString(),','(double)values->value(id, low, high - 1, typed.toStdString(),','panel'),
+ ('box-no-text',PL,TEXT,'','panel'),
+ ('box-wrong-id',FP,'values->text(q.id, value)','values->text(q.id + 1, value)','panel'),
+ ('box-order',PL,TEXT+TYPE+RANGE,RANGE+TEXT+TYPE,'panel'),
+ ('box-no-typing',PL,TYPE,'','panel'),
+ ('box-typing-lost',PL,'p.high, typed.toStdString(), now)','p.high, std::string(), now)','panel'),
+ ('box-typing-range',PL,'xtValueOfText(text, p.low, p.high,','xtValueOfText(text, p.low, p.high - 1,','panel'),
  ('gain-no-text',FP,'gain.textFromValueFunction = [values = cat.values](double v) { return juce::String(values->text(kOutputGain, (int)std::lround(v))); };',';','panel'),
  ('gain-wrong-id',FP,'constexpr int kOutputGain = 0x76;','constexpr int kOutputGain = 0x3e;','panel'),
  ('gain-no-update',FP,'gain.updateText();',';','panel'),

@@ -5,16 +5,15 @@
 #include "UiPages.h"
 #include "UiParts.h"
 #include "UiVc2Pages.h"
+#include "UiVc2TypeCard.h"
 #include "UiVc2VocoderPage.h"
 #include "UiWatch.h"
 #include <cmath>
 
 namespace {
 
-constexpr int kLeftW = 576, kWaitH = 48, kWaitLines = 3;
+constexpr int kLeftW = 576;
 constexpr float kLowHz = 20.0f, kHighHz = 20000.0f, kRangeDb = 15.0f;
-const char* const kWaits = "The types' own parameters, edits by ID as the V-Synth's, and the types' names wait for "
-                           "rom.4's effect driver in the plugin, with the VC-2 synth's effects (step 4.3's wiring)";
 
 // The effects' cards (UI_DESIGN_VC2.md, "FX"): each its switch on its title, its Type and levels
 const Pages::CardRows kEffects[] = {
@@ -70,14 +69,6 @@ private:
     }
 };
 
-// A card's line of what waits, and why
-class WaitLine : public juce::Component {
-public:
-    void paint(juce::Graphics& g) override {
-        Ui::drawWrapped(g, kWaits, getLocalBounds(), { Look::sans(11.0f), Look::muted }, kWaitLines);
-    }
-};
-
 }
 
 Vc2FxPage::Vc2FxPage(VSynthEmuProcessor& p) {
@@ -90,23 +81,26 @@ Vc2FxPage::Vc2FxPage(VSynthEmuProcessor& p) {
     auto patchEq = std::make_unique<Card>("PATCH EQ");
     patchEq->setBody(std::make_unique<GridAndDrawing>(s, eq, std::make_unique<EqCurve>(s)));
     right_.push_back(std::move(patchEq));
-    auto types = std::make_unique<Card>("THE TYPES' PARAMETERS");
-    types->setBody(std::make_unique<WaitLine>());
-    left_.push_back(std::move(types));
+    types_ = std::make_unique<Vc2TypeCard>(p);
+    addAndMakeVisible(*types_);
     for (auto* list : { &left_, &right_ })
         for (auto& c : *list) addAndMakeVisible(*c);
 }
 
-// The effects and what waits down the left, the System and the PATCH EQ down the right
+Vc2FxPage::~Vc2FxPage() = default;
+
+// Its card follows the patch while the page shows, and does nothing behind another
+void Vc2FxPage::visibilityChanged() { types_->follow(isVisible()); }
+
+// The effects down the left, the System and the PATCH EQ down the right, the types' own parameters across under both
 void Vc2FxPage::resized() {
     auto r = getLocalBounds().reduced(Look::inset);
-    const auto left = r.removeFromLeft(kLeftW);
-    r.removeFromLeft(Look::gap);
+    auto right = r;
+    const auto left = right.removeFromLeft(kLeftW);
+    right.removeFromLeft(Look::gap);
     std::vector<Card*> down;
     for (auto& c : left_) down.push_back(c.get());
     Pages::stack(down, left, false);
-    down.back()->setSize(down.back()->getWidth(), down.back()->heightFor(kWaitH));
-    auto right = r;
     for (auto& c : right_) {
         auto* drawn = dynamic_cast<GridAndDrawing*>(c->body());
         auto* grid = dynamic_cast<ControlGrid*>(c->body());
@@ -115,4 +109,6 @@ void Vc2FxPage::resized() {
         c->setBounds(right.removeFromTop(c->heightFor(body)));
         right.removeFromTop(Look::gap);
     }
+    const int under = juce::jmax(left_.back()->getBottom(), right_.back()->getBottom()) + Look::gap;
+    types_->setBounds(r.withTop(juce::jmin(under, r.getBottom())));
 }

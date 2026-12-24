@@ -175,20 +175,24 @@ std::string XtFxValueText::make(int id, int value) {
 }
 
 int XtFxValueText::value(int id, int low, int high, const std::string& typed, int current) {
+    return xtValueOfText([this, id](int v) { return text(id, v); }, low, high, typed, current);
+}
+
+int xtValueOfText(const std::function<std::string(int)>& text, int low, int high, const std::string& typed, int current) {
     const std::string wanted = squeezed(typed);
     if (wanted.empty()) return current;
-    for (int v = low; v <= high; v++) if (squeezed(text(id, v)) == wanted) return v;
+    for (int v = low; v <= high; v++) if (squeezed(text(v)) == wanted) return v;
     double number = 0;
     if (numberIn(wanted, number)) {
         int nearest = low - 1; double best = 0;
         for (int v = low; v <= high; v++) {
             double there = 0;
-            if (!numberIn(text(id, v), there)) continue;
+            if (!numberIn(text(v), there)) continue;
             const double away = there > number ? there - number : number - there;
             if (nearest < low || away < best) { best = away; nearest = v; }
         }
         if (nearest >= low) return nearest;
     }
-    for (int v = low; v <= high; v++) if (squeezed(text(id, v)).compare(0, wanted.size(), wanted) == 0) return v;
+    for (int v = low; v <= high; v++) if (squeezed(text(v)).compare(0, wanted.size(), wanted) == 0) return v;
     return current;
 }

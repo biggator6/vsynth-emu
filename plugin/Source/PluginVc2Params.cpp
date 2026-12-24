@@ -4,6 +4,7 @@
 #include "PluginVc2Params.h"
 #include "PluginParamIds.h"
 #include "PluginStartOffset.h"
+#include "Vc2FxTypes.h"
 #include "Vc2Params.h"
 #include "Vc2SynthClock.h"
 #include "Vc2SystemStore.h"
@@ -115,6 +116,12 @@ const std::vector<Vc2HostParam>& vc2HostParams() {
     return kSet;
 }
 
+// A value as a host shows it: an effect's Type by its name (v801), any other by rom.4's own routine
+static juce::String hostText(int id, int value) {
+    const std::string type = vc2FxTypeName(id, value);
+    return type.empty() ? juce::String(vc2ValueText(id, value)) : juce::String(type);
+}
+
 std::unique_ptr<juce::RangedAudioParameter> vc2HostParameter(const Vc2HostParam& p) {
     const bool rom4 = vc2ParamDesc(0) != nullptr;
     const HostRange r = hostRange(p.id, rom4);
@@ -122,12 +129,12 @@ std::unique_ptr<juce::RangedAudioParameter> vc2HostParameter(const Vc2HostParam&
     const bool named = rom4 && !startOffsetId(id);
     const auto text = juce::AudioParameterIntAttributes()
         .withStringFromValueFunction([id, named](int v, int) {
-            return named ? juce::String(vc2ValueText(id, v)) : juce::String(v);
+            return named ? hostText(id, v) : juce::String(v);
         })
         .withValueFromStringFunction([id, lo, hi, named](const juce::String& t) {
             if (named && hi - lo < kMostNamed)
                 for (int v = lo; v <= hi; ++v)
-                    if (t.trim() == juce::String(vc2ValueText(id, v)).trim()) return v;
+                    if (t.trim() == hostText(id, v).trim()) return v;
             return t.getIntValue();
         });
     // a Start Offset's text the time, as the V-Synth's (d-7, v478)

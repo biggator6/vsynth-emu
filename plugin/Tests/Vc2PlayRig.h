@@ -37,6 +37,22 @@ inline std::unique_ptr<VSynthEmuProcessor> vc2Processor(TestChecks& check, const
     return p;
 }
 
+// The Effects switch, and the control thread's tick that makes and starts the unit
+inline void vc2Effects(VSynthEmuProcessor& p, bool on) {
+    setParam(p, "fxOn", on ? 1.0f : 0.0f);
+    p.vc2Play().tick();
+}
+
+// vc2Processor's with its effects on and started (v801, the effects' run's until then)
+inline std::unique_ptr<VSynthEmuProcessor> vc2ProcessorWithEffects(TestChecks& check, const juce::File& file,
+                                                                   double rate) {
+    auto p = vc2Processor(check, file, rate);
+    vc2Effects(*p, true);
+    check(p->vc2Play().fx().sink() != nullptr,
+          file.getFileName().toStdString() + ": the effects didn't start: " + p->vc2Play().fx().failed());
+    return p;
+}
+
 // A processor at `rate` given a session's saved state as a host restores one, the control thread ticked once so its
 // part is made (the system checks' session, the render mode's `state=`); the VC-2's, as the effect build's (v499)
 inline std::unique_ptr<VSynthEmuProcessor> vc2ProcessorFromState(const juce::MemoryBlock& state, double rate) {
@@ -107,6 +123,8 @@ int vc2PlayMove(VSynthEmuProcessor& p, const juce::String& id);
 // v458: the effects run, on `patch` (Vc2PlayFx.cpp)
 struct DiskPatch;
 void vc2PlayFxChecks(TestChecks& check, const DiskPatch& patch, const juce::File& work);
+// v801: the effect types' own IDs, on `patch` (Vc2PlayTypes.cpp)
+void vc2PlayTypeChecks(TestChecks& check, const DiskPatch& patch, const juce::File& work);
 // v713: every parameter a patch holds moved under two held notes, on `patch` (Vc2PlayEdits.cpp)
 void vc2PlayEditChecks(TestChecks& check, const DiskPatch& patch, const juce::File& work);
 // v714: the host's transport as the part's clock (Vc2PlayClock.cpp)

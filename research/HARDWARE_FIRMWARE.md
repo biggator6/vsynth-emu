@@ -1560,6 +1560,60 @@ A first run in this session's worktree is not the record: the worktree had no `a
 the sections and plugintests that read the projects' waves, and winincludes.py, could not run there. verify.sh --full
 runs in the main checkout, which has both.
 
+### The VC-2's effect types' own parameters (2026-12-23, v801) {#vc2-fx-types}
+
+VC2_FEATURES_PLAN.md's step 2: the settings each of the 41 MFX, 8 choruses and 14 reverbs has of its own, on the VC-2's
+FX page, written into the patch and kept in the session.
+
+**How rom.4 puts one.** Three setters stand in front of the store, one a block: `0x89321d10` (MFX), `0x89321eb0` (Chorus)
+and `0x89322080` (Reverb). The types of a block share its slots, so a slot's meaning changes with the Type. A Type's own
+put runs its block's change first (`0x893248e0`, `0x89324990`, `0x89324a00`): the leaving type's values are kept aside, and
+the new type's are put back if the block was on it since the patch came, or are its defaults if not. The marks of what was
+kept are cleared as a patch comes (`0x89325360`). A type's run (its first typed ID and how many) is a 4-byte row at
+`0x8950d99c`, `0x8950da68` and `0x8950da94`; its name is by the pointers at `0x89923de0`, MFX's, Chorus's, then Reverb's.
+All are read from the user's rom.4 at run time.
+
+**The port.** `Vc2FxTypes` (the tables, and `Vc2TypeMemory`, the change with what it keeps) and `vc2StorePut`
+(Vc2PatchStore), which holds a value to its range as the setters do. Before v801 the plugin wrote a Type and left
+the last type's numbers in the slots, so a Type changed in the plugin did not play as on the XT. It does now.
+
+**In the plugin.** A move on the page is an edit by rom.4's ID, no host parameter (the user's scope, 2026-11-21). It waits
+under the patch's lock (`PluginVc2Patch::edits`) until the control thread puts it into the store the part plays, with its
+block's edit message, so held notes go on (v713). An edit of the type a block was on goes in before a Type that moves in the
+same pass, one of the type it moves to after it. A session saved in between has the edit in it (`edited()`). What a Type kept
+aside is not saved, as the XT's patch doesn't hold it.
+
+**The page.** A card across the FX page's bottom (`Vc2TypeCard`), with MFX, Chorus and Reverb on its title and the type's
+name beside it. Its list is the V-Synth's own, out of `FxPanel` as `FxParamList`, here in three columns. The Type boxes, and a
+host's text for the three Types, say rom.4's names where they said a number.
+
+**Texts put right in the editor** (`Vc2Text::editorText`; the host's and `vc2ValueText` stay rom.4's routine's).
+VC2_VOCAL_DESIGNER.md, "rom.4's values as text", left these for the panel to settle. Reverb Time of Hall 2, Hall 3 and
+Garage (0x8c0, 0x8d1, 0x8e3) has no format, so it read as its step ("26 sec"). It reads by the hall's scale of the same range:
+the driver takes them through one routine (`0x893663a0`), and Hall 2 at its default 26 was measured decaying in 2.90 s, where that
+scale says 3.00. The four new reverbs' Room Size, whose string is one name of six numbers, reads as the number of its value,
+"43 m". The V-Synth's like ones were the user's decision (2026-11-04). What a real XT's screen shows for them isn't known.
+
+**The checks.** xt_vc2patch's new line: 8,462 puts by rom.4's own front, over the 66 types (Thru and the two Offs among
+them), the Types changed back and forth, the store and what the part reads 0 different. `VSynthEmuVc2PlayTest`
+1344/1344: 889 of the types' own IDs moved in play on 041 Flashback330, the driver given each as rom.4's
+gives it, held notes going on, the session saved and opened again. The editor 21479/21479, a row a parameter on every type,
+none cut short. `VSynthEmuArpPluginTest`'s VC-2 parts hold; its text check now takes the Types' names.
+
+**Found by the plants.** The check at first moved only the types' own IDs, so a plant that dropped the clamp of a plain ID
+(a switch, a level, a send) was missed. Given those IDs at and past their ends, it showed the port wrong: rom.4 compares the raw
+value unsigned (`0x89328680`, `cmp/hs` and `cmp/hi`), so one below 0 is held at the top, where the port held it at the bottom.
+Put right in `vc2StorePut`. No control sends one. The play test missed two more, an edit outliving its patch and a type's
+kept values outliving theirs, until it was given the patch loaded again.
+
+Plants: xt_vc2patch's 32 whose file or line changed, the effects control's 184, and the panel run's 177 in changed files,
+all caught, those three once their test was filled. fxthreads.sh: no races.
+verify.sh clean: fcheck as baseline, A/B 4/4 identical, every plugintest bit-identical. auval on this build's effect,
+installed for it: succeeded, 1333 parameters.
+
+**Open.** Not tried in a host or against an XT. An automation lane drawn on a Type keeps its values, since the
+parameter is the same; only its text is new.
+
 ### The VC-2's carrier input for Processor patches (2026-12-23, v800) {#vc2-sidechain}
 
 VC2_FEATURES_PLAN.md's step 1. On the XT a Processor patch (Category 10, 11: Processor Type 1, 2) takes an outside sound

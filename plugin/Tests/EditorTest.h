@@ -152,6 +152,10 @@ void patternChecks(LayoutCheck& l, SynthEditor& ed, VSynthEmuProcessor& p, TestC
 void vc2Checks(LayoutCheck& l, SynthEditor& ed, VSynthEmuProcessor& p, TestChecks& check,
                const std::function<void()>& sizes);
 void vc2TextChecks(SynthEditor& ed, VSynthEmuProcessor& p, TestChecks& check);
+// Its FX page's card of the effect types' own parameters (EditorVc2TypesTest.cpp, v801)
+void vc2TypesChecks(SynthEditor& ed, VSynthEmuProcessor& p, TestChecks& check);
+// The page with each block's type of the most rows, into a folder
+void vc2TypesSnapshots(SynthEditor& ed, VSynthEmuProcessor& p, const juce::File& dir, TestChecks& check);
 // Whether c is drawn: a size, and it and every parent up to root shown (the editor is on no desktop, so not isShowing;
 // EditorTest.cpp's, from v474 the VC-2's check that it has no INIT too)
 bool seen(juce::Component* c, juce::Component& root);

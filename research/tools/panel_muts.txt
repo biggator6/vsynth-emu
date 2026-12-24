@@ -187,7 +187,7 @@ rom4-not-sought|        findVc2Rom(file);\n||plugin/Source/PluginRom.cpp|rom-ima
 rom4-not-alone|void vc2FindRomEarly() { seekVc2(romPlaces()); }|void vc2FindRomEarly() {}|plugin/Source/PluginRom.cpp|rom-image
 rom-any-image|    out.known = known == std::end(kKnown) ? nullptr : *known;|    out.known = &kVSynth;|plugin/Source/XtSynthRom.cpp|rom-image
 rom-not-the-image|    if (file->known != &image_) {|    if (false) {|plugin/Source/XtSynthRom.cpp|rom-image
-rom4-no-tables|return vc2LoadParams(path) && vc2LoadUnvoiced(path) && vc2LoadLegacy(path) && vc2LoadHireso(path)\n           && vc2LoadVocoder(path) && vc2LoadCarrier(path) && vc2LoadTracker(path) && vc2LoadKind6(path)\n           && vc2LoadAutoNote(path) && vc2LoadMixer(path) && vc2LoadOsc(path) && vc2LoadTva(path)\n           && vc2LoadCosm(path) && vc2LoadMatrix(path) && vc2LoadRamp(path) && vc2LoadOscConvert(path)\n           && vc2LoadLibMath(path) && vc2LoadToneMix(path) && vc2LoadPartVoices(path) && vc2LoadKeys(path)\n           && vc2LoadSetEnvelopes(path) && vc2LoadPartSettings(path)\n           && vc2LoadOsMidi(path) && vc2LoadPatchFiles(path)\n           && vc2LoadSystem(path);|Sh4 m; return m.loadRom(path);|plugin/Source/XtSynthRom.cpp|rom-image
+rom4-no-tables|return vc2LoadParams(path) && vc2LoadUnvoiced(path) && vc2LoadLegacy(path) && vc2LoadHireso(path)\n           && vc2LoadVocoder(path) && vc2LoadCarrier(path) && vc2LoadTracker(path) && vc2LoadKind6(path)\n           && vc2LoadAutoNote(path) && vc2LoadMixer(path) && vc2LoadOsc(path) && vc2LoadTva(path)\n           && vc2LoadCosm(path) && vc2LoadMatrix(path) && vc2LoadRamp(path) && vc2LoadOscConvert(path)\n           && vc2LoadLibMath(path) && vc2LoadToneMix(path) && vc2LoadPartVoices(path) && vc2LoadKeys(path)\n           && vc2LoadSetEnvelopes(path) && vc2LoadPartSettings(path)\n           && vc2LoadOsMidi(path) && vc2LoadPatchFiles(path)\n           && vc2LoadSystem(path) && vc2LoadFxTypes(path);|Sh4 m; return m.loadRom(path);|plugin/Source/XtSynthRom.cpp|rom-image
 # v208: the unvoiced detector's coefficients, loaded with rom.4's parameters at the start; v210: LEGACY's; v213: HIRESO's;
 # v220: the vocoder object's
 rom4-no-unvoiced|&& vc2LoadUnvoiced(path) && vc2LoadLegacy(path)|&& vc2LoadLegacy(path)|plugin/Source/XtSynthRom.cpp|rom-image
@@ -226,7 +226,7 @@ rom4-no-osmidi|vc2LoadPartSettings(path)\n           && vc2LoadOsMidi(path) && v
 # v450: the image a .p02's read runs on, kept by rom.4's loader at the start
 rom4-no-patchfiles|&& vc2LoadOsMidi(path) && vc2LoadPatchFiles(path)\n|&& vc2LoadOsMidi(path)\n|plugin/Source/XtSynthRom.cpp|rom-image
 # v455: rom.4's system defaults, which the VC-2 mode's part starts from (VSynthEmuRomTest)
-rom4-no-system|&& vc2LoadPatchFiles(path)\n           && vc2LoadSystem(path);|&& vc2LoadPatchFiles(path);|plugin/Source/XtSynthRom.cpp|rom-image
+rom4-no-system|&& vc2LoadSystem(path) && vc2LoadFxTypes(path);|&& vc2LoadFxTypes(path);|plugin/Source/XtSynthRom.cpp|rom-image
 # v504: the VC-2's waves at the plugin's start, rom.4's own load on the disk image beside rom.4 (VSynthEmuRomTest)
 waves-not-sought|        firstTaken(cand, takeVc2);\n    }\n    seekWaves();|        firstTaken(cand, takeVc2);\n    }|plugin/Source/PluginRom.cpp|rom-image
 waves-not-beside|xtImagePathsOnce(xtSynthVc2RomPaths(), xtSynthRomPaths()))|std::vector<std::string>{})|plugin/Source/PluginRom.cpp|rom-image
@@ -317,11 +317,11 @@ vc2-param-id-hex|paddedLeft('0', 3)|paddedLeft('0', 4)|plugin/Source/PluginVc2Pa
 vc2-param-centre|const int lo = d->min - d->centre, hi = d->max - d->centre;|const int lo = d->min, hi = d->max - d->centre;|plugin/Source/PluginVc2Params.cpp|arpplugin
 vc2-param-default|return { lo, hi, std::clamp(vc2SystemDefault(id, system) ? system : d->def - d->centre, lo, hi) };|return { lo, hi, lo };|plugin/Source/PluginVc2Params.cpp|arpplugin
 vc2-param-typed-range|return { t->min, t->max, std::clamp(t->def, t->min, t->max) };|return { t->min, t->max + 1, std::clamp(t->def, t->min, t->max) };|plugin/Source/PluginVc2Params.cpp|arpplugin
-vc2-param-text|return named ? juce::String(vc2ValueText(id, v)) : juce::String(v);|return juce::String(v);|plugin/Source/PluginVc2Params.cpp|arpplugin
-vc2-param-read-back|if (t.trim() == juce::String(vc2ValueText(id, v)).trim()) return v;|if (t.trim() == juce::String(vc2ValueText(id, v)).trim()) return lo;|plugin/Source/PluginVc2Params.cpp|arpplugin
+vc2-param-text|return named ? hostText(id, v) : juce::String(v);|return juce::String(v);|plugin/Source/PluginVc2Params.cpp|arpplugin
+vc2-param-read-back|if (t.trim() == hostText(id, v).trim()) return v;|if (t.trim() == hostText(id, v).trim()) return lo;|plugin/Source/PluginVc2Params.cpp|arpplugin
 vc2-param-name-zone|juce::String head = p.zone ? "VC-2 Z2 " : "VC-2 ";|juce::String head = "VC-2 ";|plugin/Source/PluginVc2Params.cpp|arpplugin
 vc2-param-name-cosm|if (name.startsWith("COSM ")) name = name.substring(5);|;|plugin/Source/PluginVc2Params.cpp|arpplugin
-vc2-param-stand-in|if (!rom4) return { kVc2StandInLo, kVc2StandInHi, 0 };|if (!rom4) return { 0, 127, 0 };|plugin/Source/PluginVc2Params.cpp|arpplugin
+vc2-param-stand-in|if (!rom4) return { kVc2StandInLo, kVc2StandInHi, clockSource ? kClockOnHost : 0 };|if (!rom4) return { 0, 127, clockSource ? kClockOnHost : 0 };|plugin/Source/PluginVc2Params.cpp|arpplugin
 # v452: a .p02 onto the VC-2's parameters and the patch in the session (PluginVc2Patch.cpp, PluginState.cpp), by
 # VSynthEmuArpPluginTest's VC-2 patch part
 vc2-patch-system|    if (p.id < kStoreFirst) return std::nullopt;|    if (p.id < 0x40) return std::nullopt;|plugin/Source/PluginVc2Patch.cpp|arpplugin
@@ -431,12 +431,12 @@ vc2play-edit-load-as-edit|if (s->stands.wholeSeq > had) |if (s->none) |plugin/So
 vc2play-edit-load-unmarked|    if (base) k.stands.wholeSeq = k.stands.seq;|    ;|plugin/Source/PluginVc2Play.cpp|vc2play
 vc2play-edit-untold|        if (kinds[k]) queue({ kVc2ParametersMessage, 0, 0, kMidiIn }, (uint32_t)(kVc2FirstEditKind + k));|        ;|plugin/Source/Vc2PartPlayer.cpp|vc2play
 vc2play-edit-kind-next|(uint32_t)(kVc2FirstEditKind + k)|(uint32_t)(kVc2FirstEditKind + k + 1)|plugin/Source/Vc2PartPlayer.cpp|vc2play
-vc2play-edit-seq-unkept|        k.stands.editSeq[p.edit] = k.stands.seq + 1;|        ;|plugin/Source/PluginVc2Play.cpp|vc2play
+vc2play-edit-seq-unkept|    k.stands.editSeq[edit] = k.stands.seq + 1;|    ;|plugin/Source/PluginVc2Edits.cpp|vc2play
 vc2play-edit-store-old|    std::memcpy(store_.data(), store, store_.size());\n    part_->givePatch(&store_);|    part_->givePatch(&store_);|plugin/Source/Vc2PartPlayer.cpp|vc2play
 vc2play-edit-store-ungiven|    part_->givePatch(&store_);|    ;|plugin/Source/Vc2PartPlayer.cpp|vc2play
 vc2play-load-clock-untold|    part_->osTasks->clockSettings();|    ;|plugin/Source/Vc2PartPlayer.cpp|vc2play
-vc2play-edit-not-put|        vc2PatchPut(k.work, *p.h, v);|        ;|plugin/Source/PluginVc2Play.cpp|vc2play
-vc2play-store-not-kept|    if (patch_.gen == k.gen) patch_.store = k.work;|    ;|plugin/Source/PluginVc2Play.cpp|vc2play
+vc2play-edit-not-put|    k.types.put(k.work, p.id, value, p.zone, p.cosm);|    ;|plugin/Source/PluginVc2Edits.cpp|vc2play
+vc2play-store-not-kept|    if (!k.none) patch_.store = k.work;|    ;|plugin/Source/PluginVc2Play.cpp|vc2play
 vc2play-mode-unread|    : patch_(patch), vc2_(mode == PluginMode::vc2) {|    : patch_(patch), vc2_(false) {|plugin/Source/PluginVc2Play.cpp|vc2play
 # v456: the part's view (Vc2PartView.h), written after each block and read by the mic's checks and the MIC IN card
 # (VSynthEmuVc2PlayTest's view checks; the editor's with no part played)
@@ -1140,3 +1140,24 @@ editor-skin-blocks-dark|Skins::worn().blocks|Skins::all().front().blocks|plugin/
 editor-skin-zones-pale|Skins::worn().zoneLift|0.1f|plugin/Source/UiFooter.cpp|layout
 editor-skin-tick-none|&skin == &Skins::worn()|false|plugin/Source/UiViewMenu.cpp|layout
 editor-skin-ground-fixed|    g.fillAll(colours.ground);|    g.fillAll(juce::Colour(0xFF141518));|plugin/Source/FxPanel.cpp|layout
+# v801: the effect types' own parameters on the VC-2 (PluginVc2Edits.cpp, PluginVc2Patch.cpp, UiVc2TypeCard.cpp), by
+# VSynthEmuVc2PlayTest's effect types run (Vc2PlayTypes.cpp) and VSynthEmuEditorTest's (EditorVc2TypesTest.cpp)
+vc2play-types-not-taken|    patch_.edits.push_back({ id, value });|    ;|plugin/Source/PluginVc2Edits.cpp|vc2play
+vc2play-types-oldest-read|std::views::reverse(patch_.edits);|std::views::all(patch_.edits);|plugin/Source/PluginVc2Edits.cpp|layout
+vc2play-types-pending-unread|    if (newest != newestFirst.end()) return newest->value;|    ;|plugin/Source/PluginVc2Edits.cpp|vc2play
+vc2play-types-other-type|keeper_.none \|\| !vc2FxTypeHas(keeper_.work, e.id)|keeper_.none|plugin/Source/PluginVc2Edits.cpp|vc2play
+vc2play-types-after-lost|after = putEdits(edits);|after = false;|plugin/Source/PluginVc2Play.cpp|vc2play
+vc2play-types-not-forgotten|            k.types.forget();   // v801: as rom.4's front does with another patch|            ;|plugin/Source/PluginVc2Play.cpp|vc2play
+vc2play-types-session-late|        if (vc2FxTypeHas(with, e.id)) vc2StorePut(with, e.id, e.value);|        ;|plugin/Source/PluginVc2Patch.cpp|vc2play
+vc2play-types-outlive-patch|        vc2Patch_.edits.clear();|        ;|plugin/Source/PluginVc2Patch.cpp|vc2play
+editor-vc2-types-block|blocks[(size_t)block_];|blocks[0];|plugin/Source/UiVc2TypeCard.cpp|layout
+editor-vc2-types-stale|if (block_ != shownBlock_ \|\| type != shownType_) {|if (block_ != shownBlock_) {|plugin/Source/UiVc2TypeCard.cpp|layout
+editor-vc2-types-all-ids|d != nullptr && d->max > d->min)|d != nullptr)|plugin/Source/UiVc2TypeCard.cpp|layout
+editor-vc2-types-unset|{ p.vc2Play().setFxParam(id, value); }|{ juce::ignoreUnused(p, id, value); }|plugin/Source/UiVc2TypeCard.cpp|layout
+editor-vc2-types-unfollowed|    list_->follow();|    ;|plugin/Source/UiVc2TypeCard.cpp|layout
+editor-vc2-types-number|    if (const std::string type = vc2FxTypeName(id, value); !type.empty()) return type;|    ;|plugin/Source/UiVc2Text.cpp|layout
+editor-vc2-types-hall-time|    if (time != std::end(kReverbTimes)) return juce::String(vc2ValueText(time->as, value));|    ;|plugin/Source/UiVc2Text.cpp|layout
+editor-vc2-types-garage-time|{ 0x8e3, 0x873 } };|{ 0x8e3, 0x8c3 } };|plugin/Source/UiVc2Text.cpp|layout
+editor-vc2-types-room-size|total > 1 && numbers.size() == total ?|total > 99 ?|plugin/Source/UiVc2Text.cpp|layout
+editor-vc2-types-host-number|    const std::string type = vc2FxTypeName(id, value);|    const std::string type;|plugin/Source/PluginVc2Params.cpp|layout
+editor-fxlist-columns|(i / down) * (columnW + kColumnGap)|0 * (i / down) * (columnW + kColumnGap)|plugin/Source/FxParamList.cpp|layout

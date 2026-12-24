@@ -1599,6 +1599,8 @@ in both. Those rom.4 has and rom.2 hasn't, by name:
 The VC-2's screens must draw these some other way, or show them bare; which is for the VC-2 mode's panel to settle, as the
 V-Synth's four reverb IDs with no format were (HARDWARE_FIRMWARE.md, "The seven on the manual's scale"). The plugin reads
 them as the routine gives them, and its rom.4 description puts nothing right yet (Vc2Params.cpp's `kVc2Text`).
+(v801: the editor reads Hall 2's, Hall 3's and Garage's Reverb Time and the new reverbs' Room Size on their scale,
+HARDWARE_FIRMWARE.md {#vc2-fx-types}; a host still gets the routine's.)
 
 **Where it faults.** Without the unit it faults at five IDs: the four new reverbs' Room Size (0x827, 0x84a, 0x856, 0x862,
 0–5), whose string is "22 26 32 37 43 48 [m]", one name with spaces where the names should be split by 1, so values 1–5

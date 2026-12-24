@@ -90,12 +90,15 @@ void PluginVc2Play::made() {
 void PluginVc2Play::keepStore() {
     Keeper& k = keeper_;
     bool base = false;
+    std::vector<PluginVc2Patch::Edit> edits;   // v801: the effect types' own IDs moved since the last
     {
         const std::lock_guard<std::mutex> hold(patch_.lock);
+        edits = patch_.edits;
         if (patch_.gen != k.gen) {
             k.none = patch_.store.size() != (size_t)kVc2StoreBytes;
             if (!k.none) k.work = patch_.store;
             k.gen = patch_.gen;
+            k.types.forget();   // v801: as rom.4's front does with another patch
             base = true;
         }
     }
@@ -103,21 +106,22 @@ void PluginVc2Play::keepStore() {
     const auto holds = [&k, base, fromNone](const Param& p, int v) {   // on the base pass, what the patch reads
         return base && v == (fromNone ? p.def : vc2PatchValue(k.work, *p.h).value_or(v));
     };
-    const auto put = [&k](const Param& p, int v) {
-        if (k.none) {
-            k.work = vc2DefaultStore();
-            k.none = false;
-        }
-        vc2PatchPut(k.work, *p.h, v);
-        k.stands.editSeq[p.edit] = k.stands.seq + 1;
-    };
-    if (!keepMoved(params_, k.last, base, holds, put) && !base) return;
-    ++k.stands.seq;
-    if (base) k.stands.wholeSeq = k.stands.seq;
-    post();
-    if (k.none) return;
+    const auto put = [this](const Param& p, int v) { putKept(*p.h, v, p.edit); };
+    // v801: an edit of the type a block was on goes in before its Type moves, one of the type it moves to after; one of
+    // neither is dropped
+    const size_t taken = edits.size();
+    const bool before = putEdits(edits), params = keepMoved(params_, k.last, base, holds, put), after = putEdits(edits);
+    const bool moved = before || params || after;
+    if (moved || base) {
+        ++k.stands.seq;
+        if (base) k.stands.wholeSeq = k.stands.seq;
+        post();
+    }
+    if (taken == 0 && (k.none || !(moved || base))) return;
     const std::lock_guard<std::mutex> hold(patch_.lock);
-    if (patch_.gen == k.gen) patch_.store = k.work;
+    if (patch_.gen != k.gen) return;
+    if (!k.none) patch_.store = k.work;
+    patch_.edits.erase(patch_.edits.begin(), patch_.edits.begin() + (std::ptrdiff_t)taken);
 }
 
 // v457: the system kept: rom.4's defaults once in, each system parameter the part reads written over them where it

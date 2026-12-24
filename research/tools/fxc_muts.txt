@@ -159,10 +159,10 @@ vt-note-2-1|case 0x15: return "2/1";|case 0x15: return "1/1";|fxv
 vt-note-triplet|t[1] == 0x17 ? "T"|t[1] == 0x17 ? ""|fxv
 vt-note-dot|t[1] == '.' ? "."|t[1] == '.' ? ""|fxv
 # Typing a value
-type-no-exact|if (squeezed(text(id, v)) == wanted) return v;|;|fxv
+type-no-exact|if (squeezed(text(v)) == wanted) return v;|;|fxv
 type-no-number|if (numberIn(wanted, number)) {|if (false) {|fxv
 type-farthest|nearest < low \|\| away < best|nearest < low \|\| away > best|fxv
-type-no-name|if (squeezed(text(id, v)).compare(0, wanted.size(), wanted) == 0) return v;|;|fxv
+type-no-name|if (squeezed(text(v)).compare(0, wanted.size(), wanted) == 0) return v;|;|fxv
 type-empty|if (wanted.empty()) return current;||fxv
 type-lost|    return current;\n}|    return low;\n}|fxv
 type-case|out += (char)std::tolower((unsigned char)ch);|out += ch;|fxv

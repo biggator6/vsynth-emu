@@ -61,7 +61,12 @@ EditorPadTest.cpp's `padFollows` and `padFollowsDrawn`, the `editor-pad-` plants
   the view's checks `Vc2PlayView.cpp`, the system's `Vc2PlaySystem.cpp`, the effects run `Vc2PlayFx.cpp`, the edits
   under held notes `Vc2PlayEdits.cpp` (v713), on the host's clock `Vc2PlayClock.cpp` (v714), the carrier input
   `Vc2PlayCarrier.cpp` (v800)). v800: `PluginBuses.h` (each mode's buses, the VC-2's "Carrier" and its channels in a
-  block) and `Vc2PartPlayer::Sides`, the mic's and the carrier's two channels.
+  block) and `Vc2PartPlayer::Sides`, the mic's and the carrier's two channels. v801: the effect types' own parameters
+  ({#vc2-fx-types}): `Vc2FxTypes` (rom.4's types' names and runs of IDs; a Type's change of its slots, `Vc2TypeMemory`),
+  `Vc2FxTypesCheck.cpp` (xt_vc2patch's "effect types" line), `vc2StorePut` (Vc2PatchStore: a value put as rom.4's front
+  puts it), `PluginVc2Edits.cpp` (PluginVc2Play's edits by ID, waiting in `PluginVc2Patch::edits` for the control thread),
+  `UiVc2TypeCard` (the FX page's card), `FxParamList` (the list, FxPanel's until then, both modes'). Checks:
+  `Vc2PlayTypes.cpp` in the play test, `EditorVc2TypesTest.cpp` in the editor's.
 - `plugin/FxPlugin.cmake` (v461): the effect build, VSynthEmuFx ("V-Synth Emu FX", AU aumf VsEf Gato, VST3 Fx), on
   VSynthEmu's own sources read back from its target, with `vse_plugin_setup` (CMakeLists.txt, both targets' set-up);
   REAPER plays an instrument's track audio beside its output (HARDWARE_FIRMWARE.md, "The VC-2 heard dry in REAPER").

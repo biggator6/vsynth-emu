@@ -2,7 +2,7 @@
 // The VC-2 mode's audio on the processor (v455; HARDWARE_FIRMWARE.md, "The VC-2 in the plugin"): which engine plays (the
 // processor's mode, PluginMode.h: from v499 the build's, fixed as it's made), the VC-2's part (Vc2PartPlayer), made on
 // the control thread once rom.4 is in and handed to the audio thread, and the patch it plays.  That patch is a store: the .p02 loaded last, or a session's (PluginVc2Patch),
-// or with neither, every ID its default; the VC-2's parameters written over it as they move (vc2PatchPut), on the control
+// or with neither, every ID its default; the VC-2's parameters written over it as they move (putKept), on the control
 // thread, and the store given to the part at the next block's edge: a patch that came whole as a patch, which cuts the
 // notes, parameters that moved as rom.4's edits, which don't (v713).  The store written is kept as the session's, so a
 // session holds what the part played.  v457: the system's parameters the part reads (Clock Source, External In Type, the
@@ -12,6 +12,7 @@
 #include "PluginMode.h"
 #include "PluginVc2Fx.h"
 #include "PluginVc2Patch.h"
+#include "Vc2FxTypes.h"
 #include "Vc2PartPlayer.h"
 #include "Vc2PatchStore.h"
 #include <juce_audio_processors/juce_audio_processors.h>
@@ -67,6 +68,10 @@ public:
     int built() const { return built_; }
     // v456: the part as the editor sees it, any thread, every part made writing this one (Vc2PartView.h)
     const Vc2PartView& view() const { return view_; }
+    // v801: the effect types' own parameters, by rom.4's typed ID, any thread but the audio's (PluginVc2Edits.cpp): one
+    // moved, of the type its block is on, and its value in the patch, `fallback` with no patch
+    void setFxParam(int id, int value);
+    int fxParam(int id, int fallback) const;
     const PluginVc2Fx& fx() const { return fx_; }   // v458: the effects, for the checks
 
 private:
@@ -98,6 +103,7 @@ private:
     // moved at
     struct Keeper {
         std::vector<uint8_t> work;
+        Vc2TypeMemory types;   // v801: the effect types left since the patch came
         bool none = true;
         std::vector<int> last;
         long gen = -1;
@@ -120,6 +126,8 @@ private:
     };
     static constexpr int kFresh = 4, kSlot = 3;
     void keepStore();
+    void putKept(const Vc2HostParam& p, int value, size_t edit);       // v801, both PluginVc2Edits.cpp
+    bool putEdits(std::vector<PluginVc2Patch::Edit>& edits);
     void keepSystem();   // v457
     void post();
     const Posted* taken();   // audio thread: the newest posted since, or none

@@ -11,6 +11,8 @@
 #include "Vc2PlayDirect.h"
 #include "Vc2PlayRig.h"
 #include "../Source/PluginParamIds.h"
+#include "../Source/UiControls.h"
+#include "../Source/Vc2FxTypes.h"
 #include "../Source/Vc2Params.h"
 #include "../Source/Vc2PatchFile.h"
 #include "../Source/Vc2PatchStore.h"
@@ -26,6 +28,7 @@ struct FxEdit {
     int block, id;
 };
 constexpr FxEdit kEdits[] = { { 40, 0x1b7 }, { 70, 0x13d }, { 74, 0x13d }, { 110, 0x270 }, { 130, 0x23c } };
+constexpr int kOwnAt = 55;   // v801: an own ID of the MFX's type, by ID as the page moves one
 // [FW] the driver's system IDs and the read object it reads each on, as traced (HARDWARE_FIRMWARE.md, "The VC-2 mode's
 // effects"): its system reader's (0x8935feb0) on system B's 0x89320760, Attenuation's on system C's 0x89320f60
 struct FxRead {
@@ -45,6 +48,17 @@ const Vc2HostParam* zoneOneParam(int id) {
     return nullptr;
 }
 
+// v801: the first own ID of the MFX type the patch is on, to its top or, where it stands there, its bottom
+void ownEdit(VSynthEmuProcessor& p, Vc2PlayDirect* direct) {
+    const Vc2FxBlock& mfx = vc2FxBlocks().front();
+    const int type = Controls::paramValue(p.apvts, vc2HostParamId(mfx.typeId, 0, 0));
+    const int id = mfx.types[(size_t)type].first;
+    const XtTypedDesc* d = vc2TypedDesc(id);
+    const int v = p.vc2Play().fxParam(id, d->def) == d->max ? d->min : d->max;
+    p.vc2Play().setFxParam(id, v);
+    if (direct != nullptr) direct->edit({ id, 0, 0, {} }, v);
+}
+
 // The block's edits on `p` (and with `direct`, on its store as well)
 void editsAt(int b, VSynthEmuProcessor& p, Vc2PlayDirect* direct) {
     for (const FxEdit& e : kEdits) {
@@ -53,6 +67,7 @@ void editsAt(int b, VSynthEmuProcessor& p, Vc2PlayDirect* direct) {
         const int v = vc2PlayMove(p, h->paramId);
         if (direct != nullptr) direct->edit(*h, v);
     }
+    if (b == kOwnAt) ownEdit(p, direct);
 }
 
 // The processor's run with the effects, against `direct`'s: the edits, the switch, both sides' ticks before each block
@@ -104,10 +119,7 @@ void vc2PlayFxChecks(TestChecks& check, const DiskPatch& patch, const juce::File
         editsAt(b, *dry, nullptr);
         dry->vc2Play().tick();
     });
-    auto p = vc2Processor(check, file, kRate);
-    p->apvts.getParameter(Params::kFxOn)->setValueNotifyingHost(1.0f);
-    p->vc2Play().tick();   // the unit made and started, on the control thread
-    check(p->vc2Play().fx().sink() != nullptr, name + "the effects didn't start: " + p->vc2Play().fx().failed());
+    auto p = vc2ProcessorWithEffects(check, file, kRate);
     const std::string rom4 = xtSynthVc2RomPath();
     Vc2PlayDirect direct(&read.store, &rom4);
     check(direct.fxOk(), name + "the direct part's effects didn't start");

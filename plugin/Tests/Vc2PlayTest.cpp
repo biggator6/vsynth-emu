@@ -163,7 +163,10 @@ int run(const juce::File& rom, const juce::File& work) {
         if (k < patches.size()) onePatch(check, patches[k], work, level, k == kPatchesPlayed[0]);
         else check(false, "the disk image should hold .p02 " + std::to_string(k));
     }
-    if (kFxPatch < patches.size()) vc2PlayFxChecks(check, patches[kFxPatch], work);
+    if (kFxPatch < patches.size()) {
+        vc2PlayFxChecks(check, patches[kFxPatch], work);
+        vc2PlayTypeChecks(check, patches[kFxPatch], work);   // v801
+    }
     vc2PlayEditChecks(check, patches[kPatchesPlayed[0]], work);   // v713
     vc2PlayClockChecks(check, work);                              // v714
     vc2PlayCarrierChecks(check, patches, work);                   // v800

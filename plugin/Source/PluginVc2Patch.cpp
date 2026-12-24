@@ -5,6 +5,7 @@
 #include "PluginParamIds.h"
 #include "XtArpeggioPatch.h"
 #include "PluginProcessor.h"
+#include "Vc2FxTypes.h"
 #include "Vc2Params.h"
 #include "Vc2PatchFile.h"
 #include "Vc2PatchStore.h"
@@ -34,17 +35,12 @@ std::optional<int> vc2PatchValue(const std::vector<uint8_t>& store, const Vc2Hos
     return d && d->min == d->max ? startOffsetParam(v) : v;   // [FW] the Start Offsets', on the V-Synth's range
 }
 
-void vc2PatchPut(std::vector<uint8_t>& store, const Vc2HostParam& p, int value) {   // v455
-    if (p.id < kStoreFirst) return;
-    int id = p.id;
-    if (p.id >= kVc2FirstTyped) {   // its block's slot, its value read there less the slot's centre (xtStoreTyped)
-        const int base = vc2StoreSlotBase(p.id);
-        const XtTypedDesc* t = vc2TypedDesc(p.id);
-        if (base < 0 || t == nullptr) return;
-        id = base + t->slot;
-    }
-    if (const XtParamDesc* d = vc2ParamDesc(id))
-        xtStoreRawPut(vc2Store(), store, id, p.zone, p.cosm, (uint32_t)(value + d->centre));
+std::vector<uint8_t> PluginVc2Patch::edited() const {   // v801
+    std::vector<uint8_t> with = store;
+    if (store.empty()) return with;   // every block on its first type, which has nothing to set
+    for (const Edit& e : edits)
+        if (vc2FxTypeHas(with, e.id)) vc2StorePut(with, e.id, e.value);
+    return with;
 }
 
 std::vector<uint8_t> vc2DefaultStore() {   // v455
@@ -66,12 +62,13 @@ std::vector<uint8_t> vc2DefaultStore() {   // v455
 
 void vc2PatchToState(const PluginVc2Patch& patch, juce::ValueTree& state) {
     const std::lock_guard<std::mutex> hold(patch.lock);
-    if (patch.store.empty()) {   // a session restored may have left the last one's in the state
+    const std::vector<uint8_t> store = patch.edited();   // v801: an edit not yet in the store is in the session too
+    if (store.empty()) {   // a session restored may have left the last one's in the state
         state.removeProperty(kStoreKey, nullptr);
         state.removeProperty(kNameKey, nullptr);
         return;
     }
-    state.setProperty(kStoreKey, juce::MemoryBlock(patch.store.data(), patch.store.size()).toBase64Encoding(), nullptr);
+    state.setProperty(kStoreKey, juce::MemoryBlock(store.data(), store.size()).toBase64Encoding(), nullptr);
     state.setProperty(kNameKey, patch.name, nullptr);
 }
 
@@ -82,6 +79,7 @@ void vc2PatchFromState(PluginVc2Patch& patch, const juce::ValueTree& state) {
     const auto* b = static_cast<const uint8_t*>(bytes.getData());
     const std::lock_guard<std::mutex> hold(patch.lock);
     patch.store = has ? std::vector<uint8_t>(b, b + bytes.getSize()) : std::vector<uint8_t>();
+    patch.edits.clear();
     patch.name = has ? state.getProperty(kNameKey).toString() : juce::String();
     ++patch.gen;   // v455: the part's patch starts again from it
 }
@@ -105,6 +103,7 @@ void VSynthEmuProcessor::applyVc2Patch(const std::string& name, const std::vecto
     {
         const std::lock_guard<std::mutex> hold(vc2Patch_.lock);
         vc2Patch_.store = store;
+        vc2Patch_.edits.clear();
         vc2Patch_.name = name;
         ++vc2Patch_.gen;   // v455: the part's patch starts again from it
     }
@@ -113,7 +112,7 @@ void VSynthEmuProcessor::applyVc2Patch(const std::string& name, const std::vecto
 
 std::vector<uint8_t> VSynthEmuProcessor::vc2PatchStore() const {
     const std::lock_guard<std::mutex> hold(vc2Patch_.lock);
-    return vc2Patch_.store;
+    return vc2Patch_.edited();
 }
 
 juce::String VSynthEmuProcessor::vc2PatchName() const {

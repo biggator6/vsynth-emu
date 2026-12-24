@@ -43,3 +43,5 @@ long vc2PatchSetters(const std::vector<Vc2PatchOnDisk>& files, int seed);
 // The edits' part (v713, Vc2PatchEditCheck.cpp): every ID's edit message, vc2EditKind's kind against the one rom.4's own
 // end of an edit tells, on the stores the part table points at
 long vc2PatchEdits(Vc2Fw& fw);
+// The effect types' part (v801, Vc2FxTypesCheck.cpp): each Type changed and each typed ID set by rom.4's own front
+long vc2PatchTypes(Vc2Fw& fw, const std::vector<Vc2PatchOnDisk>& files, int cases, int seed);

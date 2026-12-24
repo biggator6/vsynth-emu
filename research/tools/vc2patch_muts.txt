@@ -73,3 +73,13 @@ edit-kind-next|return kVc2FirstEditKind + (int)|return kVc2FirstEditKind + 1 + (
 edit-typed-itself|id < kVc2FirstTyped ? id : vc2StoreSlotBase(id);   // a typed|id;   // a typed
 edit-first-left-out|held >= d.first && held <= d.last|held > d.first && held <= d.last
 edit-last-left-out|held >= d.first && held <= d.last|held >= d.first && held < d.last
+# v801: the effect types (Vc2FxTypes.cpp), a Type's change of its slots, by the harness's "effect types" line
+types-run-short|(int16_t)image.rd16(run),\n                                 image.rd8(run + 2) };|(int16_t)image.rd16(run),\n                                 image.rd8(run + 2) - 1 };|vc2fxtypes
+types-not-kept|    kept.resize(types.size());|    kept.assign(types.size(), {});|vc2fxtypes
+types-no-default|back.empty() ? d->def : back[(size_t)k]|back.empty() ? d->min : back[(size_t)k]|vc2fxtypes
+types-old-not-left|left.push_back(vc2StoreTyped(store, from.first + k));|left.push_back(vc2TypedDesc(from.first + k)->def);|vc2fxtypes
+types-not-forgotten|    for (auto& block : kept_) block.clear();|    ;|vc2fxtypes
+types-change-after|    change(store, id, value);\n    vc2StorePut(store, id, value, zone, cosm);|    vc2StorePut(store, id, value, zone, cosm);\n    change(store, id, value);|vc2fxtypes
+put-typed-unclamped|        value = std::clamp(value, t->min, t->max);\n|
+put-raw-unclamped|raw = std::clamp(raw, (uint32_t)d->min, (uint32_t)d->max);|;
+put-raw-signed|raw = std::clamp(raw, (uint32_t)d->min, (uint32_t)d->max);|raw = (uint32_t)std::clamp((int)raw, d->min, d->max);

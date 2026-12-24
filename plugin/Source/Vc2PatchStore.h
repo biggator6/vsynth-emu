@@ -19,6 +19,10 @@ int vc2StoreSlotBase(int id);
 // A typed ID (from kVc2FirstTyped), which its block's Type gives a slot's meaning, as rom.4's typed reader (0x8932b460)
 // reads it from its block's slots: `zone` and `cosm` a COSM's
 int vc2StoreTyped(const std::vector<uint8_t>& store, int id, int zone = 0, int cosm = 0);
+// v801: the other way, as rom.4's setters write one (0x89328680; a typed ID's 0x89328bf0, in its block's slot): the
+// value held to the ID's range, then to its bits' where they have one (a Start Offset's have none).  Nothing for an ID
+// the store doesn't hold
+void vc2StorePut(std::vector<uint8_t>& store, int id, int value, int zone = 0, int cosm = 0);
 // v713: the kind of the parameters' message (class 0x40) rom.4's front sends when a parameter is edited, by the block the
 // ID lies in: kVc2FirstEditKind the common's, then one a section in the sections' order.  The part takes the common's,
 // the tone's, the envelopes', the LFOs' and the COSMs' (6 and 10…13, Vc2PartSettingsMessages.cpp), the clock the

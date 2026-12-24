@@ -1,6 +1,6 @@
 # The VC-2's missing features: the plan {#vc2-features-plan}
 
-Proposed 2026-12-23, its decisions d-39 to d-42 taken the same day; step 1 is done (v800). The user's words (2026-12-23): "Plan VC-2 changes listed above separately."
+Proposed 2026-12-23, its decisions d-39 to d-42 taken the same day; steps 1 and 2 are done (v800, v801). The user's words (2026-12-23): "Plan VC-2 changes listed above separately."
 It takes the list given that day in its order. The V-Synth's plan is `research/VSYNTH_FEATURES_PLAN.md`; the rules there
 ({#feat-rules}) hold here too, with rom.4 for rom.2.
 
@@ -32,7 +32,7 @@ the stand-in it is.
 - Check: a Processor patch through the plugin against the part driven directly with the same frames, 0 different; a
   silent carrier; the V-Synth's build with its buses unchanged; auval; Reaper, and a second host.
 
-## Step 2. The effect types' own parameters {#vc2-feat-fx}
+## Step 2. The effect types' own parameters: done in v801 {#vc2-feat-fx}
 
 **The XT** (pp. 33, 43–67). Each of the 41 MFX, 8 choruses and 14 reverbs has its own settings.
 
@@ -41,7 +41,8 @@ the rest waits. The V-Synth's `FxPanel` already edits such parameters by ID, rea
 
 **The work.** One or two versions.
 - The list on the VC-2's FX page through the same panel, the types named from rom.4.
-- An edit written to the patch's store by rom.4's setter (`vc2PatchSet`) and kept in the session, so a save carries it. Held
+- An edit written to the patch's store as rom.4's setter does (v801: in native code, `vc2StorePut`, held to rom.4's front;
+  a Type's change of its slots with it, {#vc2-fx-types}) and kept in the session, so a save carries it. Held
   notes keep sounding, as v713 has it.
 - Check: every type's every ID moved, the driver given it as rom.4 gives it, 0 different; the session saved and reopened.
 

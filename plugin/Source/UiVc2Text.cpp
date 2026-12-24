@@ -2,6 +2,7 @@
 #include "UiVc2Text.h"
 #include "PluginVc2Params.h"
 #include "UiParts.h"
+#include "Vc2FxTypes.h"
 #include "Vc2Params.h"
 #include "XtFxValueText.h"
 #include <algorithm>
@@ -19,6 +20,13 @@ constexpr int kCosmType = 0x463;
 // patch EQ into (VC2_VOCAL_DESIGNER.md, "Program A's routing"), whose routine formats them where rom.4's has no format
 constexpr int kEqFreq[] = { 0x1af, 0x1b2 }, kEqQ[] = { 0x1b0, 0x1b3 };
 constexpr int kVSynthEqFreq = 0x67, kVSynthEqQ = 0x68;
+// [FW] The three Reverb Times the routine has no format for (it gives their step's number), read as the hall's of the
+// same range: the driver takes all of them through one routine (0x893663a0), and Hall 2 at its default 26 decays in
+// 2.90 s where Hall 1's scale says 3.00 (v801; the V-Synth's three alike by the user's decision, 2026-11-04)
+struct ReadAs {
+    int id, as;
+};
+constexpr ReadAs kReverbTimes[] = { { 0x8c0, 0x8aa }, { 0x8d1, 0x8aa }, { 0x8e3, 0x873 } };   // Hall 2, Hall 3, Garage
 // COSM Type's values by the manual's short names, rom.4's order: the V-Synth's types with GROWL in COMB's place (d-9)
 const char* const kCosmTypes[] = { "THRU",  "OD/DS", "W-SHAPE", "AMP",     "SPEAKER", "RESONATOR",
                                    "SBF1",  "SBF2",  "GROWL",   "DUAL",    "TVF",     "DYN-TVF",
@@ -135,6 +143,14 @@ bool onScale(const Pieces& s, int index, int total, juce::String& out) {
     return found && at == total;
 }
 
+// Value `index` of `total` where the string is one name of as many numbers with spaces between, or empty: the four new
+// reverbs' Room Size, "22 26 32 37 43 48", whose routine runs off its list (v801; "rom.4's values as text")
+juce::String numberInName(const Pieces& s, int index, int total) {
+    if (s.ranges != 0 || s.names != 1 || !s.pieces[0].a.containsOnly("0123456789 ")) return {};
+    const juce::StringArray numbers = juce::StringArray::fromTokens(s.pieces[0].a, " ", {});
+    return total > 1 && numbers.size() == total ? (numbers[index] + " " + s.unit).trim() : juce::String();
+}
+
 template <size_t N>
 bool listedIn(const int (&ids)[N], int id) {
     return std::find(std::begin(ids), std::end(ids), id) != std::end(ids);
@@ -144,6 +160,7 @@ bool listedIn(const int (&ids)[N], int id) {
 
 Kind controlKind(int id, int lo, int hi) {
     if (vc2ParamDesc(0) == nullptr) return Kind::knob;
+    if (!vc2FxTypeName(id, 0).empty()) return Kind::box;   // v801: an effect's Type, by name
     const Pieces s = piecesOf(id);
     if (s.ranges == 0 && s.names == 0) return Kind::knob;
     if (s.ranges == 0) {
@@ -157,13 +174,17 @@ Kind controlKind(int id, int lo, int hi) {
 
 juce::String editorText(int id, int value, int lo, int hi, XtFxValueText* vsynth) {
     if (id == kCosmType && juce::isPositiveAndBelow(value, (int)std::size(kCosmTypes))) return kCosmTypes[value];
+    if (const std::string type = vc2FxTypeName(id, value); !type.empty()) return type;
     const juce::String routine(vc2ValueText(id, value));
     if (listedIn(kEqFreq, id) || listedIn(kEqQ, id)) {
         if (vsynth == nullptr) return routine;
         return juce::String(vsynth->text(listedIn(kEqFreq, id) ? kVSynthEqFreq : kVSynthEqQ, value));
     }
+    const auto time = std::ranges::find(kReverbTimes, id, &ReadAs::id);
+    if (time != std::end(kReverbTimes)) return juce::String(vc2ValueText(time->as, value));
     const Pieces s = piecesOf(id);
     const int total = hi - lo + 1;
+    if (const juce::String number = numberInName(s, value - lo, total); number.isNotEmpty()) return number;
     juce::String first, last, mine;
     if (!onScale(s, 0, total, first) || !onScale(s, total - 1, total, last) || !onScale(s, value - lo, total, mine))
         return routine;

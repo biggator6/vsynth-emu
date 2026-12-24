@@ -11,7 +11,6 @@
 // report that a vocoder patch gave the dry input (2026-11-26).
 #include "TestWave.h"
 #include "Vc2PlayRig.h"
-#include "../Source/PluginParamIds.h"
 #include "../Source/PluginVc2Params.h"
 #include "../Source/UiControls.h"
 #include "../Source/Vc2PartPlayer.h"
@@ -214,10 +213,7 @@ int vc2PlayRender(const juce::File& rom, const juce::File& work, const juce::Str
     juce::AudioBuffer<float> in(2, run.blocks * kVc2PlayBlock), out(2, run.blocks * kVc2PlayBlock);
     check(inputOf(run, in), "the input's file should read: " + run.input.getFullPathName().toStdString());
     if (p == nullptr || rest[2].isEmpty()) return check.summary();
-    if (run.state == juce::File()) {   // a state keeps its own Effects switch
-        p->apvts.getParameter(Params::kFxOn)->setValueNotifyingHost(run.fx ? 1.0f : 0.0f);
-        p->vc2Play().tick();
-    }
+    if (run.state == juce::File()) vc2Effects(*p, run.fx);   // a state keeps its own Effects switch
     printPatch(*p, name, run);
     play(*p, 0, run.heldBlocks, chord(true), in, out);
     printPart(*p);

@@ -5063,7 +5063,7 @@ Round-2 recordings.  First build-out after that: real-time granular port
 - "Full verify, push": verify.sh --full on 57d7dbe clean, GitHub's master 78060e9..57d7dbe, Windows run 51136300170
   succeeded.
 
-### Session 50 (2026-12-23) — the VC-2's missing features begun; v800
+### Session 50 (2026-12-23) — the VC-2's missing features begun; v800, v801
 
 - The user: read the VC-2 plan, begin work, and say whether to fork. Recommended as it is, not forked: the VC-2 is already
   a plugin of its own from the shared source, and a fork would double every fix to the shell, the chip, the UI kit and
@@ -5071,3 +5071,6 @@ Round-2 recordings.  First build-out after that: real-time granular port
 - v800 ({#vc2-sidechain}): the carrier input. The plan's claim that the held C4 was ported was wrong in the plugin:
   nothing asked for it, so Processor patches were silent. Found by the new test, traced to rom.4's effects' driver.
 - The play test 242/242, 97 plants all caught, verify.sh clean, auval on the new effect succeeded. Not pushed, not landed.
+- "Start step 2": v801 ({#vc2-fx-types}), the effect types' own parameters, edited on the FX page. Two things it showed: a
+  Type changed in the plugin had left the last type's numbers in the slots; and rom.4 holds a value unsigned, found when a
+  missed plant had the check widened. 393 plants, verify.sh clean. Not pushed, not landed.

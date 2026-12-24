@@ -54,6 +54,21 @@ int vc2StoreTyped(const std::vector<uint8_t>& store, int id, int zone, int cosm)
     return base < 0 ? 0 : xtStoreTyped(vc2Store(), store, base, id, zone, cosm);
 }
 
+void vc2StorePut(std::vector<uint8_t>& store, int id, int value, int zone, int cosm) {
+    int held = id;
+    if (id >= kVc2FirstTyped) {
+        const XtTypedDesc* t = vc2TypedDesc(id);
+        if (t == nullptr) return;
+        value = std::clamp(value, t->min, t->max);
+        held = vc2StoreSlotBase(id) + t->slot;
+    }
+    const XtParamDesc* d = vc2ParamDesc(held);
+    if (d == nullptr) return;
+    auto raw = (uint32_t)(value + d->centre);   // [FW] held unsigned (0x89328680's cmp/hs, cmp/hi): below 0 is the top
+    if (d->min != d->max) raw = std::clamp(raw, (uint32_t)d->min, (uint32_t)d->max);
+    xtStoreRawPut(vc2Store(), store, held, zone, cosm, raw);
+}
+
 // [FW] the blocks' ends of an edit, each sending its kind in the sections' order: 0x89321aa0 (6), 0x89321c90, 0x89321e30,
 // 0x89322000, 0x893221e0, 0x89322510, 0x89322670, 0x89322830, 0x89322a60 and 0x89322bb0 (15)
 std::optional<int> vc2EditKind(int id) {

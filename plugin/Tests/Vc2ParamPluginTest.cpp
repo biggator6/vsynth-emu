@@ -14,6 +14,7 @@
 #include "../Source/PluginProcessor.h"
 #include "../Source/PluginStartOffset.h"
 #include "../Source/PluginVc2Params.h"
+#include "../Source/Vc2FxTypes.h"
 #include "../Source/Vc2Params.h"
 #include "../Source/Vc2SystemStore.h"
 #include <map>
@@ -122,12 +123,18 @@ bool namedAsRom4(const juce::String& name, const Vc2HostParam& h) {
     return name == head + (cosm ? "COSM " + juce::String(h.cosm + 1) + " " : juce::String()) + bare;
 }
 
+constexpr int kFxTypes[] = { 0x1b7, 0x23c, 0x270 };   // [FW] MFX Type, Chorus Type and Reverb Type
+
 // Its text at five values rom.4's, and read back to a value with that text
 bool textsAsRom4(juce::RangedAudioParameter& r, int id, const Rom4Range& want) {
     for (const int v : { want.lo, want.def, want.hi, (want.lo + want.def) / 2, (want.def + want.hi) / 2 }) {
         const juce::String text = r.getText(r.convertTo0to1((float)v), 64);
         // a Start Offset's text is the plugin's own, by its IDs: the time (d-7, v478; StartOffsetPluginTest's law)
-        const juce::String rom = startOffset(id) ? startOffsetText(v) : juce::String(vc2ValueText(id, v));
+        // v801: an effect's Type's its name, from rom.4's list, not the number its routine writes
+        const std::string named = vc2FxTypeName(id, v);
+        if (std::ranges::find(kFxTypes, id) != std::end(kFxTypes) && named.empty()) return false;
+        const juce::String rom = startOffset(id) ? startOffsetText(v)
+                                                 : juce::String(named.empty() ? vc2ValueText(id, v) : named);
         const float back = r.convertFrom0to1(r.getValueForText(text));
         if (text != rom || r.getText(r.convertTo0to1(back), 64) != text) return false;
     }

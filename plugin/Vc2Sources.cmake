@@ -196,6 +196,7 @@ target_sources(VSynthEmu PRIVATE
     Source/Vc2SynthOsMidi.cpp
     Source/Vc2SynthOsMidiStart.cpp
     Source/Vc2PatchStore.cpp
+    Source/Vc2FxTypes.cpp   # the effect types and a Type changed (v801)
     Source/Vc2PatchFile.cpp
     Source/Vc2PartPlayer.cpp
 )

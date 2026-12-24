@@ -11,7 +11,7 @@ these: the FX page is D's cards, not `FxPanel`, as the types' own parameters nee
 beside it); the VOCODER card's word for the engine that reads its faint controls is one line under the card; what nothing
 found reads (d-6) is faint with a line under DETAILS. What waits for `Vc2Synth` says so on its page: the mic's state and
 NO MIC and NO NOTE, the bands' display (d-14), the switch's audio, a wave's name and picture, the effect types'
-parameters. This file stays until those come, then goes into UI_DESIGN.md. (v704, 2026-12-15: a wave's name and picture
+parameters (on the FX page from v801). This file stays until those come, then goes into UI_DESIGN.md. (v704, 2026-12-15: a wave's name and picture
 came, from the library rom.4's loaders leave at the plugin's start: the PCM display's row below.)
 
 It is a file beside UI_DESIGN.md, not a section of it, for two reasons: it is longer than UI_DESIGN.md itself (a table of
@@ -216,8 +216,10 @@ Chorus, Reverb and System.
 
 - **MFX**: its switch 0x13d, Type 0x1b7 (42 types), Master 0x1b8, To Chorus 0x1b9, To Reverb 0x1ba. **Chorus**: 0x13e,
   Type 0x23c (9), Master 0x23d, To Reverb 0x23e. **Reverb**: 0x13f, Type 0x270 (15), Master 0x271.
-- **The types' own parameters** in the list at the right, edits by ID as the V-Synth's are, not host parameters (the
-  user's scope of 2026-11-21: VC2_MODE_PLAN.md, step 5).
+- **The types' own parameters** (v801), edits by ID as the V-Synth's are, not host parameters (the user's scope of
+  2026-11-21: VC2_MODE_PLAN.md, step 5): a card across the bottom, `Vc2TypeCard`, MFX, Chorus and Reverb on its title, the
+  title the block and its type, the list the V-Synth's own (`FxParamList`) in three columns, scrolling only where a type
+  has more rows than fit. A Type's box, and the host's text, say rom.4's name for it.
 - **System**: the System card, Master 0x40 and Output Gain 0x78; and the PATCH EQ card in the list's place (d-5): EQ 1
   Freq 0x1af, Q 0x1b0, Gain 0x1b1, EQ 2 Freq 0x1b2, Q 0x1b3, Gain 0x1b4, with the two bands' curve over them. On rom.4
   the system's EQ has no mid bands, and EQ 1 and 2 are the patch's (VC2_MODE_PLAN.md, step 4.4).

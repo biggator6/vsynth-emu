@@ -17,7 +17,8 @@ Kind controlKind(int id, int lo, int hi);
 
 // d-9: a value's text in the editor: COSM Type by the manual's short names (GROWL in COMB's place); the patch EQ's Freq
 // and Q by rom.2's routine on the V-Synth's mid bands, which rom.4's driver puts them in (`vsynth`; bare without it); any
-// other ID the routine's text where it gives its string's ends, else on its string's own scale
+// other ID the routine's text where it gives its string's ends, else on its string's own scale.  v801: Hall 2's, Hall
+// 3's and Garage's Reverb Time in seconds and the four new reverbs' Room Size in metres, where the routine has neither
 juce::String editorText(int id, int value, int lo, int hi, XtFxValueText* vsynth);
 
 // The rom.4 ID a VC-2 host parameter is ("vc2z2c2_927" is 0x927), -1 if the host ID isn't one of the VC-2's

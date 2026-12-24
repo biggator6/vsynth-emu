@@ -12,4 +12,5 @@ target_sources(VSynthEmu PRIVATE
     Source/UiVc2VocoderPage.cpp
     Source/UiVc2Bands.cpp
     Source/UiVc2FxPage.cpp
+    Source/UiVc2TypeCard.cpp
 )

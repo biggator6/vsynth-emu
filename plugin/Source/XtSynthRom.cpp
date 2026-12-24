@@ -9,6 +9,7 @@
 #include "Sh4Interp.h"
 #include "Vc2CarrierTables.h"
 #include "Vc2CosmTables.h"
+#include "Vc2FxTypes.h"
 #include "Vc2MatrixTables.h"
 #include "Vc2HiresoTables.h"
 #include "Vc2LegacyTables.h"
@@ -128,7 +129,7 @@ bool loadVc2(const char* path) {
            && vc2LoadLibMath(path) && vc2LoadToneMix(path) && vc2LoadPartVoices(path) && vc2LoadKeys(path)
            && vc2LoadSetEnvelopes(path) && vc2LoadPartSettings(path)
            && vc2LoadOsMidi(path) && vc2LoadPatchFiles(path)
-           && vc2LoadSystem(path);
+           && vc2LoadSystem(path) && vc2LoadFxTypes(path);   // v801: the effect types' names and runs
 }
 
 // An image in the tables: loaded by the first file taken, then only compared with.  The lock and what it guards are

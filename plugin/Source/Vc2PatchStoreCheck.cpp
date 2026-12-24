@@ -7,6 +7,7 @@
 // Vc2PatchFileCheck.cpp; rom.4's patch save (v505): Vc2PatchSaveCheck.cpp.  A line a part, its first differences under
 // it.  XT_VC2PATCH_MAIN only.
 #ifdef XT_VC2PATCH_MAIN
+#include "Vc2FxTypes.h"
 #include "Vc2PatchCheck.h"
 #include "Vc2Params.h"
 #include "Vc2PatchFile.h"
@@ -205,7 +206,8 @@ void saySections(const std::vector<Found>& found, const std::vector<FoundTyped>&
 
 int main(int argc, char** argv) {
     Vc2Fw fw;
-    const auto run = vc2Start(argc, argv, fw, "xt_vc2patch", vc2LoadAll<vc2LoadParams, vc2LoadPatchFiles>);
+    constexpr auto kLoad = vc2LoadAll<vc2LoadParams, vc2LoadPatchFiles, vc2LoadFxTypes>;
+    const auto run = vc2Start(argc, argv, fw, "xt_vc2patch", kLoad);
     if (!run) return 2;
     const std::vector<Vc2PatchOnDisk> files = patchesOnDisk(argv[1]);
     const std::vector<Found> found = findSections();
@@ -239,6 +241,7 @@ int main(int argc, char** argv) {
     different += vc2PatchSaves(files, run->cases, run->seed);
     different += vc2PatchSetters(files, run->seed);
     different += vc2PatchEdits(fw);   // v713
+    different += vc2PatchTypes(fw, files, run->cases, run->seed);   // v801
     std::printf("xt_vc2patch: %ld different\n", different);
     return different ? 1 : 0;
 }

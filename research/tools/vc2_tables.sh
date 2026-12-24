@@ -31,6 +31,7 @@ VC2_TABLES=(
     Vc2PartSettingsTables       # the part's settings' (v287)
     Vc2OsMidiTables             # the OS MIDI task's (v313)
     "Vc2PatchFile Vc2PatchStore"   # the image a .p02's read runs on, and the store it reads into (v450)
+    Vc2FxTypes                  # the effect types' names and runs (v801)
     Vc2SystemStore              # rom.4's system defaults, the plugin's part's start (v455)
 )
 

@@ -16,6 +16,13 @@ struct PluginVc2Patch {
     mutable std::mutex lock;
     std::vector<uint8_t> store;   // kVc2StoreBytes, as rom.4 holds a patch; empty before one
     juce::String name;
+    // v801: the effect types' own IDs moved on the FX page and not yet written into the store, oldest first: no host
+    // parameters, so the control thread takes them from here (PluginVc2Play's keepStore); another patch clears them
+    struct Edit {
+        int id, value;
+    };
+    std::vector<Edit> edits;
+    std::vector<uint8_t> edited() const;   // the store with them in.  Under the lock
     // v455: moved by each load and each session's restore, so the part's patch (PluginVc2Play) starts again from the
     // store; the store meanwhile what the part plays, the parameters written over the one loaded as they move
     long gen = 0;
@@ -23,9 +30,6 @@ struct PluginVc2Patch {
 // The value a store gives a VC-2 parameter, its ID read in its zone and COSM as rom.4 reads it; none for the system's,
 // which no patch holds
 std::optional<int> vc2PatchValue(const std::vector<uint8_t>& store, const Vc2HostParam& p);
-// v455: the other way: a VC-2 parameter's value written where rom.4 reads it (a typed ID in its block's slot, a Start
-// Offset whole); nothing for the system's
-void vc2PatchPut(std::vector<uint8_t>& store, const Vc2HostParam& p, int value);
 // v455: a store holding every ID's default (less nothing: the descriptor's raw default) in each zone, COSM and line its
 // sections hold, for the parameters to be written over when no .p02 has come
 std::vector<uint8_t> vc2DefaultStore();
