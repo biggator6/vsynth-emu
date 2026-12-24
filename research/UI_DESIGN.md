@@ -507,13 +507,13 @@ Every control is made from its parameter's ID, so a new parameter needs a row in
 - The Time Trip circle (`timeTrip`, 1): a finger going round the rim, for a host's automation; the pad sends the XT's
   controllers instead (v202, the user's choice).
 
-The VC-2 mode's 1,335 (v451, with v809's three; `vc2…`, after the 763) each have a control on the VC-2's pages from v453, where
+The VC-2 mode's 1,343 (v451, with v809's three and v812's eight; `vc2…`, after the 763) each have a control on the VC-2's pages from v453, where
 `VSynthEmuEditorTest` held them apart until then.
 
 ### The VC-2 mode's pages {#vc2-pages-pointer}
 
 Built in v453 (2026-11-22): `UI_DESIGN_VC2.md` beside this file, with its mock-up `UI_DESIGN_VC2.html`. The header's
-V-SYNTH/VC-2 switch is the session's mode (d-15); in VC-2 mode six pages, each of the 1,335 on one of them, made from
+V-SYNTH/VC-2 switch is the session's mode (d-15); in VC-2 mode six pages, each of the 1,343 on one of them, made from
 the VC-2's tables (`UiVc2*.cpp`) by D's parts, which take a mode's tables where they took the V-Synth's (a Block's
 `Model`, a panel's or a page's `Mode`). A VC-2 control's kind and text come from rom.4's value strings (d-8, d-9).
 `VSynthEmuEditorTest` checks them as D's (`EditorVc2Test.cpp`, `EditorVc2TextTest.cpp`). What waits for `Vc2Synth`

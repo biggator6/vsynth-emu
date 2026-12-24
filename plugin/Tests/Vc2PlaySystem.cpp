@@ -33,6 +33,9 @@ std::vector<Read> reads() {
                             { 0x40, Vc2ParamBlock::kSystemB }, { 0x78, Vc2ParamBlock::kSystemB },
                             { 0x37, Vc2ParamBlock::kSystemD }, { 0x38, Vc2ParamBlock::kSystemD },
                             { 0xbd, Vc2ParamBlock::kSystem } };
+    // v812: Master Tune and Master Key Shift, the systems' trailer's (0x893a1000), and the output EQ's, the effects'
+    // system reader's, all system B's
+    for (const int id : { 0x3e, 0x3f, 0x67, 0x68, 0x6f, 0x70, 0x71, 0x72 }) r.push_back({ id, Vc2ParamBlock::kSystemB });
     for (int id = 0x89; id <= 0x96; ++id) r.push_back({ id, Vc2ParamBlock::kSystem });
     return r;
 }
@@ -69,6 +72,12 @@ auto tables(const Vc2PartRows& t) {
                     t.holdPresses);
 }
 } // namespace
+
+void vc2PlaySystemMove(VSynthEmuProcessor& p, Vc2PlayDirect* direct, std::span<const int> ids) {
+    std::vector<std::pair<int, int>> moves;
+    for (const int id : ids) moves.push_back({ id, vc2PlayMove(p, vc2HostParamId(id, 0, 0)) });
+    if (direct != nullptr) direct->systemEdit(moves);
+}
 
 std::unique_ptr<Vc2Synth> vc2PlayRom4System() {
     auto rom4 = std::make_unique<Vc2Synth>();

@@ -27,7 +27,7 @@ constexpr int kBlock = kVc2PlayBlock, kBlocks = kVc2PlayBlocks, kEditAt = 100;  
 // v457: the system's moved at the 150th, in the burst (Vc2PlaySystem.cpp): Clock Source and External In Type, system B's,
 // and Knob 1 Assign, the system's
 constexpr int kSystemAt = 150;
-constexpr int kSystemMoved[] = { 0x43, 0x7a, 0x95 };
+constexpr int kSystemMoved[] = { 0x43, 0x7a, 0x95, 0x3e, 0x3f };   // v812: and Master Tune and Key Shift
 // The disk image's .p02s played, by place, the first at 48 kHz as well.  v460: 018 FemaleChoirs back, left out before
 // v362: one note-on's SOLO seek walked records that all read 0 (vc2SeekRecords through the tones' boundFloat answering 0
 // for an address in no tone, 1e9 steps), nine times real time and nearly silent; with v362's boundFloat it plays
@@ -56,10 +56,8 @@ Vc2Played play(VSynthEmuProcessor& p, Vc2PlayDirect* direct) {
             if (direct != nullptr) direct->edit(*h, v);
         }
         if (b == kSystemAt) {   // v457: system parameters moved, mid-burst: the processor's, the direct part's system
-            std::vector<std::pair<int, int>> moves;
-            for (const int id : kSystemMoved) moves.push_back({ id, vc2PlayMove(p, vc2HostParamId(id, 0, 0)) });
+            vc2PlaySystemMove(p, direct, kSystemMoved);
             p.vc2Play().tick();
-            if (direct != nullptr) direct->systemEdit(moves);
         }
     });
 }
@@ -168,6 +166,7 @@ int run(const juce::File& rom, const juce::File& work) {
         vc2PlayTypeChecks(check, patches[kFxPatch], work);   // v801
     }
     vc2PlayEditChecks(check, patches[kPatchesPlayed[0]], work);   // v713
+    vc2PlayTuneChecks(check, work);                               // v812
     vc2PlayClockChecks(check, work);                              // v714
     vc2PlayChordChecks(check, patches[kPatchesPlayed[0]], work);  // v808
     vc2PlayCarrierChecks(check, patches, work);                   // v800
@@ -178,15 +177,16 @@ int run(const juce::File& rom, const juce::File& work) {
 } // namespace
 
 // The check, or with `time` after the image the timing mode (Vc2PlayTime.cpp), with `render` the render mode
-// (Vc2PlayRender.cpp), and with `waves` the session's waves' checks alone (v810, for their planted errors)
+// (Vc2PlayRender.cpp), and with `waves` the session's waves' checks alone (v810, for their planted errors),
+// `tune` the tuning's and output EQ's (v812)
 int main(int argc, char** argv) {
     const auto chosen = [](const juce::File& rom, const juce::File& work, const juce::StringArray& rest) {
         if (rest[0] == "time") return vc2PlayTime(rom, work, rest);
         if (rest[0] == "render") return vc2PlayRender(rom, work, rest);
-        if (rest[0] != "waves") return run(rom, work);
+        if (rest[0] != "waves" && rest[0] != "tune") return run(rom, work);
         TestChecks check { "vc2play" };
         vc2PlayImages(check, rom);
-        vc2PlayWaveChecks(check, work);
+        (rest[0] == "waves" ? vc2PlayWaveChecks : vc2PlayTuneChecks)(check, work);
         return check.summary();
     };
     return testMain(argc, argv, "vc2play", chosen);

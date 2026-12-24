@@ -12,7 +12,7 @@
 
 namespace {
 
-constexpr int kLeftW = 576;
+constexpr int kSystemW = 304, kSystemEqW = 376;   // v812: four cells and five, side by side over the PATCH EQ
 constexpr float kLowHz = 20.0f, kHighHz = 20000.0f, kRangeDb = 15.0f;
 
 // The effects' cards (UI_DESIGN_VC2.md, "FX"): each its switch on its title, its Type and levels
@@ -20,7 +20,11 @@ const Pages::CardRows kEffects[] = {
     { "MFX", { { { "1b7", "Type" }, { "1b8", "Master" }, { "1b9", "To Chorus" }, { "1ba", "To Reverb" } } }, 0, "13d" },
     { "CHORUS", { { { "23c", "Type" }, { "23d", "Master" }, { "23e", "To Reverb" } } }, 0, "13e" },
     { "REVERB", { { { "270", "Type" }, { "271", "Master" } } }, 0, "13f" },
-    { "SYSTEM", { { { "40", "Master" }, { "78", "Output Gain" } } }, 1 },
+    { "SYSTEM", { { { "40", "Master" }, { "78", "Output Gain" }, { "3e", "Tune" }, { "3f", "Key Shift" } } }, 1 },
+    { "SYSTEM EQ",
+      { { { "67", "Low Freq" }, { "68", "Low Gain" }, { "6f", "Hi Freq" }, { "70", "Hi Gain" }, { "71", "Total" } } },
+      1,
+      "72" },
 };
 // [FW] the patch EQ's bands: Freq, Q and Gain each
 const char* const kEq[] = { "1af", "1b0", "1b1", "1b2", "1b3", "1b4" };
@@ -92,23 +96,29 @@ Vc2FxPage::~Vc2FxPage() = default;
 // Its card follows the patch while the page shows, and does nothing behind another
 void Vc2FxPage::visibilityChanged() { types_->follow(isVisible()); }
 
-// The effects down the left, the System and the PATCH EQ down the right, the types' own parameters across under both
+// `card` at the top of `r`, as high as its body needs across it
+static void topOf(juce::Rectangle<int> r, Card& card) {
+    const auto* drawn = dynamic_cast<GridAndDrawing*>(card.body());
+    const auto* grid = dynamic_cast<ControlGrid*>(card.body());
+    const int w = card.bodyWidthFor(r.getWidth());
+    const int body = drawn ? drawn->heightFor(w) : grid ? grid->heightFor(w) : 0;
+    card.setBounds(r.removeFromTop(card.heightFor(body)));
+}
+
+// The effects down the left; the System and its EQ side by side over the PATCH EQ on the right; the types' own
+// parameters across under both
 void Vc2FxPage::resized() {
     auto r = getLocalBounds().reduced(Look::inset);
-    auto right = r;
-    const auto left = right.removeFromLeft(kLeftW);
-    right.removeFromLeft(Look::gap);
+    auto left = r;
+    auto right = left.removeFromRight(kSystemW + Look::gap + kSystemEqW);
+    left.removeFromRight(Look::gap);
     std::vector<Card*> down;
     for (auto& c : left_) down.push_back(c.get());
     Pages::stack(down, left, false);
-    for (auto& c : right_) {
-        auto* drawn = dynamic_cast<GridAndDrawing*>(c->body());
-        auto* grid = dynamic_cast<ControlGrid*>(c->body());
-        const int w = c->bodyWidthFor(right.getWidth());
-        const int body = drawn ? drawn->heightFor(w) : grid ? grid->heightFor(w) : 0;
-        c->setBounds(right.removeFromTop(c->heightFor(body)));
-        right.removeFromTop(Look::gap);
-    }
+    Card &system = *right_[0], &systemEq = *right_[1], &patchEq = *right_[2];   // kEffects' order, then the PATCH EQ
+    topOf(right.withWidth(kSystemW), system);
+    topOf(right.withLeft(right.getRight() - kSystemEqW), systemEq);
+    topOf(right.withTop(juce::jmax(system.getBottom(), systemEq.getBottom()) + Look::gap), patchEq);
     const int under = juce::jmax(left_.back()->getBottom(), right_.back()->getBottom()) + Look::gap;
     types_->setBounds(r.withTop(juce::jmin(under, r.getBottom())));
 }

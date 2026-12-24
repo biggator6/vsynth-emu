@@ -34,6 +34,8 @@ const TextCase kTexts[] = {
     { 0x1af, 0, "50 Hz" }, { 0x1b0, 1, "0.7" },  { 0x1b1, 15, "0 dB" },   { 0x4a6, 0, "OFF" },   { 0x4a6, 4, "4" },
     { 0x4b2, 0, "1" },     { 0x13a, 1200, "120.0" }, { 0x2f2, 40, "4.0" }, { 0x375, 5, "5" },  { 0x396, 0, "FIXED" },
     { 0x953, 127, "FLAT" }, { 0x130, 1, "POLY" }, { 0x12f, -3, "-3" },   { 0x140, 1, "ZONE2" },
+    { 0x3e, -1000, "-100.0 cent" }, { 0x3e, 123, "+12.3 cent" }, { 0x3f, 24, "+24" }, { 0x67, 0, "50 Hz" },
+    { 0x67, 19, "4000 Hz" }, { 0x6f, 8, "20000 Hz" }, { 0x71, 0, "-15 dB" },
 };
 
 // One check failing on its own cause: the parameter set, the checks read, the parameter put back

@@ -121,7 +121,8 @@ names WAVE Copy, Move, Exchange and Delete are at `0x8956f7ec`…`0x8956f814` (*
 **What there is.** Master Level and Output Gain are parameters. rom.4's effect driver already takes the EQ (IDs `0x67`,
 `0x68`, `0x6f`…`0x72`).
 
-**The work.** One version: these eight as host parameters after the last, on the FX page's SYSTEM card. Check: each against rom.4's
+**Done in v812** (HARDWARE_FIRMWARE.md {#vc2-system-settings}). **The work.** One version: these eight as host parameters after the last, on the FX page's SYSTEM card and a
+SYSTEM EQ card beside it. Check: each against rom.4's
 tone generator or driver, 0 different; every session saved before it unchanged. The V-Synth lacks Master Tune and Key Shift
 too; the same version can add them there if the user wants.
 

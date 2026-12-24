@@ -1560,6 +1560,40 @@ A first run in this session's worktree is not the record: the worktree had no `a
 the sections and plugintests that read the projects' waves, and winincludes.py, could not run there. verify.sh --full
 runs in the main checkout, which has both.
 
+### The VC-2's Master Tune, Key Shift and output EQ (2026-12-24, v812) {#vc2-system-settings}
+
+Eight of the system's IDs, all on system B's area (`0x89320760`), as the plugin's parameters after the chord memory's:
+
+| ID | Name | Range, as the parameter holds it | rom.4's default |
+|---|---|---|---|
+| 0x3e | Master Tune | -1000…+1000, in 0.1 cent | 0 |
+| 0x3f | Master Key Shift | -24…+24 semitones | 0 |
+| 0x67, 0x68 | EQ Low Freq, Low Gain | 0…19 (50…4000 Hz), 0…30 (-15…+15 dB) | 200 Hz, 0 dB |
+| 0x6f, 0x70 | EQ Hi Freq, Hi Gain | 0…8 (2000…20000 Hz), 0…30 | 6300 Hz, 0 dB |
+| 0x71, 0x72 | EQ Total Gain, EQ Switch | 0…30, OFF or ON | 0 dB, ON |
+
+**No port changed.** rom.4's readers of them were in: `0x893a1000` puts Master Tune and Key Shift into the tone generator's
+systems' words, which each OSC's fine and coarse tunes add (`Vc2PartSettings::oscTrailer`, `Vc2SetOscBlocks`; xt_vc2settings,
+xt_vc2sets), and the effect driver's system reader `0x8935feb0` takes the EQ (v259; xt_fx's `vc2` part). Until now
+they read rom.4's defaults. v812 writes the parameters over them (`vc2SystemAreaOf`, `PluginVc2Play::keepSystem`), and the
+part is sent the system's message as for Clock Source. The defaults are rom.4's, so a session saved before plays the same.
+
+**Heard** (Vc2PlayTune.cpp), one analog note: Key Shift +12, -12 and +7 give 2.0000, 0.5000 and 1.5000 times the
+crossings; Master Tune +100 and -100 cents 1.0588 and 0.9444 (a semitone is 1.0595 and 0.9439; the count is to 1 in
+300); a held note goes with the Key Shift as it moves. Total Gain -12 dB gives 0.2512 of the level (-12.0 dB); with the EQ's Switch
+off, 1.0000. The EQ is the chip's, so with the Effects off it does nothing, as Master Level and Output Gain do nothing.
+
+**Bit for bit** (VSynthEmuVc2PlayTest): the runs against the part driven directly move Master Tune and Key Shift in the
+burst, and the effects' run the EQ's five values and then its Switch, 0 different; the driver holds each as rom.4's getter
+reads it. Not held to an XT. Which messages rom.4's own front sends when these are edited isn't traced.
+
+**Master Tune's text.** A host's typed "+12.3 cent" was read by its whole number, 12, as an ID of 512 values or more
+isn't searched (`kMostNamed`). It is now placed between its ends' texts and taken when that value says the same number, typed with
+the unit or without.
+
+**The tests' folder.** Two test programs begun at once could take the one temporary folder, and the first to end took it
+from the other ("001 LargeChoir 1.p02 should load", with nothing wrong). `TestAppDir` now makes a name of its own.
+
 ### The VC-2's WAVES page and its Preview (2026-12-24, v811) {#vc2-waves-page}
 
 The page (UI_DESIGN_VC2.md, "WAVES") does nothing to a wave itself: Import, Copy, Move, Exchange and Delete are the

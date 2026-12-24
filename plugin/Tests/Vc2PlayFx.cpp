@@ -28,6 +28,9 @@ struct FxEdit {
     int block, id;
 };
 constexpr FxEdit kEdits[] = { { 40, 0x1b7 }, { 70, 0x13d }, { 74, 0x13d }, { 110, 0x270 }, { 130, 0x23c } };
+// [FW] v812: the output EQ moved in play, its bands and Total Gain, then its Switch: system B's
+constexpr int kEqAt = 90, kEqOffAt = 170;
+constexpr int kEqBands[] = { 0x67, 0x68, 0x6f, 0x70, 0x71 }, kEqSwitch[] = { 0x72 };
 constexpr int kOwnAt = 55;   // v801: an own ID of the MFX's type, by ID as the page moves one
 // [FW] the driver's system IDs and the read object it reads each on, as traced (HARDWARE_FIRMWARE.md, "The VC-2 mode's
 // effects"): its system reader's (0x8935feb0) on system B's 0x89320760, Attenuation's on system C's 0x89320f60
@@ -68,6 +71,8 @@ void editsAt(int b, VSynthEmuProcessor& p, Vc2PlayDirect* direct) {
         if (direct != nullptr) direct->edit(*h, v);
     }
     if (b == kOwnAt) ownEdit(p, direct);
+    if (b == kEqAt) vc2PlaySystemMove(p, direct, kEqBands);
+    if (b == kEqOffAt) vc2PlaySystemMove(p, direct, kEqSwitch);
 }
 
 // The processor's run with the effects, against `direct`'s: the edits, the switch, both sides' ticks before each block
@@ -91,9 +96,18 @@ constexpr int kPatchRead[] = { 0x13a, 0x13d, 0x13e, 0x13f, 0x1af, 0x1b0, 0x1b1, 
 constexpr int kTypedFirst = 0x56a, kTypedEnd = 0x926;
 
 // The first of the driver's IDs whose value isn't rom.4's as its getter reads it, or 0: the system's on the blocks it
-// was traced reading them on, the patch's from the store the part played
+// was traced reading them on (v812: with the output EQ's moved in it), the patch's from the store the part played
 int unlikeRom4(VSynthEmuProcessor& p) {
-    const auto rom4 = vc2PlayRom4System();
+    const auto rom4 = std::make_unique<Vc2Synth>();
+    if (const Vc2System* defaults = vc2SystemDefaults()) {
+        Vc2System moved = *defaults;
+        const auto put = [&](int id) {
+            vc2SystemPut(moved, Vc2SystemArea::kB, id, Controls::paramValue(p.apvts, vc2HostParamId(id, 0, 0)));
+        };
+        for (const int id : kEqBands) put(id);
+        for (const int id : kEqSwitch) put(id);
+        rom4->giveSystem(moved);
+    }
     const PluginVc2Fx& fx = p.vc2Play().fx();
     for (const FxRead& r : kTraced)
         if (fx.driverValue(r.id) != rom4->settings->value(r.block, 0, 0, (int16_t)r.id)) return r.id;

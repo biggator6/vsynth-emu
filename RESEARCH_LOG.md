@@ -5110,3 +5110,6 @@ Round-2 recordings.  First build-out after that: real-time granular port
   unit's own thread could start the chip mid-render on a busy machine. Held 3 s after prepareToPlay it failed every time;
   with effectsOff, as every other such test has, it passed held the same (430/430). The test's fault, not the plugin's.
   Two of its planted errors in v807's run (vc2mics-project-none-given, -unwritten) counted as caught by that failure.
+- "Start step 7" (2026-12-24): v812 ({#vc2-system-settings}), Master Tune, Master Key Shift and the output EQ. Every reader was
+  ported already, so it was parameters, two cards and checks. Two copies of one test begun together failed each other over a
+  shared folder, likely what step 4 saw of VSynthEmuArpPluginTest's folder too; each run has its own name now. Step 7 done.

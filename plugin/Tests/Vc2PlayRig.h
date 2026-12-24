@@ -10,7 +10,10 @@
 #include <cmath>
 #include <functional>
 #include <memory>
+#include <span>
 #include <string>
+#include <utility>
+#include <vector>
 
 inline constexpr int kVc2PlayBlock = 512;        // the host's block
 inline constexpr double kVc2WavesMost = 60.0;    // seconds the waves' load may take
@@ -120,6 +123,22 @@ Vc2Played vc2PlayRun(VSynthEmuProcessor& p, Vc2PlayDirect* direct, const std::fu
 double vc2PlayBlocks(VSynthEmuProcessor& p, int n, const juce::MidiMessage* first, bool input);
 // A parameter of the processor's moved, halfway down or, when that's where it stands, to the top; its value now
 int vc2PlayMove(VSynthEmuProcessor& p, const juce::String& id);
+// v812: rom.4's default patch with zone 1's `sets` (ID, value) over it, a .p02 of `name` in `work`
+juce::File vc2PlayPatch(TestChecks& check, const juce::File& work, const juce::String& name,
+                        std::initializer_list<std::pair<int, int>> sets);
+// v810 (v812 the rig's): a key held from the first block for 0.7 s: the left side, its loudest sample and how often it
+// crosses zero; no key (-1): the note already held
+struct Vc2KeyHeard {
+    std::vector<float> out;
+    float peak = 0.0f;
+    int crossings = 0;
+};
+Vc2KeyHeard vc2KeyHeard(VSynthEmuProcessor& p, int key);
+// v812 (v457's): system parameters moved together, the processor's by vc2PlayMove and `direct`'s with them (none: the
+// processor's alone); the processor's part takes them at its next tick
+void vc2PlaySystemMove(VSynthEmuProcessor& p, Vc2PlayDirect* direct, std::span<const int> ids);
+// v812: the tuning and the output EQ as heard (Vc2PlayTune.cpp)
+void vc2PlayTuneChecks(TestChecks& check, const juce::File& work);
 // v458: the effects run, on `patch` (Vc2PlayFx.cpp)
 struct DiskPatch;
 void vc2PlayFxChecks(TestChecks& check, const DiskPatch& patch, const juce::File& work);

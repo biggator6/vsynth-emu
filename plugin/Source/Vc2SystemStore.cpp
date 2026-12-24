@@ -16,9 +16,13 @@ constexpr int kChordSwitch = 0x37, kChordHold = 0x38, kChordGrid = 0xbd;
 // [FW] v457: Clock Source, External In Type (system B's); the controller assigns, Beam 1 L to Knob 2 (the system's)
 constexpr int kClockSource = 0x43, kExternalInType = 0x7a, kAssignsFirst = 0x89, kAssignsLast = 0x96;
 // [FW] v458: the effect driver's, as traced: its system reader's (0x8935feb0) on system B's, Attenuation on C's
+// v812: and the parameters' of them: Master Level, the output EQ's low and high bands, Total Gain and Switch, Output Gain
 constexpr int kMasterLevel = 0x40, kOutputGain = 0x78, kAttenuation = 0x52b;
 constexpr int kFxSystemB[] = { kMasterLevel, kClockSource, 0x67, 0x68, 0x6f, 0x70, 0x71, 0x72, kOutputGain,
                                kExternalInType, 0x7f };
+constexpr int kFxParams[] = { kMasterLevel, 0x67, 0x68, 0x6f, 0x70, 0x71, 0x72, kOutputGain };
+// [FW] v812: Master Tune and Master Key Shift, the tone generator's (0x893a1000 reads them on system B's)
+constexpr int kMasterTune = 0x3e, kKeyShift = 0x3f;
 
 // [FW] each area's one section, every ID at its base: system B's, the system's, C's and D's
 constexpr XtPatchSectionDef kAreas[][1] = { { { 0, kLastId, Vc2System::kRecord, 0 } },
@@ -68,7 +72,8 @@ bool vc2SystemAreaOf(int id, Vc2SystemArea& area) {   // v457
     if (id == kClockSource || id == kExternalInType) area = Vc2SystemArea::kB;
     else if ((id >= kAssignsFirst && id <= kAssignsLast) || id == kChordGrid) area = Vc2SystemArea::kSystem;
     else if (id == kChordSwitch || id == kChordHold) area = Vc2SystemArea::kD;   // v809
-    else return (id == kMasterLevel || id == kOutputGain) && vc2FxSystemAreaOf(id, area);   // v458
+    else if (id == kMasterTune || id == kKeyShift) area = Vc2SystemArea::kB;   // v812
+    else return std::ranges::find(kFxParams, id) != std::end(kFxParams) && vc2FxSystemAreaOf(id, area);   // v458
     return true;
 }
 

@@ -762,6 +762,13 @@ xt_cosm's check out of XtCosm.cpp v675 (2026-12-07, on claude/v665-cleanup; the 
   (1196 planted, 0 missed, 0 errors) and vc2-mode fast-forwarded to v674 (09a5f34), the tree verify.sh passed at
   v674. The kit's hooks patched on the way, on the user's word: KWB-169 (lesson-checks, a moved line hit twice) and
   KWB-170 (code-shape, template-law, once-only: moved code cut into parts stands), workflow-bugs.md.
+The VC-2's system settings v812
+  The FX page has the XT's Master Tune (-100.0 to +100.0 cents) and Master Key Shift (-24 to +24) on its SYSTEM card, and
+  the output EQ beside it on a card of its own: a low and a high band, the total gain and a switch.  Held notes go with the
+  tuning as it moves.  The EQ is the effect chip's, so the Effects switch must be on.  They are the session's, not the patch's,
+  and at rom.4's defaults, so an older session plays as it did.  The effect has 1344 parameters now (1336 before), the eight last.
+  HARDWARE_FIRMWARE.md {#vc2-system-settings}, UI_DESIGN_VC2.md "FX".  Not held to an XT.  Not pushed.
+
 The VC-2's WAVES page v811
   The last page of the VC-2: its 127 Wave Numbers, the factory's marked with a *.  Import... takes a WAV, AIFF or .vpw to the
   number chosen when it's empty, else to the first empty one.  Preview plays a wave at its own pitch, through the effects

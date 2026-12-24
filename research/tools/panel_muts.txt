@@ -1262,6 +1262,14 @@ vc2chords-project-grid|        kept.grid = grid;|        ;|plugin/Source/PluginV
 vc2chords-read-not-own|    now_.chords = kept.chords;\n    now_.own = true;|    now_.own = true;|plugin/Source/PluginVc2Chords.cpp|arpplugin
 vc2chords-unsaved|    vc2Play().chords().toState(state);   // v809|    ;|plugin/Source/PluginState.cpp|arpplugin
 vc2chords-unwritten-project|    if (!p.vc2Play().chords().writeProject(|    if (false && !p.vc2Play().chords().writeProject(|plugin/Source/PluginVc2Project.cpp|arpplugin
+vc2sys-params-switch-lost|{ 0x67, 0x68 }, { 0x6f, 0x72 } };|{ 0x67, 0x68 }, { 0x6f, 0x71 } };|plugin/Source/PluginVc2Params.cpp|arpplugin
+vc2sys-params-order|    addIds(set, runIds(kChordMemory), 0, 0);\n    addIds(set, runIds(kTuneAndEq), 0, 0);|    addIds(set, runIds(kTuneAndEq), 0, 0);\n    addIds(set, runIds(kChordMemory), 0, 0);|plugin/Source/PluginVc2Params.cpp|arpplugin
+vc2sys-text-whole-number|return named ? valueByScale(id, t, lo, hi) : t.getIntValue();|return t.getIntValue();|plugin/Source/PluginVc2Params.cpp|arpplugin
+vc2sys-tune-unmapped|    else if (id == kMasterTune \|\| id == kKeyShift) area|    else if (id == kKeyShift) area|plugin/Source/Vc2SystemStore.cpp|vc2play
+vc2sys-shift-area|id == kKeyShift) area = Vc2SystemArea::kB;|id == kKeyShift) area = Vc2SystemArea::kSystem;|plugin/Source/Vc2SystemStore.cpp|vc2play
+vc2sys-total-unmapped|{ kMasterLevel, 0x67, 0x68, 0x6f, 0x70, 0x71, 0x72, kOutputGain };|{ kMasterLevel, 0x67, 0x68, 0x6f, 0x70, 0x72, kOutputGain };|plugin/Source/Vc2SystemStore.cpp|vc2play
+editor-vc2sys-switch-lost|      1,\n      "72" },|      1 },|plugin/Source/UiVc2FxPage.cpp|layout
+editor-vc2sys-cards-over|    topOf(right.withLeft(right.getRight() - kSystemEqW), systemEq);|    topOf(right, systemEq);|plugin/Source/UiVc2FxPage.cpp|layout
 vc2chords-params-first|    addIds(set, runIds(kSystem), 0, 0);\n    addIds(set, runIds(kChordMemory), 0, 0);|    addIds(set, runIds(kChordMemory), 0, 0);\n    addIds(set, runIds(kSystem), 0, 0);|plugin/Source/PluginVc2Params.cpp|arpplugin
 vc2play-chords-ungiven|    vc2ChordsInto(keeper_.system, n.chords);|    ;|plugin/Source/PluginVc2Play.cpp|vc2play
 vc2play-chords-unposted|base, holds, put) && !chords) return;|base, holds, put)) return;|plugin/Source/PluginVc2Play.cpp|vc2play

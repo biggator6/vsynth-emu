@@ -40,6 +40,9 @@ constexpr IdRun kCosm[] = { { 0x462, 0x463 }, { 0x927, 0x9ab } };
 constexpr IdRun kSystem[] = { { 0x40, 0x40 }, { 0x43, 0x43 }, { 0x78, 0x78 }, { 0x7a, 0x7a }, { 0x89, 0x96 } };
 // v809: the Multi Chord Memory's Switch, Hold and Grid, the system's as well, last: the set's order before them stands
 constexpr IdRun kChordMemory[] = { { 0x37, 0x38 }, { 0xbd, 0xbd } };
+// v812: the system's tuning (Master Tune, Master Key Shift) and its output EQ (the low band's Freq and Gain, the high
+// band's, Total Gain, the Switch), last in their turn
+constexpr IdRun kTuneAndEq[] = { { 0x3e, 0x3f }, { 0x67, 0x68 }, { 0x6f, 0x72 } };
 constexpr int kStartOffsets[] = { 0x306, 0x33a };   // [FW] 32 bits wide, their range one value: the V-Synth's rule
 constexpr int kCosmFirst = 0x462, kCosmTypedFirst = 0x926;
 constexpr int kZones = 2, kCosms = 2, kMostNamed = 512;
@@ -67,6 +70,7 @@ std::vector<Vc2HostParam> makeHostSet() {
     }
     addIds(set, runIds(kSystem), 0, 0);
     addIds(set, runIds(kChordMemory), 0, 0);
+    addIds(set, runIds(kTuneAndEq), 0, 0);
     return set;
 }
 
@@ -125,6 +129,17 @@ static juce::String hostText(int id, int value) {
     return type.empty() ? juce::String(vc2ValueText(id, value)) : juce::String(type);
 }
 
+// v812: the value of lo…hi whose text says `t`'s number, its unit or not, for an ID of too many to try each (Master
+// Tune's 2001): where the number stands between the ends' texts', taken only when that value's own text says the same
+// number; else the text's whole number
+static int valueByScale(int id, const juce::String& t, int lo, int hi) {
+    const double low = hostText(id, lo).getDoubleValue(), high = hostText(id, hi).getDoubleValue();
+    if (low == high) return t.getIntValue();
+    const double said = t.getDoubleValue(), place = juce::jlimit(0.0, 1.0, (said - low) / (high - low));
+    const int v = lo + juce::roundToInt(place * (hi - lo));
+    return hostText(id, v).getDoubleValue() == said ? v : t.getIntValue();
+}
+
 std::unique_ptr<juce::RangedAudioParameter> vc2HostParameter(const Vc2HostParam& p) {
     const bool rom4 = vc2ParamDesc(0) != nullptr;
     const HostRange r = hostRange(p.id, rom4);
@@ -138,7 +153,7 @@ std::unique_ptr<juce::RangedAudioParameter> vc2HostParameter(const Vc2HostParam&
             if (named && hi - lo < kMostNamed)
                 for (int v = lo; v <= hi; ++v)
                     if (t.trim() == hostText(id, v).trim()) return v;
-            return t.getIntValue();
+            return named ? valueByScale(id, t, lo, hi) : t.getIntValue();
         });
     // a Start Offset's text the time, as the V-Synth's (d-7, v478)
     return std::make_unique<juce::AudioParameterInt>(p.paramId, hostName(p, rom4), lo, hi, r.def,

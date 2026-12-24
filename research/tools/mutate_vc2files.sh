@@ -73,6 +73,7 @@ VC2SYNTH+=(Vc2SynthCheck Vc2SynthReadsCheck Vc2SynthLoadCheck Vc2SynthNotesCheck
            Vc2SynthWholeCheck Vc2SynthWholeEventsCheck Vc2KernelRig Vc2KernelWords Vc2MachineRig)   # v345: harnessParts adds the store's,
            # firmware's; v351 the tasks' steps' file; v354 the tempo ticks; v355 the whole part on rom.1's kernel;
            # v360 the whole part's events' file
+VC2SYNTH+=(XtMadeWaves XtProjectNames)   # v810 (here from v812): the own waves made and the names they are filed by
 VC2SYNTH+=(Vc2SynthWavesCheck)   # v362: the disk image's waves on both sides (XtDiskImage: harnessParts' own)
 VC2SETS=(Vc2Sets Vc2NoteMatrix Vc2MatrixSetup Vc2MatrixTables Vc2Matrix Vc2MatrixSources Vc2SetsCheck Vc2SetsDraws
          Vc2SetsEvents Vc2SetCommon Vc2SetCommonCheck Vc2SetEnvelope Vc2SetEnvelopeTables Vc2SetEnvelopeCheck

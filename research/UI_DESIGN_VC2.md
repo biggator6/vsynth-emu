@@ -31,8 +31,8 @@ not drawn.
   (`ControlGrid`). n cells take 72n − 8 across. A card is its body plus 56 (12 of padding at each edge, a 24 title, 8
   under it), and 24 wider than its body (`Card`). A page has 1200 × 628 under the page bar, 1176 × 604 inside its 12
   inset.
-- **The set**: `vc2HostParams()` (PluginVc2Params.cpp), 1,335 parameters (1,332 before v809): the patch's 134, each zone's 590 (the tone's
-  155, 13 envelopes of 10, 5 LFOs of 7, two COSMs of 135) for zones 1 and 2, and the system's 21. Their host IDs are
+- **The set**: `vc2HostParams()` (PluginVc2Params.cpp), 1,343 parameters (1,332 before v809, 1,335 before v812): the patch's 134, each zone's 590 (the tone's
+  155, 13 envelopes of 10, 5 LFOs of 7, two COSMs of 135) for zones 1 and 2, and the system's 29. Their host IDs are
   `vc2_<hex>` for zone 1 and COSM 1, with `z2` for zone 2 and `c2` for COSM 2 (`vc2z2c2_927` is zone 2's COSM 2's
   first typed ID).
 - **The names.** The XT's manual says nothing about the VC-2's parameters; it sends the reader to the V-Card owner's
@@ -57,7 +57,7 @@ tables with D's parts:
 | SYNTH | the selected zone (1 or 2): the path, the rack and the lower panel, as the V-Synth's SYNTH page; the zone choice; the Time Trip column's Pad Mode and Pad Hold | 1,183 |
 | VOCODER | the vocoder block (Vocoder Sw to Unvoice Spread) and the mic's state, with External In Type | 20 |
 | MODULATION | the Matrix, the controller assigns and Beam Type | 55 |
-| FX | the effects' switches, Types and levels, the System card, the patch EQ | 20 |
+| FX | the effects' switches, Types and levels, the System card and the system's EQ (v812), the patch EQ | 28 |
 | PLAY | the arpeggio and its pattern, the patch's tune, keys, portamento, tempo and Category, Scale Tune | 38 |
 | ZONES | the sixteen zones' Range Upper on the keys | 16 |
 
@@ -228,7 +228,10 @@ Chorus, Reverb and System.
   2026-11-21: VC2_MODE_PLAN.md, step 5): a card across the bottom, `Vc2TypeCard`, MFX, Chorus and Reverb on its title, the
   title the block and its type, the list the V-Synth's own (`FxParamList`) in three columns, scrolling only where a type
   has more rows than fit. A Type's box, and the host's text, say rom.4's name for it.
-- **System**: the System card, Master 0x40 and Output Gain 0x78; and the PATCH EQ card in the list's place (d-5): EQ 1
+- **System**: the System card, Master 0x40 and Output Gain 0x78, and from v812 Tune 0x3e and Key Shift 0x3f; beside it
+  the SYSTEM EQ card (v812), its Switch 0x72 on the title, Low Freq 0x67 and Gain 0x68, Hi Freq 0x6f and Gain 0x70, Total
+  0x71: the two side by side (304 and 376) over the PATCH EQ, the effects' column 480 where it was 576, so the types' card
+  keeps its height; and the PATCH EQ card in the list's place (d-5): EQ 1
   Freq 0x1af, Q 0x1b0, Gain 0x1b1, EQ 2 Freq 0x1b2, Q 0x1b3, Gain 0x1b4, with the two bands' curve over them. On rom.4
   the system's EQ has no mid bands, and EQ 1 and 2 are the patch's (VC2_MODE_PLAN.md, step 4.4).
 - D's Tone card (the TVA's sends, Output Assign and Mode) isn't repeated here: on the VC-2 they are each zone's, on
@@ -279,18 +282,18 @@ count (section 3) doesn't move.
 
 ## 3. The count {#vc2-count}
 
-Every one of the 1,335 is on one page, its home, against `vc2HostParams()`'s runs (PluginVc2Params.cpp, `kPatch`,
-`kZone`, `kCosm`, `kSystem`, `kChordMemory`):
+Every one of the 1,343 is on one page, its home, against `vc2HostParams()`'s runs (PluginVc2Params.cpp, `kPatch`,
+`kZone`, `kCosm`, `kSystem`, `kChordMemory`, `kTuneAndEq`):
 
 | Page | The patch's | Zone 1 | Zone 2 | The system's | All |
 |---|---|---|---|---|---|
 | SYNTH | 3 (0x140, 0x4a7, 0x4a8) | 590 | 590 | 0 | 1,183 |
 | VOCODER | 19 (0x193…0x1a5) | | | 1 (0x7a) | 20 |
 | MODULATION | 41 (0x16a…0x191, 0x4a6) | | | 14 (0x89…0x96) | 55 |
-| FX | 18 (0x13d…0x13f, 0x1af…0x1b4, 0x1b7…0x1ba, 0x23c…0x23e, 0x270, 0x271) | | | 2 (0x40, 0x78) | 20 |
+| FX | 18 (0x13d…0x13f, 0x1af…0x1b4, 0x1b7…0x1ba, 0x23c…0x23e, 0x270, 0x271) | | | 10 (0x40, 0x78; v812: 0x3e, 0x3f, 0x67, 0x68, 0x6f…0x72) | 28 |
 | PLAY | 37 (0x12c…0x136, 0x13a…0x13c, 0x151, the 12 Scale Tunes, 0x4a9…0x4b2) | | | 4 (0x43; v809: 0x37, 0x38, 0xbd) | 41 |
 | ZONES | 16 (0x141…0x150) | | | | 16 |
-| All | 134 | 590 | 590 | 21 | 1,335 |
+| All | 134 | 590 | 590 | 29 | 1,343 |
 
 The patch's 134 are `kPatch`'s runs whole: 11 + 24 + 12 + 40 + 19 + 6 + 4 + 3 + 2 + 13. A zone's 590 are the tone's 155
 (Structure 1, MOD 5, AMP 11, each OSC 69: 2 on its title, 14 on every face, ANALOG's 13, PCM's 21 with the Time Trip

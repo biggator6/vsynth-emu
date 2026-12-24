@@ -4,6 +4,9 @@
 #include "TestAllocations.h"
 #include "Vc2PlayDirect.h"
 #include "Vc2PlayRig.h"
+#include "../Source/Vc2PatchSave.h"
+#include "../Source/Vc2PatchStore.h"
+#include <algorithm>
 #include <chrono>
 #include <cmath>
 
@@ -45,6 +48,36 @@ double vc2PlayBlocks(VSynthEmuProcessor& p, int n, const juce::MidiMessage* firs
         for (int ch = 0; ch < 2; ++ch) sum += std::pow((double)buf.getRMSLevel(ch, 0, kBlock), 2.0);
     }
     return std::sqrt(sum / (2.0 * n));
+}
+
+juce::File vc2PlayPatch(TestChecks& check, const juce::File& work, const juce::String& name,
+                        std::initializer_list<std::pair<int, int>> sets) {
+    std::vector<uint8_t> store = vc2DefaultStore(), bytes;
+    for (const auto& [id, value] : sets) vc2StorePut(store, id, value);
+    std::string why;
+    check(vc2PatchWrite(store, bytes, &why), name.toStdString() + ": the patch should write: " + why);
+    const juce::File file = work.getChildFile(name + ".p02");
+    writeTestFile(file, bytes);
+    return file;
+}
+
+Vc2KeyHeard vc2KeyHeard(VSynthEmuProcessor& p, int key) {
+    constexpr int kBlocks = 60;
+    Vc2KeyHeard h;
+    juce::AudioBuffer<float> buf(2, kBlock);
+    for (int b = 0; b < kBlocks; ++b) {
+        buf.clear();
+        juce::MidiBuffer midi;
+        if (b == 0 && key >= 0) midi.addEvent(juce::MidiMessage::noteOn(1, key, juce::uint8(100)), 0);
+        p.processBlock(buf, midi);
+        for (int i = 0; i < kBlock; ++i) {
+            const float x = buf.getSample(0, i), last = h.out.empty() ? 0.0f : h.out.back();
+            h.peak = std::max(h.peak, std::abs(x));
+            h.crossings += (last < 0.0f) != (x < 0.0f) ? 1 : 0;
+            h.out.push_back(x);
+        }
+    }
+    return h;
 }
 
 Vc2Played vc2PlayRun(VSynthEmuProcessor& p, Vc2PlayDirect* direct, const std::function<void(int)>& before) {

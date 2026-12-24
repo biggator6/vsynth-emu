@@ -26,12 +26,12 @@ namespace {
 constexpr int kVSynthParams = 767;
 constexpr int kVc2First = 1;         // the VC-2's processor's before the set: the Effects switch (v499)
 // the user's scope (2026-11-21): a patch's zones 1 and 2 and the system's; v809: the Multi Chord Memory's three last
-constexpr int kAgreed = 1335;
+constexpr int kAgreed = 1343;
 constexpr const char* kRom4 = "V-SynthXT.rom.4.bin";
 
 // [FW] the agreed sections by rom.4's IDs, the test's own reading of research/VC2_VOCAL_DESIGNER.md: a span, and which
 // of the patch's parts it is (once, a zone's, a COSM's, the system's)
-enum class Part { patch, zone, cosm, system, chords };
+enum class Part { patch, zone, cosm, system, chords, tuneAndEq };
 struct Span {
     int first, last;
     Part part;
@@ -42,6 +42,7 @@ constexpr Span kSpans[] = {
     { 0x462, 0x463, Part::cosm },  { 0x926, 0x9ab, Part::cosm },  { 0x40, 0x40, Part::system },
     { 0x43, 0x43, Part::system },  { 0x78, 0x78, Part::system },  { 0x7a, 0x7a, Part::system },
     { 0x89, 0x96, Part::system },  { 0x37, 0x38, Part::chords },  { 0xbd, 0xbd, Part::chords },
+    { 0x3e, 0x3f, Part::tuneAndEq }, { 0x67, 0x68, Part::tuneAndEq }, { 0x6f, 0x72, Part::tuneAndEq },
 };
 constexpr int kStartOffsets[] = { 0x306, 0x33a };   // [FW] a range of one value, 32 bits wide: there by the V-Synth's rule
 
@@ -75,7 +76,7 @@ std::vector<std::tuple<int, int, int>> rom4Set() {
         for (int cosm = 0; cosm < 2; ++cosm)
             for (const int id : partIds(Part::cosm)) out.emplace_back(id, zone, cosm);
     }
-    for (const Part part : { Part::system, Part::chords })
+    for (const Part part : { Part::system, Part::chords, Part::tuneAndEq })
         for (const int id : partIds(part)) out.emplace_back(id, 0, 0);
     return out;
 }
@@ -138,7 +139,11 @@ bool textsAsRom4(juce::RangedAudioParameter& r, int id, const Rom4Range& want) {
         const juce::String rom = startOffset(id) ? startOffsetText(v)
                                                  : juce::String(named.empty() ? vc2ValueText(id, v) : named);
         const float back = r.convertFrom0to1(r.getValueForText(text));
-        if (text != rom || r.getText(r.convertTo0to1(back), 64) != text) return false;
+        if (text != rom || r.getText(r.convertTo0to1(back), 64) != text) {
+            std::printf("vc2params: 0x%x at %d: \"%s\", rom.4's \"%s\", read back as %g\n", (unsigned)id, v,
+                        text.toRawUTF8(), rom.toRawUTF8(), back);
+            return false;
+        }
     }
     return true;
 }
@@ -169,6 +174,14 @@ void eachAgainstRom4(TestChecks& check, VSynthEmuProcessor& p) {
                                                  + " isn't rom.4's");
     }
     check(wrong == 0, std::to_string(wrong) + " of the VC-2's parameters aren't rom.4's");
+    // v812: Master Tune typed, in 0.1 cent: with its unit, without, and a whole number
+    const auto* tune = p.apvts.getParameter(vc2HostParamId(0x3e, 0, 0));
+    for (const auto& [typed, value] : { std::pair("+12.3 cent", 123.0f), std::pair("12.3", 123.0f),
+                                        std::pair("-7", -70.0f), std::pair("100", 1000.0f) }) {
+        const float got = tune->convertFrom0to1(tune->getValueForText(typed));
+        check(got == value, std::string("Master Tune typed ") + typed + " should be " + std::to_string(value) + ", not "
+                                + std::to_string(got));
+    }
 }
 
 const Vc2HostParam* inSet(const juce::String& paramId) {
