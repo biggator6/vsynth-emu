@@ -82,14 +82,13 @@ wavesave-loops-fwd-as-bwd|{ l.loopStart, 0, 0 }|{ l.loopStart, 0, 1 }|wavesave
 wavesave-loops-end-as-start|{ l.loopEnd, 1, 0 }|{ l.loopEnd, 0, 0 }|wavesave
 wavesave-loops-number|    c.wr32(kLoopSet.numberWord, kNumber);|    c.wr32(kLoopSet.numberWord, kNumber + 1);|wavesave
 # Truncate by rom.2's edit engine (v487): never run, made for another wave, given its range the wrong way, its run
-# skipped; the store's key not rom.2's; a band wave's Truncate let through, or its type read for another wave (v488)
+# skipped; the store's key not rom.2's; a band wave truncated without the edit screen's opening (v726)
 wavesave-cut-never|    if (edits.cut && !truncate(c, *edits.cut, why)) return false;|    ;|wavesave
 wavesave-cut-other-wave|{ kEdit.engine, kWave, kEdit.truncate }|{ kEdit.engine, kWave + 1, kEdit.truncate }|wavesave
 wavesave-cut-swapped|{ kEdit.engine, from, to, from }|{ kEdit.engine, to, from, from }|wavesave
 wavesave-cut-unrun|kEdit { 0x894a8990, 0x894a8b80, 0x894a8c00,|kEdit { 0x894a8990, 0x894a8b80, 0x894a8c70,|wavesave
 wavesave-key-zero|kNumber = kWave + 3000;|kNumber = kWave;|wavesave
-wavesave-band-cut|    if (edits.cut && xtWaveHasBands((int)type)) return fail(why, "a band wave's Truncate is open");|    ;|wavesave
-wavesave-type-other|c.call(kTypeOf, { kNumber }|c.call(kTypeOf, { kNumber + 1 }|wavesave
+wavesave-band-cut|    if (edits.cut && !xtfw::openForEdit(c, kWave, why)) return false;|    ;|wavesave
 # The wave loaded by the XT's own loader (v488, XtFwWaveLoad.cpp), by xt_files' waves saved: and waves imported:
 # lines: the file's reads given nothing or counted wrong, its size short, the store's heap too small, the override
 # word left 0, each kernel call unanswered; the loader given another key.  (A seek from the start the loader makes on
@@ -97,13 +96,13 @@ wavesave-type-other|c.call(kTypeOf, { kNumber }|c.call(kTypeOf, { kNumber + 1 }|
 waveload-read-none|        if (n > 0) s.write(s.r[5], in.bytes.data() + in.at, n);|        ;|waveload
 waveload-read-count|        in.at += n;|        in.at += n / 2;|waveload
 waveload-stat-short|        s.wr32(s.r[5], size);|        s.wr32(s.r[5], size / 2);|waveload
-waveload-heap-small|kStoreHeapBytes = 0xc00000|kStoreHeapBytes = 0x8000|waveload
+waveload-heap-small|{ kStoreHeap, heapBytes }|{ kStoreHeap, 0x8000 }|waveload
 waveload-override-left|    c.wr32(kOverride, kNoOverride);|    ;|waveload
 waveload-lock|    c.hook(kKernel.lock,|    if (false) c.hook(kKernel.lock,|waveload
 waveload-unlock|    c.hook(kKernel.unlock,|    if (false) c.hook(kKernel.unlock,|waveload
 waveload-base-name|    c.hook(kKernel.baseName,|    if (false) c.hook(kKernel.baseName,|waveload
 waveload-display|    c.hook(kKernel.display,|    if (false) c.hook(kKernel.display,|waveload
-wavesave-load-key|xtfw::loadIntoStore(m->cpu, in, kNumber, why)|xtfw::loadIntoStore(m->cpu, in, kNumber + 1, why)|wavesave
+wavesave-load-key|xtfw::machineHolding(in, kNumber, why)|xtfw::machineHolding(in, kNumber + 1, why)|wavesave
 # The encode by rom.2's Encode EXECUTE (v490), by xt_files' waves imported: line: never run, SOLO given as BACKING, its
 # job skipped, the first detection skipped, the job queue unanswered, an add made a delete.  (The screen's close, and
 # its detection again after each edit, change nothing written, so no plant on them could fail; the second went.)
@@ -113,9 +112,8 @@ wavesave-encode-no-job|    ran = ran && (!queued \|\| c.call(kEncode.job, { c.rd
 wavesave-encode-no-detect|    ran = ran && c.call(kEncode.detect, { kEncode.screen, depth }, xtfw::kStack);\n    for|    for|wavesave
 wavesave-encode-queue|    c.hook(kEncodeJob.queue, [](Sh4& s) { s.ret(0); });|    ;|wavesave
 wavesave-encode-add-delete|edit.add ? kEncode.add : kEncode.remove|edit.add ? kEncode.remove : kEncode.add|wavesave
-# A cut then encoded (v492), by xt_files' waves imported: line's cut then encoded BACKING and ENSEMBLE: the band
-# wave's Truncate refused by the type asked, not the wave's; the encode made before the cut.
-wavesave-band-cut-asked|    if (edits.cut && xtWaveHasBands((int)type)) return|    if (edits.cut && xtWaveHasBands(edits.encode ? edits.encode->type : (int)type)) return|wavesave
+# A cut then encoded (v492), by xt_files' waves imported: line's cut then encoded BACKING and ENSEMBLE: the encode
+# made before the cut.
 wavesave-encode-before-cut|    if (edits.cut && !truncate(c, *edits.cut, why)) return false;|    if (edits.encode && !encode(c, *edits.encode, why)) return false;\n    if (edits.cut && !truncate(c, *edits.cut, why)) return false;|wavesave
 # v604, the librarian's project (XtProject.cpp): its references, numbers, kinds, links, players and size, which xt_files'
 # project lines count against the firmware's reads; and the two reads moved into XtPatchStore.cpp

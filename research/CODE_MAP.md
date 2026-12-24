@@ -96,6 +96,9 @@ EditorPadTest.cpp's `padFollows` and `padFollowsDrawn`, the `editor-pad-` plants
   `PluginSampling` (the page's recorder: its phases, its folder in settings.xml, the wave written on the
   encode pool and loaded; `PluginSamplingSettings.cpp`, v725, out of it: its settings, by their template's IDs),
   `PluginSamplingTemplates` (v725, {#sampler-templates}: the eight templates in settings.xml, a project's file of them),
+  `XtFwWaveEdit` (v726, {#sample-edit}: the twelve sample edits by rom.2's EXECUTE, a wave, a clipboard and Region's wave
+  in and out as files; checked by `XtWaveEditCheck.cpp` against `XtWaveEditLaw`, `xt_waveedit`; `XtFwWaveLoad`'s
+  `machineHolding`, `storeBytesFor`, `loadBeside` and `openForEdit` are its, and `XtFwWaveFile`'s),
   `XtFwTemplates` (v725: the factory's eight and the file, by rom.2's routines in the interpreter, `XtFwSave`'s reader and
   writer of a .s00; checked by `XtFwTemplatesCheck.cpp` in `xt_files`), `UiSamplingTemplates` (v725: their names and
   buttons on the card's title line), `UiAsk` (v725: a question by an alert and a name's editor, out of the LIBRARY page's), `UiSamplingPage` (the page), `UiSamplingMeter` (its bars), `UiSamplingRows` (v723: a card's switches and knobs, from its two tables),

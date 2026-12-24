@@ -15,8 +15,7 @@ namespace {
 // [FW] the writer, (path, the wave's key).  The store keys wave n as n + 3000 (0x894a9d00, 0x8949f380): the harness's
 // one wave is wave 0, key 3000
 constexpr uint32_t kWriter = 0x89496590, kWave = 0, kNumber = kWave + 3000;
-// [FW] a wave's type, (key): its vpsc's byte 1 (0x8949e800, which Truncate's object reads)
-constexpr uint32_t kTypeOf = 0x8949e800;
+
 // [FW] the loop setter, (&number, frame, which end, the backward loop's), as the Loop FWD and BWD screens' sets call it
 // (0x894a48e0 … 0x894a4940): the vplp's word (+4 and +8 the forward loop's start and end, +0xc and +0x10 the backward's
 // end and start) written, the record marked changed (+0x50), the cached loop events built again (0x894a1960).  It
@@ -26,7 +25,8 @@ constexpr LoopSet kLoopSet { 0x894a4e30, xtfw::kSamp + 0x80 };
 // [FW] the edit engine and its Truncate, as the edit screen runs them (0x89380e00, function 1): the function's object
 // made for a wave (0x894a8990(engine, wave, function): the one at 0x89cecf10, built by 0x894a9d00 from the store's
 // entry for key wave + 3000), given the range (0x894a8b80(engine, Edit Start, Edit End, Current): 1, or -4 where the
-// screen asks CANCEL or EXECUTE, else refused), run (0x894a8c00) and finished (0x894a8c70).  The engine, the screen's
+// screen asks CANCEL or EXECUTE, else refused), kept for Undo (0x894a8c00; `run` below, as v487 had it) and run
+// (0x894a8c70; v726, HARDWARE_FIRMWARE.md {#sample-edit}).  The engine, the screen's
 // global's (*0x899687c4), is a few words of the harness's
 struct EditEngine { uint32_t make, range, run, finish, engine, truncate; };
 constexpr EditEngine kEdit { 0x894a8990, 0x894a8b80, 0x894a8c00, 0x894a8c70, xtfw::kSamp + 0xc0, 1 };
@@ -110,17 +110,6 @@ bool setLoops(Sh4& c, const XtWaveLoops& l, std::string* why) {
     return true;
 }
 
-// A machine whose store holds `in`'s file as the harness's one wave, put there by `in`'s loader; none (and why) with no
-// image or a refusal.  `in` must outlive it
-std::unique_ptr<xtfw::Machine> loadedMachine(xtfw::WaveIn& in, std::string* why) {
-    auto m = std::make_unique<xtfw::Machine>(xtFwRomPath(), in.bytes.size() / 2);
-    if (!m->ok) {
-        fail(why, "no firmware image");
-        return nullptr;
-    }
-    if (!xtfw::loadIntoStore(m->cpu, in, kNumber, why)) return nullptr;
-    return m;
-}
 
 // The loader Import Files picks for `fileName`, by its extension; none (and why) for one no loader takes (v703:
 // xtFwWaveFile's as xtFwImportWave's)
@@ -141,7 +130,7 @@ bool xtFwImportWave(const std::vector<uint8_t>& bytes, const std::string& fileNa
     const auto loader = loaderOfName(fileName, why);
     if (!loader) return false;
     xtfw::WaveIn in { bytes, std::string(kImportFolder) + fileName, 0, *loader };
-    const auto m = loadedMachine(in, why);
+    const auto m = xtfw::machineHolding(in, kNumber, why);
     if (!m) return false;
     if (file) file->clear();
     return !file || xtFwWriteWaveOn(m->cpu, kNumber, *file, why);
@@ -153,14 +142,11 @@ bool xtFwWaveFile(const std::vector<uint8_t>& wave, std::vector<uint8_t>& file, 
     const auto loader = loaderOfName(fileName, why);
     if (!loader) return false;
     xtfw::WaveIn in { wave, kLoadPath, 0, *loader };   // the low page mapped by the load (v607)
-    const auto m = loadedMachine(in, why);
+    const auto m = xtfw::machineHolding(in, kNumber, why);
     if (!m) return false;
     Sh4& c = m->cpu;
-    uint32_t type = 0;
-    if (!c.call(kTypeOf, { kNumber }, xtfw::kStack, &type)) return fail(why, "the wave's type unread");
-    // [HW] open: rom.2's Truncate takes a wave's audio through the data block's +0x1c, which on a band wave its load
-    // has put the bands over (band 0 kept as samples): refused, until a capture says what the XT does
-    if (edits.cut && xtWaveHasBands((int)type)) return fail(why, "a band wave's Truncate is open");
+    // v726: a band wave's samples made from its bands first, as the edit screen's opening does (refused till then)
+    if (edits.cut && !xtfw::openForEdit(c, kWave, why)) return false;
     if (edits.cut && !truncate(c, *edits.cut, why)) return false;       // v487: on the wave as loaded, as on the XT
     if (edits.loops && !setLoops(c, *edits.loops, why)) return false;   // v486: after it, as its screen sets them
     if (edits.encode && !encode(c, *edits.encode, why)) return false;   // v490: the loops as its opening finds them

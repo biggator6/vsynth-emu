@@ -5084,3 +5084,7 @@ Round-2 recordings.  First build-out after that: real-time granular port
 - "Start v725": the eight templates ({#sampler-templates}), by rom.2's own routines; step 1's last item. Found on the way:
   v722's Trigger Level text was a step off the XT's. d-47 and d-48, taken here. verify.sh clean, committed and
   installed, not pushed.
+- "Start v726": the sample edits' engine ({#sample-edit}), step 2's first item: rom.2's own EXECUTE for all twelve, 0
+  different from a law in our own words. Found on the way: a take over about a minute couldn't be kept since v721 (the
+  store's size), and a band wave can be truncated (the XT opens it first), which v487 left open. verify.sh clean,
+  committed and installed, not pushed.

@@ -1560,6 +1560,65 @@ A first run in this session's worktree is not the record: the worktree had no `a
 the sections and plugintests that read the projects' waves, and winincludes.py, could not run there. verify.sh --full
 runs in the main checkout, which has both.
 
+### The sample edits (2026-12-24, v726) {#sample-edit}
+
+**The ask.** "Start v726": research/VSYNTH_FEATURES_PLAN.md's step 2, item 1: the engine, for all twelve functions.
+
+**The screen.** The SAMPLE screen's Edit button (`0x8944b460`, event 0xc) first opens the wave, `0x8949f2e0(wave)`, which
+makes a band wave's samples again from its bands (`0x894a20c0`). The edit window's EXECUTE is `0x89380e00(function)`, the
+functions 0 to 11 in the manual's order (pp. 116–117): Cut, Truncate, Copy, Clear, Paste, Insert, Zero Insert, LR-Mix,
+Trim, Normalize, Reverse, Region. It makes the function's object (`0x894a8990`), gives it its value (`0x894a8bd0`) and its
+range (`0x894a8b80`), keeps the audio for Undo (`0x894a8c00`), runs it and drops the encode (`0x894a8c70`), then sets the
+points and loops. Undo is `0x894a8cb0`. The clipboard is a wave of the store's own, key `0x1000000`, made at the store's
+init with 32 frames; 32 or fewer count as empty.
+
+**What each does** to a wave of n frames, the region being Edit Start to Edit End:
+- Cut puts the region in the clipboard, both ends kept, and leaves n − (End − Start) − 1 frames. What follows moves down
+  from Edit End itself and one frame short (`0x894a9f90`): the region's last frame stays, and the wave's last one goes.
+- Truncate keeps the region, both ends. Copy puts it in the clipboard; Clear does too, and silences it.
+- Paste writes the clipboard over the wave at Current, which grows if it must; Insert puts it in there, and Zero Insert
+  puts in that many frames of silence. A mono clipboard goes twice into a stereo wave, a stereo one's half sum, rounded
+  to zero, into a mono wave; Region's the same.
+- LR-Mix makes a stereo wave mono by that half sum.
+- Trim fades the whole wave in and out, whatever the region, over its length (half the wave at most): a gain from 0 by
+  1/length a frame. In stereo the fade out begins at the last frame's left, so the last frame's right keeps its level.
+- Normalize brings the region's peak to the percentage of full scale, 100 at most. It leaves the last frame out, of the
+  peak and of the gain. At 100 % the peak comes out as 32768 where the division is exact, which a word holds as −32768;
+  a −32768 in the wave isn't taken as a peak.
+- Reverse swaps (End − Start)/2 pairs from the ends in, so of an even count of frames the middle two stay as they were.
+- Region makes the region a wave of its own, or adds it to the end of the wave named.
+
+All but Copy and Region leave the wave LITE. Every function but Region sets the backward loop to the whole wave, Copy
+too. The forward loop moves with what is cut or put in before it, and becomes the whole wave when the edit reaches into
+it; Truncate keeps one that lies inside the region. Paste, Insert and Zero Insert leave Edit Start and End on what came
+in. Each point is then held to the wave.
+
+**Refused**: −1 no wave; −2 a region backwards, or of one frame for Cut, Truncate, Copy, Clear and Region, Zero Insert of
+0, LR-Mix on a mono wave; −3 an empty clipboard; −4 no room to keep the audio, where the screen asks EXECUTE or CANCEL;
+−5 no room for the result.
+
+**A wave too short to save.** The writer leaves the samples out of a wave whose data block has nothing past 0x20 bytes
+(`0x8949ea30`, `0x894a43b0`): one cut to nothing, or a new one by Region of 32 bytes or fewer (16 frames, 8 in stereo).
+No load takes such a file, so the port refuses the edit, an answer of its own.
+
+**In the port** (`XtFwWaveEdit`) nothing is written by hand: the wave, the clipboard and Region's other wave are loaded by
+rom.2's loader, the wave opened, EXECUTE run whole with the screen's reads and sets answered (`0x8937ce90`,
+`0x8937ced0`), and each wave it made or changed written by rom.2's writer. Nothing in the plugin calls it yet: the WAVE
+page's edits are the plan's next item.
+
+**Found on the way: long takes.** The store was given 12 MB whatever its wave, so a wave of more than about a minute in
+stereo was refused (−35), and with it a long take's Keep since v721, though takes run to five minutes (d-33). The store is
+now sized by its wave (`xtfw::storeBytesFor`), and the machine's RAM with it.
+
+**Band waves can be truncated.** {#wave-writer-cut} left open what the XT does with one, and the port refused it. The XT
+opens the wave first, as above, and so now does `xtFwWaveFile`. Its samples may differ from the file's by up to 2.
+
+**Checks.** `xt_waveedit`, against a law in our own words (`XtWaveEditLaw`), 0 different: 600 seeded cases of the twelve on
+mono and stereo waves, the refusals among them; Truncate byte for byte the one a saved wave has; each function on waves
+encoded SOLO, BACKING and ENSEMBLE, mono and stereo; the shortest results; and five minutes of stereo, saved and cut.
+`xt_files`' waves saved: 78 of 78 truncated as the law, the 5 band waves now among them. Not checked: −1, −4 and −5, which
+no case reaches; Region added to its own wave; Undo, which the plugin will keep by its own files.
+
 ### The sampler's templates (2026-12-24, v725) {#sampler-templates}
 
 **The ask.** "Start v725": research/VSYNTH_FEATURES_PLAN.md's step 1, item 5, its last.
@@ -5487,8 +5546,8 @@ The status wording changed. The own type's status was "Encoded as X (the wave's 
 cut the band types' version short. It is now "(its own)", as short as "(auto)". ENSEMBLE's is the longest, which is
 why the plugin check uses it.
 
-Still open: Truncate on a wave already encoded with bands (the file's own BACKING or ENSEMBLE, loaded and cut) is
-refused ([HW], {#wave-writer-cut}). Only the order the XT's screens use, cut and then encode, is reproduced.
+(Withdrawn, v726, {#sample-edit}: it works now.) Still open: Truncate on a wave already encoded with bands (the file's
+own BACKING or ENSEMBLE, loaded and cut) is refused ([HW], {#wave-writer-cut}). Only the order the XT's screens use, cut and then encode, is reproduced.
 
 ### Save Wave writes the encode the synth plays (2026-11-28, v491) {#wave-save-encode}
 
@@ -5660,7 +5719,9 @@ can run it on the harness's entry:
 by rom.2's Truncate, then written: the 73 keep the law, those frames' bytes both ends kept, type LITE with the kept
 frames, no vpno, vpdt or rdmd, the loops the whole wave, vmdl and LIST as they were.
 
-**The band waves** [HW] open: on the 5 that come back, rom.2's Truncate keeps the right length but not their samples,
+**The band waves** (withdrawn as open, v726: the XT's edit screen makes a band wave's samples again from its bands before
+any edit, `0x8949f2e0`, read in its code and run on the 5, {#sample-edit}; what follows is what v487 saw without it).
+[HW] open: on the 5 that come back, rom.2's Truncate keeps the right length but not their samples,
 something like the lowest band (belleville_1: 1 where the file has 682). The load's rebuild makes the bands in place
 over the samples (its load device given the samples' address as both source and target) and puts their pointers over
 the data block's +0x1c, through which Truncate's object takes its audio. Whether the XT does the same, or its SAMPLE

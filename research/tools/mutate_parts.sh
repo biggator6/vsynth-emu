@@ -9,6 +9,9 @@ SEEDED_PORTS=(
     "midi XT_MIDI_MAIN midi_obj XtMidiEdits XtMidiEditsCheck"           # rom.2's edits of the patch from MIDI (v462)
     "preview XT_PREVIEW_MAIN preview_obj XtPreview XtPreviewCheck"     # the WAVE page's PREVIEW (v696)
     "sampler XT_SAMPLER_MAIN sampler_obj XtSampler XtSamplerCheck XtSamplerLevels"     # the sampler's recorder (v721)
+    # the sample edits (v726), and the store they are made in: its size, the edit screen's opening, a second wave
+    "waveedit XT_WAVEEDIT_MAIN waveedit_obj XtFwWaveEdit XtWaveEditCheck XtWaveEditLaw XtFwWaveFile XtFwWaveLoad XtFwFileOut"
+    "waveeditload XT_WAVEEDIT_MAIN waveedit_obj XtFwWaveLoad XtWaveEditCheck XtWaveEditLaw XtFwWaveFile XtFwWaveEdit XtFwFileOut"
     # and its metronome (v723)
     "metronome XT_METRONOME_MAIN metronome_obj XtMetronome XtMetronomeCheck XtMetronomeSound XtSampler XtSamplerLevels"
 )

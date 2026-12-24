@@ -79,7 +79,7 @@ with it there.
 - Original Tempo is a parameter; nothing works it out from the loop.
 
 ### The work
-1. **The engine in the interpreter**, for all twelve functions, with Truncate through it held to what the plugin has now.
+1. **The engine in the interpreter.** Done, v726 (HARDWARE_FIRMWARE.md {#sample-edit}). For all twelve functions, with Truncate through it held to what the plugin has now.
    Check: each function on mono and stereo waves at seeded regions against rom.2's whole edit, screen included, 0
    different, refusals too.
 2. **The edits that need no clipboard** on the WAVE page: Cut, Clear, Zero Insert, LR-Mix, Trim, Normalize, Reverse, with

@@ -762,6 +762,11 @@ xt_cosm's check out of XtCosm.cpp v675 (2026-12-07, on claude/v665-cleanup; the 
   (1196 planted, 0 missed, 0 errors) and vc2-mode fast-forwarded to v674 (09a5f34), the tree verify.sh passed at
   v674. The kit's hooks patched on the way, on the user's word: KWB-169 (lesson-checks, a moved line hit twice) and
   KWB-170 (code-shape, template-law, once-only: moved code cut into parts stands), workflow-bugs.md.
+The sample edits' engine v726 (2026-12-24, branch claude/sampling after v725; the user's "Start v726";
+  HARDWARE_FIRMWARE.md {#sample-edit}): the XT's twelve SAMPLE edits, Cut to Region, by rom.2's own EXECUTE in the
+  interpreter, held to a law in our own words (xt_waveedit). The WAVE page's edits come next, so nothing new shows yet.
+  Two faults went: a take of more than about a minute in stereo couldn't be kept (since v721), and a wave encoded
+  BACKING or ENSEMBLE couldn't be saved once truncated. Not pushed.
 The sampler's templates v725 (2026-12-24, branch claude/sampling after v724; the user's "Start v725";
   HARDWARE_FIRMWARE.md {#sampler-templates}): the XT's eight sampling templates on the SAMPLING page, by rom.2's own
   routines: chosen, edited, named, put back to the factory's, and read from and saved to a project's V-Synth

@@ -223,6 +223,7 @@ target_sources(VSynthEmu PRIVATE
     Source/XtFwSave.cpp
     Source/XtFwPatchFile.cpp
     Source/XtFwFileOut.cpp
+    Source/XtFwWaveEdit.cpp
     Source/XtFwWaveFile.cpp
     Source/XtFwWaveLoad.cpp
     Source/XtFwPatchInit.cpp

@@ -1,5 +1,6 @@
 // A wave loaded as the XT loads one: XtFwWaveLoad.h (v488).
 #include "XtFwWaveLoad.h"
+#include "XtFirmware.h"
 #include "XtFwMachine.h"
 #include <algorithm>
 
@@ -7,8 +8,17 @@ namespace xtfw {
 
 namespace {
 // [FW] the store's heap, made as the store's init makes it (0x894a0840 → 0x8949d990(&heap, bytes), 1 when made) but
-// smaller: the XT gives it 48 MB of its pool, more than the machine's RAM, and a wave needs only its own blocks
-constexpr uint32_t kHeapInit = 0x8949d990, kStoreHeap = 0x89ce87e8, kStoreHeapBytes = 0xc00000, kMade = 1;
+// of the size its wave needs (storeBytesFor)
+constexpr uint32_t kHeapInit = 0x8949d990, kStoreHeap = 0x89ce87e8, kMade = 1;
+constexpr uint32_t kBlocksPerWave = 3;
+// A plain .wav's fmt chunk: its tag, and in its body the rate and the bits of a sample
+constexpr std::string_view kFmtTag = "fmt ";
+constexpr size_t kFmtBody = 8, kFmtRate = 4, kFmtBits = 14, kFmtBytes = 16;
+constexpr double kStoreRate = 44100.0, kStoreBits = 16.0;
+// [FW] the edit screen's opening (wave), and what it stops first, answered: the voices' and the preview's (0x894d4180,
+// 0x894a58d0)
+struct EditOpening { uint32_t open, stopVoices, stopPreview; };
+constexpr EditOpening kOpening { 0x8949f2e0, 0x894d4180, 0x894a58d0 };
 // [FW] the override word every lookup of the store takes over the key it is given when 0 or more: -1, as the init
 // leaves it
 constexpr uint32_t kOverride = 0x89ce87f8, kNoOverride = 0xffffffff;
@@ -72,26 +82,61 @@ std::optional<uint32_t> loaderFor(std::string_view extension) {
     return at != kLoaders.end() ? std::optional<uint32_t>(at->at) : std::nullopt;
 }
 
-bool makeStore(Sh4& c, std::string* why) {
+uint32_t storeBytesFor(const std::vector<uint8_t>& wave, std::size_t edited) {
+    double bytes = static_cast<double>(wave.size());
+    const auto fmt = std::search(wave.begin(), wave.end(), kFmtTag.begin(), kFmtTag.end());
+    if (static_cast<size_t>(wave.end() - fmt) >= kFmtBody + kFmtBytes) {
+        const auto body = fmt + kFmtBody;
+        const uint32_t rate = body[kFmtRate] | body[kFmtRate + 1] << 8 | body[kFmtRate + 2] << 16;
+        const int bits = body[kFmtBits];
+        if (rate > 0 && bits > 0) bytes *= kStoreRate / rate * (kStoreBits / bits);
+    }
+    const double wanted = kBlocksPerWave * (bytes + static_cast<double>(edited));
+    return static_cast<uint32_t>(std::clamp(wanted, double(kStoreHeapBytes), double(kStoreHeapMost)));
+}
+
+bool makeStore(Sh4& c, std::string* why, uint32_t heapBytes) {
     c.mapRam(kLowPage, kLowPageBytes);
     c.wr32(kLowWord, kLowWordIs);
     c.wr32(kOverride, kNoOverride);
     uint32_t made = 0;
-    if (c.call(kHeapInit, { kStoreHeap, kStoreHeapBytes }, kStack, &made) && made == kMade) return true;
+    if (c.call(kHeapInit, { kStoreHeap, heapBytes }, kStack, &made) && made == kMade) return true;
     if (why) *why = "the store's heap wasn't made: " + c.error();
     return false;
 }
 
-bool loadIntoStore(Sh4& c, WaveIn& in, uint32_t key, std::string* why) {
+bool loadIntoStore(Sh4& c, WaveIn& in, uint32_t key, std::string* why, uint32_t heapBytes) {
+    return makeStore(c, why, heapBytes) && loadBeside(c, in, key, why);
+}
+
+bool loadBeside(Sh4& c, WaveIn& in, uint32_t key, std::string* why) {
     answerReads(c, in);
     answerLoaderKernel(c, in);
-    if (!makeStore(c, why)) return false;
     c.write(kPathAt, in.path.c_str(), in.path.size() + 1);
     uint32_t loaded = 0;
     const bool ran = c.call(in.loader, { kPathAt, key, kLoaderThird }, kStack, &loaded);
     if (ran && static_cast<int32_t>(loaded) >= kLoadedFrom) return true;
     if (why) *why = c.error().empty() ? "the XT's loader refuses it: " + std::to_string((int32_t)loaded)
                                       : "the XT's loader failed: " + c.error();
+    return false;
+}
+
+std::unique_ptr<Machine> machineHolding(WaveIn& in, uint32_t key, std::string* why, std::size_t edited) {
+    const uint32_t heapBytes = storeBytesFor(in.bytes, edited);
+    auto m = std::make_unique<Machine>(xtFwRomPath(), (in.bytes.size() + edited) / 2, heapBytes - kStoreHeapBytes);
+    if (!m->ok) {
+        if (why) *why = "no firmware image";
+        return nullptr;
+    }
+    if (!loadIntoStore(m->cpu, in, key, why, heapBytes)) return nullptr;
+    return m;
+}
+
+bool openForEdit(Sh4& c, uint32_t wave, std::string* why) {
+    c.hook(kOpening.stopVoices, [](Sh4& s) { s.ret(0); });
+    c.hook(kOpening.stopPreview, [](Sh4& s) { s.ret(0); });
+    if (c.call(kOpening.open, { wave }, kStack)) return true;
+    if (why) *why = "the wave wouldn't open for editing: " + c.error();
     return false;
 }
 

@@ -16,16 +16,17 @@ constexpr uint32_t kPoolAlloc = 0x89300770, kPoolFree = 0x89300840;
 std::atomic<bool> nearestAll { false };   // roundNearest's, set before a harness's machines are made
 } // namespace
 
-Machine::Machine(const std::string& rom, std::size_t samples) {
+Machine::Machine(const std::string& rom, std::size_t samples, uint32_t more) {
     cpu.stepLimit = kCallSteps + kStepsPerSample * samples;
     if (!cpu.loadRom(rom.c_str())) return;
-    cpu.mapRam(kRam, kRamSize);
+    const uint32_t ramEnd = kRam + kRamSize + more;
+    cpu.mapRam(kRam, ramEnd - kRam);
     cpu.forceNearest = nearestAll.load(std::memory_order_relaxed);
-    auto alloc = [this](uint32_t sz) -> uint32_t {
+    auto alloc = [this, ramEnd](uint32_t sz) -> uint32_t {
         // malloc(0) (the SOLO encoder's pool under 160 samples) still gives a block
         sz = (std::max(sz, 1u) + 15) & ~15u;
         const uint32_t p = heap;
-        if (heap + sz > kRam + kRamSize) return 0;
+        if (heap + sz > ramEnd) return 0;
         if (uint8_t* m = cpu.ptr(p, sz)) std::memset(m, 0, sz);
         heap += sz;
         return p;

@@ -67,8 +67,9 @@ struct SaveTally {
     int lite = 0, solo = 0, bands = 0;   // of the XT's
     int stable = 0, most = 0;   // of the XT's band waves not back: saved again as first saved; the most a sample moved
     int looped = 0, loopsBack = 0;   // of those back, with a vplp: its loops set to marks (v486), and written so
-    int cut = 0, cutAsLaw = 0;       // of those back but band waves: truncated by rom.2 (v487), and as the law says
-    int bandCutRefused = 0;          // and of the band waves back, their Truncate refused (open)
+    int cut = 0, cutAsLaw = 0;       // of those back: truncated by rom.2 (v487), and as the law says
+    int bandCut = 0;                 // of them band waves (v726), and the law for one: its samples made again from its
+    int bandMost = 2;                // bands as the edit opens, so each may be off by this much
 };
 
 // [FW] the vplp's four loop words, +4 … +0x10 (XtWaveFile.cpp's readLoops), in XtWaveLoops' order
@@ -114,8 +115,9 @@ XtWaveCut secondQuarter(const XtWaveBlocks& w) {
 
 // A wave's second quarter kept by rom.2's Truncate (v487): whether the file written keeps the law read
 // ({#wave-truncate-read}): those frames' bytes, both ends; type LITE (vpsc byte 1, 0) with its frames the kept ones;
-// no vpno, vpdt or rdmd; the loops the whole wave; vmdl and LIST as they were.  Empty when it does, else what not
-std::string cutKeepsLaw(const XtWaveBlocks& w, const std::vector<uint8_t>& bytes) {
+// no vpno, vpdt or rdmd; the loops the whole wave; vmdl and LIST as they were.  A sample may be off by up to `most`.
+// Empty when it does, else what not
+std::string cutKeepsLaw(const XtWaveBlocks& w, const std::vector<uint8_t>& bytes, int most) {
     XtWaveFile was;
     std::vector<uint8_t> file;
     std::string why;
@@ -135,7 +137,7 @@ std::string cutKeepsLaw(const XtWaveBlocks& w, const std::vector<uint8_t>& bytes
     if (!std::equal(got.begin(), got.end(), from)) {
         const std::vector<uint8_t> want(from, from + (long)got.size());
         const XtFileDiff d = xtFileDiff(got, want);
-        return "frames differ from byte " + std::to_string(d.first) + ", " + std::to_string(d.bytes) +
+        if (d.most > most) return "frames differ from byte " + std::to_string(d.first) + ", " + std::to_string(d.bytes) +
                " bytes, by up to " + std::to_string(d.most) + ":" + d.words;
     }
     if ((*cutBlocks.bytes[XtWaveBlocks::kVpsc])[1] != 0 || was.frames != kept) return "type or length";
@@ -169,15 +171,13 @@ void saveOne(const fs::path& path, bool first, SaveTally& t) {
         ++t.looped;
         t.loopsBack += loopsSetAsMarks(w, bytes);
     }
-    if (same && !xtWaveHasBands(type)) {
+    if (same) {
         ++t.cut;
-        const std::string cutWhy = cutKeepsLaw(w, bytes);
+        t.bandCut += xtWaveHasBands(type);
+        const std::string cutWhy = cutKeepsLaw(w, bytes, xtWaveHasBands(type) ? t.bandMost : 0);
         t.cutAsLaw += cutWhy.empty();
         if (first && !cutWhy.empty()) std::printf("%s: Truncate: %s\n", path.filename().c_str(), cutWhy.c_str());
     }
-    std::vector<uint8_t> cut;
-    const XtWaveEdits bandCut { secondQuarter(w), std::nullopt };
-    t.bandCutRefused += same && xtWaveHasBands(type) && !xtFwWaveFile(bytes, cut, nullptr, bandCut);
     if (!own || same) return;
     const XtFileDiff d = xtFileDiff(file, bytes);
     if (xtWaveHasBands(type)) {
@@ -197,9 +197,9 @@ int xtWaveSaveCheck(const std::string& rom, bool first) {
     std::printf("waves saved: %d of the projects' waves, %d unread; the XT's %d (%d LITE, %d SOLO, %d band) %d back as "
                 "their files, of the band waves not %d saved again the same, a sample moved by up to %d; the others "
                 "%d, %d back; loops set to marks by the XT's setter on %d, %d so; truncated by the XT's on %d, %d as "
-                "its law, the band waves' refused on %d\n",
+                "its law, %d of them band waves, whose samples may move by %d\n",
                 t.waves, t.unread, t.xt, t.lite, t.solo, t.bands, t.xtSame, t.stable, t.most, t.others, t.othersSame,
-                t.looped, t.loopsBack, t.cut, t.cutAsLaw, t.bandCutRefused);
+                t.looped, t.loopsBack, t.cut, t.cutAsLaw, t.bandCut, t.bandMost);
     return t.xt - t.xtSame + t.looped - t.loopsBack + t.cut - t.cutAsLaw;
 }
 #endif

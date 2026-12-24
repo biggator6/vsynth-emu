@@ -108,6 +108,8 @@ FILES=("$REPO"/analysis/projects/*/Wave/*.wav "$REPO"/analysis/projects/*.prj/Pa
 [ -x "$X/xt_preview" ] && part xt_preview 'echo "== xt_preview"; "$X/xt_preview" "$ROM" 400 2024'
 # The sampler's recorder against rom.2's own (v721)
 [ -x "$X/xt_sampler" ] && part xt_sampler 'echo "== xt_sampler"; "$X/xt_sampler" "$ROM" 400 2024'
+# The sample edits, rom.2's own EXECUTE, against their law in our own words (v726)
+[ -x "$X/xt_waveedit" ] && part xt_waveedit 'echo "== xt_waveedit"; "$X/xt_waveedit" "$ROM" 600 2024'
 # And its metronome with it (v723)
 [ -x "$X/xt_metronome" ] && part xt_metronome 'echo "== xt_metronome"; "$X/xt_metronome" "$ROM" 1000 2024'
 # rom.4's parameter tables against rom.4's own routines (v199): on rom.4, whose bytes the section's key reads
