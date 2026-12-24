@@ -12,6 +12,7 @@
 #include "PluginMode.h"
 #include "PluginNextEvent.h"
 #include "PluginProcessorBase.h"
+#include "PluginSampleEdit.h"
 #include "PluginSampling.h"
 #include "XtSynthView.h"
 #include "PluginVc2Play.h"
@@ -119,7 +120,8 @@ public:
     const XtSynthView& modulation() const { return modView_; }   // v464: the newest note's, for the knobs' rings
     PluginNextEvent& nextEvent() { return nextEvent_; }   // v690: the WAVE page's ask of the next note's STEP count
     XtPreviewAsk& preview() { return synth_.preview(); }   // v696: the WAVE page's PREVIEW (XtPreviewAsk.h)
-    PluginSampling& sampling() { return sampling_; }   // v721: the SAMPLING page's recorder (PluginSampling.h)
+    PluginSampleEdit& sampleEdit() { return sampleEdit_; }   // v727: the WAVE page's edits of the samples
+    PluginSampling& sampling() { return sampling_; }  // v721: the SAMPLING page's recorder (PluginSampling.h)
 
     // ── The XT's firmware (rom.2) ────────────────────────────────────────────
     // Message thread.  The image the user chose: used now and kept for every project and plugin format, so a new
@@ -186,6 +188,8 @@ private:
     void fxApply(XtFxControl& c);
     bool effectsWanted() const;                 // the Effects switch
     XtFxCatalog fxCatalog_;
+    friend class PluginSampleEdit;
+    PluginSampleEdit sampleEdit_ { *this };     // v727
     PluginSampling sampling_ { *this, synth_.sampling() };   // v721: its routing asked for by fxTick
 
     juce::AudioFormatManager formatManager_;

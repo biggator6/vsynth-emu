@@ -11,6 +11,7 @@
 #include <juce_audio_processors/juce_audio_processors.h>
 #include <atomic>
 #include <functional>
+#include <optional>
 
 struct PluginWaveEdit {
     bool backward = false;                       // the backward loop is the session's own, not the wave's
@@ -92,8 +93,9 @@ struct PluginWaveEdits {
     // Truncate (v480): frames `from` … `to` of the wave as it plays kept, false (nothing done) unless from < to inside
     // it, as the XT's refuses (0x894aa0f0); the backward loop the whole wave, its mode `bwdMode` (0x893810f0), the cut
     // kept in the session and the wave encoded again on it.  The forward loop is the OSC's parameters, the caller's
-    // (waveLoopAfterCut)
-    static bool truncate(VSynthEmuProcessor& p, int osc, long from, long to, int bwdMode);
+    // (waveLoopAfterCut).  `current` (v727): where Undo puts the page's Current back
+    static bool truncate(VSynthEmuProcessor& p, int osc, long from, long to, int bwdMode,
+                         std::optional<long> current = {});
     // Back to the wave as its file has it, as it loaded: no edit kept, a V-Synth wave's own settings on the parameters
     static void revert(VSynthEmuProcessor& p, int osc);
     // v481: an event added or deleted at a frame, at the OSC's Encode Depth, kept and the wave encoded again with it

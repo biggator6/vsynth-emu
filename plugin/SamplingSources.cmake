@@ -1,6 +1,10 @@
 # The sampler and the SAMPLING page in the plugin's target: CMakeLists.txt includes this after its own list (v723: moved
-# out of it as they stood, that file at its line limit).  A new file of theirs goes here.
+# out of it as they stood, that file at its line limit), and the WAVE page's edits of the samples (v727).  A new file of
+# theirs goes here.
 target_sources(VSynthEmu PRIVATE
+    Source/PluginSampleEdit.cpp  # v727: the XT's SAMPLE edits on an OSC's wave, and Undo
+    Source/UiSampleEditRow.cpp   # v727: their row on the WAVE page
+    Source/UiWaveEditSamples.cpp
     Source/PluginSampling.cpp    # v721: the SAMPLING page's recorder
     Source/PluginSamplingRoute.cpp   # v724: its routing through the effect chip
     Source/PluginSamplingSettings.cpp    # v725: its settings, out of PluginSampling.cpp

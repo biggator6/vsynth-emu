@@ -599,9 +599,9 @@ editor-cut-revert-keeps|    forget(p, osc);|    ;|plugin/Source/PluginWaveCut.cp
 editor-cut-unapplied|        waveCutOnto(edit, chans, rate, bits);|        ;|plugin/Source/PluginEncodes.cpp|layout
 editor-cut-unsaved|    if (edit.cut) words.add(|    if (false) words.add(|plugin/Source/PluginWaveEdit.cpp|layout
 editor-cut-bwd-wipes|        if (edit.backward) waveEditBackward(kept, edit.bwdMode, edit.bwdStart, edit.bwdEnd);|        if (edit.backward) kept = edit;|plugin/Source/PluginWaveEdit.cpp|layout
-editor-cut-button|[](WaveEditView& v) { v.truncate(); }, always }|[](WaveEditView&) {}, always }|plugin/Source/UiWavePage.cpp|layout
+editor-cut-button|[](WaveEditView& v) { v.truncate(); }, always, true }|[](WaveEditView&) {}, always, true }|plugin/Source/UiWavePage.cpp|layout
 editor-cut-region-free|        case Point::editEnd: editTo_ = within(frame, editFrom_, last); break;|        case Point::editEnd: editTo_ = within(frame, 0, last); break;|plugin/Source/UiWaveEdit.cpp|layout
-editor-cut-revert-button|[](WaveEditView& v) { v.revert(); }, always }|[](WaveEditView&) {}, always }|plugin/Source/UiWavePage.cpp|layout
+editor-cut-revert-button|[](WaveEditView& v) { v.revert(); }, always, true }|[](WaveEditView&) {}, always, true }|plugin/Source/UiWavePage.cpp|layout
 # v481: the events (XtFwEvents, the encodes' calls, PluginWaveEvents, the session's text, the page's Current and buttons),
 # by VSynthEmuEditorTest's waveEventChecks. Not planted: which refusal is said when two are (each edit is encoded on its
 # own, so one at most is refused); the results' count against the edits' (an encode that never reached the detection,
@@ -627,8 +627,8 @@ editor-event-unsaved|    if (!edit.events.empty()) {   // "ev=|    if (false) { 
 editor-event-depth-unrestored|edit.eventsDepth = said.upToFirstOccurrenceOf(":", false, false).getIntValue();|edit.eventsDepth = -1;|plugin/Source/PluginWaveEdit.cpp|layout
 editor-event-delete-restored-add|edit.events.push_back({ e.startsWithChar('+'),|edit.events.push_back({ true,|plugin/Source/PluginWaveEdit.cpp|layout
 editor-event-cut-kept|        waveEventsDrop(e);   // the encode dropped|        ;   // the encode dropped|plugin/Source/PluginWaveCut.cpp|layout
-editor-event-delete-button|[](WaveEditView& v) { v.deleteEvent(); }, hasEvents }|[](WaveEditView&) {}, hasEvents }|plugin/Source/UiWavePage.cpp|layout
-editor-event-add-button|[](WaveEditView& v) { v.addEvent(); }, hasEvents }|[](WaveEditView&) {}, hasEvents }|plugin/Source/UiWavePage.cpp|layout
+editor-event-delete-button|[](WaveEditView& v) { v.deleteEvent(); }, hasEvents, true }|[](WaveEditView&) {}, hasEvents, true }|plugin/Source/UiWavePage.cpp|layout
+editor-event-add-button|[](WaveEditView& v) { v.addEvent(); }, hasEvents, true }|[](WaveEditView&) {}, hasEvents, true }|plugin/Source/UiWavePage.cpp|layout
 editor-event-next-is-prev|[](WaveEditView& v) { v.toEvent(true); }, hasEvents }|[](WaveEditView& v) { v.toEvent(false); }, hasEvents }|plugin/Source/UiWavePage.cpp|layout
 editor-event-next-at|std::upper_bound(events_.begin(), events_.end(), frame)|std::lower_bound(events_.begin(), events_.end(), frame)|plugin/Source/UiWaveEditEvents.cpp|layout
 editor-event-prev-at|setCurrent(at != events_.begin() ? *(at - 1) : events_.front());|setCurrent(at != events_.begin() ? *at : events_.front());|plugin/Source/UiWaveEditEvents.cpp|layout
@@ -653,7 +653,7 @@ editor-event-shown-unedited|        edits = p.wave_[osc].edit.events;|        ;|
 # LITE and the line saying why; each new edit's result said, several counted, the judged ones not said again and none
 # carried past a drop; a click on a ▼ to its event, only in the ▼'s band, the ▼ before Start's line there.
 editor-event-lite-usable|    return !v.events().empty();|    return true;|plugin/Source/UiWavePage.cpp|layout
-editor-event-buttons-unset|    for (size_t b = 0; b < kButtons; ++b) buttons_[b]->setEnabled(kButtonDefs[b].usable(view));|    ;|plugin/Source/UiWavePage.cpp|layout
+editor-event-buttons-unset|buttons_[b]->setEnabled(kButtonDefs[b].usable(view) && !(editing && kButtonDefs[b].changes));|(void)editing;|plugin/Source/UiWavePage.cpp|layout
 editor-event-lite-unsaid|    if (views_[(size_t)osc_]->lite()) s << "    LITE: no events to edit";|    if (false) s << "    LITE: no events to edit";|plugin/Source/UiWavePage.cpp|layout
 editor-event-lite-unread|    s.lite = e && e->type == kTypeLite;|    s.lite = false;|plugin/Source/PluginWaveEvents.cpp|layout
 editor-event-lite-unkept|    lite_ = s.lite;   // v657|    ;   // v657|plugin/Source/UiWaveEditEvents.cpp|layout
@@ -1235,3 +1235,28 @@ editor-sampling-tmpl-name-elsewhere|names_->choice(at).getBounds()|names_->choic
 editor-sampling-tmpl-rename-dead|        processor_.sampling().renameTemplate(name);|        (void)name;|plugin/Source/UiSamplingTemplates.cpp|layout
 editor-rename-escape|    onEscapeKey = [this] { setVisible(false); };|    onEscapeKey = [this] { onReturnKey(); };|plugin/Source/UiAsk.cpp|layout
 editor-sampling-tmpl-knobs-stay|        knob.dial().setValue(sampling_.get(dialDefs_[i].setting), juce::dontSendNotification);|        ;|plugin/Source/UiSamplingRows.cpp|layout
+# The WAVE page's edits of the samples (v727), by VSynthEmuSampleEditTest: what an edit is given, its file and its place,
+# the OSC's settings and points after it, its rest while one is made, and Undo, Truncate's step too.
+# Not planted: the encode left in the wave an edit is given, which rom.2 drops with the edit, so only time goes.
+sampleedit-from-raw|    XtWaveEdits edits = playedWaveEdits(w);|    XtWaveEdits edits;|plugin/Source/PluginSampleEdit.cpp|sampleedit
+sampleedit-no-current|at.current.value_or(0), job.edit.value|0L, job.edit.value|plugin/Source/PluginSampleEdit.cpp|sampleedit
+sampleedit-over-itself|const juce::File to = editedFile(job.folder, job.wave.file);|const juce::File to = job.wave.file;|plugin/Source/PluginSampleEdit.cpp|sampleedit
+sampleedit-name-grows|name.endsWith(kEdited) ? name : name + kEdited|name + kEdited|plugin/Source/PluginSampleEdit.cpp|sampleedit
+sampleedit-other-wave|\|\| !stands(osc, done->step)|\|\| false|plugin/Source/PluginSampleEdit.cpp|sampleedit
+sampleedit-no-backward|    waveEditBackward(made.edit, done->bwdMode, static_cast<int>(read.bwdStart), static_cast<int>(read.bwdEnd));|    ;|plugin/Source/PluginSampleEdit.cpp|sampleedit
+sampleedit-loop-end|    processor_.set(Params::oscId(osc, Params::kLoopEnd), s.loopEnd);|    ;|plugin/Source/PluginSampleEdit.cpp|sampleedit
+sampleedit-settings-reset|processor_.loadFile(s.file, osc, false);|processor_.loadFile(s.file, osc);|plugin/Source/PluginSampleEdit.cpp|sampleedit
+sampleedit-undo-session|        processor_.wave_[osc].edit = s.edit;|        ;|plugin/Source/PluginSampleEdit.cpp|sampleedit
+sampleedit-undo-again|    steps.pop_back();|    ;|plugin/Source/PluginSampleEdit.cpp|sampleedit
+sampleedit-undo-stale|    return steps.back().after == PluginWaveEdits::fileOf(processor_, osc)\n           && steps|    return steps|plugin/Source/PluginSampleEdit.cpp|sampleedit
+sampleedit-twice|    if (busy() \|\| !processor_.hasFileLoaded(osc) \|\| !view|    if (!processor_.hasFileLoaded(osc) \|\| !view|plugin/Source/PluginSampleEdit.cpp|sampleedit
+sampleedit-refusal-words|: "the Edit region is empty";|: "the wave is mono already";|plugin/Source/PluginSampleEdit.cpp|sampleedit
+sampleedit-truncate-step|    p.sampleEdit().aboutToEdit(osc, { frames, from, to, current });   // v727|    ;   // v727|plugin/Source/PluginWaveCut.cpp|sampleedit
+sampleedit-points-left|        takeEditPoints();   // v727|        ;   // v727|plugin/Source/UiWaveEdit.cpp|sampleedit
+sampleedit-folder-unasked|    if (processor_.sampling().folder().isDirectory()) return make(b);|    return make(b);|plugin/Source/UiSampleEditRow.cpp|sampleedit
+sampleedit-value-other|{ "Trim", XtWaveFunction::trim, SampleEditRow::kFade }|{ "Trim", XtWaveFunction::trim, SampleEditRow::kPercent }|plugin/Source/UiSampleEditRow.cpp|sampleedit
+sampleedit-function-other|{ "Clear", XtWaveFunction::clear, std::nullopt }|{ "Clear", XtWaveFunction::cut, std::nullopt }|plugin/Source/UiSampleEditRow.cpp|sampleedit
+sampleedit-row-awake|for (auto& b : buttons_) b->setEnabled(free);|for (auto& b : buttons_) b->setEnabled(true);|plugin/Source/UiSampleEditRow.cpp|sampleedit
+sampleedit-page-awake|usable(view) && !(editing && kButtonDefs[b].changes)|usable(view)|plugin/Source/UiWavePage.cpp|sampleedit
+sampleedit-unit-refused|text.trimCharactersAtEnd(" %smp")|text|plugin/Source/UiSampleEditRow.cpp|sampleedit
+sampleedit-rate-loader|const auto bytes = juce::exactlyEqual(w.rate, kXtRate) ? fileBytesOf(w.file) : std::nullopt;|const auto bytes = fileBytesOf(w.file);|plugin/Source/PluginSampleEdit.cpp|sampleedit

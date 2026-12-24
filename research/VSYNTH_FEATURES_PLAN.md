@@ -82,7 +82,7 @@ with it there.
 1. **The engine in the interpreter.** Done, v726 (HARDWARE_FIRMWARE.md {#sample-edit}). For all twelve functions, with Truncate through it held to what the plugin has now.
    Check: each function on mono and stereo waves at seeded regions against rom.2's whole edit, screen included, 0
    different, refusals too.
-2. **The edits that need no clipboard** on the WAVE page: Cut, Clear, Zero Insert, LR-Mix, Trim, Normalize, Reverse, with
+2. **The edits that need no clipboard.** Done, v727 (HARDWARE_FIRMWARE.md {#sample-edit-page}). On the WAVE page: Cut, Clear, Zero Insert, LR-Mix, Trim, Normalize, Reverse, with
    Undo. Normalize, Reverse, Trim and Cut are the ones most wanted, so they are the first on the page.
 3. **The clipboard**: Copy, Paste, Insert, Region, between OSCs and zones.
 4. **The aids**: Zero Cross Search, Adjust, Length Lock, and Original Tempo from the loop, by rom.2's own arithmetic.
@@ -242,6 +242,14 @@ All decided by the user, 2026-12-23. Each says what was taken, then what wasn't.
   XT's have REC. A project's file is taken as it is. Not taken: the XT's, a click with the first take.
 - **d-48, the template chosen at first.** Taken while v725 was built, not asked. Resampl, as an instrument seldom has an
   input; the XT's is the first, Mic. Not taken: the XT's.
+
+- **d-49, each edit a file of its own.** Taken while v727 was built, not asked. By d-32 a loaded or kept wave is never
+  written over, so an edit's wave goes to the samples folder at the next slot, and the folder grows by one an edit. Not
+  taken: one file written over by each edit, which would leave Undo and other sessions on the wrong wave.
+- **d-50, an edited wave plays as LITE.** Taken while v727 was built, not asked, as the XT drops the encode with an edit. An
+  Encode Type chosen on the OSC encodes it again. Not taken: the encode made again by itself.
+- **d-51, Undo.** Taken while v727 was built, not asked. An edit at a time back to the wave loaded, where the XT goes back
+  one; not kept in the session, and it deletes no file. Not taken: the XT's one step.
 
 ## Risks {#feat-risks}
 

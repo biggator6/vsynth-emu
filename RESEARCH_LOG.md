@@ -5088,3 +5088,5 @@ Round-2 recordings.  First build-out after that: real-time granular port
   different from a law in our own words. Found on the way: a take over about a minute couldn't be kept since v721 (the
   store's size), and a band wave can be truncated (the XT opens it first), which v487 left open. verify.sh clean,
   committed and installed, not pushed.
+- "Start v727": the seven edits that need no clipboard on the WAVE page, with Undo ({#sample-edit-page}), step 2's second
+  item. d-49 to d-51, taken here. verify.sh clean, committed and installed, not pushed.

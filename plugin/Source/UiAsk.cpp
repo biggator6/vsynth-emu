@@ -9,6 +9,13 @@ void askByAlert(const juce::String& question, const juce::String& yes, std::func
     juce::AlertWindow::showAsync(options, [reply = std::move(answer)](int result) { reply(result == 1); });
 }
 
+void pickFolder(std::unique_ptr<juce::FileChooser>& chooser, const juce::String& title, const juce::File& first,
+                std::function<void(const juce::File&)> picked) {
+    chooser = std::make_unique<juce::FileChooser>(title, first);
+    chooser->launchAsync(juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectDirectories,
+                         [reply = std::move(picked)](const juce::FileChooser& c) { reply(c.getResult()); });
+}
+
 Renamer::Renamer() {
     setFont(Look::sans(11.0f));
     setColour(backgroundColourId, Look::field);

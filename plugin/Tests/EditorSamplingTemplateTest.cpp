@@ -54,6 +54,9 @@ void renamed(SamplingPage& page, Templates& bar, TestChecks& check) {
     bar.button(Templates::kName).onClick();
     bar.renamer().setText("Other");
     bar.renamer().onEscapeKey();
+    page.refresh();
+    check(!bar.renamer().isVisible() && bar.names().choice(kMic).getButtonText() == "Voice",
+          "sampling: Escape keeps the name typed");
     bar.button(Templates::kName).onClick();
     bar.renamer().setText("   ");
     bar.renamer().onReturnKey();

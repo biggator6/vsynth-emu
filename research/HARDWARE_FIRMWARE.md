@@ -1560,6 +1560,33 @@ A first run in this session's worktree is not the record: the worktree had no `a
 the sections and plugintests that read the projects' waves, and winincludes.py, could not run there. verify.sh --full
 runs in the main checkout, which has both.
 
+### The sample edits on the WAVE page (2026-12-24, v727) {#sample-edit-page}
+
+**The ask.** "Start v727": research/VSYNTH_FEATURES_PLAN.md's step 2, item 2: the edits that need no clipboard, with Undo.
+
+**The numbers' ranges.** EXECUTE's three values are IDs of the edit window's own table (`0x89379c70`; its cases
+`0x8937a020`, `0x8937a030`, `0x8937a040`): Trim's length `0x13a9`, 1 to 100 samples; Normalize's percentage `0x13aa`, 0 to
+100; Zero Insert's length `0x13ab`, 0 to `0x266666` (2,516,582) samples. The plugin's own first values are 100, 100 and
+44100, the manual's examples (pp. 116-117), not read from the table.
+
+**In the plugin** (`PluginSampleEdit`). The wave an edit is given is the one the OSC plays, the session's Truncate, loops
+and backward loop in it, written by rom.2's writer with no encode (an edit drops it); from the plugin's own audio where
+the XT's loader won't take the file, or the file isn't at 44.1 kHz: the loader's conversion of one ends a frame or two
+before the plugin's (22049 frames of 24000 at 48 kHz, the plugin's 22051), which is what the page shows and the points
+are in. Save Wave and a project's save still go by the loader's. `xtFwWaveEdit` runs the function off the message thread. Its wave goes to the samples
+folder (d-32) at the next slot, named as the wave with " edit" once however often it is edited, and onto the OSC with the
+loops, the Edit region and Current as rom.2 left them, its pitch, Vari and Encode Type settings as they stood. An OSC
+given another wave meanwhile keeps that one, and the edit's file stays in the folder.
+
+**Undo** goes back an edit at a time, Truncate among them, to the wave, the session's edits, the loops, the region and
+Current as they were (the XT's `0x894a8cb0` goes back one). It is an OSC's own, for the wave the edit made in the zone it
+was made in, and isn't kept in the session. Undo deletes no file (d-32).
+
+**Checks.** `VSynthEmuSampleEditTest`: each of the seven pressed on the page on a stereo wave, its file against a law
+worked out in the test from the wave's own samples (exact, Trim and Normalize to 1 of a 16-bit word where their gain
+rounds), the loops and points after it, LITE, the wave it was made from untouched; then Undo; and a 48 kHz
+wave playing as SOLO, edited at the XT's 44.1 kHz.
+
 ### The sample edits (2026-12-24, v726) {#sample-edit}
 
 **The ask.** "Start v726": research/VSYNTH_FEATURES_PLAN.md's step 2, item 1: the engine, for all twelve functions.

@@ -11,7 +11,8 @@
 namespace {
 
 // The wave's line, the wave and the key (v484: the line taller for its buttons, the key's height out of the wave's)
-constexpr int kInfoH = 22, kViewH = 312, kKeyH = 16, kOscsW = 150, kButtonW = 76;
+// (v727: the edits' row's out of it too)
+constexpr int kInfoH = 22, kViewH = 312 - SampleEditRow::kHeight - Look::gap, kKeyH = 16, kOscsW = 150, kButtonW = 76;
 constexpr int kZoomW = 30, kFitW = 44, kLineGap = 4, kShownW = 250;   // the line's buttons and its readout
 constexpr int kSaveW = 100;   // Save Wave's, the title line's widest (v489)
 constexpr float kSwatchW = 10.0f, kSwatchGap = 6.0f, kItemGap = 18.0f;   // the key's
@@ -42,6 +43,7 @@ struct ButtonDef {
     bool onLine;
     void (*act)(WaveEditView&);
     bool (*usable)(const WaveEditView&);
+    bool changes = false;   // it changes the wave, or writes it (v727)
 };
 bool always(const WaveEditView&) {
     return true;
@@ -50,11 +52,11 @@ bool hasEvents(const WaveEditView& v) {
     return !v.events().empty();
 }
 constexpr std::array<ButtonDef, WavePage::kButtons> kButtonDefs { {
-    { "Save Wave...", kSaveW, false, [](WaveEditView& v) { v.saveWave(); }, always },   // v489, the rightmost
-    { "Revert", kButtonW, false, [](WaveEditView& v) { v.revert(); }, always },
-    { "Truncate", kButtonW, false, [](WaveEditView& v) { v.truncate(); }, always },
-    { "Delete", kButtonW, false, [](WaveEditView& v) { v.deleteEvent(); }, hasEvents },
-    { "Add", kButtonW, false, [](WaveEditView& v) { v.addEvent(); }, hasEvents },
+    { "Save Wave...", kSaveW, false, [](WaveEditView& v) { v.saveWave(); }, always, true },   // v489, the rightmost
+    { "Revert", kButtonW, false, [](WaveEditView& v) { v.revert(); }, always, true },
+    { "Truncate", kButtonW, false, [](WaveEditView& v) { v.truncate(); }, always, true },
+    { "Delete", kButtonW, false, [](WaveEditView& v) { v.deleteEvent(); }, hasEvents, true },
+    { "Add", kButtonW, false, [](WaveEditView& v) { v.addEvent(); }, hasEvents, true },
     { "Next Event", kButtonW, false, [](WaveEditView& v) { v.toEvent(true); }, hasEvents },
     { "Prev Event", kButtonW, false, [](WaveEditView& v) { v.toEvent(false); }, hasEvents },
     { "Preview", kButtonW, false, [](WaveEditView& v) { v.preview(); },   // v696, touched again to stop
@@ -98,8 +100,10 @@ void WaveKey::paint(juce::Graphics& g) {
     }
 }
 
-WavePage::WavePage(VSynthEmuProcessor& p) : processor_(p) {
+WavePage::WavePage(VSynthEmuProcessor& p)
+    : processor_(p), edits_(p, [this]() -> WaveEditView& { return *views_[(size_t)osc_]; }) {
     addAndMakeVisible(waveCard_);
+    waveCard_.addAndMakeVisible(edits_);
     auto oscs = std::make_unique<Ui::Segmented>(juce::StringArray { "OSC 1", "OSC 2" }, kOscsGroup, Look::cards());
     oscs_ = &waveCard_.toTitle(std::move(oscs), kOscsW);
     oscs_->onChange = [this](int osc) { showOsc(osc); };
@@ -161,7 +165,10 @@ void WavePage::refresh() {
     nexts_[(size_t)osc_]->refresh();   // v690: the step the next note plays
     setText(info_, says());
     setText(shown_, view.shown());
-    for (size_t b = 0; b < kButtons; ++b) buttons_[b]->setEnabled(kButtonDefs[b].usable(view));   // v657
+    edits_.refresh();   // v727
+    const bool editing = processor_.sampleEdit().busy();   // v727: what would change the wave rests while an edit is made
+    for (size_t b = 0; b < kButtons; ++b)   // v657
+        buttons_[b]->setEnabled(kButtonDefs[b].usable(view) && !(editing && kButtonDefs[b].changes));
     buttons_[kPreview]->setToggleState(view.previewing(), juce::dontSendNotification);   // v696: lit while it plays
 }
 
@@ -185,7 +192,8 @@ juce::String WavePage::says() const {
 
 void WavePage::resized() {
     auto r = getLocalBounds().reduced(Look::inset);
-    waveCard_.setBounds(r.removeFromTop(waveCard_.heightFor(kInfoH + kViewH + kKeyH + 2 * Look::gap)));
+    constexpr int kBodyH = kInfoH + SampleEditRow::kHeight + kViewH + kKeyH + 3 * Look::gap;
+    waveCard_.setBounds(r.removeFromTop(waveCard_.heightFor(kBodyH)));
     auto body = waveCard_.getLocalBounds().reduced(Card::kPad).withTrimmedTop(Card::kTitleH + Card::kGap);
     auto line = body.removeFromTop(kInfoH);
     for (size_t b = kButtons; b-- > 0;) {   // the zoom's from the right: -, + and Fit as the table has them
@@ -195,6 +203,8 @@ void WavePage::resized() {
     }
     shown_.setBounds(line.removeFromRight(kShownW));
     info_.setBounds(line);
+    body.removeFromTop(Look::gap);
+    edits_.setBounds(body.removeFromTop(SampleEditRow::kHeight));
     body.removeFromTop(Look::gap);
     key_.setBounds(body.removeFromBottom(kKeyH));
     body.removeFromBottom(Look::gap);

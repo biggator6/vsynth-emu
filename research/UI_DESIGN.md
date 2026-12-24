@@ -230,6 +230,12 @@ a knob a cell (64) and a box or a switch two, a row as high as its tallest (`Con
   rule), lit while it plays, a second press a stop; greyed with the event buttons (on LITE, the line saying why). While
   it plays the Playing line is at its place, as the XT draws its one line there; Current stays where Delete and Add act.
   HARDWARE_FIRMWARE.md {#wave-preview}.
+  v727 {#sample-edit-row}: the XT's SAMPLE edits on a row of their own between the wave's line and the wave, 24 high out
+  of the wave's (now 280): Cut, Normalize, Reverse, Trim, LR-Mix, Clear, Zero Insert, each 80 wide, the most wanted
+  first; beside Normalize its percent, beside Trim and Zero Insert their samples, each a bar 84 wide dragged, or typed on
+  a double-click; Undo at the right end, grey with nothing to go back to. With no samples folder chosen the first press
+  asks for one, as SAMPLING's OK does, then makes the edit. While one is made the row, Truncate, Revert, Add, Delete and
+  Save Wave are grey; the zoom, the event steps and Preview aren't. HARDWARE_FIRMWARE.md {#sample-edit-page}.
 - **SAMPLING** {#sampling-page} (v721 on; research/VSYNTH_FEATURES_PLAN.md step 1, decisions d-32 … d-36, d-43 … d-48): the
   XT's SAMPLING screen, after WAVE, the instrument's alone. Four cards. TAKE (RESAMPLE until v722): on its title line the buttons, from the
   right OK, Cancel, Preview, Stop, Start, Arm, each grey unless the take can do it; under it the line that says what it

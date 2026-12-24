@@ -32,6 +32,11 @@ public:
     // the OSC's parameters, as a drag sets them), false where the XT refuses; Revert, the wave as its file has it
     bool truncate();
     void revert();
+    // v727 (UiWaveEditSamples.cpp): one of the XT's SAMPLE edits on the Edit region and Current, `value` its number, made
+    // by PluginSampleEdit, false where it can't be begun; and its Undo.  The points each leaves are taken by refresh
+    int osc() const { return osc_; }
+    bool editSamples(XtWaveFunction function, int value);
+    bool undoEdit();
     // v489 (d-8's file): a file chosen beside the loaded one, the wave written to it as the XT writes one
     // (PluginWaveEdits::save), which says on the status line what came of it
     void saveWave();
@@ -147,5 +152,6 @@ private:
     // `at` is on, in the marks' band at the wave's top and within reach of its middle, the nearest; none for none
     std::vector<std::pair<long, Mark>> marks() const;
     std::optional<long> eventNear(juce::Point<float> at) const;
+    void takeEditPoints();                        // v727: the points an edit or its Undo left
     void readPlaying();                           // the playhead from the synth, its old and new columns drawn again
 };

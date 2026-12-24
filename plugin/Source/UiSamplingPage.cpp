@@ -158,11 +158,8 @@ void SamplingPage::keep() {
 }
 
 void SamplingPage::chooseFolder(bool thenKeep) {
-    const juce::File first = processor_.sampling().firstFolder();
-    chooser_ = std::make_unique<juce::FileChooser>("Keep recorded waves in", first);
-    const auto answered = [this, thenKeep](const juce::FileChooser& c) { folderChosen(c.getResult(), thenKeep); };
-    chooser_->launchAsync(juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectDirectories,
-                          answered);
+    const auto answered = [this, thenKeep](const juce::File& f) { folderChosen(f, thenKeep); };
+    Ui::pickFolder(chooser_, "Keep recorded waves in", processor_.sampling().firstFolder(), answered);
 }
 
 void SamplingPage::folderChosen(const juce::File& f, bool thenKeep) {

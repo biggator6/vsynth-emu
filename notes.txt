@@ -762,6 +762,11 @@ xt_cosm's check out of XtCosm.cpp v675 (2026-12-07, on claude/v665-cleanup; the 
   (1196 planted, 0 missed, 0 errors) and vc2-mode fast-forwarded to v674 (09a5f34), the tree verify.sh passed at
   v674. The kit's hooks patched on the way, on the user's word: KWB-169 (lesson-checks, a moved line hit twice) and
   KWB-170 (code-shape, template-law, once-only: moved code cut into parts stands), workflow-bugs.md.
+The sample edits on the WAVE page v727 (2026-12-24, branch claude/sampling after v726; the user's "Start v727";
+  HARDWARE_FIRMWARE.md {#sample-edit-page}): Cut, Normalize, Reverse, Trim, LR-Mix, Clear and Zero Insert on the Edit
+  region, by rom.2's own EXECUTE, and Undo, an edit at a time, Truncate's too. Each edit makes a wave of its own in the
+  samples folder, never over the one it was made from (d-49), plays as LITE, as on the XT (d-50), and Undo leaves the
+  files there and isn't saved with the session (d-51). Not pushed.
 The sample edits' engine v726 (2026-12-24, branch claude/sampling after v725; the user's "Start v726";
   HARDWARE_FIRMWARE.md {#sample-edit}): the XT's twelve SAMPLE edits, Cut to Region, by rom.2's own EXECUTE in the
   interpreter, held to a law in our own words (xt_waveedit). The WAVE page's edits come next, so nothing new shows yet.

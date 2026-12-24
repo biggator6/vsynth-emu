@@ -54,6 +54,7 @@ void WaveEditView::refresh() {
             editFrom_ = at(Point::fwdStart);
             editTo_ = at(Point::fwdEnd);
         }
+        takeEditPoints();   // v727
         readEvents();   // v481: as the wave last encoded plays them; v655: with the edits it doesn't play yet
         madeSpan_ = -1;
         repaint();
@@ -169,7 +170,7 @@ bool WaveEditView::truncate() {
     const auto [start, end] = waveLoopAfterCut(at(Point::fwdStart), at(Point::fwdEnd), editFrom_, editTo_);
     const int mode = bwd_.backward ? bwd_.bwdMode : (int)watch_.value(kLoopMode);
     const long kept = editTo_ - editFrom_ + 1;
-    if (!PluginWaveEdits::truncate(processor_, osc_, editFrom_, editTo_, mode)) return false;
+    if (!PluginWaveEdits::truncate(processor_, osc_, editFrom_, editTo_, mode, at(Point::current))) return false;
     for (const auto& [i, frame] : { std::pair<size_t, long> { kLoopStart, start }, { kLoopEnd, end } }) {
         watch_.begin(i);
         setLoopEnd(i, frame, kept);

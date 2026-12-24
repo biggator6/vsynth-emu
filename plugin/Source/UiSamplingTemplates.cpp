@@ -38,11 +38,9 @@ SamplingTemplateBar::SamplingTemplateBar(VSynthEmuProcessor& p, int group, Said 
     buttons_[kSave]->onClick = [this] { save(); };
     buttons_[kFactory]->onClick = [this] { factory(); };
     chooseProject = [this](const juce::String& title, std::function<void(const juce::File&)> chosen) {
-        chooser_ = std::make_unique<juce::FileChooser>(title, processor_.lastPatchFolder());
-        chooser_->launchAsync(juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectDirectories,
-                              [reply = std::move(chosen)](const juce::FileChooser& c) {
-                                  if (c.getResult() != juce::File()) reply(c.getResult());
-                              });
+        Ui::pickFolder(chooser_, title, processor_.lastPatchFolder(), [reply = std::move(chosen)](const juce::File& f) {
+            if (f != juce::File()) reply(f);
+        });
     };
 }
 
