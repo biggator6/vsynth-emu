@@ -5090,3 +5090,5 @@ Round-2 recordings.  First build-out after that: real-time granular port
   committed and installed, not pushed.
 - "Start v727": the seven edits that need no clipboard on the WAVE page, with Undo ({#sample-edit-page}), step 2's second
   item. d-49 to d-51, taken here. verify.sh clean, committed and installed, not pushed.
+- "Start v728": the clipboard's edits and Region ({#sample-edit-clipboard}), step 2's third item. d-52 and d-53, taken here.
+  verify.sh clean, committed and installed, not pushed.

@@ -68,8 +68,8 @@ vse_add_test(VSynthEmuSamplingTest Tests/SamplingTest.cpp Tests/SamplingKeepTest
              Tests/TestAllocations.cpp
              Tests/TestMain.cpp Tests/TestWave.cpp)
 # The WAVE page's edits of the samples (v727): each pressed on the page, its file, Undo
-vse_add_test(VSynthEmuSampleEditTest Tests/SampleEditTest.cpp Tests/SampleEditLaws.cpp Tests/TestMain.cpp
-             Tests/TestWave.cpp)
+vse_add_test(VSynthEmuSampleEditTest Tests/SampleEditTest.cpp Tests/SampleEditClipboardTest.cpp
+             Tests/SampleEditLaws.cpp Tests/TestMain.cpp Tests/TestWave.cpp)
 # A project's own files (v600 on): a link to a preset wave followed to the wave it names; the PATCH Init (v473); the
 # factory banks (v659)
 vse_add_test(VSynthEmuProjectTest Tests/ProjectTest.cpp Tests/ProjectSaveTest.cpp Tests/ProjectSaveAsTest.cpp

@@ -9,90 +9,11 @@
 //   it; a refusal said and nothing written; the buttons at rest while one is made; the numbers typed;
 // - a session saved after an edit plays the edited wave; a 48 kHz wave edited as the XT holds it.
 // What rom.2 does with every wave and region is xt_waveedit's to check.
-#include "SampleEditLaws.h"
+#include "SampleEditRig.h"
 #include "TestMain.h"
-#include "WavePageTest.h"
-#include "../Source/PluginPatchFiles.h"
-#include "../Source/PluginWaveEdit.h"
 
 namespace {
-using namespace WavePageTest;
-using namespace SampleEditLaws;
-using Row = SampleEditRow;
-using Point = WaveEditView::Point;
-constexpr int kRate = 44100;
-constexpr int kAlternate = 2;   // Loop Mode, which the backward loop plays by with none of its own
-constexpr float kLite = 4.0f;
-
-struct Rig {
-    VSynthEmuProcessor p;
-    WavePage page { p };
-    int osc;
-    juce::File work, folder, source;
-
-    Rig(const juce::File& rom, const juce::File& at, int on)
-        : osc(on), work(at), folder(at.getChildFile("Samples " + juce::String(on))),
-          source(at.getChildFile("007 Tones.wav")) {
-        folder.createDirectory();
-        effectsOff(p);
-        p.setRomFile(rom);
-        setParam(p, Params::oscId(osc, Params::kOscType), 1.0f);
-        setParam(p, Params::oscId(osc, Params::kEncodeType), kLite);
-        setParam(p, Params::oscId(osc, Params::kLoopMode), static_cast<float>(kAlternate));
-        page.setSize(1176, 640);
-        juce::AudioBuffer<float> audio(2, kFrames);
-        for (int i = 0; i < kFrames; ++i)
-            for (int c = 0; c < 2; ++c)
-                audio.setSample(c, i, 0.25f * std::cos(0.02f * static_cast<float>((c + 1) * i)));
-        writeWav(source, audio, kRate, 16);
-        load(source);
-    }
-    WaveEditView& view() { return page.view(osc); }
-    PluginSampleEdit& edits() { return p.sampleEdit(); }
-    juce::File file() const { return PluginWaveEdits::fileOf(p, osc); }
-    int files() const { return folder.getNumberOfChildFiles(juce::File::findFiles); }
-    void load(const juce::File& f) {
-        p.loadFile(f, osc);
-        page.showOsc(osc);
-        settled();
-    }
-    // Every edit and encode asked for done, and the page's view of it
-    void settled() {
-        waitFor([this] {
-            page.refresh();
-            return !edits().busy() && !saysNow(p, "...");
-        });
-        page.refresh();
-    }
-    void points(long from, long to, long current) {
-        dragTo(view(), Point::editEnd, view().frames() - 1);
-        dragTo(view(), Point::editStart, from);
-        dragTo(view(), Point::editEnd, to);
-        view().setCurrent(current);
-    }
-    void press(Row::Button b) {
-        page.edits().button(b).onClick();
-        settled();
-    }
-    void undo() {
-        page.edits().undo().onClick();
-        settled();
-    }
-};
-
-// What Undo should bring back
-struct Seen {
-    juce::File file;
-    PluginWaveEdit edit;
-    std::array<long, 6> at;
-    bool operator==(const Seen&) const = default;
-};
-Seen seenOf(Rig& r) {
-    const WaveEditView& v = r.view();
-    return { r.file(), PluginWaveEdits::edit(r.p, r.osc),
-             { v.frames(), v.at(Point::fwdStart), v.at(Point::fwdEnd), v.at(Point::editStart), v.at(Point::editEnd),
-               v.at(Point::current) } };
-}
+using namespace SampleEditRigged;
 
 void typedAs(TestChecks& check, Rig& r, Row::Value v, const juce::String& text, int want) {
     TypedValue& typed = r.page.edits().typed(v);
@@ -276,8 +197,10 @@ int run(const juce::File& rom, const juce::File& work) {
         monoInASession(check, r);
         anotherRate(check, r);
     };
+    copyWithNoFolder(check, rom, work);
     pass(0, all());
     pass(1, all().first(1));   // the other OSC by one edit
+    clipboardChecks(check, rom, work);
     return check.summary();
 }
 } // namespace

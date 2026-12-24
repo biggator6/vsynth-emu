@@ -1560,6 +1560,29 @@ A first run in this session's worktree is not the record: the worktree had no `a
 the sections and plugintests that read the projects' waves, and winincludes.py, could not run there. verify.sh --full
 runs in the main checkout, which has both.
 
+### The sample edits' clipboard and Region (2026-12-24, v728) {#sample-edit-clipboard}
+
+**The ask.** "Start v728": research/VSYNTH_FEATURES_PLAN.md's step 2, item 3. What each edit does to a wave is
+{#sample-edit}'s; this is how the plugin has them.
+
+**The clipboard** is one for the plugin's window, for both OSCs and every zone: the V-Synth .wav rom.2's writer makes of
+its clipboard wave (key `0x1000000`) after Cut, Copy or Clear, given back to the store before Paste or Insert. It isn't
+in the session, as the XT's goes with its power. 32 frames or fewer empty it, as the XT takes so few; Paste and Insert are
+then grey.
+
+**Copy** changes nothing on the OSC. rom.2's sets the backward loop to the whole wave, as every function but Region does;
+the plugin's leaves the loops, so Copy has no Undo step (d-52).
+
+**Region.** The XT asks for a sample number: an empty one gets the region as a new sample, one with a sample has it added
+to its end [MAN p. 117]. The plugin's choice is a file in the samples folder that no OSC plays, or the other OSC, its wave the
+sample of that number: with a wave the region goes to its end, with none it is the OSC's new wave (d-53). The step is the
+other OSC's to undo.
+
+**Checks.** `VSynthEmuSampleEditTest`, exact: a region copied and pasted past its wave's end; the same clipboard inserted
+into a mono wave on the other OSC and in another zone (half the sum); what Cut and Clear leave in it; Region to a file, to
+the end of a mono wave and to an OSC with none, each undone. 159/159, its 38 plants caught. It found a fault from
+before: an OSC's wave unloaded stayed drawn on the WAVE page (`unloadWave` didn't move the view's count). Not checked: Region of a wave past the XT's store.
+
 ### The sample edits on the WAVE page (2026-12-24, v727) {#sample-edit-page}
 
 **The ask.** "Start v727": research/VSYNTH_FEATURES_PLAN.md's step 2, item 2: the edits that need no clipboard, with Undo.

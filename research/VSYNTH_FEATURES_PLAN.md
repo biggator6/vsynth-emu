@@ -84,7 +84,7 @@ with it there.
    different, refusals too.
 2. **The edits that need no clipboard.** Done, v727 (HARDWARE_FIRMWARE.md {#sample-edit-page}). On the WAVE page: Cut, Clear, Zero Insert, LR-Mix, Trim, Normalize, Reverse, with
    Undo. Normalize, Reverse, Trim and Cut are the ones most wanted, so they are the first on the page.
-3. **The clipboard**: Copy, Paste, Insert, Region, between OSCs and zones.
+3. **The clipboard.** Done, v728 (HARDWARE_FIRMWARE.md {#sample-edit-clipboard}). Copy, Paste, Insert, Region, between OSCs and zones.
 4. **The aids**: Zero Cross Search, Adjust, Length Lock, and Original Tempo from the loop, by rom.2's own arithmetic.
 5. **Exchange** on the LIBRARY page, one edit for Undo, as the others there; and the wave's Info: Original Pitch, Fine
    Tune and Loop Mode.
@@ -250,6 +250,11 @@ All decided by the user, 2026-12-23. Each says what was taken, then what wasn't.
   Encode Type chosen on the OSC encodes it again. Not taken: the encode made again by itself.
 - **d-51, Undo.** Taken while v727 was built, not asked. An edit at a time back to the wave loaded, where the XT goes back
   one; not kept in the session, and it deletes no file. Not taken: the XT's one step.
+
+- **d-52, Copy leaves the loops.** Taken while v728 was built, not asked. The XT's Copy sets the backward loop to the whole
+  wave. Not taken: the XT's, a copy that changes what is played.
+- **d-53, where Region goes.** Taken while v728 was built, not asked: a file no OSC plays, or the other OSC, in place of the
+  XT's sample number. Not taken: a file picker for any wave to add to, which the clipboard's Insert does already.
 
 ## Risks {#feat-risks}
 

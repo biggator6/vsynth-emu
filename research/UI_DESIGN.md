@@ -236,6 +236,9 @@ a knob a cell (64) and a box or a switch two, a row as high as its tallest (`Con
   a double-click; Undo at the right end, grey with nothing to go back to. With no samples folder chosen the first press
   asks for one, as SAMPLING's OK does, then makes the edit. While one is made the row, Truncate, Revert, Add, Delete and
   Save Wave are grey; the zoom, the event steps and Preview aren't. HARDWARE_FIRMWARE.md {#sample-edit-page}.
+  v728: the row is Cut, Copy, Paste, Insert, Clear, then Normalize, Reverse, Trim, LR-Mix, Zero Insert and Region, each as
+  wide as its name needs (42 to 82), the numbers 72; Paste and Insert grey while the clipboard is empty; beside Region where
+  it goes, a pair 104 wide: File, or the other OSC by its name. {#sample-edit-clipboard} there.
 - **SAMPLING** {#sampling-page} (v721 on; research/VSYNTH_FEATURES_PLAN.md step 1, decisions d-32 … d-36, d-43 … d-48): the
   XT's SAMPLING screen, after WAVE, the instrument's alone. Four cards. TAKE (RESAMPLE until v722): on its title line the buttons, from the
   right OK, Cancel, Preview, Stop, Start, Arm, each grey unless the take can do it; under it the line that says what it

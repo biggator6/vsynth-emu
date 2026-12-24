@@ -127,6 +127,7 @@ void VSynthEmuProcessor::unloadWave(int osc) {
     w.supersede();                 // an encode under way comes to nothing, and stops (v706)
     if (osc == 0) { playbackPos_ = -1; activeVoices_ = 0; }
     w.name.clear();
+    ++waveViewGen_[osc];           // v728: the editor's drawings of it go
     apvts.state.setProperty(osc ? "loadedFilePath2" : "loadedFilePath", juce::String(), nullptr);
     synth_.setSample(nullptr, osc);
     PluginWaveEdits::learnSpan(*this, osc);   // v699: a learnt Start Offset over the whole range again

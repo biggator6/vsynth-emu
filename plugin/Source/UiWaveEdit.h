@@ -35,7 +35,8 @@ public:
     // v727 (UiWaveEditSamples.cpp): one of the XT's SAMPLE edits on the Edit region and Current, `value` its number, made
     // by PluginSampleEdit, false where it can't be begun; and its Undo.  The points each leaves are taken by refresh
     int osc() const { return osc_; }
-    bool editSamples(XtWaveFunction function, int value);
+    // (v728: Region's `addTo`, the OSC whose wave it goes to the end of)
+    bool editSamples(XtWaveFunction function, int value, std::optional<int> addTo = {});
     bool undoEdit();
     // v489 (d-8's file): a file chosen beside the loaded one, the wave written to it as the XT writes one
     // (PluginWaveEdits::save), which says on the status line what came of it

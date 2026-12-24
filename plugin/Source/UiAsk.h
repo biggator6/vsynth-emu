@@ -16,7 +16,7 @@ void askByAlert(const juce::String& question, const juce::String& yes, std::func
 void pickFolder(std::unique_ptr<juce::FileChooser>& chooser, const juce::String& title, const juce::File& first,
                 std::function<void(const juce::File&)> picked);
 
-// A name's editor:Return gives what was typed, Escape or a click elsewhere leaves the name as it was
+// A name's editor: Return gives what was typed, Escape or a click elsewhere leaves the name as it was
 class Renamer final : public juce::TextEditor {
 public:
     Renamer();

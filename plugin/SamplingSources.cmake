@@ -3,6 +3,7 @@
 # theirs goes here.
 target_sources(VSynthEmu PRIVATE
     Source/PluginSampleEdit.cpp  # v727: the XT's SAMPLE edits on an OSC's wave, and Undo
+    Source/PluginSampleEditRun.cpp   # v728: their job, out of it
     Source/UiSampleEditRow.cpp   # v727: their row on the WAVE page
     Source/UiWaveEditSamples.cpp
     Source/PluginSampling.cpp    # v721: the SAMPLING page's recorder

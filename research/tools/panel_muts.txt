@@ -1238,25 +1238,42 @@ editor-sampling-tmpl-knobs-stay|        knob.dial().setValue(sampling_.get(dialD
 # The WAVE page's edits of the samples (v727), by VSynthEmuSampleEditTest: what an edit is given, its file and its place,
 # the OSC's settings and points after it, its rest while one is made, and Undo, Truncate's step too.
 # Not planted: the encode left in the wave an edit is given, which rom.2 drops with the edit, so only time goes.
-sampleedit-from-raw|    XtWaveEdits edits = playedWaveEdits(w);|    XtWaveEdits edits;|plugin/Source/PluginSampleEdit.cpp|sampleedit
-sampleedit-no-current|at.current.value_or(0), job.edit.value|0L, job.edit.value|plugin/Source/PluginSampleEdit.cpp|sampleedit
-sampleedit-over-itself|const juce::File to = editedFile(job.folder, job.wave.file);|const juce::File to = job.wave.file;|plugin/Source/PluginSampleEdit.cpp|sampleedit
-sampleedit-name-grows|name.endsWith(kEdited) ? name : name + kEdited|name + kEdited|plugin/Source/PluginSampleEdit.cpp|sampleedit
-sampleedit-other-wave|\|\| !stands(osc, done->step)|\|\| false|plugin/Source/PluginSampleEdit.cpp|sampleedit
-sampleedit-no-backward|    waveEditBackward(made.edit, done->bwdMode, static_cast<int>(read.bwdStart), static_cast<int>(read.bwdEnd));|    ;|plugin/Source/PluginSampleEdit.cpp|sampleedit
+sampleedit-from-raw|    XtWaveEdits edits = playedWaveEdits(w);|    XtWaveEdits edits;|plugin/Source/PluginSampleEditRun.cpp|sampleedit
+sampleedit-no-current|at.current.value_or(0), job.edit.value|0L, job.edit.value|plugin/Source/PluginSampleEditRun.cpp|sampleedit
+sampleedit-over-itself|editedFile(job.folder, job.wave.file, editKind(function).kept);|job.wave.file;|plugin/Source/PluginSampleEditRun.cpp|sampleedit
+sampleedit-name-grows|name.endsWith(kept) ? name : name + kept|name + kept|plugin/Source/PluginSampleEditRun.cpp|sampleedit
+sampleedit-other-wave| && stands(*done->onto, done->step)) take| && true) take|plugin/Source/PluginSampleEdit.cpp|sampleedit
+sampleedit-no-backward|    waveEditBackward(loops, done.bwdMode, static_cast<int>(read.bwdStart), static_cast<int>(read.bwdEnd));|    ;|plugin/Source/PluginSampleEdit.cpp|sampleedit
 sampleedit-loop-end|    processor_.set(Params::oscId(osc, Params::kLoopEnd), s.loopEnd);|    ;|plugin/Source/PluginSampleEdit.cpp|sampleedit
 sampleedit-settings-reset|processor_.loadFile(s.file, osc, false);|processor_.loadFile(s.file, osc);|plugin/Source/PluginSampleEdit.cpp|sampleedit
 sampleedit-undo-session|        processor_.wave_[osc].edit = s.edit;|        ;|plugin/Source/PluginSampleEdit.cpp|sampleedit
 sampleedit-undo-again|    steps.pop_back();|    ;|plugin/Source/PluginSampleEdit.cpp|sampleedit
 sampleedit-undo-stale|    return steps.back().after == PluginWaveEdits::fileOf(processor_, osc)\n           && steps|    return steps|plugin/Source/PluginSampleEdit.cpp|sampleedit
-sampleedit-twice|    if (busy() \|\| !processor_.hasFileLoaded(osc) \|\| !view|    if (!processor_.hasFileLoaded(osc) \|\| !view|plugin/Source/PluginSampleEdit.cpp|sampleedit
-sampleedit-refusal-words|: "the Edit region is empty";|: "the wave is mono already";|plugin/Source/PluginSampleEdit.cpp|sampleedit
+sampleedit-twice|    if (busy() \|\| !wave \|\||    if (!wave \|\||plugin/Source/PluginSampleEdit.cpp|sampleedit
+sampleedit-refusal-words|kRegionEmpty[] = "the Edit region is empty"|kRegionEmpty[] = "the wave is mono already"|plugin/Source/PluginSampleEditRun.cpp|sampleedit
 sampleedit-truncate-step|    p.sampleEdit().aboutToEdit(osc, { frames, from, to, current });   // v727|    ;   // v727|plugin/Source/PluginWaveCut.cpp|sampleedit
 sampleedit-points-left|        takeEditPoints();   // v727|        ;   // v727|plugin/Source/UiWaveEdit.cpp|sampleedit
-sampleedit-folder-unasked|    if (processor_.sampling().folder().isDirectory()) return make(b);|    return make(b);|plugin/Source/UiSampleEditRow.cpp|sampleedit
-sampleedit-value-other|{ "Trim", XtWaveFunction::trim, SampleEditRow::kFade }|{ "Trim", XtWaveFunction::trim, SampleEditRow::kPercent }|plugin/Source/UiSampleEditRow.cpp|sampleedit
-sampleedit-function-other|{ "Clear", XtWaveFunction::clear, std::nullopt }|{ "Clear", XtWaveFunction::cut, std::nullopt }|plugin/Source/UiSampleEditRow.cpp|sampleedit
-sampleedit-row-awake|for (auto& b : buttons_) b->setEnabled(free);|for (auto& b : buttons_) b->setEnabled(true);|plugin/Source/UiSampleEditRow.cpp|sampleedit
+sampleedit-folder-unasked|    if (!PluginSampleEdit::keepsFile(kEditDefs[b].function) \|\| processor_.sampling().folder().isDirectory())\n        return make(b);|    return make(b);|plugin/Source/UiSampleEditRow.cpp|sampleedit
+sampleedit-value-other|{ "Trim", XtWaveFunction::trim, 44, SampleEditRow::kFade }|{ "Trim", XtWaveFunction::trim, 44, SampleEditRow::kPercent }|plugin/Source/UiSampleEditRow.cpp|sampleedit
+sampleedit-function-other|{ "Clear", XtWaveFunction::clear,|{ "Clear", XtWaveFunction::cut,|plugin/Source/UiSampleEditRow.cpp|sampleedit
+sampleedit-row-awake|!edits.busy();|true;|plugin/Source/UiSampleEditRow.cpp|sampleedit
 sampleedit-page-awake|usable(view) && !(editing && kButtonDefs[b].changes)|usable(view)|plugin/Source/UiWavePage.cpp|sampleedit
 sampleedit-unit-refused|text.trimCharactersAtEnd(" %smp")|text|plugin/Source/UiSampleEditRow.cpp|sampleedit
-sampleedit-rate-loader|const auto bytes = juce::exactlyEqual(w.rate, kXtRate) ? fileBytesOf(w.file) : std::nullopt;|const auto bytes = fileBytesOf(w.file);|plugin/Source/PluginSampleEdit.cpp|sampleedit
+sampleedit-rate-loader|const auto bytes = juce::exactlyEqual(w.rate, kXtRate) ? fileBytesOf(w.file) : std::nullopt;|const auto bytes = fileBytesOf(w.file);|plugin/Source/PluginSampleEditRun.cpp|sampleedit
+# The clipboard and Region (v728), by the same test.
+sampleedit-clip-not-filled|    if (fillsClipboard(done->edit.function)) {|    if (false) {|plugin/Source/PluginSampleEdit.cpp|sampleedit
+sampleedit-clip-any-fills|    if (fillsClipboard(done->edit.function)) {|    if (true) {|plugin/Source/PluginSampleEdit.cpp|sampleedit
+sampleedit-clip-unread|readsClipboard(function) ? job.clipboard.get() : nullptr|nullptr|plugin/Source/PluginSampleEditRun.cpp|sampleedit
+sampleedit-clip-empty-begun|(readsClipboard(edit.function) && !hasClipboard())|false|plugin/Source/PluginSampleEdit.cpp|sampleedit
+sampleedit-clip-paste-awake|(edits.hasClipboard() \|\| !PluginSampleEdit::readsClipboard(kEditDefs[b].function))|true|plugin/Source/UiSampleEditRow.cpp|sampleedit
+sampleedit-clip-copy-kept|{ "Copy", Clipboard::filled, nullptr }|{ "Copy", Clipboard::filled }|plugin/Source/PluginSampleEditRun.cpp|sampleedit
+sampleedit-clip-copy-said|return "too few samples for the clipboard, which is empty now";|return "0 samples in the clipboard";|plugin/Source/PluginSampleEditRun.cpp|sampleedit
+sampleedit-region-onto-own|return edit.addTo;|return osc;|plugin/Source/PluginSampleEdit.cpp|sampleedit
+sampleedit-region-not-added|    if (job->onto && *job->onto != osc) job->other = playedOn(*job->onto);\n||plugin/Source/PluginSampleEdit.cpp|sampleedit
+sampleedit-region-points|osc == done.osc ? Points|true ? Points|plugin/Source/PluginSampleEdit.cpp|sampleedit
+sampleedit-region-name|{ "Region", Clipboard::unused, kRegion,|{ "Region", Clipboard::unused, kEdited,|plugin/Source/PluginSampleEditRun.cpp|sampleedit
+sampleedit-region-short-words|"the Edit region is too short for a wave"|kLeftShort|plugin/Source/PluginSampleEditRun.cpp|sampleedit
+sampleedit-region-undo-left|    if (s.file == juce::File()) processor_.unloadWave(osc);   // as it was before Region gave it one\n    else |    |plugin/Source/PluginSampleEdit.cpp|sampleedit
+sampleedit-region-choice-deaf|regionToOther_ = to == kToOther;|juce::ignoreUnused(to);|plugin/Source/UiSampleEditRow.cpp|sampleedit
+sampleedit-region-choice-name|"OSC " + juce::String(otherOsc() + 1)|"OSC " + juce::String(view.osc() + 1)|plugin/Source/UiSampleEditRow.cpp|sampleedit
+sampleedit-region-undo-drawn|    ++waveViewGen_[osc];           // v728: the editor's drawings of it go||plugin/Source/PluginProcessor.cpp|sampleedit

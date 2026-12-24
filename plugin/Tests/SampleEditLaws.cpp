@@ -64,7 +64,7 @@ Words widened(const Words& was) {
 }
 
 using Row = SampleEditRow;
-constexpr std::array<Law, Row::kEdits> kLaws { {
+constexpr auto kLaws = std::to_array<Law>({
     { Row::kCut, "Cut", 0, cutOut, -(kTo - kFrom + 1) },
     { Row::kNormalize, "Normalize", 1, normalized, 0 },
     { Row::kReverse, "Reverse", 0, turned, 0 },
@@ -72,7 +72,7 @@ constexpr std::array<Law, Row::kEdits> kLaws { {
     { Row::kLrMix, "LR-Mix", 0, mixed, 0, 1 },
     { Row::kClear, "Clear", 0, silenced, 0 },
     { Row::kZeroInsert, "Zero Insert", 0, widened, kInserted },
-} };
+});
 } // namespace
 
 std::span<const Law> all() {

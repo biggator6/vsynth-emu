@@ -2,11 +2,13 @@
 #include "UiSampleEditRow.h"
 #include "UiAsk.h"
 #include "UiLook.h"
+#include "UiSamplingRows.h"
 #include <optional>
 #include <utility>
 
 namespace {
-constexpr int kButtonW = 80, kValueW = 84, kBeside = 4;   // a value beside its button
+constexpr int kValueW = 72, kBeside = 4;   // a value beside its button
+constexpr int kUndoW = 60, kRegionToW = 104, kRegionToGroup = 1301;   // Region's choice, and its radio group
 
 // The numbers: each its range [FW 0x89379c70, IDs 0x13aa, 0x13a9 and 0x13ab], what it is at first ([MAN p. 116]'s
 // examples), its unit, and the value its middle is at, so a drag reaches a length worth having
@@ -24,16 +26,21 @@ constexpr std::array<ValueDef, SampleEditRow::kValues> kValueDefs { {
 struct EditDef {
     const char* name;
     XtWaveFunction function;
+    int width;
     std::optional<SampleEditRow::Value> value;
 };
 constexpr std::array<EditDef, SampleEditRow::kEdits> kEditDefs { {
-    { "Cut", XtWaveFunction::cut, std::nullopt },
-    { "Normalize", XtWaveFunction::normalize, SampleEditRow::kPercent },
-    { "Reverse", XtWaveFunction::reverse, std::nullopt },
-    { "Trim", XtWaveFunction::trim, SampleEditRow::kFade },
-    { "LR-Mix", XtWaveFunction::lrMix, std::nullopt },
-    { "Clear", XtWaveFunction::clear, std::nullopt },
-    { "Zero Insert", XtWaveFunction::zeroInsert, SampleEditRow::kSilence },
+    { "Cut", XtWaveFunction::cut, 42, std::nullopt },
+    { "Copy", XtWaveFunction::copy, 48, std::nullopt },
+    { "Paste", XtWaveFunction::paste, 50, std::nullopt },
+    { "Insert", XtWaveFunction::insert, 52, std::nullopt },
+    { "Clear", XtWaveFunction::clear, 50, std::nullopt },
+    { "Normalize", XtWaveFunction::normalize, 78, SampleEditRow::kPercent },
+    { "Reverse", XtWaveFunction::reverse, 64, std::nullopt },
+    { "Trim", XtWaveFunction::trim, 44, SampleEditRow::kFade },
+    { "LR-Mix", XtWaveFunction::lrMix, 60, std::nullopt },
+    { "Zero Insert", XtWaveFunction::zeroInsert, 82, SampleEditRow::kSilence },
+    { "Region", XtWaveFunction::region, 58, std::nullopt },
 } };
 
 // A number typed, its unit after it or not
@@ -65,6 +72,9 @@ SampleEditRow::SampleEditRow(VSynthEmuProcessor& p, std::function<WaveEditView&(
         buttons_[b]->onClick = [this, b] { press(b); };
         addAndMakeVisible(*buttons_[b]);
     }
+    regionTo_ = SamplingRows::switchOf({ "File", "OSC 2" }, kRegionToGroup,
+                                       [this](int to) { regionToOther_ = to == kToOther; });
+    addAndMakeVisible(*regionTo_);
     undo_.onClick = [this] {
         shown_().undoEdit();
         refresh();
@@ -76,7 +86,8 @@ SampleEditRow::SampleEditRow(VSynthEmuProcessor& p, std::function<WaveEditView&(
 }
 
 void SampleEditRow::press(size_t b) {
-    if (processor_.sampling().folder().isDirectory()) return make(b);
+    if (!PluginSampleEdit::keepsFile(kEditDefs[b].function) || processor_.sampling().folder().isDirectory())
+        return make(b);
     askFolder([this, b](const juce::File& f) {
         if (f != juce::File() && processor_.sampling().setFolder(f)) make(b);
     });
@@ -84,26 +95,32 @@ void SampleEditRow::press(size_t b) {
 
 void SampleEditRow::make(size_t b) {
     const EditDef& def = kEditDefs[b];
-    shown_().editSamples(def.function, def.value ? juce::roundToInt(values_[*def.value]->getValue()) : 0);
+    const int value = def.value ? juce::roundToInt(values_[*def.value]->getValue()) : 0;
+    shown_().editSamples(def.function, value, regionToOther_ ? std::optional(otherOsc()) : std::nullopt);
     refresh();
 }
 
 void SampleEditRow::refresh() {
     WaveEditView& view = shown_();
-    const bool free = processor_.hasRom() && view.frames() > 0 && !processor_.sampleEdit().busy();
-    for (auto& b : buttons_) b->setEnabled(free);
-    undo_.setEnabled(processor_.sampleEdit().canUndo(view.osc()));
+    PluginSampleEdit& edits = processor_.sampleEdit();
+    const bool free = processor_.hasRom() && view.frames() > 0 && !edits.busy();
+    for (size_t b = 0; b < kEdits; ++b)
+        buttons_[b]->setEnabled(free
+                                && (edits.hasClipboard() || !PluginSampleEdit::readsClipboard(kEditDefs[b].function)));
+    regionTo_->setName(kToOther, "OSC " + juce::String(otherOsc() + 1));
+    undo_.setEnabled(edits.canUndo(view.osc()));
 }
 
 void SampleEditRow::resized() {
     auto r = getLocalBounds();
-    undo_.setBounds(r.removeFromRight(kButtonW));
+    undo_.setBounds(r.removeFromRight(kUndoW));
     for (size_t b = 0; b < kEdits; ++b) {
-        buttons_[b]->setBounds(r.removeFromLeft(kButtonW));
+        buttons_[b]->setBounds(r.removeFromLeft(kEditDefs[b].width));
         if (const auto v = kEditDefs[b].value) {
             r.removeFromLeft(kBeside);
             values_[*v]->setBounds(r.removeFromLeft(kValueW).withSizeKeepingCentre(kValueW, 18));
         }
-        r.removeFromLeft(Look::gap);
+        r.removeFromLeft(b + 1 < kEdits ? Look::gap : kBeside);
     }
+    regionTo_->setBounds(r.removeFromLeft(kRegionToW));
 }
