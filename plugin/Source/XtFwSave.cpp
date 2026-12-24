@@ -39,7 +39,9 @@ struct SystemFile { uint32_t name, object, reader, writer; };
 constexpr std::array<SystemFile, 3> kSystem { { { 0x897a7da0, 0x89979dc0, 0x89493100, 0x894934d0 },
                                                 { 0x897a7d00, 0x89979e80, 0x89492190, 0x89492560 },
                                                 { 0x897a7d6c, 0x89979d5a, 0x89492ce0, 0x89492ef0 } } };
-
+const SystemFile& systemFile(XtFwSystemFile f) {
+    return kSystem[static_cast<size_t>(f)];
+}
 } // namespace
 
 void xtFwAnswerProject(Sh4& c) {
@@ -153,6 +155,35 @@ std::vector<std::string> xtFwSystemNames() {
     return names;
 }
 
+uint32_t xtFwSystemObject(XtFwSystemFile f) {
+    return systemFile(f).object;
+}
+
+xtfw::WaveIn xtFwSystemIn(Sh4& c, XtFwSystemFile f, const std::vector<uint8_t>& bytes) {
+    return { bytes, std::string(kXtFwProjectPath) + xtfw::machineText(c, systemFile(f).name) };
+}
+
+bool xtFwSystemRead(Sh4& c, XtFwSystemFile f, xtfw::WaveIn& in, std::string* why) {
+    xtFwAnswerProject(c);
+    xtfw::answerReads(c, in);
+    return saved(c, systemFile(f).reader, systemFile(f).object, "its reader", why);
+}
+
+std::optional<std::vector<uint8_t>> xtFwSystemWritten(Sh4& c, XtFwSystemFile f, std::string* why) {
+    xtFwAnswerProject(c);
+    const std::vector<uint8_t> none;
+    xtfw::WaveIn in = xtFwSystemIn(c, f, none);
+    xtfw::answerReads(c, in);   // the writer closes by the readers' close
+    std::vector<xtfw::Written> files;
+    xtfw::captureWrites(c, files);
+    if (!saved(c, systemFile(f).writer, systemFile(f).object, "its writer", why)) return std::nullopt;
+    if (files.size() != 1 || files.front().removed || files.front().path != in.path) {
+        fail(why, ("its writer didn't write " + in.path + " alone").c_str());
+        return std::nullopt;
+    }
+    return std::move(files.front().bytes);
+}
+
 std::optional<std::vector<uint8_t>> xtFwSaveSystem(const std::string& name, const std::vector<uint8_t>& bytes,
                                                    std::string* why) {
     xtfw::Machine m(xtFwRomPath());
@@ -168,16 +199,8 @@ std::optional<std::vector<uint8_t>> xtFwSaveSystem(const std::string& name, cons
         fail(why, (name + " isn't a file the save writes").c_str());
         return std::nullopt;
     }
-    xtFwAnswerProject(c);
-    xtfw::WaveIn in { bytes, std::string(kXtFwProjectPath) + name };
-    xtfw::answerReads(c, in);
-    std::vector<xtfw::Written> files;
-    xtfw::captureWrites(c, files);
-    if (!saved(c, f->reader, f->object, "its reader", why) || !saved(c, f->writer, f->object, "its writer", why))
-        return std::nullopt;
-    if (files.size() != 1 || files.front().removed || files.front().path != in.path) {
-        fail(why, ("its writer didn't write " + in.path + " alone").c_str());
-        return std::nullopt;
-    }
-    return std::move(files.front().bytes);
+    const auto which = static_cast<XtFwSystemFile>(f - kSystem.begin());
+    xtfw::WaveIn in = xtFwSystemIn(c, which, bytes);
+    if (!xtFwSystemRead(c, which, in, why)) return std::nullopt;
+    return xtFwSystemWritten(c, which, why);
 }

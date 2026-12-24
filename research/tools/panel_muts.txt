@@ -1014,7 +1014,7 @@ editor-lib-no-drag|    return juce::String(xtEditColumn(kind_).folder);|    retu
 editor-lib-delete-deaf|    if (onDelete) onDelete(selected());|    if (false) onDelete(selected());|plugin/Source/UiLibraryColumnEdit.cpp|layout
 editor-lib-return-deaf|numbers.size() == 1) beginRename(numbers.front());|numbers.size() == 2) beginRename(numbers.front());|plugin/Source/UiLibraryColumnEdit.cpp|layout
 editor-lib-menu-row-off|    if (e.mods.isPopupMenu() && onMenu) onMenu(row + 1);|    if (e.mods.isPopupMenu() && onMenu) onMenu(row);|plugin/Source/UiLibraryColumnEdit.cpp|layout
-editor-lib-rename-blank|    renamer_.setText(juce::String(r->name), juce::dontSendNotification);|    renamer_.setText({}, juce::dontSendNotification);|plugin/Source/UiLibraryColumnEdit.cpp|layout
+editor-lib-rename-blank|    renamer_.begin(row.withTrimmedLeft(kNumberX + kNumberW), juce::String(r->name));|    renamer_.begin(row.withTrimmedLeft(kNumberX + kNumberW), {});|plugin/Source/UiLibraryColumnEdit.cpp|layout
 editor-lib-rename-unsaid|    else edited("\"" + name.toStdString() + "\" not taken: " + why);|    else edited({});|plugin/Source/UiLibraryPaneEdit.cpp|layout
 editor-lib-rename-menu-off|    items.addItem(kRenameItem, "Rename", held == std::vector<int> { number });|    items.addItem(kRenameItem, "Rename", false);|plugin/Source/UiLibraryPaneEdit.cpp|layout
 editor-lib-delete-menu-off|    items.addItem(kDeleteItem, "Delete", !held.empty());|    items.addItem(kDeleteItem, "Delete", false);|plugin/Source/UiLibraryPaneEdit.cpp|layout
@@ -1136,8 +1136,8 @@ sampling-gone-folder-made|if (!into.isDirectory() \|\| !to.replaceWithData|if (!
 sampling-take-lost|                keeping_ = false;   // the take stays|                sampler_.letGo(); keeping_ = false;   // the take stays|plugin/Source/PluginSampling.cpp|sampling
 sampling-folder-any|if (!f.isDirectory() \|\| !f.hasWriteAccess()) return false;|;|plugin/Source/PluginSampling.cpp|sampling
 sampling-folder-forgotten|    keepSetting(kFolderKey, f.getFullPathName());|    ;|plugin/Source/PluginSampling.cpp|sampling
-sampling-type-forgotten|    keepSetting(def.key, juce::String(to));|    if (s != kType) keepSetting(def.key, juce::String(to));|plugin/Source/PluginSampling.cpp|sampling
-sampling-gain-forgotten|    keepSetting(def.key, juce::String(to));|    if (s != kPreGain) keepSetting(def.key, juce::String(to));|plugin/Source/PluginSampling.cpp|sampling
+sampling-type-forgotten|    templates_.set(def.id, s == kSource ? held : to);|    if (s != kType) templates_.set(def.id, s == kSource ? held : to);|plugin/Source/PluginSamplingSettings.cpp|sampling
+sampling-gain-forgotten|    templates_.set(def.id, s == kSource ? held : to);|    if (s != kPreGain) templates_.set(def.id, s == kSource ? held : to);|plugin/Source/PluginSamplingSettings.cpp|sampling
 sampling-first-osc|processor_.loadFile(file, osc);|processor_.loadFile(file, 0);|plugin/Source/PluginSampling.cpp|sampling
 sampling-take-kept|    cancel();\n    processor_.loadFile|    processor_.loadFile|plugin/Source/PluginSampling.cpp|sampling
 sampling-one-minute|kRate) * kMostSeconds + room|kRate) * 60 + room|plugin/Source/PluginSampling.cpp|sampling
@@ -1145,7 +1145,7 @@ sampling-ring-uncounted|take->whole ? take->recorder.frames()|false ? take->reco
 editor-sampling-start-always|{ "Start", in(Phase::ready, Phase::waiting, Phase::counting)|{ "Start", in(Phase::ready, Phase::waiting, Phase::counting, Phase::off)|plugin/Source/UiSamplingPage.cpp|layout
 editor-sampling-stop-dead|{ "Stop", in(Phase::recording), [](PluginSampling& s) { s.stop(); } }|{ "Stop", in(Phase::recording), [](PluginSampling&) {} }|plugin/Source/UiSamplingPage.cpp|layout
 editor-sampling-no-retry|now == Phase::done ? "Retry" : "Arm"|"Arm"|plugin/Source/UiSamplingPage.cpp|layout
-editor-sampling-refusal-unsaid|refusal_ = taken ? juce::String() : f.getFileName() + " can't be written in";|refusal_ = juce::String();|plugin/Source/UiSamplingPage.cpp|layout
+editor-sampling-refusal-unsaid|note(taken ? juce::String() : f.getFileName() + " can't be written in", !taken);|note({}, !taken);|plugin/Source/UiSamplingPage.cpp|layout
 editor-sampling-picker-keeps|    if (taken && thenKeep) s.keep(osc_);|    if (taken && !thenKeep) s.keep(osc_);|plugin/Source/UiSamplingPage.cpp|layout
 editor-sampling-meter-still|meter_.show({ s.meter(0), s.meter(1) }, listens);|meter_.show({ 0.0f, 0.0f }, listens);|plugin/Source/UiSamplingPage.cpp|layout
 editor-sampling-gain-unsent|        sampling_.set(setting, juce::roundToInt(shown->dial().getValue()));|        if (setting != PluginSampling::kPreGain) sampling_.set(setting, juce::roundToInt(shown->dial().getValue()));|plugin/Source/UiSamplingRows.cpp|layout
@@ -1166,7 +1166,7 @@ sampling-start-once|if (now >= Phase::ready && now <= Phase::counting) sampler_.
 editor-sampling-mark-lost|    meter_.mark(byLevel && known|    meter_.mark(false && known|plugin/Source/UiSamplingPage.cpp|layout
 editor-sampling-level-always|    { "Trigger Level", PluginSampling::kLevel, levelText, byLevel },|    { "Trigger Level", PluginSampling::kLevel, levelText, nullptr },|plugin/Source/UiSamplingCards.cpp|layout
 editor-sampling-no-input-unsaid|source == PluginSampling::kInput && !processor_.hasInput()|false|plugin/Source/UiSamplingPage.cpp|layout
-editor-sampling-level-text|juce::String(s.decibels(v), 1) + " dB"|juce::String(v)|plugin/Source/UiSamplingCards.cpp|layout
+editor-sampling-level-text|juce::String(s.shownLevel(v)) + " dB"|juce::String(v)|plugin/Source/UiSamplingCards.cpp|layout
 editor-sampling-source-unsaid|line += kReadyLines[static_cast<size_t>(source)];|line += kReadyLines[0];|plugin/Source/UiSamplingPage.cpp|layout
 sampling-clicks-rendered|    if (rendering_) return;\n||plugin/Source/XtSampling.cpp|sampling
 sampling-render-untold|transport(transport.moving, isNonRealtime());|transport(transport.moving, false);|plugin/Source/PluginProcess.cpp|sampling
@@ -1182,16 +1182,16 @@ sampling-clicks-untimed|    if (d != 0) sampler.tick(d);|    if (d != 0) sampler
 sampling-off-counts|get(kMetronome) == 0 ? 0 : get(kCountIn)|get(kCountIn)|plugin/Source/PluginSampling.cpp|sampling
 sampling-beats-lost|    made.setup.beats = static_cast<uint8_t>(get(kBeats));|    ;|plugin/Source/PluginSampling.cpp|sampling
 sampling-sound-lost|    made.sound = sound_;|    ;|plugin/Source/PluginSampling.cpp|sampling
-sampling-click-level-late|        sampler_.setClickLevel(to);\n|        ;\n|plugin/Source/PluginSampling.cpp|sampling
+sampling-click-level-late|        sampler_.setClickLevel(to);\n|        ;\n|plugin/Source/PluginSamplingSettings.cpp|sampling
 editor-sampling-count-unsaid|    if (state == XtSampler::State::countIn) return Phase::counting;|    if (state == XtSampler::State::countIn) return Phase::ready;|plugin/Source/PluginSampling.cpp|layout
 editor-sampling-count-always|{ "OFF", "1 MEASURE", "2 MEASURES" }, counts }|{ "OFF", "1 MEASURE", "2 MEASURES" }, clicks }|plugin/Source/UiSamplingCards.cpp|layout
 editor-sampling-clicks-live|{ "Level", PluginSampling::kClickLevel, numberText, clicks }|{ "Level", PluginSampling::kClickLevel, numberText, nullptr }|plugin/Source/UiSamplingCards.cpp|layout
 editor-sampling-beat-text|unitText(s, s.get(PluginSampling::kUnit))|unitText(s, 0)|plugin/Source/UiSamplingCards.cpp|layout
 editor-sampling-count-cancel|Phase::ready, Phase::waiting, Phase::counting, Phase::recording,\n                    Phase::done)|Phase::ready, Phase::waiting, Phase::recording,\n                    Phase::done)|plugin/Source/UiSamplingPage.cpp|layout
 # The pre-effects (v724)
-sampling-pre-unasked|        asked.chip.preEffect[v] = static_cast<int8_t>(settings_[kPreEffect + v]);|        ;|plugin/Source/PluginSamplingRoute.cpp|sampling
+sampling-pre-unasked|        asked.chip.preEffect[v] = static_cast<int8_t>(get(static_cast<Setting>(kPreEffect + v)));|        ;|plugin/Source/PluginSamplingRoute.cpp|sampling
 sampling-pre-order|kPlaces { 2, 1, 3, 4, 6, 7, 5, 8, 9, 10, 11 }|kPlaces { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 }|plugin/Source/XtPreEffect.h|sampling
-sampling-pre-late|if (s == kPreGain \|\| (s >= kPreEffect && s < kMetronome)) {|if (s == kPreGain) {|plugin/Source/PluginSampling.cpp|sampling
+sampling-pre-late|if (s == kPreGain \|\| (s >= kPreEffect && s < kMetronome)) {|if (s == kPreGain) {|plugin/Source/PluginSamplingSettings.cpp|sampling
 sampling-pre-own-unset|    sampler_.setChip(own);|    sampler_.setChip(nullptr);|plugin/Source/PluginSamplingRoute.cpp|sampling
 sampling-pre-own-unasked|        c.sample(w.chip);|        ;|plugin/Source/PluginSamplingRoute.cpp|sampling
 sampling-pre-own-unsent|        c.tick();   // sends it all|        ;   // sends it all|plugin/Source/PluginSamplingRoute.cpp|sampling
@@ -1204,3 +1204,34 @@ editor-sampling-pre-unlaid|    if (moved) resized();|    ;|plugin/Source/UiSampl
 editor-sampling-pre-ratio-always|{ "1.5:1", "2:1", "4:1", "100:1" }, limits }|{ "1.5:1", "2:1", "4:1", "100:1" }, nullptr }|plugin/Source/UiSamplingCards.cpp|layout
 editor-sampling-pre-crossed|{ "Sustain", PluginSampling::kCompSustain, numberText, compresses, true }|{ "Sustain", PluginSampling::kCompSustain, numberText, limits, true }|plugin/Source/UiSamplingCards.cpp|layout
 editor-sampling-pre-moves|knob.setEnabled(!rests && live);|knob.setEnabled(live);|plugin/Source/UiSamplingRows.cpp|layout
+# The templates (v725)
+sampling-tmpl-stand-in-kept|    if (made_) keepSetting(|    keepSetting(|plugin/Source/PluginSamplingTemplates.cpp|sampling
+sampling-tmpl-first-mic|static constexpr size_t kFirst = 3;|static constexpr size_t kFirst = 0;|plugin/Source/PluginSamplingTemplates.h|sampling
+sampling-tmpl-metro-rec|t.at(kMetroType) = 0;   //|(void)t;   //|plugin/Source/PluginSamplingTemplates.cpp|sampling
+sampling-tmpl-chosen-forgotten|    keepSetting(kChosenKey, |    (void)(|plugin/Source/PluginSamplingTemplates.cpp|sampling
+sampling-tmpl-name-long| && shown.size() < kXtTemplateName)|)|plugin/Source/PluginSamplingTemplates.cpp|sampling
+sampling-tmpl-name-any|letter >= kFirstLetter && letter <= kLastLetter|letter != 0|plugin/Source/PluginSamplingTemplates.cpp|sampling
+sampling-tmpl-name-forgotten|    all_[chosen_].name = shown;\n    keep(chosen_);|    all_[chosen_].name = shown;|plugin/Source/PluginSamplingTemplates.cpp|sampling
+sampling-tmpl-put-unkept|    for (size_t t = 0; t < all_.size(); ++t) keep(t);|    ;|plugin/Source/PluginSamplingTemplates.cpp|sampling
+sampling-tmpl-any-folder|    if (!project.getChildFile("Patch").isDirectory() && !project.getChildFile("Wave").isDirectory()) {|    if (false) {|plugin/Source/PluginSamplingTemplates.cpp|sampling
+sampling-tmpl-factory-project|    if (project == factoryProject(PluginMode::vsynth)) {|    if (false) {|plugin/Source/PluginSamplingTemplates.cpp|sampling
+sampling-tmpl-not-again|    templates_.choose(t);\n    setAll();|    templates_.choose(t);|plugin/Source/PluginSamplingTemplates.cpp|sampling
+sampling-tmpl-chosen-recording|    if (t == templates_.chosen() \|\| started()) return;|    if (t == templates_.chosen()) return;|plugin/Source/PluginSamplingTemplates.cpp|sampling
+sampling-tmpl-factory-recording|xtFwOpened() && !started() ?|xtFwOpened() ?|plugin/Source/PluginSamplingTemplates.cpp|sampling
+sampling-tmpl-load-recording|const auto read = started() ? std::nullopt : templatesOf(project, why);|const auto read = templatesOf(project, why);|plugin/Source/PluginSamplingTemplates.cpp|sampling
+sampling-tmpl-gain-late|void PluginSampling::setAll() {\n    sampler_.setGain(timesOf(get(kPreGain)));|void PluginSampling::setAll() {|plugin/Source/PluginSamplingSettings.cpp|sampling
+sampling-tmpl-optical-lost|    if (to == get(s) \|\| started()) return;|    if (started()) return;|plugin/Source/PluginSamplingSettings.cpp|sampling
+sampling-tmpl-input-optical|kAnalogSource = 0,|kAnalogSource = 1,|plugin/Source/PluginSamplingSettings.cpp|sampling
+sampling-tmpl-level-words|    readAt(file, kTexts, texts.data(), sizeof texts);|    readAt(file, kTexts + 4, texts.data(), sizeof texts);|plugin/Source/XtSamplerLevels.cpp|sampling
+sampling-tmpl-short-read|    if (file.size() < kHeadBytes + kRecordBytes * kXtTemplates) {|    if (false) {|plugin/Source/XtFwTemplates.cpp|sampling
+editor-sampling-tmpl-unnamed|        names_->setName(t, name.trim()|        if (t < 0) names_->setName(t, name.trim()|plugin/Source/UiSamplingTemplates.cpp|layout
+editor-sampling-tmpl-unchosen|    names_->setIndex(static_cast<int>(held.chosen()));|    ;|plugin/Source/UiSamplingTemplates.cpp|layout
+editor-sampling-tmpl-blank|name.trim().isEmpty() ? juce::String(t + 1) : name|name|plugin/Source/UiSamplingTemplates.cpp|layout
+editor-sampling-tmpl-live|    names_->setEnabled(made && !rests);|    names_->setEnabled(made);|plugin/Source/UiSamplingTemplates.cpp|layout
+editor-sampling-tmpl-no-taken|        if (yes && self != nullptr) act();|        if (self != nullptr) act();|plugin/Source/UiSamplingTemplates.cpp|layout
+editor-sampling-tmpl-save-unasked|if (project.getChildFile(kXtTemplateFile).existsAsFile())|if (false)|plugin/Source/UiSamplingTemplates.cpp|layout
+editor-sampling-tmpl-refusal-unlit|            said_(saved ? "Saved the templates in " + project.getFileName() : why, !saved);|            said_(saved ? "Saved the templates in " + project.getFileName() : why, false);|plugin/Source/UiSamplingTemplates.cpp|layout
+editor-sampling-tmpl-name-elsewhere|names_->choice(at).getBounds()|names_->choice(7).getBounds()|plugin/Source/UiSamplingTemplates.cpp|layout
+editor-sampling-tmpl-rename-dead|        processor_.sampling().renameTemplate(name);|        (void)name;|plugin/Source/UiSamplingTemplates.cpp|layout
+editor-rename-escape|    onEscapeKey = [this] { setVisible(false); };|    onEscapeKey = [this] { onReturnKey(); };|plugin/Source/UiAsk.cpp|layout
+editor-sampling-tmpl-knobs-stay|        knob.dial().setValue(sampling_.get(dialDefs_[i].setting), juce::dontSendNotification);|        ;|plugin/Source/UiSamplingRows.cpp|layout

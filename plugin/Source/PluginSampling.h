@@ -4,8 +4,10 @@
 // memory is made (d-33: five minutes, only while there is a take) and the effect chip is asked for the sampler's
 // routing; Start and Stop are the XT's; the take is then played, kept or let go.  Kept (d-32), it is written by the
 // XT's own writer as the wave of its project at the next free number of the folder the user chose, and loaded on an
-// OSC; until then there is no file, and one that won't write leaves the take. The settings and the folder are in
-// settings.xml, for every project and format.
+// OSC; until then there is no file, and one that won't write leaves the take. The settings are the chosen one's of the
+// XT's eight templates (v725, PluginSamplingTemplates.h); they and the folder are in settings.xml, for every project
+// and format.
+#include "PluginSamplingTemplates.h"
 #include "XtFxControl.h"
 #include "XtSampling.h"
 #include "XtSamplerLevels.h"
@@ -58,14 +60,24 @@ public:
     bool playing();
     float meter(int side) { return sampler_.meter(side); }
 
-    int get(Setting s) const { return settings_[s]; }
+    int get(Setting s) const;                    // the chosen template's
     // A take not started is armed again in it, but for Pre Gain and the pre-effect, which only the routing has, and the
     // metronome's Level; not once it is started
     void set(Setting s, int value);
+    // ── The templates (v725, PluginSamplingTemplates.cpp): all of them at rest too once a take is started ──
+    const SamplingTemplates& templates() const { return templates_; }
+    bool readTemplates();                        // the factory's, the first time there is a ROM: false before
+    void chooseTemplate(size_t t);
+    void renameTemplate(const juce::String& name);
+    bool factoryTemplates();                     // all eight the factory's again, but for Metro Type, OFF (d-47)
+    // All eight from the project `project` is the folder of, and into it; false, and why
+    bool loadTemplates(const juce::File& project, juce::String& why);
+    bool saveTemplates(const juce::File& project, juce::String& why);
     static constexpr int kPreTriggerMs = 10;     // [MAN] a step of Pre Trigger
     bool readLevels();                           // Trigger Level's words, read from the ROM once there is one: false before
     bool knowsLevels() const { return levels_.loaded(); }
     float decibels(int level) const { return levels_.decibels(level); }   // a Trigger Level's, of full scale
+    const std::string& shownLevel(int level) const { return levels_.text(level); }   // and as the XT shows it
     juce::File folder() const { return folder_; }   // the one chosen, or none
     bool setFolder(const juce::File& f);         // kept; false, and not, for one that can't be written in
     juce::File firstFolder() const;              // where the picker opens
@@ -90,7 +102,11 @@ private:
     void handleAsyncUpdate() override;           // a kept wave written, loaded on its OSC
     VSynthEmuProcessor& processor_;
     XtSampling& sampler_;
-    std::array<int, kSettings> settings_ {};
+    static XtTemplate firstTemplate();           // before the firmware's: each setting its range's first
+    void setAll();
+    void setUpAgain();                           // a take not started, armed again
+    SamplingTemplates templates_;
+    std::string templatesTried_;                 // the image the factory's were last read from, whether or not they were
     XtSamplerLevels levels_;
     std::shared_ptr<const XtMetronomeSound> sound_;
     bool moving_ = false;                        // the audio thread's: the host's transport, the block before

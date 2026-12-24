@@ -285,3 +285,11 @@ ids-bring-wave|        wave.id = newId();   // v613: the other project's ids are
 ids-bring-waves|theirs->bytes, {}, false, newId() };|theirs->bytes, {}, false, theirs->id };|editput
 ids-bring-patch|xtEditBytes(patch.bytes), {}, true, newId() };|xtEditBytes(patch.bytes), {}, true, 0 };|editput
 ids-import|xtEditBytes(bytes), {}, false, newId() };|xtEditBytes(bytes), {}, false, 0 };|editimport
+# The sampling templates (v725)
+fwtemplates-factory|{ templateAt(t), static_cast<uint32_t>(t) }|{ templateAt(t), static_cast<uint32_t>(t ^ 1) }|fwtemplates
+fwtemplates-record|kRecordBytes = 22,|kRecordBytes = 21,|fwtemplates
+fwtemplates-short|kHeadBytes + kRecordBytes * kXtTemplates|kHeadBytes|fwtemplates
+fwtemplates-name|        out[t].name.erase(out[t].name.find_last_not_of(' ') + 1);|        ;|fwtemplates
+fwtemplates-values|kXtTemplateFirst, from.values, why|kXtTemplateFirst + 1, from.values, why|fwtemplates
+fwtemplates-plain|{ templateAt(t), kPlain }|{ templateAt(t), 0 }|fwtemplates
+fwsave-templates-writer|0x89979e80, 0x89492190, 0x89492560 }|0x89979e80, 0x89492190, 0x89492ef0 }|fwsave

@@ -10,6 +10,7 @@
 // next, drawn while the drag is over it), Delete and Return (the ListBox's keys), Cmd-A (the ListBox's, selecting
 // every row), a menu on a row; each said to the pane, which makes it.  Rename's editor over the row's name.
 #include "PluginLibrary.h"
+#include "UiAsk.h"
 #include <juce_gui_basics/juce_gui_basics.h>
 #include <functional>
 #include <optional>
@@ -74,13 +75,13 @@ private:
     juce::var getDragSourceDescription(const juce::SparseSet<int>& rows) override;
     void deleteKeyPressed(int lastRowSelected) override;
     void returnKeyPressed(int lastRowSelected) override;
-    void endRename();
+
     XtEditKind kind_;
     const LibraryProject* project_ = nullptr;
     std::set<int> lit_;
     bool quiet_ = false;   // a selection changed by the pane, not the user's: unsaid
     std::optional<DropPoint> hover_;
-    juce::TextEditor renamer_;
-    int renaming_ = 0;     // the number Rename's editor is over, 0 for none
+    Ui::Renamer renamer_;
+    int renaming_ = 0;     // the number Rename's editor is over, or was last
     juce::ListBox list_;
 };

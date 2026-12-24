@@ -85,14 +85,5 @@ void LibraryColumn::beginRename(int number) {
     renaming_ = number;
     list_.scrollToEnsureRowIsOnscreen(number - 1);
     const auto row = list_.getRowPosition(number - 1, true).translated(list_.getX(), list_.getY());
-    renamer_.setBounds(row.withTrimmedLeft(kNumberX + kNumberW));
-    renamer_.setText(juce::String(r->name), juce::dontSendNotification);
-    renamer_.setVisible(true);
-    if (renamer_.isShowing()) renamer_.grabKeyboardFocus();
-    renamer_.selectAll();
-}
-
-void LibraryColumn::endRename() {
-    renaming_ = 0;
-    renamer_.setVisible(false);
+    renamer_.begin(row.withTrimmedLeft(kNumberX + kNumberW), juce::String(r->name));
 }

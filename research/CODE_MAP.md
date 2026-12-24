@@ -93,19 +93,24 @@ EditorPadTest.cpp's `padFollows` and `padFollowsDrawn`, the `editor-pad-` plants
   `research/tools/build_sampler.sh`), `XtFxSampling.cpp` (the chip routed for RESAMPL and the words it hands back,
   XtFxControl's and XtFxUnit's; `XtFxCheckSampling.cpp` in `xt_fx control`), `XtSampling` (a take between the message and
   the audio thread, held in `XtSynthBus`; the chip's law without the chip; the take previewed by `XtPreview`),
-  `PluginSampling` (the page's recorder: its phases, Type, Pre Gain and folder in settings.xml, the wave written on the
-  encode pool and loaded), `UiSamplingPage` (the page), `UiSamplingMeter` (its bars), `UiSamplingRows` (v723: a card's switches and knobs, from its two tables),
-  `UiSamplingCards` (v724: those tables, SETTINGS, PRE-EFFECT and METRONOME), `PluginSamplingRoute.cpp` (v724, out of
+  `PluginSampling` (the page's recorder: its phases, its folder in settings.xml, the wave written on the
+  encode pool and loaded; `PluginSamplingSettings.cpp`, v725, out of it: its settings, by their template's IDs),
+  `PluginSamplingTemplates` (v725, {#sampler-templates}: the eight templates in settings.xml, a project's file of them),
+  `XtFwTemplates` (v725: the factory's eight and the file, by rom.2's routines in the interpreter, `XtFwSave`'s reader and
+  writer of a .s00; checked by `XtFwTemplatesCheck.cpp` in `xt_files`), `UiSamplingTemplates` (v725: their names and
+  buttons on the card's title line), `UiAsk` (v725: a question by an alert and a name's editor, out of the LIBRARY page's), `UiSamplingPage` (the page), `UiSamplingMeter` (its bars), `UiSamplingRows` (v723: a card's switches and knobs, from its two tables),
+  `UiSamplingCards` (v724: those tables, TEMPLATE, PRE-EFFECT and METRONOME), `PluginSamplingRoute.cpp` (v724, out of
   PluginSampling.cpp: the routing asked for and sent, to the plugin's chip or the sampler's own),
   `XtPreEffect.h` (v724, {#sampler-pre-effects}: the pre-effect's settings and the driver's order of them, checked by
   `xt_sampler`; its sound by `XtFxCheckPreEffect.cpp` in `xt_fx control`),
-  `XtSamplerLevels` (v722: Trigger Level's thresholds, read from the image), `XtMetronome` (v723,
+  `XtSamplerLevels` (v722: Trigger Level's thresholds and, v725, the screen's texts, read from the image), `XtMetronome` (v723,
   {#sampler-metronome}: when the clicks sound and the count-in, no JUCE; a take has its own; step 5's Real Rec will use
   it) and `XtMetronomeSound` (its two sounds and the levels' gains, from the image), checked by `xt_metronome`
   (`XtMetronomeCheck.cpp`, XT_METRONOME_MAIN), whose rig `XtSamplerRig.h` is `xt_sampler`'s too. The plugin's list of
   them is `plugin/SamplingSources.cmake` (v723). `PluginProcessorBase.h` (v721, out of PluginProcessor.h): what the
   processor answers a host the same whatever it plays. Checked by `VSynthEmuSamplingTest` (`SamplingTest.cpp`,
-  `SamplingKeepTest.cpp`, `SamplingTriggerTest.cpp`, `SamplingMetronomeTest.cpp`, `SamplingPreEffectTest.cpp`, `SamplingRig.h`) and `EditorSamplingTest.cpp`.
+  `SamplingKeepTest.cpp`, `SamplingTriggerTest.cpp`, `SamplingMetronomeTest.cpp`, `SamplingPreEffectTest.cpp`,
+  `SamplingTemplateTest.cpp`, `SamplingRig.h`), `EditorSamplingTest.cpp` and `EditorSamplingTemplateTest.cpp`.
 - The WAVE page's PREVIEW (v696; HARDWARE_FIRMWARE.md {#wave-preview}): `XtPreview` (rom.2's sample preview player as
   the SAMPLE Encode screen starts it: from Current to the next event, its 32-frame render and stop, and its add onto
   MAIN after the bus's truncation; no JUCE; checked by `xt_preview`, `XtPreviewCheck.cpp`, XT_PREVIEW_MAIN only, built

@@ -15,8 +15,11 @@ public:
     // word can reach
     int32_t threshold(int level) const;
     float decibels(int level) const;     // that word's, of full scale
+    // [FW 0x89850b9c] What the screen shows for it ("-12.0"; "-oo" at 0): its own list, a step under the word's
+    const std::string& text(int level) const;
 
 private:
     std::array<int32_t, kLevels> words_ {};
+    std::array<std::string, kLevels> texts_;
     bool loaded_ = false;
 };

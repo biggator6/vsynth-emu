@@ -11,6 +11,7 @@
 #include "XtCheckCalls.h"
 #include "XtFirmware.h"
 #include "XtFwLoad.h"
+#include "XtFwTemplates.h"
 #include "XtPresetWaves.h"
 #include "XtProject.h"
 #include "XtProjectClean.h"
@@ -223,6 +224,7 @@ int main(int argc, char** argv) {
                               + xtProjectImportCheck(argv[1], diskImage)   // XtProjectImportCheck.cpp, v605
                               + xtProjectCleanCheck(argv[1], diskImage)    // XtProjectCleanCheck.cpp, v606
                               + xtProjectCleanFilesCheck(argv[1], diskImage)    // XtProjectCleanFilesCheck.cpp, v607
+                              + xtTemplatesCheck(argv[1], diskImage)      // XtFwTemplatesCheck.cpp, v725
                               + xtProjectLoadCheck(argv[1], diskImage)    // XtProjectLoadCheck.cpp, v608
                               + xtProjectEditCheck(argv[1], diskImage)   // XtProjectEditCheck.cpp, v609
                               + xtProjectEditCleanCheck(argv[1], diskImage);   // XtProjectEditCleanCheck.cpp, v613

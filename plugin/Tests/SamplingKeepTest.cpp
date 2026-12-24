@@ -139,6 +139,7 @@ void letGo(TestChecks& check, Rig& r, const juce::File& folder) {
 void samplingKeeps(TestChecks& check, const juce::File& rom, const juce::File& work) {
     Rig r(rom, false);
     PluginSampling& s = r.p.sampling();
+    s.set(PluginSampling::kTrigger, 0);   // and every test's after: the template Resampl has NOTE
     s.set(PluginSampling::kType, 0);
     s.set(PluginSampling::kPreGain, 24);
     r.noteOn();

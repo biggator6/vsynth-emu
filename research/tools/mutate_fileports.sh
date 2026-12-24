@@ -16,6 +16,7 @@ FILEPORT_ROWS=(
     "clean XtProjectClean.cpp"             # Clean Project's plan (v606)
     "fwclean XtFwClean.cpp"
     "fwsave XtFwSave.cpp"                  # the project save after Clean Project (v607)
+    "fwtemplates XtFwTemplates.cpp"        # the sampling templates (v725)
     "projectnames XtProjectNames.cpp"      # a project's file names, out of XtProject.cpp (v607)
     "fwload XtFwLoad.cpp"                  # rom.2's project load (v608)
     "bootkernel Vc2WaveBootKernel.cpp"     # the kernel's answers, rom.4's boot load's and rom.2's project load's (v608)

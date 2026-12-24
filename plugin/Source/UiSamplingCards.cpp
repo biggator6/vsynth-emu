@@ -46,7 +46,7 @@ juce::String gainText(const PluginSampling&, int v) {
 }
 juce::String levelText(const PluginSampling& s, int v) {   // [MAN] p. 110: minus infinity to 0 dB
     if (v == 0) return "-inf dB";
-    return s.knowsLevels() ? juce::String(s.decibels(v), 1) + " dB" : juce::String(v);
+    return s.knowsLevels() ? juce::String(s.shownLevel(v)) + " dB" : juce::String(v);
 }
 juce::String preTriggerText(const PluginSampling&, int v) {
     return juce::String(v * PluginSampling::kPreTriggerMs) + " ms";
@@ -91,7 +91,7 @@ constexpr std::array<DialDef, 3> kClickDials { {
     { "Level", PluginSampling::kClickLevel, numberText, clicks },
 } };
 const std::array<SamplingCard, kSamplingCards> kCards { {
-    { "SETTINGS", PluginSampling::kType, kSetSwitches, kSetDials },
+    { "TEMPLATE", PluginSampling::kType, kSetSwitches, kSetDials },
     { "PRE-EFFECT", PluginSampling::kPreEffect, kPreEffectSwitches, kPreEffectDials },
     { "METRONOME", PluginSampling::kMetronome, kClickSwitches, kClickDials },
 } };

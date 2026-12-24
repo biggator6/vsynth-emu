@@ -19,7 +19,7 @@ void PluginSampling::want(bool routed, bool again) {
     const Wanted w = wanted();
     Wanted asked { w.ask, routed, { get(kType), get(kPreGain), get(kSource) == kInput, {} } };
     for (size_t v = 0; v < asked.chip.preEffect.size(); ++v)
-        asked.chip.preEffect[v] = static_cast<int8_t>(settings_[kPreEffect + v]);
+        asked.chip.preEffect[v] = static_cast<int8_t>(get(static_cast<Setting>(kPreEffect + v)));
     if (!again && (asked == w || (!routed && !w.on))) return;
     ++asked.ask;
     const juce::ScopedLock lock(wantedLock_);

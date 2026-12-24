@@ -5081,3 +5081,6 @@ Round-2 recordings.  First build-out after that: real-time granular port
 - "Start v724": the pre-effects ({#sampler-pre-effects}), run by rom.2's own driver; the chip equals the reference on
   them. d-45 and d-46, taken here: the limiter takes the Ratio it shows, and with Effects off the sampler has a chip of
   its own. verify.sh clean, committed and installed, not pushed.
+- "Start v725": the eight templates ({#sampler-templates}), by rom.2's own routines; step 1's last item. Found on the way:
+  v722's Trigger Level text was a step off the XT's. d-47 and d-48, taken here. verify.sh clean, committed and
+  installed, not pushed.

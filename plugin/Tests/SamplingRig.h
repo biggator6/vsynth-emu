@@ -87,5 +87,9 @@ void samplingEnds(TestChecks& check, const juce::File& rom);
 void samplingTriggers(TestChecks& check, const juce::File& rom, const juce::File& work);
 // SamplingMetronomeTest.cpp: its metronome and Count In (v723)
 void samplingClicks(TestChecks& check, const juce::File& rom, const juce::File& work);
+// SamplingTemplateTest.cpp: the eight templates (v725), from no settings kept, before any ROM is opened; and a take
+// armed as one is chosen
+void samplingTemplates(TestChecks& check, const juce::File& rom, const juce::File& work);
+void samplingTemplateTakes(TestChecks& check, const juce::File& rom, const juce::File& work);
 // SamplingPreEffectTest.cpp: the pre-effects, on the plugin's chip and on the sampler's own (v724)
 void samplingPreEffects(TestChecks& check, const juce::File& rom, const juce::File& work);

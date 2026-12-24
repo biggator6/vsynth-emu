@@ -24,9 +24,9 @@ struct SetDial {
     int to;
     const char* text;
 };
-constexpr SetDial kSetDials[] = {   // -24 dB [MAN] p. 104's third template
+constexpr SetDial kSetDials[] = {   // -24 dB [MAN] p. 104's third template, 32 [FW]
     { PluginSampling::kPreGain, 7, "+7 dB" },
-    { PluginSampling::kLevel, 31, "-24.0 dB" },
+    { PluginSampling::kLevel, 32, "-24.0 dB" },
     { PluginSampling::kPreTrigger, 0, "0 ms" },
     { PluginSampling::kBeats, 3, "3/4" },
     { PluginSampling::kUnit, 0, "/2" },
@@ -134,7 +134,7 @@ void waitShown(SamplingPage& page, VSynthEmuProcessor& p, TestChecks& check) {
     page.choice(PluginSampling::kTrigger).onChange(static_cast<int>(XtSampler::Trigger::level));
     page.choice(PluginSampling::kSource).onChange(PluginSampling::kInput);
     const float mark = page.meter().marked().value_or(0.0f);
-    check(live() && std::abs(mark + 24.0f) < 0.01f, "sampling: LEVEL's mark is at " + std::to_string(mark));
+    check(live() && std::abs(mark + 23.625f) < 0.01f, "sampling: LEVEL's mark is at " + std::to_string(mark));
     press(page, SamplingPage::kArm);
     untilReady(p);
     page.refresh();
@@ -248,6 +248,9 @@ void folderAsked(SamplingPage& page, VSynthEmuProcessor& p, const juce::File& wo
 }
 } // namespace
 
+// EditorSamplingTemplateTest.cpp: the page's templates (v725)
+void samplingTemplateChecks(SamplingPage& page, VSynthEmuProcessor& p, const juce::File& work, TestChecks& check);
+
 void samplingChecks(SynthEditor& ed, VSynthEmuProcessor& p, const juce::File& work, TestChecks& check) {
     auto* page = shownPage<SamplingPage>(ed, Blocks::kSamplingPage, check);
     if (page == nullptr) return;
@@ -263,6 +266,7 @@ void samplingChecks(SynthEditor& ed, VSynthEmuProcessor& p, const juce::File& wo
         press(*page, SamplingPage::kArm);
         press(*page, SamplingPage::kCancel);
         shows(*page, p, kOff, check);
+        samplingTemplateChecks(*page, p, work, check);
         playMessages(p, { juce::MidiMessage::noteOff(1, 60) }, kBlock);
     });
     ed.showPage(Blocks::kSynthPage);

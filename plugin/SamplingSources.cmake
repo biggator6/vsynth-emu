@@ -3,6 +3,11 @@
 target_sources(VSynthEmu PRIVATE
     Source/PluginSampling.cpp    # v721: the SAMPLING page's recorder
     Source/PluginSamplingRoute.cpp   # v724: its routing through the effect chip
+    Source/PluginSamplingSettings.cpp    # v725: its settings, out of PluginSampling.cpp
+    Source/PluginSamplingTemplates.cpp   # v725: the eight templates that hold them
+    Source/XtFwTemplates.cpp
+    Source/UiAsk.cpp             # v725: a question and a name's editor, the LIBRARY page's too
+    Source/UiSamplingTemplates.cpp
     Source/UiSamplingCards.cpp   # v724: the page's cards' tables
     Source/UiSamplingMeter.cpp
     Source/UiSamplingPage.cpp

@@ -57,8 +57,7 @@ public:
     std::function<void(int pane)> onSelect;   // a selection made in this pane, by its index
     std::function<void(const juce::File& folder)> onSaved;   // a Save over `folder` (v613: a pane on it reads it again)
     // How a question is put, with its yes's word, and its answer given (an alert by default; the checks' own answer)
-    std::function<void(const juce::String& question, const juce::String& yes, std::function<void(bool yes)> answer)>
-        ask;
+    Ui::Ask ask;
     // How files are chosen (v613; a file dialog by default, the checks' own files): a project's folder for Open…, a new
     // project's for Save As…, the waves for Import Wave…; none chosen, nothing
     using Chooser = std::function<void(std::function<void(const std::vector<juce::File>& chosen)>)>;

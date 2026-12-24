@@ -47,6 +47,7 @@ vse_add_test(VSynthEmuEditorTest Tests/EditorTest.cpp Tests/EditorRackTest.cpp T
              Tests/EditorLibraryTest.cpp Tests/EditorLibraryEditTest.cpp   # the LIBRARY page (v611), its edits (v612)
              Tests/EditorLibraryFileTest.cpp   # its project's actions (v613)
              Tests/EditorSamplingTest.cpp   # the SAMPLING page (v721)
+             Tests/EditorSamplingTemplateTest.cpp   # its templates (v725)
              Tests/EditorViewTest.cpp   # the window's size and the View menu (v719)
              Tests/EditorSkinTest.cpp   # the skins (v720)
              Tests/EditorSnapshots.cpp   # the pictures, with a folder
@@ -63,7 +64,8 @@ vse_add_test(VSynthEmuVc2PlayTest Tests/Vc2PlayTest.cpp Tests/Vc2PlayRun.cpp Tes
              Tests/Vc2PlayClock.cpp Source/Vc2PatchSave.cpp)   # the host's clock (v714), on a patch rom.4's writer makes
 # The SAMPLING page's recorder through the processor (v721): the wave kept against the outs by the XT's law
 vse_add_test(VSynthEmuSamplingTest Tests/SamplingTest.cpp Tests/SamplingKeepTest.cpp Tests/SamplingTriggerTest.cpp
-             Tests/SamplingMetronomeTest.cpp Tests/SamplingPreEffectTest.cpp Tests/TestAllocations.cpp
+             Tests/SamplingMetronomeTest.cpp Tests/SamplingPreEffectTest.cpp Tests/SamplingTemplateTest.cpp
+             Tests/TestAllocations.cpp
              Tests/TestMain.cpp Tests/TestWave.cpp)
 # A project's own files (v600 on): a link to a preset wave followed to the wave it names; the PATCH Init (v473); the
 # factory banks (v659)

@@ -97,6 +97,7 @@ void SamplingRows::show(bool rests) {
         moved = moved || shown != knob.isVisible();
         knob.setVisible(shown);
         knob.setEnabled(!rests && live);
+        knob.dial().setValue(sampling_.get(dialDefs_[i].setting), juce::dontSendNotification);   // another template's
         knob.showValue();   // Trigger Level's in decibels, once there is a ROM to read them from
     }
     if (moved) resized();

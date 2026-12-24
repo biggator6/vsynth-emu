@@ -1,7 +1,7 @@
 #pragma once
 // D's SAMPLING page (v721; research/UI_DESIGN.md {#sampling-page}): the XT's SAMPLING screen.  The TAKE card: its
 // buttons, the line saying what it does or waits for, the time and the sound's two levels with LEVEL's mark; the
-// SETTINGS card: a switch a row (Input Source, Sampling Type, Trigger Mode, the OSC a kept wave loads on with the folder
+// TEMPLATE card: the eight templates on its title line (v725, UiSamplingTemplates.h), a switch a row (Input Source, Sampling Type, Trigger Mode, the OSC a kept wave loads on with the folder
 // it is kept in), and the knobs (Pre Gain, Trigger Level, Pre Trigger; v722); the PRE-EFFECT card (v724): its Type, the
 // limiter's Ratio and the type's knobs; the METRONOME card (v723): Metro Type, Count In, Beat, its unit and Level, on
 // the plugin's tempo (the cards' tables: UiSamplingCards.cpp).  All of it the processor's PluginSampling,
@@ -10,6 +10,7 @@
 #include "UiCard.h"
 #include "UiSamplingCards.h"
 #include "UiSamplingMeter.h"
+#include "UiSamplingTemplates.h"
 #include <array>
 #include <functional>
 #include <memory>
@@ -24,7 +25,9 @@ public:
     Ui::Segmented& choice(PluginSampling::Setting s) { return rowsOf(s).choice(s); }
     juce::Slider& dial(PluginSampling::Setting s) { return rowsOf(s).dial(s); }
     SamplingMeter& meter() { return meter_; }
+    SamplingTemplateBar& templates() { return *templates_; }
     juce::String said() const { return line_.getText(); }
+    bool warns() const { return refused_; }
     juce::String time() const { return time_.getText(); }
     juce::String folderShown() const { return folder_.getText(); }
     int osc() const { return osc_; }
@@ -43,10 +46,15 @@ private:
     juce::String says(PluginSampling::Phase now) const;
     VSynthEmuProcessor& processor_;
     int osc_ = 0;
-    juce::String refusal_;   // a folder that wouldn't do, until the next press
+    void note(const juce::String& line, bool refused);
+    // What came of a press, or why nothing did (a folder that wouldn't do), until the next one or the next phase
+    juce::String note_;
+    bool refused_ = false;
+    PluginSampling::Phase notedIn_ = PluginSampling::Phase::off;
     Card take_ { "TAKE" };
     std::array<std::unique_ptr<Card>, kSamplingCards> cards_;
     std::array<juce::TextButton*, kButtons> buttons_ {};
+    SamplingTemplateBar* templates_ = nullptr;   // the first card's
     juce::Label line_, time_, folder_;
     SamplingMeter meter_;
     std::array<SamplingRows*, kSamplingCards> rows_ {};   // the cards' bodies

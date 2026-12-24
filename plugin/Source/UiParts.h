@@ -223,6 +223,8 @@ namespace Ui {
             if (juce::isPositiveAndBelow(i, buttons_.size()))
                 buttons_[i]->setToggleState(true, juce::dontSendNotification);
         }
+        void setName(int i, const juce::String& name) { buttons_[i]->setButtonText(name); }
+        juce::Button& choice(int i) { return *buttons_[i]; }
         void resized() override {
             auto r = getLocalBounds();
             const int w = r.getWidth() / juce::jmax(1, buttons_.size());

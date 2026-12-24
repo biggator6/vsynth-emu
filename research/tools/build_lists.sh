@@ -35,6 +35,7 @@ VF=(XtFiles.cpp XtWaveFile.cpp $( [ -f XtDiskImage.cpp ] && echo XtDiskImage.cpp
     $( [ -f XtProjectImport.cpp ] && echo XtFwImport.cpp XtProjectImport.cpp XtProjectImportCheck.cpp )   # (v605)
     $( [ -f XtProjectClean.cpp ] && echo XtFwClean.cpp XtProjectClean.cpp XtProjectCleanCheck.cpp )   # (v606)
     $( [ -f XtFwSave.cpp ] && echo XtFwSave.cpp XtProjectCleanFilesCheck.cpp )   # the clean's files (v607)
+    $( [ -f XtFwTemplates.cpp ] && echo XtFwTemplates.cpp XtFwTemplatesCheck.cpp )   # the sampling templates (v725)
     $( [ -f XtFwLoad.cpp ] && echo XtFwLoad.cpp XtProjectLoadCheck.cpp XtProjectRenamed.cpp Vc2WaveBootKernel.cpp )
     $( [ -f XtProjectLoadCompare.cpp ] && echo XtProjectLoadCompare.cpp )
     $( [ -f XtProjectEdit.cpp ] && echo XtProjectEdit.cpp XtProjectEditPut.cpp XtProjectSave.cpp XtEditOracle.cpp \

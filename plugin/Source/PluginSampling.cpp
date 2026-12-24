@@ -6,68 +6,22 @@
 #include "PluginProject.h"
 #include "XtEncoded.h"
 #include "XtFwWaveFile.h"
-#include <cmath>
 
 namespace {
 const char* const kFolderKey = "samplingFolder";
 constexpr std::array<const char*, 2> kWaveNames { "Resample", "Input" };   // a kept wave's, after its number
-// The settings in Setting's order: each its key in settings.xml, its range and what it is before it is set
-struct SettingDef {
-    const char* key;
-    PluginSampling::Range range;
-};
-constexpr std::array<SettingDef, PluginSampling::kSettings> kSettingDefs { {
-    { "samplingType", { 0, 3, 0 } },
-    { "samplingPreGain", { -12, 36, 0 } },        // [FW] Pre Gain's descriptor (0x4fd)
-    { "samplingSource", { 0, 1, 0 } },
-    { "samplingTrigger", { 0, 3, 0 } },
-    { "samplingLevel", { 0, 127, 63 } },          // [MAN] -12 dB, the first template's (p. 104)
-    { "samplingPreTrigger", { 0, 100, 0 } },      // [MAN] 0 to 1000 ms (p. 110)
-    // [FW] the ranges, 0x4fe to 0x509's descriptors; [MAN] p. 104: first the values of the templates Comp and Limiter,
-    // as the others' leave each doing nothing.  OFF, as the first template
-    { "samplingPreEffect", { 0, 3, 0 } },
-    { "samplingCompSustain", { 0, 127, 64 } },
-    { "samplingCompAttack", { 0, 127, 12 } },
-    { "samplingCompTone", { -50, 50, 0 } },
-    { "samplingCompLevel", { 0, 24, 0 } },
-    { "samplingLimitRatio", { 0, 3, 2 } },
-    { "samplingLimitThreshold", { -60, 0, -36 } },
-    { "samplingLimitRelease", { 0, 127, 80 } },
-    { "samplingLimitTone", { -50, 50, 0 } },
-    { "samplingLimitLevel", { 0, 24, 0 } },
-    { "samplingNoiseThreshold", { -60, 0, -60 } },
-    { "samplingNoiseRelease", { 0, 127, 0 } },
-    { "samplingMetronome", { 0, 2, 0 } },         // OFF, the plugin's own (d-44): the XT's templates have REC
-    { "samplingClickLevel", { 0, 127, 100 } },
-    { "samplingCountIn", { 0, 2, 1 } },           // [MAN] 1MES, the first template's (p. 104)
-    { "samplingBeats", { 1, 31, 4 } },            // [MAN] p. 111
-    { "samplingBeatUnit", { 0, 4, 1 } },
-} };
 constexpr uint8_t kSequencerStart = 0xfa, kSequencerStop = 0xfc;   // MIDI's
-
-float timesOf(int dB) {
-    return std::pow(10.0f, static_cast<float>(dB) / 20.0f);
-}
 }
 
-PluginSampling::PluginSampling(VSynthEmuProcessor& p, XtSampling& sampler) : processor_(p), sampler_(sampler) {
-    const auto settings = appSettings();
-    for (size_t s = 0; s < kSettings; ++s) {
-        const Range& r = kSettingDefs[s].range;
-        settings_[s] = juce::jlimit(r.least, r.most, settings->getIntValue(kSettingDefs[s].key, r.first));
-    }
-    sampler_.setGain(timesOf(get(kPreGain)));
-    sampler_.setClickLevel(get(kClickLevel));
-    const juce::String path = settings->getValue(kFolderKey);
+PluginSampling::PluginSampling(VSynthEmuProcessor& p, XtSampling& sampler)
+    : processor_(p), sampler_(sampler), templates_(firstTemplate()) {
+    setAll();
+    const juce::String path = appSettings()->getValue(kFolderKey);
     if (path.isNotEmpty()) folder_ = juce::File(path);
 }
 
 PluginSampling::~PluginSampling() {
     cancelPendingUpdate();
-}
-
-const PluginSampling::Range& PluginSampling::range(Setting s) {
-    return kSettingDefs[s].range;
 }
 
 // ── The message thread ───────────────────────────────────────────────────────
@@ -90,6 +44,7 @@ PluginSampling::Phase PluginSampling::phase() {
 
 void PluginSampling::arm() {
     if (keeping_.load()) return;
+    readTemplates();
     XtSampler::Setup setup;
     setup.type = get(kType);
     setup.trigger = static_cast<XtSampler::Trigger>(get(kTrigger));
@@ -133,25 +88,6 @@ void PluginSampling::cancel() {
 bool PluginSampling::started() {
     const Phase now = phase();
     return now >= Phase::waiting && now <= Phase::recording;
-}
-
-void PluginSampling::set(Setting s, int value) {
-    const SettingDef& def = kSettingDefs[s];
-    const int to = juce::jlimit(def.range.least, def.range.most, value);
-    if (to == settings_[s] || started()) return;
-    settings_[s] = to;
-    keepSetting(def.key, juce::String(to));
-    if (s == kPreGain) sampler_.setGain(timesOf(to));
-    if (s == kPreGain || (s >= kPreEffect && s < kMetronome)) {
-        if (wanted().on) want(true);
-        return;
-    }
-    if (s == kClickLevel) {
-        sampler_.setClickLevel(to);
-        return;
-    }
-    const Phase now = phase();
-    if (now == Phase::arming || now == Phase::ready) arm();   // the set-up again, as the XT's screen runs it
 }
 
 double PluginSampling::seconds() {

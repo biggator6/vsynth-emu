@@ -27,11 +27,6 @@ juce::String replaceQuestion(const std::vector<int>& over) {
     return "Replace the " + juce::String(static_cast<int>(over.size())) + " files at " + numbersText(over) + "?";
 }
 
-void askByAlert(const juce::String& question, const juce::String& yes, std::function<void(bool)> answer) {
-    const auto options = juce::MessageBoxOptions::makeOptionsOkCancel(juce::MessageBoxIconType::QuestionIcon, yes,
-                                                                      question, yes, "Cancel");
-    juce::AlertWindow::showAsync(options, [reply = std::move(answer)](int result) { reply(result == 1); });
-}
 
 void showByPopup(const juce::PopupMenu& menu, juce::Component& target, std::function<void(int)> chosen) {
     juce::PopupMenu shown = menu;
@@ -40,7 +35,7 @@ void showByPopup(const juce::PopupMenu& menu, juce::Component& target, std::func
 } // namespace
 
 void LibraryPane::wireEdits() {
-    ask = askByAlert;
+    ask = Ui::askByAlert;
     showMenu = showByPopup;
     for (auto& c : columns_) {
         LibraryColumn& made = *c;

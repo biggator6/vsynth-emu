@@ -1560,6 +1560,55 @@ A first run in this session's worktree is not the record: the worktree had no `a
 the sections and plugintests that read the projects' waves, and winincludes.py, could not run there. verify.sh --full
 runs in the main checkout, which has both.
 
+### The sampler's templates (2026-12-24, v725) {#sampler-templates}
+
+**The ask.** "Start v725": research/VSYNTH_FEATURES_PLAN.md's step 1, item 5, its last.
+
+**In the image.** A template is 22 bytes, bit-packed by the descriptors at `0x897a167c` (12 bytes an ID): a name of eight
+characters (IDs `0x4f0` to `0x4f7`) and the SAMPLING screen's settings (`0x4f8` to `0x511`): Sampling Type, Input Source
+(ANALOG, OPTICAL, COAXIAL, RESAMPL), Trigger Mode, Trigger Level, Pre Trigger, Pre Gain, the pre-effect's twelve
+({#sampler-pre-effects}), Metro Type, its Level, Count In, Clock Source, the beat's two, and a flag for USB (`0x510`).
+`0x894823e0` (record, which) clears a record, sets every ID's default and, for 0 to 7, the factory's name and values from
+the table at `0x897a1408`: Mic, Line, Coaxial, Resampl, Comp, Limiter, MIDI, USB (XT), as the manual prints them (pp.
+104–105). All eight have the metronome on REC; Resampl waits for a NOTE. The eight are the XT's system's, not a patch's,
+at `0x89979e80`, and an edit on the screen is an edit of the one chosen (parameter `0x34`).
+
+**The file**, a project's `V-Synth Template.s00`, 224 bytes: "SVD1" with its `0x001e`, "SLTa" "KATE" and where the
+records are and how long, how many (8) and how long each (22), then the eight. The reader is `0x89492190`, the writer
+`0x89492560`. The reader answers a file cut short as read, with what it lacks left as it was in memory.
+
+**Trigger Level's text.** The screen has its own list of 128 texts (`0x89850b9c`): 64 is "-12.0", 32 "-24.0", 0 "-oo".
+The threshold used is the next word up in its table, −11.75 dB for 64 ({#sampler-triggers}). v722 took the knob's text from
+the threshold, so it said −12 dB at 63; it now shows the XT's text. The mark on the bars stays at the threshold used.
+
+**In the port** nothing is written by hand: `XtFwTemplates` runs those routines in the interpreter, each value through
+rom.2's getter and setter (`0x89484310`, `0x89484330`). It refuses a file cut short itself.
+
+**In the plugin** (`PluginSamplingTemplates`). The page's settings are the chosen template's. All eight are kept whole in
+settings.xml, for every project, with what the plugin has no use for (Clock Source, USB, OPTICAL and COAXIAL, which it
+shows as INPUT), so a file goes out with it as it came. They are read from the image once, the first time there is one.
+The plugin's factory eight have the metronome OFF (d-47), and the one chosen at first is Resampl (d-48). A take armed and
+not started is armed again by the template chosen. Load and Save are a project's file, asked for: opening a patch or a
+project changes no template. The factory project isn't written, nor a folder with no Patch or Wave.
+
+**On the page** they are the second card's title line: eight names, Name…, Load…, Save…, Factory ({#sampling-page} in
+UI_DESIGN.md). A question first wherever eight would be replaced.
+
+**Checks.** `xt_files`' "sampling templates": the factory's eight are those of the disk image's Internal.prj, which Roland
+made; each project's file read and written again is its own bytes (2 files); 320 drawn over every range, read back by the
+file's own bits and by rom.2's reader, 0 different; 8 damaged files refused. `VSynthEmuSamplingTest` 672/672: the manual's
+values, each template's own settings and name in a new processor, a project's file both ways, each refusal changing
+nothing, a take made again by the one chosen. `VSynthEmuEditorTest`
+10053/10053: the names, the editor over one, each question and its no, what is said, and every row and knob following the
+template chosen, which found the knobs staying at the last one's values (`SamplingRows::show`, fixed before the commit).
+
+**Plants**, all caught: `mutate_files.py` 12, `mutate_sampler.py` 30, `mutate_panel.py` 129. Two
+of the last were missed at first, by checks since tightened (all eight stand-ins set, where seven kept are none; the
+names and the buttons each looked at while a take is under way), and caught when run again. verify.sh, winiter.py and
+winincludes.py clean.
+
+**Not checked.** A file of the plugin's loaded by an XT.
+
 ### The sampler's pre-effects (2026-12-23, v724) {#sampler-pre-effects}
 
 **The ask.** "Start v724": research/VSYNTH_FEATURES_PLAN.md's step 1, item 4, on {#sampler}'s routing.
@@ -1665,7 +1714,8 @@ through `0x894a7e20` (`XtSampler::message`): waiting, NOTE's is a note-on of any
 (0xfa); recording on MIDI's trigger, a stop (0xfc) is STOP; a continue is nothing. LEVEL's is in the audio block, a peak at
 or over the threshold. The threshold is the 128 words at `0x897a7fe0` read from the end by Trigger Level
 (`XtSamplerLevels`): 127 is 0 dB, 63 is -12 dB, 31 is -24 dB, by steps of 1/8 dB at the top and 3/4 at the bottom, 0 the
-manual's minus infinity (-64 dB in the table).
+manual's minus infinity (-64 dB in the table). The knob's text was these until v725; the XT's screen shows texts of its
+own, a step under ({#sampler-templates}).
 
 **In the plugin.** NOTE's note is any that reaches the synth, the editor's keys too. MIDI's start is the host's transport
 beginning to move, or a MIDI start (d-35), and its stop ends the take; a transport already moving when Start is pressed is

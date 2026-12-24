@@ -5,8 +5,8 @@
 //   one-pole), from the take's first frame, to two 16-bit steps;
 // - the outs are to the bit a processor's that isn't recording, and no block allocates.
 // The same of the plugin's input as the source (v722), a level for a level, with the note playing beside it.
-// The rest is SamplingKeepTest.cpp's, SamplingTriggerTest.cpp's, SamplingMetronomeTest.cpp's and
-// SamplingPreEffectTest.cpp's.  Exit 0 if every check holds.
+// The rest is SamplingTemplateTest.cpp's, SamplingKeepTest.cpp's, SamplingTriggerTest.cpp's,
+// SamplingMetronomeTest.cpp's and SamplingPreEffectTest.cpp's.  Exit 0 if every check holds.
 #include "SamplingRig.h"
 #include "TestMain.h"
 #include <algorithm>
@@ -172,7 +172,9 @@ void records(TestChecks& check, const juce::File& rom, const juce::File& work, c
 int run(const juce::File& rom, const juce::File& work) {
     TestChecks check { "sampling" };
     check(Allocations::watchHeap(), "the allocator's calls can't be counted");
-    samplingKeeps(check, rom, work);   // first: it starts with no folder chosen
+    samplingTemplates(check, rom, work);   // first: it starts with nothing kept, and no ROM
+    samplingKeeps(check, rom, work);       // and it with no folder chosen
+    samplingTemplateTakes(check, rom, work);
     samplingEnds(check, rom);
     samplingTriggers(check, rom, work);
     samplingClicks(check, rom, work);

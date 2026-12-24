@@ -106,7 +106,7 @@ void SamplingPage::makeButtons() {
     for (size_t b = 0; b < kButtons; ++b) {
         auto made = std::make_unique<juce::TextButton>(kButtonDefs[b].name);
         made->onClick = [this, act = kButtonDefs[b].act] {
-            refusal_.clear();
+            note({}, false);
             if (act) act(processor_.sampling());
             else keep();
             refresh();
@@ -129,6 +129,12 @@ void SamplingPage::makeCards() {
     auto osc = SamplingRows::switchOf({ "OSC 1", "OSC 2" }, group, [this](int to) { osc_ = to; });
     auto keeps = std::make_unique<KeepRow>(std::move(osc), folder_, choose_);
     rowsOf(PluginSampling::kSource).addRow("Load on", std::move(keeps), kKeepW);
+    const auto said = [this](const juce::String& line, bool refused) {
+        note(line, refused);
+        refresh();
+    };
+    templates_ = &cards_.front()->toTitle(std::make_unique<SamplingTemplateBar>(processor_, group + 1, said),
+                                          SamplingTemplateBar::width());
     Look::setTextLook(folder_, Look::sans(11.0f), Look::text, juce::Justification::centredLeft);
     choose_.onClick = [this] { chooseFolder(false); };
 }
@@ -137,6 +143,12 @@ void SamplingPage::makeCards() {
 SamplingRows& SamplingPage::rowsOf(PluginSampling::Setting s) {
     const auto after = std::ranges::upper_bound(samplingCards(), s, {}, &SamplingCard::first);
     return *rows_[static_cast<size_t>(after - samplingCards().begin()) - 1];
+}
+
+void SamplingPage::note(const juce::String& line, bool refused) {
+    note_ = line;
+    refused_ = refused;
+    notedIn_ = processor_.sampling().phase();
 }
 
 void SamplingPage::keep() {
@@ -157,13 +169,13 @@ void SamplingPage::folderChosen(const juce::File& f, bool thenKeep) {
     if (f == juce::File()) return;   // the picker closed with none
     PluginSampling& s = processor_.sampling();
     const bool taken = s.setFolder(f);
-    refusal_ = taken ? juce::String() : f.getFileName() + " can't be written in";
+    note(taken ? juce::String() : f.getFileName() + " can't be written in", !taken);
     if (taken && thenKeep) s.keep(osc_);
     refresh();
 }
 
 juce::String SamplingPage::says(Phase now) const {
-    if (refusal_.isNotEmpty()) return refusal_;
+    if (note_.isNotEmpty()) return note_;
     if (!processor_.hasRom()) return "Sampling needs the V-Synth XT's firmware (ROM...)";
     const PluginSampling& s = processor_.sampling();
     const int source = s.get(PluginSampling::kSource);
@@ -179,10 +191,11 @@ void SamplingPage::refresh() {
     PluginSampling& s = processor_.sampling();
     const Phase now = s.phase();
     const bool rom = processor_.hasRom();
+    if (now != notedIn_) note({}, false);
     for (size_t b = 0; b < kButtons; ++b) buttons_[b]->setEnabled(rom && (kButtonDefs[b].phases & in(now)) != 0);
     buttons_[kArm]->setButtonText(now == Phase::done ? "Retry" : "Arm");
     buttons_[kPreview]->setToggleState(s.playing(), juce::dontSendNotification);
-    Look::showText(line_, says(now), refusal_.isNotEmpty() || !rom ? Look::warning : Look::label);
+    Look::showText(line_, says(now), refused_ || !rom ? Look::warning : Look::label);
     const juce::String most = timeText(PluginSampling::mostSeconds()).upToLastOccurrenceOf(".", false, false);
     time_.setText(timeText(s.seconds()) + " of " + most, juce::dontSendNotification);
     const bool listens = (in(Phase::arming, Phase::ready, Phase::waiting, Phase::counting, Phase::recording) & in(now)) != 0;
@@ -197,6 +210,7 @@ void SamplingPage::refresh() {
 void SamplingPage::showSettings(bool rests) {
     PluginSampling& s = processor_.sampling();
     const bool known = s.readLevels();
+    templates_->show(rests);
     for (SamplingRows* rows : rows_) rows->show(rests);
     const bool byLevel = s.get(PluginSampling::kTrigger) == static_cast<int>(XtSampler::Trigger::level);
     meter_.mark(byLevel && known ? std::optional(s.decibels(s.get(PluginSampling::kLevel))) : std::nullopt);

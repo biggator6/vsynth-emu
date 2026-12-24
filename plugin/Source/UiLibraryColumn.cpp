@@ -24,18 +24,9 @@ LibraryColumn::LibraryColumn(XtEditKind kind) : kind_(kind) {
     list_.setOutlineThickness(0);
     list_.setTitle(juce::String(xtEditColumn(kind).folder).toLowerCase() + " column");
     addAndMakeVisible(list_);
-    renamer_.setFont(Look::sans(11.0f));
-    renamer_.setColour(juce::TextEditor::backgroundColourId, Look::field);
-    renamer_.setColour(juce::TextEditor::textColourId, Look::text);
-    renamer_.setColour(juce::TextEditor::focusedOutlineColourId, Look::accent);
-    renamer_.onReturnKey = [this] {
-        const int number = renaming_;
-        const juce::String name = renamer_.getText();
-        endRename();
-        if (onRename && number > 0) onRename(number, name);
+    renamer_.onName = [this](const juce::String& name) {
+        if (onRename) onRename(renaming_, name);
     };
-    renamer_.onEscapeKey = [this] { endRename(); };
-    renamer_.onFocusLost = [this] { endRename(); };
     addChildComponent(renamer_);
 }
 
@@ -45,7 +36,7 @@ LibraryColumn::~LibraryColumn() {
 
 void LibraryColumn::show(const LibraryProject* project) {
     project_ = project;
-    endRename();
+    renamer_.setVisible(false);
     hover_.reset();
     lit_.clear();
     clearSelection();

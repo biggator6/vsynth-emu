@@ -55,7 +55,7 @@ that points at one: a place to start reading, not a routine read.
    its own, as step 5's Real Rec uses it.
 4. **The pre-effects.** Done, v724 (HARDWARE_FIRMWARE.md {#sampler-pre-effects}). The driver's loading of the programs, then the chip on them, held to the driver in the harness as the
    other effects are. There is no recording of the XT's pre-effects to hold the chip's result to.
-5. **The templates and the page.** Eight templates with rom.2's defaults, read from and saved to a project's
+5. **The templates and the page.** Done, v725 (HARDWARE_FIRMWARE.md {#sampler-templates}). Eight templates with rom.2's defaults, read from and saved to a project's
    `V-Synth Template.s00` by rom.2's own routines; the SAMPLING page's General, Pre-Effect and Metronome cards.
 
 Done when the user resamples a patch with its effects in Reaper, plays the result on an OSC, and reopens the session
@@ -238,6 +238,10 @@ All decided by the user, 2026-12-23. Each says what was taken, then what wasn't.
   plugin sends the one it shows. Not taken: the XT's fault.
 - **d-46, the pre-effects with Effects off.** Taken while v724 was built, not asked. The sampler runs a chip of its own for
   them, about an eighth of a core while the sampler is armed or records. Not taken: the card at rest with Effects off.
+- **d-47, the factory templates' metronome.** Taken while v725 was built, not asked. OFF in the plugin's eight, by d-44; the
+  XT's have REC. A project's file is taken as it is. Not taken: the XT's, a click with the first take.
+- **d-48, the template chosen at first.** Taken while v725 was built, not asked. Resampl, as an instrument seldom has an
+  input; the XT's is the first, Mic. Not taken: the XT's.
 
 ## Risks {#feat-risks}
 

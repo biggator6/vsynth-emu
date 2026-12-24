@@ -762,6 +762,12 @@ xt_cosm's check out of XtCosm.cpp v675 (2026-12-07, on claude/v665-cleanup; the 
   (1196 planted, 0 missed, 0 errors) and vc2-mode fast-forwarded to v674 (09a5f34), the tree verify.sh passed at
   v674. The kit's hooks patched on the way, on the user's word: KWB-169 (lesson-checks, a moved line hit twice) and
   KWB-170 (code-shape, template-law, once-only: moved code cut into parts stands), workflow-bugs.md.
+The sampler's templates v725 (2026-12-24, branch claude/sampling after v724; the user's "Start v725";
+  HARDWARE_FIRMWARE.md {#sampler-templates}): the XT's eight sampling templates on the SAMPLING page, by rom.2's own
+  routines: chosen, edited, named, put back to the factory's, and read from and saved to a project's V-Synth
+  Template.s00. The metronome is OFF in the plugin's factory ones (d-47) and Resampl is chosen at first (d-48), so Start
+  now waits for a note until another is chosen. Trigger Level shows the XT's own text. The settings the page kept before
+  v725 aren't carried over. Not pushed.
 The sampler's pre-effects v724 (2026-12-23, branch claude/sampling after v723; the user's "Start v724";
   HARDWARE_FIRMWARE.md {#sampler-pre-effects}): the XT's compressor, limiter and noise suppressor on what the SAMPLING
   page records, run by rom.2's own driver on the effect chip, with Effects on or off. OFF until chosen. The limiter
