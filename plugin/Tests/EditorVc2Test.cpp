@@ -53,6 +53,34 @@ Owner vc2Owner(Kind kind, int index, int zone, const std::set<juce::String>& set
     return { {}, 2, index, instance };
 }
 
+// v804: Save…'s menu's own rows, through the box on the factory project: Compare plays another patch and the box says so,
+// what's saved meanwhile is the edit under its own name, and it's back once saved
+void boxCompares(SynthEditor& ed, VSynthEmuProcessor& p, TestChecks& check) {
+    PatchBox* box = LayoutCheck::allOf<PatchBox>(ed.drawing()).front();
+    const std::vector<SaveChoice> rows = box->saving().more;
+    if (rows.size() != 3 || rows[0].under.empty()) return check(false, "the VC-2's menu should have its three rows");
+    const std::vector<uint8_t> edit = p.vc2Play().current();
+    const juce::String name = p.vc2PatchName();
+    const auto says = [box] {
+        const auto labels = LayoutCheck::allOf<juce::Label>(*box);
+        return std::ranges::any_of(labels, [](juce::Label* x) { return x->getText().startsWith("comparing"); });
+    };
+    rows[0].under.back().act();
+    check(says() && p.vc2Play().current() != edit, "Compare should play the patch chosen, and the box say so");
+    const PatchSaving s = box->saving();
+    check(s.name == name && s.more.size() == 4, "while it compares the edit is what's saved, and there's a way back");
+    const juce::TemporaryFile saved(".p02");
+    std::string why;
+    const bool wrote = s.save(s.name, saved.getFile(), &why);
+    check(wrote && p.vc2Play().current() == edit, "saving should save the edit and play it: " + why);
+    box->refresh();
+    check(!says() && p.vc2PatchName() == name, "and the box should be back on it");
+    rows[0].under.back().act();
+    p.applyVc2Patch("From a host", edit);
+    box->refresh();
+    check(!says() && box->saving().more.size() == 3, "a patch a host puts over the one compared should end Compare");
+}
+
 // Every one of a page's controls of a run of IDs, an instance `stride` apart (a Matrix Control's, a zone's split)
 Owner runOwner(int first, int last, int stride, int index, int count) {
     const auto instance = [first, last, stride](const juce::String& id) {
@@ -220,5 +248,6 @@ void vc2Checks(LayoutCheck& l, SynthEditor& ed, VSynthEmuProcessor& p, TestCheck
     for (PatchBox* box : LayoutCheck::allOf<PatchBox>(ed.drawing())) box->refresh();
     check(seen(l.firstOf<juce::Label>([](juce::Label& x) { return x.getText() == "Named here"; }), ed),
           "the patch box should show a saved patch's name");
+    boxCompares(ed, p, check);   // v804
     vc2CosmCurveChecks(ed, p, check);   // v692
 }

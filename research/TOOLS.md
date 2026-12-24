@@ -307,6 +307,9 @@ runners (`mutate_panel.py` by name, `mutate_files.py`, `mutate_fx.py`, `mutate_a
   v801): `mutate_vc2.py --patch` with the 6 `types-` and 2 `put-` names, `mutate_panel.py` with the `vc2play-types-` and
   `editor-vc2-types-` names. If `FxParamList.*` changed, both pages' list: `mutate_panel.py` with the `panel-` and `box-`
   names, `editor-fx-names` and `editor-fxlist-columns`.
+- If the VC-2's Compare, Delete or controller copy (`PluginVc2Manage.*`, `UiVc2Manage.*`, `Vc2ControllerCopy.*`) changed
+  (v804): xt_vc2patch, VSynthEmuArpPluginTest and VSynthEmuEditorTest, and the `ctlcopy-*`, `vc2man-*` and
+  `editor-vc2-compare-*` plants.
 - If a VC-2 project's save (`PluginVc2Project.*`) or `startProject` changed: VSynthEmuArpPluginTest and VSynthEmuProjectTest
   (v803), and the `vc2proj-*` and `projsave-*` plants.
 - If a VC-2 patch's save (`PluginVc2Save.*`) or a COSM's types (`vc2CosmType*`, `putCosmType`, `vc2PatchValue`) changed

@@ -762,6 +762,14 @@ xt_cosm's check out of XtCosm.cpp v675 (2026-12-07, on claude/v665-cleanup; the 
   (1196 planted, 0 missed, 0 errors) and vc2-mode fast-forwarded to v674 (09a5f34), the tree verify.sh passed at
   v674. The kit's hooks patched on the way, on the user's word: KWB-169 (lesson-checks, a moved line hit twice) and
   KWB-170 (code-shape, template-law, once-only: moved code cut into parts stands), workflow-bugs.md.
+The VC-2's Compare, Delete and Copy Controller Settings v804
+  Three rows on the VC-2 effect's Save... menu.  Compare plays any patch of the project as its file has it, and goes
+  back to the edit.  Copy Controller Settings writes this patch's Matrix Control sources and sensitivities into a range
+  of the project's patches, by rom.4's own routine; their destinations stay.  Delete moves the patch's file to the
+  Trash.  The last two ask first, and leave the factory project alone.  HARDWARE_FIRMWARE.md {#vc2-patch-manage}.
+  xt_vc2patch's 1536 copies 0 different; vc2patch 316/316, the editor 21575/21575; 59 plants, all caught; verify.sh clean.
+  Not tried in a host or on an XT.  Not pushed.
+
 A VC-2 project saved v803
   The VC-2 effect's Save... has Save Project As...: a new NAME.vc2 folder with the browsed patch's project's patches,
   its links to preset waves and its three system files, and the patch playing in its slot.  A patch from no project takes

@@ -11,11 +11,16 @@
 #include "PluginMode.h"
 #include "PluginProcessor.h"
 #include "PluginProject.h"
+#include "PluginVc2Manage.h"
+#include "UiPatchSave.h"
 #include <memory>
 
 class PatchBox : public juce::Component {
 public:
     explicit PatchBox(VSynthEmuProcessor& p);
+    ~PatchBox() override;   // v804: a Compare under way ends, the edit back
+    // What Save…'s menu offers, for the patch as it is now (v804: apart from the menu, a test's way in)
+    PatchSaving saving();
     void setMode(PluginMode mode);
     // The name, the note, the project and the arrows as they are now (the header's refresh, the editor's timer)
     void refresh();
@@ -37,6 +42,8 @@ private:
     juce::File browsed_;              // the patch the session says was browsed, as last followed
     int saves_ = 0;                   // the LIBRARY page's Saves, as last followed (v613: its project listed again)
     ProjectPatches project_;          // and its project
+    Vc2Compare compare_;              // v804: the VC-2's Compare
+    void managed();                   // v804: what plays or the project's files changed from the menu
     void followBrowsed();
     void load(const juce::File& patch);
     void step(int by);

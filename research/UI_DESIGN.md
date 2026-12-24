@@ -43,7 +43,9 @@ and (v602, the user's choice: Save and Save As) Save…, a menu of Save over the
 As…, a file to choose with the project's next free slot offered and the patch named after it (`UiPatchSave`); the
 file saved becomes the patch browsed; and (v603) Save Project As…, a new project's folder to name, the project
 copied with the patch in its slot and its outside waves added, what it wrote said after, with the plain WAVs the XT
-must import. The VC-2's has Save and Save As from v802 and Save Project As from v803. And (v473, the user's
+must import. The VC-2's has Save and Save As from v802 and Save Project As from v803, and under a line in that menu (v804) Compare
+with, a list of the project's patches with the one heard ticked, Copy Controller Settings... and Delete; while it compares the
+line under the name says so and the menu's first row goes back to the edit. And (v473, the user's
 "need a patch init") INIT, left of Browse…, 44 wide: a menu under the XT's own words, INITIALIZE PATCH, whose one
 item, Execute, runs the V-Synth's PATCH Init (rom.2's init, "INIT PATCH"); the patch played changes, the patch
 browsed and its project stay, as on the XT. The VC-2 mode has none (v474, the user's "vc-2 mode doesn't need an

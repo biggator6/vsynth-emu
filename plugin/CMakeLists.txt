@@ -241,6 +241,8 @@ target_sources(VSynthEmu PRIVATE
     Source/PluginVc2Edits.cpp
     Source/PluginVc2Save.cpp
     Source/PluginVc2Project.cpp
+    Source/PluginVc2Manage.cpp
+    Source/UiVc2Manage.cpp
     Source/PluginVc2Fx.cpp
     Source/PluginRender.cpp
     Source/XtHostInput.cpp

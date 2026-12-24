@@ -10,5 +10,6 @@ struct DiskPatch;
 int vc2PatchPluginTest(const juce::File& rom, const juce::File& work);
 // v802: a VC-2 patch's save, on the disk image's `patches` (Vc2PatchSaveTest.cpp)
 void vc2ProjectSaveChecks(TestChecks& check, const juce::File& rom, const juce::File& work);   // v803
+void vc2ManageChecks(TestChecks& check, const juce::File& rom, const juce::File& work);        // v804
 void vc2CosmTypeChecks(TestChecks& check, const std::vector<DiskPatch>& patches, const juce::File& work);
 void vc2PatchSaveChecks(TestChecks& check, const std::vector<DiskPatch>& patches, const juce::File& work);

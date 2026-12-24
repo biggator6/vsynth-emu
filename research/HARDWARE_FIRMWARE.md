@@ -1560,6 +1560,32 @@ A first run in this session's worktree is not the record: the worktree had no `a
 the sections and plugintests that read the projects' waves, and winincludes.py, could not run there. verify.sh --full
 runs in the main checkout, which has both.
 
+### The VC-2's Compare, Delete and Patch Controller Copy (2026-12-23, v804) {#vc2-patch-manage}
+
+The last part of the plan's step 3 (VC2_FEATURES_PLAN.md {#vc2-feat-patches}); the manual's pp. 22-23.
+
+**The copy, as rom.4 does it.** The window's routine is `0x8944faa0(page, event)`, in the page's table at `0x898d9750`; event 16
+is its Execute (15 only calls `0x8940c280`: its Cancel, by the buttons' order, not read further). When the window opens (`0x8944f060`) the page takes the Patch Category (ID 0x12c) at +0x14.
+- Execute reads the window's cells by `0x8940f1c0(ID, zone, line)`: 0x13ff is FROM, 0x1400 TO, and of each of the eight
+  Matrix Controls (0x16a + 5k: Source, Dest 1, Sens 1, Dest 2, Sens 2) the Source, Sens 1 and Sens 2.
+- **The destinations aren't copied.** The manual says "the controller settings shown in the Source field".
+- Which controls go is by the source's category (the table at `0x8944fbfc`): 0-6 the first four, 7-9 all eight, 10 and 11 (the
+  Processors) the second and fourth. The category of the patch copied to isn't asked.
+- Each patch FROM to TO whose state byte (`0x893272e0`) isn't 2 is opened (`0x8931ac90`), written by `0x893210d0` and marked to be
+  saved (`0x8931ac40`). State 2 is a slot holding the init patch: the manual's "INITPATCH", in the plugin a slot with no file.
+
+**The plugin's.** `vc2ControllerCopy` (Vc2ControllerCopy.cpp) runs Execute itself in the interpreter on a bank of the patches
+copied to. `copyVc2Controllers` reads and makes every file before it writes one. `Vc2Compare` plays any patch of the project with
+the edit kept aside; a save made meanwhile saves the edit, as PATCH Write does. `deleteVc2Patch` moves the file to the Trash.
+- Choices of the plugin's own: the copy and Delete ask first, and neither touches the plugin's own factory project (the manual:
+  "You can't delete preset patches"). The XT's Delete picks from a list; here it's the patch browsed.
+- A session saved by the host while Compare is on holds the patch compared, not the edit.
+- **Not verified:** a file going to the Trash and the two windows, which no test opens; a host; a real XT.
+
+**Checks.** xt_vc2patch's "controller copy" line: from a source of each of the 12 categories, its controls drawn, to the image's 128
+patches, each whole store against the rule above: 1536, 0 different. VSynthEmuArpPluginTest's VC-2 patch part 316 of 316, the
+editor 21575 of 21575. Plants `ctlcopy-*` in vc2patch_muts.txt, `vc2man-*` and `editor-vc2-compare-*` in panel_muts.txt.
+
 ### A VC-2 project saved (2026-12-23, v803) {#vc2-project-save}
 
 The second part of the plan's step 3 (VC2_FEATURES_PLAN.md {#vc2-feat-patches}). The patch box's Save... in the VC-2 effect

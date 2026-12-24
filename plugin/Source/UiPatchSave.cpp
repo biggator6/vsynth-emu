@@ -71,12 +71,21 @@ void saveProjectAs(const PatchSaving& s, std::unique_ptr<juce::FileChooser>& cho
     });
 }
 
-// One item of the menu: what it says, whether it can be chosen, and what it does
-struct SaveChoice {
-    juce::String label;
-    bool enabled = true;
-    std::function<void()> act;
-};
+using Acts = std::vector<std::function<void()>>;
+
+// `choices` onto `menu`, each item's number its act's place in `acts`, from 1
+void addChoices(juce::PopupMenu& menu, const std::vector<SaveChoice>& choices, Acts& acts) {
+    for (const SaveChoice& c : choices) {
+        if (c.under.empty()) {
+            acts.push_back(c.act);
+            menu.addItem(static_cast<int>(acts.size()), c.label, c.enabled && c.act, c.ticked);
+            continue;
+        }
+        juce::PopupMenu under;
+        addChoices(under, c.under, acts);
+        menu.addSubMenu(c.label, under, c.enabled, nullptr, c.ticked);
+    }
+}
 } // namespace
 
 void showPatchSaveMenu(juce::Component& target, const PatchSaving& s, std::unique_ptr<juce::FileChooser>& chooser) {
@@ -88,9 +97,13 @@ void showPatchSaveMenu(juce::Component& target, const PatchSaving& s, std::uniqu
     };
     if (s.saveProject) choices.push_back({ "Save Project As...", true, [s, &chooser] { saveProjectAs(s, chooser); } });
     juce::PopupMenu menu;
-    for (size_t i = 0; i < choices.size(); ++i)
-        menu.addItem(static_cast<int>(i) + 1, choices[i].label, choices[i].enabled);
-    menu.showMenuAsync(juce::PopupMenu::Options().withTargetComponent(&target), [choices](int item) {
-        if (item > 0 && static_cast<size_t>(item) <= choices.size()) choices[static_cast<size_t>(item) - 1].act();
+    Acts acts;
+    addChoices(menu, choices, acts);
+    if (!s.more.empty()) menu.addSeparator();
+    addChoices(menu, s.more, acts);
+    const juce::Component::SafePointer<juce::Component> shown(&target);
+    menu.showMenuAsync(juce::PopupMenu::Options().withTargetComponent(&target), [acts, shown](int item) {
+        const auto at = static_cast<size_t>(item) - 1;   // 0, the menu let go, is past every act
+        if (shown != nullptr && at < acts.size()) acts[at]();
     });
 }

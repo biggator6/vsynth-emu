@@ -9,6 +9,7 @@
 #include "UiLook.h"
 #include "UiParts.h"
 #include "UiPatchSave.h"
+#include "UiVc2Manage.h"
 #include <array>
 
 namespace {
@@ -33,14 +34,17 @@ struct PatchKind {
     bool (*save)(VSynthEmuProcessor&, const juce::String&, const juce::File&, std::string*);
     bool (*saveProject)(VSynthEmuProcessor&, const juce::File&, const juce::File&, ProjectSaved&, std::string*);
     bool (*init)(VSynthEmuProcessor&, std::string*);
+    std::vector<SaveChoice> (*more)(const Vc2Managed&);   // v804: the menu's own rows, the VC-2's alone
 };
 
 // In PluginMode's order
 constexpr std::array<PatchKind, 2> kPatchKinds { {
     { "Load a V-Synth patch, or a project's folder", [](const VSynthEmuProcessor& p) { return p.getPatchName(); },
-      [](const VSynthEmuProcessor& p) { return p.getPatchNote(); }, savePatchInProject, saveProject, initPatch },
+      [](const VSynthEmuProcessor& p) { return p.getPatchNote(); }, savePatchInProject, saveProject, initPatch,
+      nullptr },
     { "Load a VC-2 patch, or a project's folder", [](const VSynthEmuProcessor& p) { return p.vc2PatchName(); },
-      [](const VSynthEmuProcessor&) { return juce::String(); }, saveVc2Patch, saveVc2Project, nullptr },
+      [](const VSynthEmuProcessor&) { return juce::String(); }, saveVc2Patch, saveVc2Project, nullptr,
+      vc2ManageRows },
 } };
 
 const PatchKind& patchKindOf(PluginMode mode) { return kPatchKinds[static_cast<size_t>(mode)]; }
@@ -104,14 +108,28 @@ void PatchBox::initialize() {
 // The mode's save, from the menu Save… opens (UiPatchSave.h): over the browsed patch's file, or as a file chosen,
 // offered in its project's Patch folder; the file written becomes the patch browsed.  Told nothing once the box is gone.
 void PatchBox::save() {
+    if (patchKindOf(mode_).save) showPatchSaveMenu(save_, saving(), chooser_);
+}
+
+PatchBox::~PatchBox() { compare_.end(processor_); }
+
+void PatchBox::managed() {
+    saves_ = -1;   // the project listed again
+    refresh();
+}
+
+// While the VC-2 compares, what's saved is the edit, as the XT's PATCH Write saves it
+PatchSaving PatchBox::saving() {
     const PatchKind& kind = patchKindOf(mode_);
-    if (!kind.save) return;
+    const juce::String name = compare_.on() ? compare_.editName() : kind.name(processor_);
     const juce::File folder = browsed_ != juce::File() ? browsed_.getParentDirectory() : processor_.lastPatchFolder();
     const juce::Component::SafePointer<PatchBox> box(this);
-    PatchSaving s { browsed_, folder, kind.name(processor_), modePatches(mode_).extension,
+    PatchSaving s { browsed_, folder, name, modePatches(mode_).extension,
                     factoryProject(mode_).getFileExtension(),   // v803: the mode's projects are named as its own is
-                    [box, save = kind.save](const juce::String& name, const juce::File& f, std::string* why) {
-                        return box != nullptr && save(box->processor_, name, f, why);
+                    [box, save = kind.save](const juce::String& called, const juce::File& f, std::string* why) {
+                        if (box == nullptr) return false;
+                        box->compare_.end(box->processor_);
+                        return save(box->processor_, called, f, why);
                     },
                     [box, property = modePatches(mode_).browsedKey](const juce::File& f) {
                         if (box == nullptr) return;
@@ -121,9 +139,15 @@ void PatchBox::save() {
     if (kind.saveProject)
         s.saveProject = [box, save = kind.saveProject, own = browsed_](const juce::File& dest, ProjectSaved& r,
                                                                          std::string* why) {
-            return box != nullptr && save(box->processor_, own, dest, r, why);
+            if (box == nullptr) return false;
+            box->compare_.end(box->processor_);
+            return save(box->processor_, own, dest, r, why);
         };
-    showPatchSaveMenu(save_, s, chooser_);
+    if (kind.more)
+        s.more = kind.more({ processor_, compare_, this, browsed_, project_.patches, [box] {
+                                if (box != nullptr) box->managed();
+                            } });
+    return s;
 }
 
 // The patch the session says was browsed, and its project, listed again only when it changes; with none, the mode's
@@ -142,6 +166,7 @@ void PatchBox::followBrowsed() {
 
 void PatchBox::refresh() {
     const PatchKind& kind = patchKindOf(mode_);
+    if (compare_.on() && !compare_.plays(processor_)) compare_.forget();   // v804: a host put another patch over it
     followBrowsed();
     const juce::String name = kind.name(processor_);
     Look::showText(patchName_, name.isNotEmpty() ? name : juce::String("No patch loaded"),
@@ -151,7 +176,8 @@ void PatchBox::refresh() {
     patchNote_.setText(note.isNotEmpty() ? "not here: " + note : juce::String(), juce::dontSendNotification);
     const bool listed = !project_.patches.isEmpty();   // v659: a bank none of whose patches is browsed, too
     const int at = project_.at.value_or(-1), count = project_.patches.size();
-    const juce::String where = !listed
+    const juce::String where = compare_.on() ? juce::String("comparing: Save... goes back to the edit")
+        : !listed
         ? juce::String("not from a project: Browse... loads a patch or a project's folder")
         : at < 0 ? projectName(project_) + ", " + juce::String(count) + " patches"
         : projectName(project_) + ", " + juce::String(at + 1) + " of " + juce::String(count);
@@ -226,7 +252,7 @@ void PatchBox::step(int by) {
 }
 
 void PatchBox::load(const juce::File& patch) {
-    browsePatch(processor_, patch);
+    if (browsePatch(processor_, patch)) compare_.forget();   // v804: loading lets an edit go, as it does without Compare
     refresh();
 }
 

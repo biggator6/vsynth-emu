@@ -8,6 +8,16 @@
 #include <functional>
 #include <memory>
 #include <string>
+#include <vector>
+
+// One item of the menu: what it says, whether it can be chosen, what it does; and (v804) a tick, and a menu under it
+struct SaveChoice {
+    juce::String label;
+    bool enabled = true;
+    std::function<void()> act;
+    bool ticked = false;
+    std::vector<SaveChoice> under;
+};
 
 struct PatchSaving {
     juce::File own;                // the patch's own file, none for a patch not from one
@@ -19,6 +29,7 @@ struct PatchSaving {
     std::function<void(const juce::File& file)> saved;
     // The project's save (v603), none for a mode without one: into a new project's folder
     std::function<bool(const juce::File& dest, ProjectSaved& report, std::string* why)> saveProject;
+    std::vector<SaveChoice> more;   // the mode's own past the saves (v804: the VC-2's, UiVc2Manage.h)
 };
 
 // The menu, under `target`; `chooser` keeps Save As…'s file chooser while it's open

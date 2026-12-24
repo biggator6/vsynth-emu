@@ -392,7 +392,7 @@ editor-d-box-init-hidden|    init_.setVisible(patchKindOf(mode_).init != nullptr
 editor-d-box-init-unrun|    if (kind.init && !kind.init(processor_, &why))|    if (false)|plugin/Source/UiPatchBox.cpp|layout
 editor-d-box-init-unplaced|    if (init_.isVisible()) init_.setBounds(|    if (false) init_.setBounds(|plugin/Source/UiPatchBox.cpp|layout
 editor-vc2-box-init-shown|    init_.setVisible(patchKindOf(mode_).init != nullptr);|    init_.setVisible(true);|plugin/Source/UiPatchBox.cpp|layout
-editor-vc2-box-init-given|saveVc2Patch, saveVc2Project, nullptr },|saveVc2Patch, saveVc2Project, initPatch },|plugin/Source/UiPatchBox.cpp|layout
+editor-vc2-box-init-given|saveVc2Patch, saveVc2Project, nullptr,|saveVc2Patch, saveVc2Project, initPatch,|plugin/Source/UiPatchBox.cpp|layout
 # A project saved, by VSynthEmuProjectTest (v603): its system files, patches and waves copied, a folder there refused, an
 # outside wave in at the next slot (any file holding a slot) with the patch on it and a plain one named to import, a
 # patch from no project at 001; and the save's Loop kept where the wave decides it (found with it, v602's save too).
@@ -1170,7 +1170,7 @@ vc2save-renamed-unwritten|        if (why) *why = "the file can't be written";| 
 vc2save-no-defaults|keeper_.none ? vc2DefaultStore() : keeper_.work|keeper_.work|plugin/Source/PluginVc2Save.cpp|arpplugin
 vc2save-store-unnamed|    patch_.store = keeper_.work;\n    patch_.name|    patch_.name|plugin/Source/PluginVc2Save.cpp|arpplugin
 vc2save-name-unpadded|    for (size_t k = 0; k < (size_t)kNameChars; ++k)\n        vc2StorePut|    for (size_t k = 0; k < (size_t)kNameChars && k < name.size(); ++k)\n        vc2StorePut|plugin/Source/Vc2PatchFile.cpp|arpplugin
-vc2save-no-button|return juce::String(); }, saveVc2Patch, saveVc2Project, nullptr },|return juce::String(); }, nullptr, nullptr, nullptr },|plugin/Source/UiPatchBox.cpp|layout
+vc2save-no-button|return juce::String(); }, saveVc2Patch, saveVc2Project, nullptr,|return juce::String(); }, nullptr, nullptr, nullptr,|plugin/Source/UiPatchBox.cpp|layout
 vc2cosm-type-alone|    if (p.id == kVc2CosmType)\n        putCosmType(p, value);\n    else\n    |    |plugin/Source/PluginVc2Edits.cpp|arpplugin
 vc2cosm-zone-mixed|p.h->zone == type.zone && p.h->cosm == type.cosm|p.h->cosm == type.cosm|plugin/Source/PluginVc2Edits.cpp|arpplugin
 vc2cosm-cosm-mixed|p.h->zone == type.zone && p.h->cosm == type.cosm|p.h->zone == type.zone|plugin/Source/PluginVc2Edits.cpp|arpplugin
@@ -1185,3 +1185,19 @@ vc2proj-unnamed|p.vc2PatchName().isEmpty() ?|false ?|plugin/Source/PluginVc2Proj
 vc2proj-uncounted|    if (!browsed) report.patches = 1;|    ;|plugin/Source/PluginVc2Project.cpp|arpplugin
 vc2proj-bank-beside|browsed ? patch.getParentDirectory() : juce::File();|projectAt(own, kind.extension).patches[0].getParentDirectory();|plugin/Source/PluginVc2Project.cpp|arpplugin
 vc2proj-other-kind|juce::String("*.") + modePatches(mode).extension|juce::String("*.p00")|plugin/Source/PluginProjectSave.cpp|arpplugin
+# The VC-2's patches managed (v804): PluginVc2Manage.cpp and UiVc2Manage.cpp by VSynthEmuArpPluginTest, the patch box's
+# part by the editor's. Not planted: the file really going to the Trash and the two windows, which no test opens
+vc2man-edit-first|on() ? edit_ : p.vc2Play().current();|p.vc2Play().current();|plugin/Source/PluginVc2Manage.cpp|arpplugin
+vc2man-end-unheard|    p.applyVc2Patch(name_, edit_);|    ;|plugin/Source/PluginVc2Manage.cpp|arpplugin
+vc2man-end-off|    if (!on()) return;|    ;|plugin/Source/PluginVc2Manage.cpp|arpplugin
+vc2man-factory-deleted|return patch.isAChildOf(factoryProject(PluginMode::vc2));|return false;|plugin/Source/PluginVc2Manage.cpp|arpplugin
+vc2man-copy-unwritten|if (!f.replaceWithData(files[k].data(), files[k].size()))|if (files[k].empty())|plugin/Source/PluginVc2Manage.cpp|arpplugin
+vc2man-range-one-way|k = juce::jmin(from, to); k <= juce::jmax(from, to)|k = from; k <= to|plugin/Source/UiVc2Manage.cpp|arpplugin
+vc2man-untick|hear, m.compare.with() == f });|hear, false });|plugin/Source/UiVc2Manage.cpp|arpplugin
+vc2man-comparing-writes|listed && !factory && !comparing, [m] { askCopy(m); }|listed && !factory, [m] { askCopy(m); }|plugin/Source/UiVc2Manage.cpp|arpplugin
+vc2man-factory-offered|own && !factory && !comparing, [m]|own && !comparing, [m]|plugin/Source/UiVc2Manage.cpp|arpplugin
+editor-vc2-compare-name|compare_.on() ? compare_.editName() : kind.name(processor_);|kind.name(processor_);|plugin/Source/UiPatchBox.cpp|layout
+editor-vc2-compare-saved|if (box == nullptr) return false;\n                        box->compare_.end(box->processor_);|if (box == nullptr) return false;|plugin/Source/UiPatchBox.cpp|layout
+editor-vc2-compare-kept|compare_.on() && !compare_.plays(processor_)|false|plugin/Source/UiPatchBox.cpp|layout
+editor-vc2-compare-unsaid|compare_.on() ? juce::String("comparing|false ? juce::String("comparing|plugin/Source/UiPatchBox.cpp|layout
+editor-vc2-manage-none|      vc2ManageRows },|      nullptr },|plugin/Source/UiPatchBox.cpp|layout

@@ -88,3 +88,10 @@ cosm-runs-at|kCosmRuns = 0x8950dadc;|kCosmRuns = 0x8950dae0;|vc2fxtypes
 cosm-types-few|constexpr int kCosmTypes = 17; |constexpr int kCosmTypes = 16; |vc2fxtypes
 cosm-run-short|cosm.push_back({ {}, (int16_t)image.rd16(run), image.rd8(run + 2) });|cosm.push_back({ {}, (int16_t)image.rd16(run), image.rd8(run + 2) - 1 });|vc2fxtypes
 cosm-type-unwritten|    vc2StorePut(store, kVc2CosmType, type, zone, cosm);|    ;|vc2fxtypes
+# v804: the Patch Controller Copy (Vc2ControllerCopy.cpp), by the harness's "controller copy" line
+ctlcopy-event|kExecute = 16; |kExecute = 15; |vc2ctlcopy
+ctlcopy-category|kCategory = 0x12c; |kCategory = 0x12d; |vc2ctlcopy
+ctlcopy-state|kLoaded = 0; |kLoaded = 2; |vc2ctlcopy
+ctlcopy-range-short|id == kTo ? (uint32_t)patches : 1u|id == kTo ? (uint32_t)patches - 1u : 1u|vc2ctlcopy
+ctlcopy-from-second|(uint32_t)patches : 1u);|(uint32_t)patches : 2u);|vc2ctlcopy
+ctlcopy-state-lost|        into[k].front() = state;|        into[k].front() = (uint8_t)(state + 1);|vc2ctlcopy

@@ -47,3 +47,5 @@ long vc2PatchEdits(Vc2Fw& fw);
 long vc2PatchTypes(Vc2Fw& fw, const std::vector<Vc2PatchOnDisk>& files, int cases, int seed);
 // The COSM types' (v802, Vc2CosmTypesCheck.cpp), the same way
 long vc2PatchCosmTypes(Vc2Fw& fw, const std::vector<Vc2PatchOnDisk>& files, int seed);
+// The Patch Controller Copy's (v804, Vc2ControllerCopyCheck.cpp): from a source of each category to every file's patch
+long vc2PatchControllerCopies(const std::vector<Vc2PatchOnDisk>& files, int seed);

@@ -265,6 +265,7 @@ VC2PORTS=(
     "vc2patchxt|XtPatchStore.cpp|XT_VC2PATCH_MAIN|vc2patch_obj|VC2PATCH"
     "vc2save|Vc2PatchSave.cpp|XT_VC2PATCH_MAIN|vc2patch_obj|VC2PATCH"
     "vc2fxtypes|Vc2FxTypes.cpp|XT_VC2PATCH_MAIN|vc2patch_obj|VC2PATCH"
+    "vc2ctlcopy|Vc2ControllerCopy.cpp|XT_VC2PATCH_MAIN|vc2patch_obj|VC2PATCH"
     "vc2waveindex|Vc2WaveIndex.cpp|XT_VC2WAVES_MAIN|vc2waves_obj|VC2WAVES"
     "vc2wavesetsdata|Vc2WaveSets.cpp|XT_VC2WAVES_MAIN|vc2waves_obj|VC2WAVES"
     "vc2wavepool|Vc2WavePool.cpp|XT_VC2WAVES_MAIN|vc2waves_obj|VC2WAVES"
