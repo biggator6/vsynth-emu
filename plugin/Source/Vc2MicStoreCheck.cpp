@@ -16,7 +16,8 @@ constexpr uint32_t kAim = 0x89320e50, kRead = 0x89324350, kStore = 0x89961250, k
 constexpr uint32_t kRecordsAt = 0x89addb10, kRecordsIn = 8;
 constexpr size_t kHead = 0x30;   // [FW] the file's bytes before the records it reads into memory
 constexpr int kName = 0x4f7;
-constexpr int kFlatIds[] = { kVc2MicType, kVc2MicGain, 0x512, 0x515, 0x517 };   // [MAN p. 25] the EQ's gains last
+// [MAN p. 25] All that's heard of a setting at OFF with a flat EQ: the type, Pre Gain, OFF's level, the EQ's gains
+constexpr int kFlatIds[] = { kVc2MicType, kVc2MicGain, 0x51e, 0x512, 0x515, 0x517 };
 
 using File = std::vector<uint8_t>;
 

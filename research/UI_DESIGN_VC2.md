@@ -94,6 +94,14 @@ or why it is silent ("NO MIC", "NO NOTE"; "6. The mic's state").
 as on the V-Synth, and the pad sends the pair Pad Mode names: Pad Assign X and Y under X-Y, Time Trip Assign X and Y
 under TIME-TRIP, as the XT's own pad does (d-10).
 
+**MIC SETTING** (v807; the manual, pp. 24 to 26) is on the VOCODER page, across its foot, 176 high: MIC IN
+ends above it, the bands' display is 218 high and FORMANT's drawing 56. On its
+title: which of the eight is on, its name (a click to change it), its pre-effect's type, and "Read project's". Under it,
+in three columns, Pre Gain, Mic Level, the type's own and the EQ's seven, by the manual's names: 9 rows for OFF, 14 for the
+compressor, 15 for the limiter, 11 for the suppressor alone, all in sight. The XT's Mic Level is one control on its screen
+and an ID a type, so the row moves the type's. They aren't host parameters: they're the setup of a voice, not of a patch.
+With the Effects off the mic goes round the chip, and the title says they aren't heard.
+
 **An OSC panel** has a face for each OSC Type: ANALOG 0, PCM 1, EXTIN 2, VOCODER 3. Each is D's shape: the box beside
 Type, four big knobs (44), six small (30), PCM's line, and the display. IDs are OSC 1's:
 

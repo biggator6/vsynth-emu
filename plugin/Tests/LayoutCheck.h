@@ -197,7 +197,7 @@ struct LayoutCheck {
             return [s, to] { s->setValue(to, juce::sendNotificationSync); };
         }
         if (auto* x = dynamic_cast<juce::ComboBox*>(k)) {
-            const juce::String first = x->getItemText(0);
+            if (x->getProperties().contains(Look::editorsOwn)) return {};   // the MIC SETTING card's two (v807)
             return [x] { x->setSelectedItemIndex(x->getSelectedItemIndex() == 0 ? 1 : 0, juce::sendNotificationSync); };
         }
         auto* b = dynamic_cast<juce::Button*>(k);

@@ -65,8 +65,10 @@ void PluginVc2Play::tick() {
     keepSystem();
     // v458: the effects given the store and the system as they stand; v714 on the clocks the part's on
     const Keeper& k = keeper_;
+    mics_.begin();   // v807
+    const PluginVc2Mics::Asked mic = mics_.asked();
     fx_.tick(fxOn_->load() >= 0.5f, { k.none ? nullptr : &k.work, k.stands.seq, k.gen, k.system, k.systemSeq,
-                                      owned_ ? owned_->sixClocks() : 0 });
+                                      owned_ ? owned_->sixClocks() : 0, mic });
     const Vc2LoadedWaves* waves = vc2Waves();
     if (owned_ && !owned_->stuck() && (owned_->waves() != nullptr || waves == nullptr)) return;
     made();

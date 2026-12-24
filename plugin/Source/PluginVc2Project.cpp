@@ -23,6 +23,7 @@ bool saveVc2Project(VSynthEmuProcessor& p, const juce::File& patch, const juce::
     }
     const juce::File beside = browsed ? patch.getParentDirectory() : juce::File();
     if (!startProject(own, beside, dest, PluginMode::vc2, report, why)) return false;
+    if (!p.vc2Play().mics().writeProject(dest, why)) return false;   // v807
     const juce::File patches = dest.getChildFile("Patch");
     report.patch = browsed ? patches.getChildFile(patch.getFileName()) : nextSlotFile(patches, name, kind.extension);
     if (!browsed) report.patches = 1;

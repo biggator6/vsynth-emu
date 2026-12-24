@@ -1570,8 +1570,9 @@ from 0x30, which are its memory at `0x89addb10` as it is. A record is IDs 0x4f7 
 maker `0x8931a640`); `0x89324350` reads an ID on it. The number that is on, 0x34, isn't in the file; rom.4
 calls it "Sampling Template".
 
-**The factory's eight**, by name: NoEffect, EQ MID, NoisSup1, NoisSup2, Comp 1, Comp 2, Limiter1, Limiter2. The first asks the
-driver for what `vc2MicFlat` does.
+**The factory's eight**, by name: NoEffect, EQ MID, NoisSup1, NoisSup2, Comp 1, Comp 2, Limiter1, Limiter2. The first is OFF at
+0 dB with its three EQ gains at 0 and its level 127, as `vc2MicFlat` is; the other types' values in it, and EQ Mid's frequency
+and Q, are not the descriptors' defaults and aren't heard.
 
 **The check** (`xt_vc2patch`, Vc2MicStoreCheck.cpp): `vc2MicRead` on the disk image's file and on drawn ones, every character
 and value against rom.4's own reads, 0 different; the image's file put back is the same bytes; files that aren't one, refused.

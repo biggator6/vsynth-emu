@@ -1211,3 +1211,30 @@ vc2play-chip-no-tracker|raw != nullptr ? raw[2 * i + 1] : 0;|0;|plugin/Source/Vc
 vc2play-chip-stale|        handed_ = {};|        ;|plugin/Source/Vc2PartPlayer.cpp|vc2play
 vc2play-chip-mic-unasked|    unit_.control().mic(vc2MicAsked(vc2MicFlat()));|    ;|plugin/Source/PluginVc2Fx.cpp|vc2play
 vc2play-chip-first-words|sampled_[kFirstWords * (unsigned)i + k] = word(kFirstBack + 2 * k);|sampled_[kFirstWords * (unsigned)i + k] = word(kFirstBack + 2 * k + 4);|plugin/Source/XtFxInput.cpp|vc2play
+# v807: the eight mic settings in the plugin and their card (Vc2MicsTest, EditorVc2MicCardTest, Vc2PlayMic)
+vc2mics-unread|    if (!vc2MicRead(file, bank)) file.clear();|    file.clear();|plugin/Source/PluginVc2Mics.cpp|arpplugin
+vc2mics-out-of-range|    const int16_t to = ranged(id, value);|    const int16_t to = (int16_t)value;|plugin/Source/PluginVc2Mics.cpp|arpplugin
+vc2mics-choose-owns|    now_.at = std::clamp(at, 0, static_cast<int>(kVc2MicSettings) - 1);\n    ++seq_;|    now_.at = std::clamp(at, 0, static_cast<int>(kVc2MicSettings) - 1);\n    moved();|plugin/Source/PluginVc2Mics.cpp|arpplugin
+vc2mics-choose-unasked|    now_.at = std::clamp(at, 0, static_cast<int>(kVc2MicSettings) - 1);\n    ++seq_;|    now_.at = std::clamp(at, 0, static_cast<int>(kVc2MicSettings) - 1);|plugin/Source/PluginVc2Mics.cpp|arpplugin
+vc2mics-saved-untouched|        if (n.own) state.setProperty(settingKey(k)|        if (true) state.setProperty(settingKey(k)|plugin/Source/PluginVc2Mics.cpp|arpplugin
+vc2mics-on-forgotten|    if (n.at != 0) state.setProperty|    if (false) state.setProperty|plugin/Source/PluginVc2Mics.cpp|arpplugin
+vc2mics-factory-over|    if (!now_.own) now_.bank = factory_;|    now_.bank = factory_;|plugin/Source/PluginVc2Mics.cpp|arpplugin
+vc2mics-old-session-keeps|    now_.bank = own ? bank : factory_;|    if (own) now_.bank = bank;|plugin/Source/PluginVc2Mics.cpp|arpplugin
+vc2mics-project-always|        if (!now_.own) return true;|        ;|plugin/Source/PluginVc2Mics.cpp|arpplugin
+vc2mics-project-none-given|            file = file_;|            ;|plugin/Source/PluginVc2Mics.cpp|arpplugin
+vc2mics-project-unwritten|    if (!p.vc2Play().mics().writeProject(dest, why)) return false;   // v807|    ;|plugin/Source/PluginVc2Project.cpp|arpplugin
+vc2mics-session-unwritten|    vc2Play().mics().toState(state);   // v807|    ;|plugin/Source/PluginState.cpp|arpplugin
+vc2mics-session-unread|        vc2Play().mics().fromState(apvts.state);   // v807|        ;|plugin/Source/PluginState.cpp|arpplugin
+vc2play-mic-unheard|    if (g.mic.seq != std::exchange(micSeq_, g.mic.seq)) fx_->mic(g.mic.setting);   // v807|    ;|plugin/Source/PluginVc2Fx.cpp|vc2play
+editor-vc2mic-type-stuck|    if (type != shownType_) {|    if (shownType_ < 0) {|plugin/Source/UiVc2MicCard.cpp|layout
+editor-vc2mic-type-deaf|        mics.set(kVc2MicType, type_->getSelectedItemIndex());|        ;|plugin/Source/UiVc2MicCard.cpp|layout
+editor-vc2mic-choose-deaf|        mics.choose(setting_->getSelectedItemIndex());|        ;|plugin/Source/UiVc2MicCard.cpp|layout
+editor-vc2mic-name-deaf|        mics.rename(name_->getText().toStdString());|        ;|plugin/Source/UiVc2MicCard.cpp|layout
+editor-vc2mic-no-follow|    list_->follow();|    ;|plugin/Source/UiVc2MicCard.cpp|layout
+editor-vc2mic-level-shared|{ 0x50e, "Mic Level" }|{ 0x51e, "Mic Level" }|plugin/Source/UiVc2MicCard.cpp|layout
+editor-vc2mic-list-short| 12500 16000 20000" },\n};| 12500 16000" },\n};|plugin/Source/UiVc2MicCard.cpp|layout
+editor-vc2mic-q-hertz|return id == kQ ? at : at + " Hz";|return at + " Hz";|plugin/Source/UiVc2MicCard.cpp|layout
+editor-vc2mic-unheard|!= 0 ? kTitle : kUnheard|!= 9 ? kTitle : kUnheard|plugin/Source/UiVc2MicCard.cpp|layout
+editor-vc2mic-none-browsed|    if (browsed.isEmpty()) return xtfile::fail(why, "No project's patch is browsed.");|    if (browsed.isEmpty()) return true;|plugin/Source/UiVc2MicCard.cpp|layout
+editor-vc2mic-two-columns|kColumns = 3|kColumns = 2|plugin/Source/UiVc2MicCard.cpp|layout
+editor-vc2mic-unrefreshed|    refresh();\n    return read;|    return read;|plugin/Source/UiVc2MicCard.cpp|layout

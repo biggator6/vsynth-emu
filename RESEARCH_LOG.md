@@ -5063,7 +5063,7 @@ Round-2 recordings.  First build-out after that: real-time granular port
 - "Full verify, push": verify.sh --full on 57d7dbe clean, GitHub's master 78060e9..57d7dbe, Windows run 51136300170
   succeeded.
 
-### Session 50 (2026-12-23) — the VC-2's missing features begun; v800, v801, v802, v803, v804, v805, v806
+### Session 50 (2026-12-23) — the VC-2's missing features begun; v800, v801, v802, v803, v804, v805, v806, v807
 
 - The user: read the VC-2 plan, begin work, and say whether to fork. Recommended as it is, not forked: the VC-2 is already
   a plugin of its own from the shared source, and a fork would double every fix to the shell, the chip, the UI kit and
@@ -5083,4 +5083,9 @@ Round-2 recordings.  First build-out after that: real-time granular port
   0x92 is the mic, silent until that set-up has run. Its reference check found DIR, which carries the raw mic and would
   have been mixed into the output.
   v806 ({#vc2-mic-path}): the mic through the chip with the Effects on, 169 frames late, 137 of them the pre-effect's
-  look-ahead.
+  look-ahead. Three plants got through at first: two were missing checks, now there; the third can't be told apart.
+  v807 ({#vc2-mic-settings}): the MIC SETTING card and the settings' file. The records' place had been read from the
+  SysEx map's table; rom.4's own reads, all different, showed it, and v347's note had the right one. Step 4 done.
+  Open: VSynthEmuArpPluginTest's "the Switch off: the processor should play what XtSynth does" failed in two runs in a
+  row under v807's plants, off by 0.098773 both times, with no mic setting in it, and in none of eight runs after. The
+  cause isn't known. That test's work folder is one for every copy, so two of it at once fail each other.

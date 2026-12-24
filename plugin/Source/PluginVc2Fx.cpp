@@ -8,6 +8,7 @@
 #include "XtEncoded.h"
 #include "XtFiles.h"
 #include "XtFxImage.h"
+#include <utility>
 
 namespace {
 constexpr int kCosmTypedFirst = 0x926;   // [FW] the COSMs' typed IDs from here: the effect types' own are below it
@@ -59,6 +60,8 @@ void PluginVc2Fx::tick(bool wanted, const Given& g) {
         head_.store(tail_.load(std::memory_order_acquire), std::memory_order_release);   // with no unit, none kept
         if (!wanted || !failed_.empty()) return;
         auto made = std::make_unique<Vc2Fx>(xtSynthVc2RomPath());
+        made->mic(g.mic.setting);   // v807
+        micSeq_ = g.mic.seq;
         made->start(g.store, g.system, six_);
         if (!made->ok()) {
             failed_ = made->unit().control().error();
@@ -79,6 +82,7 @@ void PluginVc2Fx::tick(bool wanted, const Given& g) {
     for (size_t at = head_.load(std::memory_order_relaxed); at != tail_.load(std::memory_order_acquire); ++at)
         taken_.push_back(ring_[at % ring_.size()]);
     head_.store(head_.load(std::memory_order_relaxed) + taken_.size(), std::memory_order_release);
+    if (g.mic.seq != std::exchange(micSeq_, g.mic.seq)) fx_->mic(g.mic.setting);   // v807
     fx_->tick(g.store, g.system, moved, another, taken_, six_);
 }
 

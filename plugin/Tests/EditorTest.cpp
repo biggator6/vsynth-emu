@@ -196,6 +196,17 @@ struct ModeEditor {
     }
 };
 
+// The VC-2's pages past their layout, each by its own check
+static void vc2Pages(ModeEditor& vc2, const juce::File& work, const juce::File& pictures, TestChecks& check) {
+    vc2TextChecks(vc2.ed, vc2.p, check);
+    vc2TypesChecks(vc2.ed, vc2.p, check);   // v801
+    vc2MicCardChecks(vc2.ed, vc2.p, work, pictures, check);   // v807
+    vc2ColourChecks(vc2.ed, vc2.p, check);   // v661
+    vc2StructureFlowChecks(vc2.ed, check);   // v695
+    unheardChecks(vc2.ed, vc2.p, check);   // v715
+    noLibrary(vc2.ed, check);   // v611: the instrument's alone (d-26)
+}
+
 int editorTest(const juce::File& rom, const juce::File& work, const juce::StringArray& rest) {
     TestChecks check { "editor" };
     ModeEditor synth(PluginMode::vsynth, rom);   // the instrument's: the V-Synth (v499)
@@ -237,15 +248,12 @@ int editorTest(const juce::File& rom, const juce::File& work, const juce::String
     ModeEditor vc2(PluginMode::vc2, rom);
     check(vc2.romIn, "the ROM should load in the VC-2's processor");
     vc2Checks(vc2.l, vc2.ed, vc2.p, check, [&] { sizes(vc2.l, vc2.ed, check); });
-    vc2TextChecks(vc2.ed, vc2.p, check);
-    vc2TypesChecks(vc2.ed, vc2.p, check);   // v801
-    vc2ColourChecks(vc2.ed, vc2.p, check);   // v661
-    vc2StructureFlowChecks(vc2.ed, check);   // v695
-    unheardChecks(vc2.ed, vc2.p, check);   // v715
-    noLibrary(vc2.ed, check);   // v611: the instrument's alone (d-26)
+    const bool drawn = rest[0] != "list" && !rest.isEmpty();
+    const juce::File pictures =
+        drawn ? juce::File::getCurrentWorkingDirectory().getChildFile(rest[0]) : juce::File();
+    vc2Pages(vc2, work, pictures, check);
     reached += coverage(vc2.l, PluginMode::vc2, check, rest[0] == "list");
-    if (rest[0] != "list" && !rest.isEmpty()) {
-        const juce::File pictures = juce::File::getCurrentWorkingDirectory().getChildFile(rest[0]);
+    if (drawn) {
         snapshots(ed, vc2.ed, p, pictures, check);
         vc2TypesSnapshots(vc2.ed, vc2.p, pictures, check);   // v801
     }

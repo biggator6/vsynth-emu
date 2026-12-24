@@ -72,7 +72,7 @@ This comes before the mic settings and chord memory, as those are kept in a proj
 suppressor, or the suppressor alone, and the mic's level. Eight named settings, saved as they are changed, apart from the
 patch.
 
-**What there is.** The values are IDs `0x4f7`…`0x51f`, eight blocks of 29 bytes at `0x8992fc90` in rom.4's memory; the screen is
+**What there is.** The values are IDs `0x4f7`…`0x51f`, eight blocks of 29 bytes at `0x89addb10` in rom.4's memory (`0x8992fc90`, said here before v806, is the SysEx map's table for them); the screen is
 pointed at from `0x89469ee8` (*string*). What sets the chip for them is `0x8935a450` (v805). The pre-effects are the chip's programs.
 
 **The work.** Three versions.
@@ -80,7 +80,7 @@ pointed at from `0x89469ee8` (*string*). What sets the chip for them is `0x8935a
 2. **Done in v806** (HARDWARE_FIRMWARE.md {#vc2-mic-path}). **The mic through the chip.** Before it the mic reaches the part without it, by the stand-in rule. This changes the mic's path,
    so with the EQ flat and the type OFF it must be the same words as before (v805 measured it: the same level, not the
    same words, as the chip computes the EQ whatever its gains). With Effects off, the mic goes round it as now.
-3. **The card**: the eight settings, their names, the type's own parameters; kept in the session, read from and written to a
+3. **Done in v807** (HARDWARE_FIRMWARE.md {#vc2-mic-settings}; UI_DESIGN_VC2.md, "MIC SETTING"). **The card**: the eight settings, their names, the type's own parameters; kept in the session, read from and written to a
    project's file.
 
 The step goes ahead on the firmware alone (d-42). The mic's path and its sound stay marked as not held to an XT until

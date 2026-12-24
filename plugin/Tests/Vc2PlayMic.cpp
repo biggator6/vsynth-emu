@@ -19,7 +19,8 @@ constexpr double kSame = 0.998;                           // the two's correlati
 constexpr size_t kSettled = 8192;                         // frames past the chip's fade in as the unit starts, 70 ms
 // The delays tried, under a cycle of the saw's; and the pre-effect's look-ahead, its impulse's delay on the chip
 constexpr int kMostLate = 6 * kPart, kLookAhead = 137;
-constexpr float kInTune = 0.003f;                         // the tracked period's, 5 cents
+constexpr int kEqMid = 1, kDown = -6;                     // v807: the factory's second setting; a Pre Gain in dB
+constexpr float kInTune= 0.003f;                         // the tracked period's, 5 cents
 constexpr float kSilent = 0x1p-20f;                      // and what its rounding may leave
 
 // The mic as the part hears it, over a saw on the mic (`mic`) and on the sidechain (`carrier`)
@@ -32,6 +33,7 @@ std::vector<float> heardMic(VSynthEmuProcessor& p, bool mic, bool carrier) {
             for (int s = 0; s < 4; ++s)
                 buf.setSample(s, i, (s < 2 ? mic : carrier) ? vc2PlayInput(b * kPart + i, s % 2) : 0.0f);
         juce::MidiBuffer midi;
+        p.vc2Play().tick();   // v807: a setting moved reaches the chip
         p.processBlock(buf, midi);
         const float* block = p.vc2Play().player()->part().mixer.b.mic;
         heard.insert(heard.end(), block, block + kPart);
@@ -87,6 +89,17 @@ void vc2PlayMicChecks(TestChecks& check, const juce::File& file, const std::vect
           name + "the pitch tracker doesn't hear the mic's pitch");
     check(mic.frames == kPart + kLookAhead, name + "it should be a block and the look-ahead later than round it");
     check(mic.alike > kSame && std::fabs(mic.dB) < kNear, name + "flat, it should be the mic as it came");
+    // v807: a setting moved in play is heard, and one chosen after it: the first's Pre Gain at −6 dB, then the second,
+    // the factory's EQ MID, whose Pre Gain is still at 0 and whose EQ is not flat
+    PluginVc2Mics& mics = wet->vc2Play().mics();
+    mics.set(kVc2MicGain, kDown);
+    const Lined quieter = lined(heardMic(*dry, true, false), heardMic(*wet, true, false));
+    std::printf("vc2play mic: Pre Gain %d dB, %+.2f dB heard\n", kDown, quieter.dB);
+    check(std::fabs(quieter.dB - kDown) < kNear, name + "Pre Gain moved in play should be heard");
+    mics.choose(kEqMid);
+    const Lined shaped = lined(heardMic(*dry, true, false), heardMic(*wet, true, false));
+    std::printf("vc2play mic: EQ MID, %+.2f dB heard, %.5f alike\n", shaped.dB, shaped.alike);
+    check(shaped.dB > kDown + 1.0 && shaped.alike < mic.alike - 0.001, name + "another setting chosen should be heard");
     auto other = vc2ProcessorWithEffects(check, file, kRate);
     const std::vector<float> none = heardMic(*other, false, true);
     check(std::ranges::all_of(none, [](float x) { return std::fabs(x) <= kSilent; }),

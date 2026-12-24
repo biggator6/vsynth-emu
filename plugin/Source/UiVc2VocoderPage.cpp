@@ -11,7 +11,7 @@
 
 namespace {
 
-constexpr int kMicW = 340, kVocoderH = 300, kDisplayW = 480, kLineH = 18, kNameW = 110, kStatusH = 64;
+constexpr int kMicW = 340, kVocoderH = 218, kWarpH = 56,kDisplayW = 480, kLineH = 18, kNameW = 110, kStatusH = 64;
 constexpr int kSmallCards = 4, kTypeW = 100, kWordsLines = 6;
 constexpr int kType = 0x194, kSwitch = 0x193, kShift = 0x19f, kHireso = 1;   // [FW] Vocoder Type: LEGACY 0, HIRESO 1
 // [FW] d-2, by the ports (Vc2Legacy::settings, Vc2Hireso::settings): what HIRESO alone reads (Env Attack and Release,
@@ -166,8 +166,8 @@ ControlGrid::Rows rowsOf(std::initializer_list<Controls::KnobRow> rows) {
 }
 
 GridAndDrawing::GridAndDrawing(Controls::State& state, const ControlGrid::Rows& rows,
-                               std::unique_ptr<juce::Component> drawing)
-    : grid_(state, rows), drawing_(std::move(drawing)) {
+                               std::unique_ptr<juce::Component> drawing, int drawingH)
+    : grid_(state, rows), drawing_(std::move(drawing)), drawingH_(drawingH) {
     addAndMakeVisible(grid_);
     addAndMakeVisible(*drawing_);
 }
@@ -176,7 +176,7 @@ void GridAndDrawing::resized() {
     auto r = getLocalBounds();
     grid_.setBounds(r.removeFromTop(grid_.heightFor(r.getWidth())));
     r.removeFromTop(ControlGrid::kGap);
-    drawing_->setBounds(r.removeFromTop(kDrawingH));
+    drawing_->setBounds(r.removeFromTop(drawingH_));
 }
 
 Vc2VocoderPage::Vc2VocoderPage(VSynthEmuProcessor& p)
@@ -194,7 +194,7 @@ Vc2VocoderPage::Vc2VocoderPage(VSynthEmuProcessor& p)
     grids_.push_back(&body.grid());
     formant_ = std::make_unique<Card>("FORMANT");
     auto& warp = formant_->setBody(std::make_unique<GridAndDrawing>(
-        s, rowsOf({ { "19f", "Shift" }, { "1a0", "Template" } }), std::make_unique<WarpView>(s)));
+        s, rowsOf({ { "19f", "Shift" }, { "1a0", "Template" } }), std::make_unique<WarpView>(s), kWarpH));
     grids_.push_back(&warp.grid());
     consonants_ =
         Pages::gridCard(s, "CONSONANTS", rowsOf({ { "198", "Detect" }, { "199", "Level" }, { "1a5", "Spread" } }));
@@ -204,6 +204,8 @@ Vc2VocoderPage::Vc2VocoderPage(VSynthEmuProcessor& p)
         grids_.push_back(dynamic_cast<ControlGrid*>(c->body()));
     for (Card* c : { mic_.get(), vocoder_.get(), formant_.get(), consonants_.get(), keys_.get(), autoNote_.get() })
         addAndMakeVisible(c);
+    setting_ = std::make_unique<Vc2MicCard>(p);   // v807
+    addAndMakeVisible(*setting_);
     Look::setTextLook(engineWord_, Look::sans(11.0f), Look::muted, juce::Justification::centredLeft);
     addAndMakeVisible(engineWord_);
     dimByEngine();
@@ -228,6 +230,7 @@ void Vc2VocoderPage::dimByEngine() {
 }
 
 void Vc2VocoderPage::refresh() {
+    setting_->refresh();
     if (auto* mic = dynamic_cast<MicView*>(mic_->body())) mic->update(processor_);
     if (auto* body = dynamic_cast<VocoderBody*>(vocoder_->body())) body->update(processor_.vc2Play().view());
 }
@@ -251,6 +254,8 @@ std::vector<juce::String> Vc2VocoderPage::checkLines() const {
 // small cards across
 void Vc2VocoderPage::resized() {
     auto r = getLocalBounds().reduced(Look::inset);
+    setting_->setBounds(r.removeFromBottom(Vc2MicCard::kHeight));   // v807: across the foot
+    r.removeFromBottom(Look::gap);
     mic_->setBounds(r.removeFromLeft(kMicW));
     r.removeFromLeft(Look::gap);
     vocoder_->setBounds(r.removeFromTop(kVocoderH));

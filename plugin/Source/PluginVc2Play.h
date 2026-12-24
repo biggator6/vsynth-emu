@@ -11,6 +11,7 @@
 // (PluginVc2Fx), ticked here beside them, heard while the Effects switch is on.
 #include "PluginMode.h"
 #include "PluginVc2Fx.h"
+#include "PluginVc2Mics.h"
 #include "PluginVc2Patch.h"
 #include "Vc2FxTypes.h"
 #include "Vc2PartPlayer.h"
@@ -77,6 +78,8 @@ public:
     std::vector<uint8_t> current();
     void rename(const std::string& name);
     const PluginVc2Fx& fx() const { return fx_; }   // v458: the effects, for the checks
+    PluginVc2Mics& mics() { return mics_; }         // v807: the eight mic settings
+    const PluginVc2Mics& mics() const { return mics_; }
 
 private:
     // A VC-2 parameter as the store takes it: its ID, its value, its default; v713, its block's edit message (Stands'
@@ -155,5 +158,6 @@ private:
     int built_ = 0;
     Vc2PartView view_;
     PluginVc2Fx fx_;                          // v458: the effects, rom.4's unit
+    PluginVc2Mics mics_;                      // v807
     std::atomic<float>* fxOn_ = nullptr;      // v458: the Effects switch, the V-Synth's and the VC-2's one
 };

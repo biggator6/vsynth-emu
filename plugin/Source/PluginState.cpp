@@ -15,6 +15,7 @@ void VSynthEmuProcessor::getStateInformation(juce::MemoryBlock& destData) {
     state.setProperty("fxEdits", edits, nullptr);
     state.setProperty("midiMap", midi_.learn.toText(), nullptr);   // v463: MIDI learn's, by parameter ID (d-4)
     vc2PatchToState(vc2Patch_, state);   // PluginVc2Patch.cpp, v452: the VC-2 patch's store and name
+    vc2Play().mics().toState(state);   // v807
     PluginWaveEdits::toState(*this, state);   // v479: the WAVE page's edits of each OSC's wave
     std::unique_ptr<juce::XmlElement> xml(state.createXml());
     copyXmlToBinary(*xml, destData);
@@ -46,6 +47,7 @@ void VSynthEmuProcessor::setStateInformation(const void* data, int sizeInBytes) 
     // over
     if (mode_ == PluginMode::vc2) {
         vc2PatchFromState(vc2Patch_, apvts.state);
+        vc2Play().mics().fromState(apvts.state);   // v807
         return;
     }
     juce::StringArray gone;   // what the session names and isn't here now

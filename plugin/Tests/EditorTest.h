@@ -154,6 +154,10 @@ void vc2Checks(LayoutCheck& l, SynthEditor& ed, VSynthEmuProcessor& p, TestCheck
 void vc2TextChecks(SynthEditor& ed, VSynthEmuProcessor& p, TestChecks& check);
 // Its FX page's card of the effect types' own parameters (EditorVc2TypesTest.cpp, v801)
 void vc2TypesChecks(SynthEditor& ed, VSynthEmuProcessor& p, TestChecks& check);
+// Its VOCODER page's card of the eight mic settings (EditorVc2MicCardTest.cpp, v807), a project made in `work`, and a
+// picture of the page on each type into `pictures`, none for no folder
+void vc2MicCardChecks(SynthEditor& ed, VSynthEmuProcessor& p, const juce::File& work, const juce::File& pictures,
+                      TestChecks& check);
 // The page with each block's type of the most rows, into a folder
 void vc2TypesSnapshots(SynthEditor& ed, VSynthEmuProcessor& p, const juce::File& dir, TestChecks& check);
 // Whether c is drawn: a size, and it and every parent up to root shown (the editor is on no desktop, so not isShowing;

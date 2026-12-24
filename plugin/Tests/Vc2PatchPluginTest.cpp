@@ -140,5 +140,6 @@ int vc2PatchPluginTest(const juce::File& rom, const juce::File& work) {
     vc2PatchSaveChecks(check, patches, work);
     vc2ProjectSaveChecks(check, rom, work);
     vc2ManageChecks(check, rom, work);
+    vc2MicsChecks(check, rom, work);
     return check.summary();
 }

@@ -311,6 +311,9 @@ runners (`mutate_panel.py` by name, `mutate_files.py`, `mutate_fx.py`, `mutate_a
   `mic-` names.
 - If the mic's way through the chip (`Vc2PartPlayer::throughEffects`, `XtFxUnit::sampled`) changed (v806): VSynthEmuVc2PlayTest
   and the `vc2play-chip-*` plants. If the mic settings' file (`Vc2MicStore.*`) changed: xt_vc2patch and the `mics-*` plants.
+- If the mic settings in the plugin or their card (`PluginVc2Mics.*`, `UiVc2MicCard.*`) changed (v807):
+  VSynthEmuArpPluginTest, VSynthEmuEditorTest and VSynthEmuVc2PlayTest, and the `vc2mics-*`, `editor-vc2mic-*` and
+  `vc2play-mic-unheard` plants.
 - If the VC-2's Compare, Delete or controller copy (`PluginVc2Manage.*`, `UiVc2Manage.*`, `Vc2ControllerCopy.*`) changed
   (v804): xt_vc2patch, VSynthEmuArpPluginTest and VSynthEmuEditorTest, and the `ctlcopy-*`, `vc2man-*` and
   `editor-vc2-compare-*` plants.

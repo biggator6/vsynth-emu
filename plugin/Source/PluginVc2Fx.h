@@ -10,7 +10,7 @@
 // - PluginVc2Fx: its threads.  The unit made on the control thread the first time the Effects switch is on in the VC-2
 //   mode and started there, then handed to the audio thread; the audio thread's control changes reach the control
 //   thread through a ring.
-#include "Vc2MicStore.h"
+#include "PluginVc2Mics.h"
 #include "Vc2SystemStore.h"
 #include "XtFxControl.h"
 #include <array>
@@ -49,6 +49,8 @@ public:
     // tick, the control changes, the outside tempo, its pump
     void tick(const std::vector<uint8_t>* store, const Vc2System& system, bool moved, bool another,
               std::span<const Vc2FxControl> controls, int six);
+    // v807: control thread, the mic setting that's on, taken by the driver's next tick
+    void mic(const Vc2MicSetting& on) { unit_.control().mic(vc2MicAsked(on)); }
     XtFxUnit& unit() { return unit_; }
 
 private:
@@ -69,6 +71,7 @@ public:
         const Vc2System& system;
         uint64_t systemSeq;
         int six;
+        const PluginVc2Mics::Asked& mic;   // v807: the mic setting that's on
     };
     // Control thread: `wanted` (the VC-2 mode with the Effects switch on) makes and starts the unit the first time;
     // once made, each tick gives it what moved and the control changes heard; the part's clock while `wanted` (as it last
@@ -88,7 +91,7 @@ private:
     std::array<Vc2FxControl, 256> ring_ {};   // the control changes waiting, at most 256
     std::atomic<size_t> head_ { 0 }, tail_ { 0 };   // the control thread's next to take, the audio thread's next to put
     std::vector<Vc2FxControl> taken_;
-    uint64_t storeSeq_ = 0, systemSeq_ = 0;
+    uint64_t storeSeq_ = 0, systemSeq_ = 0, micSeq_ = 0;
     long gen_ = -1;
     int six_ = 0;   // v714
     std::string failed_;
