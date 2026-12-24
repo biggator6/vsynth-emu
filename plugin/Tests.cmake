@@ -27,6 +27,7 @@ vse_add_test(VSynthEmuArpTest Tests/ArpTest.cpp Tests/TestMain.cpp)
 # the processor's zone switch (v683)
 vse_add_test(VSynthEmuArpPluginTest Tests/ArpPluginTest.cpp Tests/MsmPluginTest.cpp Tests/MsmCcPluginTest.cpp Tests/ZonePluginTest.cpp Tests/ZonePanelTest.cpp
              Tests/Vc2ParamPluginTest.cpp Tests/Vc2PatchPluginTest.cpp Tests/StartOffsetPluginTest.cpp Tests/TestMain.cpp
+             Tests/Vc2PatchSaveTest.cpp Tests/Vc2CosmTypePluginTest.cpp   # a VC-2 patch's save, a COSM's types (v802)
              Tests/ZoneSwitchTest.cpp Tests/TestNote.cpp Tests/ZoneProjectTest.cpp Tests/TestWave.cpp)
 # The editor, D (research/UI_DESIGN.md; v196): its layout, every control on its parameter, every press's route
 vse_add_test(VSynthEmuEditorTest Tests/EditorTest.cpp Tests/EditorRackTest.cpp Tests/EditorLowerTest.cpp
@@ -60,7 +61,7 @@ vse_add_test(VSynthEmuOutputTest Tests/OutputTest.cpp Tests/TestAllocations.cpp 
 # part's view (v456) and the system's parameters (v457)
 vse_add_test(VSynthEmuVc2PlayTest Tests/Vc2PlayTest.cpp Tests/Vc2PlayRun.cpp Tests/Vc2PlayTime.cpp Tests/Vc2PlayView.cpp
              Tests/Vc2PlaySystem.cpp Tests/Vc2PlayFx.cpp Tests/Vc2PlayEdits.cpp Tests/Vc2PlayRender.cpp Tests/TestAllocations.cpp Tests/TestMain.cpp Tests/TestWave.cpp
-             Tests/Vc2PlayTypes.cpp Tests/Vc2PlayCarrier.cpp Tests/Vc2PlayClock.cpp Source/Vc2PatchSave.cpp)   # the host's clock (v714), on a patch rom.4's writer makes
+             Tests/Vc2PlayTypes.cpp Tests/Vc2PlayCarrier.cpp Tests/Vc2PlayClock.cpp)   # the host's clock (v714), on a patch rom.4's writer makes
 # A project's own files (v600 on): a link to a preset wave followed to the wave it names; the PATCH Init (v473); the
 # factory banks (v659)
 vse_add_test(VSynthEmuProjectTest Tests/ProjectTest.cpp Tests/ProjectSaveTest.cpp Tests/ProjectSaveAsTest.cpp

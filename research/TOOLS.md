@@ -307,6 +307,8 @@ runners (`mutate_panel.py` by name, `mutate_files.py`, `mutate_fx.py`, `mutate_a
   v801): `mutate_vc2.py --patch` with the 6 `types-` and 2 `put-` names, `mutate_panel.py` with the `vc2play-types-` and
   `editor-vc2-types-` names. If `FxParamList.*` changed, both pages' list: `mutate_panel.py` with the `panel-` and `box-`
   names, `editor-fx-names` and `editor-fxlist-columns`.
+- If a VC-2 patch's save (`PluginVc2Save.*`) or a COSM's types (`vc2CosmType*`, `putCosmType`, `vc2PatchValue`) changed
+  (v802): `mutate_panel.py` with the `vc2save-`, `vc2cosm-` and `vc2-patch-` names, `mutate_vc2.py --patch` with `cosm-`.
 - If how an edit or a patch reaches the VC-2's part changed (`patchEdited`, `Stands`, `clockSettings`; v713):
   `mutate_panel.py` with the 8 `vc2play-edit-` names, `vc2play-load-clock-untold` and `vc2play-patch-not-given`; for
   `vc2EditKind`, `mutate_vc2.py --patch`.

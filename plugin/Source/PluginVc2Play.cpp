@@ -104,6 +104,8 @@ void PluginVc2Play::keepStore() {
     }
     const bool fromNone = k.none;
     const auto holds = [&k, base, fromNone](const Param& p, int v) {   // on the base pass, what the patch reads
+        // v802: a type's its COSM isn't on waits for its Type: its slots are the type's it is on
+        if (p.h->id >= kVc2CosmTyped && (k.none || !vc2CosmTypeHas(k.work, p.h->id, p.h->zone, p.h->cosm))) return true;
         return base && v == (fromNone ? p.def : vc2PatchValue(k.work, *p.h).value_or(v));
     };
     const auto put = [this](const Param& p, int v) { putKept(*p.h, v, p.edit); };

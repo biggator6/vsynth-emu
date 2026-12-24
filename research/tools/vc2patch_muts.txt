@@ -83,3 +83,8 @@ types-change-after|    change(store, id, value);\n    vc2StorePut(store, id, val
 put-typed-unclamped|        value = std::clamp(value, t->min, t->max);\n|
 put-raw-unclamped|raw = std::clamp(raw, (uint32_t)d->min, (uint32_t)d->max);|;
 put-raw-signed|raw = std::clamp(raw, (uint32_t)d->min, (uint32_t)d->max);|raw = (uint32_t)std::clamp((int)raw, d->min, d->max);
+# v802: a COSM's types (Vc2FxTypes.cpp), by the harness's "COSM types" line
+cosm-runs-at|kCosmRuns = 0x8950dadc;|kCosmRuns = 0x8950dae0;|vc2fxtypes
+cosm-types-few|constexpr int kCosmTypes = 17; |constexpr int kCosmTypes = 16; |vc2fxtypes
+cosm-run-short|cosm.push_back({ {}, (int16_t)image.rd16(run), image.rd8(run + 2) });|cosm.push_back({ {}, (int16_t)image.rd16(run), image.rd8(run + 2) - 1 });|vc2fxtypes
+cosm-type-unwritten|    vc2StorePut(store, kVc2CosmType, type, zone, cosm);|    ;|vc2fxtypes

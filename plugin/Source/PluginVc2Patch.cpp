@@ -29,7 +29,9 @@ XtArpPattern vc2ArpPattern(const std::vector<uint8_t>& store) {
 
 std::optional<int> vc2PatchValue(const std::vector<uint8_t>& store, const Vc2HostParam& p) {
     if (p.id < kStoreFirst) return std::nullopt;
-    if (p.id >= kVc2FirstTyped) return vc2StoreTyped(store, p.id, p.zone, p.cosm);
+    if (p.id >= kVc2FirstTyped)   // v802: a type's its COSM isn't on: the default rom.4 gives it once chosen
+        return vc2CosmTypeHas(store, p.id, p.zone, p.cosm) ? vc2StoreTyped(store, p.id, p.zone, p.cosm)
+                                                           : vc2TypedDesc(p.id)->def;
     const XtParamDesc* d = vc2ParamDesc(p.id);
     const int v = xtStoreValue(vc2Store(), store, p.id, p.zone, p.cosm);
     return d && d->min == d->max ? startOffsetParam(v) : v;   // [FW] the Start Offsets', on the V-Synth's range

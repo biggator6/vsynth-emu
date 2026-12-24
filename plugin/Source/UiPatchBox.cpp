@@ -4,6 +4,7 @@
 #include "PluginLibrary.h"
 #include "PluginPatchInit.h"
 #include "PluginPatchSave.h"
+#include "PluginVc2Save.h"
 #include "UiLook.h"
 #include "UiParts.h"
 #include "UiPatchSave.h"
@@ -19,8 +20,8 @@ constexpr const char* kInitRun = "Execute";               // INIT's one choice, 
 constexpr auto kOpen = juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles
                        | juce::FileBrowserComponent::canSelectDirectories;
 
-// A mode's patches: what Browse… asks for, the name and note shown, the save (v602) and the project's (v603): none for
-// the VC-2's, whose patches rom.4 writes; the PATCH Init (v473): none for the VC-2's (v474, the user's "vc-2 mode doesn't
+// A mode's patches: what Browse… asks for, the name and note shown, the save (v602; the VC-2's, by rom.4, v802) and the
+// project's (v603), none for the VC-2's; the PATCH Init (v473): none for the VC-2's (v474, the user's "vc-2 mode doesn't
 // need an init").  Their files' extension and where the session keeps the one browsed are PluginProject.h's
 // modePatches, and their load browsePatch (PluginFactoryBank.h), from v659.
 struct PatchKind {
@@ -38,7 +39,7 @@ constexpr std::array<PatchKind, 2> kPatchKinds { {
     { "Load a V-Synth patch, or a project's folder", [](const VSynthEmuProcessor& p) { return p.getPatchName(); },
       [](const VSynthEmuProcessor& p) { return p.getPatchNote(); }, savePatchInProject, saveProject, initPatch },
     { "Load a VC-2 patch, or a project's folder", [](const VSynthEmuProcessor& p) { return p.vc2PatchName(); },
-      [](const VSynthEmuProcessor&) { return juce::String(); }, nullptr, nullptr, nullptr },
+      [](const VSynthEmuProcessor&) { return juce::String(); }, saveVc2Patch, nullptr, nullptr },
 } };
 
 const PatchKind& patchKindOf(PluginMode mode) { return kPatchKinds[static_cast<size_t>(mode)]; }

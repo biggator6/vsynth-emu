@@ -45,3 +45,5 @@ long vc2PatchSetters(const std::vector<Vc2PatchOnDisk>& files, int seed);
 long vc2PatchEdits(Vc2Fw& fw);
 // The effect types' part (v801, Vc2FxTypesCheck.cpp): each Type changed and each typed ID set by rom.4's own front
 long vc2PatchTypes(Vc2Fw& fw, const std::vector<Vc2PatchOnDisk>& files, int cases, int seed);
+// The COSM types' (v802, Vc2CosmTypesCheck.cpp), the same way
+long vc2PatchCosmTypes(Vc2Fw& fw, const std::vector<Vc2PatchOnDisk>& files, int seed);

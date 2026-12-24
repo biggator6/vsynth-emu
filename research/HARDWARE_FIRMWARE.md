@@ -1560,6 +1560,47 @@ A first run in this session's worktree is not the record: the worktree had no `a
 the sections and plugintests that read the projects' waves, and winincludes.py, could not run there. verify.sh --full
 runs in the main checkout, which has both.
 
+### A VC-2 patch saved and named, and a COSM's types (2026-12-23, v802) {#vc2-patch-save}
+
+VC2_FEATURES_PLAN.md's step 3, its first version (the user's "Start step 3"): Save... on the VC-2's patch box, as on the
+V-Synth's (Save over the patch's file, or Save As at the project's next slot, the patch named after its file).
+
+**The save** (`PluginVc2Save`). The store as the parameters stand (`PluginVc2Play::current`: a move the control thread
+hasn't taken yet is taken; rom.4's defaults with no patch), the name's 12 characters in IDs 0x120 on, the bytes by rom.4's own
+writer (`vc2PatchWrite`, v505, in the plugin from here). Once written, the patch playing has the name too, without being given
+again, so held notes go on. The system's parameters aren't a patch's. Save Project As is v803's.
+
+**A COSM's types share its slots, as an effect's do; v801 had missed it.** rom.4's COSM front puts an ID by `0x89322930`
+(its set-up `0x89322790`: object, part, zone, COSM), and a Type (0x463) through `0x89324a70` first: the leaving type's values
+kept (`0x893247e0`), the new one's put back or, if the COSM wasn't on it since, its defaults (`0x89324850`). The runs are 17
+rows at `0x8950dadc`, laid out as the effects'. What was kept is forgotten as a patch comes (`0x89325360`) and when a front is
+set on another block (`0x89326e00`).
+
+Two faults in the plugin came of it, both there since v455 and found by v802's test of a drawn patch:
+- **A COSM's Type changed left the last type's numbers in the slots**, so it didn't play as on the XT, nor as its own knobs
+  showed.
+- **A session could open on other sound than it was saved with.** The host has a parameter for every type's IDs. Those of
+  the types a COSM wasn't on read, at a load, whatever its slots held. After an edit they were stale, and the session's
+  first pass wrote them over the slots of the type that was on.
+
+**The port.** The host's parameters are what the front keeps. A patch's load puts the types a COSM isn't on at their
+defaults (`vc2PatchValue`); a move of one of them doesn't reach the store; a Type chosen writes its own
+(`vc2CosmTypePut`, `PluginVc2Play::putCosmType`). Unlike the XT they stay kept when another COSM is edited, as each
+COSM's knobs are its own here. A session saved before v802 opens on the store it holds, as saved.
+
+**A dummy.** ID 0x4a4, in each COSM's block, is `!(dummy)` by rom.4's own name: the reader fills it with the COSM's Type (512
+of 512 in the image's patches) and the writer ignores it (files of a store with it at 3 and at 9 are the same). The
+test leaves it out where it compares a playing store with a saved file's.
+
+**The checks.** xt_vc2patch's new line, "COSM types": 740 puts by rom.4's front over the 17 types in both zones' two COSMs, 0
+different. `VSynthEmuArpPluginTest`'s vc2patch 272/272: the image's 128 patches saved unchanged are their files byte for byte;
+eight patches with every parameter drawn, and an ID of the MFX's type, saved before any tick and loaded into another instance
+the same; the name, a file that can't be written, no patch; every type of all four COSMs chosen, moved and come back to, the
+session after. Before the fix 131 of 272 failed, some of them for the test's own reading of the dummy and of a host's rounding. The editor 21570/21570, the play test 1344/1344. Plants: 99, all caught (76 of
+`mutate_panel.py`, 23 of `mutate_vc2.py --patch`; `cosm-types-few` was missed first, the check then counting the types by the
+table under test, and now by the Type's own range). verify.sh clean, winiter.py 504/504, winincludes.py 905/905.
+Not checked: a saved file on a real XT, a host, Windows.
+
 ### The VC-2's effect types' own parameters (2026-12-23, v801) {#vc2-fx-types}
 
 VC2_FEATURES_PLAN.md's step 2: the settings each of the 41 MFX, 8 choruses and 14 reverbs has of its own, on the VC-2's

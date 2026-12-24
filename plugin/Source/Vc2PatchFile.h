@@ -22,3 +22,5 @@ const std::string& vc2PatchFilesRom();
 bool vc2PatchRead(const uint8_t* file, size_t size, Vc2PatchFile& out, std::string* why = nullptr);
 // A store's name (Patch Name 1-12), trailing spaces gone: the read's, and vc2card's (research/tools, v473)
 std::string vc2PatchStoreName(const std::vector<uint8_t>& store);
+// v802: the store named: `name`'s first 12 characters, spaces after, each held to its ID's range by vc2StorePut
+void vc2PatchStoreRename(std::vector<uint8_t>& store, const std::string& name);

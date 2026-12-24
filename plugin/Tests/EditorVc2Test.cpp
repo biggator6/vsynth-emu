@@ -6,7 +6,9 @@
 #include "EditorTest.h"
 #include "TestControls.h"
 #include "../Source/PluginVc2Params.h"
+#include "../Source/PluginVc2Save.h"
 #include "../Source/UiModPage.h"
+#include "../Source/UiPatchBox.h"
 #include "../Source/UiVc2Kinds.h"
 #include "../Source/UiVc2Text.h"
 #include "../Source/UiZonesPage.h"
@@ -211,5 +213,12 @@ void vc2Checks(LayoutCheck& l, SynthEditor& ed, VSynthEmuProcessor& p, TestCheck
     pages(l, ed, check, sizes);
     ed.showPage(Blocks::kSynthPage);
     check(!seen(l.buttonOf("INIT"), ed), "INIT is the V-Synth's: the VC-2 mode has none");   // v474
+    check(seen(l.buttonOf("Save..."), ed), "Save... should be on the VC-2's header");         // v802
+    const juce::TemporaryFile saved(".p02");
+    std::string why;
+    check(saveVc2Patch(p, "Named here", saved.getFile(), &why), "the VC-2's patch should save: " + why);
+    for (PatchBox* box : LayoutCheck::allOf<PatchBox>(ed.drawing())) box->refresh();
+    check(seen(l.firstOf<juce::Label>([](juce::Label& x) { return x.getText() == "Named here"; }), ed),
+          "the patch box should show a saved patch's name");
     vc2CosmCurveChecks(ed, p, check);   // v692
 }

@@ -242,6 +242,7 @@ int main(int argc, char** argv) {
     different += vc2PatchSetters(files, run->seed);
     different += vc2PatchEdits(fw);   // v713
     different += vc2PatchTypes(fw, files, run->cases, run->seed);   // v801
+    different += vc2PatchCosmTypes(fw, files, run->seed);           // v802
     std::printf("xt_vc2patch: %ld different\n", different);
     return different ? 1 : 0;
 }

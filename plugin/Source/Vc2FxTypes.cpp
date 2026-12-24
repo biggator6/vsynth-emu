@@ -26,9 +26,18 @@ constexpr std::array<BlockAt, kVc2FxBlocks> kBlocks { {
     { 0x270, 0x8950da94, 51, 15 },
 } };
 
+constexpr uint32_t kCosmRuns = 0x8950dadc;   // [FW] v802: the COSM types' runs (0x893247e0, 0x89324850)
+constexpr int kCosmTypes = 17;               // [FW] how many the change takes (0x89324a78)
+
 struct Types {
     std::array<Vc2FxBlock, kVc2FxBlocks> blocks;
+    std::vector<Vc2FxType> cosm;
     bool read(Sh4& image) {
+        cosm.clear();
+        for (int t = 0; t < kCosmTypes; ++t) {
+            const uint32_t run = kCosmRuns + kRunBytes * (uint32_t)t;
+            cosm.push_back({ {}, (int16_t)image.rd16(run), image.rd8(run + 2) });
+        }
         for (size_t b = 0; b < blocks.size(); ++b) {
             const BlockAt& at = kBlocks[b];
             blocks[b] = { at.typeId, {} };
@@ -68,6 +77,28 @@ bool vc2FxTypeHas(const std::vector<uint8_t>& store, int id) {
         const Vc2FxType& t = b.types[(size_t)on];
         return id >= t.first && id < t.first + t.count;
     });
+}
+
+std::span<const Vc2FxType> vc2CosmTypes() {
+    if (!tables.loaded()) return {};
+    return tables.t.cosm;
+}
+
+bool vc2CosmTypeHas(const std::vector<uint8_t>& store, int id, int zone, int cosm) {
+    if (id < kVc2CosmTyped) return true;
+    const auto types = vc2CosmTypes();
+    const int on = xtStoreValue(vc2Store(), store, kVc2CosmType, zone, cosm);
+    if (on < 0 || (size_t)on >= types.size()) return false;
+    const Vc2FxType& t = types[(size_t)on];
+    return id >= t.first && id < t.first + t.count;
+}
+
+void vc2CosmTypePut(std::vector<uint8_t>& store, int type, int zone, int cosm, const std::function<int(int)>& value) {
+    vc2StorePut(store, kVc2CosmType, type, zone, cosm);
+    const auto types = vc2CosmTypes();
+    if (type < 0 || (size_t)type >= types.size()) return;
+    const Vc2FxType& t = types[(size_t)type];
+    for (int id = t.first; id < t.first + t.count; ++id) vc2StorePut(store, id, value(id), zone, cosm);
 }
 
 void Vc2TypeMemory::put(std::vector<uint8_t>& store, int id, int value, int zone, int cosm) {

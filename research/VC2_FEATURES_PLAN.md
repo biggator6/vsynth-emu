@@ -1,6 +1,6 @@
 # The VC-2's missing features: the plan {#vc2-features-plan}
 
-Proposed 2026-12-23, its decisions d-39 to d-42 taken the same day; steps 1 and 2 are done (v800, v801). The user's words (2026-12-23): "Plan VC-2 changes listed above separately."
+Proposed 2026-12-23, its decisions d-39 to d-42 taken the same day; steps 1 and 2 are done (v800, v801), and step 3's first version (v802). The user's words (2026-12-23): "Plan VC-2 changes listed above separately."
 It takes the list given that day in its order. The V-Synth's plan is `research/VSYNTH_FEATURES_PLAN.md`; the rules there
 ({#feat-rules}) hold here too, with rom.4 for rom.2.
 
@@ -58,7 +58,7 @@ v506), used until now only for the capture tools. The V-Synth's patch box has Sa
 patches browse and load. The LIBRARY page is the V-Synth's alone (d-26).
 
 **The work.** Three versions.
-1. **Save and name** a `.p02`: the loaded store with every host parameter written in, file by rom.4. Check: saved unchanged,
+1. **Done in v802** (HARDWARE_FIRMWARE.md {#vc2-patch-save}). **Save and name** a `.p02`: the loaded store with every host parameter written in, file by rom.4. Check: saved unchanged,
    its file byte for byte; each parameter moved, saved, loaded, the same; the VOCODER OSC's own IDs too.
 2. **Save into a project, Save Project As**: the project's folder, its links to preset waves and three `.s00` files.
 3. **Compare, delete and Copy Controller Settings**. The last is rom.4's own copy in the interpreter (its menu name is

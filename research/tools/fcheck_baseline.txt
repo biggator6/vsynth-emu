@@ -992,6 +992,7 @@ set, first bank: 1517 values by rom.4's setter, read back, no other byte moved, 
 set, typed: 1224 typed values by rom.4's setter, read back, no other byte moved, 0 different
 edits: 13813 IDs' edit messages, in every zone and COSM, against rom.4's own, 2073 IDs, 0 different
 effect types: 8462 puts by rom.4's front, the whole store after each, over 66 types, 0 different
+COSM types: 740 puts by rom.4's front, the whole store after each, over 17 types, 0 different
 xt_vc2patch: 0 different
 == xt_vc2waves
 the disk image's index: 58 waves, 43 maps, 192 samples

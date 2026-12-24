@@ -72,6 +72,10 @@ public:
     // moved, of the type its block is on, and its value in the patch, `fallback` with no patch
     void setFxParam(int id, int value);
     int fxParam(int id, int fallback) const;
+    // v802: a patch's save (PluginVc2Save.cpp), any thread but the audio's: the store as the parameters stand now, and
+    // the patch renamed as it plays
+    std::vector<uint8_t> current();
+    void rename(const std::string& name);
     const PluginVc2Fx& fx() const { return fx_; }   // v458: the effects, for the checks
 
 private:
@@ -126,7 +130,9 @@ private:
     };
     static constexpr int kFresh = 4, kSlot = 3;
     void keepStore();
+    void beginKept();   // v802: the kept copy rom.4's defaults, where there was none
     void putKept(const Vc2HostParam& p, int value, size_t edit);       // v801, both PluginVc2Edits.cpp
+    void putCosmType(const Vc2HostParam& type, int value);   // v802
     bool putEdits(std::vector<PluginVc2Patch::Edit>& edits);
     void keepSystem();   // v457
     void post();

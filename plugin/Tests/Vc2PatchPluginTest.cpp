@@ -11,6 +11,8 @@
 #include "../Source/PluginParamIds.h"
 #include "../Source/PluginProcessor.h"
 #include "../Source/PluginVc2Params.h"
+#include "../Source/Vc2FxTypes.h"
+#include "../Source/Vc2Params.h"
 #include "../Source/Vc2PatchFile.h"
 #include "../Source/Vc2PatchStore.h"
 #include <optional>
@@ -26,6 +28,8 @@ constexpr size_t kDiskPatches = 128;
 // What a store says of a VC-2 parameter, its ID in its zone and COSM; nothing for the system's, which no patch holds
 std::optional<int> storeSays(const std::vector<uint8_t>& store, const Vc2HostParam& h) {
     if (h.id <= kSystemLast) return std::nullopt;
+    // v802: a type's its COSM isn't on, whose slots are another type's: its default, as rom.4 gives it once chosen
+    if (!vc2CosmTypeHas(store, h.id, h.zone, h.cosm)) return vc2TypedDesc(h.id)->def;
     if (h.id >= kTypedFirst) return vc2StoreTyped(store, h.id, h.zone, h.cosm);
     const int v = xtStoreValue(vc2Store(), store, h.id, h.zone, h.cosm);
     return std::ranges::find(kStartOffsets, h.id) != std::end(kStartOffsets) ? startOffsetParam(v) : v;
@@ -132,5 +136,7 @@ int vc2PatchPluginTest(const juce::File& rom, const juce::File& work) {
     eachFile(check, patches, work);
     notOnes(check, rom, work);
     sessions(check, patches, work);
+    vc2CosmTypeChecks(check, patches, work);
+    vc2PatchSaveChecks(check, patches, work);
     return check.summary();
 }

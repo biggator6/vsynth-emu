@@ -5,6 +5,8 @@
 #include "PluginVc2Play.h"
 #include "Vc2Params.h"
 #include <algorithm>
+#include <cmath>
+#include <map>
 #include <ranges>
 
 void PluginVc2Play::setFxParam(int id, int value) {
@@ -22,13 +24,33 @@ int PluginVc2Play::fxParam(int id, int fallback) const {
     return patch_.store.empty() || !vc2FxTypeHas(patch_.store, id) ? fallback : vc2StoreTyped(patch_.store, id);
 }
 
+void PluginVc2Play::beginKept() {
+    if (keeper_.none) keeper_.work = vc2DefaultStore();
+    keeper_.none = false;
+}
+
 // A value written over the kept copy as rom.4's front puts it, its block's edit message (`edit`) marked for the part
 void PluginVc2Play::putKept(const Vc2HostParam& p, int value, size_t edit) {
     Keeper& k = keeper_;
-    if (k.none) k.work = vc2DefaultStore();
-    k.none = false;
-    k.types.put(k.work, p.id, value, p.zone, p.cosm);
+    beginKept();
+    if (p.id == kVc2CosmType)
+        putCosmType(p, value);
+    else
+        k.types.put(k.work, p.id, value, p.zone, p.cosm);
     k.stands.editSeq[edit] = k.stands.seq + 1;
+}
+
+// v802: a COSM's Type, its new type's slots with it.  The host has a parameter for every type's, each at its default
+// since the patch came or where it was left, so they are what rom.4's front keeps aside; THRU's one ID has none
+void PluginVc2Play::putCosmType(const Vc2HostParam& type, int value) {
+    std::map<int, int> now;
+    for (const Param& p : params_)
+        if (p.h->id >= kVc2CosmTyped && p.h->zone == type.zone && p.h->cosm == type.cosm)
+            now[p.h->id] = (int)std::lround(p.value->load());
+    vc2CosmTypePut(keeper_.work, value, type.zone, type.cosm, [&now](int id) {
+        const auto v = now.find(id);
+        return v != now.end() ? v->second : vc2TypedDesc(id)->def;
+    });
 }
 
 // The edits whose IDs are the types' their blocks are on, each put; the rest left in `edits`, for a Type that moves in

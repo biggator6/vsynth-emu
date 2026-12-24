@@ -113,3 +113,8 @@ std::string vc2PatchStoreName(const std::vector<uint8_t>& store) {
     while (!name.empty() && name.back() == ' ') name.pop_back();
     return name;
 }
+
+void vc2PatchStoreRename(std::vector<uint8_t>& store, const std::string& name) {
+    for (size_t k = 0; k < (size_t)kNameChars; ++k)
+        vc2StorePut(store, kNameFirst + (int)k, k < name.size() ? (uint8_t)name[k] : ' ');
+}
