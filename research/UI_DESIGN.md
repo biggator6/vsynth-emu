@@ -230,8 +230,8 @@ a knob a cell (64) and a box or a switch two, a row as high as its tallest (`Con
   rule), lit while it plays, a second press a stop; greyed with the event buttons (on LITE, the line saying why). While
   it plays the Playing line is at its place, as the XT draws its one line there; Current stays where Delete and Add act.
   HARDWARE_FIRMWARE.md {#wave-preview}.
-- **SAMPLING** {#sampling-page} (v721 on; research/VSYNTH_FEATURES_PLAN.md step 1, decisions d-32 … d-34, d-43): the
-  XT's SAMPLING screen, after WAVE, the instrument's alone. Two cards. TAKE (RESAMPLE until v722): on its title line the buttons, from the
+- **SAMPLING** {#sampling-page} (v721 on; research/VSYNTH_FEATURES_PLAN.md step 1, decisions d-32 … d-36, d-43, d-44): the
+  XT's SAMPLING screen, after WAVE, the instrument's alone. Three cards. TAKE (RESAMPLE until v722): on its title line the buttons, from the
   right OK, Cancel, Preview, Stop, Start, Arm, each grey unless the take can do it; under it the line that says what it
   is doing or waits for, in `label` (`warning` where it can't record), the time recorded of the time there is
   ("0:07.4 of 5:00"), and the sound's two levels as bars in `accent` over `field`, `warning` at full scale, their peaks
@@ -241,7 +241,9 @@ a knob a cell (64) and a box or a switch two, a row as high as its tallest (`Con
   (RESAMPL, INPUT; v722), Sampling Type (STEREO, MIX, L, R), Trigger Mode (MANUAL, MIDI, LEVEL, NOTE; v722), the OSC the
   kept wave loads on, and the folder it is kept in with Folder…; at the right the knobs Pre Gain (−12 … +36 dB, a
   double-click 0 dB), Trigger Level (in dB, LEVEL's alone) and Pre Trigger (0 … 1000 ms). With a trigger Start waits
-  and the line says for what; Start again records. The settings rest from Start until the take is stopped. The first OK with
+  and the line says for what; Start again records. METRONOME (v723): Metro Type (OFF, REC, ALWAYS), Count In (OFF, 1 MEASURE, 2 MEASURES; MANUAL's alone),
+  Beat Unit (/2 … /32), and the knobs Beat ("3/4") and Level; all but Metro Type rest while it is OFF, and
+  the line says "Counting in". The settings rest from Start until the take is stopped. The first OK with
   no folder chosen opens the picker, on the plugin's own folder. None of it is a parameter: the settings and the
   folder are kept in settings.xml for every project.
 - **LIBRARY** {#library-page} (v611 on; research/LIBRARIAN_PLAN.md step 5, its outline `{#lib-page}`, decisions d-16,

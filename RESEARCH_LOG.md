@@ -5075,3 +5075,6 @@ Round-2 recordings.  First build-out after that: real-time granular port
 - verify.sh clean; committed and installed on the user's word, not pushed.
 - "Start v722": the input as the sampler's source, and its triggers ({#sampler-triggers}). The chip's law for the input
   measured, rom.2's message handler ported, 0 different. verify.sh clean, committed and installed, not pushed.
+- "Start v723": the metronome and count-in ({#sampler-metronome}). rom.2's metronome ported with the recorder, 0
+  different; its clicks and gains from the image. d-44, taken here: no Tempo of its own, OFF until chosen. verify.sh
+  clean, committed and installed, not pushed.

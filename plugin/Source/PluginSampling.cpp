@@ -25,6 +25,11 @@ constexpr std::array<SettingDef, PluginSampling::kSettings> kSettingDefs { {
     { "samplingTrigger", { 0, 3, 0 } },
     { "samplingLevel", { 0, 127, 63 } },          // [MAN] -12 dB, the first template's (p. 104)
     { "samplingPreTrigger", { 0, 100, 0 } },      // [MAN] 0 to 1000 ms (p. 110)
+    { "samplingMetronome", { 0, 2, 0 } },         // OFF, the plugin's own (d-44): the XT's templates have REC
+    { "samplingClickLevel", { 0, 127, 100 } },
+    { "samplingCountIn", { 0, 2, 1 } },           // [MAN] 1MES, the first template's (p. 104)
+    { "samplingBeats", { 1, 31, 4 } },            // [MAN] p. 111
+    { "samplingBeatUnit", { 0, 4, 1 } },
 } };
 constexpr uint8_t kSequencerStart = 0xfa, kSequencerStop = 0xfc;   // MIDI's
 // Ticks of the control thread (10 ms) from the chip having the routing's words to its fades having played: 0.2 s of them
@@ -43,6 +48,7 @@ PluginSampling::PluginSampling(VSynthEmuProcessor& p, XtSampling& sampler) : pro
         settings_[s] = juce::jlimit(r.least, r.most, settings->getIntValue(kSettingDefs[s].key, r.first));
     }
     sampler_.setGain(timesOf(get(kPreGain)));
+    sampler_.setClickLevel(get(kClickLevel));
     const juce::String path = settings->getValue(kFolderKey);
     if (path.isNotEmpty()) folder_ = juce::File(path);
 }
@@ -68,6 +74,7 @@ PluginSampling::Phase PluginSampling::phase() {
     }
     const XtSampler::State state = take->state.load(std::memory_order_acquire);
     if (state == XtSampler::State::waiting) return Phase::waiting;
+    if (state == XtSampler::State::countIn) return Phase::counting;
     if (state != XtSampler::State::ready) return Phase::recording;
     return routed_.load() == wanted_.load().ask ? Phase::ready : Phase::arming;
 }
@@ -84,14 +91,27 @@ void PluginSampling::want(bool routed, bool again) {
 
 void PluginSampling::arm() {
     if (keeping_.load()) return;
-    XtSampler::Setup setup;   // no Count In: the metronome is a version of its own
+    XtSampler::Setup setup;
     setup.type = get(kType);
     setup.trigger = static_cast<XtSampler::Trigger>(get(kTrigger));
     if (readLevels()) setup.threshold = levels_.threshold(get(kLevel));
     setup.preTrigger = get(kPreTrigger);
+    setup.countIn = get(kMetronome) == 0 ? 0 : get(kCountIn);   // [FW 0x894a7864] none with the metronome OFF
     const long room = XtSampler::ringFrames(setup.preTrigger) + XtSampler::kSpare;
-    if (sampler_.arm(setup, static_cast<long>(kRate) * kMostSeconds + room, get(kSource) == kInput))
+    if (sampler_.arm(setup, static_cast<long>(kRate) * kMostSeconds + room, get(kSource) == kInput, click()))
         want(true, true);   // the wait is the take's, whose own DC settles in it, though the chip is routed already
+}
+
+XtTake::Click PluginSampling::click() {
+    XtTake::Click made;
+    made.setup.type = static_cast<XtMetronome::Type>(get(kMetronome));
+    made.setup.beats = static_cast<uint8_t>(get(kBeats));
+    made.setup.unit = static_cast<uint8_t>(get(kUnit));
+    const bool unread = get(kMetronome) != 0 && !sound_;
+    const std::vector<std::string> images = unread ? xtSynthRomPaths() : std::vector<std::string>();
+    if (!images.empty()) sound_ = XtMetronomeSound::load(images.front());
+    made.sound = sound_;
+    return made;
 }
 
 bool PluginSampling::readLevels() {
@@ -102,7 +122,7 @@ bool PluginSampling::readLevels() {
 
 void PluginSampling::start() {
     const Phase now = phase();
-    if (now == Phase::ready || now == Phase::waiting) sampler_.start();
+    if (now >= Phase::ready && now <= Phase::counting) sampler_.start();
 }
 
 void PluginSampling::cancel() {
@@ -113,7 +133,7 @@ void PluginSampling::cancel() {
 
 bool PluginSampling::started() {
     const Phase now = phase();
-    return now == Phase::waiting || now == Phase::recording;
+    return now >= Phase::waiting && now <= Phase::recording;
 }
 
 void PluginSampling::set(Setting s, int value) {
@@ -125,6 +145,10 @@ void PluginSampling::set(Setting s, int value) {
     if (s == kPreGain) {
         sampler_.setGain(timesOf(to));
         if (wanted_.load().on) want(true);
+        return;
+    }
+    if (s == kClickLevel) {
+        sampler_.setClickLevel(to);
         return;
     }
     const Phase now = phase();
@@ -215,7 +239,8 @@ void PluginSampling::heard(const juce::MidiMessage& m) {
     sampler_.message(m.getRawData()[0]);
 }
 
-void PluginSampling::transport(bool moving) {
+void PluginSampling::transport(bool moving, bool rendering) {
+    sampler_.setRendering(rendering);
     if (moving != moving_) sampler_.message(moving ? kSequencerStart : kSequencerStop);
     moving_ = moving;
 }

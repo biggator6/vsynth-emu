@@ -2,7 +2,7 @@
 // pressed and no other, the line and the time with it; Retry in Arm's place once a take is made; the bars moving while
 // it listens; a folder that can't be written in said and the take left, the picker closed with none changing nothing,
 // one that can keeping the take; the switches and knobs the recorder's, at rest while it records;
-// LEVEL's wait and its mark (v722).  What is recorded
+// LEVEL's wait and its mark (v722); the count-in and the METRONOME card's rows (v723).  What is recorded
 // is VSynthEmuSamplingTest's to check.
 #include "EditorTest.h"
 #include "TestControls.h"
@@ -19,25 +19,20 @@ using Phase = PluginSampling::Phase;
 constexpr int kBlock = 480, kMostArming = 200;
 
 struct SetDial {
-    SamplingPage::Dial dial;
     PluginSampling::Setting setting;
     int to;
     const char* text;
 };
 constexpr SetDial kSetDials[] = {   // -24 dB [MAN] p. 104's third template
-    { SamplingPage::kGainDial, PluginSampling::kPreGain, 7, "+7 dB" },
-    { SamplingPage::kLevelDial, PluginSampling::kLevel, 31, "-24.0 dB" },
-    { SamplingPage::kPreTriggerDial, PluginSampling::kPreTrigger, 0, "0 ms" },
+    { PluginSampling::kPreGain, 7, "+7 dB" },
+    { PluginSampling::kLevel, 31, "-24.0 dB" },
+    { PluginSampling::kPreTrigger, 0, "0 ms" },
+    { PluginSampling::kBeats, 3, "3/4" },
+    { PluginSampling::kClickLevel, 90, "90" },
 };
-struct SetSwitch {
-    SamplingPage::Switch row;
-    PluginSampling::Setting setting;
-};
-constexpr SetSwitch kSetSwitches[] = {
-    { SamplingPage::kSourceRow, PluginSampling::kSource },
-    { SamplingPage::kTypeRow, PluginSampling::kType },
-    { SamplingPage::kTriggerRow, PluginSampling::kTrigger },
-};
+constexpr PluginSampling::Setting kSetSwitches[] = { PluginSampling::kSource, PluginSampling::kType,
+                                                     PluginSampling::kTrigger, PluginSampling::kUnit,
+                                                     PluginSampling::kCountIn, PluginSampling::kMetronome };
 
 struct Shown {
     Phase phase;
@@ -46,6 +41,7 @@ struct Shown {
 };
 constexpr Shown kOff { Phase::off, "Arm", "Arm" }, kReady { Phase::ready, "Cancel Start", "Ready" },
     kWaiting { Phase::waiting, "Cancel Start", "Waiting for a level" },
+    kCounting { Phase::counting, "Cancel Start", "Counting in" },
     kRecording { Phase::recording, "Cancel Stop", "Recording" },
     kDone { Phase::done, "OK Cancel Preview Retry", "OK keeps" };
 
@@ -83,17 +79,17 @@ void untilReady(VSynthEmuProcessor& p) {
 void settingsKept(SamplingPage& page, VSynthEmuProcessor& p, TestChecks& check) {
     PluginSampling& s = p.sampling();
     for (const SetDial& d : kSetDials) {
-        juce::Slider& dial = page.dial(d.dial);
+        juce::Slider& dial = page.dial(d.setting);
         dial.setValue(d.to, juce::sendNotificationSync);
         const juce::String text = dial.getTextFromValue(d.to);
         check(s.get(d.setting) == d.to && text == d.text, "sampling: " + std::string(d.text) + "'s knob says " +
                                                               text.toStdString() + ", the recorder has " +
                                                               std::to_string(s.get(d.setting)));
     }
-    for (const SetSwitch& w : kSetSwitches)
-        for (int to = PluginSampling::range(w.setting).most; to >= 0; --to) {
-            page.choice(w.row).onChange(to);
-            check(s.get(w.setting) == to, "sampling: switch " + std::to_string(w.row) + " at " + std::to_string(to) +
+    for (const PluginSampling::Setting w : kSetSwitches)
+        for (int to = PluginSampling::range(w).most; to >= 0; --to) {
+            page.choice(w).onChange(to);
+            check(s.get(w) == to, "sampling: switch " + std::to_string(w) + " at " + std::to_string(to) +
                                               " isn't the recorder's");
         }
 }
@@ -109,7 +105,7 @@ void takeShown(SamplingPage& page, VSynthEmuProcessor& p, TestChecks& check) {
     press(page, SamplingPage::kStart);
     for (int b = 0; b < 100; ++b) turn(p);
     shows(page, p, kRecording, check);
-    check(!page.choice(SamplingPage::kTypeRow).isEnabled() && !page.dial(SamplingPage::kGainDial).isEnabled(),
+    check(!page.choice(PluginSampling::kType).isEnabled() && !page.dial(PluginSampling::kPreGain).isEnabled(),
           "sampling: Type or Pre Gain can move as it records");
     const juce::Image moved = page.meter().createComponentSnapshot(page.meter().getLocalBounds());
     int unlike = 0;
@@ -118,18 +114,18 @@ void takeShown(SamplingPage& page, VSynthEmuProcessor& p, TestChecks& check) {
     press(page, SamplingPage::kStop);
     turn(p);
     shows(page, p, kDone, check);
-    check(page.time().startsWith("0:01.") && page.choice(SamplingPage::kTypeRow).isEnabled(),
+    check(page.time().startsWith("0:01.") && page.choice(PluginSampling::kType).isEnabled(),
           "sampling: a second's take says " + page.time().toStdString());
 }
 
 // LEVEL's wait: marked on the bars at the knob's decibels, its knob live for it alone; the input, and none said; Start
 // from the wait records; Cancel lets it go
 void waitShown(SamplingPage& page, VSynthEmuProcessor& p, TestChecks& check) {
-    const auto live = [&page] { return page.dial(SamplingPage::kLevelDial).isEnabled(); };
+    const auto live = [&page] { return page.dial(PluginSampling::kLevel).isEnabled(); };
     page.refresh();
     check(!live() && !page.meter().marked(), "sampling: a level or its mark with no LEVEL to use it");
-    page.choice(SamplingPage::kTriggerRow).onChange(static_cast<int>(XtSampler::Trigger::level));
-    page.choice(SamplingPage::kSourceRow).onChange(PluginSampling::kInput);
+    page.choice(PluginSampling::kTrigger).onChange(static_cast<int>(XtSampler::Trigger::level));
+    page.choice(PluginSampling::kSource).onChange(PluginSampling::kInput);
     const float mark = page.meter().marked().value_or(0.0f);
     check(live() && std::abs(mark + 24.0f) < 0.01f, "sampling: LEVEL's mark is at " + std::to_string(mark));
     press(page, SamplingPage::kArm);
@@ -151,8 +147,37 @@ void waitShown(SamplingPage& page, VSynthEmuProcessor& p, TestChecks& check) {
     turn(p);
     shows(page, p, kRecording, check);
     press(page, SamplingPage::kCancel);
-    page.choice(SamplingPage::kTriggerRow).onChange(0);
-    page.choice(SamplingPage::kSourceRow).onChange(PluginSampling::kResample);
+    page.choice(PluginSampling::kTrigger).onChange(0);
+    page.choice(PluginSampling::kSource).onChange(PluginSampling::kResample);
+}
+
+// The METRONOME card (v723): its rows live for what uses them alone; a measure counted in said, and Start ending it
+void countShown(SamplingPage& page, VSynthEmuProcessor& p, TestChecks& check) {
+    const auto live = [&page, &check](bool on, bool counts, const std::string& when) {
+        page.refresh();
+        check(page.choice(PluginSampling::kUnit).isEnabled() == on &&
+                  page.dial(PluginSampling::kClickLevel).isEnabled() == on &&
+                  page.choice(PluginSampling::kCountIn).isEnabled() == counts,
+              "sampling: the metronome's rows are live, or not, " + when);
+    };
+    live(false, false, "OFF");
+    page.choice(PluginSampling::kMetronome).onChange(1);
+    page.choice(PluginSampling::kCountIn).onChange(1);
+    live(true, true, "at REC");
+    page.choice(PluginSampling::kTrigger).onChange(static_cast<int>(XtSampler::Trigger::note));
+    live(true, false, "with NOTE");
+    page.choice(PluginSampling::kTrigger).onChange(0);
+    press(page, SamplingPage::kArm);
+    untilReady(p);
+    press(page, SamplingPage::kStart);
+    turn(p);
+    shows(page, p, kCounting, check);
+    live(false, false, "as it counts");
+    press(page, SamplingPage::kStart);
+    turn(p);
+    shows(page, p, kRecording, check);
+    press(page, SamplingPage::kCancel);
+    page.choice(PluginSampling::kMetronome).onChange(0);
 }
 
 void folderAsked(SamplingPage& page, VSynthEmuProcessor& p, const juce::File& work, TestChecks& check) {
@@ -184,6 +209,7 @@ void samplingChecks(SynthEditor& ed, VSynthEmuProcessor& p, const juce::File& wo
         takeShown(*page, p, check);
         folderAsked(*page, p, work, check);
         waitShown(*page, p, check);
+        countShown(*page, p, check);
         press(*page, SamplingPage::kArm);
         press(*page, SamplingPage::kCancel);
         shows(*page, p, kOff, check);

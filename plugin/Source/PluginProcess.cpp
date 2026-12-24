@@ -58,7 +58,7 @@ void VSynthEmuProcessor::processBlock(juce::AudioBuffer<float>& buffer,
             synth_.setControls(midi_.msmCc.routed(xtControls()));
         synth_.useBusSink(midi_.edits.read(reads_.fxOn) >= 0.5f);   // looked up once, as the controls are (v664)
         synth_.hostClock(transport.bpm, transport.moving, transport.ppq);
-        sampling_.transport(transport.moving);   // v722: a take's MIDI trigger, before the block's sound
+        sampling_.transport(transport.moving, isNonRealtime());   // v722: a take's MIDI trigger, before the block's sound
         const int trip = (int)midi_.edits.read(reads_.tripPad);
         if (trip != tripKnob_) { tripKnob_ = trip; synth_.timeTripKnob(trip); }
         float* L = buffer.getWritePointer(0);

@@ -51,7 +51,7 @@ that points at one: a place to start reading, not a routine read.
    leave no file. A folder that can't be written says so and keeps the take.
 2. **The input.** Done, v722 (HARDWARE_FIRMWARE.md {#sampler-triggers}). Input Source as RESAMPL or INPUT (d-34). The triggers LEVEL, NOTE and MIDI, the Pre Trigger, the level
    meter with the trigger's mark. Check: each trigger's first frame against rom.2's on seeded input, 0 different.
-3. **The metronome and count-in.** The click's sound and timing from rom.2; heard, never recorded. Written as a part of
+3. **The metronome and count-in.** Done, v723 (HARDWARE_FIRMWARE.md {#sampler-metronome}). The click's sound and timing from rom.2; heard, never recorded. Written as a part of
    its own, as step 5's Real Rec uses it.
 4. **The pre-effects.** The driver's loading of the programs, then the chip on them, held to the driver in the harness as the
    other effects are. There is no recording of the XT's pre-effects to hold the chip's result to.
@@ -229,6 +229,10 @@ All decided by the user, 2026-12-23. Each says what was taken, then what wasn't.
 - **d-43, what is heard while RESAMPL is armed.** Taken while v721 was built, not asked: the plugin's sound stays as it is.
   The XT turns MAIN out and plays the recorded signal 24 dB lower in its place, which in a host is a drop in the mix for as
   long as the page is armed. What is recorded is the XT's either way. Not taken: the XT's drop.
+- **d-44, the metronome's settings.** Taken while v723 was built, not asked. No Tempo of its own: the XT's sets the machine's
+  one tempo, so the click goes by the header's Tempo or the host's. Metro Type is OFF until chosen, where the XT's
+  templates have REC, so nobody hears a click they didn't ask for; Count In begins at 1 measure, Beat at 4/4, Level at
+  100. ALWAYS's clicks end when the take is made, so Preview is heard alone.
 
 ## Risks {#feat-risks}
 

@@ -26,7 +26,7 @@
 # PORT=msm: XtMsm.cpp (the Multi Step Modulator, v192) under xt_msm, [cases] its random cases and SEED its seed;
 # PORT=msmtrack: XtMsmTrack.cpp, PORT=msmpatch: XtMsmPatch.cpp, the same.
 # PORT=midi: XtMidiEdits.cpp (rom.2's edits of the patch from MIDI, v462) under xt_midi, PORT=preview: XtPreview.cpp (the
-# WAVE page's PREVIEW, v696) under xt_preview, PORT=sampler: XtSampler.cpp (v721) under xt_sampler, [cases] its cases, SEED its seed (mutate_parts.sh's SEEDED_PORTS).
+# WAVE page's PREVIEW, v696) under xt_preview, PORT=sampler: XtSampler.cpp (v721) under xt_sampler, PORT=metronome: XtMetronome.cpp (v723) under xt_metronome, [cases] its cases, SEED its seed (mutate_parts.sh's SEEDED_PORTS).
 # PORT=vc2…: rom.4's ports under their checks, on rom.4 ($ROM4): mutate_vc2ports.sh's list (v220).
 # PORT=toneknobs, toneenvknobs, toneupdate, tonezones, tonenotes: XtSynthKnobs.cpp, XtSynthEnvKnobs.cpp, XtSynthUpdate.cpp,
 # XtSynthZones.cpp, XtSynthNotes.cpp under xt_tone (v193: XtSynth's parts by job); tonefwcpp, tonefwh, tonecases,
@@ -69,6 +69,7 @@ if [ -n "$TF" ]; then   # XtSynth's wiring, against xt_tone (the rest built once
            XtSynthStart XtSynthOscStart XtSynthTrip XtSynthBlock XtSynthTva XtSynthClock XtExtIn XtSynthOut XtSinc
            $( [ -f "$S/XtSynthPreview.cpp" ] && echo XtSynthPreview XtPreview XtSynthEncode ) \
            $( [ -f "$S/XtSampling.cpp" ] && echo XtSampling XtSampler ) \
+           $( [ -f "$S/XtMetronome.cpp" ] && echo XtMetronome ) \
            $( [ -f "$S/XtRateOut.cpp" ] && echo XtRateOut ) $( [ -f "$S/XtSynthImport.cpp" ] && echo XtSynthImport ) \
            $( [ -f "$S/XtFwEncode.cpp" ] && echo XtFwEncode XtFwEvents ) \
            $(vc2Tables "$S"))   # XtRateOut: render's read (v455)   # rom.4's tables, which XtSynthRom.cpp loads: vc2_tables.sh's list (v231)

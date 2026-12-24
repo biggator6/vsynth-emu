@@ -45,7 +45,8 @@ firmware facts behind XtSynth, a patch's load, the effects and the COSM types).
 - `plugin/Source/`: the plugin and every port. Each file's part, versions and check: `research/CODE_MAP.md` (read the
   entries of the files you touch; a new file's entry goes there).
 - `plugin/Tests/`: PluginTest and the plugin's checks (`VSynthEmu*Test`, what each holds in `research/TOOLS.md`).
-- `plugin/`: CMakeLists.txt, BuildId.cmake and `Vc2Sources.cmake`, the VC-2's sources (a new VC-2 file goes there).
+- `plugin/`: CMakeLists.txt, BuildId.cmake, `Vc2Sources.cmake`, the VC-2's sources (a new VC-2 file goes there), and
+  `SamplingSources.cmake`, the sampler's and its page's (v723).
 - `research/`: `HARDWARE_FIRMWARE.md` (the findings, newest first: addresses, layouts, formulas, checks),
   `VC2_MODE_PLAN.md` (the VC-2's plan and steps), `UI_DESIGN.md` and `UI_DESIGN_VC2.md` (the editor's design, which
   new UI work follows), `CODE_MAP.md`, `TOOLS.md`, `FIRMWARE_FACTS.md`; `research/tools/` the scripts,

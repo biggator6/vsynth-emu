@@ -1560,6 +1560,49 @@ A first run in this session's worktree is not the record: the worktree had no `a
 the sections and plugintests that read the projects' waves, and winincludes.py, could not run there. verify.sh --full
 runs in the main checkout, which has both.
 
+### The sampler's metronome and count-in (2026-12-23, v723) {#sampler-metronome}
+
+**The ask.** "Start v723": research/VSYNTH_FEATURES_PLAN.md's step 1, item 3, on {#sampler}'s recorder.
+
+**The object** (`0x89cf7eac`; `XtMetronome`). Two sounds in the image, 16-bit at 44.1 kHz: an accent (`0x897c4a38`,
+16384 frames) on a measure's first beat and a click (`0x897cca38`, 4288 frames) on the others. A block's words
+(`0x894dab5a` on) are the sample 12 bits up by the level's gain, truncated, the same on both sides, added at the mixer
+(`0x894db3e0`) to DIRECT OUT while the sampling screen is open and to MAIN elsewhere, so RESAMPL never takes them. The
+gain (`0x894da8b0`) is 0 at Level 0, 1 at 127 and half a dB a step between. Our own `pow` differs from the firmware's in
+the last bits at 106 to 121 of its 128 levels, so `XtMetronomeSound` has rom.2's routine make them as it loads.
+
+**Its time.** The tempo timer's ticks, 480 a quarter; a beat is 1920 over the Beat's denominator (`0x894daef0`), a
+measure its numerator of them. The clock's quarter is 60000 / BPM in whole ms, so at 104 BPM a beat is 0.9 ms short of
+itself, as the arpeggio's is. Each click is timed from when the last was due, not from when it sounded.
+
+**When it sounds.** Metro Type OFF never, and the set-up (`0x894a7840`) then clears Count In too; REC from START to
+STOP; ALWAYS from the set-up on, START beginning its measure again. Count In is MANUAL's alone: START then counts 1 or 2
+measures and the accent after them begins the take (`0x894a6710`), without restarting the clicks; START as it counts records at once.
+With another trigger START only waits, and the clicks begin with the take.
+
+**In the port** the firmware's start and restart are one, its timer's due time and its two counts of accents one
+number each: planted errors in what was left out changed nothing the harness could see, or nothing at all.
+
+**In the plugin** (d-36, d-44). The click is in the main output after the recorder has taken its frame, so in no take,
+and silent while the host renders to a file, though Count In still counts. It goes by the plugin's one clock, the header's Tempo or
+the host's: the XT's sampling screen's Tempo sets the machine's one tempo too. The clicks end with the take, ALWAYS's too, so Preview is
+heard alone. Metro Type is OFF until chosen. The page's METRONOME card: Metro Type, Count In, Beat Unit, Beat, Level.
+
+**Checks.** `xt_metronome` 0 different: 3000 cases of 30.7 million values, the set-up, START, STOP, ticks and blocks
+drawn, the recorder with it. `VSynthEmuSamplingTest` 487/487: on the host's 90 and 140 BPM and the plugin's own 96,
+Effects off and on, each beat is the ROM's sound sample for sample within 4 ms of its place, the take begins a measure
+on and is silent; REC, ALWAYS, OFF, Level 0, START as it counts, Cancel, rendering; no allocation.
+`VSynthEmuEditorTest`: the card's rows live only when they do something, the count-in said.
+
+**Also.** A switch at rest keeps its choice at half its colour; it had been drawn as dark as the card, unreadable.
+
+**Plants**, all caught: `mutate_metronome.py` 29, `mutate_sampler.py` 30, `mutate_fx.py --control` 195 and `--vc2` 82,
+`mutate_tone.py --changed` 6, `mutate_panel.py` 100 (20 new). fxthreads.sh found no races.
+verify.sh clean (A/B 4/4 identical, plugintests bit-identical, editor 10024, auval 767 and 1333); winiter.py 509/509,
+winincludes.py 916/916.
+
+**Not checked.** The click against a recording of the XT's; a host other than the test's.
+
 ### The sampler's input and its triggers (2026-12-23, v722) {#sampler-triggers}
 
 **The ask.** "Start v722": research/VSYNTH_FEATURES_PLAN.md's step 1, item 2, on {#sampler}'s recorder.

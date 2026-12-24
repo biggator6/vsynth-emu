@@ -1142,29 +1142,49 @@ sampling-first-osc|processor_.loadFile(file, osc);|processor_.loadFile(file, 0);
 sampling-take-kept|    cancel();\n    processor_.loadFile|    processor_.loadFile|plugin/Source/PluginSampling.cpp|sampling
 sampling-one-minute|kRate) * kMostSeconds + room|kRate) * 60 + room|plugin/Source/PluginSampling.cpp|sampling
 sampling-ring-uncounted|take->whole ? take->recorder.frames()|false ? take->recorder.frames()|plugin/Source/PluginSampling.cpp|sampling
-editor-sampling-start-always|{ "Start", in(Phase::ready, Phase::waiting)|{ "Start", in(Phase::ready, Phase::waiting, Phase::off)|plugin/Source/UiSamplingPage.cpp|layout
+editor-sampling-start-always|{ "Start", in(Phase::ready, Phase::waiting, Phase::counting)|{ "Start", in(Phase::ready, Phase::waiting, Phase::counting, Phase::off)|plugin/Source/UiSamplingPage.cpp|layout
 editor-sampling-stop-dead|{ "Stop", in(Phase::recording), [](PluginSampling& s) { s.stop(); } }|{ "Stop", in(Phase::recording), [](PluginSampling&) {} }|plugin/Source/UiSamplingPage.cpp|layout
 editor-sampling-no-retry|now == Phase::done ? "Retry" : "Arm"|"Arm"|plugin/Source/UiSamplingPage.cpp|layout
 editor-sampling-refusal-unsaid|refusal_ = taken ? juce::String() : f.getFileName() + " can't be written in";|refusal_ = juce::String();|plugin/Source/UiSamplingPage.cpp|layout
 editor-sampling-picker-keeps|    if (taken && thenKeep) s.keep(osc_);|    if (taken && !thenKeep) s.keep(osc_);|plugin/Source/UiSamplingPage.cpp|layout
 editor-sampling-meter-still|meter_.show({ s.meter(0), s.meter(1) }, listens);|meter_.show({ 0.0f, 0.0f }, listens);|plugin/Source/UiSamplingPage.cpp|layout
-editor-sampling-gain-unsent|            processor_.sampling().set(setting, juce::roundToInt(shown->dial().getValue()));|            if (setting != PluginSampling::kPreGain) processor_.sampling().set(setting, juce::roundToInt(shown->dial().getValue()));|plugin/Source/UiSamplingPage.cpp|layout
-editor-sampling-type-live|        switches_[i]->setEnabled(!rests);|        ;|plugin/Source/UiSamplingPage.cpp|layout
+editor-sampling-gain-unsent|        sampling_.set(setting, juce::roundToInt(shown->dial().getValue()));|        if (setting != PluginSampling::kPreGain) sampling_.set(setting, juce::roundToInt(shown->dial().getValue()));|plugin/Source/UiSamplingRows.cpp|layout
+editor-sampling-type-live|        switches_[i]->setEnabled(!rests && hasEffect(switchDefs_[i], sampling_));|        ;|plugin/Source/UiSamplingRows.cpp|layout
 sampling-input-main|if (held_->input) return outside ?|if (false) return outside ?|plugin/Source/XtSampling.cpp|sampling
 sampling-input-side|outside[2 * i + side]|outside[2 * i]|plugin/Source/XtSampling.cpp|sampling
 sampling-input-unrouted|XtFxSampling { w.type, w.preGain, w.input }|XtFxSampling { w.type, w.preGain, false }|plugin/Source/PluginSampling.cpp|sampling
 sampling-input-name|kWaveNames[input ? 1 : 0]|kWaveNames[0]|plugin/Source/PluginSampling.cpp|sampling
 sampling-note-off|m.getRawDataSize() == 0 \|\| (m.isNoteOnOrOff() && !m.isNoteOn())|m.getRawDataSize() == 0|plugin/Source/PluginSampling.cpp|sampling
 sampling-note-deaf|    sampling_.heard(msg);|    ;|plugin/Source/PluginProcess.cpp|sampling
-sampling-transport-deaf|        sampling_.transport(transport.moving);|        ;|plugin/Source/PluginProcess.cpp|sampling
+sampling-transport-deaf|        sampling_.transport(transport.moving, isNonRealtime());|        sampling_.transport(false, isNonRealtime());|plugin/Source/PluginProcess.cpp|sampling
 sampling-transport-going|if (moving != moving_) sampler_.message(|sampler_.message(|plugin/Source/PluginSampling.cpp|sampling
 sampling-transport-stop|kSequencerStart : kSequencerStop);|kSequencerStart : 0xfb);|plugin/Source/PluginSampling.cpp|sampling
 sampling-level-unread|if (readLevels()) setup.threshold =|if (false) setup.threshold =|plugin/Source/PluginSampling.cpp|sampling
 sampling-level-reversed|words_[static_cast<size_t>(kLevels - 1 - std::clamp(level, 0, kLevels - 1))]|words_[static_cast<size_t>(std::clamp(level, 0, kLevels - 1) / 2)]|plugin/Source/XtSamplerLevels.cpp|sampling
 sampling-pre-trigger-lost|    setup.preTrigger = get(kPreTrigger);|    ;|plugin/Source/PluginSampling.cpp|sampling
-sampling-start-once|if (now == Phase::ready \|\| now == Phase::waiting) sampler_.start();|if (now == Phase::ready) sampler_.start();|plugin/Source/PluginSampling.cpp|sampling
-editor-sampling-mark-lost|    meter_.mark(byLevel && known|    meter_.mark(false && known|plugin/Source/UiSamplingPage.cpp|layout
-editor-sampling-level-always|(i != kLevelDial \|\| byLevel)|true|plugin/Source/UiSamplingPage.cpp|layout
+sampling-start-once|if (now >= Phase::ready && now <= Phase::counting) sampler_.start();|if (now == Phase::ready) sampler_.start();|plugin/Source/PluginSampling.cpp|sampling
+editor-sampling-mark-lost|    meter_.mark(byLevel(s) && known|    meter_.mark(false && known|plugin/Source/UiSamplingPage.cpp|layout
+editor-sampling-level-always|    { "Trigger Level", PluginSampling::kLevel, levelText, byLevel },|    { "Trigger Level", PluginSampling::kLevel, levelText, nullptr },|plugin/Source/UiSamplingPage.cpp|layout
 editor-sampling-no-input-unsaid|source == PluginSampling::kInput && !processor_.hasInput()|false|plugin/Source/UiSamplingPage.cpp|layout
 editor-sampling-level-text|juce::String(s.decibels(v), 1) + " dB"|juce::String(v)|plugin/Source/UiSamplingPage.cpp|layout
 editor-sampling-source-unsaid|line += kReadyLines[static_cast<size_t>(source)];|line += kReadyLines[0];|plugin/Source/UiSamplingPage.cpp|layout
+sampling-clicks-rendered|    if (rendering_) return;\n||plugin/Source/XtSampling.cpp|sampling
+sampling-render-untold|transport(transport.moving, isNonRealtime());|transport(transport.moving, false);|plugin/Source/PluginProcess.cpp|sampling
+sampling-clicks-one-side|for (int side = 0; side < 2; ++side) *lr++ +=|for (int side = 0; side < 2; ++side) *lr++ += side ? 0.0f :|plugin/Source/XtSampling.cpp|sampling
+sampling-clicks-level|constexpr float kWordToOut = 0x1p-30f;|constexpr float kWordToOut = 0x1p-31f;|plugin/Source/XtSampling.cpp|sampling
+sampling-clicks-on|if (!listening() \|\| !held_->metronome|if (!held_ \|\| !held_->metronome|plugin/Source/XtSampling.cpp|sampling
+sampling-count-starts-nothing|if (held_ && held_->metronome.tick(ticks)) held_->recorder.start();|if (held_) held_->metronome.tick(ticks);|plugin/Source/XtSampling.cpp|sampling
+sampling-metronome-unfollowed|    held_->metronome.follow(was, held_->recorder.state());|    (void)was;|plugin/Source/XtSampling.cpp|sampling
+sampling-clicks-recorded|        if (const int32_t* words = s->sampled()) sampler.block(words);   // v721: and of MAIN, for the sampler\n        sampler.click(lr);|        sampler.click(frame);\n        if (const int32_t* words = s->sampled()) sampler.block(words);|plugin/Source/XtSynthOut.cpp|sampling
+sampling-clicks-chip-silent|        sampler.click(lr);   // v723: its metronome, after what it records|        ;|plugin/Source/XtSynthOut.cpp|sampling
+sampling-clicks-copy-silent|    sampler.click(lr);   // v723\n|    ;\n|plugin/Source/XtSynthOut.cpp|sampling
+sampling-clicks-untimed|    if (d != 0) sampler.tick(d);|    if (d != 0) sampler.tick(d + 1);|plugin/Source/XtSynthArp.cpp|sampling
+sampling-off-counts|get(kMetronome) == 0 ? 0 : get(kCountIn)|get(kCountIn)|plugin/Source/PluginSampling.cpp|sampling
+sampling-beats-lost|    made.setup.beats = static_cast<uint8_t>(get(kBeats));|    ;|plugin/Source/PluginSampling.cpp|sampling
+sampling-sound-lost|    made.sound = sound_;|    ;|plugin/Source/PluginSampling.cpp|sampling
+sampling-click-level-late|        sampler_.setClickLevel(to);\n|        ;\n|plugin/Source/PluginSampling.cpp|sampling
+editor-sampling-count-unsaid|    if (state == XtSampler::State::countIn) return Phase::counting;|    if (state == XtSampler::State::countIn) return Phase::ready;|plugin/Source/PluginSampling.cpp|layout
+editor-sampling-count-always|{ "OFF", "1 MEASURE", "2 MEASURES" }, counts }|{ "OFF", "1 MEASURE", "2 MEASURES" }, clicks }|plugin/Source/UiSamplingPage.cpp|layout
+editor-sampling-clicks-live|{ "Level", PluginSampling::kClickLevel, numberText, clicks }|{ "Level", PluginSampling::kClickLevel, numberText, nullptr }|plugin/Source/UiSamplingPage.cpp|layout
+editor-sampling-beat-text|juce::String(2 << s.get|juce::String(1 << s.get|plugin/Source/UiSamplingPage.cpp|layout
+editor-sampling-count-cancel|Phase::ready, Phase::waiting, Phase::counting, Phase::recording,\n                    Phase::done)|Phase::ready, Phase::waiting, Phase::recording,\n                    Phase::done)|plugin/Source/UiSamplingPage.cpp|layout

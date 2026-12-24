@@ -58,7 +58,6 @@ target_sources(VSynthEmu PRIVATE
     Source/PluginWaveCut.cpp
     Source/PluginWaveEvents.cpp
     Source/PluginWaveSave.cpp
-    Source/PluginSampling.cpp    # v721: the SAMPLING page's recorder
     Source/PluginParamsCosm.cpp
     Source/PluginParamsTone.cpp
     Source/PluginControlReads.cpp
@@ -150,8 +149,6 @@ target_sources(VSynthEmu PRIVATE
     Source/UiWaveEditPaint.cpp
     Source/UiWaveEditEvents.cpp
     Source/UiWavePage.cpp
-    Source/UiSamplingMeter.cpp
-    Source/UiSamplingPage.cpp
     Source/UiTripPad.cpp
     Source/UiShowingTimer.cpp
     Source/FxPanel.cpp
@@ -175,9 +172,6 @@ target_sources(VSynthEmu PRIVATE
     Source/XtSynthOut.cpp
     Source/XtSynthPreview.cpp
     Source/XtPreview.cpp
-    Source/XtSampling.cpp    # v721: the sampler at the synth's output
-    Source/XtSampler.cpp
-    Source/XtSamplerLevels.cpp   # v722: Trigger Level's words
     Source/XtSynthEncode.cpp
     Source/XtSynthImport.cpp
     Source/XtSinc.cpp
@@ -251,6 +245,7 @@ target_sources(VSynthEmu PRIVATE
     Source/XtBuildId.cpp
 )
 include(Vc2Sources.cmake)   # the VC-2 mode's ports, rom.4's (v251: moved out of this list as they stood)
+include(SamplingSources.cmake)   # the sampler and its page (v723)
 include(Vc2UiSources.cmake)   # the VC-2 mode's pages in the editor (v453)
 include(MidiSources.cmake)    # the plugin's MIDI ahead of the firmware's (v462)
 

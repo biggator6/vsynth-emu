@@ -21,15 +21,20 @@ public:
     static constexpr int kRate = 44100, kMostSeconds = 300;        // [d-33]
     // The SAMPLING screen's settings, each an int in its range (range()): Sampling Type (STEREO, MIX, L, R), Pre Gain in
     // dB, Input Source (RESAMPL or the input), Trigger Mode (XtSampler::Trigger), Trigger Level as its descriptor
-    // counts it, Pre Trigger in tens of milliseconds
-    enum Setting : size_t { kType, kPreGain, kSource, kTrigger, kLevel, kPreTrigger, kSettings };
+    // counts it, Pre Trigger in tens of milliseconds; and the metronome's (v723): Metro Type (XtMetronome::Type), its
+    // Level, Count In in measures, and Beat's numerator and denominator (2 to the 1 to 5)
+    enum Setting : size_t {
+        kType, kPreGain, kSource, kTrigger, kLevel, kPreTrigger, kMetronome, kClickLevel, kCountIn, kBeats, kUnit,
+        kSettings
+    };
     struct Range { int least, most, first; };
     static const Range& range(Setting s);
     enum Source { kResample, kInput };
 
-    // off, no take; arming, until the chip's routing plays; ready to start; waiting for its trigger (v722); recording;
-    // done, stopped, the take whole; keeping, its file being written
-    enum class Phase { off, arming, ready, waiting, recording, done, keeping };
+    // off, no take; arming, until the chip's routing plays; ready to start; waiting for its trigger (v722); its measures
+    // counted in (v723); recording; done, stopped, the take whole; keeping, its file being written
+    // In a take's order, which start() and started() go by
+    enum class Phase { off, arming, ready, waiting, counting, recording, done, keeping };
 
     PluginSampling(VSynthEmuProcessor& p, XtSampling& sampler);
     ~PluginSampling() override;
@@ -37,7 +42,7 @@ public:
     // ── The message thread ──
     Phase phase();
     void arm();                                  // a new take in place of any other: ARM, and RETRY
-    void start();                                // from ready; and from waiting, with no trigger
+    void start();                                // from ready; and from waiting or the count-in, at once
     void stop() { sampler_.stop(); }
     void play(bool on) { sampler_.play(on); }    // from done
     void cancel();
@@ -49,7 +54,8 @@ public:
     float meter(int side) { return sampler_.meter(side); }
 
     int get(Setting s) const { return settings_[s]; }
-    // A take not started is armed again in it, but for Pre Gain, which only the routing has; not once it is started
+    // A take not started is armed again in it, but for Pre Gain, which only the routing has, and the metronome's Level;
+    // not once it is started
     void set(Setting s, int value);
     static constexpr int kPreTriggerMs = 10;     // [MAN] a step of Pre Trigger
     bool readLevels();                           // Trigger Level's words, read from the ROM once there is one: false before
@@ -61,7 +67,9 @@ public:
 
     // ── The audio thread, before the block they come in is rendered (v722) ──
     void heard(const juce::MidiMessage& m);      // as it reaches the synth: NOTE's trigger, or a sequencer's start
-    void transport(bool moving);                 // the host's, whose start and stop are a sequencer's (d-35)
+    // The host's transport, whose start and stop are a sequencer's (d-35), and whether it renders to a file, the
+    // metronome silent then (v723, d-36)
+    void transport(bool moving, bool rendering);
 
     // ── The effects' control thread, each tick, one or the other ──
     void route(XtFxControl& c);    // the chip asked for the routing wanted, and watched until it plays
@@ -70,12 +78,14 @@ public:
 private:
     void want(bool routed, bool again = false);  // `again`: asked for anew, though it is the same
     void settle(uint32_t ask, bool busy);        // the ask played once it has gone unbusy for the fades' time
-    bool started();                              // waiting or recording: what's set rests
+    bool started();                              // waiting to recording: what's set rests
+    XtTake::Click click();                       // the metronome as it is set, its sound read once it is on
     void handleAsyncUpdate() override;           // a kept wave written, loaded on its OSC
     VSynthEmuProcessor& processor_;
     XtSampling& sampler_;
     std::array<int, kSettings> settings_ {};
     XtSamplerLevels levels_;
+    std::shared_ptr<const XtMetronomeSound> sound_;
     bool moving_ = false;                        // the audio thread's: the host's transport, the block before
     juce::File folder_;
     std::atomic<bool> keeping_ { false };

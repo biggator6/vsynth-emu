@@ -1,0 +1,30 @@
+# xt_metronome's planted errors (v723), each in XtMetronome.cpp: name|old|new[|port[|seed]], \n and \| escaped
+metronome-whole-note|constexpr int32_t kWholeTicks = 1920;|constexpr int32_t kWholeTicks = 1919;
+metronome-sample-scale|constexpr int kSampleScale = 1 << 12;|constexpr int kSampleScale = 1 << 11;
+metronome-units|{ 2, 4, 8, 16, 32 }|{ 2, 4, 8, 16, 16 }
+metronome-off-heard|{ { false, false }, { true, false }|{ { true, false }, { true, false }
+metronome-rec-throughout|{ true, false }, { true, true }|{ true, true }, { true, true }
+metronome-always-as-rec|{ true, false }, { true, true }|{ true, false }, { true, false }
+metronome-always-waits|    if (wayOf(s.type).throughout) start();|    ;
+metronome-goes-on|        mixed_ = mixed_ && throughout;   // [FW 0x894a6bee]|        ;
+metronome-waiting-heard|if (is == XtSampler::State::waiting \|\| was == XtSampler::State::countIn) return;|if (was == XtSampler::State::countIn) return;
+metronome-count-restarts|if (is == XtSampler::State::waiting \|\| was == XtSampler::State::countIn) return;|if (is == XtSampler::State::waiting) return;
+metronome-accent-last|accented_ = beat_ == 0;|accented_ = beat_ + 1 >= setup_.beats;
+metronome-click-goes-on|    place_ = 0;\n    frames_|    frames_
+metronome-accent-short|frames_ = accented_ ? XtMetronomeSound::kAccentFrames : XtMetronomeSound::kBeatFrames;|frames_ = XtMetronomeSound::kBeatFrames;
+metronome-measure-long|if (++beat_ >= setup_.beats) beat_ = 0;|if (++beat_ > setup_.beats) beat_ = 0;
+metronome-from-now|next_ += kWholeTicks|next_ = now_ + kWholeTicks
+metronome-unclicked-silent|\|\| !sound_ \|\| place_ >= frames_|\|\| !sound_ \|\| next_ == now_ \|\| place_ >= frames_
+metronome-end-early|\|\| place_ >= frames_|\|\| place_ + kFrames >= frames_
+metronome-sounds-swapped|accented_ ? sound_->accent : sound_->beat|accented_ ? sound_->beat : sound_->accent
+metronome-level|std::clamp(level, 0, XtMetronomeSound::kLevels - 1)|std::clamp(level + 1, 0, XtMetronomeSound::kLevels - 1)
+metronome-gain-rounded|static_cast<int32_t>(xtf::mul(xtf::flt(from[i] * kSampleScale), gain))|static_cast<int32_t>(static_cast<float>(from[i] * kSampleScale) * gain)
+metronome-place-step|    place_ += kFrames;|    place_ += kFrames - 1;
+metronome-count-short|left_ = measures_ + 1;|left_ = measures_;
+metronome-start-late|    beat_ = 0;\n    next_ = now_;|    beat_ = 0;\n    next_ = now_ + 1;
+metronome-restart-beat|    beat_ = 0;\n    next_ = now_;|    next_ = now_;
+metronome-restart-from|    beat_ = 0;\n    next_ = now_;|    beat_ = 0;
+metronome-due-early|next_ <= now_|next_ <= now_ + 1
+metronome-due-late|next_ <= now_|next_ < now_
+metronome-counts-beats|accented_ && left_ > 0|left_ > 0
+metronome-count-again|left_ > 0 && --left_ == 0|--left_ <= 0

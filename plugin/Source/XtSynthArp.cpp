@@ -113,6 +113,7 @@ void XtSynth::arpMs() {
     else arpTicks.msInternal(clockPeriod());
     const int32_t d = arpTicks.take();
     if (d != 0) arp.tick(d);
+    if (d != 0) sampler.tick(d);   // v723: the sampler's metronome
     arpFlag();
     msmMs(d);
     arpApply();

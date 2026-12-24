@@ -85,3 +85,5 @@ void samplingKeeps(TestChecks& check, const juce::File& rom, const juce::File& w
 void samplingEnds(TestChecks& check, const juce::File& rom);
 // SamplingTriggerTest.cpp: what starts a take, and its Pre Trigger (v722)
 void samplingTriggers(TestChecks& check, const juce::File& rom, const juce::File& work);
+// SamplingMetronomeTest.cpp: its metronome and Count In (v723)
+void samplingClicks(TestChecks& check, const juce::File& rom, const juce::File& work);

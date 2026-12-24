@@ -94,10 +94,14 @@ EditorPadTest.cpp's `padFollows` and `padFollowsDrawn`, the `editor-pad-` plants
   XtFxControl's and XtFxUnit's; `XtFxCheckSampling.cpp` in `xt_fx control`), `XtSampling` (a take between the message and
   the audio thread, held in `XtSynthBus`; the chip's law without the chip; the take previewed by `XtPreview`),
   `PluginSampling` (the page's recorder: its phases, Type, Pre Gain and folder in settings.xml, the wave written on the
-  encode pool and loaded), `UiSamplingPage` (the page), `UiSamplingMeter` (its bars),
-  `XtSamplerLevels` (v722: Trigger Level's thresholds, read from the image). `PluginProcessorBase.h` (v721, out of PluginProcessor.h): what the
+  encode pool and loaded), `UiSamplingPage` (the page), `UiSamplingMeter` (its bars), `UiSamplingRows` (v723: a card's switches and knobs, from its two tables),
+  `XtSamplerLevels` (v722: Trigger Level's thresholds, read from the image), `XtMetronome` (v723,
+  {#sampler-metronome}: when the clicks sound and the count-in, no JUCE; a take has its own; step 5's Real Rec will use
+  it) and `XtMetronomeSound` (its two sounds and the levels' gains, from the image), checked by `xt_metronome`
+  (`XtMetronomeCheck.cpp`, XT_METRONOME_MAIN), whose rig `XtSamplerRig.h` is `xt_sampler`'s too. The plugin's list of
+  them is `plugin/SamplingSources.cmake` (v723). `PluginProcessorBase.h` (v721, out of PluginProcessor.h): what the
   processor answers a host the same whatever it plays. Checked by `VSynthEmuSamplingTest` (`SamplingTest.cpp`,
-  `SamplingKeepTest.cpp`, `SamplingTriggerTest.cpp`, `SamplingRig.h`) and `EditorSamplingTest.cpp`.
+  `SamplingKeepTest.cpp`, `SamplingTriggerTest.cpp`, `SamplingMetronomeTest.cpp`, `SamplingRig.h`) and `EditorSamplingTest.cpp`.
 - The WAVE page's PREVIEW (v696; HARDWARE_FIRMWARE.md {#wave-preview}): `XtPreview` (rom.2's sample preview player as
   the SAMPLE Encode screen starts it: from Current to the next event, its 32-frame render and stop, and its add onto
   MAIN after the bus's truncation; no JUCE; checked by `xt_preview`, `XtPreviewCheck.cpp`, XT_PREVIEW_MAIN only, built

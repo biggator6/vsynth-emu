@@ -27,14 +27,16 @@ constexpr std::array<TypeShares, 4> kTypeShares { {
 } };
 }
 
-XtTake::XtTake(const XtSampler::Setup& s, long mostFrames, bool outside)
+XtTake::XtTake(const XtSampler::Setup& s, long mostFrames, bool outside, const Click& click)
     : setup(s),
       input(outside),
       samples(static_cast<size_t>(mostFrames * XtSampler::channelsOf(s.type))),
-      ring(static_cast<size_t>(XtSampler::ringFrames(s.preTrigger) * XtSampler::channelsOf(s.type))) {}
+      ring(static_cast<size_t>(XtSampler::ringFrames(s.preTrigger) * XtSampler::channelsOf(s.type))) {
+    metronome.setUp(click.setup, s.countIn, click.sound);
+}
 
-bool XtSampling::arm(const XtSampler::Setup& s, long mostFrames, bool input) {
-    auto made = std::make_unique<XtTake>(s, mostFrames, input);
+bool XtSampling::arm(const XtSampler::Setup& s, long mostFrames, bool input, const XtTake::Click& click) {
+    auto made = std::make_unique<XtTake>(s, mostFrames, input, click);
     const XtSampler::Memory memory { made->samples.data(), static_cast<long>(made->samples.size()), made->ring.data() };
     if (!made->recorder.arm(s, memory)) return false;
     made->state.store(made->recorder.state(), std::memory_order_relaxed);
@@ -79,6 +81,31 @@ float XtSampling::meter(int side) {
     return static_cast<float>(most) / 2147483648.0f;
 }
 
+template <class Act>
+void XtSampling::moved(Act&& act) {
+    const XtSampler::State was = held_->recorder.state();
+    act(held_->recorder);
+    held_->metronome.follow(was, held_->recorder.state());
+}
+
+void XtSampling::message(uint8_t status) {
+    if (held_) moved([status](XtSampler& r) { r.message(status); });
+}
+
+void XtSampling::tick(int32_t ticks) {
+    if (held_ && held_->metronome.tick(ticks)) held_->recorder.start();
+}
+
+// At the level the preview's words reach MAIN at (XtSynthOut.cpp)
+void XtSampling::click(float* lr) {
+    constexpr float kWordToOut = 0x1p-30f;
+    std::array<int32_t, XtMetronome::kFrames> words {};
+    if (!listening() || !held_->metronome.block(words.data(), clickLevel_.load(std::memory_order_relaxed))) return;
+    if (rendering_) return;
+    for (const int32_t w : words)
+        for (int side = 0; side < 2; ++side) *lr++ += static_cast<float>(w) * kWordToOut;
+}
+
 void XtSampling::before(XtPreview& player) {
     XtTake* t = given_.load();
     if (t != held_) {
@@ -93,9 +120,9 @@ void XtSampling::before(XtPreview& player) {
     const bool stopped = held_->recorder.state() == XtSampler::State::stopped;
     switch (held_->ask.exchange(XtTake::Ask::none, std::memory_order_acq_rel)) {
         case XtTake::Ask::none: break;
-        case XtTake::Ask::start: held_->recorder.start(); break;
+        case XtTake::Ask::start: moved([](XtSampler& r) { r.start(); }); break;
         case XtTake::Ask::stop:
-            if (!stopped) held_->recorder.stop();   // a stopped recorder is the message thread's
+            if (!stopped) moved([](XtSampler& r) { r.stop(); });   // a stopped recorder is the message thread's
             break;
         case XtTake::Ask::play:
             if (stopped)
@@ -125,7 +152,7 @@ void XtSampling::show() {
 void XtSampling::block(const int32_t* words) {
     if (!listening()) return;
     held_->recorder.clearPeaks();   // the meter's most is the take's own; LEVEL's trigger reads the block's
-    held_->recorder.block(words);
+    moved([words](XtSampler& r) { r.block(words); });
     show();
 }
 

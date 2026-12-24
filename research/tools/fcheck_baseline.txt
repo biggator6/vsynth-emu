@@ -808,6 +808,9 @@ xt_preview: 0 different
 == xt_sampler
 sampler: 400 cases, 33464 blocks, 400 takes, 71 stopped full, 55 by level, 2703 messages, 4459262 compared, 0 different
 xt_sampler: 0 different
+== xt_metronome
+metronome: 1000 cases, 316 ALWAYS, 304683 blocks, 161342 with a click, 153 counted in, 10359222 compared, 0 different
+xt_metronome: 0 different
 == xt_vc2params
 before rom.4's tables are in: nothing answered
 names: 2476 IDs, 2476 values against the getter 0x894f9fc0, 0 different
