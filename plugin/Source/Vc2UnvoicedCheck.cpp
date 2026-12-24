@@ -8,8 +8,9 @@
 // region (0x899d9978…0x899d9a80) against the port's words, the flags' ring and the voiced query (0x893ed3e0), then the
 // frames and rom.4's two .data words; at a case's end the mic ring and the allpasses' buffers.  XT_VC2IN_FIRST=1 says
 // where the first case to differ first does.  The interpreter, the input and the compare are Vc2CheckRig.h's (v210).
-// XT_VC2IN_MAIN only.
+// Then Breath (v813, Vc2BreathCheck.cpp).  XT_VC2IN_MAIN only.
 #ifdef XT_VC2IN_MAIN
+#include "Vc2BreathCheck.h"
 #include "Vc2CheckRig.h"
 #include "Vc2CheckWords.h"
 #include "Vc2Unvoiced.h"
@@ -149,7 +150,8 @@ int main(int argc, char** argv) {
                 "number), %ld different\n", cases, n.blocks, n.unvoiced, n.zeroPeak, n.notANumber, n.inDifferent);
     std::printf("consonants: %ld blocks (%ld stereo, %ld with Spread, %ld with the level's term), %ld different\n",
                 n.blocks, n.stereo, n.spread, n.modded, n.outDifferent);
-    std::printf("xt_vc2in: %ld different\n", n.inDifferent + n.outDifferent);
+    const long breath = vc2BreathCheck(fw, cases, seed, first);
+    std::printf("xt_vc2in: %ld different\n", n.inDifferent + n.outDifferent + breath);
     return 0;
 }
 #endif

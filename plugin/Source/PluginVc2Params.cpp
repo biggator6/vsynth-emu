@@ -4,6 +4,7 @@
 #include "PluginVc2Params.h"
 #include "PluginParamIds.h"
 #include "PluginStartOffset.h"
+#include "Vc2Breath.h"
 #include "Vc2FxTypes.h"
 #include "Vc2Params.h"
 #include "Vc2SynthClock.h"
@@ -43,6 +44,9 @@ constexpr IdRun kChordMemory[] = { { 0x37, 0x38 }, { 0xbd, 0xbd } };
 // v812: the system's tuning (Master Tune, Master Key Shift) and its output EQ (the low band's Freq and Gain, the high
 // band's, Total Gain, the Switch), last in their turn
 constexpr IdRun kTuneAndEq[] = { { 0x3e, 0x3f }, { 0x67, 0x68 }, { 0x6f, 0x72 } };
+// v813: Breath's Voice Assign, last again; its name rom.4's manual's, as the name table's ("Pedal $ Assign") is the
+// V-Synth's pedal's
+constexpr IdRun kBreath[] = { { Vc2Breath::kAssign, Vc2Breath::kAssign } };
 constexpr int kStartOffsets[] = { 0x306, 0x33a };   // [FW] 32 bits wide, their range one value: the V-Synth's rule
 constexpr int kCosmFirst = 0x462, kCosmTypedFirst = 0x926;
 constexpr int kZones = 2, kCosms = 2, kMostNamed = 512;
@@ -71,6 +75,7 @@ std::vector<Vc2HostParam> makeHostSet() {
     addIds(set, runIds(kSystem), 0, 0);
     addIds(set, runIds(kChordMemory), 0, 0);
     addIds(set, runIds(kTuneAndEq), 0, 0);
+    addIds(set, runIds(kBreath), 0, 0);
     return set;
 }
 
@@ -82,6 +87,7 @@ juce::String idHex(int id) { return juce::String::toHexString(id).paddedLeft('0'
 // "VC-2 ", zone 2's "Z2 ", a COSM's "COSM n " for rom.4's "COSM ", then rom.4's name (or the ID, in a stand-in)
 juce::String hostName(const Vc2HostParam& p, bool rom4) {
     juce::String name = rom4 ? juce::String(vc2ParamName(p.id)) : "0x" + idHex(p.id);
+    if (rom4 && p.id == Vc2Breath::kAssign) name = "Breath Assign";
     juce::String head = p.zone ? "VC-2 Z2 " : "VC-2 ";
     if (cosmHoldsId(p.id)) {
         head << "COSM " << (p.cosm + 1) << " ";

@@ -13,6 +13,7 @@ constexpr int kSystemBlock = 24;   // [FW] 0x89320790: the system's block, syste
 constexpr int kLastId = 0x7fff;
 // [FW] v809: the Multi Chord Memory's Switch and Hold (system D's) and Grid (the system's)
 constexpr int kChordSwitch = 0x37, kChordHold = 0x38, kChordGrid = 0xbd;
+constexpr int kBreathAssign = 0xba;   // v813
 // [FW] v457: Clock Source, External In Type (system B's); the controller assigns, Beam 1 L to Knob 2 (the system's)
 constexpr int kClockSource = 0x43, kExternalInType = 0x7a, kAssignsFirst = 0x89, kAssignsLast = 0x96;
 // [FW] v458: the effect driver's, as traced: its system reader's (0x8935feb0) on system B's, Attenuation on C's
@@ -70,7 +71,8 @@ void vc2SystemPut(Vc2System& s, Vc2SystemArea area, int id, int value) {   // v4
 
 bool vc2SystemAreaOf(int id, Vc2SystemArea& area) {   // v457
     if (id == kClockSource || id == kExternalInType) area = Vc2SystemArea::kB;
-    else if ((id >= kAssignsFirst && id <= kAssignsLast) || id == kChordGrid) area = Vc2SystemArea::kSystem;
+    else if ((id >= kAssignsFirst && id <= kAssignsLast) || id == kChordGrid || id == kBreathAssign)
+        area = Vc2SystemArea::kSystem;
     else if (id == kChordSwitch || id == kChordHold) area = Vc2SystemArea::kD;   // v809
     else if (id == kMasterTune || id == kKeyShift) area = Vc2SystemArea::kB;   // v812
     else return std::ranges::find(kFxParams, id) != std::end(kFxParams) && vc2FxSystemAreaOf(id, area);   // v458

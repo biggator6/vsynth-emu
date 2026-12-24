@@ -32,7 +32,10 @@
 //   Until the host tells a tempo Clock Source reads INT, so the Patch Tempo stands.  A patch given tells the clock task,
 //   as the XT's message of it does.
 // - The Multi Chord Memory (v808, Vc2PartChords): in front of the messages; its notes go in as rom.4's own do.
+// - Breath (v813, Vc2Breath): the mic's level, of the input frames' word 3 (with the effects on the chip's, the mic past
+//   its Pre Gain; without, the mic as it is), every 50 ms as a controller of the part's, in front of the block.
 // Audio thread, but the constructor and prepare.
+#include "Vc2Breath.h"
 #include "Vc2PartChords.h"
 #include "Vc2PartView.h"
 #include "Vc2PatchStore.h"
@@ -171,6 +174,9 @@ private:
     Counts counts_;
     XtHostClock host_;                // v714
     Vc2PartChords chords_;            // v808
+    Vc2Breath breath_;                // v813: the mic's volume as a controller, its number and the frames since its last
+    int breathAssign_ = 0, breathFrames_ = 0;
+    void breathed();
     bool chordsPlayed();              // its messages into the queue; false when one was dropped
     std::atomic<int> six_ { 0 };      // v714: sixClocks
 };

@@ -762,6 +762,12 @@ xt_cosm's check out of XtCosm.cpp v675 (2026-12-07, on claude/v665-cleanup; the 
   (1196 planted, 0 missed, 0 errors) and vc2-mode fast-forwarded to v674 (09a5f34), the tree verify.sh passed at
   v674. The kit's hooks patched on the way, on the user's word: KWB-169 (lesson-checks, a moved line hit twice) and
   KWB-170 (code-shape, template-law, once-only: moved code cut into parts stands), workflow-bugs.md.
+The VC-2's Breath v813
+  The mic's volume is a controller now, as on the XT: the Matrix's source BREATH follows it, and so does the controller chosen
+  in the MODULATION page's Breath box.  It starts at OFF, as the XT's does, so nothing changes until a controller is chosen
+  there (CC02 is MIDI's breath).  Nothing goes out as MIDI.  The effect has 1345 parameters now, this one last.
+  HARDWARE_FIRMWARE.md {#vc2-breath}.  Not held to an XT.  Not pushed.
+
 The VC-2's system settings v812
   The FX page has the XT's Master Tune (-100.0 to +100.0 cents) and Master Key Shift (-24 to +24) on its SYSTEM card, and
   the output EQ beside it on a card of its own: a low and a high band, the total gain and a switch.  Held notes go with the

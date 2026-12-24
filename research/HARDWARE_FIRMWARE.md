@@ -1560,6 +1560,35 @@ A first run in this session's worktree is not the record: the worktree had no `a
 the sections and plugintests that read the projects' waves, and winincludes.py, could not run there. verify.sh --full
 runs in the main checkout, which has both.
 
+### The VC-2's Breath (2026-12-24, v813) {#vc2-breath}
+
+The mic's volume as a controller (its manual p. 39, Controller > Breath). rom.4 sends it as MIDI of its own, by the number in
+"Voice Assign" (ID 0xba on the system's area, `0x89320790`: 0 OFF, else CC01…CC31, CC33…CC95). It starts at OFF: rom.4's
+defaults routine writes 0, and so has the factory's "VC-2 System.s00"; its descriptor's default, 2 (CC02), is never what the
+XT starts with. rom.4's name table still calls the ID "Pedal $ Assign", the V-Synth's; the manual and its reader say Breath.
+The Matrix's source BREATH (109) reads the channel's controller of that number, ported with the Matrix.
+
+**The peak** (`0x8935ae70`, each block, object `0x8997f630`): the largest |word 3| of the block's 32 received frames, kept at
++0x148 until the sender clears it. The compare is signed, so the int32's lowest never counts. Word 3 is the chip's slot 0x96,
+the mic past its Pre Gain and before the EQ and pre-effect ({#vc2-mic-path}'s table).
+
+**The sender** (`0x8935a180`), every 50 ms by the screen task's alarm (`0x89301800(50)`, a 1 ms tick): level = ((peak >> 24) +
+2 × level) / 3, toward zero, at `0x8993452c`; the peak cleared. When the level isn't the last (`0x89934528`) and the
+number is neither 0 nor 32, the message { 0xB0 | receive channel, number, level, source 3 } goes to the MIDI hub (`0x89311290`),
+and out of MIDI OUT when a transmit channel is set. The last moves with the setting OFF too. A full-scale mic settles at 125.
+
+**The port** (`Vc2Breath`): xt_vc2in's third part, 0 different: 200 cases of 60 ticks, 5,873 messages. **In the plugin**
+(`Vc2PartPlayer::breathed`), 50 ms are 2,205 of the part's frames, and the message goes in front of the block, past the
+Multi Chord Memory. With the Effects on word 3 is the chip's; with them off, the mic as the host gives it. No MIDI goes out:
+the effect has no MIDI output. **Heard** (Vc2PlayBreath.cpp): a held note's pitch on the Matrix goes with the mic by the
+source BREATH and by the assign's own controller, stays with the assign OFF or on another controller, and comes back in
+silence; the processor is the part driven directly, every sample, with the effects and without.
+
+**Older sessions** play as they did: the assign starts at OFF, and with it OFF nothing is sent.
+
+**Not settled.** The sender asks for the word at `0x8995412c` + 8 to be set first; what sets it isn't traced, and the port takes
+it as set. Breath on CC91 or CC93 reaches the part but not the effects' send controls. Not held to an XT.
+
 ### The VC-2's Master Tune, Key Shift and output EQ (2026-12-24, v812) {#vc2-system-settings}
 
 Eight of the system's IDs, all on system B's area (`0x89320760`), as the plugin's parameters after the chord memory's:

@@ -167,6 +167,7 @@ int run(const juce::File& rom, const juce::File& work) {
     }
     vc2PlayEditChecks(check, patches[kPatchesPlayed[0]], work);   // v713
     vc2PlayTuneChecks(check, work);                               // v812
+    vc2PlayBreathChecks(check, work);                             // v813
     vc2PlayClockChecks(check, work);                              // v714
     vc2PlayChordChecks(check, patches[kPatchesPlayed[0]], work);  // v808
     vc2PlayCarrierChecks(check, patches, work);                   // v800
@@ -178,15 +179,18 @@ int run(const juce::File& rom, const juce::File& work) {
 
 // The check, or with `time` after the image the timing mode (Vc2PlayTime.cpp), with `render` the render mode
 // (Vc2PlayRender.cpp), and with `waves` the session's waves' checks alone (v810, for their planted errors),
-// `tune` the tuning's and output EQ's (v812)
+// `tune` the tuning's and output EQ's (v812), `breath` Breath's (v813)
 int main(int argc, char** argv) {
     const auto chosen = [](const juce::File& rom, const juce::File& work, const juce::StringArray& rest) {
         if (rest[0] == "time") return vc2PlayTime(rom, work, rest);
         if (rest[0] == "render") return vc2PlayRender(rom, work, rest);
-        if (rest[0] != "waves" && rest[0] != "tune") return run(rom, work);
+        static constexpr std::pair<const char*, void (*)(TestChecks&, const juce::File&)> kAlone[] = {
+            { "waves", vc2PlayWaveChecks }, { "tune", vc2PlayTuneChecks }, { "breath", vc2PlayBreathChecks } };
+        const auto* alone = std::ranges::find_if(kAlone, [&rest](const auto& a) { return rest[0] == a.first; });
+        if (alone == std::end(kAlone)) return run(rom, work);
         TestChecks check { "vc2play" };
         vc2PlayImages(check, rom);
-        (rest[0] == "waves" ? vc2PlayWaveChecks : vc2PlayTuneChecks)(check, work);
+        alone->second(check, work);
         return check.summary();
     };
     return testMain(argc, argv, "vc2play", chosen);

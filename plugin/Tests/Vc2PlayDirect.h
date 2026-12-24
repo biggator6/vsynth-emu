@@ -9,6 +9,7 @@
 // of the host), each frame's words 1 and 5 the mean of its sides (v800: and word 4 the
 // carrier's, a second input given beside it, by the same rule).  The bus: MAIN and MULTI × 2^-30.  v714: the host's
 // transport's clocks (`transport`), each an F8 before the block it lands in.
+#include "Vc2PlayDirectBreath.h"
 #include "../Source/PluginVc2Fx.h"
 #include "../Source/PluginVc2Patch.h"
 #include "../Source/Vc2FxTypes.h"
@@ -188,6 +189,13 @@ private:
             e = Vc2PartEvent::ofRealTime(kRealTimeFirst);
             return true;
         }
+        constexpr int kBreathAssign = 0xba;   // v813: Breath's 50 ms, a controller of its own before the block
+        const int assign = vc2SystemValue(system_, Vc2SystemArea::kSystem, kBreathAssign);
+        if (uint8_t value = 0; breath_.due(assign, value)) {
+            e.block = false;
+            e.message = { kControlChange, (uint8_t)assign, value, 3 };
+            return true;
+        }
         ahead += wanted_ ? 0 : 1;
         wanted_ = false;
         inputs_.emplace_back(kBlock * kWords, 0);   // the input at the block's own place, zeros where not yet given
@@ -197,6 +205,7 @@ private:
             const int32_t w = vc2InputWord(stream_[(size_t)(2 * (from + i))], stream_[(size_t)(2 * (from + i) + 1)]);
             f[(size_t)(kWords * i + Vc2PartPlayer::kMicWord)] = w;
             f[(size_t)(kWords * i + Vc2PartPlayer::kTrackerWord)] = w;
+            f[(size_t)(kWords * i + Vc2PlayDirectBreath::kWord)] = w;
             constexpr int kKind7 = 4;   // [FW] the word kind 7 plays on both sides (v800)
             f[(size_t)(kWords * i + kKind7)] = vc2InputWord(carrier_[(size_t)(2 * (from + i))],
                                                             carrier_[(size_t)(2 * (from + i) + 1)]);
@@ -208,6 +217,7 @@ private:
             f = back_;
             back_.assign(back_.size(), 0);
         }
+        breath_.heard(f, kWords);
         e.input = f.data();
         return true;
     }
@@ -222,6 +232,7 @@ private:
         fx_->unit().process(frames, lr, kBlock);
         for (size_t i = 0; i < kBlock; ++i) {
             back_[kWords * i + 1] = fx_->unit().sampled()[4 * i + 1];
+            back_[kWords * i + 3] = fx_->unit().sampled()[4 * i + 3];   // v813
             back_[kWords * i + 4] = fx_->unit().returned()[2 * i];
             back_[kWords * i + 5] = fx_->unit().returned()[2 * i + 1];
         }
@@ -253,6 +264,7 @@ private:
     std::vector<int32_t> back_ = std::vector<int32_t>(kBlock * kWords, 0);   // and the chip's last, not yet heard
     std::vector<int32_t> stream_, carrier_;    // the inputs as the part takes them, L and R a frame (v800: the carrier's)
     std::vector<float> out_;
+    Vc2PlayDirectBreath breath_;   // v813
     long at_ = 0;
     bool wanted_ = false;
     std::unique_ptr<Vc2Fx> fx_;              // v458

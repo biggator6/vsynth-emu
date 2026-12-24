@@ -456,7 +456,7 @@ vc2play-system-no-read|    if (systemB) queue({ kVc2ParametersMessage, 0, 0, kMi
 vc2play-system-no-assigns|    if (assigns) queue({ kVc2ParametersMessage, 0, 0, kMidiIn }, kVc2AssignsRead);|    ;|plugin/Source/Vc2PartPlayer.cpp|vc2play
 vc2play-system-unkept|        vc2SystemPut(k.system, p.area, p.h->id, v);|        ;|plugin/Source/PluginVc2Play.cpp|vc2play
 vc2play-system-ext-in-unmapped|    if (id == kClockSource \|\| id == kExternalInType) area = Vc2SystemArea::kB;|    if (id == kClockSource) area = Vc2SystemArea::kB;|plugin/Source/Vc2SystemStore.cpp|vc2play
-vc2play-system-assigns-on-b|    else if ((id >= kAssignsFirst && id <= kAssignsLast) \|\| id == kChordGrid) area = Vc2SystemArea::kSystem;|    else if ((id >= kAssignsFirst && id <= kAssignsLast) \|\| id == kChordGrid) area = Vc2SystemArea::kB;|plugin/Source/Vc2SystemStore.cpp|vc2play
+vc2play-system-assigns-on-b|    else if ((id >= kAssignsFirst && id <= kAssignsLast) \|\| id == kChordGrid \|\| id == kBreathAssign)\n        area = Vc2SystemArea::kSystem;|    else if ((id >= kAssignsFirst && id <= kAssignsLast) \|\| id == kChordGrid \|\| id == kBreathAssign)\n        area = Vc2SystemArea::kB;|plugin/Source/Vc2SystemStore.cpp|vc2play
 vc2play-system-default-descriptor|std::clamp(vc2SystemDefault(id, system) ? system : d->def - d->centre, lo, hi)|std::clamp(d->def - d->centre, lo, hi)|plugin/Source/PluginVc2Params.cpp|vc2play
 vc2play-system-made-defaults|std::make_unique<Vc2PartPlayer>(waves.get(), rate_, keeper_.hasSystem ? &keeper_.system : nullptr)|std::make_unique<Vc2PartPlayer>(waves.get(), rate_, nullptr)|plugin/Source/PluginVc2Play.cpp|vc2play
 vc2play-system-start-defaults|    if (const Vc2System* given = system != nullptr ? system : vc2SystemDefaults()) {|    if (const Vc2System* given = vc2SystemDefaults()) {|plugin/Source/Vc2PartPlayer.cpp|vc2play
@@ -1326,3 +1326,14 @@ editor-vc2waves-silence-unsaid|shown->type == kLite|false|plugin/Source/UiVc2Wav
 editor-vc2waves-search-first|view_->to().setSelectedId(*empty);|view_->to().setSelectedId(1);|plugin/Source/UiVc2WavesCard.cpp|layout
 editor-vc2waves-rows-stale|if (rows == rows_) return false;|if (!rows.empty()) return false;|plugin/Source/UiVc2WaveList.cpp|layout
 editor-vc2waves-unrefreshed|PlayPage, Vc2WavesPage>|PlayPage>|plugin/Source/UiEditor.cpp|layout
+# The VC-2's Breath (v813): the part's level and its 50 ms, the setting's way to it, the page's box
+vc2breath-never|    breathed();\n    if (head_|    if (head_|plugin/Source/Vc2PartPlayer.cpp|vc2breath
+vc2breath-every-block|if (breathFrames_ < kBreathFrames) return;|if (breathFrames_ < kBlock) return;|plugin/Source/Vc2PartPlayer.cpp|vc2breath
+vc2breath-word-dry|        frames[i][Vc2Breath::kWord] = w;\n||plugin/Source/Vc2PartPlayer.cpp|vc2breath
+vc2breath-word-chip|first[kSampledWords * i + Vc2Breath::kWord]|first[kSampledWords * i + 2]|plugin/Source/Vc2PartPlayer.cpp|vc2breath
+vc2breath-setting-start|        breathAssign_ = vc2SystemValue(*given, Vc2SystemArea::kSystem, Vc2Breath::kAssign);   // v813\n||plugin/Source/Vc2PartPlayer.cpp|vc2breath
+vc2breath-setting-moved|    breathAssign_ = vc2SystemValue(system, Vc2SystemArea::kSystem, Vc2Breath::kAssign);   // v813\n||plugin/Source/Vc2PartPlayer.cpp|vc2breath
+vc2breath-unmapped| \|\| id == kBreathAssign)|)|plugin/Source/Vc2SystemStore.cpp|vc2breath
+vc2breath-param-first|    addIds(set, runIds(kTuneAndEq), 0, 0);\n    addIds(set, runIds(kBreath), 0, 0);|    addIds(set, runIds(kBreath), 0, 0);\n    addIds(set, runIds(kTuneAndEq), 0, 0);|plugin/Source/PluginVc2Params.cpp|arpplugin
+vc2breath-pedal-name|    if (rom4 && p.id == Vc2Breath::kAssign) name = "Breath Assign";\n||plugin/Source/PluginVc2Params.cpp|arpplugin
+editor-vc2breath-lost|    { "ba", "Breath" },\n||plugin/Source/UiVc2Pages.cpp|layout

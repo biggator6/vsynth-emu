@@ -12,6 +12,8 @@
 namespace {
 constexpr uint8_t kMidiIn = 1;   // [FW] a message's source: MIDI IN
 constexpr size_t kSampledWords = 4;       // XtBusSink::sampled's words a frame
+constexpr int kBreathFrames = 44100 * Vc2Breath::kEveryMs / 1000;   // v813
+constexpr uint8_t kControlChange = 0xb0;
 constexpr float kWordLevel = 0x1p-31f;  // an input word's level, ±1 at the int32's ends (XtHostInput::wordOf)
 constexpr size_t kRoomSlack = 4 * Vc2PartPlayer::kBlock;   // past a second, the blocks in flight as the room fills
 } // namespace
@@ -24,6 +26,7 @@ Vc2PartPlayer::Vc2PartPlayer(const Vc2LoadedWaves* waves, double hostRate, const
     s.start();
     if (const Vc2System* given = system != nullptr ? system : vc2SystemDefaults()) {
         s.giveSystem(*given);
+        breathAssign_ = vc2SystemValue(*given, Vc2SystemArea::kSystem, Vc2Breath::kAssign);   // v813
         chords_.system(*given);   // v808
     }
     if (waves_ != nullptr) s.giveWaves(*waves_);
@@ -76,6 +79,7 @@ void Vc2PartPlayer::hostClock(double bpm, bool moving, double ppq) {
 
 void Vc2PartPlayer::systemGiven(const Vc2System& system, bool systemB, bool assigns) {   // v457
     part_->giveSystem(system);
+    breathAssign_ = vc2SystemValue(system, Vc2SystemArea::kSystem, Vc2Breath::kAssign);   // v813
     if (systemB) queue({ kVc2ParametersMessage, 0, 0, kMidiIn }, kVc2SystemRead);
     if (assigns) queue({ kVc2ParametersMessage, 0, 0, kMidiIn }, kVc2AssignsRead);
     const bool switched = chords_.system(system);   // v808: the part reads the Switch with its routing
@@ -150,6 +154,7 @@ bool Vc2PartPlayer::nextBlock(Vc2PartEvent& e) {
     }
     chords_.clock(part_->clockObject.fed);   // v808: a chord's next notes, on the ticks given so far, before the block
     chordsPlayed();
+    breathed();
     if (head_ != tail_) return next(e);
     host_.passed();
     const Vc2ClockObject& clock = part_->clockObject;
@@ -159,6 +164,14 @@ bool Vc2PartPlayer::nextBlock(Vc2PartEvent& e) {
     e.input = inputOf(inputBlocks_++);
     ++counts_.blocks;
     return true;
+}
+
+// v813: Breath's 50 ms: the mic's level as the part's own controller, past the Multi Chord Memory, before the block
+void Vc2PartPlayer::breathed() {
+    if (breathFrames_ < kBreathFrames) return;
+    breathFrames_ -= kBreathFrames;
+    if (const auto value = breath_.tick(breathAssign_))
+        queue({ kControlChange, (uint8_t)breathAssign_, *value, Vc2Breath::kSource }, 0);
 }
 
 // The input of the input's `n`th block since its start: its 32 frames at their own place, what's held before them passed
@@ -183,10 +196,13 @@ const int32_t* Vc2PartPlayer::inputOf(int64_t n) {
         frames[i] = {};
         frames[i][kMicWord] = w;
         frames[i][kTrackerWord] = w;
+        frames[i][Vc2Breath::kWord] = w;
         frames[i][kCarrierWord] = c;
         peak = std::max(peak, std::abs((int64_t)c));
     }
     if (fx != nullptr) frames = std::exchange(handed_, {});   // v806
+    breath_.block(frames.front().data(), kWords);   // v813
+    breathFrames_ += kBlock;
     carrierPeak_ = (float)peak * kWordLevel;
     return frames.front().data();
 }
@@ -199,6 +215,7 @@ void Vc2PartPlayer::throughEffects(const float* frames, float* lr) {
     const int32_t *first = fx->sampled(), *raw = fx->returned();
     for (size_t i = 0; i < kBlock; ++i) {
         handed_[i][kMicWord] = first != nullptr ? first[kSampledWords * i + kMicWord] : 0;
+        handed_[i][Vc2Breath::kWord] = first != nullptr ? first[kSampledWords * i + Vc2Breath::kWord] : 0;   // v813
         handed_[i][kCarrierWord] = raw != nullptr ? raw[2 * i] : 0;
         handed_[i][kTrackerWord] = raw != nullptr ? raw[2 * i + 1] : 0;
     }

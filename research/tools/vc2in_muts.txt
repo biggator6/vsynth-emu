@@ -78,3 +78,16 @@ out-reset-keeps-mic|std::fill(mic.begin(), mic.end(), 0.0f);|(void)0;|vc2in
 out-reset-keeps-allpass|std::fill(allpassA.begin(), allpassA.end(), 0.0f);|(void)0;|vc2in
 out-reset-index|s.bq3[0] = s.bq3[1] = 0.0f;|s.bq3[0] = s.bq3[1] = 0.0f; allpassAt = 0;|vc2in
 out-reset-level|s.level = kResetLevel;|s.level = kResetLevel; level = 0.0f;|vc2in
+# Breath (Vc2Breath.cpp, v813): the block's peak, then the 50 ms' value
+breath-stride-word|frames[stride * i + kWord]|frames[stride * i + kWord - 1]|vc2breath
+breath-signed|v < 0 ? static_cast<int32_t>(0u - static_cast<uint32_t>(v)) : v|v|vc2breath
+breath-peak-first|if (size > peak) peak = size;|peak = size;|vc2breath
+breath-short|i < kBlock; ++i|i < kBlock - 1; ++i|vc2breath
+breath-shift|kLevelShift = 24|kLevelShift = 25|vc2breath
+breath-thirds|kThirds = 3, kOld = 2|kThirds = 4, kOld = 3|vc2breath
+breath-peak-kept|    peak = 0;\n    if (level == last)|    if (level == last)|vc2breath
+breath-always-sent|    if (level == last) return std::nullopt;\n||vc2breath
+breath-last-kept|    last = level;\n||vc2breath
+breath-off-sent|controller == 0 \|\| controller == kNone|controller == kNone|vc2breath
+breath-bank-sent|controller == 0 \|\| controller == kNone|controller == 0|vc2breath
+breath-off-forgets|    last = level;\n    const auto controller = static_cast<int8_t>(number);\n    if (controller == 0 \|\| controller == kNone) return std::nullopt;|    const auto controller = static_cast<int8_t>(number);\n    if (controller == 0 \|\| controller == kNone) return std::nullopt;\n    last = level;|vc2breath

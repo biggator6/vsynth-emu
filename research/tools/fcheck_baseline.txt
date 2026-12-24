@@ -818,6 +818,7 @@ xt_vc2params: 0 different
 == xt_vc2in
 unvoiced: 40 cases, 22000 blocks (2298 called unvoiced, 3023 with a peak of 0, 0 with the vote not a number), 0 different
 consonants: 22000 blocks (12400 stereo, 10878 with Spread, 10622 with the level's term), 0 different
+breath: 40 cases of 60 ticks (1076 messages), 0 different
 xt_vc2in: 0 different
 == xt_vc2legacy
 legacy analysis: 40 cases, 22000 blocks, 959 events (10533 blocks held, 2166 frozen, 7113 gliding back), 0 different

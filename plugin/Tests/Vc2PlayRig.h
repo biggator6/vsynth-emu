@@ -139,6 +139,8 @@ Vc2KeyHeard vc2KeyHeard(VSynthEmuProcessor& p, int key);
 void vc2PlaySystemMove(VSynthEmuProcessor& p, Vc2PlayDirect* direct, std::span<const int> ids);
 // v812: the tuning and the output EQ as heard (Vc2PlayTune.cpp)
 void vc2PlayTuneChecks(TestChecks& check, const juce::File& work);
+// v813: Breath as heard (Vc2PlayBreath.cpp)
+void vc2PlayBreathChecks(TestChecks& check, const juce::File& work);
 // v458: the effects run, on `patch` (Vc2PlayFx.cpp)
 struct DiskPatch;
 void vc2PlayFxChecks(TestChecks& check, const DiskPatch& patch, const juce::File& work);

@@ -97,7 +97,7 @@ bash "$D/buildid_test.sh" || rc=1
 # the MSM's four MIDI CC), the effect build the Effects switch and the VC-2's 1335
 # (1332, and from v809 the Multi Chord Memory's three)
 if [ $BUILT = 1 ]; then
-    for au in "aumu VsEm Gato 767" "aumf VsEf Gato 1344"; do
+    for au in "aumu VsEm Gato 767" "aumf VsEf Gato 1345"; do
         read -r type sub maker want <<< "$au"
         o=$(auval -v "$type" "$sub" "$maker" 2>&1) || rc=1
         n=$(echo "$o" | sed -n 's/^# # # \([0-9]*\) Global Scope Parameters:.*/\1/p' | head -1)

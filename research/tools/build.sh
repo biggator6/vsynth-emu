@@ -125,10 +125,11 @@ cc -DXT_SYNTH_MAIN XtSynth.cpp XtSoloEncoder.cpp XtSoloVoice.cpp XtLinearPlayer.
 # rom.4's parameter tables against its own routines (v199), on rom.4
 [ -f Vc2ParamsCheck.cpp ] && cc -DXT_VC2PARAMS_MAIN Vc2ParamsCheck.cpp "${V4[@]}" XtPatchStore.cpp "${FW[@]}" \
    XtMultiBandPlayer.cpp XtSoloVoice.cpp "${SH4[@]}" -o "$O/xt_vc2params" &
-# rom.4's unvoiced detector (v208) and its consonants (v209) against its own, on rom.4
+# rom.4's unvoiced detector (v208), its consonants (v209) and Breath (v813) against its own, on rom.4
 # (the VC-2 checks' shared compares, v219, with each)
 VW=( $( [ -f Vc2CheckWords.cpp ] && echo Vc2CheckWords.cpp ) )
 [ -f Vc2UnvoicedCheck.cpp ] && cc -DXT_VC2IN_MAIN Vc2UnvoicedCheck.cpp Vc2Unvoiced.cpp "${VW[@]}" \
+   $( [ -f Vc2Breath.cpp ] && echo Vc2BreathCheck.cpp Vc2Breath.cpp ) \
    $( [ -f Vc2Consonants.cpp ] && echo Vc2Consonants.cpp ) "${SH4[@]}" -o "$O/xt_vc2in" &
 # LEGACY's analysis (v210) and its object (v211) against its own, on rom.4
 [ -f Vc2LegacyCheck.cpp ] && cc -DXT_VC2LEGACY_MAIN Vc2LegacyCheck.cpp Vc2LegacyAnalysis.cpp "${VW[@]}" \

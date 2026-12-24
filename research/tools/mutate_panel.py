@@ -207,6 +207,7 @@ ENV={
  'output':{'_bin':'VSynthEmuOutputTest'},   # the file played with no image: every sample a number, nothing allocated (v665)
  'vc2play':{'_bin':'VSynthEmuVc2PlayTest'},   # the VC-2 mode's audio against the part driven directly (v455)
  'vc2waves':{'_bin':'VSynthEmuVc2PlayTest','_args':'waves'},   # its checks of a session's own waves alone (v810)
+ 'vc2breath':{'_bin':'VSynthEmuVc2PlayTest','_args':'breath'},   # Breath's alone (v813)
  'patch':{'TEST_PATCH_APPLY':'1'},
  'solo-own':{'TEST_PLAYBACK':'3','TEST_NOTE2':'64,30000','_preset':'270','_term':'8','_mode':'auto'},   # encoded again on its own events: a terminator too short to reach its last event
  'stored':{'TEST_NOTE2':'64,30000','_file':'analysis/projects/Emu_test.prj/Wave/376 Synth014.wav','_mode':'auto'},

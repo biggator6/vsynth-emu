@@ -27,12 +27,12 @@ struct Read {
 // system B's; Beam 2 L to Knob 2 the assignments' dispatcher's (0x8939b110) and Time Trip's, the system's, with Beam 1's
 // (0x89, 0x8a) beside them, which no reader of the part reads; v458 Master Level and Output Gain, the effects' system
 // reader's (0x8935feb0, traced on 0x89320760), system B's, which no reader of the part reads either; v809 the Multi
-// Chord Memory's Switch and Hold on system D's, its Grid on the system's (0x893045c0)
+// Chord Memory's Switch and Hold on system D's, its Grid on the system's (0x893045c0); v813 Breath's Voice Assign, the mic's sender's (0x8935a180)
 std::vector<Read> reads() {
     std::vector<Read> r = { { 0x43, Vc2ParamBlock::kSystemB }, { 0x7a, Vc2ParamBlock::kSystemB },
                             { 0x40, Vc2ParamBlock::kSystemB }, { 0x78, Vc2ParamBlock::kSystemB },
                             { 0x37, Vc2ParamBlock::kSystemD }, { 0x38, Vc2ParamBlock::kSystemD },
-                            { 0xbd, Vc2ParamBlock::kSystem } };
+                            { 0xbd, Vc2ParamBlock::kSystem }, { 0xba, Vc2ParamBlock::kSystem } };
     // v812: Master Tune and Master Key Shift, the systems' trailer's (0x893a1000), and the output EQ's, the effects'
     // system reader's, all system B's
     for (const int id : { 0x3e, 0x3f, 0x67, 0x68, 0x6f, 0x70, 0x71, 0x72 }) r.push_back({ id, Vc2ParamBlock::kSystemB });

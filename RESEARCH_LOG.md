@@ -5113,3 +5113,5 @@ Round-2 recordings.  First build-out after that: real-time granular port
 - "Start step 7" (2026-12-24): v812 ({#vc2-system-settings}), Master Tune, Master Key Shift and the output EQ. Every reader was
   ported already, so it was parameters, two cards and checks. Two copies of one test begun together failed each other over a
   shared folder, likely what step 4 saw of VSynthEmuArpPluginTest's folder too; each run has its own name now. Step 7 done.
+- "for now skip program change and sysex" (2026-12-24): step 8 skipped (d-43). "Build breath and patch pallete, skip talk and direct
+  out": d-44; v813 ({#vc2-breath}), Breath. rom.4's ID for it is named for the V-Synth's pedal, so its reader named it.

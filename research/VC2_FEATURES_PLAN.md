@@ -146,11 +146,11 @@ Hosts differ: some keep Program Change and SysEx to themselves and never give th
 ## Step 9. The smaller items {#vc2-feat-small}
 
 One version for each kept:
-- **Talk Switch** (p. 11): the dry mic straight through and the effect silent, one switch in the header.
+- **Skipped** (d-44): **Talk Switch** (p. 11): the dry mic straight through and the effect silent, one switch in the header.
 - **Patch Palette** (pp. 11, 17): favourites, on the V-Synth's own ({#feat-patch}, step 4 there), so after it.
-- **Breath** (p. 39): the mic's volume as a controller for the Matrix. As MIDI sent out it needs a MIDI output, which the
+- **Done in v813** ({#vc2-breath}). **Breath** (p. 39): the mic's volume as a controller for the Matrix. As MIDI sent out it needs a MIDI output, which the
   effect doesn't have; inside the plugin it doesn't.
-- **DIRECT OUT**, the raw mic (p. 13): the host has the dry track already, so not recommended.
+- **Skipped** (d-44): **DIRECT OUT**, the raw mic (p. 13): the host has the dry track already, so not recommended.
 
 ## Order and size {#vc2-feat-order}
 
@@ -182,6 +182,8 @@ All decided by the user, 2026-12-23 but where one says otherwise. Each says what
   marked open. Not taken: before step 4; before any of it.
 - **d-43, step 8** (2026-12-24). Decided: skipped for now, Program Change, Bank Select and SysEx all; d-41 stands if it's taken
   up again.
+- **d-44, step 9** (2026-12-24, the user's "Build breath and patch pallete, skip talk and direct out"). Decided: Breath and the
+  Patch Palette; the palette on its own, not waiting for the V-Synth's. Not taken: Talk Switch, DIRECT OUT.
 
 The numbers and branches are the V-Synth plan's d-38: v800 to v849 here, one branch a step.
 

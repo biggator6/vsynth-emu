@@ -192,7 +192,7 @@ void pages(LayoutCheck& l, SynthEditor& ed, TestChecks& check, const std::functi
         for (int m = 0; m < Matrix::kControls; ++m)
             movesOwn(l, mod->matrix().row(m), "VC-2 Matrix Control " + juce::String(m + 1),
                      runOwner(kMatrixFirst, kMatrixLast, kMatrixStride, m, Matrix::kControls), check);
-        check(mod->assigns().made() == 15, "the VC-2's assigns and Beam Type should be 15 controls");
+        check(mod->assigns().made() == 16, "the VC-2's assigns, Beam Type and Breath should be 16 controls");
     }
     if (auto* zones = dynamic_cast<ZonesPage*>(ed.pageView(Blocks::kVc2ZonesPage))) {
         ed.showPage(Blocks::kVc2ZonesPage);

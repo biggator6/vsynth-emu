@@ -24,6 +24,7 @@ const Controls::KnobRow kAssigns[] = {
     { "89", "Beam 1 L" }, { "8a", "Beam 1 R" }, { "8b", "Beam 2 L" }, { "8c", "Beam 2 R" }, { "8d", "Beam 3 L" },
     { "8e", "Beam 3 R" }, { "8f", "Beam 4 L" }, { "90", "Beam 4 R" }, { "91", "Pad X" },    { "92", "Pad Y" },
     { "93", "Trip X" },   { "94", "Trip Y" },   { "95", "Knob 1" },   { "96", "Knob 2" },   { "4a6", "Beam Type" },
+    { "ba", "Breath" },
 };
 
 // The PLAY page's cards (UI_DESIGN_VC2.md, "PLAY"): the arpeggio down the left; the patch and tempo, portamento (its
