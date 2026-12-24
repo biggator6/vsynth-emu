@@ -25,12 +25,13 @@ namespace {
 // the V-Synth's parameters: 763 as v207 left them (before the VC-2's until v499), and v691's four MIDI CC after them
 constexpr int kVSynthParams = 767;
 constexpr int kVc2First = 1;         // the VC-2's processor's before the set: the Effects switch (v499)
-constexpr int kAgreed = 1332;        // the user's scope (2026-11-21): a patch's zones 1 and 2 and the system's
+// the user's scope (2026-11-21): a patch's zones 1 and 2 and the system's; v809: the Multi Chord Memory's three last
+constexpr int kAgreed = 1335;
 constexpr const char* kRom4 = "V-SynthXT.rom.4.bin";
 
 // [FW] the agreed sections by rom.4's IDs, the test's own reading of research/VC2_VOCAL_DESIGNER.md: a span, and which
 // of the patch's parts it is (once, a zone's, a COSM's, the system's)
-enum class Part { patch, zone, cosm, system };
+enum class Part { patch, zone, cosm, system, chords };
 struct Span {
     int first, last;
     Part part;
@@ -40,7 +41,7 @@ constexpr Span kSpans[] = {
     { 0x270, 0x271, Part::patch }, { 0x4a6, 0x4b3, Part::patch }, { 0x2d3, 0x461, Part::zone },
     { 0x462, 0x463, Part::cosm },  { 0x926, 0x9ab, Part::cosm },  { 0x40, 0x40, Part::system },
     { 0x43, 0x43, Part::system },  { 0x78, 0x78, Part::system },  { 0x7a, 0x7a, Part::system },
-    { 0x89, 0x96, Part::system },
+    { 0x89, 0x96, Part::system },  { 0x37, 0x38, Part::chords },  { 0xbd, 0xbd, Part::chords },
 };
 constexpr int kStartOffsets[] = { 0x306, 0x33a };   // [FW] a range of one value, 32 bits wide: there by the V-Synth's rule
 
@@ -74,7 +75,8 @@ std::vector<std::tuple<int, int, int>> rom4Set() {
         for (int cosm = 0; cosm < 2; ++cosm)
             for (const int id : partIds(Part::cosm)) out.emplace_back(id, zone, cosm);
     }
-    for (const int id : partIds(Part::system)) out.emplace_back(id, 0, 0);
+    for (const Part part : { Part::system, Part::chords })
+        for (const int id : partIds(part)) out.emplace_back(id, 0, 0);
     return out;
 }
 

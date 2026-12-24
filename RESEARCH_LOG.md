@@ -5063,7 +5063,7 @@ Round-2 recordings.  First build-out after that: real-time granular port
 - "Full verify, push": verify.sh --full on 57d7dbe clean, GitHub's master 78060e9..57d7dbe, Windows run 51136300170
   succeeded.
 
-### Session 50 (2026-12-23) — the VC-2's missing features begun; v800, v801, v802, v803, v804, v805, v806, v807, v808
+### Session 50 (2026-12-23) — the VC-2's missing features begun; v800, v801, v802, v803, v804, v805, v806, v807, v808, v809
 
 - The user: read the VC-2 plan, begin work, and say whether to fork. Recommended as it is, not forked: the VC-2 is already
   a plugin of its own from the shared source, and a fork would double every fix to the shell, the chip, the UI kit and
@@ -5093,3 +5093,8 @@ Round-2 recordings.  First build-out after that: real-time granular port
   arpeggio object, so the port is that one with a step of its own. Two readings made along the way were wrong (that the patch's
   arpeggio settings never reach it, that its pattern is empty) and a third came from the harness: rom.4 sets Motif to 5 itself.
   7 of its 35 plants can't show, as the object never holds more than one key; they are said in the list and left out.
+  v809 ({#vc2-chord-file}): the PLAY page's CHORD MEMORY card, the chords the session's and a project's, in the system file
+  rom.4 reads whole. Step 5 done. A chord ends at its first OFF, so the card draws what follows one faint. Once-only refused
+  UiVc2ProjectCard.cpp falsely, taking a leftover copy for the repo's code ("plugin/Source/UiVc2ProjectCard.cpp:37-43 repeats
+  build.nosync/tools/ab/src/plugin/Source/UiVc2MicCard.cpp:138-144"): the A/B's and the plants' own copies were removed, and
+  it went through. The kit's scan should leave out a worktree's build.nosync.

@@ -12,11 +12,6 @@ namespace {
 
 constexpr int kDragPx = 6;   // UiArpPattern.cpp's pixels a step
 
-void pressLift(juce::Component& c, juce::Point<int> at) {
-    LayoutCheck::pressAt(c, at.toFloat());
-    c.mouseUp(LayoutCheck::mouseAt(c, at.toFloat(), at.toFloat()));
-}
-
 void wheelBy(juce::Component& c, juce::Point<int> at, float deltaY) {
     juce::MouseWheelDetails w;
     w.deltaX = 0.0f;

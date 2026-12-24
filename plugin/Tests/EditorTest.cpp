@@ -161,6 +161,8 @@ void otherModesSession(VSynthEmuProcessor& from, VSynthEmuProcessor& into, TestC
     juce::MemoryBlock saved;
     from.getStateInformation(saved);
     into.setStateInformation(saved.getData(), (int)saved.getSize());
+    const juce::String theirs = from.getPatchName();
+    check(theirs.isNotEmpty() && into.getPatchName() != theirs, "the other mode's patch should be passed over");
     const std::vector<float> out = playNote(into, kNoteBlock, kNoteBlocks, 2);
     check(std::ranges::all_of(out, [](float v) { return std::isfinite(v); }),
           "a note after the other mode's session isn't numbers");
@@ -201,6 +203,7 @@ static void vc2Pages(ModeEditor& vc2, const juce::File& work, const juce::File& 
     vc2TextChecks(vc2.ed, vc2.p, check);
     vc2TypesChecks(vc2.ed, vc2.p, check);   // v801
     vc2MicCardChecks(vc2.ed, vc2.p, work, pictures, check);   // v807
+    vc2ChordCardChecks(vc2.ed, vc2.p, work, pictures, check);   // v809
     vc2ColourChecks(vc2.ed, vc2.p, check);   // v661
     vc2StructureFlowChecks(vc2.ed, check);   // v695
     unheardChecks(vc2.ed, vc2.p, check);   // v715

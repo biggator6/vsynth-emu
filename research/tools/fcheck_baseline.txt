@@ -999,6 +999,7 @@ xt_vc2patch: 0 different
 == xt_vc2chord
 presets: 128 patches, 0 with their pattern's first cell empty
 chords: 200 cases, 406715 operations, 5665 messages, 8895550 values, 0 different
+chords' file: the image's and 200 drawn, 11056 compared, 0 different
 xt_vc2chord: 0 different
 == xt_vc2waves
 the disk image's index: 58 waves, 43 maps, 192 samples

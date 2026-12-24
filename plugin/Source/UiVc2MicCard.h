@@ -5,27 +5,23 @@
 // (PluginVc2Mics.h).  With the plugin's Effects off the mic goes round the chip, so nothing here is heard: said on the
 // card.
 #include "FxParamList.h"
-#include "PluginProcessor.h"
-#include "UiCard.h"
 #include "UiParts.h"
+#include "UiVc2ProjectCard.h"
 #include <vector>
 
-class Vc2MicCard final : public Card {
+class Vc2MicCard final : public Vc2ProjectCard {
 public:
     static constexpr int kHeight = 176;   // its title and five rows of the list, the longest type's in three columns
     explicit Vc2MicCard(VSynthEmuProcessor& p);
-    void refresh();   // the settings as they stand: the page's timer
+    void refresh() override;   // the settings as they stand: the page's timer
     FxParamList& list() { return *list_; }
     juce::ComboBox& setting() { return *setting_; }
     juce::ComboBox& type() { return *type_; }
     juce::Label& name() { return *name_; }
-    // The browsed project's settings in for the session's, not asked first (the button asks where the session's go)
-    [[nodiscard]] bool readProject(std::string* why = nullptr);   // false, and why
 
 private:
-    void askRead();
-    void readOrSay();   // a window says why not
-    VSynthEmuProcessor& p_;
+    bool own() const override;
+    bool readFrom(const juce::File& project, std::string* why) override;
     juce::ComboBox *setting_ = nullptr, *type_ = nullptr;   // these four and the list: the card's own
     juce::Label* name_ = nullptr;
     juce::TextButton* read_ = nullptr;

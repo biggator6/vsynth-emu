@@ -31,8 +31,8 @@ not drawn.
   (`ControlGrid`). n cells take 72n − 8 across. A card is its body plus 56 (12 of padding at each edge, a 24 title, 8
   under it), and 24 wider than its body (`Card`). A page has 1200 × 628 under the page bar, 1176 × 604 inside its 12
   inset.
-- **The set**: `vc2HostParams()` (PluginVc2Params.cpp), 1,332 parameters: the patch's 134, each zone's 590 (the tone's
-  155, 13 envelopes of 10, 5 LFOs of 7, two COSMs of 135) for zones 1 and 2, and the system's 18. Their host IDs are
+- **The set**: `vc2HostParams()` (PluginVc2Params.cpp), 1,335 parameters (1,332 before v809): the patch's 134, each zone's 590 (the tone's
+  155, 13 envelopes of 10, 5 LFOs of 7, two COSMs of 135) for zones 1 and 2, and the system's 21. Their host IDs are
   `vc2_<hex>` for zone 1 and COSM 1, with `z2` for zone 2 and `c2` for COSM 2 (`vc2z2c2_927` is zone 2's COSM 2's
   first typed ID).
 - **The names.** The XT's manual says nothing about the VC-2's parameters; it sends the reader to the V-Card owner's
@@ -237,8 +237,16 @@ Chorus, Reverb and System.
 ### PLAY {#vc2-play}
 
 - Down the left (640): **ARPEGGIO**, D's grid: Arpeggio 0x4a9, Hold 0x4aa, Motif 0x4ab, Octaves 0x4b0, Velocity
-  0x4af, Duration 0x4ac, Grid 0x4b1, End Point 0x4b2, Shuffle 0x4ad, Resolution 0x4ae; then **ARPEGGIO PATTERN**, the
-  patch's data, drawn and not edited as on D (its lines from the `.p02`'s store).
+  0x4af, Duration 0x4ac, Grid 0x4b1, End Point 0x4b2, Shuffle 0x4ad, Resolution 0x4ae; then **CHORD MEMORY** (v809), then
+  **ARPEGGIO PATTERN**, the patch's data, drawn and not edited as on D (its lines from the `.p02`'s store), in what is left.
+- **CHORD MEMORY** (the manual, pp. 18, 38), 142 high. On its title, from the right: its Switch 0x37, Hold 0x38, Grid 0xbd, Store,
+  Keep and "Read project's". Under it twelve columns, C to B: the key's name, which chooses it, over its four notes, OFF where there
+  is none. A note is dragged up or down, 5 pixels a semitone; a double click turns it OFF, and one that's OFF back on at its key. A chord ends at
+  its first OFF (0x893030d0), so the notes from there on are drawn faint.
+  Or the chord is played: the keys sent to the part while the page shows, from the host or the footer's keyboard, up to four in
+  the order they come, stand in the chosen column in the accent's colour until Store keeps them. A key let go leaves them
+  unless Keep is on; the name clicked again clears them. In a Processor patch no chord plays, and the title says so. The chords
+  aren't host parameters: like the mic settings they're a setup, not a patch's.
 - Down the right (528):
   - **PATCH & TEMPO**: Category 0x12c, Clock 0x43 (Clock Source), Tempo 0x13a.
   - **PORTAMENTO**, its switch 0x132 on its title line: Mode 0x133, Type 0x134, Time 0x135, Velo Sens 0x136.
@@ -255,8 +263,8 @@ Upper 0x141+n-1 as its bar (d-11). Zones 1 and 2's cells say they play the SYNTH
 
 ## 3. The count {#vc2-count}
 
-Every one of the 1,332 is on one page, its home, against `vc2HostParams()`'s runs (PluginVc2Params.cpp, `kPatch`,
-`kZone`, `kCosm`, `kSystem`):
+Every one of the 1,335 is on one page, its home, against `vc2HostParams()`'s runs (PluginVc2Params.cpp, `kPatch`,
+`kZone`, `kCosm`, `kSystem`, `kChordMemory`):
 
 | Page | The patch's | Zone 1 | Zone 2 | The system's | All |
 |---|---|---|---|---|---|
@@ -264,9 +272,9 @@ Every one of the 1,332 is on one page, its home, against `vc2HostParams()`'s run
 | VOCODER | 19 (0x193…0x1a5) | | | 1 (0x7a) | 20 |
 | MODULATION | 41 (0x16a…0x191, 0x4a6) | | | 14 (0x89…0x96) | 55 |
 | FX | 18 (0x13d…0x13f, 0x1af…0x1b4, 0x1b7…0x1ba, 0x23c…0x23e, 0x270, 0x271) | | | 2 (0x40, 0x78) | 20 |
-| PLAY | 37 (0x12c…0x136, 0x13a…0x13c, 0x151, the 12 Scale Tunes, 0x4a9…0x4b2) | | | 1 (0x43) | 38 |
+| PLAY | 37 (0x12c…0x136, 0x13a…0x13c, 0x151, the 12 Scale Tunes, 0x4a9…0x4b2) | | | 4 (0x43; v809: 0x37, 0x38, 0xbd) | 41 |
 | ZONES | 16 (0x141…0x150) | | | | 16 |
-| All | 134 | 590 | 590 | 18 | 1,332 |
+| All | 134 | 590 | 590 | 21 | 1,335 |
 
 The patch's 134 are `kPatch`'s runs whole: 11 + 24 + 12 + 40 + 19 + 6 + 4 + 3 + 2 + 13. A zone's 590 are the tone's 155
 (Structure 1, MOD 5, AMP 11, each OSC 69: 2 on its title, 14 on every face, ANALOG's 13, PCM's 21 with the Time Trip
@@ -297,7 +305,8 @@ Each page against 1176 × 604, by D's sizes ("What it rests on"):
 | MODULATION | CONTROLLER ASSIGNS | 528 (504) | 15 boxes, 3 across | 5 | 56 + 5 × 36 + 4 × 8 = 268 |
 | FX | D's FxPanel | D's | the System card 2 rows, PATCH EQ 6 rows | | as D's System page |
 | PLAY | ARPEGGIO | 640 (616) | 10 controls, 15 cells, 8 across | 2 | 56 + 122 = 178 |
-| PLAY | ARPEGGIO PATTERN | 640 | the 16 lines | | 604 − 178 − 8 = 418, as D's |
+| PLAY | CHORD MEMORY | 640 (616) | switch, Hold, Grid, Store, Keep, Read on the title; 12 columns of 4 notes | 5 | 56 + 86 = 142 (v809) |
+| PLAY | ARPEGGIO PATTERN | 640 | the 16 lines | | 604 − 178 − 142 − 2 × 8 = 268 (418 before v809) |
 | PLAY | PATCH & TEMPO | 528 (504) | 3 controls, 4 cells, 7 across | 1 | 113 |
 | PLAY | PORTAMENTO | 528 (504) | switch on the title; 4 controls, 6 cells | 1 | 113 |
 | PLAY | KEYS & TUNE | 528 (504) | 7 controls, 9 cells | 2 | 178 |

@@ -206,4 +206,6 @@ target_sources(VSynthEmu PRIVATE
     Source/Vc2PartChords.cpp
     Source/Vc2ChordMemory.cpp
     Source/Vc2ChordSettings.cpp
+    Source/Vc2ChordStore.cpp   # the chords in a project's system file (v809)
+    Source/PluginVc2Chords.cpp
 )

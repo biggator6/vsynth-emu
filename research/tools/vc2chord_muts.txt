@@ -34,3 +34,14 @@ chord-notes|vc2ChordId(name, n));|vc2ChordId(name, 0));|vc2chordset
 # The shared arpeggio's, as the chord memory runs it
 ends-by-time|    if (!endsByTime()) return;|    ;|vc2chordstep
 first-delay|    restart(firstDelay());|    restart(kFirstDelay);|vc2chordstep
+# v809: the chords in a project's system file (Vc2ChordStore.cpp)
+file-header|constexpr size_t kHeader = 0x20;|constexpr size_t kHeader = 0x1f;|vc2chordfile
+file-any-size|file.size() >= kFileBytes|file.size() >= kHeader|vc2chordfile
+file-any-model|kModel, sizeof kModel - 1) == 0|kModel, 0) == 0|vc2chordfile
+file-any-kind|kKind, sizeof kKind - 1) == 0|kKind, 0) == 0|vc2chordfile
+file-any-bytes|file[kBytesAt] == Vc2System::kRecordBytes|true|vc2chordfile
+file-off-lost|std::min<int>(chords.note[name][n], Vc2Chords::kOff)|std::min<int>(chords.note[name][n], 127)|vc2chordfile
+file-grid-unread|vc2SystemValue(s, Vc2SystemArea::kSystem, kVc2ChordGrid) };|3 };|vc2chordfile
+file-grid-unwritten|    vc2SystemPut(s, Vc2SystemArea::kSystem, kVc2ChordGrid, kept.grid);|    ;|vc2chordfile
+file-chords-unwritten|    vc2ChordsInto(s, kept.chords);|    ;|vc2chordfile
+file-area|vc2SystemPut(system, Vc2SystemArea::kSystem, vc2ChordId|vc2SystemPut(system, Vc2SystemArea::kB, vc2ChordId|vc2chordfile

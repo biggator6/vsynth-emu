@@ -2,18 +2,16 @@
 // (EditorVc2MicCardTest.cpp).
 #include "UiVc2MicCard.h"
 #include "PluginParamIds.h"
-#include "PluginProject.h"
 #include "UiControls.h"
 #include "UiLook.h"
 #include "UiVc2Text.h"
 #include "Vc2Params.h"
-#include "XtFiles.h"
 #include <algorithm>
 #include <iterator>
 #include <span>
 
 namespace {
-constexpr int kReadW = 104, kTypeW = 96, kNameW = 88, kSettingW = 56, kColumns = 3, kRun = 1;
+constexpr int kTypeW = 96, kNameW = 88, kSettingW = 56, kColumns = 3;
 const char* const kTitle = "MIC SETTING";
 const char* const kUnheard = "MIC SETTING (not heard: Effects are off)";
 
@@ -69,11 +67,9 @@ juce::String vc2MicText(int id, int value) {
     return Vc2Text::editorText(id, value, p.low, p.high, nullptr);
 }
 
-Vc2MicCard::Vc2MicCard(VSynthEmuProcessor& p) : Card(kTitle), p_(p) {
+Vc2MicCard::Vc2MicCard(VSynthEmuProcessor& p) : Vc2ProjectCard(p, kTitle, "mic settings") {
     PluginVc2Mics& mics = p_.vc2Play().mics();
-    read_ = &toTitle(std::make_unique<juce::TextButton>("Read project's"), kReadW);
-    read_->setTooltip("The browsed project's eight mic settings in for these");
-    read_->onClick = [this] { askRead(); };
+    read_ = &pressToRead();
     type_ = &toTitle(std::make_unique<juce::ComboBox>(), kTypeW);
     type_->setTooltip("The pre-effect: NS is the noise suppressor");
     type_->onChange = [this, &mics] {
@@ -106,6 +102,12 @@ Vc2MicCard::Vc2MicCard(VSynthEmuProcessor& p) : Card(kTitle), p_(p) {
     refresh();
 }
 
+bool Vc2MicCard::own() const { return p_.vc2Play().mics().now().own; }
+
+bool Vc2MicCard::readFrom(const juce::File& project, std::string* why) {
+    return p_.vc2Play().mics().readProject(project, why);
+}
+
 void Vc2MicCard::refresh() {
     const PluginVc2Mics::Now n = p_.vc2Play().mics().now();
     const std::initializer_list<juce::Component*> all { setting_, type_, name_, read_, list_ };
@@ -124,30 +126,4 @@ void Vc2MicCard::refresh() {
         list_->show(vc2MicRows(type));
     }
     list_->follow();
-}
-
-bool Vc2MicCard::readProject(std::string* why) {
-    const ModePatches& kind = modePatches(PluginMode::vc2);
-    const juce::String browsed = p_.apvts.state[kind.browsedKey].toString();
-    if (browsed.isEmpty()) return xtfile::fail(why, "No project's patch is browsed.");
-    const bool read = p_.vc2Play().mics().readProject(projectOf(juce::File(browsed), kind.extension).project, why);
-    refresh();
-    return read;
-}
-
-void Vc2MicCard::readOrSay() {
-    std::string why;
-    if (readProject(&why)) return;
-    juce::AlertWindow::showMessageBoxAsync(juce::MessageBoxIconType::WarningIcon, "Not read", juce::String(why));
-}
-
-void Vc2MicCard::askRead() {
-    if (!p_.vc2Play().mics().now().own) return readOrSay();
-    const auto options = juce::MessageBoxOptions::makeOptionsOkCancel(
-        juce::MessageBoxIconType::QuestionIcon, "Read the project's mic settings",
-        "The browsed project's eight mic settings take the place of this session's.  This can't be undone.", "Read",
-        "Cancel");
-    juce::AlertWindow::showAsync(options, [card = juce::Component::SafePointer<Vc2MicCard>(this)](int result) {
-        if (result == kRun && card != nullptr) card->readOrSay();
-    });
 }

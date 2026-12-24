@@ -15,6 +15,12 @@ inline std::vector<juce::MidiMessage> taken(VSynthEmuProcessor& p) {
     return got;
 }
 
+// A click on a part drawn (moved here from EditorArpTest.cpp in v809, the chords' card taking it too)
+inline void pressLift(juce::Component& c, juce::Point<int> at) {
+    LayoutCheck::pressAt(c, at.toFloat());
+    c.mouseUp(LayoutCheck::mouseAt(c, at.toFloat(), at.toFloat()));
+}
+
 // Whether a snapshot holds a colour at a point inside it (moved here from EditorWaveZoomTest.cpp in v700, the Time
 // Trip pad's finger check taking it too)
 inline bool drawnIn(const juce::Image& shot, juce::Point<float> at, juce::Colour c) {
@@ -158,6 +164,9 @@ void vc2TypesChecks(SynthEditor& ed, VSynthEmuProcessor& p, TestChecks& check);
 // picture of the page on each type into `pictures`, none for no folder
 void vc2MicCardChecks(SynthEditor& ed, VSynthEmuProcessor& p, const juce::File& work, const juce::File& pictures,
                       TestChecks& check);
+// Its PLAY page's card of the twelve chords (EditorVc2ChordTest.cpp, v809)
+void vc2ChordCardChecks(SynthEditor& ed, VSynthEmuProcessor& p, const juce::File& work, const juce::File& pictures,
+                        TestChecks& check);
 // The page with each block's type of the most rows, into a folder
 void vc2TypesSnapshots(SynthEditor& ed, VSynthEmuProcessor& p, const juce::File& dir, TestChecks& check);
 // Whether c is drawn: a size, and it and every parent up to root shown (the editor is on no desktop, so not isShowing;

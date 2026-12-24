@@ -99,7 +99,7 @@ VC2PATCH=(Vc2PatchStore Vc2PatchFile Vc2PatchStoreCheck Vc2PatchFileCheck Vc2Par
           Vc2FxTypes Vc2FxTypesCheck Vc2CosmTypesCheck   # v801, v802: a Type changed
           Vc2ControllerCopy Vc2ControllerCopyCheck   # v804: the Patch Controller Copy
           Vc2MicStore Vc2MicStoreCheck)   # v806: the mic settings
-VC2CHORD=(Vc2ChordMemory Vc2ChordSettings Vc2ChordMemoryCheck Vc2ChordMemoryCases XtArpeggio XtArpeggioStep
+VC2CHORD=(Vc2ChordMemory Vc2ChordStore Vc2ChordStoreCheck Vc2ChordSettings Vc2ChordMemoryCheck Vc2ChordMemoryCases XtArpeggio XtArpeggioStep
           XtArpeggioMotifs XtArpeggioPatch Vc2SystemStore Vc2PatchStore Vc2PatchFile Vc2Params XtFxValueText)   # v808
 # xt_vc2waves' (v500): the wave loaders and the sets and store they fill; (v503) rom.4's own load and its files
 VC2WAVES=(Vc2WavesCheck Vc2WaveIndexCheck Vc2WaveIndex Vc2WaveSets Vc2WaveStore Vc2PartSettingsWords Vc2WavePool

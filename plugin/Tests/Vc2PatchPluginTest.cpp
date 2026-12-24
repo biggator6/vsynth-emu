@@ -140,6 +140,11 @@ int vc2PatchPluginTest(const juce::File& rom, const juce::File& work) {
     vc2PatchSaveChecks(check, patches, work);
     vc2ProjectSaveChecks(check, rom, work);
     vc2ManageChecks(check, rom, work);
-    vc2MicsChecks(check, rom, work);
+    for (const auto checks : { vc2MicsChecks, vc2ChordsChecks }) {
+        VSynthEmuProcessor p(PluginMode::vc2);
+        p.setRomFile(rom);
+        p.vc2Play().tick();
+        checks(check, p, work);
+    }
     return check.summary();
 }

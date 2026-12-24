@@ -269,6 +269,7 @@ VC2PORTS=(
     "vc2mics|Vc2MicStore.cpp|XT_VC2PATCH_MAIN|vc2patch_obj|VC2PATCH"
     "vc2chord|Vc2ChordMemory.cpp|XT_VC2CHORD_MAIN|vc2chord_obj|VC2CHORD"
     "vc2chordset|Vc2ChordSettings.cpp|XT_VC2CHORD_MAIN|vc2chord_obj|VC2CHORD"
+    "vc2chordfile|Vc2ChordStore.cpp|XT_VC2CHORD_MAIN|vc2chord_obj|VC2CHORD"
     "vc2chordstep|XtArpeggioStep.cpp|XT_VC2CHORD_MAIN|vc2chord_obj|VC2CHORD"
     "vc2waveindex|Vc2WaveIndex.cpp|XT_VC2WAVES_MAIN|vc2waves_obj|VC2WAVES"
     "vc2wavesetsdata|Vc2WaveSets.cpp|XT_VC2WAVES_MAIN|vc2waves_obj|VC2WAVES"

@@ -9,7 +9,9 @@
 // controller assigns) written over rom.4's system defaults the same way, and given with the front's messages for them
 // (Vc2PartPlayer::systemGiven); Master Level and Output Gain are the effects', not the part's.  v458: the effects
 // (PluginVc2Fx), ticked here beside them, heard while the Effects switch is on.
+#include "PluginKeysHeard.h"
 #include "PluginMode.h"
+#include "PluginVc2Chords.h"
 #include "PluginVc2Fx.h"
 #include "PluginVc2Mics.h"
 #include "PluginVc2Patch.h"
@@ -80,6 +82,8 @@ public:
     const PluginVc2Fx& fx() const { return fx_; }   // v458: the effects, for the checks
     PluginVc2Mics& mics() { return mics_; }         // v807: the eight mic settings
     const PluginVc2Mics& mics() const { return mics_; }
+    PluginVc2Chords& chords() { return chords_; }   // v809: the twelve chords, and the keys the part is sent
+    PluginKeysHeard& keys() { return keys_; }
 
 private:
     // A VC-2 parameter as the store takes it: its ID, its value, its default; v713, its block's edit message (Stands'
@@ -97,11 +101,13 @@ private:
         std::array<uint64_t, kVc2EditKinds> editSeq {};
         Vc2PartPlayer::EditKinds editedSince(uint64_t had) const;
     };
-    // v457: a system parameter the part reads: its ID, its value, the system's area it's read on
+    // v457: a system parameter the part reads: its ID, its value, the system's area it's read on; v809, whether the
+    // front sends the part its area's message when it moves (not the chord memory's, which reads the system itself)
     struct SystemParam {
         const Vc2HostParam* h;
         std::atomic<float>* value;
         Vc2SystemArea area;
+        bool told;
     };
     static constexpr size_t kSystemAreas = 2;   // system B's and the system's, the areas SystemParam's are on
     // The store as the control thread writes it: the part's patch, none for every ID's default; each parameter as last
@@ -118,7 +124,7 @@ private:
         Vc2System system;
         bool hasSystem = false;
         std::vector<int> systemLast;
-        uint64_t systemSeq = 0;
+        uint64_t systemSeq = 0, chordsSeq = 0;   // v809: the chords last written in it, by their own number
         std::array<uint64_t, kSystemAreas> areaSeq {};
     };
     // A store on its way to the audio thread, three of them (the control thread's, the newest, the audio thread's), and
@@ -138,6 +144,7 @@ private:
     void putCosmType(const Vc2HostParam& type, int value);   // v802
     bool putEdits(std::vector<PluginVc2Patch::Edit>& edits);
     void keepSystem();   // v457
+    bool keepChords();   // v809: the chords in it as they stand; true when they moved
     void post();
     const Posted* taken();   // audio thread: the newest posted since, or none
     void made();             // the part made again
@@ -159,5 +166,7 @@ private:
     Vc2PartView view_;
     PluginVc2Fx fx_;                          // v458: the effects, rom.4's unit
     PluginVc2Mics mics_;                      // v807
+    PluginVc2Chords chords_;                  // v809
+    PluginKeysHeard keys_;
     std::atomic<float>* fxOn_ = nullptr;      // v458: the Effects switch, the V-Synth's and the VC-2's one
 };

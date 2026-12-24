@@ -101,10 +101,7 @@ void projects(TestChecks& check, VSynthEmuProcessor& p, const juce::File& bank, 
 }
 } // namespace
 
-void vc2MicsChecks(TestChecks& check, const juce::File& rom, const juce::File& work) {
-    VSynthEmuProcessor p(PluginMode::vc2);
-    p.setRomFile(rom);
-    p.vc2Play().tick();
+void vc2MicsChecks(TestChecks& check, VSynthEmuProcessor& p, const juce::File& work) {
     const juce::File bank = factoryProject(PluginMode::vc2);
     newSession(check, p, bank);
     const juce::MemoryBlock older = sessionOf(p);

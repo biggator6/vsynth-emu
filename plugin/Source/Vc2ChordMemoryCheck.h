@@ -43,4 +43,8 @@ private:
     void nodesAlike();
     void same(const char* what, uint32_t got, int64_t want, int bytes);
 };
+
+// v809: the chords in a project's system file, the image's `file` and `cases` drawn ones, against rom.4's reads
+// (Vc2ChordStoreCheck.cpp); how many differ
+long vc2ChordFileCheck(Vc2ChordCheck& c, const std::vector<uint8_t>& file, int cases, int seed);
 #endif

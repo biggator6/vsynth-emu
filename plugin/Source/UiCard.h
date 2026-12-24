@@ -29,6 +29,7 @@ public:
         return made;
     }
     juce::Component* body() const { return body_.get(); }
+    int ownBodyHeight() const { return ownBodyH_; }   // v809: a body's that isn't a grid of controls, 0 for none said
     void setHeading(const juce::String& title);
     int heightFor(int bodyH) const { return 2 * kPad + kTitleH + kGap + bodyH; }   // the card's, for a body that high
     int bodyWidthFor(int width) const { return width - 2 * kPad; }
@@ -36,7 +37,11 @@ public:
     void paint(juce::Graphics&) override;
     void resized() override;
 
+protected:
+    void setOwnBodyHeight(int h) { ownBodyH_ = h; }
+
 private:
+    int ownBodyH_ = 0;
     juce::Label name_;
     std::vector<std::pair<std::unique_ptr<juce::Component>, int>> head_;
     std::unique_ptr<juce::Component> body_;

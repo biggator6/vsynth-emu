@@ -38,7 +38,9 @@ void vc2SystemPut(Vc2System& s, Vc2SystemArea area, int id, int value);
 // v457: the area rom.4's readers read a system ID of the plugin's parameters on: Clock Source (the clock's, 0x89324350
 // on 0x89320760) and External In Type (the system's dispatcher's, 0x8939b0d0) system B's; the controller assigns
 // 0x89…0x96 (the assignments' dispatcher's 0x8939b110, Time Trip's) the system's.  v458: Master Level and Output Gain,
-// which no reader of the part reads, system B's as the effects' system reader reads them (vc2FxSystemAreaOf)
+// which no reader of the part reads, system B's as the effects' system reader reads them (vc2FxSystemAreaOf).
+// v809: the Multi Chord Memory's Switch and Hold system D's, its Grid the system's, as its loader reads them
+// (0x893045c0)
 bool vc2SystemAreaOf(int id, Vc2SystemArea& area);
 // v458: the area rom.4's effect driver reads a system ID on, as traced (HARDWARE_FIRMWARE.md, "The VC-2 mode's
 // effects"): its system reader (0x8935feb0, on 0x89320760) Master Level, Clock Source, 0x67, 0x68, 0x6f…0x72, Output

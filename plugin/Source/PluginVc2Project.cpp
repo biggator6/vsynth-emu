@@ -3,7 +3,10 @@
 #include "PluginFactoryBank.h"
 #include "PluginProcessor.h"
 #include "PluginProject.h"
+#include "PluginVc2Params.h"
 #include "PluginVc2Save.h"
+#include "Vc2ChordSettings.h"
+#include <cmath>
 
 namespace {
 constexpr const char* kUnnamed = "INIT PATCH";   // [FW] rom.4's own name for a patch begun (0x8950dd40)
@@ -24,6 +27,8 @@ bool saveVc2Project(VSynthEmuProcessor& p, const juce::File& patch, const juce::
     const juce::File beside = browsed ? patch.getParentDirectory() : juce::File();
     if (!startProject(own, beside, dest, PluginMode::vc2, report, why)) return false;
     if (!p.vc2Play().mics().writeProject(dest, why)) return false;   // v807
+    const long grid = std::lround(p.apvts.getRawParameterValue(vc2HostParamId(kVc2ChordGrid, 0, 0))->load());
+    if (!p.vc2Play().chords().writeProject(dest, static_cast<int>(grid), why)) return false;   // v809
     const juce::File patches = dest.getChildFile("Patch");
     report.patch = browsed ? patches.getChildFile(patch.getFileName()) : nextSlotFile(patches, name, kind.extension);
     if (!browsed) report.patches = 1;

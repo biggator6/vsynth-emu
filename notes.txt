@@ -762,6 +762,14 @@ xt_cosm's check out of XtCosm.cpp v675 (2026-12-07, on claude/v665-cleanup; the 
   (1196 planted, 0 missed, 0 errors) and vc2-mode fast-forwarded to v674 (09a5f34), the tree verify.sh passed at
   v674. The kit's hooks patched on the way, on the user's word: KWB-169 (lesson-checks, a moved line hit twice) and
   KWB-170 (code-shape, template-law, once-only: moved code cut into parts stands), workflow-bugs.md.
+The VC-2's CHORD MEMORY card v809
+  The PLAY page has the XT's Multi Chord Memory: one key plays a chord of up to four notes, a chord for each of the twelve
+  key names, the notes a Grid step apart in time.  Its Switch, Hold and Grid are host parameters.  Click a key's name,
+  play the chord on the keyboard and press Store, or drag a note; with Keep on, keys let go stay in the chord, so it can go
+  in one at a time.  A session starts with the factory's chords and keeps its own; Save Project As... writes them into the
+  project, and "Read project's" takes the browsed project's.  A Processor patch plays no chord, as on the XT, and the card
+  says so.  HARDWARE_FIRMWARE.md {#vc2-chord-file}, UI_DESIGN_VC2.md "PLAY".  Not held to an XT.  Not pushed.
+
 The VC-2's Multi Chord Memory, the player v808
   One key plays the chord kept for its note name, up to four notes a Grid step apart, on the part's clock, as rom.4 plays
   it: rom.4 uses the V-Synth's arpeggio object with another step, so the port is XtArpeggio with that step.  Nothing turns

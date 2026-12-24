@@ -79,5 +79,6 @@ private:
     void makeVsynth();
     void makeVc2();
     void timerCallback() override;
+    void refreshVc2Page();   // v809
     void showZone();   // v684: the page bar's selector on the panel's zone, free or not, the V-Synth mode's
 };

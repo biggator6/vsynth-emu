@@ -29,7 +29,7 @@ vse_add_test(VSynthEmuArpPluginTest Tests/ArpPluginTest.cpp Tests/MsmPluginTest.
              Tests/Vc2ParamPluginTest.cpp Tests/Vc2PatchPluginTest.cpp Tests/StartOffsetPluginTest.cpp Tests/TestMain.cpp
              Tests/Vc2PatchSaveTest.cpp Tests/Vc2CosmTypePluginTest.cpp   # a VC-2 patch's save, a COSM's types (v802)
              Tests/Vc2ProjectSaveTest.cpp Tests/Vc2ManageTest.cpp   # a VC-2 project's (v803), its patches managed (v804)
-             Tests/Vc2MicsTest.cpp   # the eight mic settings (v807)
+             Tests/Vc2MicsTest.cpp Tests/Vc2ChordsTest.cpp   # the eight mic settings (v807), the chords (v809)
              Tests/ZoneSwitchTest.cpp Tests/TestNote.cpp Tests/ZoneProjectTest.cpp Tests/TestWave.cpp)
 # The editor, D (research/UI_DESIGN.md; v196): its layout, every control on its parameter, every press's route
 vse_add_test(VSynthEmuEditorTest Tests/EditorTest.cpp Tests/EditorRackTest.cpp Tests/EditorLowerTest.cpp
@@ -46,7 +46,7 @@ vse_add_test(VSynthEmuEditorTest Tests/EditorTest.cpp Tests/EditorRackTest.cpp T
              Tests/EditorColourTest.cpp Tests/EditorColourPanelsTest.cpp   # the blocks' colours (v658, v661)
              Tests/EditorZoneTest.cpp   # the panel's zone (v684)
              Tests/EditorVc2TypesTest.cpp   # the VC-2's effect types' own parameters (v801)
-             Tests/EditorVc2MicCardTest.cpp   # the mic setting's card (v807)
+             Tests/EditorVc2MicCardTest.cpp Tests/EditorVc2ChordTest.cpp   # the mic setting's card (v807), the chords' (v809)
              Tests/EditorCosmCurveTest.cpp   # a COSM display's peak by its resonance (v692)
              Tests/EditorStructureFlowTest.cpp   # the Structure's flow beside its box (v695)
              Tests/EditorLibraryTest.cpp Tests/EditorLibraryEditTest.cpp   # the LIBRARY page (v611), its edits (v612)

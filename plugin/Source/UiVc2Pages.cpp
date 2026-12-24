@@ -7,6 +7,7 @@
 #include "UiModPage.h"
 #include "UiPages.h"
 #include "UiPlayPage.h"
+#include "UiVc2Chords.h"
 #include "UiVc2FxPage.h"
 #include "UiVc2Kinds.h"
 #include "UiVc2VocoderPage.h"
@@ -61,10 +62,17 @@ std::unique_ptr<juce::Component> modulation(VSynthEmuProcessor& p) {
     return std::make_unique<ModulationPage>(p, mode);
 }
 
+// CHORD MEMORY (v809), between the arpeggio and its pattern
+PlayPage::Between chordMemory(VSynthEmuProcessor& p) {
+    auto card = std::make_unique<Vc2ChordCard>(p);
+    Vc2ChordCard* c = card.get();
+    return { std::move(card), [c] { c->refresh(); }, [c] { c->shown(); } };
+}
+
 std::unique_ptr<juce::Component> play(VSynthEmuProcessor& p) {
     PlayPage::Mode mode { { std::begin(kPlayCards), std::end(kPlayCards) }, patchId,
                           { [&p] { return vc2ArpPattern(p.vc2PatchStore()); }, "vc2Store", patchId("4b2") },
-                          [&p] { return scaleTune(p.apvts); } };
+                          [&p] { return scaleTune(p.apvts); }, [&p] { return chordMemory(p); } };
     return std::make_unique<PlayPage>(p, std::move(mode));
 }
 

@@ -38,6 +38,8 @@ constexpr IdRun kCosm[] = { { 0x462, 0x463 }, { 0x927, 0x9ab } };
 // The system's the V-Synth's parameters are: Master Level, Clock Source, Output Gain, External In Type, and the
 // controller assigns (Beam 1-4 L and R, Pad X and Y, Time Trip X and Y, Knob 1 and 2)
 constexpr IdRun kSystem[] = { { 0x40, 0x40 }, { 0x43, 0x43 }, { 0x78, 0x78 }, { 0x7a, 0x7a }, { 0x89, 0x96 } };
+// v809: the Multi Chord Memory's Switch, Hold and Grid, the system's as well, last: the set's order before them stands
+constexpr IdRun kChordMemory[] = { { 0x37, 0x38 }, { 0xbd, 0xbd } };
 constexpr int kStartOffsets[] = { 0x306, 0x33a };   // [FW] 32 bits wide, their range one value: the V-Synth's rule
 constexpr int kCosmFirst = 0x462, kCosmTypedFirst = 0x926;
 constexpr int kZones = 2, kCosms = 2, kMostNamed = 512;
@@ -64,6 +66,7 @@ std::vector<Vc2HostParam> makeHostSet() {
         for (int cosm = 0; cosm < kCosms; ++cosm) addIds(set, runIds(kCosm), zone, cosm);
     }
     addIds(set, runIds(kSystem), 0, 0);
+    addIds(set, runIds(kChordMemory), 0, 0);
     return set;
 }
 

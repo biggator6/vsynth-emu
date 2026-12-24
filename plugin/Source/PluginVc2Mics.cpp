@@ -1,9 +1,7 @@
 // The VC-2's eight mic settings in the plugin: see PluginVc2Mics.h (v807).  Checked by VSynthEmuArpPluginTest
 // (Vc2MicsTest.cpp) and heard by VSynthEmuVc2PlayTest (Vc2PlayMic.cpp).
 #include "PluginVc2Mics.h"
-#include "PluginMode.h"
-#include "PluginPresetWaves.h"
-#include "PluginProject.h"
+#include "PluginProjectFile.h"
 #include "Vc2Params.h"
 #include "XtFiles.h"
 #include <algorithm>
@@ -13,22 +11,6 @@ namespace {
 const juce::Identifier kOnKey { "vc2MicOn" };
 constexpr const char* kNameMark = "|";   // a setting in the session: its values, then its name after this
 juce::Identifier settingKey(size_t n) { return "vc2Mic" + juce::String(static_cast<int>(n) + 1); }
-
-// The factory project's file in the disk image, empty with none
-std::vector<uint8_t> factoryFile() {
-    XtDiskImage disk;
-    if (!disk.open(presetWavesImage())) return {};
-    const std::vector<XtDiskImage::Entry> files = disk.list(modePatches(PluginMode::vc2).factoryProject);
-    const auto mine = std::ranges::find(files, std::string(kVc2MicFile), &XtDiskImage::Entry::name);
-    return mine != files.end() ? disk.read(*mine) : std::vector<uint8_t>();
-}
-
-std::vector<uint8_t> bytesOf(const juce::File& f) {
-    juce::MemoryBlock bytes;
-    if (!f.loadFileAsData(bytes)) return {};
-    const auto* b = static_cast<const uint8_t*>(bytes.getData());
-    return { b, b + bytes.getSize() };
-}
 
 juce::String settingText(const Vc2MicNamed& m) {
     juce::StringArray values;
@@ -74,7 +56,7 @@ void PluginVc2Mics::begin() {
         const std::lock_guard<std::mutex> hold(lock_);
         if (now_.ready) return;
     }
-    std::vector<uint8_t> file = factoryFile();   // read with nothing held: the editor may be asking
+    FileBytes file = factoryProjectFile(PluginMode::vc2, kVc2MicFile);   // nothing held: the editor may be asking
     Vc2MicBank bank = vc2MicDefaults();
     if (!vc2MicRead(file, bank)) file.clear();
     const std::lock_guard<std::mutex> hold(lock_);
@@ -115,7 +97,7 @@ void PluginVc2Mics::rename(const std::string& name) {
 
 bool PluginVc2Mics::readProject(const juce::File& project, std::string* why) {
     Vc2MicBank bank;
-    if (!vc2MicRead(bytesOf(project.getChildFile(kVc2MicFile)), bank)) {
+    if (!vc2MicRead(projectFileBytes(project.getChildFile(kVc2MicFile)), bank)) {
         const std::string name = project.getFileName().toStdString();
         return xtfile::fail(why, (name + " has no mic settings (" + kVc2MicFile + ")").c_str());
     }
@@ -126,20 +108,16 @@ bool PluginVc2Mics::readProject(const juce::File& project, std::string* why) {
 }
 
 bool PluginVc2Mics::writeProject(const juce::File& project, std::string* why) const {
-    const juce::File to = project.getChildFile(kVc2MicFile);
-    const std::vector<uint8_t> was = bytesOf(to);
-    std::vector<uint8_t> file = was;
+    Vc2MicBank mine;
+    FileBytes factory;
     {
         const std::lock_guard<std::mutex> hold(lock_);
         if (!now_.own) return true;
-        if (!vc2MicPut(now_.bank, file)) {   // none there, or not one: the factory's, these in it
-            file = file_;
-            if (!vc2MicPut(now_.bank, file)) return xtfile::fail(why, "there's no mic settings' file to write them in");
-        }
+        mine = now_.bank;
+        factory = file_;
     }
-    if (file == was || to.replaceWithData(file.data(), file.size())) return true;
-    const std::string where = to.getFullPathName().toStdString();
-    return xtfile::fail(why, ("the mic settings couldn't be written in " + where).c_str());
+    const auto into = [&mine](FileBytes& file) { return vc2MicPut(mine, file); };
+    return putInProject(project.getChildFile(kVc2MicFile), factory, into, "the mic settings", why);
 }
 
 void PluginVc2Mics::toState(juce::ValueTree& state) const {

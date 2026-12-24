@@ -64,7 +64,11 @@ EditorPadTest.cpp's `padFollows` and `padFollowsDrawn`, the `editor-pad-` plants
   player `Vc2ChordMemory` (on `XtArpeggio`, whose step, first delay, Grid ticks and halt it overrides), what it's asked
   `Vc2ChordSettings`, both against rom.4 in `Vc2ChordMemoryCheck` and `Vc2ChordMemoryCases` (`xt_vc2chord`, built by
   `research/tools/build_chord.sh`); in front of the part, `Vc2PartChords`, checked by `Vc2PlayChords.cpp`; and
-  `Vc2PartPlayerView.cpp`, the part's view, out of Vc2PartPlayer.cpp as it stood. v802: `PluginVc2Save` (v804: `PluginVc2Manage`, Compare, Delete and the controller copy, on
+  `Vc2PartPlayerView.cpp`, the part's view, out of Vc2PartPlayer.cpp as it stood. v809 ({#vc2-chord-file}): the chords in a
+  project's system file `Vc2ChordStore` (`Vc2ChordStoreCheck.cpp`, in xt_vc2chord); the session's, `PluginVc2Chords`, checked by
+  `Vc2ChordsTest.cpp`; a project's file read, and written over the factory's, `PluginProjectFile`, the mic settings' too; the keys
+  the part is sent, for the editor, `PluginKeysHeard`; the PLAY page's card `UiVc2Chords`, checked by `EditorVc2ChordTest.cpp`, and
+  what it shares with the MIC SETTING card, `UiVc2ProjectCard`. v802: `PluginVc2Save` (v804: `PluginVc2Manage`, Compare, Delete and the controller copy, on
   `Vc2ControllerCopy`, rom.4's own in the interpreter, checked by `Vc2ControllerCopyCheck.cpp`, `xt_vc2patch`'s "controller copy"
   line; `UiVc2Manage`, their rows of the Save... menu; both checked by `Vc2ManageTest.cpp`; v803: `PluginVc2Project`, a .vc2 project saved, on `PluginProjectSave`'s `startProject`, checked by
   `Vc2ProjectSaveTest.cpp`; a patch saved and named by rom.4's writer, `Vc2PatchSave`, in the plugin from

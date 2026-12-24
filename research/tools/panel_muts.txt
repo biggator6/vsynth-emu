@@ -456,10 +456,10 @@ vc2play-system-no-read|    if (systemB) queue({ kVc2ParametersMessage, 0, 0, kMi
 vc2play-system-no-assigns|    if (assigns) queue({ kVc2ParametersMessage, 0, 0, kMidiIn }, kVc2AssignsRead);|    ;|plugin/Source/Vc2PartPlayer.cpp|vc2play
 vc2play-system-unkept|        vc2SystemPut(k.system, p.area, p.h->id, v);|        ;|plugin/Source/PluginVc2Play.cpp|vc2play
 vc2play-system-ext-in-unmapped|    if (id == kClockSource \|\| id == kExternalInType) area = Vc2SystemArea::kB;|    if (id == kClockSource) area = Vc2SystemArea::kB;|plugin/Source/Vc2SystemStore.cpp|vc2play
-vc2play-system-assigns-on-b|    else if (id >= kAssignsFirst && id <= kAssignsLast) area = Vc2SystemArea::kSystem;|    else if (id >= kAssignsFirst && id <= kAssignsLast) area = Vc2SystemArea::kB;|plugin/Source/Vc2SystemStore.cpp|vc2play
+vc2play-system-assigns-on-b|    else if ((id >= kAssignsFirst && id <= kAssignsLast) \|\| id == kChordGrid) area = Vc2SystemArea::kSystem;|    else if ((id >= kAssignsFirst && id <= kAssignsLast) \|\| id == kChordGrid) area = Vc2SystemArea::kB;|plugin/Source/Vc2SystemStore.cpp|vc2play
 vc2play-system-default-descriptor|std::clamp(vc2SystemDefault(id, system) ? system : d->def - d->centre, lo, hi)|std::clamp(d->def - d->centre, lo, hi)|plugin/Source/PluginVc2Params.cpp|vc2play
 vc2play-system-made-defaults|std::make_unique<Vc2PartPlayer>(vc2Waves(), rate_, keeper_.hasSystem ? &keeper_.system : nullptr)|std::make_unique<Vc2PartPlayer>(vc2Waves(), rate_, nullptr)|plugin/Source/PluginVc2Play.cpp|vc2play
-vc2play-system-start-defaults|    if (const Vc2System* given = system != nullptr ? system : vc2SystemDefaults()) s.giveSystem(*given);|    if (const Vc2System* given = vc2SystemDefaults()) s.giveSystem(*given);|plugin/Source/Vc2PartPlayer.cpp|vc2play
+vc2play-system-start-defaults|    if (const Vc2System* given = system != nullptr ? system : vc2SystemDefaults()) {|    if (const Vc2System* given = vc2SystemDefaults()) {|plugin/Source/Vc2PartPlayer.cpp|vc2play
 # (vc2play-system-put-raw, the centre left out of vc2SystemPut, is equivalent: every one of the 16 has a centre of 0)
 # v458: the VC-2 mode's effects (VSynthEmuVc2PlayTest's Vc2PlayFx.cpp): the unit heard by the switch, the edits and the
 # control changes reaching the driver, the system's areas and the patch's readers as rom.4's getters read them
@@ -744,7 +744,7 @@ editor-status-own-long|" (its own)"|" (its own) as its file"|plugin/Source/Plugi
 # the V-Synth's waves as rom.2 opens, or setting the EXT IN feed's type from a parameter it hasn't.
 mode-layout-swapped|    if (mode == PluginMode::vc2) {|    if (mode != PluginMode::vc2) {|plugin/Source/PluginParams.cpp|arpplugin
 mode-vsynth-seeks-rom4|    addExtInParams(params); // PluginExtIn.cpp, v206: the same; the VC-2's after it until v499|    addExtInParams(params); vc2FindRomEarly();|plugin/Source/PluginParams.cpp|rom-image
-mode-vc2-restores-vsynth|        vc2PatchFromState(vc2Patch_, apvts.state);\n        return;\n|        vc2PatchFromState(vc2Patch_, apvts.state);\n|plugin/Source/PluginState.cpp|layout
+mode-vc2-restores-vsynth|        vc2Play().chords().fromState(apvts.state);   // v809\n        return;\n|        vc2Play().chords().fromState(apvts.state);   // v809\n|plugin/Source/PluginState.cpp|layout
 mode-vc2-reencodes|        findVc2Rom(file);\n        return true;\n|        findVc2Rom(file);\n|plugin/Source/PluginRom.cpp|arpplugin
 mode-vc2-extin-type|    if (mode_ == PluginMode::vsynth) hostIn_.setType(|    hostIn_.setType(|plugin/Source/PluginExtIn.cpp|vc2play
 # A run ended at its first failure (TEST_STOP_AT_FIRST) takes its app folder away (v662), by VSynthEmuRomTest's
@@ -1221,7 +1221,7 @@ vc2mics-on-forgotten|    if (n.at != 0) state.setProperty|    if (false) state.s
 vc2mics-factory-over|    if (!now_.own) now_.bank = factory_;|    now_.bank = factory_;|plugin/Source/PluginVc2Mics.cpp|arpplugin
 vc2mics-old-session-keeps|    now_.bank = own ? bank : factory_;|    if (own) now_.bank = bank;|plugin/Source/PluginVc2Mics.cpp|arpplugin
 vc2mics-project-always|        if (!now_.own) return true;|        ;|plugin/Source/PluginVc2Mics.cpp|arpplugin
-vc2mics-project-none-given|            file = file_;|            ;|plugin/Source/PluginVc2Mics.cpp|arpplugin
+vc2mics-project-none-given|        file = factory;|        ;|plugin/Source/PluginProjectFile.cpp|arpplugin
 vc2mics-project-unwritten|    if (!p.vc2Play().mics().writeProject(dest, why)) return false;   // v807|    ;|plugin/Source/PluginVc2Project.cpp|arpplugin
 vc2mics-session-unwritten|    vc2Play().mics().toState(state);   // v807|    ;|plugin/Source/PluginState.cpp|arpplugin
 vc2mics-session-unread|        vc2Play().mics().fromState(apvts.state);   // v807|        ;|plugin/Source/PluginState.cpp|arpplugin
@@ -1235,9 +1235,9 @@ editor-vc2mic-level-shared|{ 0x50e, "Mic Level" }|{ 0x51e, "Mic Level" }|plugin/
 editor-vc2mic-list-short| 12500 16000 20000" },\n};| 12500 16000" },\n};|plugin/Source/UiVc2MicCard.cpp|layout
 editor-vc2mic-q-hertz|return id == kQ ? at : at + " Hz";|return at + " Hz";|plugin/Source/UiVc2MicCard.cpp|layout
 editor-vc2mic-unheard|!= 0 ? kTitle : kUnheard|!= 9 ? kTitle : kUnheard|plugin/Source/UiVc2MicCard.cpp|layout
-editor-vc2mic-none-browsed|    if (browsed.isEmpty()) return xtfile::fail(why, "No project's patch is browsed.");|    if (browsed.isEmpty()) return true;|plugin/Source/UiVc2MicCard.cpp|layout
+editor-vc2mic-none-browsed|    if (browsed.isEmpty()) return xtfile::fail(why, "No project's patch is browsed.");|    if (browsed.isEmpty()) return true;|plugin/Source/UiVc2ProjectCard.cpp|layout
 editor-vc2mic-two-columns|kColumns = 3|kColumns = 2|plugin/Source/UiVc2MicCard.cpp|layout
-editor-vc2mic-unrefreshed|    refresh();\n    return read;|    return read;|plugin/Source/UiVc2MicCard.cpp|layout
+editor-vc2mic-unrefreshed|    refresh();\n    return read;|    return read;|plugin/Source/UiVc2ProjectCard.cpp|layout
 # v808: the Multi Chord Memory in the plugin's part (Vc2PartChords.cpp, Vc2PartPlayer.cpp)
 vc2play-chord-untaken|    if (!chords_.take(status, data1, data2)) return queue({ status, data1, data2, kMidiIn }, 0);\n    return chordsPlayed();|    return queue({ status, data1, data2, kMidiIn }, 0);|plugin/Source/Vc2PartPlayer.cpp|vc2play
 vc2play-chord-unclocked|    chords_.clock(part_->clockObject.fed);|    ;|plugin/Source/Vc2PartPlayer.cpp|vc2play
@@ -1248,3 +1248,34 @@ vc2play-chord-pedal|          if (number == kHoldPedal) c.pedal(value);|        
 vc2play-chord-pedal-leaks|          return number == kHoldPedal;|          return false;|plugin/Source/Vc2PartChords.cpp|vc2play
 vc2play-chord-category|    chords_.patchCategory = ask();|    ask();|plugin/Source/Vc2PartChords.cpp|vc2play
 vc2play-chord-allocates|    const uint32_t ticks = fed - fed_;|    ::operator delete(::operator new(16));\n    const uint32_t ticks = fed - fed_;|plugin/Source/Vc2PartChords.cpp|vc2play
+# v809: the chords in the session, a project and the part, and their card
+vc2chords-unread|    if (!vc2ChordsRead(file, kept)) file.clear();|    file.clear();|plugin/Source/PluginVc2Chords.cpp|arpplugin
+vc2chords-out-of-range|std::clamp(value, 0, Vc2Chords::kOff)|std::max(value, 0)|plugin/Source/PluginVc2Chords.cpp|arpplugin
+vc2chords-store-keeps-rest|    c.note[name].fill(chordNoteOf(Vc2Chords::kOff));|    ;|plugin/Source/PluginVc2Chords.cpp|arpplugin
+vc2chords-store-none|notes.empty()) return;|false) return;|plugin/Source/PluginVc2Chords.cpp|arpplugin
+vc2chords-saved-untouched|    if (n.own) state.setProperty|    if (true) state.setProperty|plugin/Source/PluginVc2Chords.cpp|arpplugin
+vc2chords-old-session-keeps|chords.value_or(factory_)|chords.value_or(now_.chords)|plugin/Source/PluginVc2Chords.cpp|arpplugin
+vc2chords-project-overwritten|    if (!n.own && grid == startGrid()) return true;|    n.own = true;|plugin/Source/PluginVc2Chords.cpp|arpplugin
+vc2chords-grid-alone-lost|    if (!n.own && grid == startGrid()) return true;|    if (!n.own) return true;|plugin/Source/PluginVc2Chords.cpp|arpplugin
+vc2chords-grid-takes-chords|if (n.own) kept.chords|if (true) kept.chords|plugin/Source/PluginVc2Chords.cpp|arpplugin
+vc2chords-project-grid|        kept.grid = grid;|        ;|plugin/Source/PluginVc2Chords.cpp|arpplugin
+vc2chords-read-not-own|    now_.chords = kept.chords;\n    now_.own = true;|    now_.own = true;|plugin/Source/PluginVc2Chords.cpp|arpplugin
+vc2chords-unsaved|    vc2Play().chords().toState(state);   // v809|    ;|plugin/Source/PluginState.cpp|arpplugin
+vc2chords-unwritten-project|    if (!p.vc2Play().chords().writeProject(|    if (false && !p.vc2Play().chords().writeProject(|plugin/Source/PluginVc2Project.cpp|arpplugin
+vc2chords-params-first|    addIds(set, runIds(kSystem), 0, 0);\n    addIds(set, runIds(kChordMemory), 0, 0);|    addIds(set, runIds(kChordMemory), 0, 0);\n    addIds(set, runIds(kSystem), 0, 0);|plugin/Source/PluginVc2Params.cpp|arpplugin
+vc2play-chords-ungiven|    vc2ChordsInto(keeper_.system, n.chords);|    ;|plugin/Source/PluginVc2Play.cpp|vc2play
+vc2play-chords-unposted|base, holds, put) && !chords) return;|base, holds, put)) return;|plugin/Source/PluginVc2Play.cpp|vc2play
+vc2play-chords-told|        if (p.told) k.areaSeq|        if (p.told \|\| p.area == Vc2SystemArea::kSystem) k.areaSeq|plugin/Source/PluginVc2Play.cpp|vc2play
+vc2play-chords-keys-unheard|owner_.keys_.heard(raw[1], down);|(void)down;|plugin/Source/PluginVc2Play.cpp|vc2play
+vc2play-chords-switch-area|    else if (id == kChordSwitch \|\| id == kChordHold) area = Vc2SystemArea::kD;   // v809|    else if (id == kChordSwitch \|\| id == kChordHold) area = Vc2SystemArea::kC;   // v809|plugin/Source/Vc2SystemStore.cpp|vc2play
+editor-vc2chord-keep|    } else if (!keep_) {|    } else {|plugin/Source/UiVc2Chords.cpp|layout
+editor-vc2chord-twice|        if (!has && notes_.size()|        if (notes_.size()|plugin/Source/UiVc2Chords.cpp|layout
+editor-vc2chord-keep-off|    if (!keep) std::erase_if(|    if (false) std::erase_if(|plugin/Source/UiVc2Chords.cpp|layout
+editor-vc2chord-heard-past-off|        if (noteAt(name, k) >= Vc2Chords::kOff) return false;|        if (k == n && noteAt(name, k) >= Vc2Chords::kOff) return false;|plugin/Source/UiVc2Chords.cpp|layout
+editor-vc2chord-drag|std::clamp(from_ + up, 0, kTopNote)|std::clamp(from_ - up, 0, kTopNote)|plugin/Source/UiVc2Chords.cpp|layout
+editor-vc2chord-off-key|off ? keyOfName(at.name) : Vc2Chords::kOff|off ? 0 : Vc2Chords::kOff|plugin/Source/UiVc2Chords.cpp|layout
+editor-vc2chord-name-keeps|    grid_->onChosen = [this] {   // another key's chord begun, or the same one's again\n        entry_.clear();|    grid_->onChosen = [this] {   // another key's chord begun, or the same one's again|plugin/Source/UiVc2Chords.cpp|layout
+editor-vc2chord-store-enabled|n.ready && !entry_.notes().empty()|n.ready|plugin/Source/UiVc2Chords.cpp|layout
+editor-vc2chord-unseen|    if (isVisible() && between_.shown) between_.shown();|    ;|plugin/Source/UiPlayPage.cpp|layout
+editor-vc2chord-processor|on && processor ? kNoChord|false ? kNoChord|plugin/Source/UiVc2Chords.cpp|layout
+editor-vc2chord-grid-unset|    if (grid) Controls::setValue(p_.apvts, chordParam(kVc2ChordGrid), *grid);|    ;|plugin/Source/UiVc2Chords.cpp|layout

@@ -316,7 +316,9 @@ runners (`mutate_panel.py` by name, `mutate_files.py`, `mutate_fx.py`, `mutate_a
   and the `vc2play-chip-*` plants. If the mic settings' file (`Vc2MicStore.*`) changed: xt_vc2patch and the `mics-*` plants.
 - If the VC-2's Multi Chord Memory (`Vc2ChordMemory.*`, `Vc2ChordSettings.*`) changed (v808): xt_vc2chord and `mutate_vc2.py
   --chord`; if `XtArpeggio*` changed, those with xt_arp and `mutate_arp.py`. If `Vc2PartChords.*` changed:
-  VSynthEmuVc2PlayTest and the `vc2play-chord-*` plants.
+  VSynthEmuVc2PlayTest and the `vc2play-chord-*` plants. If `Vc2ChordStore.*` changed (v809): xt_vc2chord and `--chord`'s `file-*`
+  plants. If `PluginVc2Chords.*`, `PluginProjectFile.*`, `PluginKeysHeard.h` or `UiVc2Chords.*` changed: VSynthEmuArpPluginTest,
+  VSynthEmuEditorTest and VSynthEmuVc2PlayTest, and the `vc2chords-*`, `editor-vc2chord-*` and `vc2play-chords-*` plants.
 - If the mic settings in the plugin or their card (`PluginVc2Mics.*`, `UiVc2MicCard.*`) changed (v807):
   VSynthEmuArpPluginTest, VSynthEmuEditorTest and VSynthEmuVc2PlayTest, and the `vc2mics-*`, `editor-vc2mic-*` and
   `vc2play-mic-unheard` plants.

@@ -1,6 +1,7 @@
 // The VC-2 mode's audio on the processor: see PluginVc2Play.h (v455).  Checked by VSynthEmuVc2PlayTest.
 #include "PluginVc2Play.h"
 #include "PluginParamIds.h"
+#include "Vc2ChordSettings.h"
 #include "Vc2WavesInUse.h"
 #include "XtEncoded.h"
 #include <algorithm>
@@ -10,7 +11,8 @@
 
 namespace {
 constexpr uint8_t kChannelFirst = 0x80, kSystemFirst = 0xf0, kClassBits = 0xf0;   // [FW] MIDI's status bytes
-constexpr uint8_t kControlClass = 0xb0;   // [FW] a control change's
+constexpr uint8_t kControlClass = 0xb0, kNoteOff = 0x80, kNoteOn = 0x90;   // [FW] a control change's, a note's
+constexpr int kChordIds[] = { kVc2ChordSwitch, kVc2ChordHold, kVc2ChordGrid };   // v809
 
 // The parameters of `params` that moved since `last` (each of them on a `base` pass), each written into the kept copy
 // (`put`) unless it holds the value already (`holds`); true when one was written
@@ -37,7 +39,9 @@ PluginVc2Play::PluginVc2Play(juce::AudioProcessorValueTreeState& apvts, PluginVc
         Vc2SystemArea area {};
         if (r == nullptr) continue;
         if (h.id < kVc2FirstStored) {   // the system's, which no store holds: v457, the system's areas those the part reads
-            if (vc2SystemAreaOf(h.id, area)) system_.push_back({ &h, apvts.getRawParameterValue(h.paramId), area });
+            const bool told = std::ranges::find(kChordIds, h.id) == std::end(kChordIds);
+            std::atomic<float>* const value = apvts.getRawParameterValue(h.paramId);
+            if (vc2SystemAreaOf(h.id, area)) system_.push_back({ &h, value, area, told });
             continue;
         }
         const int def = (int)std::lround(r->convertFrom0to1(r->getDefaultValue()));
@@ -62,6 +66,7 @@ void PluginVc2Play::tick() {
     const std::lock_guard<std::mutex> hold(controlLock_);
     if (!vc2_ || !xtSynthVc2RomReady() || !xtSynthRomReady()) return;   // the part's ports read rom.2's too
     keepStore();
+    chords_.begin();   // v809
     keepSystem();
     // v458: the effects given the store and the system as they stand; v714 on the clocks the part's on
     const Keeper& k = keeper_;
@@ -140,11 +145,20 @@ void PluginVc2Play::keepSystem() {
     const auto holds = [&k](const SystemParam& p, int v) { return v == vc2SystemValue(k.system, p.area, p.h->id); };
     const auto put = [&k](const SystemParam& p, int v) {
         vc2SystemPut(k.system, p.area, p.h->id, v);
-        k.areaSeq[(size_t)p.area] = k.systemSeq + 1;
+        if (p.told) k.areaSeq[(size_t)p.area] = k.systemSeq + 1;
     };
-    if (!keepMoved(system_, k.systemLast, base, holds, put)) return;
+    const bool chords = keepChords();
+    if (!keepMoved(system_, k.systemLast, base, holds, put) && !chords) return;
     ++k.systemSeq;
     post();
+}
+
+bool PluginVc2Play::keepChords() {
+    const PluginVc2Chords::Now n = chords_.now();
+    if (!n.ready || n.seq == keeper_.chordsSeq) return false;
+    keeper_.chordsSeq = n.seq;
+    vc2ChordsInto(keeper_.system, n.chords);
+    return true;
 }
 
 Vc2PartPlayer::EditKinds PluginVc2Play::Stands::editedSince(uint64_t had) const {
@@ -206,8 +220,11 @@ void PluginVc2Play::Block::message(const juce::MidiMessage& m) {
     const juce::uint8* raw = m.getRawData();
     const int size = m.getRawDataSize();
     if (p_ == nullptr || size < 2 || raw[0] < kChannelFirst || raw[0] >= kSystemFirst) return;
-    p_->message((uint8_t)(raw[0] & kClassBits), raw[1], size > 2 ? raw[2] : 0);
-    if ((raw[0] & kClassBits) == kControlClass && size > 2) owner_.fx_.controller(raw[1], raw[2]);   // v458
+    const auto kind = (uint8_t)(raw[0] & kClassBits);
+    p_->message(kind, raw[1], size > 2 ? raw[2] : 0);
+    const bool down = kind == kNoteOn && size > 2 && raw[2] > 0;
+    if (kind == kNoteOn || kind == kNoteOff) owner_.keys_.heard(raw[1], down);   // v809
+    if (kind == kControlClass && size > 2) owner_.fx_.controller(raw[1], raw[2]);   // v458
 }
 
 void PluginVc2Play::Block::process(juce::AudioBuffer<float>& buffer, const juce::MidiBuffer& midi, int inputs,

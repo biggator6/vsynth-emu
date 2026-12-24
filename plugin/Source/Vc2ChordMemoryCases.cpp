@@ -7,6 +7,7 @@
 // XT_VC2CHORD_FIRST=1 says what differs, XT_VC2CHORD_STOP=1 stops at the first case that does.  XT_VC2CHORD_MAIN only.
 #ifdef XT_VC2CHORD_MAIN
 #include "Vc2ChordMemoryCheck.h"
+#include "Vc2ChordStore.h"
 #include "Vc2Params.h"
 #include "Vc2PatchFile.h"
 #include "Vc2PatchStore.h"
@@ -95,17 +96,30 @@ struct Hands {
     }
 };
 
+std::string imageBeside(const std::string& rom) {
+    return rom.substr(0, rom.find_last_of('/') + 1) + "V-SynthXTDiskImage.bin.0.bin";
+}
+
 // The disk image's patches beside the ROM, each a store
 std::vector<std::vector<uint8_t>> presets(const std::string& rom) {
     std::vector<std::vector<uint8_t>> out;
     XtDiskImage disk;
-    if (!disk.open(rom.substr(0, rom.find_last_of('/') + 1) + "V-SynthXTDiskImage.bin.0.bin")) return out;
+    if (!disk.open(imageBeside(rom))) return out;
     for (const auto& entry : disk.list("Internal.vc2/Patch")) {
         const std::vector<uint8_t> file = disk.read(entry);
         Vc2PatchFile p;
         if (vc2PatchRead(file.data(), file.size(), p)) out.push_back(p.store);
     }
     return out;
+}
+
+// The image's own "VC-2 System.s00" (v809), empty with none
+std::vector<uint8_t> systemFile(const std::string& rom) {
+    XtDiskImage disk;
+    if (!disk.open(imageBeside(rom))) return {};
+    const auto files = disk.list("Internal.vc2");
+    const auto mine = std::ranges::find(files, std::string(kVc2SystemFile), &XtDiskImage::Entry::name);
+    return mine != files.end() ? disk.read(*mine) : std::vector<uint8_t>();
 }
 
 bool loud(const std::vector<uint8_t>& store) { return xtStoreValue(vc2Store(), store, kStep1) == 0; }
@@ -139,6 +153,7 @@ int main(int argc, char** argv) {
                 static_cast<long>(std::ranges::count_if(stores, loud)));
     std::printf("chords: %d cases, %ld operations, %ld messages, %ld values, %ld different\n", done, c.ops, c.messages,
                 c.values, c.different);
+    if (!(stop && c.different != 0)) c.different += vc2ChordFileCheck(c, systemFile(argv[1]), run->cases, run->seed);
     std::printf("xt_vc2chord: %ld different\n", c.different);
     return c.different == 0 ? 0 : 1;
 }

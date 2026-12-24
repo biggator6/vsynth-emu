@@ -4,6 +4,7 @@
 // following a move from elsewhere; and the Effects off said on it.
 #include "EditorTest.h"
 #include "FxListRows.h"
+#include "TestBrowsed.h"
 #include "TestControls.h"
 #include "TestSnapshot.h"
 #include "../Source/PluginParamIds.h"
@@ -72,15 +73,11 @@ void moves(Vc2MicCard& card, PluginVc2Mics& mics, TestChecks& check) {
 // The browsed project's settings, as the button reads them; none browsed, and a project with none, say why
 void readsProject(Vc2MicCard& card, VSynthEmuProcessor& p, const juce::File& work, TestChecks& check) {
     PluginVc2Mics& mics = p.vc2Play().mics();
-    const juce::Identifier key = modePatches(PluginMode::vc2).browsedKey;
-    const juce::var was = p.apvts.state[key];
     const juce::File project = work.getChildFile("Card.vc2");
-    const juce::File patch = project.getChildFile("Patch").getChildFile("001.p02");
     std::string why;
-    p.apvts.state.removeProperty(key, nullptr);
+    p.apvts.state.removeProperty(modePatches(PluginMode::vc2).browsedKey, nullptr);
     check(!card.readProject(&why) && !why.empty(), "with no project browsed the card should say so");
-    check(patch.create().wasOk(), "the card's project should be made");
-    p.apvts.state.setProperty(key, patch.getFullPathName(), nullptr);
+    const TestBrowsed browsed(p, project, check);
     check(!card.readProject(&why) && !why.empty(), "a project with no mic settings should be said");
     const Vc2MicBank mine = mics.now().bank;
     check(mics.writeProject(project, &why), "the card's project should be given the settings: " + why);
@@ -89,7 +86,6 @@ void readsProject(Vc2MicCard& card, VSynthEmuProcessor& p, const juce::File& wor
     check(card.name().getText() == "Other", "the card should show a name changed elsewhere");
     check(card.readProject(&why) && mics.now().bank == mine && card.name().getText() != "Other",
           "the card should read the browsed project's: " + why);
-    p.apvts.state.setProperty(key, was, nullptr);
 }
 
 // Effects on or off, as the card's title says

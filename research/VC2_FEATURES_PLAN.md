@@ -97,7 +97,7 @@ other ID. The switch is read by the part's reset. The page is pointed at from `0
 **The work.** Two versions.
 1. **Done in v808** (HARDWARE_FIRMWARE.md {#vc2-chord-memory}). **The player**: read and ported, on the part's clock, which follows the host's transport since v714. Check: seeded
    keys, holds and tempos against rom.4's notes and their times, 0 different.
-2. **The PLAY page's card**: Switch and Hold as host parameters, the grid, twelve chords, and entry from the keyboard.
+2. **Done in v809** (HARDWARE_FIRMWARE.md {#vc2-chord-file}; UI_DESIGN_VC2.md, "PLAY"). **The PLAY page's card**: Switch and Hold as host parameters, the grid, twelve chords, and entry from the keyboard.
 
 ## Step 6. Your own waves {#vc2-feat-waves}
 

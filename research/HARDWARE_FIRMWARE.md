@@ -1560,6 +1560,28 @@ A first run in this session's worktree is not the record: the worktree had no `a
 the sections and plugintests that read the projects' waves, and winincludes.py, could not run there. verify.sh --full
 runs in the main checkout, which has both.
 
+### The VC-2's chords in a project's system file (2026-12-24, v809) {#vc2-chord-file}
+
+**The file**, "VC-2 System.s00" (name at `0x89515f90`), 136 bytes, read by rom.4's `0x89344860`: a 16-byte header, its model "VC20"
+(or "SVD0") at 2 and its revision, "Rev002", at 8; the chunk `SYSaVC_2` with two big-endian words, 0x20 where the record starts
+and 0x68 its bytes; and from 0x20 the system record as it stands at `0x89add9a8`: system B's block, then the system's from +24, which
+holds the Grid (0xbd; 5, a 64th, in rom.4's own record and the image's file) and the 48 notes. So the chords are a project's. The Switch and Hold are on system D's area, which isn't
+in this file. In a "Rev001" file the loader sets two IDs itself (0xba, 0xbb); the plugin leaves both as they are.
+
+**The factory's chords** are in the disk image's Internal.vc2, whose file has them; they aren't rom.4's own defaults, so the plugin
+takes them from the file, as it does the mic settings.
+
+**In the plugin** (`PluginVc2Chords`): the factory's twelve until one is moved or a project's are read, by asking; from then on the
+session's, saved with it, and written with the Grid into a project saved from it. A project's own stay where both are still
+what a session starts with. The Switch, Hold and Grid are host parameters, `vc2_037`, `vc2_038` and `vc2_0bd`, after every other.
+The part is given all of them with the system (`PluginVc2Play::keepSystem`), which queues it no message but the Switch's own.
+
+**Checked**: xt_vc2chord's file part, the image's file and drawn ones against rom.4's reads of the record, every other
+bit of the file unmoved, 0 different; VSynthEmuArpPluginTest, VSynthEmuEditorTest and VSynthEmuVc2PlayTest. The first run of
+the plants missed three: a check moved the Grid to 5, where it stands already; one read back chords the session already had;
+and the other mode's session (v499's) was held only to numbers. Each check is strengthened, and every plant is caught
+(`--chord` 38, the plugin's 74).
+
 ### The VC-2's Multi Chord Memory: the player (2026-12-24, v808) {#vc2-chord-memory}
 
 **What plays it.** rom.4's object `0x899500dc` (constructor `0x89304990`) is the V-Synth's arpeggio object again, class and all,

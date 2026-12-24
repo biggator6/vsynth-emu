@@ -44,7 +44,7 @@ void stack(const std::vector<Card*>& cards, juce::Rectangle<int> r, bool fill) {
     for (size_t i = 0; i < cards.size(); ++i) {
         Card& c = *cards[i];
         auto* grid = dynamic_cast<ControlGrid*>(c.body());
-        const int body = grid != nullptr ? grid->heightFor(c.bodyWidthFor(r.getWidth())) : 0;
+        const int body = grid != nullptr ? grid->heightFor(c.bodyWidthFor(r.getWidth())) : c.ownBodyHeight();
         const bool last = i + 1 == cards.size();
         c.setBounds(fill && last ? r : r.removeFromTop(c.heightFor(body)));
         r.removeFromTop(Look::gap);

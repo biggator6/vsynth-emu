@@ -4,6 +4,7 @@
 #include "UiBlocks.h"
 #include "UiPages.h"
 #include "UiParts.h"
+#include "UiPlayPage.h"
 #include "UiVc2Pages.h"
 #include "UiVc2VocoderPage.h"
 #include "UiWavePage.h"
@@ -148,8 +149,14 @@ void SynthEditor::showPage(int page) {
     vc2Synth_->setVisible(vc2() && pageBar_->chosen() == Blocks::kSynthPage);
     for (size_t i = 0; i < vc2Pages_.size(); ++i)
         if (vc2Pages_[i]) vc2Pages_[i]->setVisible(vc2() && (int)i == pageBar_->chosen());
-    if (auto* vocoder = dynamic_cast<Vc2VocoderPage*>(vc2Pages_[(size_t)Blocks::kVc2VocoderPage].get()))
-        if (vocoder->isVisible()) vocoder->refresh();   // its checks as they stand as it shows, not at the next tick
+    refreshVc2Page();   // as it stands as it shows, not at the next tick
+}
+
+// The VC-2's page that shows, where it follows more than its parameters: VOCODER's checks, PLAY's chords (v809)
+void SynthEditor::refreshVc2Page() {
+    juce::Component* page = vc2Pages_[(size_t)pageBar_->chosen()].get();
+    if (auto* vocoder = dynamic_cast<Vc2VocoderPage*>(page)) vocoder->refresh();
+    if (auto* play = dynamic_cast<PlayPage*>(page)) play->refresh();
 }
 
 // An effect on the path clicked: the FX page, at that effect's own page (0 MFX, 1 Chorus, 2 Reverb); the VC-2's FX page
@@ -180,7 +187,7 @@ void SynthEditor::showZone() {
 }
 
 // What the header, the path, the rack, the lower panel and the footer show, each repainting only what moved; in the
-// VC-2 mode its SYNTH page's, and the VOCODER page's checks while it shows
+// VC-2 mode its SYNTH page's, and the page's that shows (refreshVc2Page)
 void SynthEditor::timerCallback() {
     if (skin_ != &Skins::worn()) wearSkin();   // v720: chosen in another editor
     header_->refresh();
@@ -197,6 +204,5 @@ void SynthEditor::timerCallback() {
         return;
     }
     vc2Synth_->refresh();
-    if (auto* vocoder = dynamic_cast<Vc2VocoderPage*>(vc2Pages_[(size_t)Blocks::kVc2VocoderPage].get()))
-        if (vocoder->isVisible()) vocoder->refresh();
+    refreshVc2Page();
 }

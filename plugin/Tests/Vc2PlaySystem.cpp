@@ -2,7 +2,8 @@
 // as the part's readers read it (Vc2SynthSettings::value on its reader's block), not through the plugin's own map of the
 // areas (vc2SystemAreaOf).  On a part just made: each the part reads (Clock Source, External In Type, the controller
 // assigns) and v458 the effects' two (Master Level, Output Gain) at its default, that default rom.4's system's as a part
-// given rom.4's defaults alone reads it (v714: but Clock Source's, the host's clock); all 18 kept.  After a run that moved some (Vc2PlayTest.cpp's play, bit for bit
+// given rom.4's defaults alone reads it (v714: but Clock Source's, the host's clock); all kept.
+// After a run that moved some (Vc2PlayTest.cpp's play, bit for bit
 // against the part driven directly): the part reading each parameter's value, its settings' tables and the Matrix's
 // settings what the direct part's readers wrote (the front's system and assignments messages run: rom.4's stop after
 // them stops no voice here, so the sound alone doesn't show them), and a part made from the session reading the same.
@@ -25,10 +26,13 @@ struct Read {
 // Clock Source the clock's (0x89324350 on 0x89320760), External In Type the system dispatcher's trailer (0x8939b0d0),
 // system B's; Beam 2 L to Knob 2 the assignments' dispatcher's (0x8939b110) and Time Trip's, the system's, with Beam 1's
 // (0x89, 0x8a) beside them, which no reader of the part reads; v458 Master Level and Output Gain, the effects' system
-// reader's (0x8935feb0, traced on 0x89320760), system B's, which no reader of the part reads either
+// reader's (0x8935feb0, traced on 0x89320760), system B's, which no reader of the part reads either; v809 the Multi
+// Chord Memory's Switch and Hold on system D's, its Grid on the system's (0x893045c0)
 std::vector<Read> reads() {
     std::vector<Read> r = { { 0x43, Vc2ParamBlock::kSystemB }, { 0x7a, Vc2ParamBlock::kSystemB },
-                            { 0x40, Vc2ParamBlock::kSystemB }, { 0x78, Vc2ParamBlock::kSystemB } };
+                            { 0x40, Vc2ParamBlock::kSystemB }, { 0x78, Vc2ParamBlock::kSystemB },
+                            { 0x37, Vc2ParamBlock::kSystemD }, { 0x38, Vc2ParamBlock::kSystemD },
+                            { 0xbd, Vc2ParamBlock::kSystem } };
     for (int id = 0x89; id <= 0x96; ++id) r.push_back({ id, Vc2ParamBlock::kSystem });
     return r;
 }
@@ -80,7 +84,8 @@ void vc2PlaySystemDefaults(TestChecks& check, VSynthEmuProcessor& p, const std::
     Vc2SystemArea area {};
     for (const Vc2HostParam& h : vc2HostParams()) mapped += vc2SystemAreaOf(h.id, area) ? 1 : 0;
     check(mapped == (int)reads().size(),
-          name + "the plugin should keep all 18 system parameters on their areas, not " + std::to_string(mapped));
+          name + "the plugin should keep all " + std::to_string(reads().size())
+              + " system parameters on their areas, not " + std::to_string(mapped));
 }
 
 void vc2PlaySystemChecks(TestChecks& check, VSynthEmuProcessor& p, const Vc2PlayDirect& direct,
