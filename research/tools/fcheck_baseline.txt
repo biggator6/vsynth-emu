@@ -812,6 +812,9 @@ xt_sampler: 0 different
 == xt_waveedit
 waveedit: 600 cases of the 12 functions, 100 refused, 53 truncated as a saved wave is; 72 on encoded waves, a sample moved by up to 2 as they open; 1 of five minutes
 xt_waveedit: 0 different
+== xt_waveaids
+waveaids: 600 cases of Adjust and Zero Cross, 902 moved, 298 stood; Original Tempo both ways; 3600 locked sets
+xt_waveaids: 0 different
 == xt_metronome
 metronome: 1000 cases, 316 ALWAYS, 304683 blocks, 161342 with a click, 153 counted in, 10359222 compared, 0 different
 xt_metronome: 0 different

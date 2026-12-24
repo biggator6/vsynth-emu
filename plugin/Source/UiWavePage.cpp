@@ -11,8 +11,9 @@
 namespace {
 
 // The wave's line, the wave and the key (v484: the line taller for its buttons, the key's height out of the wave's)
-// (v727: the edits' row's out of it too)
-constexpr int kInfoH = 22, kViewH = 312 - SampleEditRow::kHeight - Look::gap, kKeyH = 16, kOscsW = 150, kButtonW = 76;
+// (v727: the edits' row's out of it too; v729: and the aids')
+constexpr int kRowsH = SampleEditRow::kHeight + WaveAidsRow::kHeight + 2 * Look::gap;
+constexpr int kInfoH = 22, kViewH = 312 - kRowsH, kKeyH = 16, kOscsW = 150, kButtonW = 76;
 constexpr int kZoomW = 30, kFitW = 44, kLineGap = 4, kShownW = 250;   // the line's buttons and its readout
 constexpr int kSaveW = 100;   // Save Wave's, the title line's widest (v489)
 constexpr float kSwatchW = 10.0f, kSwatchGap = 6.0f, kItemGap = 18.0f;   // the key's
@@ -101,9 +102,11 @@ void WaveKey::paint(juce::Graphics& g) {
 }
 
 WavePage::WavePage(VSynthEmuProcessor& p)
-    : processor_(p), edits_(p, [this]() -> WaveEditView& { return *views_[(size_t)osc_]; }) {
+    : processor_(p), edits_(p, [this]() -> WaveEditView& { return view(osc_); }),
+      aids_(p, [this]() -> WaveEditView& { return view(osc_); }) {
     addAndMakeVisible(waveCard_);
     waveCard_.addAndMakeVisible(edits_);
+    waveCard_.addAndMakeVisible(aids_);   // v729
     auto oscs = std::make_unique<Ui::Segmented>(juce::StringArray { "OSC 1", "OSC 2" }, kOscsGroup, Look::cards());
     oscs_ = &waveCard_.toTitle(std::move(oscs), kOscsW);
     oscs_->onChange = [this](int osc) { showOsc(osc); };
@@ -166,6 +169,7 @@ void WavePage::refresh() {
     setText(info_, says());
     setText(shown_, view.shown());
     edits_.refresh();   // v727
+    aids_.refresh();    // v729
     const bool editing = processor_.sampleEdit().busy();   // v727: what would change the wave rests while an edit is made
     for (size_t b = 0; b < kButtons; ++b)   // v657
         buttons_[b]->setEnabled(kButtonDefs[b].usable(view) && !(editing && kButtonDefs[b].changes));
@@ -192,7 +196,7 @@ juce::String WavePage::says() const {
 
 void WavePage::resized() {
     auto r = getLocalBounds().reduced(Look::inset);
-    constexpr int kBodyH = kInfoH + SampleEditRow::kHeight + kViewH + kKeyH + 3 * Look::gap;
+    constexpr int kBodyH = kInfoH + kRowsH + kViewH + kKeyH + 2 * Look::gap;
     waveCard_.setBounds(r.removeFromTop(waveCard_.heightFor(kBodyH)));
     auto body = waveCard_.getLocalBounds().reduced(Card::kPad).withTrimmedTop(Card::kTitleH + Card::kGap);
     auto line = body.removeFromTop(kInfoH);
@@ -205,6 +209,8 @@ void WavePage::resized() {
     info_.setBounds(line);
     body.removeFromTop(Look::gap);
     edits_.setBounds(body.removeFromTop(SampleEditRow::kHeight));
+    body.removeFromTop(Look::gap);
+    aids_.setBounds(body.removeFromTop(WaveAidsRow::kHeight));
     body.removeFromTop(Look::gap);
     key_.setBounds(body.removeFromBottom(kKeyH));
     body.removeFromBottom(Look::gap);

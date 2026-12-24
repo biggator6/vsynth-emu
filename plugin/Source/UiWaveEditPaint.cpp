@@ -111,6 +111,7 @@ void WaveEditView::paintPoints(juce::Graphics& g) const {
     for (const Point p : { Point::fwdStart, Point::fwdEnd, Point::bwdStart, Point::bwdEnd, Point::editStart,
                            Point::editEnd })
         paintMark(g, markOf(p), handle(p));
+    paintChosen(g);   // v729
     const float x = xOf(at(Point::start));
     WaveDisplay::paintStartLine(g, w, x);   // the rack's display draws the same line while it's held
     Ui::drawText(g, "START " + startOffsetText((int)at(Point::start)),

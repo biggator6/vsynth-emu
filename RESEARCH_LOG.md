@@ -5092,3 +5092,5 @@ Round-2 recordings.  First build-out after that: real-time granular port
   item. d-49 to d-51, taken here. verify.sh clean, committed and installed, not pushed.
 - "Start v728": the clipboard's edits and Region ({#sample-edit-clipboard}), step 2's third item. d-52 and d-53, taken here.
   verify.sh clean, committed and installed, not pushed.
+- "Start v729": the SAMPLE screens' aids ({#sample-edit-aids}), step 2's fourth item. d-54 to d-57, taken here. verify.sh clean,
+  committed and installed, not pushed.

@@ -3,6 +3,7 @@
 #include "UiAsk.h"
 #include "UiLook.h"
 #include "UiSamplingRows.h"
+#include "UiValueBar.h"
 #include <optional>
 #include <utility>
 
@@ -12,12 +13,7 @@ constexpr int kUndoW = 60, kRegionToW = 104, kRegionToGroup = 1301;   // Region'
 
 // The numbers: each its range [FW 0x89379c70, IDs 0x13aa, 0x13a9 and 0x13ab], what it is at first ([MAN p. 116]'s
 // examples), its unit, and the value its middle is at, so a drag reaches a length worth having
-struct ValueDef {
-    double least, most, first;
-    const char* unit;
-    double middle;
-};
-constexpr std::array<ValueDef, SampleEditRow::kValues> kValueDefs { {
+constexpr std::array<ValueBar::Def, SampleEditRow::kValues> kValueDefs { {
     { 0.0, 100.0, 100.0, " %", 50.0 },
     { 1.0, 100.0, 100.0, " smp", 50.0 },
     { 0.0, 2516582.0, 44100.0, " smp", 44100.0 },
@@ -43,29 +39,14 @@ constexpr std::array<EditDef, SampleEditRow::kEdits> kEditDefs { {
     { "Region", XtWaveFunction::region, 58, std::nullopt },
 } };
 
-// A number typed, its unit after it or not
-std::optional<double> numberWithUnit(const juce::String& text) {
-    return TypedValue::number(text.trimCharactersAtEnd(" %smp"));
-}
-
-std::unique_ptr<LearnSlider> valueBar(const ValueDef& def) {
-    auto made = std::make_unique<LearnSlider>(juce::Slider::LinearBar, juce::Slider::NoTextBox);
-    made->getProperties().set(Look::editorsOwn, true);
-    made->setRange(def.least, def.most, 1.0);
-    made->setSkewFactorFromMidPoint(def.middle);
-    made->setSliderSnapsToMousePosition(false);
-    made->textFromValueFunction = [unit = def.unit](double v) { return juce::String(juce::roundToInt(v)) + unit; };
-    made->setValue(def.first, juce::dontSendNotification);
-    return made;
-}
 } // namespace
 
 SampleEditRow::SampleEditRow(VSynthEmuProcessor& p, std::function<WaveEditView&()> shown)
     : processor_(p), shown_(std::move(shown)) {
     for (size_t v = 0; v < kValues; ++v) {
-        values_[v] = valueBar(kValueDefs[v]);
+        values_[v] = ValueBar::make(kValueDefs[v]);
         addAndMakeVisible(*values_[v]);
-        typed_[v] = std::make_unique<TypedValue>(*this, *values_[v], numberWithUnit);
+        typed_[v] = std::make_unique<TypedValue>(*this, *values_[v], ValueBar::number);
     }
     for (size_t b = 0; b < kEdits; ++b) {
         buttons_[b] = std::make_unique<juce::TextButton>(kEditDefs[b].name);

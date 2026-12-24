@@ -3,22 +3,21 @@
 #include "XtFwMachine.h"
 #include "XtFwWaveFile.h"
 #include "XtFwWaveLoad.h"
+#include "XtFwWaveScreen.h"
 #include <algorithm>
-#include <map>
 
 namespace {
+using namespace xtwavescreen;
 // [FW] the edit window's EXECUTE (function), past its wait for the screen (0x89380dc0): 1 when done
 constexpr uint32_t kExecute = 0x89380e00;
 // [FW] the engine's global, which EXECUTE reads, and the "EXECUTE anyway" answer it takes at -4, left unanswered
 constexpr uint32_t kEngineAt = 0x899687c4, kEngine = xtfw::kSamp + 0xc0, kAnywayAt = 0x8985b928;
-// [FW] what of the screen it calls: a value read (screen, ID, …) and set (…, the value on the stack), the message at a
-// refusal (the engine's answer), "Processing...", its wait, and the question at -4
-struct Screen { uint32_t get, set, refused, message, wait, ask; };
-constexpr Screen kScreen { 0x8937ce90, 0x8937ced0, 0x89381fd0, 0x8934cd10, 0x89310b30, 0x8934c570 };
-// [FW] the screen's values by ID: the wave's number, Region's, Current, the four loop points in the loop setter's order,
-// Edit Start and End, and each length
-constexpr int kWaveId = 0x139a, kOtherId = 0x139b, kCurrentId = 0x139c, kLoopIds = 0x139d, kLoops = 4;
-constexpr int kFromId = 0x13a1, kToId = 0x13a2, kTrimId = 0x13a9, kNormalizeId = 0x13aa, kZeroId = 0x13ab;
+// [FW] what of the screen it calls besides its values (XtFwWaveScreen.h): the message at a refusal (the engine's
+// answer), "Processing...", its wait, and the question at -4
+struct Screen { uint32_t refused, message, wait, ask; };
+constexpr Screen kScreen { 0x89381fd0, 0x8934cd10, 0x89310b30, 0x8934c570 };
+// [FW] more of the screen's values by ID: the wave's number, Region's, and each length
+constexpr int kWaveId = 0x139a, kOtherId = 0x139b, kTrimId = 0x13a9, kNormalizeId = 0x13aa, kZeroId = 0x13ab;
 // [FW] the loop setter every set of a loop point ends in (XtFwWaveFile.cpp): (&key, frame, which end, the backward's)
 constexpr uint32_t kLoopSetter = 0x894a4e30, kLoopKeyAt = xtfw::kSamp + 0x80;
 // [FW] a wave's frames (key); a new wave made (the store's override, key, frames, 1 for stereo), as the store's init
@@ -30,8 +29,6 @@ constexpr uint32_t kWaveKey = xtfw::waveKey(1), kOtherKey = xtfw::waveKey(2), kC
 constexpr char kWavePath[] = "A:\\001 WAVE.WAV", kOtherPath[] = "A:\\002 WAVE.WAV", kClipPath[] = "A:\\CLIP.WAV";
 constexpr size_t kStereoFrameBytes = 4;
 
-using Values = std::map<int, long>;
-
 bool failedCall(const Sh4& c, const std::string& what, std::string* why) {
     if (why) *why = what + ": " + c.error();
     return false;
@@ -40,8 +37,8 @@ bool failedCall(const Sh4& c, const std::string& what, std::string* why) {
 // EXECUTE's reads and sets of the screen answered from `values`, a loop point's set given to rom.2's setter, and its
 // refusal kept in `refused`
 void answerScreen(Sh4& c, Values& values, int& refused) {
-    c.hook(kScreen.get, [&values](Sh4& s) { s.ret(static_cast<uint32_t>(values[static_cast<int16_t>(s.r[5])])); });
-    c.hook(kScreen.set, [&values](Sh4& s) {
+    c.hook(kGet, [&values](Sh4& s) { s.ret(static_cast<uint32_t>(values[static_cast<int16_t>(s.r[5])])); });
+    c.hook(kSet, [&values](Sh4& s) {
         const int id = static_cast<int16_t>(s.r[5]);
         const uint32_t value = s.rd32(s.r[15]);
         values[id] = static_cast<int32_t>(value);

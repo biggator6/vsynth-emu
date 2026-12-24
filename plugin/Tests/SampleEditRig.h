@@ -77,6 +77,14 @@ struct Rig {
     }
 };
 
+// A number typed over its bar, and the field left
+inline void typeInto(TypedValue& typed, const juce::String& text) {
+    typed.open();
+    typed.field().setText(text);
+    typed.field().onReturnKey();
+    typed.field().onEscapeKey();
+}
+
 // What Undo should bring back
 struct Seen {
     juce::File file;
@@ -95,4 +103,6 @@ inline Seen seenOf(Rig& r) {
 // folder chosen yet, so before the others; then the rest
 void copyWithNoFolder(TestChecks& check, const juce::File& rom, const juce::File& work);
 void clipboardChecks(TestChecks& check, const juce::File& rom, const juce::File& work);
+// The SAMPLE screens' aids (SampleEditAidsTest.cpp, v729)
+void aidsChecks(TestChecks& check, const juce::File& rom, const juce::File& work);
 } // namespace SampleEditRigged

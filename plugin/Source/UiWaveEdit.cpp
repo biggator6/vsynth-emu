@@ -200,14 +200,13 @@ void WaveEditView::mouseDown(const juce::MouseEvent& e) {
     scrolling_ = dragging_ == Point::none && frames_ > 0;
     grabbedFirst_ = first_;
     grabbedX_ = e.position.x;
-    if (const size_t i = watchedOf(dragging_); i != kNone) watch_.begin(i);
-    const bool bwd = dragging_ == Point::bwdStart || dragging_ == Point::bwdEnd;
-    if (bwd && !bwd_.backward)   // a backward loop of its own from here, the forward loop's until now
-        waveEditBackward(bwd_, (int)watch_.value(kLoopMode), (int)at(Point::fwdStart), (int)at(Point::fwdEnd));
+    choose(dragging_);   // v729: the aids' point from here
+    gestures(dragging_, true);
+    if (dragging_ == Point::bwdStart || dragging_ == Point::bwdEnd) ownBackward();
 }
 
 void WaveEditView::mouseDrag(const juce::MouseEvent& e) {
-    if (dragging_ != Point::none) return place(dragging_, frameAt(e.position.x));
+    if (dragging_ != Point::none) return dragPoint(dragging_, frameAt(e.position.x));
     if (!scrolling_ || span_ <= 0) return;
     const double moved = (double)(e.position.x - grabbedX_) / (double)wave().getWidth() * (double)span_;
     first_ = within(grabbedFirst_ - (long)std::lround(moved), 0, frames_ - span_);
@@ -216,10 +215,12 @@ void WaveEditView::mouseDrag(const juce::MouseEvent& e) {
 
 void WaveEditView::mouseUp(const juce::MouseEvent& e) {
     const bool bwd = dragging_ == Point::bwdStart || dragging_ == Point::bwdEnd;
-    if (const size_t i = watchedOf(dragging_); i != kNone) watch_.end(i);
-    else if (bwd) PluginWaveEdits::setBackward(processor_, osc_, bwd_);
-    else if (scrolling_ && !e.mouseWasDraggedSinceMouseDown())   // a click: Current, on a ▼ its frame (v657)
+    gestures(dragging_, false);
+    if (bwd) PluginWaveEdits::setBackward(processor_, osc_, bwd_);
+    if (scrolling_ && !e.mouseWasDraggedSinceMouseDown()) {   // a click: Current, on a ▼ its frame (v657)
         setCurrent(eventNear(e.position).value_or(frameAt(e.position.x)));
+        choose(Point::current);
+    }
     dragging_ = Point::none;
     scrolling_ = false;
 }

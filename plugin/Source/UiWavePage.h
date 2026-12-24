@@ -12,6 +12,7 @@
 #include "UiNextEvent.h"
 #include "UiSampleEditRow.h"
 #include "UiStartKnobs.h"
+#include "UiWaveAidsRow.h"
 #include "UiWaveEdit.h"
 #include <array>
 #include <memory>
@@ -49,6 +50,7 @@ public:
     juce::String said() const { return info_.getText(); }    // the wave's line, for the checks
     juce::String shownText() const { return shown_.getText(); }   // the window it shows (v484)
     SampleEditRow& edits() { return edits_; }   // v727: the XT's SAMPLE edits, under the wave's line
+    WaveAidsRow& aids() { return aids_; }       // v729: the SAMPLE screens' aids, under the edits
     WaveKey& key() { return key_; }
     StartKnobs& start(int osc) { return *starts_[(size_t)osc]; }   // v688: an OSC's Start and Fine, in its card
     NextEvent& nextNote(int osc) { return *nexts_[(size_t)osc]; }   // v690: an OSC's NEXT NOTE, in its card
@@ -66,6 +68,7 @@ private:
     WaveKey key_;
     std::array<std::unique_ptr<WaveEditView>, kOscs> views_;
     SampleEditRow edits_;
+    WaveAidsRow aids_;
     std::array<std::unique_ptr<Card>, kOscs> points_;
     std::array<StartKnobs*, kOscs> starts_ {};   // v688: each in its card's grid, which owns it
     std::array<NextEvent*, kOscs> nexts_ {};     // v690: the same

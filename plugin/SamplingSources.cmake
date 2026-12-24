@@ -6,6 +6,11 @@ target_sources(VSynthEmu PRIVATE
     Source/PluginSampleEditRun.cpp   # v728: their job, out of it
     Source/UiSampleEditRow.cpp   # v727: their row on the WAVE page
     Source/UiWaveEditSamples.cpp
+    Source/XtFwWaveAids.cpp      # v729: the SAMPLE screens' aids, rom.2's own, and their row
+    Source/UiWaveEditAids.cpp
+    Source/UiWaveAidsRow.cpp
+    Source/UiLoopMeter.cpp
+    Source/UiValueBar.cpp        # v729: a number in a bar, both rows'
     Source/PluginSampling.cpp    # v721: the SAMPLING page's recorder
     Source/PluginSamplingRoute.cpp   # v724: its routing through the effect chip
     Source/PluginSamplingSettings.cpp    # v725: its settings, out of PluginSampling.cpp

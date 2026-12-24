@@ -12,6 +12,8 @@ SEEDED_PORTS=(
     # the sample edits (v726), and the store they are made in: its size, the edit screen's opening, a second wave
     "waveedit XT_WAVEEDIT_MAIN waveedit_obj XtFwWaveEdit XtWaveEditCheck XtWaveEditLaw XtFwWaveFile XtFwWaveLoad XtFwFileOut"
     "waveeditload XT_WAVEEDIT_MAIN waveedit_obj XtFwWaveLoad XtWaveEditCheck XtWaveEditLaw XtFwWaveFile XtFwWaveEdit XtFwFileOut"
+    # and the SAMPLE screens' aids (v729)
+    "waveaids XT_WAVEAIDS_MAIN waveaids_obj XtFwWaveAids XtWaveAidsCheck XtWaveAidsLaw"
     # and its metronome (v723)
     "metronome XT_METRONOME_MAIN metronome_obj XtMetronome XtMetronomeCheck XtMetronomeSound XtSampler XtSamplerLevels"
 )

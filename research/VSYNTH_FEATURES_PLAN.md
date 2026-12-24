@@ -85,7 +85,7 @@ with it there.
 2. **The edits that need no clipboard.** Done, v727 (HARDWARE_FIRMWARE.md {#sample-edit-page}). On the WAVE page: Cut, Clear, Zero Insert, LR-Mix, Trim, Normalize, Reverse, with
    Undo. Normalize, Reverse, Trim and Cut are the ones most wanted, so they are the first on the page.
 3. **The clipboard.** Done, v728 (HARDWARE_FIRMWARE.md {#sample-edit-clipboard}). Copy, Paste, Insert, Region, between OSCs and zones.
-4. **The aids**: Zero Cross Search, Adjust, Length Lock, and Original Tempo from the loop, by rom.2's own arithmetic.
+4. **The aids.** Done, v729 (HARDWARE_FIRMWARE.md {#sample-edit-aids}). Zero Cross Search, Adjust, Length Lock, and Original Tempo from the loop, by rom.2's own arithmetic.
 5. **Exchange** on the LIBRARY page, one edit for Undo, as the others there; and the wave's Info: Original Pitch, Fine
    Tune and Loop Mode.
 
@@ -255,6 +255,13 @@ All decided by the user, 2026-12-23. Each says what was taken, then what wasn't.
   wave. Not taken: the XT's, a copy that changes what is played.
 - **d-53, where Region goes.** Taken while v728 was built, not asked: a file no OSC plays, or the other OSC, in place of the
   XT's sample number. Not taken: a file picker for any wave to add to, which the clipboard's Insert does already.
+
+The next four were taken while v729 was built, not asked:
+- **d-54, the point the aids move** is the last one pressed, on one page, in place of the XT's three screens and its cursor.
+- **d-55, Length Lock is a switch for each OSC's wave**, off at first, not kept in the session, and a drag obeys it.
+- **d-56, Meas and Beat set by hand stay** as the loop is changed, until another wave is loaded. The XT counts them again
+  each time its screen opens. Not taken: that, since the page is always open and a drag would undo what was typed.
+- **d-57, a plain drag leaves Current where it is**, as before. The XT's takes Current with a region's start as it passes.
 
 ## Risks {#feat-risks}
 

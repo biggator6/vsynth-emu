@@ -16,11 +16,7 @@ namespace {
 using namespace SampleEditRigged;
 
 void typedAs(TestChecks& check, Rig& r, Row::Value v, const juce::String& text, int want) {
-    TypedValue& typed = r.page.edits().typed(v);
-    typed.open();
-    typed.field().setText(text);
-    typed.field().onReturnKey();
-    typed.field().onEscapeKey();
+    typeInto(r.page.edits().typed(v), text);
     const int now = juce::roundToInt(r.page.edits().value(v).getValue());
     check(now == want, "typed " + text.toStdString() + ": " + std::to_string(now));
 }
@@ -201,6 +197,7 @@ int run(const juce::File& rom, const juce::File& work) {
     pass(0, all());
     pass(1, all().first(1));   // the other OSC by one edit
     clipboardChecks(check, rom, work);
+    aidsChecks(check, rom, work);
     return check.summary();
 }
 } // namespace

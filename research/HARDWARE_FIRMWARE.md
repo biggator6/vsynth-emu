@@ -1560,6 +1560,40 @@ A first run in this session's worktree is not the record: the worktree had no `a
 the sections and plugintests that read the projects' waves, and winincludes.py, could not run there. verify.sh --full
 runs in the main checkout, which has both.
 
+### The SAMPLE screens' aids: Adjust, Zero Cross Search, Length Lock, Original Tempo (2026-12-24, v729) {#sample-edit-aids}
+
+**The ask.** "Start v729": research/VSYNTH_FEATURES_PLAN.md's step 2, item 4 [MAN pp. 114-118]. rom.2's own buttons run in
+the interpreter on the page's points and samples (`XtFwWaveAids`), the screens' values answered by hooks.
+
+**The points** [FW], values by ID: Current 0x139c; the forward loop 0x139d, 0x139e; the backward loop 0x139f, its later
+frame, that screen's Start, and 0x13a0, its earlier, the End; Edit Start and End 0x13a1, 0x13a2; the last frame 0x13a3;
+Length Lock 0x13a4. Screens 0x14f Edit, 0x150 forward, 0x151 backward; the point a button moves at 0x89873108 (0 Start,
+1 End, 2 Current). Values are read by 0x8937ce90 and set, held to their range, by 0x8937ced0.
+
+**Adjust** (0x893813d0, 0x893817b0, 0x89381bc0, a screen each; 1 is left). The point goes to the nearest other place on its
+side: the wave's ends, the screen's loop, Current and, on Edit, the region. Locked, the other end isn't one of the places.
+- Unlocked, Edit's ends may not come to each other's frame, and a loop's not nearer than 16 frames: refused, not held.
+- Locked, both move as far; refused where the ends move inward and the other end would leave the wave.
+
+**Zero Cross Search** (0x8943ba60; right 0x894a8660, left 0x894a8730). The next frame, two on to the right, where every channel
+goes from zero or under to zero or over, and not all are silent; to the left from one frame back, two in a stereo wave. None: the
+wave's last frame, or 0. The same refusals. A screen's Start takes Current with it when it passes it; its End doesn't.
+
+**Length Lock on a point set to a frame** (the six setters, 0x89382300 … 0x89382850). Both ends move by the same, held inside the
+wave. A drag can't wait on the interpreter, so this one is worked out here (`xtWaveLocked`).
+
+**Original Tempo** (0x13ae, × 10,000, 20 to 250 BPM; 0x8943b690): beats = Meas × Sign's beats + Beat; tempo = beats × (four
+minutes of frames × 10,000 / the forward loop's end less its start) / Sign's unit, single precision toward zero. The way
+back (0x8943b530), as the screen opens: the beats the loop has at the tempo, + 0.5, cut; past 99 measures it is 1 and 0.
+
+**On the page.** The point moved is the last pressed, ringed and named. The search reads the samples as imported, as PREVIEW
+does. Meas and Beat are the way back's until one is set by hand, which then stays until another wave is loaded (d-54 … d-57).
+A press takes about a millisecond; the worst, five minutes of silence in stereo, 1.8 s measured.
+
+**Checks.** `xt_waveaids`: 0 different of 4,000 cases at each of six seeds, Adjust, Zero Cross, the tempo both ways, and 24,000
+locked sets a seed against the setters. `VSynthEmuSampleEditTest`: the page's buttons on both OSCs. Not checked: anything
+against a real XT.
+
 ### The sample edits' clipboard and Region (2026-12-24, v728) {#sample-edit-clipboard}
 
 **The ask.** "Start v728": research/VSYNTH_FEATURES_PLAN.md's step 2, item 3. What each edit does to a wave is

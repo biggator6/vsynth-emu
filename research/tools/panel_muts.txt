@@ -1258,7 +1258,7 @@ sampleedit-value-other|{ "Trim", XtWaveFunction::trim, 44, SampleEditRow::kFade 
 sampleedit-function-other|{ "Clear", XtWaveFunction::clear,|{ "Clear", XtWaveFunction::cut,|plugin/Source/UiSampleEditRow.cpp|sampleedit
 sampleedit-row-awake|!edits.busy();|true;|plugin/Source/UiSampleEditRow.cpp|sampleedit
 sampleedit-page-awake|usable(view) && !(editing && kButtonDefs[b].changes)|usable(view)|plugin/Source/UiWavePage.cpp|sampleedit
-sampleedit-unit-refused|text.trimCharactersAtEnd(" %smp")|text|plugin/Source/UiSampleEditRow.cpp|sampleedit
+sampleedit-unit-refused|text.trimCharactersAtStart(kWords).trimCharactersAtEnd(kWords)|text|plugin/Source/UiValueBar.cpp|sampleedit
 sampleedit-rate-loader|const auto bytes = juce::exactlyEqual(w.rate, kXtRate) ? fileBytesOf(w.file) : std::nullopt;|const auto bytes = fileBytesOf(w.file);|plugin/Source/PluginSampleEditRun.cpp|sampleedit
 # The clipboard and Region (v728), by the same test.
 sampleedit-clip-not-filled|    if (fillsClipboard(done->edit.function)) {|    if (false) {|plugin/Source/PluginSampleEdit.cpp|sampleedit
@@ -1277,3 +1277,36 @@ sampleedit-region-undo-left|    if (s.file == juce::File()) processor_.unloadWav
 sampleedit-region-choice-deaf|regionToOther_ = to == kToOther;|juce::ignoreUnused(to);|plugin/Source/UiSampleEditRow.cpp|sampleedit
 sampleedit-region-choice-name|"OSC " + juce::String(otherOsc() + 1)|"OSC " + juce::String(view.osc() + 1)|plugin/Source/UiSampleEditRow.cpp|sampleedit
 sampleedit-region-undo-drawn|    ++waveViewGen_[osc];           // v728: the editor's drawings of it go||plugin/Source/PluginProcessor.cpp|sampleedit
+# v729: the WAVE page's aids (UiWaveEditAids.cpp, UiWaveAidsRow.cpp, UiLoopMeter.cpp), by VSynthEmuSampleEditTest
+sampleedit-aids-choose-unnamed-too|    if (!aidedOf(p).name \|\| p == chosen_) return;|    if (p == chosen_) return;|plugin/Source/UiWaveEditAids.cpp|sampleedit
+sampleedit-aids-lock-drag-off|    if (!locked_ \|\| a.ends[0] == Point::none) return place(p, frame);|    return place(p, frame);|plugin/Source/UiWaveEditAids.cpp|sampleedit
+sampleedit-aids-lock-drag-end|xtWaveLocked(was, p == a.ends[0], frame,|xtWaveLocked(was, true, frame,|plugin/Source/UiWaveEditAids.cpp|sampleedit
+sampleedit-aids-region-order|    const bool later = to.second > at(ends[1]);|    const bool later = to.second <= at(ends[1]);|plugin/Source/UiWaveEditAids.cpp|sampleedit
+sampleedit-aids-region-end-unplaced|    if (!later) place(ends[1], to.second);|    ;|plugin/Source/UiWaveEditAids.cpp|sampleedit
+sampleedit-aids-backward-unowned|    if (!bwd_.backward)\n        waveEditBackward|    if (false)\n        waveEditBackward|plugin/Source/UiWaveEditAids.cpp|sampleedit
+sampleedit-aids-cross-as-adjust|    if (which == Aid::adjust) return|    if (true) return|plugin/Source/UiWaveEditAids.cpp|sampleedit
+sampleedit-aids-lock-unsaid|{ a.screen, a.chosen, earlier, locked_ }|{ a.screen, a.chosen, earlier, false }|plugin/Source/UiWaveEditAids.cpp|sampleedit
+sampleedit-aids-last-frame|                             frames_ - 1 };|                             frames_ };|plugin/Source/UiWaveEditAids.cpp|sampleedit
+sampleedit-aids-forward-unplaced|        placeRegion(kForward, { now->forward[0], now->forward[1] });|        ;|plugin/Source/UiWaveEditAids.cpp|sampleedit
+sampleedit-aids-backward-unplaced|        placeRegion(kBackward, { now->backward[0], now->backward[1] });|        ;|plugin/Source/UiWaveEditAids.cpp|sampleedit
+sampleedit-aids-backward-unkept|        PluginWaveEdits::setBackward(processor_, osc_, bwd_);|        ;|plugin/Source/UiWaveEditAids.cpp|sampleedit
+sampleedit-aids-edit-start-unput|    editFrom_ = now->from;|    ;|plugin/Source/UiWaveEditAids.cpp|sampleedit
+sampleedit-aids-edit-end-unput|    editTo_ = now->to;|    ;|plugin/Source/UiWaveEditAids.cpp|sampleedit
+sampleedit-aids-current-unput|    if (now->current != was.current) setCurrent(now->current);|    ;|plugin/Source/UiWaveEditAids.cpp|sampleedit
+sampleedit-aids-forward-end-as-start|{ "Loop End", XtWaveScreen::forward, XtWaveChosen::end,|{ "Loop End", XtWaveScreen::forward, XtWaveChosen::start,|plugin/Source/UiWaveEditAids.cpp|sampleedit
+sampleedit-aids-press-unchosen|    choose(dragging_);   // v729|    ;   // v729|plugin/Source/UiWaveEdit.cpp|sampleedit
+sampleedit-aids-click-unchosen|        choose(Point::current);|        ;|plugin/Source/UiWaveEdit.cpp|sampleedit
+sampleedit-aids-buttons-one-way|{ "< Adjust", 70, press<WaveEditView::Aid::adjust, true> }|{ "< Adjust", 70, press<WaveEditView::Aid::adjust, false> }|plugin/Source/UiWaveAidsRow.cpp|sampleedit
+sampleedit-aids-unit-any|if (juce::exactlyEqual(*n, static_cast<double>(unitNamed(index)))) return index;|if (*n <= unitNamed(index)) return index;|plugin/Source/UiWaveAidsRow.cpp|sampleedit
+sampleedit-aids-unit-as-index|juce::String(unit ? unitNamed(n) : juce::roundToInt(n))|juce::String(juce::roundToInt(n))|plugin/Source/UiWaveAidsRow.cpp|sampleedit
+sampleedit-aids-unit-width|    return 2 << juce::jlimit(0, 3, juce::roundToInt(index));|    return 1 << juce::jlimit(0, 3, juce::roundToInt(index));|plugin/Source/UiWaveAidsRow.cpp|sampleedit
+sampleedit-aids-awake|processor_.hasRom() && view.frames() > 0 && !|processor_.hasRom() && !|plugin/Source/UiWaveAidsRow.cpp|sampleedit
+sampleedit-aids-other-osc|Params::oscId(shown_().osc(), Params::kOrigTempo));|Params::oscId(0, Params::kOrigTempo));|plugin/Source/UiWaveAidsRow.cpp|sampleedit
+sampleedit-aids-lock-unlit|    buttons_[kLock]->setToggleState(view.locked(), juce::dontSendNotification);|    ;|plugin/Source/UiWaveAidsRow.cpp|sampleedit
+sampleedit-aids-tempo-unset|.setValueAsCompleteGesture(static_cast<float>(*tempo) / kTempoScale);|;|plugin/Source/UiWaveAidsRow.cpp|sampleedit
+sampleedit-aids-length-first|view.at(WaveEditView::Point::fwdEnd) - view.at(WaveEditView::Point::fwdStart);|view.at(WaveEditView::Point::fwdEnd) / 2;|plugin/Source/UiWaveAidsRow.cpp|sampleedit
+sampleedit-aids-meter-not-kept|    if (!byHand_) meter_ =|    meter_ =|plugin/Source/UiLoopMeter.cpp|sampleedit
+sampleedit-aids-meter-kept-always|loop_->frames != now.frames) byHand_ = false;|loop_->frames != now.frames) byHand_ = byHand_;|plugin/Source/UiLoopMeter.cpp|sampleedit
+sampleedit-aids-meter-uncounted|    if (!byHand_) meter_ = xtFwWaveMeasures(now.length, meter_, now.tempo).value_or(meter_);|    ;|plugin/Source/UiLoopMeter.cpp|sampleedit
+sampleedit-aids-meter-tempo-old|    tempo_ = xtFwWaveTempo(now.length, meter_);\n|    if (!tempo_) tempo_ = xtFwWaveTempo(now.length, meter_);\n|plugin/Source/UiLoopMeter.cpp|sampleedit
+sampleedit-aids-meter-by-hand-old|    if (loop_) tempo_ = xtFwWaveTempo(loop_->length, meter_);|    ;|plugin/Source/UiLoopMeter.cpp|sampleedit
