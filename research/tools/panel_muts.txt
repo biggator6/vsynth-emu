@@ -441,9 +441,9 @@ vc2play-mode-unread|    : patch_(patch), vc2_(mode == PluginMode::vc2) {|    : p
 # v456: the part's view (Vc2PartView.h), written after each block and read by the mic's checks and the MIC IN card
 # (VSynthEmuVc2PlayTest's view checks; the editor's with no part played)
 vc2play-view-unset|    next->view = &view_;|    ;|plugin/Source/PluginVc2Play.cpp|vc2play
-vc2play-view-sounding|    view->sounding.store(s.voices.sounding(*s.voiceParts).count, relaxed);|    view->sounding.store(0, relaxed);|plugin/Source/Vc2PartPlayer.cpp|vc2play
-vc2play-view-quiet|    view->quietFrames.store(in >= Vc2PartView::kQuiet ? 0 : quiet + kBlock, relaxed);|    view->quietFrames.store(0, relaxed);|plugin/Source/Vc2PartPlayer.cpp|vc2play
-vc2play-view-input|    view->micPeak.store(peakOf(s.mixer.b.mic, kBlock), relaxed);|    view->micPeak.store(0.0f, relaxed);|plugin/Source/Vc2PartPlayer.cpp|vc2play
+vc2play-view-sounding|    view->sounding.store(s.voices.sounding(*s.voiceParts).count, relaxed);|    view->sounding.store(0, relaxed);|plugin/Source/Vc2PartPlayerView.cpp|vc2play
+vc2play-view-quiet|    view->quietFrames.store(in >= Vc2PartView::kQuiet ? 0 : quiet + kBlock, relaxed);|    view->quietFrames.store(0, relaxed);|plugin/Source/Vc2PartPlayerView.cpp|vc2play
+vc2play-view-input|    view->micPeak.store(peakOf(s.mixer.b.mic, kBlock), relaxed);|    view->micPeak.store(0.0f, relaxed);|plugin/Source/Vc2PartPlayerView.cpp|vc2play
 vc2play-mic-always|    const bool mic = v.quietFrames.load(std::memory_order_relaxed) < Vc2PartView::kQuietFrames;|    const bool mic = true;|plugin/Source/UiVc2Mic.cpp|vc2play
 vc2play-carrier-always|    const bool note = v.sounding.load(std::memory_order_relaxed) > 0;|    const bool note = true;|plugin/Source/UiVc2Mic.cpp|vc2play
 vc2play-chip-no-mic|    if (c[kMicCheck].state == State::silent) return "NO MIC";|    ;|plugin/Source/UiVc2Mic.cpp|vc2play
@@ -474,16 +474,16 @@ vc2play-fx-first-bank-unread|        else if (id >= kVc2FirstStored && id < kVc2
 # driver's default, are equivalent: neither is a parameter, so each holds rom.4's default, 2 and 0, on any area and as
 # its descriptor's)
 # v459: the VOCODER card's bands (d-14): the view's per engine (Vc2PartPlayer::viewedBands), drawn (UiVc2Bands.cpp)
-vc2play-bands-unwritten|    viewedBands();|    ;|plugin/Source/Vc2PartPlayer.cpp|vc2play
-vc2play-bands-legacy-mic|            view->micBands[(size_t)b].store(v.legacy.analysis.s.bands[b][kLegacyHeld], relaxed);|            view->micBands[(size_t)b].store(0.0f, relaxed);|plugin/Source/Vc2PartPlayer.cpp|vc2play
-vc2play-bands-legacy-out|            view->outBands[(size_t)b].store(last * std::fabs(vc2LegacyTables().gains[b]), relaxed);|            view->outBands[(size_t)b].store(0.0f, relaxed);|plugin/Source/Vc2PartPlayer.cpp|vc2play
-vc2play-bands-hireso-mic|            view->micBands[(size_t)b].store(h.analysis.envelope(b), relaxed);|            view->micBands[(size_t)b].store(0.0f, relaxed);|plugin/Source/Vc2PartPlayer.cpp|vc2play
-vc2play-bands-hireso-out|            view->outBands[(size_t)b].store(carrier * h.s.left.follower[b] * gain, relaxed);|            view->outBands[(size_t)b].store(0.0f, relaxed);|plugin/Source/Vc2PartPlayer.cpp|vc2play
-vc2play-bands-hireso-count|        bands = Vc2HiresoWords::kBands;|        bands = Vc2LegacyTables::kCarrierBands;|plugin/Source/Vc2PartPlayer.cpp|vc2play
+vc2play-bands-unwritten|    viewedBands();|    ;|plugin/Source/Vc2PartPlayerView.cpp|vc2play
+vc2play-bands-legacy-mic|            view->micBands[(size_t)b].store(v.legacy.analysis.s.bands[b][kLegacyHeld], relaxed);|            view->micBands[(size_t)b].store(0.0f, relaxed);|plugin/Source/Vc2PartPlayerView.cpp|vc2play
+vc2play-bands-legacy-out|            view->outBands[(size_t)b].store(last * std::fabs(vc2LegacyTables().gains[b]), relaxed);|            view->outBands[(size_t)b].store(0.0f, relaxed);|plugin/Source/Vc2PartPlayerView.cpp|vc2play
+vc2play-bands-hireso-mic|            view->micBands[(size_t)b].store(h.analysis.envelope(b), relaxed);|            view->micBands[(size_t)b].store(0.0f, relaxed);|plugin/Source/Vc2PartPlayerView.cpp|vc2play
+vc2play-bands-hireso-out|            view->outBands[(size_t)b].store(carrier * h.s.left.follower[b] * gain, relaxed);|            view->outBands[(size_t)b].store(0.0f, relaxed);|plugin/Source/Vc2PartPlayerView.cpp|vc2play
+vc2play-bands-hireso-count|        bands = Vc2HiresoWords::kBands;|        bands = Vc2LegacyTables::kCarrierBands;|plugin/Source/Vc2PartPlayerView.cpp|vc2play
 vc2play-bands-out-on-mic|    topOut_ = std::max(loudOut, topOut_ * fall);|    topOut_ = std::max(loudMic, topOut_ * fall);|plugin/Source/UiVc2Bands.cpp|vc2play
 editor-vc2-bands-never-wait|    said_ = !playing ? kWaits : bands == 0 ? kOff : "";|    said_ = bands == 0 ? kOff : "";|plugin/Source/UiVc2Bands.cpp|layout
 # v460: the MIC IN card's level the mic's own, not the vocoder's modulator's (018 FemaleChoirs' is its own wave)
-vc2play-view-mic-is-modulator|    view->micPeak.store(peakOf(s.mixer.b.mic, kBlock), relaxed);|    view->micPeak.store(in, relaxed);|plugin/Source/Vc2PartPlayer.cpp|vc2play
+vc2play-view-mic-is-modulator|    view->micPeak.store(peakOf(s.mixer.b.mic, kBlock), relaxed);|    view->micPeak.store(in, relaxed);|plugin/Source/Vc2PartPlayerView.cpp|vc2play
 # v800: the VC-2's carrier on its second input, by Vc2PlayCarrier.cpp: the bus the VC-2's alone, kept through inputBlock,
 # its sides, its frames in word 4 beside the mic's and at their place, its level and its absence on the MIC IN card
 vc2play-sidechain-no-bus|mode == PluginMode::vc2 ? both|mode != mode ? both|plugin/Source/PluginBuses.h|vc2play
@@ -497,8 +497,8 @@ vc2play-sidechain-word|    static constexpr int kCarrierWord = 4;|    static con
 vc2play-sidechain-piece|carrier.from(piece)|carrier|plugin/Source/PluginVc2Play.cpp|vc2play
 vc2play-sidechain-place|    if (behind > 0) carrier_.drop(behind);|    ;|plugin/Source/Vc2PartPlayer.cpp|vc2play
 vc2play-sidechain-rate|    carrier_.prepare(hostRate);|    ;|plugin/Source/Vc2PartPlayer.cpp|vc2play
-vc2play-sidechain-level|    view->carrierPeak.store(carrierPeak_, relaxed);|    ;|plugin/Source/Vc2PartPlayer.cpp|vc2play
-vc2play-sidechain-quiet|carrierPeak_ >= Vc2PartView::kQuiet ? 0 : still|true ? 0 : still|plugin/Source/Vc2PartPlayer.cpp|vc2play
+vc2play-sidechain-level|    view->carrierPeak.store(carrierPeak_, relaxed);|    ;|plugin/Source/Vc2PartPlayerView.cpp|vc2play
+vc2play-sidechain-quiet|carrierPeak_ >= Vc2PartView::kQuiet ? 0 : still|true ? 0 : still|plugin/Source/Vc2PartPlayerView.cpp|vc2play
 vc2play-sidechain-every-patch|const bool outside = !isProcessor(p) \|\||const bool outside =|plugin/Source/UiVc2Mic.cpp|vc2play
 vc2play-sidechain-second-type|kProcessorLast = 11;|kProcessorLast = 10;|plugin/Source/UiVc2Mic.cpp|vc2play
 vc2play-sidechain-chip|isProcessor(p) ? "NO CARRIER" : "NO NOTE"|"NO NOTE"|plugin/Source/UiVc2Mic.cpp|vc2play
@@ -1238,3 +1238,13 @@ editor-vc2mic-unheard|!= 0 ? kTitle : kUnheard|!= 9 ? kTitle : kUnheard|plugin/S
 editor-vc2mic-none-browsed|    if (browsed.isEmpty()) return xtfile::fail(why, "No project's patch is browsed.");|    if (browsed.isEmpty()) return true;|plugin/Source/UiVc2MicCard.cpp|layout
 editor-vc2mic-two-columns|kColumns = 3|kColumns = 2|plugin/Source/UiVc2MicCard.cpp|layout
 editor-vc2mic-unrefreshed|    refresh();\n    return read;|    return read;|plugin/Source/UiVc2MicCard.cpp|layout
+# v808: the Multi Chord Memory in the plugin's part (Vc2PartChords.cpp, Vc2PartPlayer.cpp)
+vc2play-chord-untaken|    if (!chords_.take(status, data1, data2)) return queue({ status, data1, data2, kMidiIn }, 0);\n    return chordsPlayed();|    return queue({ status, data1, data2, kMidiIn }, 0);|plugin/Source/Vc2PartPlayer.cpp|vc2play
+vc2play-chord-unclocked|    chords_.clock(part_->clockObject.fed);|    ;|plugin/Source/Vc2PartPlayer.cpp|vc2play
+vc2play-chord-patch-ungiven|    chords_.patch(store != nullptr ? &store_ : nullptr);|    ;|plugin/Source/Vc2PartPlayer.cpp|vc2play
+vc2play-chord-system-start|        chords_.system(*given);|        ;|plugin/Source/Vc2PartPlayer.cpp|vc2play
+vc2play-chord-source|Vc2PartChords::kSource }, 0)|(uint8_t)9 }, 0)|plugin/Source/Vc2PartPlayer.cpp|vc2play
+vc2play-chord-pedal|          if (number == kHoldPedal) c.pedal(value);|          ;|plugin/Source/Vc2PartChords.cpp|vc2play
+vc2play-chord-pedal-leaks|          return number == kHoldPedal;|          return false;|plugin/Source/Vc2PartChords.cpp|vc2play
+vc2play-chord-category|    chords_.patchCategory = ask();|    ask();|plugin/Source/Vc2PartChords.cpp|vc2play
+vc2play-chord-allocates|    const uint32_t ticks = fed - fed_;|    ::operator delete(::operator new(16));\n    const uint32_t ticks = fed - fed_;|plugin/Source/Vc2PartChords.cpp|vc2play

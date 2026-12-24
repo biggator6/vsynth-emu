@@ -1560,6 +1560,41 @@ A first run in this session's worktree is not the record: the worktree had no `a
 the sections and plugintests that read the projects' waves, and winincludes.py, could not run there. verify.sh --full
 runs in the main checkout, which has both.
 
+### The VC-2's Multi Chord Memory: the player (2026-12-24, v808) {#vc2-chord-memory}
+
+**What plays it.** rom.4's object `0x899500dc` (constructor `0x89304990`) is the V-Synth's arpeggio object again, class and all,
+with a step of its own (`0x893024d0`). Where rom.2's step walks the pattern's lines, rom.4's plays one note (`0x893030d0`): the
+next of the chord kept for the last key's note name, moved by the key's octaves from octave 5, where the chords are kept. So:
+- the first note's delay is 0 (`0x89302380`), not 15 ticks, and a Grid step is 240, 160, 120, 80, 60 or 30 ticks (`0x89301e10`),
+  half the V-Synth's. The manual (p. 38) starts the list at a dotted 8th; the firmware's first is a plain 8th;
+- a note that is OFF (128) stops the chord there; the notes after it aren't played;
+- no note ends by its time: Duration counts for nothing, and the chord sounds until its key is let go;
+- another key lets the last one go first (`0x893038e0`), whatever Hold and the pedal say (`0x89303670`);
+- in a patch whose Patch Category (0x12c) is 10 or more, the Processor ones, no chord plays. The category is read as a patch
+  comes (`0x8930bbf0`), not as it's edited.
+
+**The patch's arpeggio still counts.** `0x8930ce30` runs at each patch and each edit of its arpeggio, and gives the object the
+patch's Shuffle, Keyboard Velocity, End Point and Octave Range, with Motif 5 (`0x8930cf8e`) whatever the patch's is. The pattern
+is the patch's too (`0x8930d520`), and a note's velocity is the key's scaled by the first line's first cell: at an empty cell by
+255, so about twice the key's. None of the disk image's 128 patches has that cell empty. (Withdrawn: that the patch's own
+settings never reach the object, and that its pattern is always empty, both read earlier in this step before these two.)
+Two more objects of the class (`0x89950e34`, `0x89951bfc`) are given the same settings; no key was found to reach them.
+
+**In front of it** is the router of the keys (`0x89307c10` a key down, `0x89307d00` up; its class is chosen by the Switch, ID 0x37
+on system D's area). With the Switch on a key goes to the object alone. It keeps the keys that are down: one pressed again
+goes in twice, one let go that isn't down not at all. The Hold pedal goes to the object too (`0x8930a3a0`), not to the part. The
+object's messages reach the part with source 3 (`0x89304a32`), as the keyboard's do. Hold is ID 0x38 on the same area, the Grid
+0xbd and the notes 0xc0 to 0x11e, every other ID, on the system's.
+
+**In the plugin**: `Vc2ChordMemory` on `XtArpeggio`, asked by `Vc2ChordSettings`, in front of the part's messages in
+`Vc2PartChords`; it counts the ticks the part's own clock gives, so it follows the Patch Tempo or the host as the part does.
+The Switch has no control until v809.
+
+**Checked**: xt_vc2chord, rom.4's router, object and loaders against the port, on the disk image's patches and drawn ones, with
+keys, pedal, Hold, Grid, chords, patches and tempos drawn: every message at its tick, and the object's fields, 0 different in 200
+cases. VSynthEmuVc2PlayTest: a key through the part, bit for bit the chord's notes played by hand. xt_arp is as it was. Not held
+to an XT.
+
 ### The VC-2's eight mic settings and their file (2026-12-24, v806 and v807) {#vc2-mic-settings}
 
 **The file**, "VC-2 Template.s00" in a project's folder, 280 bytes, written by rom.4's `0x89343bb0`: a 16-byte header, then the

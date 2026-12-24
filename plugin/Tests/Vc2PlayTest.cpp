@@ -169,6 +169,7 @@ int run(const juce::File& rom, const juce::File& work) {
     }
     vc2PlayEditChecks(check, patches[kPatchesPlayed[0]], work);   // v713
     vc2PlayClockChecks(check, work);                              // v714
+    vc2PlayChordChecks(check, patches[kPatchesPlayed[0]]);        // v808
     vc2PlayCarrierChecks(check, patches, work);                   // v800
     return check.summary("loudest peak " + std::to_string(level));
 }

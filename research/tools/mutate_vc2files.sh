@@ -62,7 +62,7 @@ VC2KERNEL=(Vc2Kernel Vc2KernelRig Vc2KernelWords Vc2KernelCheck)   # v353: rom.1
 # (v455) (from v345 rom.4's parameter tables and the patch store, which the part reads; v362 rom.4's own load of the
 # waves and its files, v503, which give both sides the disk image's waves; v363 the .p02 reader, v450, for the factory
 # patches); then the rom.2 ports they lean on, the shared compares and the check
-NOT_SYN=" Vc2WavesInUse Vc2PartPlayer "
+NOT_SYN=" Vc2WavesInUse Vc2PartPlayer Vc2PartPlayerView Vc2PartChords Vc2ChordMemory Vc2ChordSettings Vc2ChordMemoryCheck Vc2ChordMemoryCases "
 VC2SYNTH=()
 while read -r f; do
     [[ "$NOT_SYN" == *" $f "* ]] || VC2SYNTH+=("$f")
@@ -99,6 +99,8 @@ VC2PATCH=(Vc2PatchStore Vc2PatchFile Vc2PatchStoreCheck Vc2PatchFileCheck Vc2Par
           Vc2FxTypes Vc2FxTypesCheck Vc2CosmTypesCheck   # v801, v802: a Type changed
           Vc2ControllerCopy Vc2ControllerCopyCheck   # v804: the Patch Controller Copy
           Vc2MicStore Vc2MicStoreCheck)   # v806: the mic settings
+VC2CHORD=(Vc2ChordMemory Vc2ChordSettings Vc2ChordMemoryCheck Vc2ChordMemoryCases XtArpeggio XtArpeggioStep
+          XtArpeggioMotifs XtArpeggioPatch Vc2SystemStore Vc2PatchStore Vc2PatchFile Vc2Params XtFxValueText)   # v808
 # xt_vc2waves' (v500): the wave loaders and the sets and store they fill; (v503) rom.4's own load and its files
 VC2WAVES=(Vc2WavesCheck Vc2WaveIndexCheck Vc2WaveIndex Vc2WaveSets Vc2WaveStore Vc2PartSettingsWords Vc2WavePool
           Vc2WavePoolCheck Vc2WavePoolDraws Vc2WaveRecords Vc2WaveRecordsCheck Vc2WaveBoot Vc2WaveBootKernel

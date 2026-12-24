@@ -42,7 +42,7 @@ void XtArpeggio::start() {
     timerMode = 0;
     pos = 0;
     base = now;
-    restart(kFirstDelay);
+    restart(firstDelay());
     lastNote = -1;
     octave = 0;
     direction = 1;
@@ -85,30 +85,38 @@ void XtArpeggio::tick(int32_t ticks) {
     if (next < kNever) runStep();
 }
 
+int32_t XtArpeggio::firstDelay() const { return kFirstDelay; }
+int XtArpeggio::gridTicks() const { return xtArpGridTicks(grid); }
+
+// 0x89302570's step: on to the next, past the last the first again, then each of its lines
+void XtArpeggio::stepNotes() {
+    if (started) {
+        step = (uint8_t)(step + 1);
+        if (step >= endPoint + 1) {
+            if (octavePending == 1) {
+                octave = (int8_t)(octave + 1);
+                octavePending = 0;
+            }
+            step = 0;
+        }
+    }
+    for (; line < XtArpPattern::kLines; ++line) {
+        // a step past the pattern's 32 (the constructor's End Point, which no patch gives) reads nothing here
+        const int c = step < XtArpPattern::kSteps ? pattern.cell[step][line] : 0;
+        if (c == 0) continue;
+        if (pattern.line[line] & kCtrlLine)
+            ccLine();
+        else if (c != kTie)
+            playLine();
+    }
+}
+
 // 0x89302570: every step due by the time the timer fired, then the notes that end by it.  A step's place is its pair's
 // start and the shuffle's place for where in the pair it falls.
 void XtArpeggio::runStep() {
     while (next <= fired) {
-        if (started) {
-            step = (uint8_t)(step + 1);
-            if (step >= endPoint + 1) {
-                if (octavePending == 1) {
-                    octave = (int8_t)(octave + 1);
-                    octavePending = 0;
-                }
-                step = 0;
-            }
-        }
-        for (; line < XtArpPattern::kLines; ++line) {
-            // a step past the pattern's 32 (the constructor's End Point, which no patch gives) reads nothing here
-            const int c = step < XtArpPattern::kSteps ? pattern.cell[step][line] : 0;
-            if (c == 0) continue;
-            if (pattern.line[line] & kCtrlLine)
-                ccLine();
-            else if (c != kTie)
-                playLine();
-        }
-        pos = (int32_t)((uint32_t)pos + (uint32_t)xtArpGridTicks(grid));
+        stepNotes();
+        pos = (int32_t)((uint32_t)pos + (uint32_t)gridTicks());
         const int32_t frac = pos >= 0 ? pos % kPairTicks : kPairTicks - (int32_t)((0u - (uint32_t)pos) % kPairTicks);
         const uint32_t pairStart = (uint32_t)base + (uint32_t)pos - (uint32_t)frac;
         next = nominal = (int32_t)(pairStart + shuffle[(frac >> 2) % kShuffle] * 4u);
@@ -116,6 +124,7 @@ void XtArpeggio::runStep() {
         started = 1;
     }
     schedule(next);
+    if (!endsByTime()) return;
     while (offHead >= 0 && offs[offHead].time <= fired) {
         endNote(offHead);
         msmFlag = 1;                          // 0x893027e6
@@ -139,9 +148,11 @@ void XtArpeggio::playNote(int note, int velocity) {
     if (channel >= 0) send(kNoteOn | channel, note, out);
     o.ch = channel;
     lastNote = (int8_t)note;
+    // v808: at most a pattern's worth: a line all ties, whose first cell only the chord memory plays, has no end in rom.4
+    const auto tied = [this](int s) { return pattern.cell[s % (endPoint + 1) % XtArpPattern::kSteps][line] == kTie; };
     int ties = 1;
-    for (int s = step + 1; pattern.cell[s % (endPoint + 1) % XtArpPattern::kSteps][line] == kTie; ++s) ++ties;
-    const int g = xtArpGridTicks(grid);
+    while (ties <= XtArpPattern::kSteps && tied(step + ties)) ++ties;
+    const int g = gridTicks();
     const int len = std::max(1, g * duration * 99 / 10000);
     xtArpSetBit(sounding, note);
     ++soundingCount;

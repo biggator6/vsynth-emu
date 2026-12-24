@@ -1,0 +1,36 @@
+# Planted errors in the VC-2's Multi Chord Memory (v808), for mutate_vc2.py --chord: each must make xt_vc2chord, on rom.4
+# and the disk image's patches, say something differs.  name|old|new[|port[|seed]]
+# The step, the chord and the router (Vc2ChordMemory.cpp)
+# (Not here, as they change nothing: rom.4's second note-on of a key already down, the note-off of one that isn't, the
+# last chord key's held bit, the start before the note-on's own, the list's last key against its first, and the chord's
+# index kept by a halt with no note sounding.  Another key always lets the last go, so the list holds one key at most.)
+grid-first|{ 240, 160, 120, 80, 60, 30 }|{ 480, 160, 120, 80, 60, 30 }|vc2chord
+grid-fourth|{ 240, 160, 120, 80, 60, 30 }|{ 240, 160, 120, 60, 60, 30 }|vc2chord
+grid-last|{ 240, 160, 120, 80, 60, 30 }|{ 240, 160, 120, 80, 60, 40 }|vc2chord
+processor-first|kProcessor = 10;|kProcessor = 11;|vc2chord
+chord-octave|kChordOctave = 5;|kChordOctave = 4;|vc2chord
+zero-releases|    if (velocity == 0) {|    if (velocity < 0) {|vc2chord
+router-kept|    xtArpClearBit(down.data(), key);|    ;|vc2chord
+other-key-stays|    if (chordKey != kNoKey && chordKey != key) {|    if (false) {|vc2chord
+other-key-hold|        letGo(chordKey);|        noteOff(chordKey);|vc2chord
+chord-of-c|chords.note[(size_t)(curKey % kOctave)]|chords.note[0]|vc2chord
+off-plays|    if (note >= Vc2Chords::kOff) return;|    if (note > Vc2Chords::kOff) return;|vc2chord
+off-skipped|    if (note >= Vc2Chords::kOff) return;|    if (note >= Vc2Chords::kOff) {\n        ++chordNote;\n        return;\n    }|vc2chord
+same-note|    ++chordNote;|    ;|vc2chord
+halt-goes-on|    if (offHead >= 0) chordNote = 0;|    ;|vc2chord
+# What it's asked (Vc2ChordSettings.cpp)
+motif-patch|kChordMotif = 5;|kChordMotif = 0;|vc2chordset
+duration-id|{ 0x4ac, &XtArpSettings::duration }|{ 0x4ad, &XtArpSettings::duration }|vc2chordset
+rate-id|{ 0x4ad, &XtArpSettings::shuffleRate }|{ 0x4ac, &XtArpSettings::shuffleRate }|vc2chordset
+res-unread|    { 0x4ae, &XtArpSettings::shuffleRes },\n||vc2chordset
+key-velocity-unread|    { 0x4af, &XtArpSettings::keyVelocity },\n||vc2chordset
+octave-unread|    { 0x4b0, &XtArpSettings::octave },\n||vc2chordset
+end-point-unread|    { 0x4b2, &XtArpSettings::endPoint },\n||vc2chordset
+category-id|kPatchCategory = 0x12c;|kPatchCategory = 0x12d;|vc2chordset
+pattern-step|kStep1 = 0x4b7;|kStep1 = 0x4b8;|vc2chordset
+hold-area|Vc2SystemArea::kD, kVc2ChordHold|Vc2SystemArea::kD, kVc2ChordSwitch|vc2chordset
+grid-unread|    a.settings.grid = vc2SystemValue(system, Vc2SystemArea::kSystem, kVc2ChordGrid);|    a.settings.grid = 3;|vc2chordset
+chord-notes|vc2ChordId(name, n));|vc2ChordId(name, 0));|vc2chordset
+# The shared arpeggio's, as the chord memory runs it
+ends-by-time|    if (!endsByTime()) return;|    ;|vc2chordstep
+first-delay|    restart(firstDelay());|    restart(kFirstDelay);|vc2chordstep

@@ -63,6 +63,9 @@ public:
     static constexpr int32_t kNever = 0x7fffffff, kFiring = 0x7ffffffe;
 
     XtArpeggio();                                  // the constructor's state (0x89304960)
+    virtual ~XtArpeggio() = default;
+    XtArpeggio(const XtArpeggio&) = default;
+    XtArpeggio& operator=(const XtArpeggio&) = default;
     void reset();                                  // back to it
     void setChannel(int ch) { channel = (int8_t)ch; }   // +0xbc, from +0xd2d (0x89304920); −1 sends nothing
     void setSettings(const XtArpSettings& s);      // 0x8930c190's part for this object
@@ -136,14 +139,22 @@ public:
     void playLine();
     void playNote(int note, int velocity);
 
+protected:
+    // v808: what the VC-2's chord memory, rom.4's object of the same class, does its own way (Vc2ChordMemory.h)
+    virtual int32_t firstDelay() const;       // the first step's ticks after the first key
+    virtual int gridTicks() const;            // a step's ticks by its Grid
+    virtual void stepNotes();                 // a step due: on in the pattern, its lines played
+    virtual bool endsByTime() const { return true; }   // whether a step ends the notes whose time has come
+    virtual void halt();                      // 0x893024e0
+    void start();                             // 0x89302400
+    void letGo(int key);                      // a key out of those played; with the last, the end (0x893039c0's)
+
 private:
     XtArpEvent eventBuf[kMaxEvents];
     int nEvents = 0;
     void send(int status, int d1, int d2);
     void makeShuffle(int r, int s);           // 0x89304430
     void pedalCheck();                        // 0x89303380
-    void start();                             // 0x89302400
-    void halt();                              // 0x893024e0
     void restart(int32_t delay);              // 0x89303480
     void schedule(int32_t t);                 // 0x8930ea10
     void runStep();                           // 0x89302570

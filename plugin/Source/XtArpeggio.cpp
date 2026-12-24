@@ -127,8 +127,12 @@ void XtArpeggio::noteOn(int key, int velocity) {
 void XtArpeggio::noteOff(int key) {
     key &= 127;
     xtArpClearBit(held, key);
+    if (hold == 0 && pedalValue < kPedalDown) letGo(key);
+}
+
+void XtArpeggio::letGo(int key) {
     XtArpKeyNode& n = keys[key];
-    if (hold != 0 || pedalValue >= kPedalDown || n.vel == 0) return;
+    if (n.vel == 0) return;
     if (curNode == key) curNode = n.prev;
     n.vel = 0;
     unlinkKey(key);

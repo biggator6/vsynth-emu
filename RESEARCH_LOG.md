@@ -5063,7 +5063,7 @@ Round-2 recordings.  First build-out after that: real-time granular port
 - "Full verify, push": verify.sh --full on 57d7dbe clean, GitHub's master 78060e9..57d7dbe, Windows run 51136300170
   succeeded.
 
-### Session 50 (2026-12-23) — the VC-2's missing features begun; v800, v801, v802, v803, v804, v805, v806, v807
+### Session 50 (2026-12-23) — the VC-2's missing features begun; v800, v801, v802, v803, v804, v805, v806, v807, v808
 
 - The user: read the VC-2 plan, begin work, and say whether to fork. Recommended as it is, not forked: the VC-2 is already
   a plugin of its own from the shared source, and a fork would double every fix to the shell, the chip, the UI kit and
@@ -5089,3 +5089,7 @@ Round-2 recordings.  First build-out after that: real-time granular port
   Open: VSynthEmuArpPluginTest's "the Switch off: the processor should play what XtSynth does" failed in two runs in a
   row under v807's plants, off by 0.098773 both times, with no mic setting in it, and in none of eight runs after. The
   cause isn't known. That test's work folder is one for every copy, so two of it at once fail each other.
+- "Start step 5" (2026-12-24): v808 ({#vc2-chord-memory}), the Multi Chord Memory's player. rom.4 plays it with the V-Synth's
+  arpeggio object, so the port is that one with a step of its own. Two readings made along the way were wrong (that the patch's
+  arpeggio settings never reach it, that its pattern is empty) and a third came from the harness: rom.4 sets Motif to 5 itself.
+  7 of its 35 plants can't show, as the object never holds more than one key; they are said in the list and left out.

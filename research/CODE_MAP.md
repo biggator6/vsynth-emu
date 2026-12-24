@@ -60,7 +60,11 @@ EditorPadTest.cpp's `padFollows` and `padFollowsDrawn`, the `editor-pad-` plants
   `Vc2PlayRun.cpp`, its timing mode `Vc2PlayTime.cpp`, its render mode `Vc2PlayRender.cpp` (v461),
   the view's checks `Vc2PlayView.cpp`, the system's `Vc2PlaySystem.cpp`, the effects run `Vc2PlayFx.cpp`, the edits
   under held notes `Vc2PlayEdits.cpp` (v713), on the host's clock `Vc2PlayClock.cpp` (v714), the carrier input
-  `Vc2PlayCarrier.cpp` (v800), its run with a sidechain shared from v806 in `Vc2PlayBuses`, and the mic's path through the chip in `Vc2PlayMic.cpp` (v806); the eight mic settings and their file, `Vc2MicStore`, checked by `Vc2MicStoreCheck.cpp` in `xt_vc2patch` (v806); the session's eight, the one that's on and a project's read and written, `PluginVc2Mics`, and the VOCODER page's card, `UiVc2MicCard`, checked by `Vc2MicsTest.cpp`, `EditorVc2MicCardTest.cpp` and `Vc2PlayMic.cpp` (v807)). v802: `PluginVc2Save` (v804: `PluginVc2Manage`, Compare, Delete and the controller copy, on
+  `Vc2PlayCarrier.cpp` (v800), its run with a sidechain shared from v806 in `Vc2PlayBuses`, and the mic's path through the chip in `Vc2PlayMic.cpp` (v806); the eight mic settings and their file, `Vc2MicStore`, checked by `Vc2MicStoreCheck.cpp` in `xt_vc2patch` (v806); the session's eight, the one that's on and a project's read and written, `PluginVc2Mics`, and the VOCODER page's card, `UiVc2MicCard`, checked by `Vc2MicsTest.cpp`, `EditorVc2MicCardTest.cpp` and `Vc2PlayMic.cpp` (v807)). v808: the Multi Chord Memory ({#vc2-chord-memory}): its
+  player `Vc2ChordMemory` (on `XtArpeggio`, whose step, first delay, Grid ticks and halt it overrides), what it's asked
+  `Vc2ChordSettings`, both against rom.4 in `Vc2ChordMemoryCheck` and `Vc2ChordMemoryCases` (`xt_vc2chord`, built by
+  `research/tools/build_chord.sh`); in front of the part, `Vc2PartChords`, checked by `Vc2PlayChords.cpp`; and
+  `Vc2PartPlayerView.cpp`, the part's view, out of Vc2PartPlayer.cpp as it stood. v802: `PluginVc2Save` (v804: `PluginVc2Manage`, Compare, Delete and the controller copy, on
   `Vc2ControllerCopy`, rom.4's own in the interpreter, checked by `Vc2ControllerCopyCheck.cpp`, `xt_vc2patch`'s "controller copy"
   line; `UiVc2Manage`, their rows of the Save... menu; both checked by `Vc2ManageTest.cpp`; v803: `PluginVc2Project`, a .vc2 project saved, on `PluginProjectSave`'s `startProject`, checked by
   `Vc2ProjectSaveTest.cpp`; a patch saved and named by rom.4's writer, `Vc2PatchSave`, in the plugin from

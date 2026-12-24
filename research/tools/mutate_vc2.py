@@ -55,7 +55,9 @@
 # xt_vc2sets, [cases] its cases (40).  --patch: vc2patch_muts.txt, in Vc2PatchStore.cpp, Vc2PatchFile.cpp and
 # XtPatchStore.cpp's reads (PORT=vc2patch, vc2patchfile, vc2patchxt: rom.4's patch store and its .p02 reader, v450)
 # and Vc2PatchSave.cpp (vc2save: rom.4's patch save, v505), through xt_vc2patch, [cases] its random and drawn stores
-# beside the disk image's 128 patches (4).  --waves: vc2waves_muts.txt,
+# beside the disk image's 128 patches (4).  --chord: vc2chord_muts.txt, in Vc2ChordMemory.cpp and Vc2ChordSettings.cpp
+# (PORT=vc2chord, vc2chordset) and XtArpeggioStep.cpp under it (vc2chordstep): the Multi Chord Memory, v808, through
+# xt_vc2chord, [cases] its cases (40).  --waves: vc2waves_muts.txt,
 # in Vc2WaveIndex.cpp, Vc2WaveSets.cpp's reads by address, Vc2WavePool.cpp and Vc2WaveRecords.cpp (PORT=vc2waveindex,
 # vc2wavesetsdata, vc2wavepool, vc2waverecords: the wave loaders, v500 on) and rom.4's own load, Vc2WaveBoot.cpp,
 # Vc2WaveBootKernel.cpp and Vc2BootFiles.cpp (vc2waveboot, vc2wavekernel, vc2bootfiles, v503), through xt_vc2waves,
@@ -129,6 +131,8 @@ HARNESSES = {
     '--settings': (mutlist.Harness('mutate_vc2', 'xt_vc2settings', 'vc2settings_muts.txt', ('vc2settings', '2024'),
                                    'XT_VC2SETTINGS_STOP'), '40'),
     '--patch': (mutlist.Harness('mutate_vc2', 'xt_vc2patch', 'vc2patch_muts.txt', ('vc2patch', '2024')), '4'),
+    '--chord': (mutlist.Harness('mutate_vc2', 'xt_vc2chord', 'vc2chord_muts.txt', ('vc2chord', '2024'),
+                                'XT_VC2CHORD_STOP'), '40'),
     '--waves': (mutlist.Harness('mutate_vc2', 'xt_vc2waves', 'vc2waves_muts.txt', ('vc2waveindex', '2024'),
                                 'XT_VC2WAVES_STOP'), '40'),
     '--cosm': (mutlist.Harness('mutate_vc2', 'xt_vc2cosm', 'vc2cosm_muts.txt', ('vc2growl', '2024'), 'XT_VC2COSM_STOP'),

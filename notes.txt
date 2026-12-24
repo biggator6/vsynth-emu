@@ -762,6 +762,11 @@ xt_cosm's check out of XtCosm.cpp v675 (2026-12-07, on claude/v665-cleanup; the 
   (1196 planted, 0 missed, 0 errors) and vc2-mode fast-forwarded to v674 (09a5f34), the tree verify.sh passed at
   v674. The kit's hooks patched on the way, on the user's word: KWB-169 (lesson-checks, a moved line hit twice) and
   KWB-170 (code-shape, template-law, once-only: moved code cut into parts stands), workflow-bugs.md.
+The VC-2's Multi Chord Memory, the player v808
+  One key plays the chord kept for its note name, up to four notes a Grid step apart, on the part's clock, as rom.4 plays
+  it: rom.4 uses the V-Synth's arpeggio object with another step, so the port is XtArpeggio with that step.  Nothing turns
+  it on yet: its card and parameters are v809.  HARDWARE_FIRMWARE.md {#vc2-chord-memory}.  Not held to an XT.  Not pushed.
+
 The VC-2's MIC SETTING card v807
   The VOCODER page has the XT's eight mic settings: which is on, its name, OFF, compressor, limiter or noise suppressor,
   and each one's parameters with the three-band EQ.  They're heard with the Effects on.  A session starts with the

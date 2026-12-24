@@ -20,16 +20,16 @@ link-tail|    n.prev = tail;|    n.prev = head;|arpring
 repress-current|        if (curNode == key) curNode = n.prev;\n        n.vel = 0;\n        unlinkKey(key);\n        if (keyHead < 0) {|        if (curNode == key) curNode = n.next;\n        n.vel = 0;\n        unlinkKey(key);\n        if (keyHead < 0) {|arp
 velocity-zero|    if (velocity <= 0) return;|    if (velocity < 0) return;|arp
 last-velocity|    lastVelocity = (uint8_t)velocity;|    lastVelocity = 100;|arp
-off-under-hold|    if (hold != 0 \|\| pedalValue >= kPedalDown \|\| n.vel == 0) return;|    if (pedalValue >= kPedalDown \|\| n.vel == 0) return;|arp
+off-under-hold|    if (hold == 0 && pedalValue < kPedalDown) letGo(key);|    if (pedalValue < kPedalDown) letGo(key);|arp
 off-current|    if (curNode == key) curNode = n.prev;\n    n.vel = 0;\n    unlinkKey(key);\n    if (keyHead >= 0) return;|    n.vel = 0;\n    unlinkKey(key);\n    if (keyHead >= 0) return;|arp
 off-reset-ccs|    halt();\n    resetControllers();\n}\n\n// 0x89303a80|    halt();\n}\n\n// 0x89303a80|arp
 pedal-keeps-held|        if (keys[k].vel == 0 \|\| xtArpBit(held, keys[k].key)) continue;|        if (keys[k].vel == 0) continue;|arp
 stop-pedal|    pedalValue = 0;|    ;|arp
 first-delay|kFirstDelay = 15;|kFirstDelay = 16;|arpstep
 grid-triplet|{ 480, 240, 160, 120, 80, 60 }|{ 480, 240, 160, 120, 90, 60 }|arpstep
-step-wrap|            if (step >= endPoint + 1) {|            if (step > endPoint + 1) {|arpstep
-octave-pending|                if (octavePending == 1) {|                if (octavePending == 2) {|arpstep
-tie-plays|            else if (c != kTie)|            else if (c != 0)|arpstep
+step-wrap|        if (step >= endPoint + 1) {|        if (step > endPoint + 1) {|arpstep
+octave-pending|            if (octavePending == 1) {|            if (octavePending == 2) {|arpstep
+tie-plays|        else if (c != kTie)|        else if (c != 0)|arpstep
 ctrl-bit|kCtrlLine = 0x80;|kCtrlLine = 0x40;|arpstep
 pair-ticks|kPairTicks = 480;|kPairTicks = 240;|arpstep
 shuffle-place|shuffle[(frac >> 2) % kShuffle]|shuffle[(frac >> 3) % kShuffle]|arpstep

@@ -1,14 +1,11 @@
 // The VC-2's part played in the plugin: see Vc2PartPlayer.h (v455).  Checked by VSynthEmuVc2PlayTest against the part
 // driven directly.
 #include "Vc2PartPlayer.h"
-#include "Vc2LegacyTables.h"
 #include "Vc2PatchStore.h"
 #include "Vc2SynthOsTasks.h"
-#include "Vc2SynthVoices.h"
 #include "Vc2SystemStore.h"
 #include "Vc2WaveBoot.h"
 #include <algorithm>
-#include <cmath>
 #include <cstring>
 #include <utility>
 
@@ -16,16 +13,6 @@ namespace {
 constexpr uint8_t kMidiIn = 1;   // [FW] a message's source: MIDI IN
 constexpr size_t kSampledWords = 4;       // XtBusSink::sampled's words a frame
 constexpr float kWordLevel = 0x1p-31f;  // an input word's level, ±1 at the int32's ends (XtHostInput::wordOf)
-constexpr int kLegacyHeld = 12;  // [FW] a LEGACY analysis band's word: its held envelope
-// [FW] a LEGACY band's stereo words: the second resonator's left and right last outputs (Vc2Legacy::stereo)
-constexpr int kLegacySecondLeft = 4, kLegacySecondRight = 5;
-
-// The largest of `n` samples' sizes
-float peakOf(const float* x, int n) {
-    float peak = 0.0f;
-    for (int i = 0; i < n; ++i) peak = std::max(peak, std::fabs(x[i]));
-    return peak;
-}
 constexpr size_t kRoomSlack = 4 * Vc2PartPlayer::kBlock;   // past a second, the blocks in flight as the room fills
 } // namespace
 
@@ -35,7 +22,10 @@ Vc2PartPlayer::Vc2PartPlayer(const Vc2LoadedWaves* waves, double hostRate, const
     prepare(hostRate);   // first: the start's blocks, if a wait in it takes any, count from the input's start
     Vc2Synth& s = *part_;
     s.start();
-    if (const Vc2System* given = system != nullptr ? system : vc2SystemDefaults()) s.giveSystem(*given);
+    if (const Vc2System* given = system != nullptr ? system : vc2SystemDefaults()) {
+        s.giveSystem(*given);
+        chords_.system(*given);   // v808
+    }
     if (waves_ != nullptr) s.giveWaves(*waves_);
     s.sink = this;
     s.runOnOs([this](Vc2PartEvent& e) { return next(e); });
@@ -55,6 +45,8 @@ void Vc2PartPlayer::prepare(double hostRate) {
 void Vc2PartPlayer::patchGiven(const uint8_t* store) {
     if (store != nullptr) std::memcpy(store_.data(), store, store_.size());
     part_->patchGiven(store != nullptr ? &store_ : nullptr);
+    chords_.patch(store != nullptr ? &store_ : nullptr);   // v808
+    chordsPlayed();
     part_->osTasks->clockSettings();   // v713: its Patch Tempo, which the XT's clock hears of by the patch's message
     if (part_->rows.heldNote != 0) part_->post(kVc2SynthNotesTask, kVc2SynthHeldNoteEvent);   // v800
 }
@@ -64,6 +56,9 @@ void Vc2PartPlayer::patchEdited(const uint8_t* store, const EditKinds& kinds) { 
     part_->givePatch(&store_);
     for (size_t k = 0; k < kinds.size(); ++k)
         if (kinds[k]) queue({ kVc2ParametersMessage, 0, 0, kMidiIn }, (uint32_t)(kVc2FirstEditKind + k));
+    if (!kinds[kVc2ArpeggioEdit]) return;   // v808
+    chords_.edited(store_);
+    chordsPlayed();
 }
 
 // v714: the first tempo told puts the part on the host's clocks, where Clock Source has them, the next clock the first
@@ -83,10 +78,23 @@ void Vc2PartPlayer::systemGiven(const Vc2System& system, bool systemB, bool assi
     part_->giveSystem(system);
     if (systemB) queue({ kVc2ParametersMessage, 0, 0, kMidiIn }, kVc2SystemRead);
     if (assigns) queue({ kVc2ParametersMessage, 0, 0, kMidiIn }, kVc2AssignsRead);
+    const bool switched = chords_.system(system);   // v808: the part reads the Switch with its routing
+    chordsPlayed();
+    if (switched) queue({ kVc2ParametersMessage, 0, 0, kMidiIn }, 0 | kVc2RoutingOn);
 }
 
+// v808: with the Multi Chord Memory's Switch on the notes and the Hold pedal are its own, and its notes the part's
 bool Vc2PartPlayer::message(uint8_t status, uint8_t data1, uint8_t data2) {
-    return queue({ status, data1, data2, kMidiIn }, 0);
+    if (!chords_.take(status, data1, data2)) return queue({ status, data1, data2, kMidiIn }, 0);
+    return chordsPlayed();
+}
+
+bool Vc2PartPlayer::chordsPlayed() {
+    bool room = true;
+    for (const XtArpEvent& e : chords_.played())
+        if (!queue({ e.status, e.d1, e.d2, Vc2PartChords::kSource }, 0)) room = false;
+    chords_.taken();
+    return room;
 }
 
 // A message in the queue, its word beside it (a parameters' message's kind); with the queue full, dropped and counted
@@ -140,6 +148,9 @@ bool Vc2PartPlayer::nextBlock(Vc2PartEvent& e) {
         e = Vc2PartEvent::ofRealTime(Vc2SynthClock::kClockByte);
         return true;
     }
+    chords_.clock(part_->clockObject.fed);   // v808: a chord's next notes, on the ticks given so far, before the block
+    chordsPlayed();
+    if (head_ != tail_) return next(e);
     host_.passed();
     const Vc2ClockObject& clock = part_->clockObject;
     six_.store(clock.external != 0 ? clock.six : 0, std::memory_order_relaxed);
@@ -212,56 +223,4 @@ void Vc2PartPlayer::mixed(const float* frames) {
         handed_ = {};   // v806: the chip is out of the way: nothing of its last is heard when it's back
     }
     viewed(at);
-}
-
-// v456: what the editor sees of the part after a block (Vc2PartView.h), each word relaxed
-void Vc2PartPlayer::viewed(const float* lr) {
-    if (view == nullptr) return;
-    Vc2Synth& s = *part_;
-    constexpr auto relaxed = std::memory_order_relaxed;
-    const float out = peakOf(lr, 2 * kBlock);
-    const float in = s.vocoder.stage.peak();   // the vocoder's input, its modulator's (v460)
-    view->micPeak.store(peakOf(s.mixer.b.mic, kBlock), relaxed);   // v460: the mic's own
-    view->voiced.store(s.vocoder.stage.voiced(), relaxed);
-    view->period.store(s.tracker.period(), relaxed);
-    view->lock.store(s.tracker.s.lock, relaxed);
-    view->autoNote.store(s.autoNote.w.note, relaxed);
-    view->sounding.store(s.voices.sounding(*s.voiceParts).count, relaxed);
-    view->outputPeak.store(out, relaxed);
-    const int64_t quiet = view->quietFrames.load(relaxed);
-    view->quietFrames.store(in >= Vc2PartView::kQuiet ? 0 : quiet + kBlock, relaxed);
-    view->carrierPeak.store(carrierPeak_, relaxed);   // v800
-    const int64_t still = view->carrierQuietFrames.load(relaxed);
-    view->carrierQuietFrames.store(carrierPeak_ >= Vc2PartView::kQuiet ? 0 : still + kBlock, relaxed);
-    viewedBands();
-    view->playing.store(true, relaxed);
-}
-
-// v459: the engine's bands (Vc2PartView.h), the part running the stereo driver (Vc2SynthBlock): LEGACY's mic envelope
-// its analysis's held one, its output the band's last sample, the second resonator's left or right state at the band's
-// gain (its stereo synthesis sums the bands as it goes and keeps no band's block); HIRESO's mic the analysis's
-// envelope, its output the band's carrier row at the left side's follower and gain; none with the vocoder off
-void Vc2PartPlayer::viewedBands() {
-    const Vc2Vocoder& v = part_->vocoder;
-    constexpr auto relaxed = std::memory_order_relaxed;
-    int bands = 0;
-    if (v.w.mode == Vc2Vocoder::kLegacy) {
-        bands = Vc2LegacyTables::kCarrierBands;
-        for (int b = 0; b < bands; ++b) {
-            const float* st = v.legacy.s.bands[b];
-            const float last = std::max(std::fabs(st[kLegacySecondLeft]), std::fabs(st[kLegacySecondRight]));
-            view->micBands[(size_t)b].store(v.legacy.analysis.s.bands[b][kLegacyHeld], relaxed);
-            view->outBands[(size_t)b].store(last * std::fabs(vc2LegacyTables().gains[b]), relaxed);
-        }
-    } else if (v.w.mode == Vc2Vocoder::kHireso) {
-        const Vc2Hireso& h = v.hireso;
-        bands = Vc2HiresoWords::kBands;
-        for (int b = 0; b < bands; ++b) {
-            const float gain = h.gains[0] != nullptr ? std::fabs(h.gains[0][b] * h.s.weight[b]) : 0.0f;
-            const float carrier = peakOf(h.s.rows[b], Vc2HiresoWords::kRowWords);
-            view->micBands[(size_t)b].store(h.analysis.envelope(b), relaxed);
-            view->outBands[(size_t)b].store(carrier * h.s.left.follower[b] * gain, relaxed);
-        }
-    }
-    view->bands.store(bands, relaxed);
 }

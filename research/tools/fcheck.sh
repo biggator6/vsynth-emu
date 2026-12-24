@@ -226,6 +226,11 @@ if [ -x "$X/xt_vc2patch" ] && [ -f "$ROM4" ]; then
   FILES=("$ROM4" "$DISK")
   part xt_vc2patch 'echo "== xt_vc2patch"; "$X/xt_vc2patch" "$ROM4" 40 2024 | grep -v "^  "'
 fi
+# The Multi Chord Memory against rom.4's own (v808): on rom.4 and the disk image's patches
+if [ -x "$X/xt_vc2chord" ] && [ -f "$ROM4" ]; then
+  FILES=("$ROM4" "$DISK")
+  part xt_vc2chord 'echo "== xt_vc2chord"; "$X/xt_vc2chord" "$ROM4" 200 2024 | grep -v "^  "'
+fi
 # rom.4's wave loaders against its own routines (v500): on rom.4 and the disk image's VC-2 index
 if [ -x "$X/xt_vc2waves" ] && [ -f "$ROM4" ]; then
   FILES=("$ROM4" "$DISK")

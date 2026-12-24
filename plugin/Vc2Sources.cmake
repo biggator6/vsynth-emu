@@ -202,4 +202,8 @@ target_sources(VSynthEmu PRIVATE
     Source/Vc2PatchSave.cpp   # a patch saved by rom.4's writer (v505; in the plugin from v802)
     Source/Vc2ControllerCopy.cpp   # its Patch Controller Copy (v804)
     Source/Vc2PartPlayer.cpp
+    Source/Vc2PartPlayerView.cpp
+    Source/Vc2PartChords.cpp
+    Source/Vc2ChordMemory.cpp
+    Source/Vc2ChordSettings.cpp
 )

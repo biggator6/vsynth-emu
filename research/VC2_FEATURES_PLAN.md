@@ -95,7 +95,7 @@ Grid Resolution on the clock; a hold switch; chords entered from the keyboard wi
 other ID. The switch is read by the part's reset. The page is pointed at from `0x894a3680` (*string*). What turns a key into its chord isn't found.
 
 **The work.** Two versions.
-1. **The player**: read and ported, on the part's clock, which follows the host's transport since v714. Check: seeded
+1. **Done in v808** (HARDWARE_FIRMWARE.md {#vc2-chord-memory}). **The player**: read and ported, on the part's clock, which follows the host's transport since v714. Check: seeded
    keys, holds and tempos against rom.4's notes and their times, 0 different.
 2. **The PLAY page's card**: Switch and Hold as host parameters, the grid, twelve chords, and entry from the keyboard.
 

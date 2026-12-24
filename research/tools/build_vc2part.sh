@@ -28,7 +28,7 @@
 # plugin's player (v455); from v345 rom.4's parameter tables and the patch store, which the part reads, with theirs;
 # v362 rom.4's own load of the waves (v503) and the disk image they're read from, which both sides are given; v363 the
 # .p02 reader (v450), for the factory patches
-NOT_SYN=" Vc2WavesInUse.cpp Vc2PartPlayer.cpp "
+NOT_SYN=" Vc2WavesInUse.cpp Vc2PartPlayer.cpp Vc2PartPlayerView.cpp Vc2PartChords.cpp Vc2ChordMemory.cpp Vc2ChordSettings.cpp Vc2ChordMemoryCheck.cpp Vc2ChordMemoryCases.cpp "
 SYNX=(XtFxValueText.cpp XtPatchStore.cpp XtSoloVoice.cpp "${FW[@]}")
 VSYN=()
 while read -r f; do

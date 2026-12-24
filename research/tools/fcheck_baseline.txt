@@ -996,6 +996,10 @@ COSM types: 740 puts by rom.4's front, the whole store after each, over 17 types
 controller copy: 1536 patches copied to, the whole store each, over 12 categories, 0 different
 mic settings: 13452 names' characters and values, over the image's file and 40 drawn, 0 different
 xt_vc2patch: 0 different
+== xt_vc2chord
+presets: 128 patches, 0 with their pattern's first cell empty
+chords: 200 cases, 406715 operations, 5665 messages, 8895550 values, 0 different
+xt_vc2chord: 0 different
 == xt_vc2waves
 the disk image's index: 58 waves, 43 maps, 192 samples
 index: 80 parses (the disk image's index, then 40 cases of drawn ones; 72 parsed, 2 not there, 6 not WLF0), 0 different

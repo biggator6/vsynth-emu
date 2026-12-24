@@ -64,7 +64,7 @@ vse_add_test(VSynthEmuOutputTest Tests/OutputTest.cpp Tests/TestAllocations.cpp 
 # part's view (v456) and the system's parameters (v457)
 vse_add_test(VSynthEmuVc2PlayTest Tests/Vc2PlayTest.cpp Tests/Vc2PlayRun.cpp Tests/Vc2PlayTime.cpp Tests/Vc2PlayView.cpp
              Tests/Vc2PlaySystem.cpp Tests/Vc2PlayFx.cpp Tests/Vc2PlayEdits.cpp Tests/Vc2PlayRender.cpp Tests/TestAllocations.cpp Tests/TestMain.cpp Tests/TestWave.cpp
-             Tests/Vc2PlayTypes.cpp Tests/Vc2PlayCarrier.cpp Tests/Vc2PlayBuses.cpp Tests/Vc2PlayMic.cpp
+             Tests/Vc2PlayTypes.cpp Tests/Vc2PlayCarrier.cpp Tests/Vc2PlayBuses.cpp Tests/Vc2PlayMic.cpp Tests/Vc2PlayChords.cpp
              Tests/Vc2PlayClock.cpp)   # the host's clock (v714), on a patch rom.4's writer makes
 # A project's own files (v600 on): a link to a preset wave followed to the wave it names; the PATCH Init (v473); the
 # factory banks (v659)

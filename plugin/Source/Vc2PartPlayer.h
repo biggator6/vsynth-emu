@@ -31,7 +31,9 @@
 //   in as rom.4's real-time byte, before the block it lands in, and reaches the clock object with Clock Source on MIDI.
 //   Until the host tells a tempo Clock Source reads INT, so the Patch Tempo stands.  A patch given tells the clock task,
 //   as the XT's message of it does.
+// - The Multi Chord Memory (v808, Vc2PartChords): in front of the messages; its notes go in as rom.4's own do.
 // Audio thread, but the constructor and prepare.
+#include "Vc2PartChords.h"
 #include "Vc2PartView.h"
 #include "Vc2PatchStore.h"
 #include "Vc2Synth.h"
@@ -164,5 +166,7 @@ private:
     int64_t inputBlocks_ = 0;   // the blocks given since the input's start (prepare); v493: × 32 past 2^31 in 13.5 h
     Counts counts_;
     XtHostClock host_;                // v714
+    Vc2PartChords chords_;            // v808
+    bool chordsPlayed();              // its messages into the queue; false when one was dropped
     std::atomic<int> six_ { 0 };      // v714: sixClocks
 };

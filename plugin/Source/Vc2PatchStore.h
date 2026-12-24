@@ -29,4 +29,5 @@ void vc2StorePut(std::vector<uint8_t>& store, int id, int value, int zone = 0, i
 // common's; the effects' and the arpeggio's are none of theirs.  None for an ID no patch holds.  Its check is
 // xt_vc2patch's (Vc2PatchEditCheck.cpp).
 constexpr int kVc2FirstEditKind = 6, kVc2EditKinds = 10;   // [FW]
+constexpr int kVc2ArpeggioEdit = 8;   // v808: the arpeggio's section among them, from the first
 std::optional<int> vc2EditKind(int id);
