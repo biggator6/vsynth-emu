@@ -4,10 +4,8 @@
 // for bit; heard, and nothing allocated; a silent carrier, or none, the part's output with word 4 at 0, as before v800;
 // the MIC IN card's level and NO CARRIER.  A keyboard patch plays the same whatever the sidechain has.  A host block
 // longer than the input holds, a mono sidechain, 48 kHz; the buses each mode has and the layouts taken.
-#include "TestAllocations.h"
 #include "TestPatches.h"
-#include "Vc2PlayDirect.h"
-#include "Vc2PlayRig.h"
+#include "Vc2PlayBuses.h"
 #include "../Source/PluginBuses.h"
 #include "../Source/UiVc2Mic.h"
 #include "../Source/Vc2PatchFile.h"
@@ -26,82 +24,7 @@ constexpr int kLongBlock = 8192;                  // past what the input takes a
 constexpr int kCarrierLine = 6;                   // the MIC IN card's Carrier level
 constexpr double kSilent = 1e-9, kClearly = 10.0;   // a power heard; one over another, 10 dB
 
-enum class Carrier { stereo, mono, silent, off };
-
-// The sidechain's sound: the rig's saw a fifth up, by reading it at three frames for two
-float carrierSaw(int frame, int side) { return vc2PlayInput(frame + frame / 2, side); }
-
-struct Played {
-    std::vector<float> out;   // L and R a frame
-    int64_t allocations = 0;
-    double power() const {
-        double sum = 0.0;
-        for (const float x : out) sum += (double)x * x;
-        return sum / (double)out.size();
-    }
-    bool finite() const {
-        return std::ranges::all_of(out, [](float x) { return std::isfinite(x); });
-    }
-};
-
-// `frames` of the saw on the mic and `c` on the sidechain through processBlock, `block` at a time,
-// `before(at, midi)` ahead of each block, for its MIDI (none without) and a patch loaded
-Played play(VSynthEmuProcessor& p, Carrier c, int frames, int block,
-            const std::function<void(int, juce::MidiBuffer&)>& before = {}) {
-    Played r;
-    const int sides = c == Carrier::off ? 0 : c == Carrier::mono ? 1 : 2;
-    const auto sidechain = [c](int frame, int s) { return c == Carrier::silent ? 0.0f : carrierSaw(frame, s); };
-    juce::AudioBuffer<float> buf(2 + sides, block);
-    r.out.reserve((size_t)(2 * frames));
-    for (int at = 0; at < frames; at += block) {
-        for (int i = 0; i < block; ++i) {
-            for (int s = 0; s < 2; ++s) buf.setSample(s, i, vc2PlayInput(at + i, s));
-            for (int s = 0; s < sides; ++s) buf.setSample(2 + s, i, sidechain(at + i, s));
-        }
-        juce::MidiBuffer midi;
-        if (before) before(at, midi);
-        Allocations::counting() = true;
-        p.processBlock(buf, midi);
-        Allocations::counting() = false;
-        for (int i = 0; i < block; ++i)
-            for (int s = 0; s < 2; ++s) r.out.push_back(buf.getSample(s, i));
-    }
-    r.allocations = Allocations::made().exchange(0);
-    return r;
-}
-
-// The same frames through the part driven directly, `c`'s carrier in word 4 or none; or `then`'s
-struct Then {
-    std::vector<Vc2PlayDirect::Message> messages;   // its MIDI
-    const std::vector<uint8_t>* next = nullptr;     // the patch given in the first's place, at frame `from`
-    int from = 0;
-    long ahead = 0;                                 // answered: the blocks made in waits
-};
-std::vector<float> directly(const std::vector<uint8_t>& store, Carrier c, int frames, int block,
-                            Then* then = nullptr) {
-    Vc2PlayDirect direct(&store);
-    std::vector<float> l((size_t)block), r(l), cl(l), cr(l), outL(l), outR(l), out;
-    const std::vector<Vc2PlayDirect::Message> none;
-    const juce::ScopedNoDenormals flushed;
-    for (int at = 0; at < frames; at += block) {
-        for (int i = 0; i < block; ++i) {
-            l[(size_t)i] = vc2PlayInput(at + i, 0);
-            r[(size_t)i] = vc2PlayInput(at + i, 1);
-            cl[(size_t)i] = carrierSaw(at + i, 0);
-            cr[(size_t)i] = carrierSaw(at + i, c == Carrier::mono ? 0 : 1);
-        }
-        if (then != nullptr && at == then->from) direct.give(*then->next);
-        const bool sound = c == Carrier::stereo || c == Carrier::mono;
-        direct.host(l.data(), r.data(), block, then != nullptr ? then->messages : none, outL.data(), outR.data(),
-                    sound ? Vc2PartPlayer::Sides { cl.data(), cr.data() } : Vc2PartPlayer::Sides {});
-        for (int i = 0; i < block; ++i) {
-            out.push_back(std::isfinite(outL[(size_t)i]) ? outL[(size_t)i] : 0.0f);
-            out.push_back(std::isfinite(outR[(size_t)i]) ? outR[(size_t)i] : 0.0f);
-        }
-    }
-    if (then != nullptr) then->ahead = direct.ahead;
-    return out;
-}
+using namespace Vc2Buses;
 
 // The left side's power at `hertz`, by one bin of a Fourier sum
 double powerAt(const Played& played, double hertz, double rate) {
@@ -113,12 +36,6 @@ double powerAt(const Played& played, double hertz, double rate) {
         im += (double)played.out[2 * i] * std::sin(turn);
     }
     return (re * re + im * im) / ((double)frames * (double)frames);
-}
-
-long differ(const std::vector<float>& a, const std::vector<float>& b) {
-    long n = a.size() == b.size() ? 0 : 1;
-    for (size_t i = 0; i < std::min(a.size(), b.size()); ++i) n += a[i] != b[i] ? 1 : 0;
-    return n;
 }
 
 // A processor with the patch at `file`, its sidechain as `c` has it
@@ -191,26 +108,28 @@ struct Loaded {
     juce::File file;
     std::vector<uint8_t> store;
 };
-void afterStolenVoices(TestChecks& check, const Loaded& keys, const Loaded& processor) {
+void afterStolenVoices(TestChecks& check, const Loaded& keys, const Loaded& processor, const std::string* fxRom) {
     constexpr int kFrom = 40 * kVc2PlayBlock, kNotes = 40, kFirst = 700, kApart = 97, kLowest = 48;
     constexpr uint8_t kNoteOn = 0x90, kVelocity = 100;
     Then then { {}, &processor.store, kFrom };
     for (int i = 0; i < kNotes; ++i)
         then.messages.push_back({ kFirst + kApart * i, kNoteOn, (uint8_t)(kLowest + i), kVelocity });
+    then.fxRom = fxRom;
     const auto want = directly(keys.store, Carrier::stereo, kFrames, kVc2PlayBlock, &then);
     check(then.ahead > 0, "stolen voices should have blocks run ahead");
-    auto p = with(check, keys.file, Carrier::stereo);
+    auto p = fxRom != nullptr ? vc2ProcessorWithEffects(check, keys.file, kRate)
+                              : with(check, keys.file, Carrier::stereo);
     const Played got = play(*p, Carrier::stereo, kFrames, kVc2PlayBlock, [&](int at, juce::MidiBuffer& midi) {
         for (const auto& m : then.messages)
             if (m.frame >= at && m.frame < at + kVc2PlayBlock)
                 midi.addEvent(juce::MidiMessage(m.status, m.data1, m.data2), m.frame - at);
-        if (at != kFrom) return;
-        check(p->loadVc2Patch(processor.file), "the Processor patch should load over the Keyboard one");
-        p->vc2Play().tick();
+        if (at == kFrom)
+            check(p->loadVc2Patch(processor.file), "the Processor patch should load over the Keyboard one");
+        if (at == kFrom || fxRom != nullptr) p->vc2Play().tick();   // the effects' driver, ticked before each block
     });
     const long unlike = differ(got.out, want);
-    std::printf("vc2play carrier: loaded after stolen voices, %ld blocks ahead, %ld samples differ\n", then.ahead,
-                unlike);
+    std::printf("vc2play carrier: loaded after stolen voices%s, %ld blocks ahead, %ld samples differ\n",
+                fxRom != nullptr ? " with the effects" : "", then.ahead, unlike);
     check(unlike == 0, "after blocks that ran ahead the carrier isn't at its own place");
 }
 
@@ -244,6 +163,7 @@ void vc2PlayCarrierChecks(TestChecks& check, const std::vector<DiskPatch>& patch
         writeTestFile(file, patch.bytes);
         if (processor) {
             processorPatch(check, file, read.store, category == kProcessorOne);
+            if (category == kProcessorOne) vc2PlayMicChecks(check, file, read.store);   // v806
             processors = { file, read.store };
             continue;
         }
@@ -257,5 +177,8 @@ void vc2PlayCarrierChecks(TestChecks& check, const std::vector<DiskPatch>& patch
     }
     std::printf("vc2play carrier: %d patches of Processor Type 1, %d of Type 2\n", types[0], types[1]);
     check(types[0] > 0 && types[1] > 0 && keyboard, "the disk image should hold a patch of each Processor Type");
-    if (keyboard && types[0] + types[1] > 0) afterStolenVoices(check, keys, processors);
+    if (!keyboard || types[0] + types[1] == 0) return;
+    const std::string rom4 = xtSynthVc2RomPath();
+    afterStolenVoices(check, keys, processors, nullptr);
+    afterStolenVoices(check, keys, processors, &rom4);   // v806: what the chip gave back is heard once
 }

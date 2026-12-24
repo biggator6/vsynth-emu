@@ -24,7 +24,11 @@ void vc2FxGive(XtFxControl& c, const std::vector<uint8_t>& store, const Vc2Syste
     }
 }
 
-Vc2Fx::Vc2Fx(const std::string& rom4) : unit_(rom4.c_str(), vc2Fx()), defaults_(vc2DefaultStore()) {}
+// v806: the mic as it comes, so that the part hears it: no word of it reaches the slot the part takes it from before
+// rom.4's mic set-up has run
+Vc2Fx::Vc2Fx(const std::string& rom4) : unit_(rom4.c_str(), vc2Fx()), defaults_(vc2DefaultStore()) {
+    unit_.control().mic(vc2MicAsked(vc2MicFlat()));
+}
 
 void Vc2Fx::clockSource(int six) { unit_.control().set(Vc2SynthClock::kClockSource, six > 0 ? 1 : 0); }
 

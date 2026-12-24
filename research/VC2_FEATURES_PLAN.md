@@ -77,7 +77,7 @@ pointed at from `0x89469ee8` (*string*). What sets the chip for them is `0x8935a
 
 **The work.** Three versions.
 1. **Done in v805** (HARDWARE_FIRMWARE.md {#vc2-mic-driver}). **The driver's part**: read what rom.4 sends the chip for each type; check it against rom.4 as the other effects are.
-2. **The mic through the chip.** Today the mic reaches the part without it, by the stand-in rule. This changes the mic's path,
+2. **Done in v806** (HARDWARE_FIRMWARE.md {#vc2-mic-path}). **The mic through the chip.** Before it the mic reaches the part without it, by the stand-in rule. This changes the mic's path,
    so with the EQ flat and the type OFF it must be the same words as before (v805 measured it: the same level, not the
    same words, as the chip computes the EQ whatever its gains). With Effects off, the mic goes round it as now.
 3. **The card**: the eight settings, their names, the type's own parameters; kept in the session, read from and written to a

@@ -49,3 +49,5 @@ long vc2PatchTypes(Vc2Fw& fw, const std::vector<Vc2PatchOnDisk>& files, int case
 long vc2PatchCosmTypes(Vc2Fw& fw, const std::vector<Vc2PatchOnDisk>& files, int seed);
 // The Patch Controller Copy's (v804, Vc2ControllerCopyCheck.cpp): from a source of each category to every file's patch
 long vc2PatchControllerCopies(const std::vector<Vc2PatchOnDisk>& files, int seed);
+// The mic settings' (v807, Vc2MicStoreCheck.cpp), on the disk image's file of them
+long vc2PatchMics(Vc2Fw& fw, const std::vector<uint8_t>& file, int cases, int seed);

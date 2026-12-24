@@ -10,10 +10,12 @@
 #include <algorithm>
 #include <cmath>
 #include <cstring>
+#include <utility>
 
 namespace {
 constexpr uint8_t kMidiIn = 1;   // [FW] a message's source: MIDI IN
-constexpr float kWordLevel = 0x1p-31f;   // an input word's level, ±1 at the int32's ends (XtHostInput::wordOf)
+constexpr size_t kSampledWords = 4;       // XtBusSink::sampled's words a frame
+constexpr float kWordLevel = 0x1p-31f;  // an input word's level, ±1 at the int32's ends (XtHostInput::wordOf)
 constexpr int kLegacyHeld = 12;  // [FW] a LEGACY analysis band's word: its held envelope
 // [FW] a LEGACY band's stereo words: the second resonator's left and right last outputs (Vc2Legacy::stereo)
 constexpr int kLegacySecondLeft = 4, kLegacySecondRight = 5;
@@ -149,27 +151,46 @@ bool Vc2PartPlayer::nextBlock(Vc2PartEvent& e) {
 }
 
 // The input of the input's `n`th block since its start: its 32 frames at their own place, what's held before them passed
-// over (the frames of blocks that ran ahead on none), zeros past what the host has given
+// over (the frames of blocks that ran ahead on none), zeros past what the host has given.  v806: with the effects on,
+// what the chip handed back with the last block it played, the mic through its pre-effect, and this block's own kept for
+// the chip to take with it
 const int32_t* Vc2PartPlayer::inputOf(int64_t n) {
     const int32_t behind = (int32_t)((uint32_t)(kBlock * n) - in_.taken());
     if (behind > 0) counts_.inputDropped += in_.drop(behind);
     if (behind > 0) carrier_.drop(behind);
     const int32_t* lr = in_.block();
     const int32_t* carrier = carrier_.block();
-    std::array<int32_t, kBlock * kWords>& frames = inputs_[std::min(inputDepth_, kInputs - 1)];
+    const size_t place = std::min(inputDepth_, kInputs - 1);
+    Frames& frames = inputs_[place];
     if (inputDepth_ < kInputs) ++inputDepth_;
-    frames.fill(0);
     int64_t peak = 0;
-    for (int i = 0; i < kBlock; ++i) {
+    for (size_t i = 0; i < kBlock; ++i) {
         const int32_t w = vc2InputWord(lr[2 * i], lr[2 * i + 1]);
-        frames[(size_t)(kWords * i + kMicWord)] = w;
-        frames[(size_t)(kWords * i + kTrackerWord)] = w;
         const int32_t c = vc2InputWord(carrier[2 * i], carrier[2 * i + 1]);   // v800
-        frames[(size_t)(kWords * i + kCarrierWord)] = c;
+        sides_[place][2 * i] = c;
+        sides_[place][2 * i + 1] = w;
+        frames[i] = {};
+        frames[i][kMicWord] = w;
+        frames[i][kTrackerWord] = w;
+        frames[i][kCarrierWord] = c;
         peak = std::max(peak, std::abs((int64_t)c));
     }
+    if (fx != nullptr) frames = std::exchange(handed_, {});   // v806
     carrierPeak_ = (float)peak * kWordLevel;
-    return frames.data();
+    return frames.front().data();
+}
+
+// v806: a block through the effects, its own input beside it, so that the two never part, and what the chip hands back
+// for it kept for the next block given
+void Vc2PartPlayer::throughEffects(const float* frames, float* lr) {
+    fx->pushInput(sides_[std::min(inputDepth_, kInputs - 1)].data(), kBlock);
+    fx->process(frames, lr, kBlock);
+    const int32_t *first = fx->sampled(), *raw = fx->returned();
+    for (size_t i = 0; i < kBlock; ++i) {
+        handed_[i][kMicWord] = first != nullptr ? first[kSampledWords * i + kMicWord] : 0;
+        handed_[i][kCarrierWord] = raw != nullptr ? raw[2 * i] : 0;
+        handed_[i][kTrackerWord] = raw != nullptr ? raw[2 * i + 1] : 0;
+    }
 }
 
 // A block's frames, as the part mixed them: MAIN and MULTI out, at the unit's level
@@ -180,13 +201,16 @@ void Vc2PartPlayer::mixed(const float* frames) {
         ++counts_.lost;
         return;
     }
-    if (fx != nullptr) fx->process(frames, at, kBlock);   // v458: through rom.4's effects
-    else
+    if (fx != nullptr) {
+        throughEffects(frames, at);   // v458: through rom.4's effects
+    } else {
         for (int i = 0; i < kBlock; ++i) {
             const float* f = frames + kWords * i;
             at[2 * i] = (f[kMainL] + f[kMultiL]) * kLevel;
             at[2 * i + 1] = (f[kMainR] + f[kMultiR]) * kLevel;
         }
+        handed_ = {};   // v806: the chip is out of the way: nothing of its last is heard when it's back
+    }
     viewed(at);
 }
 

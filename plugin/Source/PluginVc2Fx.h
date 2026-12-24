@@ -10,6 +10,7 @@
 // - PluginVc2Fx: its threads.  The unit made on the control thread the first time the Effects switch is on in the VC-2
 //   mode and started there, then handed to the audio thread; the audio thread's control changes reach the control
 //   thread through a ring.
+#include "Vc2MicStore.h"
 #include "Vc2SystemStore.h"
 #include "XtFxControl.h"
 #include <array>

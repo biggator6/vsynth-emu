@@ -309,6 +309,8 @@ runners (`mutate_panel.py` by name, `mutate_files.py`, `mutate_fx.py`, `mutate_a
   names, `editor-fx-names` and `editor-fxlist-columns`.
 - If the VC-2's mic setting on its way to the chip changed (`XtFxMic.*`, `Vc2MicSetting.h`; v805): `mutate_fx.py --vc2` with the
   `mic-` names.
+- If the mic's way through the chip (`Vc2PartPlayer::throughEffects`, `XtFxUnit::sampled`) changed (v806): VSynthEmuVc2PlayTest
+  and the `vc2play-chip-*` plants. If the mic settings' file (`Vc2MicStore.*`) changed: xt_vc2patch and the `mics-*` plants.
 - If the VC-2's Compare, Delete or controller copy (`PluginVc2Manage.*`, `UiVc2Manage.*`, `Vc2ControllerCopy.*`) changed
   (v804): xt_vc2patch, VSynthEmuArpPluginTest and VSynthEmuEditorTest, and the `ctlcopy-*`, `vc2man-*` and
   `editor-vc2-compare-*` plants.

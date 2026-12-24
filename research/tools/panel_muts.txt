@@ -1201,3 +1201,13 @@ editor-vc2-compare-saved|if (box == nullptr) return false;\n                    
 editor-vc2-compare-kept|compare_.on() && !compare_.plays(processor_)|false|plugin/Source/UiPatchBox.cpp|layout
 editor-vc2-compare-unsaid|compare_.on() ? juce::String("comparing|false ? juce::String("comparing|plugin/Source/UiPatchBox.cpp|layout
 editor-vc2-manage-none|      vc2ManageRows },|      nullptr },|plugin/Source/UiPatchBox.cpp|layout
+# v806: the mic and the carrier through rom.4's chip with the Effects on (Vc2PlayMic.cpp, Vc2PlayFx.cpp)
+vc2play-chip-no-input|    fx->pushInput(sides_[std::min(inputDepth_, kInputs - 1)].data(), kBlock);|    ;|plugin/Source/Vc2PartPlayer.cpp|vc2play
+vc2play-chip-round|    if (fx != nullptr) frames = std::exchange(handed_, {});|    ;|plugin/Source/Vc2PartPlayer.cpp|vc2play
+vc2play-chip-sides-swapped|        sides_[place][2 * i] = c;\n        sides_[place][2 * i + 1] = w;|        sides_[place][2 * i] = w;\n        sides_[place][2 * i + 1] = c;|plugin/Source/Vc2PartPlayer.cpp|vc2play
+vc2play-chip-mic-raw|first != nullptr ? first[kSampledWords * i + kMicWord] : 0;|raw != nullptr ? raw[2 * i + 1] : 0;|plugin/Source/Vc2PartPlayer.cpp|vc2play
+vc2play-chip-no-carrier|raw != nullptr ? raw[2 * i] : 0;|0;|plugin/Source/Vc2PartPlayer.cpp|vc2play
+vc2play-chip-no-tracker|raw != nullptr ? raw[2 * i + 1] : 0;|0;|plugin/Source/Vc2PartPlayer.cpp|vc2play
+vc2play-chip-stale|        handed_ = {};|        ;|plugin/Source/Vc2PartPlayer.cpp|vc2play
+vc2play-chip-mic-unasked|    unit_.control().mic(vc2MicAsked(vc2MicFlat()));|    ;|plugin/Source/PluginVc2Fx.cpp|vc2play
+vc2play-chip-first-words|sampled_[kFirstWords * (unsigned)i + k] = word(kFirstBack + 2 * k);|sampled_[kFirstWords * (unsigned)i + k] = word(kFirstBack + 2 * k + 4);|plugin/Source/XtFxInput.cpp|vc2play

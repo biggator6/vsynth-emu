@@ -184,6 +184,7 @@ public:
     void pushInput(const int32_t* lr, int frames) override;
     // What the chip handed back for the EXT IN OSCs in the last process() (XtBus.h): words 4 and 5 of each frame
     const int32_t* returned() const override { return back_; }
+    const int32_t* sampled() const override { return sampled_; }   // and words 0 to 3 (v806)
     // Audio thread: int32 L then R a frame for MAIN L and R, added as process() truncates the frame (XtBus.h; v696)
     void pushMain(const int32_t* lr, int frames) override;
 
@@ -205,7 +206,7 @@ private:
     bool feedsUsb_;                           // and whether its USB pair hears the input
     bool dirInOut_;                           // and whether its DIR pair joins the output (v805)
     XtExtInput in_;
-    int32_t back_[64] = {};
+    int32_t back_[64] = {}, sampled_[128] = {};
     int32_t main_[64] = {};                   // what pushMain gave for MAIN L and R, the frames it gave (v696)
     int mainFrames_ = 0;
 };

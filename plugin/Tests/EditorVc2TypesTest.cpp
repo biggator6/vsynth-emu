@@ -3,6 +3,7 @@
 // value's text not cut short and no row over another or past the list; a type of none said so; a row moved, its ID moved
 // in the patch, and a row following a move from elsewhere; the Type boxes' and the host's text rom.4's names.
 #include "EditorTest.h"
+#include "FxListRows.h"
 #include "TestControls.h"
 #include "TestSnapshot.h"
 #include "../Source/PluginVc2Params.h"
@@ -15,21 +16,6 @@
 
 namespace {
 
-// The list's rows as they show: the names, and the sliders beside them
-struct Shown {
-    std::vector<juce::Label*> names;
-    std::vector<juce::Slider*> values;
-};
-Shown shownIn(FxParamList& list) {
-    Shown s;
-    for (juce::Component* c : list.getViewedComponent()->getChildren()) {
-        if (!c->isVisible()) continue;
-        if (auto* l = dynamic_cast<juce::Label*>(c)) s.names.push_back(l);
-        if (auto* v = dynamic_cast<juce::Slider*>(c)) s.values.push_back(v);
-    }
-    return s;
-}
-
 std::vector<int> settable(const Vc2FxType& t) {
     std::vector<int> ids;
     for (int id = t.first; id < t.first + t.count; ++id)
@@ -39,24 +25,12 @@ std::vector<int> settable(const Vc2FxType& t) {
 
 // A type's rows, by its table
 void rowsAre(Vc2TypeCard& card, const Vc2FxType& type, TestChecks& check, const std::string& at) {
-    const Shown s = shownIn(card.list());
-    const std::vector<int> ids = settable(type);
-    check(s.names.size() == ids.size() && s.values.size() == ids.size(),
-          at + "shows " + std::to_string(s.values.size()) + " rows for " + std::to_string(ids.size()) + " IDs");
-    if (s.names.size() != ids.size() || s.values.size() != ids.size()) return;
-    const auto place = card.list().getViewedComponent()->getLocalBounds();
-    for (size_t i = 0; i < ids.size(); ++i) {
-        const std::string row = at + vc2ParamName(ids[i]) + ": ";
-        const XtTypedDesc* d = vc2TypedDesc(ids[i]);
-        const juce::Slider& v = *s.values[i];
-        check(s.names[i]->getText().toStdString() == vc2ParamName(ids[i]), row + "the row's name isn't rom.4's");
-        check(v.getMinimum() == d->min && v.getMaximum() == d->max, row + "the range isn't rom.4's");
-        check(place.contains(s.names[i]->getBounds()) && place.contains(v.getBounds()), row + "past the list");
-        check(!LayoutCheck::textCut(s.names[i]), row + "the name is cut short");
-        check(!LayoutCheck::textCut(s.values[i]), row + "the value is cut short");
-        for (size_t j = i + 1; j < ids.size(); ++j)
-            check(!v.getBounds().intersects(s.values[j]->getBounds()), row + "over another row");
+    std::vector<XtFxParam> want;
+    for (const int id : settable(type)) {
+        const XtTypedDesc* d = vc2TypedDesc(id);
+        want.push_back({ id, vc2ParamName(id), d->min, d->max, d->def });
     }
+    fxRowsAre(card.list(), want, check, at);
 }
 
 // A block's type chosen: the card, the box's text and the host's
@@ -93,7 +67,7 @@ void scalesRead(TestChecks& check) {
 
 // The first row moved, `id` its ID: the patch's, and the row following a move from elsewhere
 void rowMoves(Vc2TypeCard& card, VSynthEmuProcessor& p, TestChecks& check, int id) {
-    juce::Slider* row = shownIn(card.list()).values.front();
+    juce::Slider* row = fxRowsIn(card.list()).values.front();
     const double to = row->getValue() == row->getMaximum() ? row->getMinimum() : row->getMaximum();
     row->setValue(to, juce::sendNotificationSync);
     check(p.vc2Play().fxParam(id, (int)to - 1) == (int)to, "a row moved should move its ID in the patch");

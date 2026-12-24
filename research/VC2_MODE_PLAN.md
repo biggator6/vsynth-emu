@@ -1437,7 +1437,8 @@ version against rom.4's routines with what it calls hooked:
      v457: they do, so Clock Source MIDI is the host's to set; with it the part's clock is fed nothing until the port
      above and the host's transport standing in. v711: the V-Synth's Clock Source is on HOST by default (the user's
      word, 2026-12-20); the VC-2's stays INT until this is done.
-   - [gap] The part's input frames (v455). The plugin fills each block's input frames from the host's input by one rule
+   - [closed in v805 and v806, HARDWARE_FIRMWARE.md {#vc2-mic-path}: the mic is slot 0x92, the raw sides 0x98 and 0x9a;
+     not held to a recording] The part's input frames (v455). The plugin fills each block's input frames from the host's input by one rule
      in one place (Vc2PartPlayer.h: `vc2InputWord`, `kMicWord`, `kTrackerWord`): the mean of L and R into word 1 (+4,
      the mic, kind 6's ring) and word 5 (+0x14, the tracker), the rest 0; silence gives exactly 0 there. A stand-in, the
      coordinator's call (2026-11-25; the user can overturn it): unsourced, as which slot the mic comes back on and which
@@ -1539,7 +1540,7 @@ that answer it (`vc2takes.py`, `vc2vsynth.py`; every take's settings in the pane
    Run 1's `main`, `direct_64`, `direct_16`, `master_100`, `gain_plus6`, and the input's 1 kHz steps, which say where the input
    clips. Holds the plugin's input scale into the mic word and the part mixer's Direct Sound law to the XT, in dB against the
    input (in volts too, if the interface's output level is known: question d-4).
-2. **Which slot the mic comes back on.** Asked at step 4.4.3 above ("which slot the mic comes back on wants a capture, and
+2. **Which slot the mic comes back on.** Answered in v805 without a capture: 0x92 (HARDWARE_FIRMWARE.md {#vc2-mic-driver}). As it stood: Asked at step 4.4.3 above ("which slot the mic comes back on wants a capture, and
    `returned()` hands the part nothing yet") and HARDWARE_FIRMWARE.md, "rom.4's outside input" (by v204's mapping the part
    mixer's word 1 is slot 0x92, which no input reaches). Run 1's direct sound against the input's left-only and right-only clicks;
    the EXT IN tone at each External In Type (`extin_*`); and V-Synth mode's EXT IN OSC at each External In Type (`vc2_vsynth`),

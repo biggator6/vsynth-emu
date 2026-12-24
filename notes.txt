@@ -762,6 +762,13 @@ xt_cosm's check out of XtCosm.cpp v675 (2026-12-07, on claude/v665-cleanup; the 
   (1196 planted, 0 missed, 0 errors) and vc2-mode fast-forwarded to v674 (09a5f34), the tree verify.sh passed at
   v674. The kit's hooks patched on the way, on the user's word: KWB-169 (lesson-checks, a moved line hit twice) and
   KWB-170 (code-shape, template-law, once-only: moved code cut into parts stands), workflow-bugs.md.
+The VC-2's mic through the effect chip v806
+  With the Effects on, the mic and the sidechain go through rom.4's chip on their way to the vocoder, as on the XT, and
+  the mic past its EQ and pre-effect, flat and OFF until v807.  The mic comes 3.8 ms later than with the Effects off,
+  most of it the pre-effect's look-ahead.  With the Effects off nothing changes.  HARDWARE_FIRMWARE.md {#vc2-mic-path}.
+  With it the eight mic settings' file is read and written as rom.4 has it ({#vc2-mic-settings}), for v807's card.
+  Not held to an XT.  Not pushed.
+
 The VC-2's mic settings, the driver's part v805
   What rom.4 sends the effect chip for a mic setting: Pre Gain, the three-band EQ, and nothing, a compressor, a limiter
   or a noise suppressor.  Found with it: which side of the input is the mic, and that the chip's DIRECT OUT carries the

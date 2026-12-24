@@ -15,7 +15,11 @@
 //   each frame's words 1 (the mic, kind 6's ring) and 5 (the tracker) the mean of its L and R (vc2InputWord), the rest 0.
 //   v800: and word 4 (kind 7's, a Processor patch's carrier) the same of the carrier's input, a bus of its own (d-39),
 //   brought to 44.1 kHz and placed as the mic is, so the two keep step; with nothing on it, 0 as before.
-//   Which slots the two are on an XT waits on a capture (VC2_MODE_PLAN.md, step 5's items 2 and 4).
+//   v806 (HARDWARE_FIRMWARE.md {#vc2-mic-path}): that is with the Effects off.  With them on the input goes into rom.4's
+//   chip, the carrier its left and the mic its right, and a block's words are what the chip handed back with the block
+//   before: word 1 the mic past its Pre Gain, EQ and pre-effect, words 4 and 5 the two sides as they came.  So the
+//   carrier and the tracker's mic are a block and a frame later than with them off, the mic a block and 137 frames, its
+//   pre-effect's look-ahead: 3.8 ms.
 // - The bus out: MAIN and MULTI as rom.4's unit sums them, a word at the XT's full scale heard at 2^-30 of it (the unit's
 //   +6 dB on rom.4: HARDWARE_FIRMWARE.md, "rom.4's frame through the unit"), DIR and the sends nowhere.
 // - A wait inside a pass (the notes' task's on a fade) takes the blocks after the one asked for, running ahead of the
@@ -45,9 +49,9 @@
 struct Vc2LoadedWaves;
 
 // A word of the part's input frames from a host frame's two sides as XtHostInput gives them: their mean, into words
-// kMicWord and kTrackerWord (below), the rest 0, silence exactly 0.  UNSOURCED: a stand-in, the coordinator's call
-// (2026-11-25), until step 5's captures say which slot the mic comes back on and which inputs the frame's +4 and +0x14
-// are (VC2_MODE_PLAN.md, step 5's items 2 and 4; step 4.5's [gap] "The part's input frames"): this rule, here alone
+// kMicWord and kTrackerWord (below), the rest 0, silence exactly 0.  The mean is the plugin's own (2026-11-25), as its mic
+// is a stereo input and the XT's one jack: this rule, here alone.  Which words the mic and the raw sides are is the
+// chip's (v805: slot 0x92 is word 1's), and not held to a recording of an XT's
 inline int32_t vc2InputWord(int32_t l, int32_t r) { return (int32_t)(((int64_t)l + (int64_t)r) / 2); }
 
 // [FW] a parameters' message (its class, 0x40) and its word: a kind 0…13 and a second byte (Vc2MidiDispatch.cpp)
@@ -63,7 +67,7 @@ inline constexpr uint32_t kVc2FrontStart[] = { kVc2Calibration, kVc2SystemRead, 
 class Vc2PartPlayer final : private Vc2BlockSink {
 public:
     static constexpr int kBlock = 32, kWords = 8;
-    static constexpr int kMicWord = 1, kTrackerWord = 5;              // [FW] the part mixer's +4 and +0x14; UNSOURCED inputs
+    static constexpr int kMicWord = 1, kTrackerWord = 5;              // [FW] the part mixer's +4 and +0x14
     static constexpr int kCarrierWord = 4;                            // [FW] v800: kind 7's, INPUT L by v204's mapping
     static constexpr int kMainL = 0, kMainR = 1, kMultiL = 4, kMultiR = 5;   // [FW] the bus frame's words
     static constexpr float kLevel = 0x1p-30f;                         // a word's level out, the unit's on rom.4
@@ -148,7 +152,13 @@ private:
     std::array<uint32_t, kMessages> words_ {};   // each message's word: a parameters' message's kind, else 0
     bool queue(const Vc2MidiMessage& m, uint32_t word);
     size_t head_ = 0, tail_ = 0;
-    std::array<std::array<int32_t, kBlock * kWords>, kInputs> inputs_ {};
+    using Frames = std::array<std::array<int32_t, kWords>, kBlock>;
+    std::array<Frames, kInputs> inputs_ {};
+    // v806: the same blocks' input for the chip's two sides, L the carrier and R the mic, and the frames it handed back
+    // with the last block it played: each heard once, zeros while the chip is out
+    std::array<std::array<int32_t, 2 * kBlock>, kInputs> sides_ {};
+    Frames handed_ {};
+    void throughEffects(const float* frames, float* lr);
     size_t inputDepth_ = 0;   // the blocks given and not yet mixed
     bool wanted_ = false;    // the block the read asked for not yet given
     int64_t inputBlocks_ = 0;   // the blocks given since the input's start (prepare); v493: × 32 past 2^31 in 13.5 h

@@ -8,6 +8,7 @@
 // it.  XT_VC2PATCH_MAIN only.
 #ifdef XT_VC2PATCH_MAIN
 #include "Vc2FxTypes.h"
+#include "Vc2MicStore.h"
 #include "Vc2PatchCheck.h"
 #include "Vc2Params.h"
 #include "Vc2PatchFile.h"
@@ -183,13 +184,13 @@ void typedReads(Vc2Fw& fw, const std::vector<FoundTyped>& blocks, const std::vec
     }
 }
 
-// The disk image beside rom.4: Internal.vc2's patches
-std::vector<Vc2PatchOnDisk> patchesOnDisk(const std::string& rom) {
+// The disk image beside rom.4: a folder's files
+std::vector<Vc2PatchOnDisk> filesOnDisk(const std::string& rom, const char* folder) {
     const auto slash = rom.find_last_of('/');
     XtDiskImage disk;
     if (!disk.open((slash == std::string::npos ? std::string() : rom.substr(0, slash + 1)) + kDiskImage)) return {};
     std::vector<Vc2PatchOnDisk> out;
-    for (const XtDiskImage::Entry& e : disk.list("Internal.vc2/Patch"))
+    for (const XtDiskImage::Entry& e : disk.list(folder))
         if (!e.isDir) out.push_back({ e.name, disk.read(e) });
     return out;
 }
@@ -209,7 +210,7 @@ int main(int argc, char** argv) {
     constexpr auto kLoad = vc2LoadAll<vc2LoadParams, vc2LoadPatchFiles, vc2LoadFxTypes>;
     const auto run = vc2Start(argc, argv, fw, "xt_vc2patch", kLoad);
     if (!run) return 2;
-    const std::vector<Vc2PatchOnDisk> files = patchesOnDisk(argv[1]);
+    const std::vector<Vc2PatchOnDisk> files = filesOnDisk(argv[1], "Internal.vc2/Patch");
     const std::vector<Found> found = findSections();
     const std::vector<FoundTyped> typed = findTyped(fw, found);
     if (files.empty() || typed.empty()) {
@@ -244,6 +245,8 @@ int main(int argc, char** argv) {
     different += vc2PatchTypes(fw, files, run->cases, run->seed);   // v801
     different += vc2PatchCosmTypes(fw, files, run->seed);           // v802
     different += vc2PatchControllerCopies(files, run->seed);        // v804
+    for (const Vc2PatchOnDisk& f : filesOnDisk(argv[1], "Internal.vc2"))   // v807
+        if (f.name == kVc2MicFile) different += vc2PatchMics(fw, f.bytes, run->cases, run->seed);
     std::printf("xt_vc2patch: %ld different\n", different);
     return different ? 1 : 0;
 }

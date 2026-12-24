@@ -95,3 +95,14 @@ ctlcopy-state|kLoaded = 0; |kLoaded = 2; |vc2ctlcopy
 ctlcopy-range-short|id == kTo ? (uint32_t)patches : 1u|id == kTo ? (uint32_t)patches - 1u : 1u|vc2ctlcopy
 ctlcopy-from-second|(uint32_t)patches : 1u);|(uint32_t)patches : 2u);|vc2ctlcopy
 ctlcopy-state-lost|        into[k].front() = state;|        into[k].front() = (uint8_t)(state + 1);|vc2ctlcopy
+# v806: the mic settings' file (Vc2MicStoreCheck.cpp)
+mics-first-name|kNameFirst = 0x4f7; |kNameFirst = 0x4f8; |vc2mics
+mics-stride|kRecord = 0x1d; |kRecord = 0x1c; |vc2mics
+mics-header|kHeader = 0x30, |kHeader = 0x2f, |vc2mics
+mics-any-kind|           && std::memcmp(file.data() + kKindAt, kKind, sizeof kKind - 1) == 0 && |           && |vc2mics
+mics-any-count| && file[kCountAt] == kVc2MicSettings;|;|vc2mics
+mics-any-size|file.size() >= kFileBytes|file.size() + 1 >= kFileBytes|vc2mics
+mics-centre-lost|.setting.at(id) + d.centre,|.setting.at(id),|vc2mics
+mics-name-unfilled|name.resize(kVc2MicNameLength, ' ');|name.resize(kVc2MicNameLength, '_');|vc2mics
+mics-last-lost|id = Vc2MicSetting::kFirst; id <= Vc2MicSetting::kLast; ++id) {|id = Vc2MicSetting::kFirst; id < Vc2MicSetting::kLast; ++id) {|vc2mics
+mics-flat-eq|    for (const int gain : kGains) s.at(gain) = kFlat;|    ;|vc2mics

@@ -197,6 +197,7 @@ target_sources(VSynthEmu PRIVATE
     Source/Vc2SynthOsMidiStart.cpp
     Source/Vc2PatchStore.cpp
     Source/Vc2FxTypes.cpp   # the effect types and a Type changed (v801)
+    Source/Vc2MicStore.cpp   # the eight mic settings' file (v806)
     Source/Vc2PatchFile.cpp
     Source/Vc2PatchSave.cpp   # a patch saved by rom.4's writer (v505; in the plugin from v802)
     Source/Vc2ControllerCopy.cpp   # its Patch Controller Copy (v804)

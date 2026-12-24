@@ -5063,7 +5063,7 @@ Round-2 recordings.  First build-out after that: real-time granular port
 - "Full verify, push": verify.sh --full on 57d7dbe clean, GitHub's master 78060e9..57d7dbe, Windows run 51136300170
   succeeded.
 
-### Session 50 (2026-12-23) — the VC-2's missing features begun; v800, v801, v802, v803, v804, v805
+### Session 50 (2026-12-23) — the VC-2's missing features begun; v800, v801, v802, v803, v804, v805, v806
 
 - The user: read the VC-2 plan, begin work, and say whether to fork. Recommended as it is, not forked: the VC-2 is already
   a plugin of its own from the shared source, and a fork would double every fix to the shell, the chip, the UI kit and
@@ -5082,3 +5082,5 @@ Round-2 recordings.  First build-out after that: real-time granular port
 - "Start step 4" (2026-12-24): v805 ({#vc2-mic-driver}), rom.4's mic set-up on the chip. It answers v400's open question: slot
   0x92 is the mic, silent until that set-up has run. Its reference check found DIR, which carries the raw mic and would
   have been mixed into the output.
+  v806 ({#vc2-mic-path}): the mic through the chip with the Effects on, 169 frames late, 137 of them the pre-effect's
+  look-ahead.

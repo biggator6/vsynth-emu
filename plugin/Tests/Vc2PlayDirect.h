@@ -66,6 +66,7 @@ public:
     void give(const std::vector<uint8_t>& store) {
         store_ = store;
         types_.forget();
+        another_ = true;
         patchGiven();
         held();
     }
@@ -75,7 +76,8 @@ public:
         if (!fx_) return;
         const Vc2ClockObject& clock = s_.clockObject;   // v714: the part's clock
         const int six = clock.external != 0 ? clock.six : 0;
-        fx_->tick(store_.empty() ? nullptr : &store_, system_, true, false, controls_, six);
+        fx_->tick(store_.empty() ? nullptr : &store_, system_, true, another_, controls_, six);
+        another_ = false;
         controls_.clear();
     }
     bool fxOk() const { return fx_ && fx_->ok(); }
@@ -199,16 +201,41 @@ private:
             f[(size_t)(kWords * i + kKind7)] = vc2InputWord(carrier_[(size_t)(2 * (from + i))],
                                                             carrier_[(size_t)(2 * (from + i) + 1)]);
         }
+        // v806: with the effects heard, the block hears what rom.4's chip gave back with the last it played, once: word 1
+        // its slot 0x92, words 4 and 5 its left and right as they went in; its own input goes to the chip with it
+        own_.push_back(f);
+        if (fx_ && fxHeard_) {
+            f = back_;
+            back_.assign(back_.size(), 0);
+        }
         e.input = f.data();
         return true;
+    }
+    void throughChip(const float* frames, float* lr) {   // v806: the block mixed, the last given and not yet mixed
+        const std::vector<int32_t>& own = own_.back();
+        std::array<int32_t, 2 * kBlock> sides {};
+        for (size_t i = 0; i < kBlock; ++i) {
+            sides[2 * i] = own[kWords * i + 4];
+            sides[2 * i + 1] = own[kWords * i + 1];
+        }
+        fx_->unit().pushInput(sides.data(), kBlock);
+        fx_->unit().process(frames, lr, kBlock);
+        for (size_t i = 0; i < kBlock; ++i) {
+            back_[kWords * i + 1] = fx_->unit().sampled()[4 * i + 1];
+            back_[kWords * i + 4] = fx_->unit().returned()[2 * i];
+            back_[kWords * i + 5] = fx_->unit().returned()[2 * i + 1];
+        }
     }
     void mixed(const float* frames) override {
         if (fx_ && fxHeard_) {   // v458: through the effects
             std::array<float, 2 * kBlock> lr {};
-            fx_->unit().process(frames, lr.data(), kBlock);
+            throughChip(frames, lr.data());
+            own_.pop_back();
             out_.insert(out_.end(), lr.begin(), lr.end());
             return;
         }
+        own_.pop_back();
+        back_.assign(back_.size(), 0);
         for (int i = 0; i < kBlock; ++i) {
             const float* w = frames + kWords * i;
             out_.push_back((w[0] + w[4]) * 0x1p-30f);
@@ -222,13 +249,15 @@ private:
     std::deque<Vc2MidiMessage> queue_;
     std::deque<uint32_t> words_;                // each message's word
     std::deque<std::vector<int32_t>> inputs_;   // each block's input, kept: a block's outlives the waits inside it
-    std::vector<int32_t> stream_, carrier_;     // the inputs as the part takes them, L and R a frame (v800: the carrier's)
+    std::vector<std::vector<int32_t>> own_;  // v806: the blocks given and not yet mixed, their own input
+    std::vector<int32_t> back_ = std::vector<int32_t>(kBlock * kWords, 0);   // and the chip's last, not yet heard
+    std::vector<int32_t> stream_, carrier_;    // the inputs as the part takes them, L and R a frame (v800: the carrier's)
     std::vector<float> out_;
     long at_ = 0;
     bool wanted_ = false;
     std::unique_ptr<Vc2Fx> fx_;              // v458
     std::vector<Vc2FxControl> controls_;     // v458: the control changes for the next tick
-    bool fxHeard_ = true;
+    bool fxHeard_ = true, another_ = false;   // v806: another patch given since the effects' last tick
     double place_ = 0.0, perFrame_ = 0.0;    // v714: the host's place in clocks at the part's frame placeFrom_
     long placeFrom_ = 0, given_ = 0;         // and the last clock given
 };

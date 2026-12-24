@@ -1560,6 +1560,62 @@ A first run in this session's worktree is not the record: the worktree had no `a
 the sections and plugintests that read the projects' waves, and winincludes.py, could not run there. verify.sh --full
 runs in the main checkout, which has both.
 
+### The VC-2's eight mic settings and their file (2026-12-24, v806 and v807) {#vc2-mic-settings}
+
+**The file**, "VC-2 Template.s00" in a project's folder, 280 bytes, written by rom.4's `0x89343bb0`: a 16-byte header, then the
+chunk `SLTaVC_2` with four words (0x20, 0xe8 its bytes, 8 its records, 0x1d a record's bytes) and 0x10, and the eight records
+from 0x30, which are its memory at `0x89addb10` as it is. A record is IDs 0x4f7 to 0x51f, packed by rom.4's descriptors
+(`0x8950f0b0`, 12 bytes an ID): eight characters of 7 bits, then the 33 values of {#vc2-mic-driver}; 7 bits are left over.
+`0x89320e50` aims a read object at one, 1 to 8, through the store object `0x89961250` (its +8 the records' place, set by its
+maker `0x8931a640`); `0x89324350` reads an ID on it. The number that is on, 0x34, isn't in the file; rom.4
+calls it "Sampling Template".
+
+**The factory's eight**, by name: NoEffect, EQ MID, NoisSup1, NoisSup2, Comp 1, Comp 2, Limiter1, Limiter2. The first asks the
+driver for what `vc2MicFlat` does.
+
+**The check** (`xt_vc2patch`, Vc2MicStoreCheck.cpp): `vc2MicRead` on the disk image's file and on drawn ones, every character
+and value against rom.4's own reads, 0 different; the image's file put back is the same bytes; files that aren't one, refused.
+
+**In the plugin** (v807, `PluginVc2Mics`; the plugin's own rules, the user can overturn them):
+- A session starts with the factory's eight from the disk image, and holds none of its own until one is moved or renamed.
+- On the XT the eight are the project's. Browsing patches in the plugin leaves the session's alone, so that a voice's
+  setting isn't lost with a patch; the card's button reads the browsed project's, asking first where the session's go.
+- Save Project As... writes the session's eight into the new project's file. Where they are still the factory's, the source
+  project's own stay.
+- The XT saves an edit to its project at once. The plugin changes no project it only browses.
+
+**rom.4's own wording** of the EQ's frequencies and Q is the place in the list ("6 Hz"), so the card has the manual's lists
+(p. 25). They have 20, 27, 21 and 9 values, as rom.4's ranges have.
+
+### The VC-2's mic through the chip (2026-12-24, v806) {#vc2-mic-path}
+
+With the plugin's Effects on, the VC-2's part now hears its input as rom.4's chip hands it back, where it had the host's
+frames directly. With them off it has them directly still.
+
+| Word of the part's frame | The chip's slot | What it is | How late |
+| --- | --- | --- | --- |
+| 1, the mic | 0x92 | the right side past Pre Gain, the EQ and the pre-effect | a block and 137 frames, 3.8 ms |
+| 4, a Processor patch's carrier | 0x98 | the left side as it came | a block and a frame |
+| 5, the pitch tracker's | 0x9a | the right side as it came | a block and a frame |
+
+- The block is the SH-4's: what goes in with one block comes back for the next. The 137 frames are the pre-effect's
+  look-ahead, there whatever its type, OFF among them. So on the VC-2 the tracker hears the voice 3.1 ms before the vocoder.
+- Flat and OFF, a saw's harmonics from 220 Hz to 21 kHz pass within 0.01 dB. A tone at 60 Hz is 0.2 dB down, its phase turned
+  0.22 rad at 60 Hz and 0.06 at 220.
+- OFF still closes on a tone under about -85 dB (steady: -80 dB passes, -90 dB is silence), and opens in about a millisecond.
+- When the unit is first started the mic is quiet for the first 70 ms or so, the driver's own fade.
+- The plugin's own: the mic goes in on the right and the sidechain on the left, each its two sides' mean, as d-39 has them; the
+  setting is flat and OFF until v807's card. A block given inside another's wait has the last block's words once, not twice.
+
+**The check** (`VSynthEmuVc2PlayTest`, Vc2PlayMic.cpp and Vc2PlayFx.cpp): the processor against the part driven directly with a
+chip of its own, a mic and a carrier both sounding, bit for bit; then the mic's samples as the part hears them, through the
+chip against round it: 169 frames later, 0.999 alike, 0.00 dB; a loud sidechain alone leaves them silent.
+
+**Not held to an XT:** there is no recording through its mic input. The chip's part is JE-8086's interpreter's, to the bit.
+
+A block nested in another's wait hears zeros from the chip and not its last words again. No run of the play test nests one
+(counted, 0), so that guard is not tested.
+
 ### The VC-2's mic settings: what rom.4 sends the chip (2026-12-24, v805) {#vc2-mic-driver}
 
 Step 4 of VC2_FEATURES_PLAN.md, its first part. rom.4's chip has the mic's pre-effect on it, and what it hands back at
