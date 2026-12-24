@@ -128,6 +128,9 @@ too; the same version can add them there if the user wants.
 
 ## Step 8. Program Change, Bank Select and SysEx {#vc2-feat-midi}
 
+**Skipped for now** (the user, 2026-12-24: "for now skip program change and sysex.  Not sure these make sense on a plugin."; d-43).
+What follows is kept for if it's taken up again.
+
 **The XT** (pp. 21, 38, 69). A Program Change with its bank picks a patch; SysEx edits it, and Data Transfer sends it.
 
 **What there is.** Program changes reach rom.4's MIDI part, where nothing takes them up. rom.4's address map and its receive are read
@@ -160,7 +163,7 @@ One version for each kept:
 | 5. Chord memory | 2 | step 3 for its file |
 | 6. Your own waves | 2–3 | step 3 |
 | 7. System settings | 1 | nothing |
-| 8. Program Change, SysEx | 2 | step 3's project |
+| 8. Program Change, SysEx | skipped for now (d-43) | step 3's project |
 | 9. Smaller items | 1 each | the V-Synth's palette |
 
 About 16 to 20 versions. Steps 1 to 3 are the useful first release: Processor patches work, effects can be edited, and the
@@ -168,7 +171,7 @@ result can be saved. The counts are estimates: steps 4 and 5 rest on firmware no
 
 ## Decisions {#vc2-feat-decisions}
 
-All decided by the user, 2026-12-23. Each says what was taken, then what wasn't.
+All decided by the user, 2026-12-23 but where one says otherwise. Each says what was taken, then what wasn't.
 
 - **d-39, where the carrier comes in.** Decided: a sidechain input of its own, the main input staying the mic as now, so no
   session changes. Not taken: the XT's way, left the carrier and right the mic of one stereo input; both, by a switch.
@@ -177,6 +180,8 @@ All decided by the user, 2026-12-23. Each says what was taken, then what wasn't.
 - **d-42, the XT's recordings.** Decided: no step waits for them, not the recommendation, which was to record before step 4.
   VC2_MODE_PLAN.md's step 5 keeps its runs for whenever the user makes them; until then what they would settle stays
   marked open. Not taken: before step 4; before any of it.
+- **d-43, step 8** (2026-12-24). Decided: skipped for now, Program Change, Bank Select and SysEx all; d-41 stands if it's taken
+  up again.
 
 The numbers and branches are the V-Synth plan's d-38: v800 to v849 here, one branch a step.
 
