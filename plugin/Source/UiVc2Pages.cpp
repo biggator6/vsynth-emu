@@ -11,6 +11,7 @@
 #include "UiVc2FxPage.h"
 #include "UiVc2Kinds.h"
 #include "UiVc2VocoderPage.h"
+#include "UiVc2WavesCard.h"
 #include "UiZonesPage.h"
 #include <array>
 
@@ -90,9 +91,10 @@ std::unique_ptr<juce::Component> zones(VSynthEmuProcessor& p) {
     return std::make_unique<ZonesPage>(p, ZonesPage::Mode { zoneUpper, "vc2Store", zonePlays });
 }
 
-// Each page's maker, in Blocks::kVc2Pages' order: SYNTH, VOCODER, MODULATION, FX, PLAY, ZONES
+// Each page's maker, in Blocks::kVc2Pages' order: SYNTH, VOCODER, MODULATION, FX, PLAY, ZONES, WAVES
 constexpr std::array<Pages::Maker, Blocks::kVc2Pages.size()> kMakers {
-    Pages::noPage, Pages::made<Vc2VocoderPage>, modulation, Pages::made<Vc2FxPage>, play, zones
+    Pages::noPage, Pages::made<Vc2VocoderPage>, modulation, Pages::made<Vc2FxPage>, play, zones,
+    Pages::made<Vc2WavesPage>
 };
 
 }

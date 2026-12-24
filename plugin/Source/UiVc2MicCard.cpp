@@ -67,7 +67,7 @@ juce::String vc2MicText(int id, int value) {
     return Vc2Text::editorText(id, value, p.low, p.high, nullptr);
 }
 
-Vc2MicCard::Vc2MicCard(VSynthEmuProcessor& p) : Vc2ProjectCard(p, kTitle, "mic settings") {
+Vc2MicCard::Vc2MicCard(VSynthEmuProcessor& p) : Vc2KeptCard(p, kTitle, "mic settings") {
     PluginVc2Mics& mics = p_.vc2Play().mics();
     read_ = &pressToRead();
     type_ = &toTitle(std::make_unique<juce::ComboBox>(), kTypeW);
@@ -100,12 +100,6 @@ Vc2MicCard::Vc2MicCard(VSynthEmuProcessor& p) : Vc2ProjectCard(p, kTitle, "mic s
     FxParamList::Source source { get, [&mics](int id, int value) { mics.set(id, value); }, text };
     list_ = &setBody(std::make_unique<FxParamList>(Look::cards(), std::move(source), kColumns));
     refresh();
-}
-
-bool Vc2MicCard::own() const { return p_.vc2Play().mics().now().own; }
-
-bool Vc2MicCard::readFrom(const juce::File& project, std::string* why) {
-    return p_.vc2Play().mics().readProject(project, why);
 }
 
 void Vc2MicCard::refresh() {

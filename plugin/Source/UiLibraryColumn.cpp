@@ -84,26 +84,31 @@ int LibraryColumn::getNumRows() {
 }
 
 void LibraryColumn::paintListBoxItem(int row, juce::Graphics& g, int width, int height, bool selected) {
-    const LibraryRow* r = rowOf(row + 1);
-    if (r == nullptr) return;
-    const juce::Rectangle<int> area(0, 0, width, height);
-    if (selected) {
+    if (const LibraryRow* r = rowOf(row + 1))
+        paintLibraryRow(g, { 0, 0, width, height }, *r, { selected, lit_.contains(r->number) });
+}
+
+void paintLibraryRow(juce::Graphics& g, juce::Rectangle<int> area, const LibraryRow& r, LibraryRowLook look) {
+    constexpr int kMarkX = LibraryRowLook::kMarkX, kNumberX = LibraryRowLook::kNumberX;
+    constexpr int kNumberW = LibraryRowLook::kNumberW;
+    const int height = area.getHeight();
+    if (look.selected) {
         Ui::fill(g, area, Look::divider);
         Ui::fill(g, area.withWidth(kBarW), Look::accent);
-    } else if (lit_.contains(r->number)) {
+    } else if (look.lit) {
         Ui::fill(g, area, Look::raised);
     }
-    if (r->played) {
+    if (r.played) {
         const float mid = (float)height / 2.0f;
         juce::Path mark;
         mark.addTriangle((float)kMarkX - kMarkHalf, mid - kMarkHalf, (float)kMarkX - kMarkHalf, mid + kMarkHalf,
                          (float)kMarkX + kMarkHalf, mid);
         Ui::fillPath(g, mark, Look::accent);
     }
-    Ui::drawText(g, numberText(r->number), { kNumberX, 0, kNumberW, height },
-                 { Look::mono(11.0f), r->filled ? Look::label : Look::dim });
-    if (!r->filled) return;
-    const juce::String name = juce::String(r->link ? "*" : "") + juce::String(r->name);
+    Ui::drawText(g, numberText(r.number), { kNumberX, 0, kNumberW, height },
+                 { Look::mono(11.0f), r.filled ? Look::label : Look::dim });
+    if (!r.filled) return;
+    const juce::String name = juce::String(r.link ? "*" : "") + juce::String(r.name);
     Ui::drawText(g, name, area.withLeft(kNumberX + kNumberW + kNameGap).withTrimmedRight(kNameGap),
                  { Look::sans(11.0f), Look::text });
 }

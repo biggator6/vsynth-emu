@@ -48,7 +48,7 @@ bool markDrawn(LibraryColumn& column, int number) {
     list.scrollToEnsureRowIsOnscreen(number - 1);
     const auto row = list.getRowPosition(number - 1, true);
     const juce::Image shot = list.createComponentSnapshot(list.getLocalBounds());
-    return drawnIn(shot, { (float)LibraryColumn::kMarkX, (float)row.getCentreY() }, Look::accent);
+    return drawnIn(shot, { (float)LibraryRowLook::kMarkX, (float)row.getCentreY() }, Look::accent);
 }
 
 // The waves the model's read says some of `patches` play

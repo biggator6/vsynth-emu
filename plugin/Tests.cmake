@@ -46,7 +46,8 @@ vse_add_test(VSynthEmuEditorTest Tests/EditorTest.cpp Tests/EditorRackTest.cpp T
              Tests/EditorColourTest.cpp Tests/EditorColourPanelsTest.cpp   # the blocks' colours (v658, v661)
              Tests/EditorZoneTest.cpp   # the panel's zone (v684)
              Tests/EditorVc2TypesTest.cpp   # the VC-2's effect types' own parameters (v801)
-             Tests/EditorVc2MicCardTest.cpp Tests/EditorVc2ChordTest.cpp   # the mic setting's card (v807), the chords' (v809)
+             Tests/EditorVc2MicCardTest.cpp Tests/EditorVc2ChordTest.cpp
+             Tests/EditorVc2WavesTest.cpp   # the WAVES page's (v811), the mic setting's card (v807), the chords' (v809)
              Tests/EditorCosmCurveTest.cpp   # a COSM display's peak by its resonance (v692)
              Tests/EditorStructureFlowTest.cpp   # the Structure's flow beside its box (v695)
              Tests/EditorLibraryTest.cpp Tests/EditorLibraryEditTest.cpp   # the LIBRARY page (v611), its edits (v612)
@@ -65,7 +66,7 @@ vse_add_test(VSynthEmuOutputTest Tests/OutputTest.cpp Tests/TestAllocations.cpp 
 vse_add_test(VSynthEmuVc2PlayTest Tests/Vc2PlayTest.cpp Tests/Vc2PlayRun.cpp Tests/Vc2PlayTime.cpp Tests/Vc2PlayView.cpp
              Tests/Vc2PlaySystem.cpp Tests/Vc2PlayFx.cpp Tests/Vc2PlayEdits.cpp Tests/Vc2PlayRender.cpp Tests/TestAllocations.cpp Tests/TestMain.cpp Tests/TestWave.cpp
              Tests/Vc2PlayTypes.cpp Tests/Vc2PlayCarrier.cpp Tests/Vc2PlayBuses.cpp Tests/Vc2PlayMic.cpp Tests/Vc2PlayChords.cpp
-             Tests/Vc2PlayWaves.cpp
+             Tests/Vc2PlayWaves.cpp Tests/Vc2PlayPreview.cpp
              Tests/Vc2PlayClock.cpp)   # the host's clock (v714), on a patch rom.4's writer makes
 # A project's own files (v600 on): a link to a preset wave followed to the wave it names; the PATCH Init (v473); the
 # factory banks (v659)

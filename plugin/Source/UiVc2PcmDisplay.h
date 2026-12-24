@@ -29,6 +29,8 @@ public:
         juce::String title, note;
     };
     Words words(int number, const juce::String& text);
+    // v811: the sample it draws the number from; none with no wave there, or no library
+    const std::optional<Vc2WaveShown>& shown(int number);
     // The picture it draws for the number: none when there's nothing to draw
     const PluginWaveView* view(int number);
     // What its drawing is made from, so its panel repaints when that moves: the number and the library's state
@@ -43,3 +45,7 @@ private:
     std::unique_ptr<PluginWaveView> view_;
     void make(int number);
 };
+
+// v811, the rack's own till then: a display of a session's waves (PluginVc2Waves), the process's load its status
+class PluginVc2Waves;
+Vc2PcmDisplay::Source vc2SessionWaves(const PluginVc2Waves& waves);

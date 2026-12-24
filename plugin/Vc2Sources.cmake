@@ -209,5 +209,6 @@ target_sources(VSynthEmu PRIVATE
     Source/Vc2ChordSettings.cpp
     Source/Vc2ChordStore.cpp   # the chords in a project's system file (v809)
     Source/PluginVc2Chords.cpp
+    Source/PluginVc2Preview.cpp
     Source/PluginVc2Waves.cpp Source/PluginVc2WavesKept.cpp   # v810: the session's wave library
 )

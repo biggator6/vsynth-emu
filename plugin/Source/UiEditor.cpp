@@ -7,6 +7,7 @@
 #include "UiPlayPage.h"
 #include "UiVc2Pages.h"
 #include "UiVc2VocoderPage.h"
+#include "UiVc2WavesCard.h"
 #include "UiWavePage.h"
 #include "UiWindowSize.h"
 
@@ -152,11 +153,19 @@ void SynthEditor::showPage(int page) {
     refreshVc2Page();   // as it stands as it shows, not at the next tick
 }
 
-// The VC-2's page that shows, where it follows more than its parameters: VOCODER's checks, PLAY's chords (v809)
+// `page` refreshed, where it's one of `Page`s
+template <class... Page>
+static void refreshAny(juce::Component* page) {
+    const auto refreshed = [](auto* shown) {
+        if (shown != nullptr) shown->refresh();
+    };
+    (refreshed(dynamic_cast<Page*>(page)), ...);
+}
+
+// The VC-2's page that shows, where it follows more than its parameters: VOCODER's checks, PLAY's chords (v809), the
+// waves (v811)
 void SynthEditor::refreshVc2Page() {
-    juce::Component* page = vc2Pages_[(size_t)pageBar_->chosen()].get();
-    if (auto* vocoder = dynamic_cast<Vc2VocoderPage*>(page)) vocoder->refresh();
-    if (auto* play = dynamic_cast<PlayPage*>(page)) play->refresh();
+    refreshAny<Vc2VocoderPage, PlayPage, Vc2WavesPage>(vc2Pages_[(size_t)pageBar_->chosen()].get());
 }
 
 // An effect on the path clicked: the FX page, at that effect's own page (0 MFX, 1 Chorus, 2 Reverb); the VC-2's FX page

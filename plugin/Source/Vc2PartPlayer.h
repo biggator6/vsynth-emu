@@ -40,6 +40,7 @@
 #include "XtBus.h"
 #include "XtHostClock.h"
 #include "XtHostInput.h"
+#include "XtPreview.h"
 #include "XtRateOut.h"
 #include <array>
 #include <atomic>
@@ -103,6 +104,9 @@ public:
     // v458: the effects a block's frames go through (rom.4's unit, PluginVc2Fx), set at each host block's start; none,
     // the copy without the chip (MAIN and MULTI at the unit's level)
     XtBusSink* fx = nullptr;
+    // v811: a library wave heard from the WAVES page (PluginVc2Preview), set as fx is: added to MAIN after the bus, as
+    // rom.4's audio task adds it (0x89396300), before the effects
+    XtPreview* preview = nullptr;
     // v714: the host's transport at a host block's first frame, before its frames are rendered: its tempo (0 for none
     // told), whether it's running, and where in quarter notes
     void hostClock(double bpm, bool moving, double ppq);

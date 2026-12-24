@@ -196,6 +196,7 @@ PluginVc2Play::Block::Block(PluginVc2Play& owner, bool on) : owner_(owner), on_(
     p_ = owner_.live_.load();
     if (p_ == nullptr) return;
     p_->fx = owner_.fxOn_->load() >= 0.5f ? owner_.fx_.sink() : nullptr;   // v458: through the effects, or the copy
+    p_->preview = owner_.preview_.taken();   // v811
     const Posted* s = owner_.taken();
     if (s == nullptr) return;
     if (s->systemSeq > p_->systemSeq) {   // v457: the system first, so that a patch given with it reads it

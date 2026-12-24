@@ -9,7 +9,7 @@
 #include "UiVc2ProjectCard.h"
 #include <vector>
 
-class Vc2MicCard final : public Vc2ProjectCard {
+class Vc2MicCard final : public Vc2KeptCard<PluginVc2Mics, &PluginVc2Play::mics> {
 public:
     static constexpr int kHeight = 176;   // its title and five rows of the list, the longest type's in three columns
     explicit Vc2MicCard(VSynthEmuProcessor& p);
@@ -20,8 +20,6 @@ public:
     juce::Label& name() { return *name_; }
 
 private:
-    bool own() const override;
-    bool readFrom(const juce::File& project, std::string* why) override;
     juce::ComboBox *setting_ = nullptr, *type_ = nullptr;   // these four and the list: the card's own
     juce::Label* name_ = nullptr;
     juce::TextButton* read_ = nullptr;

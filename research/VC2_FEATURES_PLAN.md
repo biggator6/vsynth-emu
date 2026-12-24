@@ -112,7 +112,7 @@ names WAVE Copy, Move, Exchange and Delete are at `0x8956f7ec`…`0x8956f814` (*
    Keyboard patch plays one. **Import** by rom.4's own loader into the part's store, on a control thread, the part made again as it is for another wave set.
    Check: the store after an import against rom.4's, 0 different; a Keyboard patch playing the wave.
 2. **Done in v810** ({#vc2-session-waves}). **The session and a project**: which waves a session has; the wave files in a saved project.
-3. **The browser**: a VC-2 page like the LIBRARY's wave column, with preview and the four tools (d-40).
+3. **Done in v811** ({#vc2-waves-page}). **The browser**: a VC-2 page like the LIBRARY's wave column, with preview and the four tools (d-40).
 
 ## Step 7. System settings {#vc2-feat-system}
 

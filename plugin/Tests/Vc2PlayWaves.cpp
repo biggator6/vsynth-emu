@@ -108,4 +108,5 @@ void importPlays(TestChecks& check, const juce::File& work) {
 void vc2PlayWaveChecks(TestChecks& check, const juce::File& work) {
     copyPlays(check, work);
     importPlays(check, work);
+    vc2PreviewChecks(check, patchOn(check, work, kFactoryWave));   // v811
 }

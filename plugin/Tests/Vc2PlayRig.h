@@ -133,5 +133,7 @@ void vc2PlayClockChecks(TestChecks& check, const juce::File& work);
 void vc2PlayChordChecks(TestChecks& check, const DiskPatch& patch, const juce::File& work);
 // v810: a session's own waves (Vc2PlayWaves.cpp)
 void vc2PlayWaveChecks(TestChecks& check, const juce::File& work);
+// v811: a wave heard from the WAVES page, on a patch that is silent without a note (Vc2PlayPreview.cpp)
+void vc2PreviewChecks(TestChecks& check, const juce::File& file);
 // v800: the carrier's input, on the image's Processor patches (Vc2PlayCarrier.cpp)
 void vc2PlayCarrierChecks(TestChecks& check, const std::vector<DiskPatch>& patches, const juce::File& work);

@@ -1,5 +1,6 @@
 // The VC-2 PCM OSC's display: see UiVc2PcmDisplay.h (v704).
 #include "UiVc2PcmDisplay.h"
+#include "PluginVc2Waves.h"
 #include "UiLook.h"
 #include "UiParts.h"
 #include "UiWaveDisplay.h"
@@ -44,6 +45,15 @@ Vc2PcmDisplay::Words Vc2PcmDisplay::words(int number, const juce::String& text) 
     if (!vc2WaveTypeDrawn(shown_->type))
         return { named, "Its sample is " + typeName(shown_->type) + ": its first band isn't its audio, so not drawn" };
     return { named, {} };
+}
+
+const std::optional<Vc2WaveShown>& Vc2PcmDisplay::shown(int number) {
+    make(number);
+    return shown_;
+}
+
+Vc2PcmDisplay::Source vc2SessionWaves(const PluginVc2Waves& waves) {
+    return { [&waves] { return waves.waves(); }, vc2WavesStatus };
 }
 
 const PluginWaveView* Vc2PcmDisplay::view(int number) {

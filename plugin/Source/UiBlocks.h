@@ -50,7 +50,9 @@ inline constexpr std::array<const char*, 7> kPages = { "SYNTH", "MODULATION", "F
 inline constexpr int kSynthPage = 0, kModulationPage = 1, kFxPage = 2, kPlayPage = 3, kZonesPage = 4, kWavePage = 5;
 inline constexpr int kLibraryPage = 6;
 // The VC-2 mode's (v453; research/UI_DESIGN_VC2.md, d-1): its SYNTH is a zone's path, rack and lower panel
-inline constexpr std::array<const char*, 6> kVc2Pages = { "SYNTH", "VOCODER", "MODULATION", "FX", "PLAY", "ZONES" };
+inline constexpr std::array<const char*, 7> kVc2Pages = { "SYNTH", "VOCODER", "MODULATION", "FX",
+                                                          "PLAY",  "ZONES",   "WAVES" };
 inline constexpr int kVc2VocoderPage = 1, kVc2ModulationPage = 2, kVc2FxPage = 3, kVc2PlayPage = 4, kVc2ZonesPage = 5;
+inline constexpr int kVc2WavesPage = 6;   // v811
 
 }

@@ -16,6 +16,14 @@
 #include <set>
 #include <vector>
 
+// A row as a column draws it, the VC-2's WAVES page's too (v811): chosen, or lit as another column's partner
+struct LibraryRowLook {
+    // Where a row draws its played mark and its number: the mark's middle, the number from its left
+    static constexpr int kMarkX = 8, kNumberX = 16, kNumberW = 30;
+    bool selected = false, lit = false;
+};
+void paintLibraryRow(juce::Graphics& g, juce::Rectangle<int> area, const LibraryRow& r, LibraryRowLook look);
+
 class LibraryColumn : public juce::Component, public juce::DragAndDropTarget, private juce::ListBoxModel {
 public:
     explicit LibraryColumn(XtEditKind kind);
@@ -55,8 +63,6 @@ public:
     std::function<void(int number)> onMenu;
 
     static constexpr int kRowH = 18, kHeadH = 20;
-    // Where a row draws its played mark and its number: the mark's middle, the number from its left
-    static constexpr int kMarkX = 8, kNumberX = 16, kNumberW = 30;
     void paint(juce::Graphics&) override;
     void paintOverChildren(juce::Graphics&) override;
     void resized() override;

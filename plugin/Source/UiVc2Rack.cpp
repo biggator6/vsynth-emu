@@ -159,8 +159,7 @@ OscPanel::Model oscModel(VSynthEmuProcessor& p, int zone) {
     auto& s = p.apvts;
     m.analog = [&s, zone](int osc) { return analogOf(s, zone, osc); };
     // The panel's own: made again only when its wave moves; v810 out of the session's library
-    const auto pcm = std::make_shared<Vc2PcmDisplay>(
-        Vc2PcmDisplay::Source { [&p] { return p.vc2Play().ownWaves().waves(); }, vc2WavesStatus });
+    const auto pcm = std::make_shared<Vc2PcmDisplay>(vc2SessionWaves(p.vc2Play().ownWaves()));
     m.draw = [&s, zone, pcm](juce::Graphics& g, const OscPanel::Drawing& d) { paintVc2Display(s, zone, *pcm, g, d); };
     m.drawnFrom = [&s, zone, pcm](int osc) { return pcm->state(zoneOscValue(s, zone, osc, kWaveRow)); };
     return m;

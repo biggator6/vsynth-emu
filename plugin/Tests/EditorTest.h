@@ -167,6 +167,9 @@ void vc2MicCardChecks(SynthEditor& ed, VSynthEmuProcessor& p, const juce::File& 
 // Its PLAY page's card of the twelve chords (EditorVc2ChordTest.cpp, v809)
 void vc2ChordCardChecks(SynthEditor& ed, VSynthEmuProcessor& p, const juce::File& work, const juce::File& pictures,
                         TestChecks& check);
+// Its WAVES page (EditorVc2WavesTest.cpp, v811), a wave to import made in `work`
+void vc2WavesPageChecks(SynthEditor& ed, VSynthEmuProcessor& p, const juce::File& work, const juce::File& pictures,
+                        TestChecks& check);
 // The page with each block's type of the most rows, into a folder
 void vc2TypesSnapshots(SynthEditor& ed, VSynthEmuProcessor& p, const juce::File& dir, TestChecks& check);
 // Whether c is drawn: a size, and it and every parent up to root shown (the editor is on no desktop, so not isShowing;

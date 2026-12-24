@@ -61,7 +61,7 @@ tables with D's parts:
 | PLAY | the arpeggio and its pattern, the patch's tune, keys, portamento, tempo and Category, Scale Tune | 38 |
 | ZONES | the sixteen zones' Range Upper on the keys | 16 |
 
-The page bar reads SYNTH, VOCODER, MODULATION, FX, PLAY, ZONES. What the VC-2 mode differs in, against D's V-Synth pages:
+The page bar reads SYNTH, VOCODER, MODULATION, FX, PLAY, ZONES, and from v811 WAVES. What the VC-2 mode differs in, against D's V-Synth pages:
 
 - **The header**: the mode switch at VC-2 (lit, no longer greyed); the patch box a `.p02`'s name (`vc2PatchName`), its
   Browse… loading a `.p02` (`loadVc2Patch`), and no INIT (v474, the user's "vc-2 mode doesn't need an init"); the
@@ -260,6 +260,22 @@ Chorus, Reverb and System.
 D's ZONES page: the keys' card, the 128 keys with each zone's range, and the zones' card, sixteen cells, zone n's Range
 Upper 0x141+n-1 as its bar (d-11). Zones 1 and 2's cells say they play the SYNTH page's zone; zones 3 to 16's what the
 `.p02` holds for them, which is the patch's data in the user's scope, or no patch, silent.
+
+### WAVES {#vc2-waves}
+
+v811 (the user's step 6; d-40, waves alone): one card, the session's 127 Wave Numbers. Not a parameter among them, so the
+count (section 3) doesn't move.
+
+- Its title: how many numbers are used, and "Read project's", as the MIC SETTING and CHORD MEMORY cards have it.
+- Down the left, 320 px, the list, a row drawn as the LIBRARY page's wave column draws one (`paintLibraryRow`): the number
+  and name, a dim number where it's empty, `*` before a factory link, ▶ before a number an OSC of the patch is on. It scrolls
+  by itself, as the LIBRARY's columns do. A double-click or Return previews, Delete deletes.
+- At the right the PCM OSC's picture of the wave chosen; Preview, Import..., Delete; then a box with the other number, Search
+  Empty, Copy, Move, Exchange. A button that can't act is grey: an empty number, the box on the wave's own, a load going on.
+- Under them what's known of the wave (stereo or mono and its length, the file it came from, an OSC on it, and, of an import,
+  that the XT leaves it silent with Loop and Vari both off), and what the last change came to.
+- Copy or Move over a wave, and Delete, ask first and name what goes. Exchange loses nothing, so it doesn't.
+- Import goes to the number chosen when it's empty, else to the first empty one, never over a wave.
 
 ## 3. The count {#vc2-count}
 

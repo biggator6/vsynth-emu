@@ -16,4 +16,7 @@ target_sources(VSynthEmu PRIVATE
     Source/UiVc2MicCard.cpp
     Source/UiVc2ProjectCard.cpp
     Source/UiVc2Chords.cpp
+    Source/UiVc2WaveList.cpp
+    Source/UiVc2WavesView.cpp
+    Source/UiVc2WavesCard.cpp
 )

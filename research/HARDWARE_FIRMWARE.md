@@ -1560,6 +1560,25 @@ A first run in this session's worktree is not the record: the worktree had no `a
 the sections and plugintests that read the projects' waves, and winincludes.py, could not run there. verify.sh --full
 runs in the main checkout, which has both.
 
+### The VC-2's WAVES page and its Preview (2026-12-24, v811) {#vc2-waves-page}
+
+The page (UI_DESIGN_VC2.md, "WAVES") does nothing to a wave itself: Import, Copy, Move, Exchange and Delete are the
+session's library's (`PluginVc2Waves`, {#vc2-session-waves}), loaded by rom.4 again after each.
+
+**Preview** plays the sample C4 takes at velocity 127, the one the page draws, by rom.4's own preview player ({#vc2-own-waves},
+"Its preview"): its frames at their own pitch from the first, each 12 bits up, the block it ends in never heard. `PluginVc2Preview`
+hands the frames from the page to the part's blocks with nothing locked or allocated there; `Vc2PartPlayer` runs the player a block
+at a time after the bus and adds it to MAIN before the effects, where `0x89396300` does, so the Effects are heard on it. Which sample the XT's
+own browser plays for a wave of several isn't traced: C4's is the plugin's choice, the picture's.
+
+**Not the XT's**: the XT asks nothing before Copy or Move over a wave (EXECUTE deletes it); the page does. A preview needs a part
+playing, so it is grey until rom.4 and the waves are in.
+
+**Checked** by `Vc2PlayPreview.cpp` (every sample out the sound's, a stereo and a mono one; replaced, stopped, an empty one
+refused; nothing allocated; heard through the chip) and `EditorVc2WavesTest.cpp` (the page). 23 planted
+errors, all caught. Four older plants had lost their text to v810's and v811's edits, so they planted nothing; they were
+pointed at it again and run.
+
 ### The VC-2's own waves in a session, a project and the part (2026-12-24, v810) {#vc2-session-waves}
 
 `PluginVc2Waves`: a session starts on the factory's library, which the process loads once (Vc2WavesInUse.h). A wave imported, a

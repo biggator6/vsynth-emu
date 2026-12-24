@@ -762,6 +762,14 @@ xt_cosm's check out of XtCosm.cpp v675 (2026-12-07, on claude/v665-cleanup; the 
   (1196 planted, 0 missed, 0 errors) and vc2-mode fast-forwarded to v674 (09a5f34), the tree verify.sh passed at
   v674. The kit's hooks patched on the way, on the user's word: KWB-169 (lesson-checks, a moved line hit twice) and
   KWB-170 (code-shape, template-law, once-only: moved code cut into parts stands), workflow-bugs.md.
+The VC-2's WAVES page v811
+  The last page of the VC-2: its 127 Wave Numbers, the factory's marked with a *.  Import... takes a WAV, AIFF or .vpw to the
+  number chosen when it's empty, else to the first empty one.  Preview plays a wave at its own pitch, through the effects
+  when they're on.  Copy, Move and Exchange go to the number in the box; Search Empty finds a free one.  Copy or Move over
+  a wave, and Delete, ask first.  "Read project's" takes the browsed project's waves.  Then choose the wave on a
+  PCM OSC, with its Loop or Vari on.  HARDWARE_FIRMWARE.md {#vc2-waves-page}, UI_DESIGN_VC2.md "WAVES".  Not held to an XT.
+  Not pushed.
+
 The VC-2's own waves, the library and the session's v810
   A project's Wave folder as files: the factory's links and your own WAV, AIFF or .vpw at numbers 1 to 127, loaded by rom.4
   itself, with its Copy, Move, Exchange and Delete.  A file rom.4 refuses is left out and named.  With the factory's waves in

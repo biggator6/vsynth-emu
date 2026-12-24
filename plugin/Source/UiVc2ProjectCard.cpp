@@ -10,7 +10,16 @@ constexpr int kReadW = 104, kRun = 1;   // the window's own answer for its first
 } // namespace
 
 Vc2ProjectCard::Vc2ProjectCard(VSynthEmuProcessor& p, const juce::String& title, const juce::String& what)
-    : Card(title), p_(p), what_(what) {}
+    : Card(title), p_(p), what_(what) {
+    ask = [this](const Question& q, const std::function<void()>& then) {
+        const auto options = juce::MessageBoxOptions::makeOptionsOkCancel(juce::MessageBoxIconType::QuestionIcon,
+                                                                          q.title, q.text, q.yes, "Cancel");
+        const juce::Component::SafePointer<Vc2ProjectCard> card(this);
+        juce::AlertWindow::showAsync(options, [card, then](int result) {
+            if (result == kRun && card != nullptr) then();
+        });
+    };
+}
 
 juce::TextButton& Vc2ProjectCard::press(Press b) {
     juce::TextButton& button = toTitle(std::make_unique<juce::TextButton>(b.name), b.width);
@@ -42,11 +51,7 @@ void Vc2ProjectCard::readOrSay() {
 
 void Vc2ProjectCard::askRead() {
     if (!own()) return readOrSay();
-    const auto options = juce::MessageBoxOptions::makeOptionsOkCancel(
-        juce::MessageBoxIconType::QuestionIcon, "Read the project's " + what_,
-        "The browsed project's " + what_ + " take the place of this session's.  This can't be undone.", "Read",
-        "Cancel");
-    juce::AlertWindow::showAsync(options, [card = juce::Component::SafePointer<Vc2ProjectCard>(this)](int result) {
-        if (result == kRun && card != nullptr) card->readOrSay();
-    });
+    ask({ "Read the project's " + what_,
+          "The browsed project's " + what_ + " take the place of this session's.  This can't be undone.", "Read" },
+        [this] { readOrSay(); });
 }

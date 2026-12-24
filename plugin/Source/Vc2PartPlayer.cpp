@@ -212,7 +212,10 @@ void Vc2PartPlayer::mixed(const float* frames) {
         ++counts_.lost;
         return;
     }
+    if (preview != nullptr) preview->block();   // v811
+    const int32_t* heard = preview != nullptr && preview->heard() ? preview->words() : nullptr;
     if (fx != nullptr) {
+        if (heard != nullptr) fx->pushMain(heard, kBlock);
         throughEffects(frames, at);   // v458: through rom.4's effects
     } else {
         for (int i = 0; i < kBlock; ++i) {
@@ -220,6 +223,7 @@ void Vc2PartPlayer::mixed(const float* frames) {
             at[2 * i] = (f[kMainL] + f[kMultiL]) * kLevel;
             at[2 * i + 1] = (f[kMainR] + f[kMultiR]) * kLevel;
         }
+        for (int i = 0; heard != nullptr && i < 2 * kBlock; ++i) at[i] += (float)heard[i] * kLevel;
         handed_ = {};   // v806: the chip is out of the way: nothing of its last is heard when it's back
     }
     viewed(at);

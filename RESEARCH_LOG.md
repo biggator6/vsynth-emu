@@ -5103,6 +5103,8 @@ Round-2 recordings.  First build-out after that: real-time granular port
   the port's. The whole part run against rom.4 on imported waves came out 0 different, so it's rom.4's: with Loop Sw and Vari Sw
   off its plain player writes nothing for a wave whose own loop switch is on, as every import's is. A half pitch chased at
   the same time was the default patch's octave down.
+  v811 ({#vc2-waves-page}): the WAVES page, with Preview by rom.4's own player. Its two shared parts were already written twice
+  (the cards' "whose are these", a library row's drawing), so each was made one first. Step 6 done.
   VSynthEmuArpPluginTest's failure by 0.098773 (step 4's open question) came back in a plant run's clean pass and was found:
   the test holds the processor to XtSynth, which has no effect chip, with the Effects on, their default since v687, so the
   unit's own thread could start the chip mid-render on a busy machine. Held 3 s after prepareToPlay it failed every time;

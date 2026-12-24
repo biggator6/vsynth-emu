@@ -318,7 +318,8 @@ runners (`mutate_panel.py` by name, `mutate_files.py`, `mutate_fx.py`, `mutate_a
 - If the VC-2's own waves changed (v810): `Vc2WaveLibrary.*` or `Vc2WaveBoot*`, xt_vc2waves, xt_vc2synth with
   `XT_VC2SYNTH_OWN=1` (imported waves at every number, in fcheck) and `mutate_vc2.py --waves`' `lib-*` and `boot-*` plants;
   `PluginVc2Waves*` or `Vc2WavesInUse.*`, VSynthEmuArpPluginTest and `VSynthEmuVc2PlayTest <rom> waves` (those checks
-  alone), and the `vc2waves-*` plants.
+  alone), and the `vc2waves-*` plants. If the WAVES page (`UiVc2Wave*`, v811) changed: VSynthEmuEditorTest and the
+  `editor-vc2waves-*` plants; its Preview (`PluginVc2Preview.*`, `Vc2PartPlayer::mixed`): that `waves` run and `vc2prev-*`.
 - If the VC-2's Multi Chord Memory (`Vc2ChordMemory.*`, `Vc2ChordSettings.*`) changed (v808): xt_vc2chord and `mutate_vc2.py
   --chord`; if `XtArpeggio*` changed, those with xt_arp and `mutate_arp.py`. If `Vc2PartChords.*` changed:
   VSynthEmuVc2PlayTest and the `vc2play-chord-*` plants. If `Vc2ChordStore.*` changed (v809): xt_vc2chord and `--chord`'s `file-*`

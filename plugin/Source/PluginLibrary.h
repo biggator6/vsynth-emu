@@ -19,6 +19,7 @@ struct LibraryRow {
     int number = 0;
     std::string name;
     bool filled = false, played = false, link = false;
+    bool operator==(const LibraryRow&) const = default;
 };
 
 struct LibraryProject {

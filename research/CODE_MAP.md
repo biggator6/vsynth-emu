@@ -71,7 +71,9 @@ EditorPadTest.cpp's `padFollows` and `padFollowsDrawn`, the `editor-pad-` plants
   project's system file `Vc2ChordStore` (`Vc2ChordStoreCheck.cpp`, in xt_vc2chord); the session's, `PluginVc2Chords`, checked by
   `Vc2ChordsTest.cpp`; a project's file read, and written over the factory's, `PluginProjectFile`, the mic settings' too; the keys
   the part is sent, for the editor, `PluginKeysHeard`; the PLAY page's card `UiVc2Chords`, checked by `EditorVc2ChordTest.cpp`, and
-  what it shares with the MIC SETTING card, `UiVc2ProjectCard`. v802: `PluginVc2Save` (v804: `PluginVc2Manage`, Compare, Delete and the controller copy, on
+  what it shares with the MIC SETTING card, `UiVc2ProjectCard`. v811 ({#vc2-waves-page}): the WAVES page `UiVc2WavesCard`, its body
+  `UiVc2WavesView` and list `UiVc2WaveList` (rows drawn by `UiLibraryColumn`'s `paintLibraryRow`), checked by `EditorVc2WavesTest.cpp`; a wave
+  heard from it, `PluginVc2Preview` on `XtPreview`, checked by `Vc2PlayPreview.cpp`. v802: `PluginVc2Save` (v804: `PluginVc2Manage`, Compare, Delete and the controller copy, on
   `Vc2ControllerCopy`, rom.4's own in the interpreter, checked by `Vc2ControllerCopyCheck.cpp`, `xt_vc2patch`'s "controller copy"
   line; `UiVc2Manage`, their rows of the Save... menu; both checked by `Vc2ManageTest.cpp`; v803: `PluginVc2Project`, a .vc2 project saved, on `PluginProjectSave`'s `startProject`, checked by
   `Vc2ProjectSaveTest.cpp`; a patch saved and named by rom.4's writer, `Vc2PatchSave`, in the plugin from

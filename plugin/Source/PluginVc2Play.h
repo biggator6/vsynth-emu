@@ -14,6 +14,7 @@
 #include "PluginVc2Chords.h"
 #include "PluginVc2Fx.h"
 #include "PluginVc2Mics.h"
+#include "PluginVc2Preview.h"
 #include "PluginVc2Patch.h"
 #include "PluginVc2Waves.h"
 #include "Vc2FxTypes.h"
@@ -86,6 +87,7 @@ public:
     PluginVc2Chords& chords() { return chords_; }   // v809: the twelve chords, and the keys the part is sent
     PluginKeysHeard& keys() { return keys_; }
     PluginVc2Waves& ownWaves() { return ownWaves_; }   // v810: the session's wave library
+    PluginVc2Preview& preview() { return preview_; }   // v811: one of its waves heard
 
 private:
     // A VC-2 parameter as the store takes it: its ID, its value, its default; v713, its block's edit message (Stands'
@@ -162,6 +164,7 @@ private:
     std::atomic<int> newest_ { 1 };
     int back_ = 0, front_ = 2;
     std::atomic<bool> inUse_ { false };
+    PluginVc2Preview preview_ { inUse_ };
     std::atomic<Vc2PartPlayer*> live_ { nullptr };
     PluginVc2Waves ownWaves_;            // v810
     PluginVc2Waves::Waves partsWaves_;   // the part's, held as long as it plays from them, so before it here

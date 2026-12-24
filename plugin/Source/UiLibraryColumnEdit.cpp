@@ -85,7 +85,7 @@ void LibraryColumn::beginRename(int number) {
     renaming_ = number;
     list_.scrollToEnsureRowIsOnscreen(number - 1);
     const auto row = list_.getRowPosition(number - 1, true).translated(list_.getX(), list_.getY());
-    renamer_.setBounds(row.withTrimmedLeft(kNumberX + kNumberW));
+    renamer_.setBounds(row.withTrimmedLeft(LibraryRowLook::kNumberX + LibraryRowLook::kNumberW));
     renamer_.setText(juce::String(r->name), juce::dontSendNotification);
     renamer_.setVisible(true);
     if (renamer_.isShowing()) renamer_.grabKeyboardFocus();

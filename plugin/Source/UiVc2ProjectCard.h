@@ -13,6 +13,11 @@ public:
     virtual void refresh() = 0;   // the session's as it stands: the page's timer
     // The browsed project's in for the session's, not asked first (the button asks where the session's go)
     [[nodiscard]] bool readProject(std::string* why = nullptr);   // false, and why
+    // v811: a question before what can't be undone, `then` on its yes: a window of its own, or a check's answer
+    struct Question {
+        juce::String title, text, yes;
+    };
+    std::function<void(const Question&, const std::function<void()>& then)> ask;
 
 protected:
     struct Press {
@@ -31,4 +36,18 @@ private:
     void askRead();
     void readOrSay();   // a window says why not
     const juce::String what_;   // "mic settings"
+};
+
+// A card of one of the part's (v811, out of UiVc2MicCard's): whose the session's are, and a project's read, are its own
+template <class Kept, Kept& (PluginVc2Play::*kept)()>
+class Vc2KeptCard : public Vc2ProjectCard {
+public:
+    using Vc2ProjectCard::Vc2ProjectCard;
+
+protected:
+    Kept& session() const { return (p_.vc2Play().*kept)(); }
+
+private:
+    bool own() const override { return session().now().own; }
+    bool readFrom(const juce::File& project, std::string* why) override { return session().readProject(project, why); }
 };
