@@ -1560,6 +1560,77 @@ A first run in this session's worktree is not the record: the worktree had no `a
 the sections and plugintests that read the projects' waves, and winincludes.py, could not run there. verify.sh --full
 runs in the main checkout, which has both.
 
+### The VC-2's mic settings: what rom.4 sends the chip (2026-12-24, v805) {#vc2-mic-driver}
+
+Step 4 of VC2_FEATURES_PLAN.md, its first part. rom.4's chip has the mic's pre-effect on it, and what it hands back at
+slot 0x92 is the mic after it. Until rom.4's own set-up has run, that slot is silent, which is why v400 found nothing there.
+
+**The parameters** (names from rom.4's table `0x898b6bac`, 4 bytes an ID from 0x505; ranges from its descriptors):
+
+| IDs | What |
+|---|---|
+| 0x34 | the Mic Setting's number |
+| 0x4f7…0x4fe | its name, 8 characters |
+| 0x4ff…0x503 | the sampling screen's: type, source, trigger, level, pre-trigger |
+| 0x504 | Pre Gain, −12…+36 dB |
+| 0x505 | PreEffect Type: 0 OFF, 1 COMP, 2 LIMIT, 3 NS (the suppressor is in 1 and 2 as well) |
+| 0x506…0x509 | Compressor Sustain (the manual's Gain), Attack, Release, Level |
+| 0x50a…0x50e | Limiter Ratio (0…3), Threshold (−40…0), Attack, Release, Level |
+| 0x50f, 0x510 | Noise Suppressor Threshold (−60…0), Release |
+| 0x511…0x517 | EQ Low Freq (20), Low Gain; Mid Freq (27), Q (21), Gain; High Freq (9), Gain. The gains are stored 0…30, 15 flat |
+| 0x51e, 0x51f | the level of OFF, and of NS alone: with 0x509 and 0x50e, the manual's one MIC LEVEL, a type each |
+
+0x50d and 0x50e were in doubt, as their defaults (127 and 14) look swapped. On the chip 0x50e at 0 silences LIMIT, so it is
+the Level, as the name table says.
+
+**The set-up** `0x8935a450` reads 0x34, then those of the setting, and calls the driver:
+1. `0x89362270`, `0x89362290` and `0x893622d0`: source, sampling type and Pre Gain, the routing's wanted bytes 1, 0 and 2
+   (`0x89980fa9`). Then the routing's event.
+2. `0x8938ea10(type)`: the type wanted, byte `0x899818d9`.
+3. `0x8938ea20(bytes)`: twenty values wanted, at `0x899818ef`, in the order 0x507, 506, 508, 509; 50b, 50d, 50a, 50c, 50e;
+   50f, 510; 51f; 511…517; 51e. Traced by giving each ID its own number.
+4. `0x8938f380` posts event 0x100. Its routine `0x8938f390` sends what differs from what was last applied (`0x899818d8`,
+   `0x899818db`), with the mic muted for about 45 ms while the type or the EQ changes.
+
+That routine waits by the OS's timer (`0x89301800`) and its wait (`0x893017f0`) itself, the three calls the driver's sleep
+is made of, so those two are hooked as the sleep is.
+
+**What the chip hands back**, a tone on one side of the analog input:
+
+| Slot | Carries |
+|---|---|
+| 0x90, 0x94, 0x98 | the left input, as before |
+| **0x92 (word 1, the part's mic)** | **the right input after Pre Gain, EQ and the pre-effect** |
+| 0x96 | the right input after Pre Gain alone |
+| 0x9a (word 5, the part's tracker) | the right input as it is |
+| 0xa4, 0xa6 (DIR) | the right input after Pre Gain, on both sides, 18 dB down |
+
+So the right input is the mic, and word k is slot 0x90 + 2k, as v204 had it. The manual says the same from outside: INPUT L
+is the Processor patches' carrier, the MIC jack feeds the other side, and DIRECT OUT is the mic before its pre-effect.
+
+**DIR** was thought to go nowhere on rom.4, as the frame reaches none of it. It is DIRECT OUT, so `XtFxImage::dirInOut` (true for
+rom.2, false for rom.4) keeps it out of the plugin's output; otherwise the raw mic would have been heard under the voice.
+
+**In the plugin**: `XtFxControl::mic` (XtFxMic.cpp) gives the driver a setting, `vc2MicAsked` makes it from the parameters
+(Vc2MicSetting.h). Nothing in the plugin calls it yet (v806).
+
+**Left out:** the set-up's `0x89362270` and `0x89362290`, which choose what is sampled by 0x500 and 0x4ff and move the
+routing. No VC-2 screen shows those two and the factory's eight settings hold 0, the mic. The plugin's mic is always the mic.
+
+**The checks** (`xt_fx <rom.4> vc2`, three new parts, XtFxCheckVc2Mic.cpp):
+
+| Part | Against | Samples | Different |
+|---|---|---|---|
+| The set-up | rom.4's own and the two events it posts, run by hand on 400 drawn settings: the gain, the type and the twenty bytes in the driver's memory, then every byte on the chip's bus and every wait, in order | 400 | 0 |
+| The levels | what the manual says each setting does, by a tone: 19 claims, among them that the left side isn't in the mic | 19 | 0 |
+| Through the unit | the same driver on JE-8086's chip, whole states each sample, noise on the input, a new setting each event | 555,895 | 0 |
+
+A Limiter Ratio set before LIMIT is chosen counts when it is, so what rom.2's sampler does there (d-45, v724) isn't seen on
+rom.4. With everything flat and OFF the level is 0.0 dB at 1 kHz and −0.2 dB at 60 Hz, and the words aren't bit for bit
+the input's: the chip still computes the EQ.
+
+**Not known:** the sound against an XT (d-42). No recording through its mic input exists.
+
 ### The VC-2's Compare, Delete and Patch Controller Copy (2026-12-23, v804) {#vc2-patch-manage}
 
 The last part of the plan's step 3 (VC2_FEATURES_PLAN.md {#vc2-feat-patches}); the manual's pp. 22-23.
@@ -14193,6 +14264,9 @@ External Input Type routes. Applied to rom.4, it puts the mic on slot 0x92, and 
 - Setting each coefficient of core 0 to 0x40 in turn opens no path to it.
 - Every instruction form the chain uses also occurs in rom.2's programs. Four forms occur in rom.4's alone, all after
   the chain, at pc 0x216…0x2e5.
+
+**Withdrawn in v805** ({#vc2-mic-driver}): word 1 is slot 0x92, and the mic reaches it. The scans above ran before
+rom.4's mic set-up had, which opens that chain. No capture is needed for it. What was written then:
 
 So either word 1 isn't slot 0x92, or the chip does something with that chain that neither XtFxChip nor JE-8086's
 interpreter does. Which slot goes to which word is set by the bridge (IC37, TC200E06) and the kernel's set-up of it, and

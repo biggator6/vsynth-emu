@@ -86,8 +86,8 @@ unit-in-order|chip.setGram(0x20 + 2 * w,|chip.setGram(0x20 + 2 * (w ^ 1),|fxu
 unit-in-slot|chip.setGram(0x20 + 2 * w,|chip.setGram(0x21 + 2 * w,|fxu
 unit-left-right|lr[2 * i] = fromChip(chip.gram(0xa1))|lr[2 * i] = fromChip(chip.gram(0xa3))|fxu
 unit-left-slot|lr[2 * i] = fromChip(chip.gram(0xa1))|lr[2 * i] = fromChip(chip.gram(0xa0))|fxu
-unit-no-dir-l| + fromChip(chip.gram(0xa5));|;|fxu
-unit-no-dir-r| + fromChip(chip.gram(0xa7));|;|fxu
+unit-no-dir-l| + dirs * fromChip(chip.gram(0xa5));|;|fxu
+unit-no-dir-r| + dirs * fromChip(chip.gram(0xa7));|;|fxu
 unit-no-service|    for (int i = 0; i < frames; ++i) {\n        control_.service(chip);\n|    for (int i = 0; i < frames; ++i) {\n|fxu
 unit-no-settle|while (ok() && !control_.drained()) { control_.pump(); control_.service(chip); chip.runFrame(); }||fxu
 tick-no-gate|    if (!drained()) return;\n    if (patchWanted_)|    if (patchWanted_)
@@ -177,7 +177,7 @@ route-block|{ 0x78, 0x78, BlockInput }, { 0x7c, 0x7c, BlockInput },||fxim
 route-send|if (blocks & BlockInput) routeInput();|
 route-patch|dirty_ & (BlockSystem \| BlockAttenuation \| BlockInput); dirty_ = 0;|dirty_ & (BlockSystem \| BlockAttenuation); dirty_ = 0;
 route-post|kPostInput { 0x894aee70, 0x893620d0 }|kPostInput { 0, 0x893620d0 }|fxim
-feeds-usb-rom2|kVSynthFrameGain, true })|kVSynthFrameGain, false })|fxim
+feeds-usb-rom2|kVSynthFrameGain, true, true })|kVSynthFrameGain, false, true })|fxim
 unit-input-taken|in_.take(frames);|in_.take(0);|fxu
 unit-input-back|        frameBack(i);\n||fxu
 route-event|    call(image_.inputEvent);\n||fxi
@@ -198,3 +198,4 @@ copy-no-delay|const int32_t back[2] = { wordOf(0), wordOf(1) };|last_[0] = lr[2 
 copy-shift-in|last_[1] = lr[2 * i + 1] >> 8;|last_[1] = lr[2 * i + 1] >> 7;|fxe
 copy-shift-out|return (int32_t)((uint32_t)laws[type_][side] << 8);|return (int32_t)((uint32_t)laws[type_][side] << 7);|fxe
 copy-type-clamp|type_ = std::clamp(type, 0, 3);|type_ = std::clamp(type, 0, 2);|fxe
+unit-dirs-out|dirInOut_ ? 1.0f : 0.0f|0.0f|fxu

@@ -234,6 +234,7 @@ target_sources(VSynthEmu PRIVATE
     Source/XtFxUnit.cpp
     Source/XtFxImage.cpp
     Source/XtFxInput.cpp
+    Source/XtFxMic.cpp
     Source/PluginExtIn.cpp
     Source/PluginVc2Params.cpp
     Source/PluginVc2Patch.cpp

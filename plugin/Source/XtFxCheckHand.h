@@ -41,5 +41,17 @@ private:
     int defaultOf(int id);
     void runTask(const XtFxTaskStart& task);
 };
+
+// XtFxControl's bus as the bytes and waits the hand driver logs
+struct BusBytes : Recorder {
+    std::vector<uint32_t> log;
+    void write(uint8_t command, uint16_t index, uint32_t word) override;
+    void wait(uint32_t samples) override { log.push_back(kWaitMark | samples); }
+};
+// Two such logs: the entries that differ, one's past the other's end among them, and the first
+struct LogsApart {
+    size_t different, first;
+};
+LogsApart logsApart(const std::vector<uint32_t>& a, const std::vector<uint32_t>& b);
 } // namespace xtfxcheck
 #endif

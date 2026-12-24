@@ -61,6 +61,13 @@ void XtFxControl::hooks() {
     for (const uint32_t fn : image_.answered)
         if (fn) c.hook(fn, [](Sh4& m) { m.ret(0); });
     c.hook(image_.sleep, [this](Sh4& m) { sleep(m.r[4] & 0xffff); m.ret(0); });
+    if (image_.timer) {   // v805: the timer set is the wait; its end, set to 0 after it, none
+        c.hook(image_.timer, [this](Sh4& m) {
+            if (const uint32_t ms = m.r[4] & 0xffff; ms != 0) sleep(ms);
+            m.ret(0);
+        });
+        c.hook(image_.timerWait, [](Sh4& m) { m.ret(0); });
+    }
     c.hook(image_.putWord, [this](Sh4& m) { put(0x34, (uint16_t)m.r[4], m.r[5]); m.ret(0); });
     c.hook(image_.getWord, [this](Sh4& m) { m.ret(take((uint16_t)m.r[4])); });
     c.hook(image_.putCoefficient, [this](Sh4& m) {

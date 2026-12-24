@@ -28,6 +28,13 @@ constexpr Place kInputRequest { 0x894a7dd0, 0x8935b050 }, kInputEvent { 0x894aee
 // A control change (v402): rom.4's driver keeps CC 91 and 93 (0x893608a0, from its receiver 0x89360b90) and posts its
 // event 0x10, whose routine (0x89360930) scales the MFX's Reverb and Chorus Sends by them.  rom.2's driver takes none
 constexpr Place kControllerStore { 0, 0x893608a0 }, kControllerEvent { 0, 0x89360930 };
+// The input's pre-effect (v805), as rom.4's set-up (0x8935a450) calls for the mic's: the routing's Pre Gain, the type, the
+// values and the event 0x100's routine.  That routine waits by the OS's timer and wait themselves, not by the driver's
+// sleep, which is the same three calls (0x89365e50).  rom.2's are its sampler's and aren't paired here
+constexpr Place kSampleGain { 0, 0x893622d0 };
+constexpr Place kPreEffectType { 0, 0x8938ea10 }, kPreEffectValues { 0, 0x8938ea20 };
+constexpr Place kPreEffectEvent { 0, 0x8938f390 };
+constexpr Place kTimer { 0, 0x89301800 }, kTimerWait { 0, 0x893017f0 };
 constexpr Place kSleep { 0x894b26a0, 0x89365e50 }, kPutWord { 0x894af400, 0x89362490 };
 constexpr Place kGetWord { 0x894af510, 0x89362610 }, kPutCoefficient { 0x894af610, 0x893626d0 };
 constexpr Place kPutOffset { 0x894af6a0, 0x893627f0 };
@@ -68,7 +75,7 @@ struct Facts {
     int firstHigh, ids, revTypes;
     std::span<const Row> rows;
     float frameGain;
-    bool feedsUsb;
+    bool feedsUsb, dirInOut;
 };
 
 // An image's driver from its side of the places and its facts
@@ -82,6 +89,10 @@ constexpr XtFxImage imageOn(Side s, const Facts& f) {
         .takeMessage = kTakeMessage.*s, .clockPoll = kClockPoll.*s,
         .matrixTake = kMatrixTake.*s, .matrixApply = kMatrixApply.*s,
         .inputRequest = kInputRequest.*s, .inputEvent = kInputEvent.*s,
+        .sampleGain = kSampleGain.*s,
+        .preEffectType = kPreEffectType.*s, .preEffectEvent = kPreEffectEvent.*s,
+        .preEffectValues = kPreEffectValues.*s,
+        .timer = kTimer.*s, .timerWait = kTimerWait.*s,
         .controllerStore = kControllerStore.*s, .controllerEvent = kControllerEvent.*s,
         .sleep = kSleep.*s, .putWord = kPutWord.*s, .getWord = kGetWord.*s,
         .putCoefficient = kPutCoefficient.*s, .putOffset = kPutOffset.*s,
@@ -91,16 +102,17 @@ constexpr XtFxImage imageOn(Side s, const Facts& f) {
         .idRows = f.rows,
         .frameGain = f.frameGain,
         .feedsUsb = f.feedsUsb,
+        .dirInOut = f.dirInOut,
     };
 }
 
 // [FW] each image's descriptors' IDs, and the Reverb Types a patch can choose (rom.4's descriptor: 0…14).  The frame's
 // gains are XtFxImage.h's: rom.2's Out Gain for TG at its default, −24 dB, which the firmware's powf gives as exactly
 // 1/16; rom.4's tones take theirs in the TVA's block (0x893a670c, as rom.2's 0x894ea380), so its frame goes in whole.
-// The USB pair: XtFxImage.h's feedsUsb
+// The USB pair and DIR: XtFxImage.h's feedsUsb and dirInOut
 constexpr float kVSynthFrameGain = 0.0625f, kVc2FrameGain = 1.0f;
-constexpr XtFxImage kVSynth = imageOn(&Place::vSynth, { 0x55d, 0x8d0, 11, kVSynthRows, kVSynthFrameGain, true });
-constexpr XtFxImage kVc2 = imageOn(&Place::vc2, { 0x56a, 0x9ac, 15, kVc2Rows, kVc2FrameGain, false });
+constexpr XtFxImage kVSynth = imageOn(&Place::vSynth, { 0x55d, 0x8d0, 11, kVSynthRows, kVSynthFrameGain, true, true });
+constexpr XtFxImage kVc2 = imageOn(&Place::vc2, { 0x56a, 0x9ac, 15, kVc2Rows, kVc2FrameGain, false, false });
 } // namespace
 
 const XtFxImage& xtVSynthFx() { return kVSynth; }

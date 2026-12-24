@@ -1125,3 +1125,6 @@ vc2 control's sends by CC 91 and 93: 194 samples, 0 different
 vc2's frame into the chip against the firmware's truncation: 51200 samples, 0 different
 vc2's frame through the unit: 9 samples, 0 different
 vc2's frame through the unit against the reference: 311519 samples, 0 different
+vc2 mic's set-up against rom.4's: 400 samples, 0 different
+vc2 mic's levels: 19 samples, 0 different
+vc2's mic through the unit against the reference: 555895 samples, 0 different

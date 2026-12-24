@@ -7,30 +7,12 @@
 
 namespace xtfxcheck {
 namespace {
-// XtFxControl's bus as the bytes and waits the hand driver logs
-struct BusBytes : Recorder {
-    std::vector<uint32_t> log;
-    void write(uint8_t command, uint16_t index, uint32_t word) override {
-        log.push_back(0x2003u << 8 | command);
-        for (uint32_t k = 0; k < 4; k++) log.push_back(((uint32_t)index * 4 + k) << 8 | (uint8_t)(word >> (8 * k)));
-        Recorder::write(command, index, word);
-    }
-    void wait(uint32_t samples) override { log.push_back(kWaitMark | samples); }
-};
-
 void startAgainstTask(const char* rom, const HandImage& hand, const FxIds& fx) {
     auto bus = std::make_unique<BusBytes>();
     const XtFxControl control(rom, bus.get(), fx.image);
     std::vector<uint32_t> own;
     const auto task = std::make_unique<HandDriver>(rom, hand, &own);
-    const size_t both = std::min(own.size(), bus->log.size());
-    size_t different = std::max(own.size(), bus->log.size()) - both;
-    size_t first = both;
-    for (size_t i = both; i-- > 0;) {
-        if (own[i] == bus->log[i]) continue;
-        different++;
-        first = i;
-    }
+    auto [different, first] = logsApart(own, bus->log);
     if (!control.ok()) different++;
     different += (size_t)wordsApart(bus->chip, task->chip);
     if (different && xtSwitch("XT_FX_FIRST"))

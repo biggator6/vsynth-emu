@@ -24,6 +24,10 @@ struct XtFxImage {
     uint32_t takeMessage, clockPoll;        // (self): the message's readers; the poll of an outside clock
     uint32_t matrixTake, matrixApply;       // (self, values), (self): the Matrix's MFX-PRMs; 0 where nothing reaches them
     uint32_t inputRequest, inputEvent;      // the outside input's routing, () each; 0 where it isn't mapped
+    uint32_t sampleGain;                    // (value): the routing's Pre Gain wanted, its byte 2 (v805)
+    uint32_t preEffectType, preEffectEvent; // (type): the input's pre-effect wanted; (): its event's routine; 0 not mapped
+    uint32_t preEffectValues;               // (bytes): its values wanted, in the driver's order
+    uint32_t timer, timerWait;              // the OS's timer (ticks) and the wait for it, where that routine calls them itself
     uint32_t controllerStore;               // (self, number, value): a control change as the driver keeps it (v402)
     uint32_t controllerEvent;               // (self): the event that store posts; both 0 where the image takes none
     uint32_t sleep, putWord, getWord;       // the bus's primitives, each hooked with what it sends, byte for byte
@@ -39,6 +43,9 @@ struct XtFxImage {
     // (v400): rom.2 hears one pair or the other by External Input Source, so both; rom.4 hears the analog pair always and
     // adds the USB pair to it by USB External In Type, so the analog pair alone, or the input would be heard twice
     bool feedsUsb;
+    // Whether the chip's DIR pair joins the unit's output (v805): rom.2's does, its parts sent there; rom.4's carries the
+    // mic after its Pre Gain, the XT's DIRECT OUT, which isn't the instrument's sound
+    bool dirInOut;
 };
 
 const XtFxImage& xtVSynthFx();   // rom.2's

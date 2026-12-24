@@ -99,6 +99,23 @@ int HandDriver::defaultOf(int id) {
     return (uint16_t)c.rd16(d + 6) - (uint16_t)c.rd16(d + 4);
 }
 
+void BusBytes::write(uint8_t command, uint16_t index, uint32_t word) {
+    log.push_back(0x2003u << 8 | command);
+    for (uint32_t k = 0; k < 4; k++) log.push_back(((uint32_t)index * 4 + k) << 8 | (uint8_t)(word >> (8 * k)));
+    Recorder::write(command, index, word);
+}
+
+LogsApart logsApart(const std::vector<uint32_t>& a, const std::vector<uint32_t>& b) {
+    const size_t both = std::min(a.size(), b.size());
+    LogsApart r { std::max(a.size(), b.size()) - both, both };
+    for (size_t i = both; i-- > 0;) {
+        if (a[i] == b[i]) continue;
+        r.different++;
+        r.first = i;
+    }
+    return r;
+}
+
 void HandDriver::message(uint32_t second, uint32_t fourth) {
     c.wr8(im.message + 1, (uint8_t)second);
     c.wr8(im.message + 3, (uint8_t)fourth);

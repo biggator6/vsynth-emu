@@ -1,6 +1,6 @@
 # The VC-2's missing features: the plan {#vc2-features-plan}
 
-Proposed 2026-12-23, its decisions d-39 to d-42 taken the same day; steps 1 and 2 are done (v800, v801), and step 3 (v802, v803, v804). The user's words (2026-12-23): "Plan VC-2 changes listed above separately."
+Proposed 2026-12-23, its decisions d-39 to d-42 taken the same day; steps 1 and 2 are done (v800, v801), step 3 (v802, v803, v804), and step 4's first part (v805). The user's words (2026-12-23): "Plan VC-2 changes listed above separately."
 It takes the list given that day in its order. The V-Synth's plan is `research/VSYNTH_FEATURES_PLAN.md`; the rules there
 ({#feat-rules}) hold here too, with rom.4 for rom.2.
 
@@ -73,12 +73,13 @@ suppressor, or the suppressor alone, and the mic's level. Eight named settings, 
 patch.
 
 **What there is.** The values are IDs `0x4f7`…`0x51f`, eight blocks of 29 bytes at `0x8992fc90` in rom.4's memory; the screen is
-pointed at from `0x89469ee8` (*string*). What sets the chip for them isn't read. The pre-effects are the chip's programs.
+pointed at from `0x89469ee8` (*string*). What sets the chip for them is `0x8935a450` (v805). The pre-effects are the chip's programs.
 
 **The work.** Three versions.
-1. **The driver's part**: read what rom.4 sends the chip for each type; check it against rom.4 as the other effects are.
+1. **Done in v805** (HARDWARE_FIRMWARE.md {#vc2-mic-driver}). **The driver's part**: read what rom.4 sends the chip for each type; check it against rom.4 as the other effects are.
 2. **The mic through the chip.** Today the mic reaches the part without it, by the stand-in rule. This changes the mic's path,
-   so with the EQ flat and the type OFF it must be the same words as before. With Effects off, the mic goes round it as now.
+   so with the EQ flat and the type OFF it must be the same words as before (v805 measured it: the same level, not the
+   same words, as the chip computes the EQ whatever its gains). With Effects off, the mic goes round it as now.
 3. **The card**: the eight settings, their names, the type's own parameters; kept in the session, read from and written to a
    project's file.
 

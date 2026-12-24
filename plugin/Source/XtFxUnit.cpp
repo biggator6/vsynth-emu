@@ -8,7 +8,7 @@
 // ------------------------------------------------------------------ the unit
 XtFxUnit::XtFxUnit(const char* romPath, const XtFxImage& image)
     : chip_(std::make_unique<XtFxChip>()), control_(romPath, nullptr, image), frameGain_(image.frameGain),
-      feedsUsb_(image.feedsUsb) {}
+      feedsUsb_(image.feedsUsb), dirInOut_(image.dirInOut) {}
 XtFxUnit::~XtFxUnit() = default;
 
 void XtFxUnit::settle() {
@@ -59,9 +59,10 @@ void XtFxUnit::process(const float* frame, float* lr, int frames) {
         frameIn(in, i);
         chip.runFrame();
         frameBack(i);
-        // what a program wrote at a slot reads one on, once the chip has rotated
-        lr[2 * i] = fromChip(chip.gram(0xa1)) + fromChip(chip.gram(0xa5));
-        lr[2 * i + 1] = fromChip(chip.gram(0xa3)) + fromChip(chip.gram(0xa7));
+        // what a program wrote at a slot reads one on, once the chip has rotated: the mix, and DIR where the image's joins it
+        const float dirs = dirInOut_ ? 1.0f : 0.0f;   // v805
+        lr[2 * i] = fromChip(chip.gram(0xa1)) + dirs * fromChip(chip.gram(0xa5));
+        lr[2 * i + 1] = fromChip(chip.gram(0xa3)) + dirs * fromChip(chip.gram(0xa7));
     }
     mainFrames_ = 0;   // what was pushed for MAIN is this process()'s alone (v696)
 }

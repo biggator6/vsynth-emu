@@ -165,6 +165,7 @@ void vc2Control(const char* rom, int events, uint32_t seed) {
     unitConversion(rom, seed, vc2Way());   // v274: the frame's way through the unit
     unitLevels(rom, false, vc2Way());
     unitAgainstReference(rom, events, seed, vc2Way());
+    micPreEffect(rom, events, seed);   // v805
 }
 } // namespace xtfxcheck
 #endif

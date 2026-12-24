@@ -762,6 +762,13 @@ xt_cosm's check out of XtCosm.cpp v675 (2026-12-07, on claude/v665-cleanup; the 
   (1196 planted, 0 missed, 0 errors) and vc2-mode fast-forwarded to v674 (09a5f34), the tree verify.sh passed at
   v674. The kit's hooks patched on the way, on the user's word: KWB-169 (lesson-checks, a moved line hit twice) and
   KWB-170 (code-shape, template-law, once-only: moved code cut into parts stands), workflow-bugs.md.
+The VC-2's mic settings, the driver's part v805
+  What rom.4 sends the effect chip for a mic setting: Pre Gain, the three-band EQ, and nothing, a compressor, a limiter
+  or a noise suppressor.  Found with it: which side of the input is the mic, and that the chip's DIRECT OUT carries the
+  raw mic, which is now kept out of the output.  Nothing in the plugin uses it yet (v806).  HARDWARE_FIRMWARE.md
+  {#vc2-mic-driver}.  xt_fx vc2's three new parts 0 different; 22 plants, all caught; verify.sh clean.  Not held to an XT.
+  Not pushed.
+
 The VC-2's Compare, Delete and Copy Controller Settings v804
   Three rows on the VC-2 effect's Save... menu.  Compare plays any patch of the project as its file has it, and goes
   back to the edit.  Copy Controller Settings writes this patch's Matrix Control sources and sensitivities into a range

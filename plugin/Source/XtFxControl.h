@@ -10,12 +10,14 @@
 #include "XtBus.h"
 #include "XtExtIn.h"
 #include "XtFxImage.h"
+#include "XtFxMic.h"
 #include "XtFxValueText.h"
 #include <atomic>
 #include <cstdint>
 #include <deque>
 #include <initializer_list>
 #include <memory>
+#include <optional>
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -70,6 +72,10 @@ public:
     // CC 93 (value / 127), from 127 at the start, a patch keeping them.  An image whose driver takes none does nothing.
     void controller(int number, int value);
 
+    // Control thread.  The mic's pre-effect (v805; XtFxMic.cpp), sent with the next update() or tick(); an image whose
+    // mic isn't mapped does nothing.
+    void mic(const XtFxMic& m);
+
     // Control thread.  The firmware's poll of an outside clock (0x894acb10): with Clock Source (ID 0x41) at 1 and sent, the tempo as the clock reads it, 150000 / its ms over the last six clocks,
     // reaches the effects if it has moved by more than 2.5 BPM plus 1%.
     void outsideClock(int sixClocksMs);
@@ -105,6 +111,9 @@ private:
 
     void boot();
     void routeInput();   // the outside input's routing by External Input Type and Source (XtFxInput.cpp, v204)
+    void requestMic();   // and the mic's part of it (XtFxMic.cpp, v805): its gain, before the routing's event
+    void sendMic();      // its pre-effect, after it
+    std::optional<XtFxMic> mic_;   // v805
     bool call(uint32_t fn, std::initializer_list<uint32_t> args = {}, uint32_t* result = nullptr);
     void send(unsigned blocks, bool patch);
     void hooks();
@@ -194,6 +203,7 @@ private:
     XtFxControl control_;
     float frameGain_;                         // the image's (XtFxImage.h)
     bool feedsUsb_;                           // and whether its USB pair hears the input
+    bool dirInOut_;                           // and whether its DIR pair joins the output (v805)
     XtExtInput in_;
     int32_t back_[64] = {};
     int32_t main_[64] = {};                   // what pushMain gave for MAIN L and R, the frames it gave (v696)

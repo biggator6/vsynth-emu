@@ -5063,7 +5063,7 @@ Round-2 recordings.  First build-out after that: real-time granular port
 - "Full verify, push": verify.sh --full on 57d7dbe clean, GitHub's master 78060e9..57d7dbe, Windows run 51136300170
   succeeded.
 
-### Session 50 (2026-12-23) — the VC-2's missing features begun; v800, v801, v802, v803, v804
+### Session 50 (2026-12-23) — the VC-2's missing features begun; v800, v801, v802, v803, v804, v805
 
 - The user: read the VC-2 plan, begin work, and say whether to fork. Recommended as it is, not forked: the VC-2 is already
   a plugin of its own from the shared source, and a fork would double every fix to the shell, the chip, the UI kit and
@@ -5079,3 +5079,6 @@ Round-2 recordings.  First build-out after that: real-time granular port
   test first (131 of 272 failed), then fixed by rom.4's own front. 99 plants, verify.sh clean. Not pushed, not landed.
   v803 ({#vc2-project-save}): Save Project As..., the V-Synth's folder copy shared by both.
   v804 ({#vc2-patch-manage}): Compare, Delete and rom.4's own controller copy, read first and right the first run. Step 3 done.
+- "Start step 4" (2026-12-24): v805 ({#vc2-mic-driver}), rom.4's mic set-up on the chip. It answers v400's open question: slot
+  0x92 is the mic, silent until that set-up has run. Its reference check found DIR, which carries the raw mic and would
+  have been mixed into the output.

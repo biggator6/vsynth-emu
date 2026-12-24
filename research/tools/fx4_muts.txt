@@ -11,7 +11,8 @@ put-word|kPutWord { 0x894af400, 0x89362490 }|kPutWord { 0x894af400, 0x89362610 }
 get-word|kGetWord { 0x894af510, 0x89362610 }|kGetWord { 0x894af510, 0x89362490 }|fx4i
 put-coefficient|kPutCoefficient { 0x894af610, 0x893626d0 }|kPutCoefficient { 0x894af610, 0x893627f0 }|fx4i
 put-offset|kPutOffset { 0x894af6a0, 0x893627f0 }|kPutOffset { 0x894af6a0, 0x893626d0 }|fx4i
-sleep|kSleep { 0x894b26a0, 0x89365e50 }|kSleep { 0x894b26a0, 0x89362430 }|fx4i
+# (sleep, its address wrong, is equivalent from v805: rom.4's routine sets the OS timer, waits and clears it, and the
+# timer is hooked now, so it waits the same by itself.  mic-timer-none and mic-timer-twice hold those waits)
 read|kRead { 0x8947d310, 0x89324350 }|kRead { 0x8947d310, 0x89324370 }|fx4i
 read-typed|kReadTyped { 0x8947d330, 0x89324370 }|kReadTyped { 0x8947d330, 0x89324360 }|fx4i
 clock-poll|kClockPoll { 0x894acb10, 0x8935fde0 }|kClockPoll { 0x894acb10, 0x8935fc40 }|fx4i
@@ -72,7 +73,7 @@ post-input|kPostInput { 0x894aee70, 0x893620d0 }|kPostInput { 0x894aee70, 0 }|fx
 row-input-gone|    { 0x7a, 0x7a, BlockInput },\n||fx4i
 row-input-id|{ 0x7a, 0x7a, BlockInput }|{ 0x79, 0x79, BlockInput }|fx4i
 row-input-block|{ 0x7a, 0x7a, BlockInput }|{ 0x7a, 0x7a, BlockSystem }|fx4i
-feeds-usb|kVc2FrameGain, false })|kVc2FrameGain, true })|fx4i
+feeds-usb|kVc2FrameGain, false, false })|kVc2FrameGain, true, false })|fx4i
 unit-feeds-usb|feedsUsb_(image.feedsUsb)|feedsUsb_(true)|fx4u
 route-send-vc2|if (blocks & BlockInput) routeInput();||fx4c
 in-usb-left|chip.setGram(kUsbL, feedsUsb_ ? l : 0);|chip.setGram(kUsbL, l);|fx4in
@@ -91,3 +92,22 @@ cc-unflushed|    call(image_.controllerEvent, { image_.self });\n    flush(0);| 
 cc-number-value|{ image_.self, (uint32_t)number & 0xff, (uint32_t)value & 0xff }|{ image_.self, (uint32_t)value & 0xff, (uint32_t)number & 0xff }|fx4c
 cc-object|{ image_.self, (uint32_t)number & 0xff,|{ image_.message, (uint32_t)number & 0xff,|fx4c
 cc-number-low|(uint32_t)number & 0xff,|(uint32_t)number & 0x3f,|fx4c
+mic-bytes-comp|0x507, 0x506, 0x508|0x506, 0x507, 0x508|fx4m
+mic-bytes-limit|0x50b, 0x50d, 0x50a, 0x50c, 0x50e|0x50b, 0x50c, 0x50a, 0x50e, 0x50d|fx4m
+mic-bytes-level|0x510, 0x51f, 0x511|0x510, 0x51e, 0x511|fx4m
+mic-bytes-off-level|0x517, 0x51e|0x517, 0x51f|fx4m
+mic-gain-id|XtFxMic m { s.at(kVc2MicGain),|XtFxMic m { s.at(kVc2MicType),|fx4m
+mic-type-id|s.at(kVc2MicType), {} }|0, {} }|fx4m
+mic-not-dirty|    dirty_ \|= BlockInput;|    dirty_ \|= 0;|fx4m
+mic-not-kept|    mic_ = m;\n|    if (!mic_) mic_ = m;\n|fx4m
+mic-no-gain|    if (mic_) call(image_.sampleGain|    if (!mic_) call(image_.sampleGain|fx4m
+mic-no-type|    call(image_.preEffectType, { static_cast<uint32_t>(mic_->type) });|    call(image_.preEffectType, { 0 });|fx4m
+mic-no-values|    call(image_.preEffectValues, { kMicBytesAt });||fx4m
+mic-no-event|    call(image_.preEffectEvent);||fx4m
+mic-gain-late|    requestMic();   // v805: the mic's gain, where one is asked for\n    call(image_.inputEvent);|    call(image_.inputEvent);\n    requestMic();|fx4in
+mic-unsent|    sendMic();||fx4in
+mic-timer-none|if (const uint32_t ms = m.r[4] & 0xffff; ms != 0) sleep(ms);||fx4c
+mic-timer-twice|if (const uint32_t ms = m.r[4] & 0xffff; ms != 0) sleep(ms);|sleep(2 * (m.r[4] & 0xffff));|fx4c
+mic-event-routing|kPreEffectEvent { 0, 0x8938f390 }|kPreEffectEvent { 0, 0x893620e0 }|fx4i
+mic-dir-in-out|kVc2FrameGain, false, false }|kVc2FrameGain, false, true }|fx4i
+mic-dir-kept|dirInOut_ ? 1.0f : 0.0f|1.0f|fx4u

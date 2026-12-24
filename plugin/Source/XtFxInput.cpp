@@ -22,7 +22,9 @@ constexpr int kBlockFrames = 32;   // the most a process() takes, the bus's bloc
 // effect task runs it on a message 0x40 with code 4 (0x8935b090, a vtable's) and the sampling's 0x89359e60, as copies.
 void XtFxControl::routeInput() {
     if (!image_.inputRequest || !call(image_.inputRequest)) return;   // an image with no routing mapped asks for none
+    requestMic();   // v805: the mic's gain, where one is asked for
     call(image_.inputEvent);
+    sendMic();      // and its pre-effect
     flush(0);
 }
 
