@@ -220,6 +220,7 @@ private:
     // they stood from v195, PluginZones.cpp, with the splits' parameters)
     friend struct PluginZonePanel;
     friend struct PluginKitTools;
+    friend struct PluginPatchParts;   // v736
     PluginZoneModel zones_;
 
     // ── Encoding (background) ────────────────────────────────────────────────

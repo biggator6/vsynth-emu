@@ -22,7 +22,7 @@ CC, O2 = 'plugin/Source/PluginCosmControls.cpp', 'plugin/Source/PluginOsc2Contro
 PO = 'plugin/Source/PluginParamsOsc.cpp'   # OSC parameters (v190)
 PZ, PF = 'plugin/Source/PluginZones.cpp', 'plugin/Source/PluginPatchFiles.cpp'   # a patch's zones, its waves' files (v195)
 PR = 'plugin/Source/PluginProcess.cpp'   # processBlock, from PluginProcessor.cpp (v201)
-PA = 'plugin/Source/PluginPatchApply.cpp'   # a patch applied, from PluginProcessor.cpp (v683; NOTEXT until v707)
+PP = 'plugin/Source/PluginPatchParts.cpp'   # a patch's parts onto the processor, from PluginPatchApply.cpp (v736)
 TEXT='row.value.textFromValueFunction = [values, id = p.id](double v) { return juce::String(values->text(id, (int)std::lround(v))); };\n        '
 TYPE='row.value.valueFromTextFunction = [values, &row, id = p.id, low = p.low, high = p.high](const juce::String& typed) { return (double)values->value(id, low, high, typed.toStdString(), (int)std::lround(row.value.getValue())); };\n        '
 RANGE='row.value.setRange(p.low, p.high, 1.0);'
@@ -145,18 +145,18 @@ MUTS=[
  ('patch-writer-velocity',CW,'set(oscId(k, kEnvs[e] + "VelSens"), v[e]->sens);',';','patch'),
  ('patch-reader-velocity',CR,' { "TimeKF", &EnvVelocity::timeKF, kf },','','patch'),
  ('patch-scale-range',PO,'juce::String("Scale Tune ") + names[i], -100, 100, 0)','juce::String("Scale Tune ") + names[i], -64, 63, 0)','patch'),
- ('patch-fx-params',PA,'if (!knob) { setFxParam(fx.id, fx.value); continue; }','if (!knob) continue;','patch'),
- ('patch-fx-knobs',PA,'if (auto* p = apvts.getParameter(knob)) p->setValueNotifyingHost(p->convertTo0to1((float)fx.value));',';','patch'),
- ('patch-wave-number',PA,'xtPatchWaveNumber(store, zone, k);','xtPatchWaveNumber(store, zone, 0) + 1;','patch'),
+ ('patch-fx-params',PP,'else p.setFxParam(fx.id, fx.value);','else (void)fx;','patch'),
+ ('patch-fx-knobs',PP,'if (knob != nullptr) hostSets(p, knob, fx.value);','if (knob != nullptr) (void)fx;','patch'),
+ ('patch-wave-number',PP,'file = findWave(folder, number);','file = findWave(folder, number + 1);','patch'),
  ('patch-wave-copy',PF,'f.getFileName().length() < best.getFileName().length()',
   'f.getFileName().length() > best.getFileName().length()','patch'),
- ('patch-wave-settings',PA,'if (found[k]) xtWaveOntoControls(waves[k], o);','if (found[k]) (void)waves[k];','patch'),   # v707: as v677 wrote it
+ ('patch-wave-settings',PP,'if (found) xtWaveOntoControls(wave, o);','if (found) (void)wave;','patch'),
  ('patch-wave-tuning',EN,'if (isOwn) xtWaveOntoEncoded(ownWave, *e);',';','patch'),
- ('patch-wave-left',PA,'else unloadWave(k);',';','patch'),
- ('patch-wave-note',PA,   # v707: as v677 wrote it
-  'else if (!plain[k]) notes.add("no wave " + juce::String(number) + said);',
+ ('patch-wave-left',PP,'else p.unloadWave(osc);',';','patch'),
+ ('patch-wave-note',PP,
+  'else if (!plain) notes.add("no wave " + juce::String(number) + said);',
   ';','patch'),
- ('patch-encode-auto',PA,'p->setValueNotifyingHost(p->convertTo0to1(0.0f));   // Auto',';   // Auto','patch'),
+ ('patch-encode-auto',PP,'hostSets(p, Params::oscId(osc, Params::kEncodeType), 0);   // Auto',';   // Auto','patch'),
  ('patch-restore-settings',PS,'loadFile(f, k, false);','loadFile(f, k);','patch'),
  ('patch-restore-name',PS,'patchName_ = apvts.state.getProperty("patchName").toString();',';','patch'),
  ('patch-loop-step',PO,'Params::kLoopStart, "Loop Start", juce::NormalisableRange<float>(0.0f, 100.0f)','Params::kLoopStart, "Loop Start", juce::NormalisableRange<float>(0.0f, 100.0f, 0.5f)','patch'),
@@ -195,6 +195,7 @@ ENV={
  'kit':{'_bin':'VSynthEmuArpPluginTest','_args':['kit']},   # a Rhythm Kit, that check alone (v732)
  'kitkeys':{'_bin':'VSynthEmuArpPluginTest','_args':['kitkeys']},   # its keys edited, that check alone (v733)
  'kittools':{'_bin':'VSynthEmuArpPluginTest','_args':['kittools']},   # its tools, that check alone (v735)
+ 'patchcopy':{'_bin':'VSynthEmuArpPluginTest','_args':['patchcopy']},   # PATCH Copy, that check alone (v736)
  'extin':{'_bin':'VSynthEmuExtInTest'},   # the outside input to the EXT IN OSC, the feed and the processor (v207)
  'project':{'_bin':'VSynthEmuProjectTest'},   # a project's own files: its wave links (v600), a patch saved (v602)
  'midi':{'_bin':'VSynthEmuMidiTest'},   # the plugin's MIDI ahead of the firmware's: its edits of the patch (v462)

@@ -305,3 +305,12 @@ editput-exchange-unfollowed|kind == XtEditKind::wave && !renumber(next.patches, 
 editput-exchange-half-followed|    if (at(kind, second)) moved[second] = first;|    ;|editput
 editput-exchange-one-number|    if (first == second) return fail(|    if (false) return fail(|editput
 editput-exchange-two-empty|    if (!at(kind, first) && !at(kind, second)) return fail(|    if (false) return fail(|editput
+# v736, PATCH Copy and RHYTHM Copy (XtFwPatchCopy.cpp), each caught by xt_files' two copy lines
+patchcopy-zone-from|static_cast<uint8_t>(what.fromZone)|0|patchcopy
+patchcopy-unit-from|static_cast<uint8_t>(what.fromUnit)|0|patchcopy
+patchcopy-zone-to|static_cast<uint32_t>(what.toZone)|0u|patchcopy
+patchcopy-unit-to|static_cast<uint32_t>(what.toUnit)|0u|patchcopy
+patchcopy-parts-swapped|0x8947f120, 0x8947f3f0|0x8947f3f0, 0x8947f120|patchcopy
+patchcopy-playing-source|c.wr16(kSource + kIsStored, 1);|c.wr16(kSource + kIsStored, 0);|patchcopy
+patchcopy-key-octave|key + kOctave * xtPatchValue(store, kOctaveShift)|key|patchcopy
+patchcopy-key-last|zone < kXtZones - 1 && shifted|zone < kXtZones - 2 && shifted|patchcopy

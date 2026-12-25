@@ -190,6 +190,8 @@ void patchBoxChecks(LayoutCheck& l, VSynthEmuProcessor& p, const juce::File& rom
 // The same box in Rhythm mode (EditorKitBoxTest.cpp, v732), after patchBoxChecks, whose project has no kit
 void kitBoxChecks(LayoutCheck& l, VSynthEmuProcessor& p, const juce::File& rom, const juce::File& work,
                   TestChecks& check);
+// PATCH Copy's window (EditorPatchCopyTest.cpp, v736), on the project the patch box's checks browsed
+void patchCopyViewChecks(LayoutCheck& l, VSynthEmuProcessor& p, const ProjectPatches& from, TestChecks& check);
 // The ZONES page in Rhythm mode (EditorKitPageTest.cpp, v733), with a folder drawn into it, kit-*.png
 void kitPageChecks(LayoutCheck& l, SynthEditor& ed, VSynthEmuProcessor& p, const juce::File& work,
                    const juce::String& shots, TestChecks& check);

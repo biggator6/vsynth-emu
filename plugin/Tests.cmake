@@ -29,7 +29,8 @@ vse_add_test(VSynthEmuArpPluginTest Tests/ArpPluginTest.cpp Tests/MsmPluginTest.
              Tests/Vc2ParamPluginTest.cpp Tests/Vc2PatchPluginTest.cpp Tests/StartOffsetPluginTest.cpp Tests/TestMain.cpp
              Tests/ZoneSwitchTest.cpp Tests/TestNote.cpp Tests/ZoneProjectTest.cpp Tests/TestWave.cpp
              Tests/KitPluginTest.cpp Tests/KitKeysTest.cpp Tests/KitProjectTest.cpp   # a Rhythm Kit (v732), its keys edited (v733)
-             Tests/KitToolsTest.cpp)   # its tools (v735)
+             Tests/KitToolsTest.cpp   # its tools (v735)
+             Tests/PatchCopyTest.cpp)   # PATCH Copy (v736)
 # Its checks hold several processors each, about 1 MB apiece, on the main thread's stack, and optimised whole they are one
 # function: past the 8 MB it has by default (v733)
 if(APPLE)
@@ -41,6 +42,7 @@ vse_add_test(VSynthEmuEditorTest Tests/EditorTest.cpp Tests/EditorRackTest.cpp T
              Tests/EditorWaveEventTest.cpp Tests/EditorWaveZoomTest.cpp Tests/EditorWavePlayTest.cpp
              Tests/EditorWaveEventHelpTest.cpp   # the events' helps (v657)
              Tests/EditorWaveStepTest.cpp        # NEXT NOTE (v690)
+             Tests/EditorPatchCopyTest.cpp       # PATCH Copy's window (v736)
              Tests/EditorWavePreviewTest.cpp     # PREVIEW (v696)
              Tests/EditorWaveBurstTest.cpp       # a burst of edits, one encode (v706)
              Tests/EditorWaveSaveTest.cpp Tests/EditorWaveSaveSlotTest.cpp Tests/EditorKeysTest.cpp Tests/EditorPadTest.cpp

@@ -255,6 +255,7 @@ target_sources(VSynthEmu PRIVATE
 )
 include(Vc2Sources.cmake)   # the VC-2 mode's ports, rom.4's (v251: moved out of this list as they stood)
 include(SamplingSources.cmake)   # the sampler and its page (v723)
+include(PatchToolSources.cmake)  # PATCH Copy and what follows it (v736)
 include(Vc2UiSources.cmake)   # the VC-2 mode's pages in the editor (v453)
 include(MidiSources.cmake)    # the plugin's MIDI ahead of the firmware's (v462)
 

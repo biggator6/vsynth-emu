@@ -137,8 +137,9 @@ This is the largest step: item 2 changes what every voice reads.
   `0x36` and a project's `V-Synth Palette.s00`. PATCH Copy is pointed at from `0x893c7528` (*string*).
 
 ### The work
-1. **PATCH Copy**, rom.2's own copy run in the interpreter on the two stores, applied as a patch is, one edit for the
-   host's undo. A dialog from the patch box. Check: every part, zone pair and OSC pair against rom.2's, 0 different.
+1. **PATCH Copy**, rom.2's own copy run in the interpreter on the two stores, applied as a patch is. A dialog from the
+   patch box. Check: every part, zone pair and OSC pair against rom.2's, 0 different. DONE v736, with RHYTHM Copy.
+   Not one edit for the host's undo: the parameters reach the host one by one, as a patch's load sends them.
 2. **Categories**: set beside the name, saved; a filter in the patch box's Browse and on the LIBRARY page.
 3. **Patch Palette**, from and to the project's `.s00` by rom.2's routines; a strip opened from the patch box.
 4. **Compare**: the patch at the save's number played in place of the edited one, then the edit back exactly.
@@ -288,6 +289,12 @@ Taken while v735 was built, not asked:
 - **d-65, Delete puts the kit's files in the Trash**, asked first, and is grey in the factory project (d-25). The kit
   playing goes on, so a save brings it back. Not taken: writing initialized patches with empty names, as the XT does.
 - **d-66, a name or an Init is the session's until Save…**, as an edit is. Not taken: writing the file at once.
+
+Taken while v736 was built, not asked:
+- **d-67, two of the XT's RHYTHM Copy faults aren't copied.** From the kit playing the XT finds the source key's zone
+  but reads it from the patch of the key it goes to, and it takes a key over all fifteen splits for zone 1's: either way the wrong
+  sound is copied. The plugin copies the key that was chosen. The arpeggio's copy bringing the Step Modulator's
+  settings is kept, and said in the window. Not taken: all three as on the XT.
 
 ## Risks {#feat-risks}
 

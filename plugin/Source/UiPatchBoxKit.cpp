@@ -4,6 +4,7 @@
 #include "PluginKitTools.h"
 #include "PluginProjectSave.h"
 #include "UiPatchBox.h"
+#include "UiPatchCopy.h"
 
 namespace {
 // "R02's patches (498 to 502)"
@@ -68,6 +69,23 @@ std::vector<SaveChoice> PatchBox::kitDeletes() {
             askThen(question, "Delete", [kit](PatchBox& box) { box.deleteKit(kit); });
         } };
     });
+}
+
+void PatchBox::openCopy() {
+    followBrowsed();
+    const juce::Component::SafePointer<PatchBox> box(this);
+    PatchCopyView::open(processor_, project_, patchName_, [box] {
+        if (box != nullptr) box->refresh();
+    });
+}
+
+// Copy… over the menu's patches or kits, where a long list doesn't hide it
+void PatchBox::addCopy(juce::PopupMenu& menu) {
+    const juce::Component::SafePointer<PatchBox> box(this);
+    menu.addItem("Copy...", processor_.hasRom(), false, [box] {
+        if (box != nullptr) box->openCopy();
+    });
+    menu.addSeparator();
 }
 
 void PatchBox::beginNaming() {

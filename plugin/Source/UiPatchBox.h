@@ -10,7 +10,8 @@
 // (PluginFactoryBank.h): ◀ grey, ▶ and the menu load from its first.  And (v732) the V-Synth's PATCH / RHYTHM switch
 // (UiRhythmSwitch.h): in Rhythm mode the arrows and the menu are the project's four kits (UiPatchList.h),
 // and (v735, UiPatchBoxKit.cpp) Save… writes the kit whole, to its number or another, INIT is the XT's RHYTHM
-// Init, and the menu has the kit's Name… and Delete.
+// Init, and the menu has the kit's Name… and Delete.  The V-Synth's menu opens with Copy… (v736): PATCH Copy or, for a
+// kit, RHYTHM Copy.
 #include "PluginMode.h"
 #include "PluginProcessor.h"
 #include "PluginKitTools.h"
@@ -41,6 +42,8 @@ public:
     std::vector<SaveChoice> kitSaves();
     std::vector<SaveChoice> kitDeletes();
     void beginNaming();
+    void openCopy();   // the menu's Copy... (v736, UiPatchCopy.h)
+    juce::PopupMenu projectMenu();   // what a click on the name opens, a patch or a kit by its place from 1
     Ui::Ask ask = Ui::askByAlert;     // a check answers itself, and keeps what a delete takes
     KitDiscard discard = toTrash;
 
@@ -69,6 +72,7 @@ private:
     void deleteKit(int kit);
     void nameKit(const juce::String& name);
     void addKitTools(juce::PopupMenu& menu);
+    void addCopy(juce::PopupMenu& menu);
     void load(const juce::File& patch);
     void step(int by);
     void showMenu();

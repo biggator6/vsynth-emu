@@ -349,6 +349,10 @@ runners (`mutate_panel.py` by name, `mutate_files.py`, `mutate_fx.py`, `mutate_a
 - If `PluginKitKeys.cpp`, `PluginZonePanel.cpp` or `PluginPatchSave.cpp` changed (v733): `VSynthEmuArpPluginTest <rom> kitkeys`
   (a kit's keys edited, about 85 s) and `mutate_panel.py` with the `kitkeys-`, `kit-switch-`, `kit-save-`, `kit-session-`
   and `switch-` names; if `UiKitPage.cpp` changed, its `kitpage-` names.
+- If `PluginPatchCopy.cpp`, `PluginPatchParts.cpp` or `PluginZoneWaveMove.cpp` changed (v736): `VSynthEmuArpPluginTest
+  <rom> patchcopy` (about 60 s), with `kitkeys` and `zoneswitch` for the last, and `mutate_panel.py` with the `copy-`
+  names (and `patch-` for the second); `UiPatchCopy.cpp`: its `copywin-` names; `XtFwPatchCopy.cpp`: `xt_files <rom>
+  copy` (its two lines alone, about 9 s) and `mutate_files.py` with the `patchcopy-` names.
 - If `PluginKitTools.cpp`, `PluginProjectSave.cpp` or `PluginPatchSave.cpp` changed (v735): `VSynthEmuArpPluginTest
   <rom> kittools` and `mutate_panel.py` with the `kittool-` names; `UiPatchBoxKit.cpp`: its `editor-kit-` names;
   `xtFwKitInit` or `XtKitInitCheck.cpp`: `mutate_files.py` with the `kitinit-` names.

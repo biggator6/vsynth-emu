@@ -28,6 +28,7 @@ VF=(XtFiles.cpp XtWaveFile.cpp $( [ -f XtDiskImage.cpp ] && echo XtDiskImage.cpp
     $( [ -f XtFwPatchFile.cpp ] && echo XtFwPatchFile.cpp XtPatchSaveCheck.cpp )
     $( [ -f XtFwPatchInit.cpp ] && echo XtFwPatchInit.cpp XtPatchInitCheck.cpp XtPatchShortCheck.cpp )
     $( [ -f XtKitInitCheck.cpp ] && echo XtKitInitCheck.cpp )   # the RHYTHM Init's check (v735)
+    $( [ -f XtFwPatchCopy.cpp ] && echo XtFwPatchCopy.cpp XtPatchCopyCheck.cpp )   # PATCH Copy (v736)
     $( [ -f XtFwWaveFile.cpp ] && echo XtFwFileOut.cpp XtFwWaveFile.cpp XtWaveSaveCheck.cpp )
     $( [ -f XtFwWaveLoad.cpp ] && echo XtFwWaveLoad.cpp ) $( [ -f XtFilesCheck.cpp ] && echo XtFilesCheck.cpp )
     $( [ -f XtWaveImportCheck.cpp ] && echo XtWaveImportCheck.cpp )

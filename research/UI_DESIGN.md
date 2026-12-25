@@ -82,6 +82,17 @@ four kits the name's menu has Name…, typed over the box's name (Return keeps i
 kits again, the ones that aren't there and the factory project's grey (`UiPatchBoxKit.cpp`). Browse… goes to a new project's first kit, if it has one; and a patch loaded from anywhere is PATCH again.
 `kitBoxChecks` (`EditorKitBoxTest.cpp`) and the `editor-rhythm-` and `editor-kit-` plants.
 
+### PATCH Copy and RHYTHM Copy {#patch-copy}
+
+From v736, "Copy..." heads the menu under the patch's or the kit's name, in the V-Synth alone. It opens a callout,
+420 by 206 (`PatchCopyView`, `UiPatchCopy.cpp`): the XT's nine parts as two rows of buttons (ZONE, OSC, COSM, TVA, those
+of a zone; MFX, CHORUS, REVERB, ARP, STEP MOD, those of the patch); From, a box of what plays and the browsed project's
+patches or kits, then the zone or the key, then which OSC or COSM; To, the same without the first; Execute, and beside
+it what was said last. A box the part doesn't use is grey. With what plays as the source, a part there is one of greys
+Execute and says to choose another patch. ARP says it brings the Step Modulator's settings, as on the XT. After a copy
+it says "Completed!", the pages show the zone or the key copied to, and the window stays for the next one.
+`patchCopyViewChecks` (`EditorPatchCopyTest.cpp`) and the `copywin-` plants.
+
 ### The blocks and the lower panel
 
 A click on a block on the path, or on a rack panel's name, selects it: the path fills it, its rack panel's border turns the

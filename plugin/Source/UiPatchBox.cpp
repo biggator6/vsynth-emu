@@ -230,18 +230,24 @@ void PatchBox::mouseUp(const juce::MouseEvent& e) {
     if (patchName_.getBounds().contains(e.getPosition()) || menuMark_.contains(e.getPosition())) showMenu();
 }
 
-void PatchBox::showMenu() {
-    if (!listed_) return;
+juce::PopupMenu PatchBox::projectMenu() {
     const PatchLister& list = patchLister(rhythm());
     const std::optional<int> at = list.at(processor_, project_);
     juce::PopupMenu menu;
+    if (mode_ == PluginMode::vsynth) addCopy(menu);
     menu.addSectionHeader(projectName(project_.project));
     for (int i = 0; i < list.count(project_); ++i)
         menu.addItem(i + 1, list.name(project_, i), list.here(project_, i), at == i);
     if (rhythm()) addKitTools(menu);
+    return menu;
+}
+
+void PatchBox::showMenu() {
+    if (!listed_) return;
+    const PatchLister& list = patchLister(rhythm());
     const auto options = juce::PopupMenu::Options().withTargetComponent(&patchName_).withMaximumNumColumns(1);
     const juce::Component::SafePointer<PatchBox> box(this);
-    menu.showMenuAsync(options, [box, &list, shown = project_](int chosen) {
+    projectMenu().showMenuAsync(options, [box, &list, shown = project_](int chosen) {
         if (box == nullptr || chosen <= 0) return;
         std::string why;
         const bool done = list.load(box->processor_, shown, chosen - 1, &why);

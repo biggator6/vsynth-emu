@@ -762,6 +762,11 @@ xt_cosm's check out of XtCosm.cpp v675 (2026-12-07, on claude/v665-cleanup; the 
   (1196 planted, 0 missed, 0 errors) and vc2-mode fast-forwarded to v674 (09a5f34), the tree verify.sh passed at
   v674. The kit's hooks patched on the way, on the user's word: KWB-169 (lesson-checks, a moved line hit twice) and
   KWB-170 (code-shape, template-law, once-only: moved code cut into parts stands), workflow-bugs.md.
+PATCH Copy and RHYTHM Copy v736 (2026-12-25, branch claude/sampling after v735; the user's "Start v736";
+  HARDWARE_FIRMWARE.md {#patch-copy}, UI_DESIGN.md {#patch-copy}): "Copy..." in the menu under the patch's name copies
+  a zone, OSC, COSM, TVA, MFX, chorus, reverb, arpeggio or the Step Modulator from the patch playing or another of the
+  project, and in Rhythm mode a key's sound to another key. ARP brings the Step Modulator's settings too, as on the
+  XT; two faults of the XT's RHYTHM Copy are left out (d-67). Not pushed.
 A Rhythm Kit's tools v735 (2026-12-25, branch claude/sampling after v734; the user's "Start v735";
   HARDWARE_FIRMWARE.md {#kit-tools}, UI_DESIGN.md {#patch-box}): in Rhythm mode Save... writes all five patches,
   over the kit's own files or as another kit R01 to R04 (so a kit is copied); INIT is the XT's RHYTHM Init, a zone a

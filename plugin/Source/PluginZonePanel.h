@@ -18,6 +18,7 @@
 #include <map>
 #include <memory>
 #include <mutex>
+#include <optional>
 #include <utility>
 #include <vector>
 
@@ -56,6 +57,13 @@ struct PluginZoneModel {
     std::atomic<bool> switching { false };   // a switch writing its zone's Encode Type and Depth: no encode queued
 };
 
+// What an OSC of a zone plays, copied (v736): its wave with its audio and its encode, and its settings
+struct PluginWaveTaken {
+    PluginZoneWave wave;
+    std::shared_ptr<const XtEncoded> encoded;
+    XtSynth::OscControls osc;
+};
+
 struct PluginZonePanel {
     // Message thread: the panel to zone `zone` (0…15, in a kit 0…79), as the XT's SHIFT + cursor.  The panel's values go to the zone it
     // leaves (the set, and the kept store's zone with Current Zone `zone`), the zone's own onto the parameters, its
@@ -82,12 +90,27 @@ struct PluginZonePanel {
     // Whether a switch would be refused now: a patch's zones' waves or an OSC's wave being encoded (an Encode Type or
     // Depth change still waiting for the message loop, select acts on first)
     static bool busy(const VSynthEmuProcessor& p);
+    static bool settled(VSynthEmuProcessor& p);   // that change acted on now, and then whether it wouldn't (v736)
     // The file zone `zone`'s OSC `osc` plays as the panel left it (v685: for a project's save); none for the panel's
     // own zone (the processor's waves), a zone the panel never left (the store's Wave Numbers name its waves), or none
     static juce::File keptWave(const VSynthEmuProcessor& p, int zone, int osc);
     // v703: what plays it (PluginPlayedWave.h): the kept wave, its encode in the set sent last and that zone's Loop Start
     // and End there; none where keptWave is none, or the set has no wave there.  Takes `lock`
     static std::optional<PluginPlayedWave> played(VSynthEmuProcessor& p, int zone, int osc);
+
+    // What a switch puts on the panel, and PATCH Copy a part of (v736; PluginZoneWaveMove.cpp): a zone's own blocks and
+    // its patch's splits onto the parameters, only those that differ moving; what OSC `osc` of the panel plays, without
+    // its audio (the processor's buffer) or `kept`; and `r`, with its encode, onto that OSC, no encode asked for.  A
+    // caller holds `switching` meanwhile
+    static void controlsOnto(VSynthEmuProcessor& p, const XtSynth::Controls& c);
+    static PluginZoneWave waveOf(VSynthEmuProcessor& p, int osc);
+    static void waveOnto(VSynthEmuProcessor& p, int osc, PluginZoneWave& r, const std::shared_ptr<const XtEncoded>& e);
+
+    // PATCH Copy's (v736): OSC `osc` of zone `number` as it plays, the panel's or another's; and `c` onto the parameters
+    // with the waves taken for its OSCs onto them (none: the OSC keeps its own), no encode asked for
+    static PluginWaveTaken taken(VSynthEmuProcessor& p, int number, int osc);
+    static void put(VSynthEmuProcessor& p, const XtSynth::Controls& c,
+                    std::array<std::optional<PluginWaveTaken>, 2> waves);
 
 private:   // the switch's steps (PluginZonePanel.cpp)
     static XtSynth::Zones postedOr(VSynthEmuProcessor& p, const std::vector<uint8_t>& store);

@@ -8,3 +8,5 @@ int kitPluginTest(const juce::File& rom, const juce::File& work);
 int kitKeysTest(const juce::File& rom, const juce::File& work);
 // Its tools, its saves among them (KitToolsTest.cpp, v735), run after them, or alone as the mode `kittools`
 int kitToolsTest(const juce::File& rom, const juce::File& work);
+// PATCH Copy and RHYTHM Copy (PatchCopyTest.cpp, v736), run after them, or alone as the mode `patchcopy`
+int patchCopyTest(const juce::File& rom, const juce::File& work);

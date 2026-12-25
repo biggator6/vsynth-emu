@@ -1,8 +1,6 @@
 // The switch between zones (PluginZonePanel.h, v683): the panel's values to the zone it leaves, the zone it goes to
 // onto the parameters and the panel's OSCs, and a move to the synth, which keeps every note (XtZones::move, v682).
 #include "PluginZonePanel.h"
-#include "PluginParamIds.h"
-#include "PluginPatchFiles.h"
 #include "PluginPatchSave.h"
 #include "PluginProcessor.h"
 #include "XtFirmware.h"
@@ -13,27 +11,6 @@ namespace {
 bool refused(juce::String* why, const juce::String& what) {
     if (why != nullptr) *why = what;
     return false;
-}
-
-float paramValue(const VSynthEmuProcessor& p, const juce::String& id) {
-    return p.apvts.getRawParameterValue(id)->load();
-}
-
-void setParamValue(VSynthEmuProcessor& p, const juce::String& id, float value) {
-    if (auto* prm = p.apvts.getParameter(id)) prm->setValueNotifyingHost(prm->convertTo0to1(value));
-}
-
-// A zone's wave from its file, as a patch's load reads the panel's (takeWave): for a zone never on the panel
-void readInto(PluginZoneWave& r) {
-    XtWaveFile wave;
-    if (!(r.file.existsAsFile() && readVSynthWave(r.file, wave))) return;
-    r.buffer = waveAudio(wave);
-    r.rate = 44100.0;
-    r.bits = 16;
-    r.ownType = wave.encodeType;
-    r.own = std::move(wave);
-    r.own.pcm.clear();
-    r.isOwn = true;
 }
 
 PluginZonesHere hereOf(const XtZoneSet& set) {
@@ -99,21 +76,13 @@ void PluginZonePanel::leave(VSynthEmuProcessor& p, XtZoneSet& set, int number, c
     set.ctl[zone] = p.xtControls();
     for (int k = 0; k < 2; ++k) {
         PluginZoneWave& r = p.zones_.wave[(size_t)number][(size_t)k];
-        r.encodeType = juce::roundToInt(paramValue(p, Params::oscId(k, Params::kEncodeType)));
-        r.encodeDepth = juce::roundToInt(paramValue(p, Params::oscId(k, Params::kEncodeDepth)));
-        r.file = oscWaveFile(p, k);
+        r = waveOf(p, k);
         r.kept = true;
         set.number[zone][k] = xtPatchWaveNumber(store, zone, k);
         const juce::ScopedLock lock(p.bufferLock_);
         PluginLoadedWave& w = p.wave_[k];
         set.wave[zone][k] = w.loaded.load() ? w.encoded : nullptr;
         r.buffer = std::move(w.buffer);
-        r.rate = w.rate;
-        r.bits = w.bits;
-        r.ownType = w.ownType;
-        r.isOwn = w.isOwn;
-        r.own = w.own;
-        r.edit = w.edit;
     }
 }
 
@@ -123,40 +92,10 @@ void PluginZonePanel::arrive(VSynthEmuProcessor& p, const XtZoneSet& set, int nu
                              const XtSynth::Controls& common) {
     const int zone = number % kXtZones;
     const XtSynth::Controls c = xtZoneOnCommon(set.ctl[zone], common);
-    p.writeOscControls(c);
-    p.writeCosmControls(c);
-    p.writeToneControls(c);
-    p.writeOsc2Controls(c);
-    p.writeZoneControls(c);   // v733: another patch's splits
+    controlsOnto(p, c);
     for (int k = 0; k < 2; ++k) {
         PluginZoneWave& r = p.zones_.wave[(size_t)number][(size_t)k];
-        if (r.buffer.getNumSamples() == 0) readInto(r);
-        setParamValue(p, Params::oscId(k, Params::kEncodeType), (float)r.encodeType);
-        setParamValue(p, Params::oscId(k, Params::kEncodeDepth), (float)r.encodeDepth);
-        const bool has = r.buffer.getNumSamples() > 0;
-        std::vector<std::vector<float>> chans;
-        for (int ch = 0; ch < std::min(2, r.buffer.getNumChannels()); ++ch)
-            chans.emplace_back(r.buffer.getReadPointer(ch), r.buffer.getReadPointer(ch) + r.buffer.getNumSamples());
-        PluginLoadedWave& w = p.wave_[k];
-        {
-            const juce::ScopedLock lock(p.bufferLock_);
-            w.buffer = std::move(r.buffer);
-            w.rate = r.rate;
-            w.bits = r.bits;
-            w.ownType = r.ownType;
-            w.isOwn = r.isOwn;
-            w.own = std::move(r.own);
-            w.edit = r.edit;
-            w.encoded = set.wave[zone][k];
-            w.loaded.store(has);
-        }
-        w.supersede();   // an encode under way comes to nothing (v706: none runs here, as busy refuses a switch)
-        w.name = has ? r.file.getFileName() : juce::String();
-        p.apvts.state.setProperty(k ? "loadedFilePath2" : "loadedFilePath",
-                                  has ? r.file.getFullPathName() : juce::String(), nullptr);
-        const long frames = set.wave[zone][k] ? set.wave[zone][k]->frames : -1;
-        p.publishWaveView(k, chans, w.rate, frames);
-        PluginWaveEdits::learnSpan(p, k);   // v699: a learnt Start Offset over the zone's wave
+        waveOnto(p, k, r, set.wave[zone][k]);
         r = PluginZoneWave {};   // the panel's now: the processor's own wave holds it
     }
     p.playbackPos_ = -1;   // the file played without the firmware, from its start
@@ -201,6 +140,11 @@ bool PluginZonePanel::busy(const VSynthEmuProcessor& p) {
     return !p.zones_.ready.load() || p.encodePool_.getNumJobs() > 0;
 }
 
+bool PluginZonePanel::settled(VSynthEmuProcessor& p) {
+    p.handleUpdateNowIfNeeded();   // an Encode Type or Depth change still waiting for the message loop
+    return !busy(p);
+}
+
 bool PluginZonePanel::select(VSynthEmuProcessor& p, int zone, juce::String* why) {
     PluginZoneModel& m = p.zones_;
     const int was = m.panel.load();
@@ -208,8 +152,7 @@ bool PluginZonePanel::select(VSynthEmuProcessor& p, int zone, juce::String* why)
     if (zone < 0 || zone >= zones) return refused(why, "no zone " + juce::String(zone + 1));
     if (zone == was) return true;
     if (!xtSynthRomReady()) return refused(why, "a zone needs the firmware image");
-    p.handleUpdateNowIfNeeded();   // an Encode Type or Depth change still waiting for the message loop, acted on first
-    if (busy(p)) return refused(why, kZoneSwitchBusy);
+    if (!settled(p)) return refused(why, kZoneSwitchBusy);
     PanelStores stores { p.keptStore(), kitFromState(p.apvts.state) };
     const uint8_t none = 0;   // with no patch loaded, the firmware's default patch, as a save makes it
     if (stores.first.empty() && !xtFwPatchStore(&none, 0, stores.first))

@@ -7,6 +7,7 @@ FILEPORT_ROWS=(
     "presetwaves XtPresetWaves.cpp"
     "patchsave XtFwPatchFile.cpp"
     "patchinit XtFwPatchInit.cpp"
+    "patchcopy XtFwPatchCopy.cpp"
     "wavesave XtFwWaveFile.cpp"
     "fileout XtFwFileOut.cpp"
     "waveload XtFwWaveLoad.cpp"

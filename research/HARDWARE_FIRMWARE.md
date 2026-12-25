@@ -1560,6 +1560,46 @@ A first run in this session's worktree is not the record: the worktree had no `a
 the sections and plugintests that read the projects' waves, and winincludes.py, could not run there. verify.sh --full
 runs in the main checkout, which has both.
 
+### PATCH Copy and RHYTHM Copy (2026-12-25, v736) {#patch-copy}
+
+**The ask.** "Start v736": research/VSYNTH_FEATURES_PLAN.md's step 4, item 1 [MAN pp. 73, 75]. The window:
+research/UI_DESIGN.md {#patch-copy}.
+
+**The windows.** PATCH Copy's EXECUTE is 0x893c7570, RHYTHM Copy's 0x893c7e90. The numbers: ID 0x13fc the source patch
+or kit (0 is TEMP, what plays), 0x13fa the source zone or key, 0x13fb where it goes. The buttons (read by 0x89376930)
+0xc to 0x14 are the nine parts, 0x15 and 0x19 the source's and the destination's OSC 1, 0x17 and 0x1b COSM 1.
+
+**The routines.** From a stored patch: ZONE 0x8947f680, OSC 0x8947ede0, COSM 0x8947f120, TVA 0x8947f3f0, MFX
+0x8947f860, CHORUS 0x8947f900, REVERB 0x8947f990, ARPEGGIO 0x8947fa40, STEP MOD 0x8947fb10. From TEMP: 0x8947eb90,
+0x8947e3f0, 0x8947e6e0, 0x8947e960, the first four only: the effects, the arpeggio and the steps are one a patch, so
+with TEMP as the source EXECUTE copies nothing. Afterwards the part's change is asked for (0x8947e270) and
+"Completed!" shown (0x8934cd10). ZONE copies the zone's sound, not its split. A kit's key goes to its patch and zone by
+0x894613f0 (playing) and 0x894614b0 (stored); a kit's effects, arpeggio and steps are its first patch's.
+
+**The arpeggio's copy brings the steps.** 0x8947fad0 copies 34 lines of 34 bytes from the pattern at 0x128c, where the
+pattern has 16. So it takes the Step Modulator's settings (0x14ac on) too, and runs on past the patch into the next
+part's memory. The plugin keeps the first, as the XT does, and the window says so; nothing past the patch is written.
+
+**Two faults of RHYTHM Copy left out** (d-67). A key over all fifteen splits is taken for zone 1's (0x89461250,
+0x894611f0), where the key plays zone 16. And from the kit playing, the source key's zone is found in that key's patch
+but read from the patch of the key it goes to, so a copy across octaves takes another key's sound. `xtStoreZoneOf` gives the zone a key plays.
+
+**The plugin.** `xtFwPatchCopy` runs the stored patch's routine in the interpreter on two stores, what plays read as a
+save would write it, so an unsaved edit is copied too. `PluginPatchCopy::run` puts the panel on the zone or key copied
+to, then the copied zone's values on the parameters. An OSC that plays brings its encoded wave with its edits, its key,
+tempo and loop points, which no patch holds; one from a stored patch has its wave read from that project.
+
+**Checks.** `xt_files`' `patch copy:` and `kit copy:` lines: 360 copies each through the EXECUTEs against
+`xtFwPatchCopy`, 0 bytes different, the other parts unmoved but for the run past the patch, the two faults' cases
+counted (12 keys over every split, 49 read from the wrong octave);
+the kits' patches have Octave Shifts of -3 to +3. `VSynthEmuArpPluginTest <rom> patchcopy`: each part
+from the patch playing and from another, the patch as a save writes it against rom.2's copy, the controls and waves
+against that patch loaded, and the sound bit for bit; a wave from outside; a kit's keys, saved and loaded.
+
+**Found, not new, open.** A session reopened loses, on a zone the panel left, the loop of a wave that loops whatever its
+switch says, so that zone sounds different until its patch is loaded again. It is so with no copy made: the same check
+after zone switches alone differs at the same note. The cause is read from the code, not proved.
+
 ### A Rhythm Kit's tools: Write, Name, Init, Delete (2026-12-25, v735) {#kit-tools}
 
 **The ask.** "Start v735": research/VSYNTH_FEATURES_PLAN.md's step 3, item 5 [MAN pp. 75, 103]. The controls:
@@ -1587,11 +1627,7 @@ on 60 zones, and every value against the firmware's reads, 0 different.
 **Delete** (0x893cc4c0) initializes the kit's five numbers with an empty name, stopping at an error. The project
 here is files, so the five go to the Trash, and the empty numbers play an initialized patch as on the XT.
 
-**RHYTHM Copy is not here yet.** It copies one part of a key's sound (zone, an OSC, a COSM, TVA, or the first
-patch's effects, arpeggio and steps) from a key of any kit to a key of this one (0x893c7e90; key to patch and zone
-0x894613f0, kit and key 0x894614b0), by the routines PATCH Copy uses (0x8947eb90, 0x8947e3f0, 0x8947e6e0,
-0x8947e960 from the parts; 0x8947f680, 0x8947ede0, 0x8947f120, 0x8947f3f0 from stored patches). It goes with PATCH
-Copy, step 4's first item.
+**RHYTHM Copy** came with PATCH Copy, v736: {#patch-copy}.
 
 **Checks.** `VSynthEmuArpPluginTest <rom> kittools`: a kit saved unchanged is its files byte for byte, and as
 another kit the same five; edits on three patches' keys, a wave from outside among them, saved and loaded again

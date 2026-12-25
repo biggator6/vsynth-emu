@@ -2,6 +2,7 @@
 // An initialize window on rom.2 as xt_files runs it (v473's PATCH Init; v735, out of XtPatchInitCheck.cpp for the RHYTHM
 // Init's check): the start-up's 16 parts' patches made, chosen ones then an image patch, and the window's own button
 // callback pressed.  XT_FILES_MAIN builds only.
+#include "XtFiles.h"
 #include "XtFirmware.h"
 #include "XtFwMachine.h"
 #include "XtPatchInitWindow.h"
@@ -23,13 +24,14 @@ struct XtInitWindow {
         Sh4& c = m.cpu;
         if (!m.ok || !c.call(kMakeParts, { 1 }, xtfw::kStack)) return;
         asked.hook(c, kCalls);
-        for (const int part : parts) c.write(storeAt(part), over.data(), over.size());
+        for (const int part : parts) put(part, over);
         ok = true;
     }
     bool press(uint16_t button) {
         m.cpu.wr16(kButton, button);
         return m.cpu.call(callback, { kButton }, xtfw::kStack);
     }
+    void put(int part, const std::vector<uint8_t>& s) { m.cpu.write(storeAt(part), s.data(), s.size()); }
     // Part `part`'s patch as it is now
     std::vector<uint8_t> store(int part) {
         std::vector<uint8_t> s(static_cast<size_t>(kXtPatchBytes));
