@@ -35,8 +35,10 @@ void XtSynth::startVoice(int raw, int note, int vel, int zone) {
     // portamento's source key (0x894e4940): the previous key plus the Octave
     // Shift; with LEGATO the note's own (no glide) unless a key was held
     // then (POLY: or Hold is down)
-    const bool held = Z.mono ? keys.prevMonoHeld : keys.prevPolyHeld || hold >= 64;
-    const int srcKey = Z.portaMode == 1 && !held ? note : shiftKey(Z.mono ? keys.prevMono : keys.prevPoly);
+    const XtKeyState& ks = keys[zone / kZones];         // its part's
+    const bool held = Z.mono ? ks.prevMonoHeld : ks.prevPolyHeld || hold >= 64;
+    const int from = Z.mono ? ks.prevMono : ks.prevPoly;
+    const int srcKey = Z.portaMode == 1 && !held ? note : shiftKey(zone / kZones, from);
     Voice* v = nullptr;
     for (Voice& w : voice) if (!w.active) { v = &w; break; }
     if (!v) { v = &voice[0]; for (Voice& w : voice) if (w.age < v->age) v = &w; }   // steal the oldest
@@ -45,18 +47,21 @@ void XtSynth::startVoice(int raw, int note, int vel, int zone) {
     for (Voice& w : voice) if (!w.active) { w.ana.release(); w.osc2.ana.release(); }
     v->ana.release();
     v->osc2.ana.release();
-    // The allocator's earlier note of the part and zone (0x894d4c04), among those not released, oldest first: the first whose key is
-    // down, else the last.  The new note takes its chain key (+0x6c4), and with Playback Mode LEGATO and its key down, its player.
+    // The allocator's earlier note of the part and zone (0x894d4c04): its list has the newest first (0x894d4da0 puts a
+    // note at its head), the released tails too, but no truncated note.  The first whose key is down, else the last.  The
+    // new note takes its chain key (+0x6c4), and with Playback Mode LEGATO and its key down, its player.  (Before v731 the
+    // oldest first, without the tails and with the truncated; xt_kit runs the allocator itself.)
     const Voice* prev = nullptr;
     bool prevHeld = false;
     {
         const Voice* order[kVoices];
         int n = 0;
         for (const Voice& w : voice)
-            if (&w != v && w.active && !w.releasing && w.zone == zone) order[n++] = &w;
-        std::sort(order, order + n, [](const Voice* a, const Voice* b) { return a->age < b->age; });
+            if (&w != v && w.active && !w.damping && w.zone == zone) order[n++] = &w;
+        std::sort(order, order + n, [](const Voice* a, const Voice* b) { return a->age > b->age; });
         for (int i = 0; i < n && !prevHeld; ++i) { prev = order[i]; prevHeld = (order[i]->keyFlags & 1) != 0; }
     }
+    v->earlier = prev ? (int)(prev - voice) : -1;
     v->chainKey = prev ? prev->chainKey : note;
     v->steps = stepCount[zone][0]++;                 // the per-note OSC setup (0x894e4940): the count, then one more
     v->osc2.steps = stepCount[zone][1]++;
@@ -66,6 +71,7 @@ void XtSynth::startVoice(int raw, int note, int vel, int zone) {
     v->damping = false;
     v->note = note;
     v->raw = raw;
+    v->press = keyCounts.on[raw & 127];
     v->srcKey = srcKey;
     v->age = clock++;
     v->structure = std::clamp(Z.structure, 0, 2);

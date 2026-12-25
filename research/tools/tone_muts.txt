@@ -26,8 +26,8 @@ tva-land|xtf::mul(d, kLand) : v.step[c]|xtf::mul(d, 0.03125f) : v.step[c]|tonebl
 tva-elapsed|v.elapsed += 32.0f;|v.elapsed += 33.0f;|toneblock
 tva-noattack|constexpr float kNoAttackMs = 0x1.99999ap-4f;|constexpr float kNoAttackMs = 0x1.8p-4f;|toneconsts
 tva-truncate|v.damping = true;\n    v.damp = 1.0f;|v.damping = true;\n    v.damp = 0.5f;
-key-octave|return std::clamp(key + 12 * ctl.octave, 0, 127);|return std::clamp(key + 11 * ctl.octave, 0, 127);
-source-key|shiftKey(Z.mono ? keys.prevMono : keys.prevPoly)|shiftKey(Z.mono ? keys.prevPoly : keys.prevMono)|tonestart
+key-octave|return std::clamp(key + 12 * common(slot).octave, 0, 127);|return std::clamp(key + 11 * common(slot).octave, 0, 127);|tonenotes
+source-key|Z.mono ? ks.prevMono : ks.prevPoly;|Z.mono ? ks.prevPoly : ks.prevMono;|tonestart
 porta-legato|Z.portaMode == 1 && !held ? note|Z.portaMode == 1 && held ? note|tonestart
 porta-velo|xtPortaSettings(Z.portamento, Z.portaType, time, Z.portaVeloSens, v.vel)|xtPortaSettings(Z.portamento, Z.portaType, time, 0, v.vel)|toneknobs
 porta-tick|s.porta.tick(1);                               // 0x894f4b00, before the voice update|;|toneblock
@@ -43,9 +43,9 @@ smooth-walk|s.curWalk = xtOscSmooth(s.curWalk, w);|s.curWalk = w;|toneblock
 pcm-lite-linear|                    s.xfg.block(lr);|                    s.lin.block(lr);|toneblock
 pcm-solo-bands|                    s.solo.renderXt(lr, 32);|                    s.mb.block(lr);|toneblock
 smooth-gain|s.curGain = xtOscSmooth(s.curGain, gt);|s.curGain = gt;|toneblock
-legato-env|        v.env.update(envParams(v));\n        if (v.on) oscEnvs(v, v, Z, false);\n|        v.env.update(envParams(v));\n
-legato-source|v.srcKey = shiftKey(keys.prevMono);|v.srcKey = shiftKey(keys.prevPoly);
-legato-level|        v.velGain = xtVelGain(v.vel, Z.ampVelSens, Z.ampVelCurve);\n|
+legato-env|        v.env.update(envParams(v));\n        if (v.on) oscEnvs(v, v, Z, false);\n|        v.env.update(envParams(v));\n|tonenotes
+legato-source|v.srcKey = shiftKey(slot, keys[slot].prevMono);|v.srcKey = shiftKey(slot, keys[slot].prevPoly);|tonenotes
+legato-level|        v.velGain = xtVelGain(v.vel, Z.ampVelSens, Z.ampVelCurve);\n||tonenotes
 live-key|    if (k == s.kfKey) return;|    if (k != s.kfKey) return;|toneknobs
 order-osc|if (v->on) oscStart(*v, *v, Z);\n    if (legato1 && sameKind(*v, *prev) && !atEnd(*prev)) legatoTake(*v, *prev);\n    if (v->osc2.on) oscStart(*v, v->osc2, Z.osc2);|if (v->osc2.on) oscStart(*v, v->osc2, Z.osc2);\n    if (v->on) oscStart(*v, *v, Z);\n    if (legato1 && sameKind(*v, *prev) && !atEnd(*prev)) legatoTake(*v, *prev);|tonestart
 order-render|                if (!v.osc2.on) std::fill(tmp2, tmp2 + 64, 0.0f);|                if (!v.osc2.on) std::fill(tmp2, tmp2 + 64, 1.0f);|toneblock
@@ -97,12 +97,12 @@ diff-porta|\|\| c.portaVeloSens != was.portaVeloSens|
 diff-cenv|return a.attack != b.attack \|\| a.decay != b.decay|return a.attack != b.attack
 mod-tone|modShared, (int)(v - voice));|modShared, 0);|tonestart
 mod-plain|                if (v.mod.plain()) {\n                    if (v.osc2.on \|\| (v.structure == 2 && v.cs[1].on)) xtAnalogMix(tmp, tmp2);\n                } else v.mod.process(tmp, tmp, tmp2);|                if (v.osc2.on \|\| (v.structure == 2 && v.cs[1].on)) xtAnalogMix(tmp, tmp2);|toneblock
-mod-convert|    xtModBlock(ctl.mod, modBlk[panelZone]);\n||tonezones
+mod-convert|    // leaves the next keeps, and the same settings give the same block\n    xtModBlock(ctl.mod, modBlk[panelZone]);\n|    // leaves the next keeps, and the same settings give the same block\n|tonezones
 mod-order|v.mod.process(tmp, tmp, tmp2);|v.mod.process(tmp, tmp2, tmp);|toneblock
-bend-block|    bender = b;\n    for (Voice& v : voice)\n        if (v.active) newBlocks(v);|    bender = b;
+bend-block|as any controller (0x894d6ff0)\n    for (Voice& v : voice)\n        if (v.active) newBlocks(v);|as any controller (0x894d6ff0)\n
 mod-any|    if (anyChanged) v.mod.setBlock(modBlk[v.zone]);|    if (c.mod.on != was.mod.on \|\| c.mod.type != was.mod.type \|\| c.mod.level != was.mod.level \|\| c.mod.attack != was.mod.attack \|\| c.mod.release != was.mod.release) v.mod.setBlock(modBlk[v.zone]);
-mod-legato|        v.mod.setBlock(modBlk[v.zone]);\n        for (int k = 0; k < 2; ++k) {\n            if (!v.cs[k].on) continue;\n            cosmNewBlock(v, k);|        for (int k = 0; k < 2; ++k) {\n            if (!v.cs[k].on) continue;\n            cosmNewBlock(v, k);
-legato-order|        v.note = key;\n        v.raw = keys.cur;\n        v.srcKey = shiftKey(keys.prevMono);\n        v.vel = vel;\n        v.keyFlags = 7;\n        matrixUpdate(v);                               // for the pad, which moves its source with no update of its own\n        v.rnd = pitchRandom.next(xtRandomPitchDepth(Z.randomPitch));\n        v.osc2.rnd = pitchRandom.next(xtRandomPitchDepth(Z.osc2.randomPitch));\n        v.velGain = xtVelGain(v.vel, Z.ampVelSens, Z.ampVelCurve);\n        tvaNewBlock(v);\n        if (Z.on) v.blockTempo = tempoNow();\n        v.env.update(envParams(v));\n        if (v.on) oscEnvs(v, v, Z, false);\n        if (v.osc2.on) oscEnvs(v, v.osc2, Z.osc2, false);\n        oscBeat(v, Z);\n        oscBeat(v.osc2, Z.osc2);\n        v.mod.setBlock(modBlk[v.zone]);\n        for (int k = 0; k < 2; ++k) {\n            if (!v.cs[k].on) continue;\n            cosmNewBlock(v, k);                        // as in setControls, before the envelopes' update\n|        for (int k = 0; k < 2; ++k)\n            if (v.cs[k].on) cosmNewBlock(v, k);\n        v.note = key;\n        v.raw = keys.cur;\n        v.srcKey = shiftKey(keys.prevMono);\n        v.vel = vel;\n        v.keyFlags = 7;\n        matrixUpdate(v);                               // for the pad, which moves its source with no update of its own\n        v.rnd = pitchRandom.next(xtRandomPitchDepth(Z.randomPitch));\n        v.osc2.rnd = pitchRandom.next(xtRandomPitchDepth(Z.osc2.randomPitch));\n        v.velGain = xtVelGain(v.vel, Z.ampVelSens, Z.ampVelCurve);\n        tvaNewBlock(v);\n        if (Z.on) v.blockTempo = tempoNow();\n        v.env.update(envParams(v));\n        if (v.on) oscEnvs(v, v, Z, false);\n        if (v.osc2.on) oscEnvs(v, v.osc2, Z.osc2, false);\n        oscBeat(v, Z);\n        oscBeat(v.osc2, Z.osc2);\n        v.mod.setBlock(modBlk[v.zone]);\n        for (int k = 0; k < 2; ++k) {\n            if (!v.cs[k].on) continue;\n
+mod-legato|        v.mod.setBlock(modBlk[v.zone]);\n        for (int k = 0; k < 2; ++k) {\n            if (!v.cs[k].on) continue;\n            cosmNewBlock(v, k);|        for (int k = 0; k < 2; ++k) {\n            if (!v.cs[k].on) continue;\n            cosmNewBlock(v, k);|tonenotes
+legato-order|        v.note = key;\n        v.raw = keys[slot].cur;\n        v.press = keyCounts.on[v.raw & 127];\n        v.srcKey = shiftKey(slot, keys[slot].prevMono);\n        v.vel = vel;\n        v.keyFlags = 7;\n        matrixUpdate(v);                               // for the pad, which moves its source with no update of its own\n        v.rnd = pitchRandom.next(xtRandomPitchDepth(Z.randomPitch));\n        v.osc2.rnd = pitchRandom.next(xtRandomPitchDepth(Z.osc2.randomPitch));\n        v.velGain = xtVelGain(v.vel, Z.ampVelSens, Z.ampVelCurve);\n        tvaNewBlock(v);\n        if (Z.on) v.blockTempo = tempoNow();\n        v.env.update(envParams(v));\n        if (v.on) oscEnvs(v, v, Z, false);\n        if (v.osc2.on) oscEnvs(v, v.osc2, Z.osc2, false);\n        oscBeat(v, Z);\n        oscBeat(v.osc2, Z.osc2);\n        v.mod.setBlock(modBlk[v.zone]);\n        for (int k = 0; k < 2; ++k) {\n            if (!v.cs[k].on) continue;\n            cosmNewBlock(v, k);                        // as in setControls, before the envelopes' update\n|        for (int k = 0; k < 2; ++k)\n            if (v.cs[k].on) cosmNewBlock(v, k);\n        v.note = key;\n        v.raw = keys[slot].cur;\n        v.press = keyCounts.on[v.raw & 127];\n        v.srcKey = shiftKey(slot, keys[slot].prevMono);\n        v.vel = vel;\n        v.keyFlags = 7;\n        matrixUpdate(v);                               // for the pad, which moves its source with no update of its own\n        v.rnd = pitchRandom.next(xtRandomPitchDepth(Z.randomPitch));\n        v.osc2.rnd = pitchRandom.next(xtRandomPitchDepth(Z.osc2.randomPitch));\n        v.velGain = xtVelGain(v.vel, Z.ampVelSens, Z.ampVelCurve);\n        tvaNewBlock(v);\n        if (Z.on) v.blockTempo = tempoNow();\n        v.env.update(envParams(v));\n        if (v.on) oscEnvs(v, v, Z, false);\n        if (v.osc2.on) oscEnvs(v, v.osc2, Z.osc2, false);\n        oscBeat(v, Z);\n        oscBeat(v.osc2, Z.osc2);\n        v.mod.setBlock(modBlk[v.zone]);\n        for (int k = 0; k < 2; ++k) {\n            if (!v.cs[k].on) continue;\n|tonenotes
 sync-input|v.ana.process(tmp, sync, tmp2);|v.ana.process(tmp, 0, tmp2);|toneblock
 sync-mask|            v.mod.setMask(mask2);||toneblock
 sync-la|if (&s == &v.osc2 && modBlk[v.zone].type == 4 && b.code == 10) b.code = 2;||toneoscstart
@@ -112,7 +112,7 @@ tva-off-times|        for (float& t : p.time) t = 0.0f;\n||toneenvknobs
 tva-off-level|        p.level[3] = 1.0f;\n||toneenvknobs
 tva-diff|const bool tvaChanged = c.tvaOn != was.tvaOn;|const bool tvaChanged = false;
 tva-off-gain|k.on = Z.tvaOn;|k.on = true;|toneenvknobs
-tva-legato-gain|        tvaNewBlock(v);\n        if (Z.on) v.blockTempo = tempoNow();\n        v.env.update|        if (Z.on) v.blockTempo = tempoNow();\n        v.env.update
+tva-legato-gain|        tvaNewBlock(v);\n        if (Z.on) v.blockTempo = tempoNow();\n        v.env.update|        if (Z.on) v.blockTempo = tempoNow();\n        v.env.update|tonenotes
 tva-live-gain|    if (anyChanged) tvaNewBlock(v);                // the velocity as latched\n|
 tva-latch|return xtTvaBlock(k, v.note, v.velGain);|return xtTvaBlock(k, v.note, xtVelGain(v.vel, ctl.ampVelSens, ctl.ampVelCurve));|toneenvknobs
 osc2-render|else pcmBlock(v.osc2, tmp2);|else std::fill(tmp2, tmp2 + 64, 0.0f);|toneblock
@@ -202,19 +202,19 @@ tlfo-free|v->tlfo.noteOnFree(tlfoParams(*v), seed[5], freeTlfo[zone], v->blockTe
 tlfo-free-tick|            freeTlfo[z].tick(1);\n||toneblock
 tlfo-tick|            v.tlfo.tick(1);\n||toneblock
 tlfo-off|    v.tlfo.noteOff();\n|
-hold-keeps|if (hold < 64) v.keyFlags &= ~2;|v.keyFlags &= ~2;
-hold-middle|if (hold < 64) v.keyFlags &= ~2;|if (hold <= 64) v.keyFlags &= ~2;
+hold-keeps|if (hold < 64) v.keyFlags &= ~2;|v.keyFlags &= ~2;|tonenotes
+hold-middle|if (hold < 64) v.keyFlags &= ~2;|if (hold <= 64) v.keyFlags &= ~2;|tonenotes
 hold-up-middle|if (hold < 64)                             // 0x894d4ec0|if (hold <= 64)                             // 0x894d4ec0
 hold-up-none|                    if (!(v.keyFlags & 7)) voiceOff(v);\n                }\n    }\n    if (number == 66|                }\n    }\n    if (number == 66
 hold-up-down-too|(v.keyFlags & 2) && !(v.keyFlags & 1)) {|(v.keyFlags & 2)) {
-hold-porta|keys.prevPolyHeld \|\| hold >= 64;|keys.prevPolyHeld;|tonestart
-hold-porta-mono|Z.mono ? keys.prevMonoHeld : keys.prevPolyHeld|Z.mono ? keys.prevMonoHeld \|\| hold >= 64 : keys.prevPolyHeld|tonestart
+hold-porta|ks.prevPolyHeld \|\| hold >= 64;|ks.prevPolyHeld;|tonestart
+hold-porta-mono|Z.mono ? ks.prevMonoHeld : ks.prevPolyHeld|Z.mono ? ks.prevMonoHeld \|\| hold >= 64 : ks.prevPolyHeld|tonestart
 hold-rel-last|v.relVel = v.relHeld;|v.relVel = lastRelease;
 hold-note-flags|    v->keyFlags = 7;\n||tonestart
-sost-all-keys|if (!(sost >= 64 && (sostKeys[(v.raw & 127) >> 4] & bit))) v.keyFlags &= ~4;|if (!(sost >= 64)) v.keyFlags &= ~4;
-sost-none|if (!(sost >= 64 && (sostKeys[(v.raw & 127) >> 4] & bit))) v.keyFlags &= ~4;|v.keyFlags &= ~4;
+sost-all-keys|if (!(sost >= 64 && (sostKeys[(v.raw & 127) >> 4] & bit))) v.keyFlags &= ~4;|if (!(sost >= 64)) v.keyFlags &= ~4;|tonenotes
+sost-none|if (!(sost >= 64 && (sostKeys[(v.raw & 127) >> 4] & bit))) v.keyFlags &= ~4;|v.keyFlags &= ~4;|tonenotes
 sost-retakes|if ((sost ^ y) & 0x40) {|{
-sost-held-now|(sostKeys[(v.raw & 127) >> 4] & bit)|(keys.held[(v.raw & 127) >> 4] & bit)
+sost-held-now|(sostKeys[(v.raw & 127) >> 4] & bit)|(keys[0].held[(v.raw & 127) >> 4] & bit)|tonenotes
 sost-up-none|                    if (!(v.keyFlags & 7)) voiceOff(v);\n                }\n    }\n    padController(number, x);                      // then 0x894d6f10 gives it to the pad; the queued update is after that\n    for (Voice& v : voice)\n        if (v.active) newBlocks(v);|                }\n    }\n    padController(number, x);                      // then 0x894d6f10 gives it to the pad; the queued update is after that\n    for (Voice& v : voice)\n        if (v.active) newBlocks(v);
 cc-store|if (number < 96) cc[number] = x;|if (number == 1) cc[number] = x;
 cc-any-update|    for (Voice& v : voice)\n        if (v.active) newBlocks(v);\n}\n\n// The pressures|    if (number != 1) for (Voice& v : voice)\n        if (v.active) newBlocks(v);\n}\n\n// The pressures
@@ -222,7 +222,7 @@ mode-updates|            else keyRelease(v, lastRelease);           // the other
 mode-sound-off|if (number == 120) truncate(v);|if (false) truncate(v);
 mode-notes-off|else keyRelease(v, lastRelease);           // the others|else truncate(v);           // the others
 mode-rel-velocity|else keyRelease(v, lastRelease);|else keyRelease(v, 64);
-mode-keys|        keysCleared();\n        for (Voice& v : voice) {\n            if (!v.active \|\| v.releasing|        for (Voice& v : voice) {\n            if (!v.active \|\| v.releasing
+mode-keys|        keysCleared();\n        for (Voice& v : voice) {\n            if (!v.active) continue;|        for (Voice& v : voice) {\n            if (!v.active) continue;
 mode-value|number == 127 ? x == 0 : number == 126 && x <= 16;|number == 127 ? true : number == 126;
 reset-cc|if (number == 121 && x == 0) {|if (number == 121) {
 reset-bender|        bender = 8192;\n        pressure = 0;|        pressure = 0;
@@ -300,8 +300,8 @@ mx-tva-panlfo|k.panLfo = Z.tvaPanLfo + t[xtmsm::TvaLfoPan] + v.mx[TvaLfoPan];|k.
 mx-tva-send|k.send = Z.mfxSend + v.msm[xtmsm::MfxSend] + v.mx[MfxSend];|k.send = Z.mfxSend + v.msm[xtmsm::MfxSend];|toneenvknobs
 mx-tva-pan-clamp|const int p = panAtKey(k.pan, k.panKF, key), c|const int p = levelAtKey(k.pan, k.panKF, key), c|toneosc
 mx-beam-assign|beam[i] = n <= 0 \|\| n == 32 \|\| n >= 96 ? 0 : cc[n];|beam[i] = n <= 0 \|\| n >= 96 ? 0 : cc[n];|toneupdate
-mx-note-vel|        v.keyFlags = 7;\n        matrixUpdate(v);|        v.keyFlags = 7;\n        v.mVel = vel;\n        matrixUpdate(v);
-mx-note-key|        v.keyFlags = 7;\n        matrixUpdate(v);|        v.keyFlags = 7;\n        v.mKey = key;\n        matrixUpdate(v);
+mx-note-vel|        v.keyFlags = 7;\n        matrixUpdate(v);|        v.keyFlags = 7;\n        v.mVel = vel;\n        matrixUpdate(v);|tonenotes
+mx-note-key|        v.keyFlags = 7;\n        matrixUpdate(v);|        v.keyFlags = 7;\n        v.mKey = key;\n        matrixUpdate(v);|tonenotes
 mx-note-raw|v->mVel = vel; v->mKey = note; v->mRaw = raw;|v->mVel = vel; v->mKey = note; v->mRaw = note;|tonestart
 mx-note-oct|v->mVel = vel; v->mKey = note; v->mRaw = raw;|v->mVel = vel; v->mKey = raw; v->mRaw = raw;|tonestart
 mx-update-all|    if (moved) updateAll(v);\n||toneupdate
@@ -547,7 +547,7 @@ sum-note-takes|knob >= 128 ? knob : std::clamp(knob + sum, 0, 127)|knob >= 128 ?
 sum-crosses|knob >= 128 ? knob : std::clamp(knob + sum, 0, 127)|knob >= 128 ? knob : std::max(knob + sum, 0)|toneenvknobs
 sum-note-clamped|knob >= 128 ? knob : std::clamp(knob + sum, 0, 127)|std::clamp(knob + sum, 0, 127)|toneenvknobs
 trip-source|in.pad = pad.radius();|in.pad = 127;|toneupdate
-legato-sums|        matrixUpdate(v);                               // for the pad, which moves its source with no update of its own\n|
+legato-sums|        matrixUpdate(v);                               // for the pad, which moves its source with no update of its own\n||tonenotes
 off-all-groups|    matrixRelease(v);\n    v.env.update|    matrixUpdate(v);\n    v.env.update
 off-group-osc|    if (oscAny(Z)) form(xtmx::OscEnv, 12);\n||toneupdate
 off-group-osc2|    if (oscAny(Z.osc2)) form(xtmx::Osc2Env, 12);\n||toneupdate
@@ -681,7 +681,7 @@ solo-seek-segstart|            recStart = segAt(segCur) / 16.0;|            recS
 solo-seek-walk|while (!(recEnd * 16.0 > (double)pos16) && seg < p->size()) loadNext();|while (!(recEnd * 16.0 >= (double)pos16) && seg < p->size()) loadNext();|tonesolo
 solo-loop-laid|    if (laidOut()) {\n        size_t i;|    if (false) {\n        size_t i;|tonesolo
 solo-from-start|    start = segAt(k) / 16.0;|    start = p->segStart[i];|tonesolo
-stored-last-len|xt ? (recs[i].start16 + recs[i].len16) / 16.0 : (double)frames;|(double)frames;|toneenc|10
+stored-last-len|xt ? (recs[i].start16 + recs[i].len16) / 16.0 : (double)frames;|(double)frames;|toneenc
 solo-walk-half|const int32_t s = walkStep >> 1, sum = Pf + s;|const int32_t s = walkStep / 2, sum = Pf + s;|tonesolo
 solo-walk-frac|int32_t np = Pi + (sum >> 20), nf = sum & 0xfffff;|int32_t np = Pi + (sum >> 20), nf = sum & 0xffffe;|tonesolo
 solo-walk-turn|if (f3 & 8) { if (neg) f3 &= 0xf7; else step = -step; }|if (f3 & 8) { if (neg) f3 &= 0xf7; }|tonesolo
@@ -767,7 +767,7 @@ damp-fade-r|xtf::mul(xtf::mul(tmp[2 * i + 1], v.cur[1]), v.damp));|xtf::mul(tmp[
 dir-updates-l|    v.tb.bus[XtBusDirL] = l;\n||tonetva
 dir-updates-r|    v.tb.bus[XtBusDirR] = r;\n||tonetva
 dir-live|if (anyChanged) tvaNewBlock(v); |if (anyChanged) v.tb = tvaBlock(v);
-dir-legato|        tvaNewBlock(v);\n        if (Z.on) v.blockTempo = tempoNow();|        v.tb = tvaBlock(v);\n        if (Z.on) v.blockTempo = tempoNow();
+dir-legato|        tvaNewBlock(v);\n        if (Z.on) v.blockTempo = tempoNow();|        v.tb = tvaBlock(v);\n        if (Z.on) v.blockTempo = tempoNow();|tonenotes
 dir-blocks|    v.mod.setBlock(modBlk[v.zone]);\n    tvaNewBlock(v);|    v.mod.setBlock(modBlk[v.zone]);\n    v.tb = tvaBlock(v);|toneupdate
 noteon-levels|std::copy(std::begin(v->tb.bus), std::end(v->tb.bus), v->bus);|std::copy(std::begin(v->tb.bus), std::begin(v->tb.bus) + 6, v->bus);|tonestart
 knob-chorus-sum|k.chorusSend = Z.chorusSend + v.msm[xtmsm::ChoSend] + v.mx[ChorusSend];|k.chorusSend = Z.chorusSend + v.msm[xtmsm::ChoSend];|toneenvknobs
@@ -915,7 +915,7 @@ start-band|        else s.mb.setStart(waveStart(s, o));|        else s.mb.setSta
 start-lin|        s.lin.setStart(waveStart(s, o));|        s.lin.setStart(0);|toneoscstart
 solo-start-stop|const int32_t lo = (f3 & 8) ? 0 : startPos16;|const int32_t lo = 0;|tonesolo
 solo-start-stop-turned|const int32_t lo = (f3 & 8) ? 0 : startPos16;|const int32_t lo = startPos16;|tonesolo
-solo-start-anchor|((f3 & 8) ? 0.0 : startPos16 / 16.0) >= recStart|0.0 >= recStart|tonesolo|31337
+solo-start-anchor|((f3 & 8) ? 0.0 : startPos16 / 16.0) >= recStart|0.0 >= recStart|tonesolo
 solo-start-anchor-turned|((f3 & 8) ? 0.0 : startPos16 / 16.0) >= recStart|startPos16 / 16.0 >= recStart|tonesolo
 solo-start-grains|    const int32_t at = (int32_t)std::lround(recStart * 16.0);|    const int32_t at = Pi;|tonesolo
 solo-start-seek-anchor|        f0n = f;\n    }\n    anchor = recStart;\n}|        f0n = f;\n    }\n}|tonesolo
@@ -925,7 +925,7 @@ lin-start|    bwd.end = startCfg;|    bwd.end = 0;|tonelin
 lin-start-beat|0.0f > walk ? frames * 16 : startCfg * 16);|0.0f > walk ? frames * 16 : 0);|tonelin
 lin-fr11-rate|            if (y) cmp = rate;|            ;|tonelin|9
 lin-fr11-mono|            if (y) cmp = rate;|            cmp = rate;|tonelin|777
-lin-fr11-entry|        float cmp = y ? fr11 : 0.0f;|        float cmp = 0.0f;|tonelin|9
+lin-fr11-entry|        float cmp = y ? fr11 : 0.0f;|        float cmp = 0.0f;|tonelin
 lin-hold-floor|    if (!(next > floor)) next = 0.0f;|    if (!(next > 0.0f)) next = 0.0f;|tonelin|9
 check-start|    p[b + 0x22] = o.startOffset;|;|tonepatchids
 patch-start|    o.startOffset = p(b + 0x22);|    o.startOffset = 0;|tonepatch
@@ -976,7 +976,7 @@ xfg-step|    const float step = (float)(walkGiven ? walkWord : xtf::ftrc(fs)) * 
 xfg-seek-win|    winB = period * 0.5f;\n    clkB = period * 0.5f;\n    beat_|    winB = 0.0f;\n    clkB = period * 0.5f;\n    beat_|tonelite
 xfg-seek-frac|    fracA = fracB = 0.0f;\n    hA = hB = s;|    hA = hB = s;|tonelite
 check-lite-events|        for (uint32_t k = 0; k < 4; ++k) f.c.wr32(W2 + 0xb4 * k + 4, (uint32_t)(pts[k] * 16));|        ;|tonecheck
-check-lite-fr11|                            osc(syn.voice[n->vi], o).lin.setStaleFr11(v);|                            ;|tonecheck|9
+check-lite-fr11|                            osc(syn.voice[n->vi], o).lin.setStaleFr11(v);|                            ;|tonecheck
 check-lite-limits|                    fw.c.wr32(V + 0x20c, 0); fw.c.wr32(V + 0x214, 0);|                    ;|tonecarry
 zone-last|top = z == kZones - 1 ? 127 : std::max(top, upper[z]);|top = std::max(top, upper[z]);|tonezones
 zone-pass|        if (!(key > top)) return z;|        if (key < top) return z;|tonezones
@@ -988,9 +988,9 @@ zone-common-porta|    c.portamento = common.portamento;\n||tonezones
 zone-common-portatime|    c.portaTime = common.portaTime;\n||tonezones
 zone-common-mono|    c.mono = common.mono;\n||tonezones
 zone-common-matrix|    std::copy(std::begin(common.matrix), std::end(common.matrix), c.matrix);\n||tonezones
-zone-common-assign|    std::copy(std::begin(common.assign), std::end(common.assign), c.assign);\n||tonezones
-zone-common-outgain|    c.outGainTg = common.outGainTg;\n||tonezones
-zone-common-parallel|    c.parallel = common.parallel;\n||tonezones
+zone-common-assign|    std::copy(std::begin(from.assign), std::end(from.assign), c.assign);\n||tonezones
+zone-common-outgain|    c.outGainTg = from.outGainTg;\n||tonezones
+zone-common-parallel|    c.parallel = from.parallel;\n||tonezones
 zone-follow-lfo|if (&w != v && w.active && w.zone == zone && (!other \|\| w.age > other->age)) other = &w;|if (&w != v && w.active && (!other \|\| w.age > other->age)) other = &w;|tonestart
 zone-free-lfo|freeLfo[zone], other ? &other->lfo|freeLfo[0], other ? &other->lfo|tonestart
 zone-free-lfo2|freeLfo2[zone], other ? &other->osc2.lfo|freeLfo2[0], other ? &other->osc2.lfo|tonestart
@@ -998,7 +998,7 @@ zone-free-clfo|freeClfo[zone][k], v->blockTempo|freeClfo[0][k], v->blockTempo|to
 zone-free-tlfo|freeTlfo[zone], v->blockTempo|freeTlfo[0], v->blockTempo|tonestart
 zone-free-tick|            freeLfo[z].tick(1);|            if (!z) freeLfo[z].tick(1);|toneblock
 zone-modblk-note|    v->mod.noteOn(modBlk[zone], |    v->mod.noteOn(modBlk[0], |tonestart
-zone-legato|        const Controls& Z = zc(v);                     // its own zone's|        const Controls& Z = ctl;
+zone-legato|        const Controls& Z = zc(v);                     // its own zone's|        const Controls& Z = ctl;|tonenotes
 zone-release|void XtSynth::voiceOff(Voice& v) {\n    const Controls& Z = zc(v);|void XtSynth::voiceOff(Voice& v) {\n    const Controls& Z = ctl;
 zone-newblocks|void XtSynth::newBlocks(Voice& v) {\n    const Controls& Z = zc(v);|void XtSynth::newBlocks(Voice& v) {\n    const Controls& Z = ctl;|toneupdate
 zone-tva|XtTvaBlock XtSynth::tvaBlock(const Voice& v) const {\n    const Controls& Z = zc(v);|XtTvaBlock XtSynth::tvaBlock(const Voice& v) const {\n    const Controls& Z = ctl;|toneenvknobs
@@ -1008,13 +1008,13 @@ zone-oscenv|XtEnvParams XtSynth::oscEnvParams(const Voice& v, const OscVoice& s,
 zone-start|    const Controls& Z = zc(zone);                      // the zone's, all through the note's start|    const Controls& Z = ctl;|tonestart
 zone-voice-zone|    v->active = true;\n    v->zone = zone;\n|    v->active = true;\n|tonestart
 zone-wave|    v->wave = v->extIn ? nullptr : waveOf(zone, 0);|    v->wave = v->extIn ? nullptr : waveOf(zone > 1 ? zone - 1 : zone, 0);|tonestart
-zone-update-new|        if (v.active) liveUpdate(v, zc(v), zoneWas[v.zone], anyChanged);|        if (v.active) liveUpdate(v, ctl, zoneWas[v.zone], anyChanged);|tonezones
+zone-update-new|            liveUpdate(v, zc(v), zoneWas[v.zone], anyChanged);|            liveUpdate(v, ctl, zoneWas[v.zone], anyChanged);|tonezones
 zone-follow|        return;\n    }\n    zonesFollow();\n|        return;\n    }\n|tonezones
 zone-patch-upper|c.zoneUpper[i] = p(0x124 + i);|c.zoneUpper[i] = 127;|tonepatch
-zone-pick-unused|xtZoneOf(ctl.zoneUpper, key)|xtZoneOf(zoneCtl[0].zoneUpper, key)|tonenotes
-zone-pickup-follow|    zonesFollow();\n    for (int z = 0; z < kZones; ++z)\n        if (z != panelZone) xtModBlock(|    for (int z = 0; z < kZones; ++z)\n        if (z != panelZone) xtModBlock(|tonezones
+zone-pick-unused|xtZoneOf(P.zoneUpper, key)|xtZoneOf(zoneCtl[0].zoneUpper, key)|tonenotes
+zone-pickup-follow|    zonesFollow();\n    for (int z = 0; z < kZones * parts(); ++z)\n        if (z != panelZone) xtModBlock(|    for (int z = 0; z < kZones * parts(); ++z)\n        if (z != panelZone) xtModBlock(|tonezones
 zone-mix-update|            if (v.on) oscUpdate(v, zc(v));|            if (v.on) oscUpdate(v, ctl);|toneblock
-zone-key-unshifted|    const int key = shiftKey(note), zone = xtZoneOf(ctl.zoneUpper, key);|    const int key = shiftKey(note), zone = xtZoneOf(ctl.zoneUpper, note);|tonenotes
+zone-key-unshifted|xtZoneOf(P.zoneUpper, key);|xtZoneOf(P.zoneUpper, note);|tonenotes
 check-zone-getter|            const auto& P = zone && zoned(id) && zone < zpar.size() && !zpar[zone].empty() ? zpar[zone] : par;|            const auto& P = par;|tonefwcpp
 check-zone-zoned|    static bool zoned(int id) { return (id >= 0x293 && id <= 0x3e8) \|\| (id >= 0x8d0 && id <= 0x954); }|    static bool zoned(int id) { return id >= 0x293 && id <= 0x3e8; }|tonefwh
 check-zone-start|        c.wr32(kSp, kA1); c.wr32(kSp + 4, (uint32_t)zone);|        c.wr32(kSp, kA1); c.wr32(kSp + 4, 0);|tonefwh
@@ -1026,13 +1026,13 @@ check-zone-carry|(int)(pv - syn.voice), syn.zc(fw.c.rd8(n.BL + 0x6c6) & 15));|(i
 play-legato-any|    const bool legato1 = prevHeld && Z.playbackMode == 1 && pcm(*v)|    const bool legato1 = prev && Z.playbackMode == 1 && pcm(*v)|tonestart
 play-legato-mode|    const bool legato1 = prevHeld && Z.playbackMode == 1 && pcm(*v)|    const bool legato1 = prevHeld && Z.playbackMode >= 1 && pcm(*v)|tonestart
 play-legato2-mode|legato2 = prevHeld && Z.osc2.playbackMode == 1 && pcm(v->osc2)|legato2 = prevHeld && Z.playbackMode == 1 && pcm(v->osc2)|tonestart
-play-legato-end|    if (legato1 && sameKind(*v, *prev) && !atEnd(*prev)) legatoTake(*v, *prev);|    if (legato1 && sameKind(*v, *prev)) legatoTake(*v, *prev);|tonestart|777
+play-legato-end|    if (legato1 && sameKind(*v, *prev) && !atEnd(*prev)) legatoTake(*v, *prev);|    if (legato1 && sameKind(*v, *prev)) legatoTake(*v, *prev);|tonestart
 play-legato2-end|    if (legato2 && sameKind(v->osc2, prev->osc2) && !atEnd(prev->osc2)) legatoTake(v->osc2, prev->osc2);|    if (legato2 && sameKind(v->osc2, prev->osc2)) legatoTake(v->osc2, prev->osc2);|tonestart
 play-end-start|        return (int8_t)f == 1;|        return f != 0;|tonestart
 play-end-solo|s.wave->type == 1 ? s.solo.endFlag() : s.mb.endFlag();|s.wave->type == 1 ? 0 : s.mb.endFlag();|tonestart|777
 play-end-band|s.wave->type == 1 ? s.solo.endFlag() : s.mb.endFlag();|s.wave->type == 1 ? s.solo.endFlag() : 0;|tonestart
 play-end-lite|        const int f = s.lite ? s.staleEnd : s.linear|        const int f = s.lite ? 0 : s.linear|tonestart
-play-prev-zone|            if (&w != v && w.active && !w.releasing && w.zone == zone) order[n++] = &w;|            if (&w != v && w.active && !w.releasing) order[n++] = &w;|tonestart
+play-prev-zone|            if (&w != v && w.active && !w.damping && w.zone == zone) order[n++] = &w;|            if (&w != v && w.active && !w.damping) order[n++] = &w;|tonestart|31337
 play-prev-held|prevHeld = (order[i]->keyFlags & 1) != 0; }|prevHeld = (order[i]->keyFlags & 2) != 0; }|tonestart
 play-take-gain|    else s.mb.setGainXt(0.0f, true);\n    if (s.lite|    if (s.lite|tonestart
 play-take-rates|    if (s.lite && !s.linear) { s.xfg.takeRates(s.curA, s.curF, s.curWalk); s.xfg.setGainXt(s.curGain); }|    if (s.lite && !s.linear) { s.xfg.takeRates(s.curA, s.curA, s.curWalk); s.xfg.setGainXt(s.curGain); }|tonestart
@@ -1040,7 +1040,7 @@ play-take-lite-linear|    if (s.lite && !s.linear) { s.xfg.takeRates|    if (s.l
 play-steps-pre|    v->steps = stepCount[zone][0]++;|    v->steps = ++stepCount[zone][0];|tonestart
 play-steps2|    v->osc2.steps = stepCount[zone][1]++;|    v->osc2.steps = stepCount[zone][0]++;|tonestart
 play-step-mod|    if (o.playbackMode == 2) idx = (int)s.steps % (n - 1);|    if (o.playbackMode == 2) idx = (int)s.steps % n;
-play-event-octaves|            const int r = (m + 11) / 12 * 12, k = v.note - 60;|            const int r = (m + 12) / 12 * 12, k = v.note - 60;|tone|11
+play-event-octaves|            const int r = (m + 11) / 12 * 12, k = v.note - 60;|            const int r = (m + 12) / 12 * 12, k = v.note - 60;|tone|12
 play-event-below|            int x = v.note >= 60 ? k : k % r + r;|            int x = v.note >= 60 ? k : k % r;
 play-event-last|    last = at(idx + 1);|    last = at(idx);
 play-step-few|(o.playbackMode == 3 \|\| s.wave->vpnoCount >= 2);|(o.playbackMode == 3 \|\| s.wave->vpnoCount >= 1);
@@ -1055,7 +1055,7 @@ play-band-cross-fwd|        if (!(flags0 & 1)) { flags3 &= 0xdf; f9c = 1.0f; }| 
 play-band-endflag|int XtMbPlayer::endFlag() const { return s ? s->ended : 0; }|int XtMbPlayer::endFlag() const { return s ? -s->ended : 0; }|toneband
 check-play-held|prev && (c.rd32(prev->note + 0x20) & 0x20000000) ? 1 : 0);|prev && (c.rd32(prev->note + 0x20) & 0x40000000) ? 1 : 0);|tonefwh
 check-play-prev-block|        if (!c.call(0x894db830, { n.BL, prev ? prev->BL : 0, (uint32_t)(int8_t)chain }, kSp))|        if (!c.call(0x894db830, { n.BL, 0, (uint32_t)(int8_t)chain }, kSp))|tonefwh
-check-play-prev-zone|                    if (o->live && !o->off && !o->ended && fw.c.rd8(o->BL + 0x6c6) == zone) prev = o;|                    if (o->live && !o->off && !o->ended) prev = o;|tonecheck
+check-play-prev-zone|                    if (fw.listed(*o) && fw.c.rd8(o->BL + 0x6c6) == zone) prev = o;|                    if (fw.listed(*o)) prev = o;|tonecheck
 check-play-stale|                    for (int o = 0; o < 2; ++o) osc(syn.voice[prev->vi], o).staleEnd = (int8_t)fw.c.rd8(Firmware::voice(*prev, o) + 0xd4 + 4);|                    for (int o = 0; o < 2; ++o) osc(syn.voice[prev->vi], o).staleEnd = 0;|tonecheck
 check-play-vpno-count|    le(4, (uint32_t)e.vpnoCount, 4);|    le(4, (uint32_t)e.vpnoCount + 1, 4);|tonecheck
 check-play-vpno-list|    for (size_t k = 0; k < e.vpno.size(); ++k) le(12 + 2 * k, e.vpno[k], 2);|    for (size_t k = 0; k < e.vpno.size(); ++k) le(10 + 2 * k, e.vpno[k], 2);|tonecheck
@@ -1079,12 +1079,12 @@ ev-end-stop|if (np >= endStop16) { ended_ = 1; np = endStop16; nf = 0; }|if (np 
 ev-note-age|const int32_t age0 = (int32_t)((uint32_t)((int32_t)std::lround(anchor * 16.0) - at) * 256u);|const int32_t age0 = 0;|tonesolo
 ev-note-window|ch[0].e = (float)age0 * slope * 0x1p-8f;|ch[0].e = (float)age0 * slope * 0x1p-12f;|tonesolo
 ev-last-read|    lastRead = ((lp[1] == endStop16 ? evAt(evLast()) : endStop16) >> 4) - 1;|    lastRead = (int32_t)p->in.size() - 1;|tonesolo
-ev-last-read-loop|(lp[1] == endStop16 ? evAt(evLast()) : endStop16)|endStop16|tonesolo|777
+ev-last-read-loop|(lp[1] == endStop16 ? evAt(evLast()) : endStop16)|endStop16|tonesolo|16
 rec-past-end|    const bool past = recEnd * 16.0 > (double)endStop16;|    const bool past = recEnd > (double)p->in.size();|tonesolo
 rec-next-len|lenOf(past ? seg : seg + 1)|lenOf(seg + 1)|tonesolo
 rec-prev-len|    nextLen16 = (int32_t)std::lround(16.0 * lenOf(seg));   // 0x8950d560|    // 0x8950d560|tonesolo
 read-ev-seg|P.evSeg.push_back((int)((so - seg0) / 12));|P.evSeg.push_back((int)((so - seg0) / 12) + 1);|tonesolo
-read-seg-first|P.segFirst.push_back((int16_t)r16(ro));|P.segFirst.push_back((int16_t)256);|tonesolo|31337
+read-seg-first|P.segFirst.push_back((int16_t)r16(ro));|P.segFirst.push_back((int16_t)256);|tonesolo|10
 solo-events-order|if (waveEvents(v, s, o, first, last)) s.solo.setEvents(first, last);|if (waveEvents(v, s, o, first, last)) s.solo.setEvents(last, first);|toneoscstart
 solo-loop-bit|        s.solo.setLoopBit(o.loop && !eventPlay(s, o)); // and the Loop bit, which Playback Mode's tails clear\n||tonetrip
 solo-encode-xt|E->stored \|\| ((own ? marks.size() > 2 : depth >= 0)|E->stored \|\| ((own ? marks.size() > 2 : depth < -1)|toneenc
@@ -1104,17 +1104,17 @@ fw-marker-ends|        if (!marksFit(*markers, frames)) return false;\n        p
 check-own-edit|if (ev[1] + 37 * 16 < ev[2]) ev[1] += 37 * 16;|if (ev[1] + 37 * 16 < ev[2]) ev[1] += 37 * 16 + 1;|tonecheck
 check-own-band|encodedEvents(*E2) != (w.type == 1 ? ev : ev0)|encodedEvents(*E2) != ev|tonecheck
 check-own-stride|    const uint32_t stride = E.channels == 2 ? 0x58 : 0x2e;\n    for (uint32_t e = 0; e < (w2 >> 16)|    const uint32_t stride = E.channels == 2 ? 0x2e : 0x58;\n    for (uint32_t e = 0; e < (w2 >> 16)|tonecheck
-xfg-upd-first|    firstF = floatU(start);|    ;|tonelite|12
+xfg-upd-first|    firstF = floatU(start);|    ;|tonelite|38
 xfg-upd-last|    firstF = floatU(start);\n    lastF = floatU(frames - 1);|    firstF = floatU(start);\n    lastF = floatU(frames);|tonelite
 xfg-upd-fwdlen|    fwdLenF = (float)(l.fwdEnd - l.fwdStart);|    fwdLenF = (float)l.fwdEnd;|tonelite
 xfg-upd-mode|    fwdMode = l.on ? l.fwdMode : 0;|    fwdMode = 0;|tonelite
 xfg-upd-mode-bwd|    bwdMode = l.on ? l.bwdMode : 0;|    bwdMode = 0;|tonelite
-lite-update-off|        s.xfg.blockUpdate(rec, s.liteStart, (int32_t)s.wave->frames);\n||tonetrip|12
+lite-update-off|        s.xfg.blockUpdate(rec, s.liteStart, (int32_t)s.wave->frames);\n||tonetrip|38
 lite-update-start|        s.xfg.blockUpdate(rec, s.liteStart, (int32_t)s.wave->frames);|        s.xfg.blockUpdate(rec, waveStart(s, o), (int32_t)s.wave->frames);|tonetrip
 lite-start-lin|        s.liteStart = waveStart(s, o);\n        s.lin.setLite(s.lite);|        s.lin.setLite(s.lite);|toneoscstart
 lite-start-xfg|        s.xfg.setStart(waveStart(s, o));\n        s.liteStart = waveStart(s, o);|        s.xfg.setStart(waveStart(s, o));|toneoscstart
-lin-update-off|        if (s.lite) s.lin.liteUpdate(rec, s.liteStart, (int32_t)s.wave->frames, s.curWalk);\n||tonetrip|777
-lin-upd-first|    bwd.end = start;\n    fwd.end = frames - 1;|    fwd.end = frames - 1;|tonelin|777
+lin-update-off|        if (s.lite) s.lin.liteUpdate(rec, s.liteStart, (int32_t)s.wave->frames, s.curWalk);\n||tonetrip|47
+lin-upd-first|    bwd.end = start;\n    fwd.end = frames - 1;|    fwd.end = frames - 1;|tonelin|47
 lin-upd-last|    bwd.end = start;\n    fwd.end = frames - 1;|    bwd.end = start;\n    fwd.end = frames;|tonelin
 lin-upd-mode|        fwd.mode = l.on ? l.fwdMode : 0;|        fwd.mode = 0;|tonelin
 lin-upd-mode-bwd|        bwd.mode = l.on ? l.bwdMode : 0;|        bwd.mode = 0;|tonelin
@@ -1143,15 +1143,15 @@ check-stored-sum|                    whole = reach >= 0 && reach <= w.frames * 1
 check-stored-file|    out.enc = xtSynthEncode(chans, 44100.0, w.encodeType, 64, nullptr, 16, &w.events, &w.vpdt);|    out.enc = xtSynthEncode(chans, 44100.0, w.encodeType, 64, nullptr, 16, &w.events);|tonecheck
 files-vpdt-copy|    out.vpdt.assign(vpdt, vpdt + nDt);\n||tonewave
 # The Multi Step Modulator in XtSynth (v193): its wiring, through xt_tone's MSM mode
-msm-hook-releasing|            if (v.active) s.newBlocks(v);|            if (v.active && v.releasing) s.newBlocks(v);|wiremsm
-msm-edit-ignored|    if (ctl.msm == msmGiven) return;|    return;|wiremsm
+msm-hook-releasing|            if (v.active && slotOf(v) == 0) s.newBlocks(v);|            if (v.active && v.releasing) s.newBlocks(v);|wiremsm
+msm-edit-ignored|    if (settings == msmGiven) return;|    return;|wiremsm
 msm-clocks-always|    if (msm.pending != counted) msm.clocks(sounding(voice, kVoices));|    msm.clocks(sounding(voice, kVoices));|wiremsm
 msm-ticks-few|    if (ticks != 0) msm.tick(ticks);|    if (ticks > 1) msm.tick(ticks);|wiremsm
 msm-held-sounding|        if (listed(voices[i]) && (voices[i].keyFlags & 1)) return true;|        if (listed(voices[i])) return true;|wiremsm
-msm-listed-releasing|    return v.active && !v.releasing && !v.damping;|    return v.active && !v.damping;|wiremsm
+msm-listed-releasing|return v.active && !v.damping && v.zone < kXtZones;|return v.active && !v.releasing && !v.damping && v.zone < kXtZones;|wiremsm
 msm-terms-unmoved|    return moved;\n}|    return false;\n}|wiremsm
-msm-head-unheld|    msm.noteOn(0, keyHeld(voice, kVoices));|    msm.noteOn(0, false);|wiremsm
-msm-head-none|    msmNoteOn();\n||wirenotes
+msm-head-unheld|    msm.noteOn(slot, keyHeld(voice, kVoices));|    msm.noteOn(slot, false);|wiremsm
+msm-head-none|    msmNoteOn(slot);\n||wirenotes
 msm-update-unread|    const bool termsMoved = msmTerms(v, false);|    const bool termsMoved = false;|wireupdate
 msm-coarse-part|xtNoteCoarse(t, oscCoarse) + v.msm[xtmsm::PitCrs] + v.msm[osc + xtmsm::OscCrs]|xtNoteCoarse(t, oscCoarse) + v.msm[osc + xtmsm::OscCrs]|wireknobs
 msm-fine-unscaled|fine = xtNoteFine(t, v.note, o.oscFine, bend, s.rnd) + 10 * fineTerms;|fine = xtNoteFine(t, v.note, o.oscFine, bend, s.rnd) + fineTerms;|wireknobs
@@ -1212,3 +1212,47 @@ panel-zc|    const Controls& zc(int z) const { return z != panelZone ? zoneCtl[z
 panel-wave|        if (zone == panelZone) return cur[osc].get();|        if (zone == 0) return cur[osc].get();|toneh
 panel-own-control|    if (z == panelZone) return ctl;|    if (z == 0) return ctl;|tonezones
 panel-numbers|        for (int k = 0; k < 2; ++k) curNumber[k] = zoneNumber[panelZone][k];|        ;|tonezones
+# A Rhythm Kit (v731), through xt_kit: its parts by key, each part's keys, MONO, Legato, Portamento and
+# updates, the notes on the allocator's list (tails and truncated ones), the first patch's Modulator and
+# tempo, the system's
+check-bands-past| \|\| bandsPastVpdt(sv.mb)||tonecheck|16
+check-linear-pad|    return at < -pad \|\| at > frames + pad;|    return false;|tonecases|39
+kit-first-key|kFirst = 36|kFirst = 37|tonenotes||kit
+kit-last-key|kLast = 96|kLast = 95|tonenotes||kit
+kit-zone|const int zone = slot * kZones + xtZoneOf|const int zone = xtZoneOf|tonenotes||kit
+kit-truncate-all|if (v.active && slotOf(v) == slot) truncate(v);|if (v.active) truncate(v);|tonenotes||kit
+kit-truncate-none|if (v.active && slotOf(v) == slot) truncate(v);|;|tonenotes||kit
+kit-legato-all|if (!v.active \|\| v.damping \|\| slotOf(v) != slot) continue;|if (!v.active \|\| v.damping) continue;|tonenotes||kit
+kit-legato-tails|if (!v.active \|\| v.damping \|\| slotOf(v) != slot) continue;|if (!v.active \|\| v.releasing \|\| v.damping \|\| slotOf(v) != slot) continue;|tonenotes|5|kit
+kit-last-velocity|shiftKey(slot, r), lastVel);|shiftKey(slot, r), 64);|tonenotes||kit
+kit-off-first-part|    for (int slot = 0; slot < parts(); ++slot) {\n        const int r|    for (int slot = 0; slot < 1; ++slot) {\n        const int r|tonenotes||kit
+kit-hold-tails|v.active && (v.keyFlags & 2)|v.active && (v.keyFlags & 2) && !v.releasing|tone|23|kit
+kit-sost-tails|v.active && (v.keyFlags & 4)|v.active && (v.keyFlags & 4) && !v.releasing|tone|6|kit
+kit-hold-truncated|v.active && (v.keyFlags & 2)|v.active && (v.keyFlags & 2) && !v.damping|tone||kit
+kit-sost-truncated|v.active && (v.keyFlags & 4)|v.active && (v.keyFlags & 4) && !v.damping|tone||kit
+kit-start-press|v->press = keyCounts.on[raw & 127];|v->press = 1;|tonestart||kit
+kit-outside-key|    if (kit) keyDown();|    if (kit) (void)keyDown;|tonenotes||kit
+kit-release-tails|if (v.active && v.raw == note && |if (v.active && v.raw == note && !v.releasing && |tonenotes|5|kit
+kit-release-truncated|if (v.active && v.raw == note && |if (v.active && v.raw == note && !v.damping && |tonenotes||kit
+kit-release-any-press|if (v.active && v.raw == note && keyCounts.reaches(note, v.press))|if (v.active && v.raw == note)|tonenotes||kit
+kit-release-first-up|if (keyCounts.release(note))|if (keyCounts.release(note) \|\| true)|tonenotes||kit
+kit-counts-unsettled|keyCounts.settle(note);||tonenotes|14|kit
+kit-counts-uncleared|    keyCounts = {};\n||tonenotes||kit
+kit-legato-press|v.press = keyCounts.on[v.raw & 127];|;|tonenotes||kit
+kit-cleared-first|    for (XtKeyState& k : keys) {\n        std::fill(|    for (XtKeyState& k : keys) {\n        if (&k != keys) break;\n        std::fill(|tonenotes||kit
+kit-porta-part|ks = keys[zone / kZones];|ks = keys[0];|tonestart||kit
+kit-prev-oldest|return a->age > b->age; });|return a->age < b->age; });|tonestart||kit
+kit-prev-truncated|if (&w != v && w.active && !w.damping && w.zone == zone)|if (&w != v && w.active && w.zone == zone)|tonestart||kit
+kit-prev-tails|if (&w != v && w.active && !w.damping && w.zone == zone)|if (&w != v && w.active && !w.releasing && !w.damping && w.zone == zone)|tonestart||kit
+kit-bend-same|    bender = std::clamp(value, 0, 16383);|    if (value == bender) return;\n    bender = std::clamp(value, 0, 16383);|tone||kit
+kit-update-all|if (v.active && (slotOf(v) == panelZone / kZones \|\| !(zc(v) == zoneWas[v.zone])))|if (v.active)|tonezones||kit
+kit-update-panel-only|if (v.active && (slotOf(v) == panelZone / kZones \|\| !(zc(v) == zoneWas[v.zone])))|if (v.active && v.zone == panelZone)|tonezones||kit
+kit-common-panel|    c = xtZoneOnCommon(c, zones->set(slot).ctl[0]);\n|    c = xtZoneOnCommon(c, ctl);\n|tonezones||kit
+kit-system-own|    xtSystemOn(c, ctl);\n    return c;|    return c;|tonezones||kit
+kit-move-set|const XtZoneSet& set = zones->set(panelZone / kZones);|const XtZoneSet& set = zones->set(0);|tonezones||kit
+kit-msm-other-parts|return v.active && !v.damping && v.zone < kXtZones;|return v.active && !v.damping;|tonemsm||kit
+kit-msm-head-parts|msm.noteOn(slot,|msm.noteOn(0,|tonemsm||kit
+kit-msm-terms-parts|const int part = slotOf(v),|const int part = 0,|tonemsm||kit
+kit-msm-update-parts|if (v.active && slotOf(v) == 0) s.|if (v.active) s.|tonemsm||kit
+kit-msm-panel|settings = common(0).msm;|settings = ctl.msm;|tonemsm||kit
+kit-tempo-panel|common(0).patchTempo, 200|ctl.patchTempo, 200|toneclock||kit

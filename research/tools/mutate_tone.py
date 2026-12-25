@@ -11,7 +11,8 @@
 # very short records, or a timer that overflows.  seed is for one the default seed's cases
 # don't happen to reach, so fcheck's run doesn't guard it.  A port wire… (v193) is the Multi Step Modulator's wiring,
 # run through xt_tone's MSM mode (`xt_tone rom msm`), [cases] its cases.  mode extin (v203): through xt_tone's EXT IN
-# mode (`xt_tone rom extin`), the only run that draws EXT IN.
+# mode (`xt_tone rom extin`), the only run that draws EXT IN.  mode kit (v731): through xt_kit,
+# a Rhythm Kit beside the firmware's own five parts, a fifth of [cases] its cases.
 # --changed <rev> first (2026-11-21, the user's rule): only the plants whose port's file (mutate_tonefile.sh's
 # tonefile, mutate.sh's own table) differs between rev and the working tree, or whose line in the list is new or edited
 # since rev (2026-11-23); the whole list when one of those files is
@@ -70,7 +71,7 @@ def run(m, pattern=None):
     if at: return m[0], at.group(1)
     died = re.search(r'^.*: (the run died, signal \d+)$', out, re.M)
     if died: return m[0], died.group(1)
-    tot = re.findall(r'^tone[^:\n]*: (\d+) different', out, re.M)
+    tot = re.findall(r'^(?:tone|kit)[^:\n]*: (\d+) different', out, re.M)
     return m[0], f'tone: {sum(map(int, tot))} different' if tot else None
 # With nothing planted, an old text put back as it was.  If this run fails, every plant's would, and would read as caught or missed for no reason of its own.
 # (its text in XtSynth.cpp: kLand went to XtSynthConstants.h, v203, and render to XtSynthOut.cpp, v204)

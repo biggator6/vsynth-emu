@@ -241,6 +241,8 @@ if [ -x "$X/xt_vc2waves" ] && [ -f "$ROM4" ]; then
 fi
 # The same in XtSynth, against the firmware's own beside the firmware's tone: xt_tone's MSM mode (v193)
 [ -x "$X/xt_tone" ] && part xt_tone 'echo "== xt_tone msm"; "$X/xt_tone" "$ROM" msm 200 2024'
+# A Rhythm Kit in XtSynth beside the firmware's own five parts (v731)
+[ -x "$X/xt_kit" ] && part xt_kit 'echo "== xt_kit"; "$X/xt_kit" "$ROM" 300 2024'
 # The effect chip against JE-8086's interpreter, on the XT's own programs, and the firmware's own numbers on it
 [ -x "$X/xt_fx" ] && part xt_fx 'echo "== xt_fx"; "$X/xt_fx" "$ROM" 8192'
 [ -x "$X/xt_fx" ] && part xt_fx '"$X/xt_fx" "$ROM" numbers'

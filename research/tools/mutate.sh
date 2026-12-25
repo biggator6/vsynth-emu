@@ -73,6 +73,8 @@ if [ -n "$TF" ]; then   # XtSynth's wiring, against xt_tone (the rest built once
            $( [ -f "$S/XtRateOut.cpp" ] && echo XtRateOut ) $( [ -f "$S/XtSynthImport.cpp" ] && echo XtSynthImport ) \
            $( [ -f "$S/XtFwEncode.cpp" ] && echo XtFwEncode XtFwEvents ) \
            $(vc2Tables "$S"))   # XtRateOut: render's read (v455)   # rom.4's tables, which XtSynthRom.cpp loads: vc2_tables.sh's list (v231)
+    # TONE_MODE=kit: against xt_kit, a Rhythm Kit beside the firmware's own parts (v731), a fifth of [cases]
+    [ "${TONE_MODE:-}" = kit ] && PARTS=("${PARTS[@]/#XtToneCheck/XtToneKit}") && C=$((C / 5))
     TONE=(-DXT_TONE_MAIN -DXT_TONE_CHECK -DXT_HARNESS_SWITCHES)
     for f in "${PARTS[@]}"; do
         [ "$f.cpp" = "$F" ] && continue
@@ -85,6 +87,7 @@ if [ -n "$TF" ]; then   # XtSynth's wiring, against xt_tone (the rest built once
     # any tone port's plant against xt_tone's EXT IN mode (`xt_tone rom extin [cases] [seed] [inputs]`, v203)
     [[ "$PORT" == wire* ]] && ARGS=("$C" "${SEED:-2024}") && C=msm
     [ "${TONE_MODE:-}" = extin ] && ARGS=("$C" "${SEED:-2024}" "$WORK/inputs") && C=extin
+    [ "${TONE_MODE:-}" = kit ] && ARGS=("${SEED:-2024}")
 elif [ "$PORT" = solo ]; then      # XtSoloVoice, on the solocmp cases of fcheck's baseline; [cases] is not used
     F=XtSoloVoice.cpp
     D=XT_FW_MAIN

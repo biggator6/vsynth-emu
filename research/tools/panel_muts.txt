@@ -778,10 +778,10 @@ editor-save-switch-edit-kept|        if (to.existsAsFile() && fileOf(p, osc) == 
 # panel's knobs or waves, the panel's MOD block formed on zone 1's (seen only under a sounding note's edit), a hand-over
 # that leaves the zones' controls as they were, and the editor shown another zone's notes than the panel's.
 panel-move-stops|    if (!move \|\| swapped)|    if (true)|plugin/Source/XtSynthZones.cpp|arpplugin
-panel-move-knobs|    ctl = zones->ctl[panelZone];|    ;|plugin/Source/XtSynthZones.cpp|arpplugin
-panel-move-waves|        cur[k] = zones->wave[panelZone][k];|        ;|plugin/Source/XtSynthZones.cpp|arpplugin
-panel-mod-block|    xtModBlock(ctl.mod, modBlk[panelZone]);|    xtModBlock(ctl.mod, modBlk[0]);|plugin/Source/XtSynthZones.cpp|arpplugin
-panel-pickup-follow|    zonesFollow();\n    for (int z = 0; z < kZones; ++z)\n        if (z != panelZone) xtModBlock(|    for (int z = 0; z < kZones; ++z)\n        if (z != panelZone) xtModBlock(|plugin/Source/XtSynthZones.cpp|arpplugin
+panel-move-knobs|    ctl = set.ctl[zone];|    ;|plugin/Source/XtSynthZones.cpp|arpplugin
+panel-move-waves|        cur[k] = set.wave[zone][k];|        ;|plugin/Source/XtSynthZones.cpp|arpplugin
+panel-mod-block|    // leaves the next keeps, and the same settings give the same block\n    xtModBlock(ctl.mod, modBlk[panelZone]);|    // leaves the next keeps, and the same settings give the same block\n    xtModBlock(ctl.mod, modBlk[0]);|plugin/Source/XtSynthZones.cpp|arpplugin
+panel-pickup-follow|    zonesFollow();\n    for (int z = 0; z < kZones * parts(); ++z)\n        if (z != panelZone) xtModBlock(|    for (int z = 0; z < kZones * parts(); ++z)\n        if (z != panelZone) xtModBlock(|plugin/Source/XtSynthZones.cpp|arpplugin
 panel-view-any-zone|        if (!v.active \|\| v.zone != s.panelZone) continue;|        if (!v.active) continue;|plugin/Source/XtSynthView.cpp|arpplugin
 # The processor's zone switch, by VSynthEmuArpPluginTest's ZoneSwitchTest (v683): the move not taken before the parameters,
 # the zone left not given the panel's values, the switch's store and own-zone writes gone, its Encode writes queuing encodes,

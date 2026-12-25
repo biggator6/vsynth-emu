@@ -27,7 +27,7 @@ tonefile() {
         toneupdate | wireupdate) echo XtSynthUpdate.cpp ;;
         tonezones | wirezones) echo XtSynthZones.cpp ;;
         tonenotes | wirenotes) echo XtSynthNotes.cpp ;;
-        wiremsm) echo XtSynthMsm.cpp ;;
+        wiremsm | tonemsm) echo XtSynthMsm.cpp ;;
         wirearp) echo XtSynthArp.cpp ;;
         wirecheck) echo XtToneMsm.cpp ;;
         wirefwmsm) echo XtToneFwMsm.h ;;

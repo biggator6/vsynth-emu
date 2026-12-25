@@ -10,10 +10,10 @@
 using namespace xtsynth;
 
 // The clock object at 0x89979bfc, from the Patch Tempo (0x89471ef0, its tenths dropped): the ms of
-// a quarter, which is 480 ticks with its +0x10 at 20 (0x894714b0).  The converters read the tempo
+// a quarter, which is 480 ticks with its +0x10 at 20 (0x894714b0).  It is part 0's tempo, a kit's first patch's.  The converters read the tempo
 // back from it (0x894e2d20), which is why 233 BPM plays at 233.4.
 int XtSynth::clockPeriod() const {
-    const int t = std::clamp(ctl.patchTempo, 200, 2500);
+    const int t = std::clamp(common(0).patchTempo, 200, 2500);
     return 3000 * 20 / (t / 10);
 }
 
@@ -77,7 +77,7 @@ void XtSynth::clockTick() {
     float dt = mul(flt((int32_t)(clockBlocks - clockLast)), kBlockSeconds);
     if (dt == 0.0f) dt = kBlockSeconds;
     clockLast = clockBlocks;
-    for (int z = 0; z < kZones; ++z) {
+    for (int z = 0; z < kAllZones; ++z) {
         freeLfo[z].clock(dt);
         freeLfo2[z].clock(dt);
         for (XtLfoFree& f : freeClfo[z]) f.clock(dt);

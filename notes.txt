@@ -762,6 +762,11 @@ xt_cosm's check out of XtCosm.cpp v675 (2026-12-07, on claude/v665-cleanup; the 
   (1196 planted, 0 missed, 0 errors) and vc2-mode fast-forwarded to v674 (09a5f34), the tree verify.sh passed at
   v674. The kit's hooks patched on the way, on the user's word: KWB-169 (lesson-checks, a moved line hit twice) and
   KWB-170 (code-shape, template-law, once-only: moved code cut into parts stands), workflow-bugs.md.
+A Rhythm Kit in the engine v731 (2026-12-24, branch claude/sampling after v730; the user's "Start v731";
+  HARDWARE_FIRMWARE.md {#rhythm-kit}): XtSynth can hold a kit's five patches, each key reading its own, checked by
+  xt_kit against rom.2's five parts. Nothing in the plugin loads one yet. Heard in a patch today: the Multi Step
+  Modulator (Key Sync PART or VOICE) runs through release tails, Playback Mode LEGATO takes the XT's earlier note, a
+  legato re-keys tails, one key pressed twice takes two releases. Not pushed.
 Exchange and a wave's Information v730 (2026-12-24, branch claude/sampling after v729; the user's "Start v730";
   HARDWARE_FIRMWARE.md {#wave-info}): Exchange in the LIBRARY page's row menu swaps two numbers' files, the patches following
   their waves (d-58), one step of Undo. The WAVE page has Original Key, Fine Tune and the backward Loop Mode. A wave saved

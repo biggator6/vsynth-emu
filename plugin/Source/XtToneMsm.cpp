@@ -124,7 +124,7 @@ struct Case {
     // A note-on: the key state, the allocator's head, the note (0x894dbcb0's way for POLY); and XtSynth's
     bool noteOn(int i, long& notes) {
         const FwNote& o = fn[1 - i];
-        const FwNote* prev = o.live && !o.off && !o.ended ? &o : nullptr;
+        const FwNote* prev = fw.listed(o) ? &o : nullptr;
         const int key = std::clamp(raw[i] + 12 * ctl.octave, 0, 127);
         if (!fw.keyOn(raw[i], vel[i]) || !m.head()) return false;
         int index = 0;
@@ -139,7 +139,7 @@ struct Case {
     bool noteOff(int i) {
         int back = -1;
         if (!fw.keyOff(raw[i], 64, back)) return false;
-        if (fn[i].live && !fn[i].released && !fw.keyRelease(fn[i])) return false;
+        if (fw.letGo(fn[i], raw[i]) && !fw.keyRelease(fn[i])) return false;
         syn->noteOff(raw[i], 64.0f / 127.0f);
         return true;
     }

@@ -30,17 +30,15 @@ struct FwMsm {
     long updates = 0;
     uint32_t entryPr = 0;
 
-    // A note on the allocator's list (not off, not ended) and not truncated (+0x2c)
-    bool listed(const FwNote& n) const { return n.live && !n.off && !n.ended && fw.c.rd8(n.note + 0x2c) == 0; }
     // 0x894d5550(0): one whose key is down (its state word's bit 29); 0x894d55a0(0): any
     bool held() const {
         for (int i = 0; i < kNotes; ++i)
-            if (listed(notes[i]) && (fw.c.rd32(fw.c.rd32(notes[i].note + 0x1c)) & 0x20000000)) return true;
+            if (fw.listed(notes[i]) && (fw.c.rd32(fw.c.rd32(notes[i].note + 0x1c)) & 0x20000000)) return true;
         return false;
     }
     bool sounding() const {
         for (int i = 0; i < kNotes; ++i)
-            if (listed(notes[i])) return true;
+            if (fw.listed(notes[i])) return true;
         return false;
     }
 

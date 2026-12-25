@@ -43,6 +43,7 @@ source "$REPO/research/tools/build_preview.sh"   # xt_preview, the WAVE page's P
 source "$REPO/research/tools/build_sampler.sh"   # xt_sampler, the sampler's recorder (v721)
 source "$REPO/research/tools/build_waveedit.sh"   # xt_waveedit, the sample edits (v726)
 source "$REPO/research/tools/build_waveaids.sh"   # xt_waveaids, the SAMPLE screens' aids (v729)
+source "$REPO/research/tools/build_kit.sh"   # xt_kit, a Rhythm Kit in XtSynth (v731)
 # The part's conversion sets C and the notes' Matrix objects M (v280) against rom.4's own, C's children hooked
 [ -f Vc2SetsCheck.cpp ] && cc -DXT_VC2SETS_MAIN Vc2SetsCheck.cpp Vc2SetsDraws.cpp Vc2SetsEvents.cpp Vc2Sets.cpp \
    Vc2NoteMatrix.cpp Vc2MatrixSetup.cpp Vc2MatrixTables.cpp Vc2Matrix.cpp Vc2MatrixSources.cpp Vc2SetMemoryReads.cpp \
@@ -271,5 +272,5 @@ for b in xt_osc xt_lfo xt_env xt_fw xt_enc xt_synth $CLS rd \
          $( [ -f XtCosm.cpp ] && echo xt_cosm ) $( [ -f XtAnalog.cpp ] && echo xt_analog ) \
          $( [ -f XtFxChip.cpp ] && echo xt_fx ) $( [ -f XtFiles.cpp ] && echo xt_files ) \
          $( [ -f XtToneCheck.cpp ] && echo xt_tone ) $( [ -f XtArpeggio.cpp ] && echo xt_arp ) \
-         $( [ -f XtMsm.cpp ] && echo xt_msm ); do
+         $( [ -f XtMsm.cpp ] && echo xt_msm ) $( [ -f XtToneKit.cpp ] && echo xt_kit ); do
   [ -x "$O/$b" ] || { echo "build: $b missing"; exit 1; }; done

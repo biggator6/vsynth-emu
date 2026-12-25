@@ -63,33 +63,37 @@ bool XtSynth::pickUpZones() {
     if (move) movePanel();
     else if (panelZone != was)                      // the zone's own last Wave Numbers, which its next waves are told against
         for (int k = 0; k < 2; ++k) curNumber[k] = zoneNumber[panelZone][k];
-    for (int z = 0; z < kZones; ++z)
+    for (int z = 0; z < kAllZones; ++z)
         for (int k = 0; k < 2 && z != panelZone; ++k) {
-            const int n = zones ? zones->number[z][k] : 0;
+            const int n = zones && z < kZones * parts() ? zones->set(z / kZones).number[z % kZones][k] : 0;
             if (!move && (n <= 0 || n != zoneNumber[z][k])) stepCount[z][k] = 0;   // a move's waves are the same
             zoneNumber[z][k] = n;
         }
     zonesFollow();
-    for (int z = 0; z < kZones; ++z)
+    for (int z = 0; z < kZones * parts(); ++z)
         if (z != panelZone) xtModBlock(zoneCtl[z].mod, modBlk[z]);
+    if (move) {
+        // v683: what setControls does for the panel, as a move comes before it (the processor holds the controls until the
+        // synth has the move): the clock and the MSM, each the same for the same settings
+        clockFollow();
+        msmSync();
+    }
     return move;
 }
 
 // A move (v682): the panel's waves and controls are the zone it went to, as the set holds them; what it left is the set's
 // zone it left.  Every count, block and voice stays: nothing a note reads has changed, only where it is kept.
 void XtSynth::movePanel() {
+    const XtZoneSet& set = zones->set(panelZone / kZones);
+    const int zone = panelZone % kZones;
     for (int k = 0; k < 2; ++k) {
-        cur[k] = zones->wave[panelZone][k];         // the set holds the panel's old waves too, so none is freed here
-        curNumber[k] = zones->number[panelZone][k];
+        cur[k] = set.wave[zone][k];                 // the set holds the panel's old waves too, so none is freed here
+        curNumber[k] = set.number[zone][k];
         zoneNumber[panelZone][k] = curNumber[k];
     }
-    ctl = zones->ctl[panelZone];
-    // v683: what setControls does for the panel, as a move comes before it (the processor holds the controls until the
-    // synth has the move): the clock, the panel's MOD block (none formed yet for a zone the synth never had off the
-    // panel) and the MSM, each the same for the same settings
-    clockFollow();
-    xtModBlock(zones->ctl[panelZone].mod, modBlk[panelZone]);
-    msmSync();
+    ctl = set.ctl[zone];
+    // v683: the panel's MOD block too, none formed yet for a zone the synth never had off the panel
+    xtModBlock(ctl.mod, modBlk[panelZone]);
 }
 
 int XtSynth::xtZoneOf(const int (&upper)[kZones], int key) {
@@ -110,12 +114,21 @@ XtZoneKeys xtZoneKeys(const int (&upper)[kXtZones], int zone) {
     return { lo, top };
 }
 
+// The system's: one of each for the whole tone generator, a kit's five patches too (v731), with the plugin's own Pitch
+void xtSystemOn(XtControls& c, const XtControls& from) {
+    c.pitchSemis = from.pitchSemis;
+    c.clockSource = from.clockSource;
+    std::copy(std::begin(from.assign), std::end(from.assign), c.assign);
+    c.outGainTg = from.outGainTg;
+    c.parallel = from.parallel;
+}
+
 // A zone's own blocks (IDs 0x293…0x3e6 and the COSMs': the tone block, the envelopes, the LFOs), the rest `common`'s: the
 // patch's common (tuning, tempo, key assign, portamento, bend, the Matrix, the arpeggio and its pattern, the Multi Step
 // Modulator, the upper keys) and the system's, which aren't a zone's.  Moved from zoneControls (v682), the arpeggio, its
 // pattern, the MSM and the upper keys added, which XtSynth reads from ctl alone, so no note's sound moves by them.
 XtControls xtZoneOnCommon(XtControls c, const XtControls& common) {
-    c.pitchSemis = common.pitchSemis;
+    xtSystemOn(c, common);
     c.patchCoarse = common.patchCoarse;
     c.patchFine = common.patchFine;
     c.scaleTune = common.scaleTune;
@@ -123,7 +136,6 @@ XtControls xtZoneOnCommon(XtControls c, const XtControls& common) {
     c.bendUp = common.bendUp;
     c.bendDown = common.bendDown;
     c.patchTempo = common.patchTempo;
-    c.clockSource = common.clockSource;
     c.portamento = common.portamento;
     c.portaMode = common.portaMode;
     c.portaType = common.portaType;
@@ -133,9 +145,6 @@ XtControls xtZoneOnCommon(XtControls c, const XtControls& common) {
     c.legato = common.legato;
     c.octave = common.octave;
     std::copy(std::begin(common.matrix), std::end(common.matrix), c.matrix);
-    std::copy(std::begin(common.assign), std::end(common.assign), c.assign);
-    c.outGainTg = common.outGainTg;
-    c.parallel = common.parallel;
     c.arp = common.arp;
     c.arpPattern = common.arpPattern;
     c.msm = common.msm;
@@ -144,26 +153,31 @@ XtControls xtZoneOnCommon(XtControls c, const XtControls& common) {
 }
 
 // A zone with no patch's data is the XT's init zone, both OSC Switches off [FW 0x897a167c: IDs 0x2a4, 0x2d8 default 0], so
-// silent (v195)
+// silent (v195).  In a kit a zone goes on its own patch's common: the panel's, or its set's first controls (v731)
 XtSynth::Controls XtSynth::zoneControls(int z) const {
     if (z == panelZone) return ctl;
-    Controls c = zones ? zones->ctl[z] : ctl;
+    const int slot = z / kZones;
+    Controls c = zones ? zones->set(slot).ctl[z % kZones] : ctl;
     if (!zones) c.on = c.osc2.on = false;
-    return xtZoneOnCommon(c, ctl);
+    if (slot == panelZone / kZones) return xtZoneOnCommon(c, ctl);
+    c = xtZoneOnCommon(c, zones->set(slot).ctl[0]);
+    xtSystemOn(c, ctl);
+    return c;
 }
 
 void XtSynth::zonesFollow() {
-    for (int z = 0; z < kZones; ++z)
+    for (int z = 0; z < kZones * parts(); ++z)
         if (z != panelZone) zoneCtl[z] = zoneControls(z);
 }
 
 // New knob values reach a playing voice at the next update (mixBlock),
 // through the voice update's smoothing, as on the XT.  Any change is an update of every note of the part (0x894d7760), whatever its zone,
 // and each reads its own zone's settings again: a voice on another zone sees only what of zone 1's it reads, the patch's common.
+// A kit's other parts are updated only by what is theirs too, the system's (v731)
 void XtSynth::setControls(const Controls& c) {
     const bool anyChanged = !(c == ctl);
     // what each sounding zone had: a voice's update compares its own zone's settings
-    bool sounding[kZones] = {};
+    bool sounding[kAllZones] = {};
     if (anyChanged)
         for (const Voice& v : voice)
             if (v.active && !sounding[v.zone]) { sounding[v.zone] = true; zoneWas[v.zone] = zc(v.zone); }
@@ -180,5 +194,6 @@ void XtSynth::setControls(const Controls& c) {
     // the Multi Step Modulator's section (XtSynthMsm.cpp), then the knobs' update of every voice
     msmSync();
     for (Voice& v : voice)
-        if (v.active) liveUpdate(v, zc(v), zoneWas[v.zone], anyChanged);
+        if (v.active && (slotOf(v) == panelZone / kZones || !(zc(v) == zoneWas[v.zone])))
+            liveUpdate(v, zc(v), zoneWas[v.zone], anyChanged);
 }

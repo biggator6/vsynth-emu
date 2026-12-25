@@ -5097,3 +5097,6 @@ Round-2 recordings.  First build-out after that: real-time granular port
 - "Start v730": Exchange on the LIBRARY page and a wave's Information ({#wave-info}), step 2's fifth and last item. d-58 and
   d-59, taken here. The pitch's setter was first read a row off; the file written showed it. verify.sh clean, committed and
   installed, not pushed.
+- "Start v731": how a Rhythm Kit plays, and the engine for it ({#rhythm-kit}), step 3's first two items. Running rom.2's
+  own allocator showed faults xt_tone's check had shared: a note in its release stays on the list. Committed and
+  installed, not pushed.

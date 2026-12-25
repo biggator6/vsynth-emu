@@ -22,6 +22,11 @@ std::unordered_map<int, int> patchOf(const Ctl& c);
 std::unordered_map<int, int> withMsmIds(std::unordered_map<int, int> p, const XtMsmSettings& s);
 // A zone case's splits on zone 1's controls (v195): `nz` zones over the keyboard
 void drawSplits(Rng& r, int nz, int (&upper)[kXtZones]);
+// Whether a band player's segments or records lie past its vpdt and the zeros after it (or before them): the firmware
+// reads there what the check happened to lay in its memory, the port zeros (v731)
+bool bandsPastVpdt(const XtMbPlayer& p);
+// The same of a Vari off player's place in its wave's samples, `frames` of `channels` int16s (v731)
+bool linearPastPad(const XtLinearPlayer& p, long frames, int channels);
 
 // The zone case with the panel at `panel` (XtTonePanel.cpp, v682; a friend of XtSynth's): put gives the case's zones `zs`
 // its own zone 1 (the knobs `ctl` and what setSample last had) and the panel's waves to setSample, and hands `zs` back

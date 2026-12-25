@@ -257,46 +257,45 @@ env 127 127 127 127 200 900 2: identical
 env 0 0 127 0 5 60 0: identical
 env 30 70 90 50 80 500 2: identical
 == xt_tone
-update: read16 at 8f000000 (pc 8950f5a6)
 tone, the SOLO records of vocal.bin: 0 different of 461, 2 events
 tone, the SOLO records of w358.bin: 0 different of 111, 2 events
 tone, the SOLO records of drum.bin: 0 different of 607, 3 events
 patches: 512, 1558 zones, 1588560 values, 0 different; 448512 of their effects' values, 0 different
-tone: 4386 notes, 2459 taken by a sounding tone, 334 truncated, 384001 blocks, 31902812 checks
-tone: 0 notes left off, a read outside memory; 460586 band reads far from their wave
+tone: 4396 notes, 2473 taken by a sounding tone, 348 truncated, 383927 blocks, 32010959 checks
+tone: 0 notes left off, a read outside memory; 524450 band reads far from their wave
 tone: 0 different
-tone, a wave on OSC 2: 1357 notes, 389 taken by a sounding tone, 181 truncated, 116132 blocks, 10612925 checks
-tone, a wave on OSC 2: 0 notes left off, a read outside memory; 654006 band reads far from their wave
+tone, a wave on OSC 2: 1353 notes, 386 taken by a sounding tone, 197 truncated, 116938 blocks, 10172646 checks
+tone, a wave on OSC 2: 0 notes left off, a read outside memory; 617734 band reads far from their wave
 tone, a wave on OSC 2: 0 different
-tone, a second update in a tick: 48 notes, 16 taken by a sounding tone, 0 truncated, 4320 blocks, 242866 checks
+tone, a second update in a tick: 48 notes, 16 taken by a sounding tone, 0 truncated, 4320 blocks, 242611 checks
 tone, a second update in a tick: 0 notes left off, a read outside memory; 0 band reads far from their wave
 tone, a second update in a tick: 0 different
-tone, the firmware's patches: 718 notes, 165 taken by a sounding tone, 22 truncated, 61605 blocks, 6189694 checks
-tone, the firmware's patches: 0 notes left off, a read outside memory; 62228 band reads far from their wave
+tone, the firmware's patches: 721 notes, 162 taken by a sounding tone, 36 truncated, 59355 blocks, 6076985 checks
+tone, the firmware's patches: 0 notes left off, a read outside memory; 91524 band reads far from their wave
 tone, the firmware's patches: 0 different
-tone, a wave's own tuning: 676 notes, 188 taken by a sounding tone, 85 truncated, 59544 blocks, 5483537 checks
-tone, a wave's own tuning: 0 notes left off, a read outside memory; 207852 band reads far from their wave
+tone, a wave's own tuning: 662 notes, 192 taken by a sounding tone, 87 truncated, 57197 blocks, 5354034 checks
+tone, a wave's own tuning: 0 notes left off, a read outside memory; 300598 band reads far from their wave
 tone, a wave's own tuning: 0 different
-tone, LITE waves: 668 notes, 184 taken by a sounding tone, 72 truncated, 58232 blocks, 5802561 checks
+tone, LITE waves: 681 notes, 190 taken by a sounding tone, 97 truncated, 56632 blocks, 5411371 checks
 tone, LITE waves: 0 notes left off, a read outside memory; 0 band reads far from their wave
 tone, LITE waves: 0 different
-tone, zones: 545 notes on zones 2 to 16, 15 of those zones
-tone, zones: 673 notes, 189 taken by a sounding tone, 90 truncated, 57543 blocks, 5571821 checks
-tone, zones: 0 notes left off, a read outside memory; 67934 band reads far from their wave
+tone, zones: 561 notes on zones 2 to 16, 15 of those zones
+tone, zones: 671 notes, 182 taken by a sounding tone, 90 truncated, 57839 blocks, 5679454 checks
+tone, zones: 1 notes left off, a read outside memory; 91256 band reads far from their wave
 tone, zones: 0 different
-tone, playback modes: 132 OSCs took an earlier note's player (LEGATO), 8 didn't as it had reached its wave's end; 398 started from an event (STEP, EVENT)
-tone, playback modes: 136 SOLO notes started from an event; 95 moves between a SOLO wave's segments
-tone, playback modes: 956 notes, 45 taken by a sounding tone, 105 truncated, 60595 blocks, 7763735 checks
-tone, playback modes: 1 notes left off, a read outside memory; 283322 band reads far from their wave
+tone, playback modes: 112 OSCs took an earlier note's player (LEGATO), 7 didn't as it had reached its wave's end; 368 started from an event (STEP, EVENT)
+tone, playback modes: 149 SOLO notes started from an event; 87 moves between a SOLO wave's segments
+tone, playback modes: 949 notes, 50 taken by a sounding tone, 98 truncated, 58561 blocks, 7242188 checks
+tone, playback modes: 6 notes left off, a read outside memory; 177670 band reads far from their wave
 tone, playback modes: 0 different
-tone, SOLO segments: 75 notes started from an event; 389 moves between segments; 0 turns at a kind-1 event; 38 took an earlier note's player
-tone, SOLO segments: 381 notes, 18 taken by a sounding tone, 37 truncated, 25474 blocks, 2934158 checks
-tone, SOLO segments: 2 notes left off, a read outside memory; 0 band reads far from their wave
+tone, SOLO segments: 71 notes started from an event; 547 moves between segments; 60 turns at a kind-1 event; 21 took an earlier note's player
+tone, SOLO segments: 387 notes, 23 taken by a sounding tone, 48 truncated, 24589 blocks, 3124105 checks
+tone, SOLO segments: 1 notes left off, a read outside memory; 0 band reads far from their wave
 tone, SOLO segments: 0 different
 tone, stored waves: 454 of 495 played on their own vpdt (SOLO 300, BACKING 139, ENSEMBLE 15), 0 encoded again as theirs can't be played as it is, 41 skipped
-tone, stored waves: 2 SOLO with a terminator other than (256, 1), 24 cases from their end, 52 grains on it
-tone, stored waves: 1142 notes, 120 taken by a sounding tone, 135 truncated, 76804 blocks, 8639623 checks
-tone, stored waves: 1 notes left off, a read outside memory; 79784 band reads far from their wave
+tone, stored waves: 2 SOLO with a terminator other than (256, 1), 24 cases from their end, 49 grains on it
+tone, stored waves: 1131 notes, 113 taken by a sounding tone, 137 truncated, 76566 blocks, 8971623 checks
+tone, stored waves: 1 notes left off, a read outside memory; 104682 band reads far from their wave
 tone, stored waves: 0 different
 tone, the clock's rate: 5 tempos, 2 minutes each, 33623 clocks
 tone, the clock's rate: 0 notes, 0 taken by a sounding tone, 0 truncated, 0 blocks, 5 checks
@@ -317,41 +316,41 @@ tone, the SOLO records of vocal.bin: 0 different of 461, 2 events
 tone, the SOLO records of w358.bin: 0 different of 111, 2 events
 tone, the SOLO records of drum.bin: 0 different of 607, 3 events
 patches: 512, 1558 zones, 1588560 values, 0 different; 448512 of their effects' values, 0 different
-tone: 2242 notes, 1856 taken by a sounding tone, 69 truncated, 198432 blocks, 13165937 checks
-tone: 0 notes left off, a read outside memory; 160048 band reads far from their wave
+tone: 2242 notes, 1856 taken by a sounding tone, 74 truncated, 198340 blocks, 13157788 checks
+tone: 0 notes left off, a read outside memory; 152312 band reads far from their wave
 tone: 0 different
-tone, a wave on OSC 2: 270 notes, 81 taken by a sounding tone, 33 truncated, 23769 blocks, 2002240 checks
-tone, a wave on OSC 2: 0 notes left off, a read outside memory; 94988 band reads far from their wave
+tone, a wave on OSC 2: 269 notes, 80 taken by a sounding tone, 36 truncated, 23534 blocks, 2066482 checks
+tone, a wave on OSC 2: 0 notes left off, a read outside memory; 132332 band reads far from their wave
 tone, a wave on OSC 2: 0 different
-tone, a second update in a tick: 48 notes, 16 taken by a sounding tone, 0 truncated, 4320 blocks, 227759 checks
+tone, a second update in a tick: 48 notes, 16 taken by a sounding tone, 0 truncated, 4320 blocks, 225226 checks
 tone, a second update in a tick: 0 notes left off, a read outside memory; 0 band reads far from their wave
 tone, a second update in a tick: 0 different
-tone, the firmware's patches: 284 notes, 64 taken by a sounding tone, 12 truncated, 24324 blocks, 2501417 checks
-tone, the firmware's patches: 0 notes left off, a read outside memory; 14446 band reads far from their wave
+tone, the firmware's patches: 281 notes, 62 taken by a sounding tone, 12 truncated, 23824 blocks, 2350596 checks
+tone, the firmware's patches: 0 notes left off, a read outside memory; 39268 band reads far from their wave
 tone, the firmware's patches: 0 different
-tone, a wave's own tuning: 133 notes, 38 taken by a sounding tone, 14 truncated, 11327 blocks, 956304 checks
-tone, a wave's own tuning: 0 notes left off, a read outside memory; 34774 band reads far from their wave
+tone, a wave's own tuning: 135 notes, 41 taken by a sounding tone, 19 truncated, 11838 blocks, 1054367 checks
+tone, a wave's own tuning: 0 notes left off, a read outside memory; 24942 band reads far from their wave
 tone, a wave's own tuning: 0 different
-tone, LITE waves: 134 notes, 40 taken by a sounding tone, 19 truncated, 11467 blocks, 1017888 checks
+tone, LITE waves: 136 notes, 38 taken by a sounding tone, 20 truncated, 11008 blocks, 1000434 checks
 tone, LITE waves: 0 notes left off, a read outside memory; 0 band reads far from their wave
 tone, LITE waves: 0 different
-tone, zones: 109 notes on zones 2 to 16, 13 of those zones
-tone, zones: 132 notes, 35 taken by a sounding tone, 14 truncated, 11811 blocks, 1099874 checks
-tone, zones: 0 notes left off, a read outside memory; 30788 band reads far from their wave
+tone, zones: 115 notes on zones 2 to 16, 15 of those zones
+tone, zones: 136 notes, 40 taken by a sounding tone, 24 truncated, 11251 blocks, 1096261 checks
+tone, zones: 0 notes left off, a read outside memory; 16842 band reads far from their wave
 tone, zones: 0 different
-tone, playback modes: 31 OSCs took an earlier note's player (LEGATO), 1 didn't as it had reached its wave's end; 85 started from an event (STEP, EVENT)
-tone, playback modes: 35 SOLO notes started from an event; 25 moves between a SOLO wave's segments
-tone, playback modes: 190 notes, 9 taken by a sounding tone, 18 truncated, 12383 blocks, 1470893 checks
-tone, playback modes: 1 notes left off, a read outside memory; 37860 band reads far from their wave
+tone, playback modes: 27 OSCs took an earlier note's player (LEGATO), 1 didn't as it had reached its wave's end; 91 started from an event (STEP, EVENT)
+tone, playback modes: 29 SOLO notes started from an event; 8 moves between a SOLO wave's segments
+tone, playback modes: 189 notes, 8 taken by a sounding tone, 23 truncated, 10198 blocks, 1170059 checks
+tone, playback modes: 4 notes left off, a read outside memory; 25678 band reads far from their wave
 tone, playback modes: 0 different
-tone, SOLO segments: 20 notes started from an event; 179 moves between segments; 0 turns at a kind-1 event; 8 took an earlier note's player
-tone, SOLO segments: 77 notes, 4 taken by a sounding tone, 8 truncated, 3903 blocks, 480961 checks
-tone, SOLO segments: 0 notes left off, a read outside memory; 0 band reads far from their wave
+tone, SOLO segments: 21 notes started from an event; 246 moves between segments; 0 turns at a kind-1 event; 3 took an earlier note's player
+tone, SOLO segments: 78 notes, 4 taken by a sounding tone, 9 truncated, 4059 blocks, 383722 checks
+tone, SOLO segments: 2 notes left off, a read outside memory; 0 band reads far from their wave
 tone, SOLO segments: 0 different
 tone, stored waves: 92 of 495 played on their own vpdt (SOLO 60, BACKING 31, ENSEMBLE 1), 0 encoded again as theirs can't be played as it is, 8 skipped
 tone, stored waves: 0 SOLO with a terminator other than (256, 1), 0 cases from their end, 0 grains on it
-tone, stored waves: 222 notes, 25 taken by a sounding tone, 25 truncated, 13918 blocks, 1486718 checks
-tone, stored waves: 1 notes left off, a read outside memory; 5730 band reads far from their wave
+tone, stored waves: 221 notes, 27 taken by a sounding tone, 27 truncated, 14146 blocks, 1539827 checks
+tone, stored waves: 1 notes left off, a read outside memory; 8686 band reads far from their wave
 tone, stored waves: 0 different
 tone, the clock's rate: 5 tempos, 2 minutes each, 33623 clocks
 tone, the clock's rate: 0 notes, 0 taken by a sounding tone, 0 truncated, 0 blocks, 5 checks
@@ -1022,8 +1021,12 @@ records: 40 cases of up to 120 calls on a store (4800 calls), 0 different
 the load: 17604 checks: 610810245 steps; sets 58, 43, 192; 58 link files; 192 samples; 17598 lookups; 382 initializers first, 0 different
 xt_vc2waves: 0 different
 == xt_tone msm
-tone, msm: 200 cases, 338 notes, 218645 blocks, 5472 of the MSM's tone updates, 132630834 checks
+tone, msm: 200 cases, 338 notes, 218645 blocks, 6038 of the MSM's tone updates, 132658796 checks
 tone, msm: 0 different
+== xt_kit
+kit: 300 cases, 262 of them kits, 2270 notes (by octave 595 301 294 356 289, 435 outside), 186 taken by a sounding tone, 131 edits, 157 panel moves
+kit: 256283 blocks, 6913 tone updates, 138678272 checks
+kit: 0 different
 == xt_fx
 MFX 0 Thru: 8192 samples, 0 different
 MFX 1 Parametric EQ: 8192 samples, 0 different

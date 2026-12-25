@@ -112,7 +112,7 @@ static int romSearchTest(const juce::File& rom, const juce::File& appDir, const 
 // project on disk, a patch and its wave made from the image's, with a tuning and a loop of its own, against XtSynth driven directly (VSynthEmuTest alone: it stops there).
 // TEST_PATCH_DIR: a folder of .p00 besides, not in verify.sh.
 static int patchApplyTest(const juce::File& rom) {
-    VSynthEmuProcessor p;
+    const auto pHeld = std::make_unique<VSynthEmuProcessor>(); VSynthEmuProcessor& p = *pHeld;
     if (!romWithoutEffects(p, rom)) return 1;   // v687: renders against XtSynth, which has no chip
     int checks = 0, failed = 0;
     const auto check = [&](bool ok, const juce::String& what) { ++checks; if (!ok && ++failed <= 20) std::fprintf(stderr, "patch apply: %s\n", what.toRawUTF8()); };
@@ -244,7 +244,7 @@ static int patchApplyTest(const juce::File& rom) {
         check(own->vpnoCount == 3 && own->vpno.size() >= 3 && own->vpno[0] == 2 && own->vpno[1] == 0 && own->vpno[2] == 1, "the wave's own list of events, not the encode's");
         c = p.currentControls();
         c.pitchSemis = 0;
-        XtSynth ref, untuned;
+        const auto refHeld = std::make_unique<XtSynth>(); XtSynth& ref = *refHeld; const auto untunedHeld = std::make_unique<XtSynth>(); XtSynth& untuned = *untunedHeld;
         ref.prepare(rate); ref.setSample(own); ref.setControls(c);
         untuned.prepare(rate); untuned.setSample(plain); untuned.setControls(c);
         juce::AudioBuffer<float> buf(2, block);
@@ -307,7 +307,7 @@ static int patchApplyTest(const juce::File& rom) {
         key->setValueNotifyingHost(key->convertTo0to1(70.0f));
         juce::MemoryBlock state;
         p.getStateInformation(state);
-        VSynthEmuProcessor q;
+        const auto qHeld = std::make_unique<VSynthEmuProcessor>(); VSynthEmuProcessor& q = *qHeld;
         check(romWithoutEffects(q, rom), "the ROM again");
         q.setStateInformation(state.getData(), (int)state.getSize());
         check(q.getPatchName() == p.getPatchName(), "the patch's name comes back");
@@ -322,7 +322,7 @@ static int patchApplyTest(const juce::File& rom) {
     // same zones, a note on each of four zones, then the same from a saved session.  On a processor of its own, as XtSynth's is new: what a
     // synth keeps from note to note (the free-running LFOs, the random pitch's generator, the LFOs' seeds) has moved on in this one.
     {
-        VSynthEmuProcessor p;
+        const auto pHeld = std::make_unique<VSynthEmuProcessor>(); VSynthEmuProcessor& p = *pHeld;
         check(romWithoutEffects(p, rom), "the ROM for the zones");
         p.prepareToPlay(rate, block);
         std::vector<uint8_t> zoneFile;
@@ -431,7 +431,7 @@ static int patchApplyTest(const juce::File& rom) {
             check(soloPlayed, "a zone played on the SOLO wave of its own events");
             zoneWhat = std::string(zp.name) + "'s " + std::to_string(zones) + " zones, " + std::to_string(keys.size()) + " of them played";
             const auto play = [&](VSynthEmuProcessor& q, bool withZones, long& away) {
-                XtSynth ref, alone;
+                const auto refHeld = std::make_unique<XtSynth>(); XtSynth& ref = *refHeld; const auto aloneHeld = std::make_unique<XtSynth>(); XtSynth& alone = *aloneHeld;
                 ref.prepare(rate); alone.prepare(rate);
                 for (XtSynth* s : { &ref, &alone }) {
                     for (int k = 0; k < 2; ++k) if (q.hasFileLoaded(k)) s->setSample(encOf(xtPatchWaveNumber(zp.store, 0, k)).second, k);
@@ -475,7 +475,7 @@ static int patchApplyTest(const juce::File& rom) {
             // a saved session brings its zones back
             juce::MemoryBlock state;
             p.getStateInformation(state);
-            VSynthEmuProcessor q;
+            const auto qHeld = std::make_unique<VSynthEmuProcessor>(); VSynthEmuProcessor& q = *qHeld;
             check(romWithoutEffects(q, rom), "the ROM again");
             q.prepareToPlay(rate, block);
             q.setStateInformation(state.getData(), (int)state.getSize());
@@ -489,12 +489,12 @@ static int patchApplyTest(const juce::File& rom) {
             // And a patch of one zone after it leaves none of the last's: on a new processor, the zones' patch then that one, and a key
             // that was on another zone plays zone 1
             {
-                VSynthEmuProcessor r;
+                const auto rHeld = std::make_unique<VSynthEmuProcessor>(); VSynthEmuProcessor& r = *rHeld;
                 check(romWithoutEffects(r, rom), "the ROM once more");
                 r.prepareToPlay(rate, block);
                 check(r.loadPatch(zoneFileOnDisk) && ready(r) && r.loadPatch(patchFile) && ready(r), "a patch of one zone after one of zones");
                 check(r.patchZones() == 1, "a patch of one zone leaves no zones of the last");
-                XtSynth alone;
+                const auto aloneHeld = std::make_unique<XtSynth>(); XtSynth& alone = *aloneHeld;
                 alone.prepare(rate);
                 for (int k = 0; k < 2; ++k) if (r.hasFileLoaded(k)) alone.setSample(enc, k);
                 XtSynth::Controls c = r.currentControls();

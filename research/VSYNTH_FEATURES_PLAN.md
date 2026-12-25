@@ -106,9 +106,9 @@ Done when a resample from step 1 is cut, normalized, encoded and saved, and rom.
   screen from `0x89408fe4`, RHYTHM Copy from `0x893c7e44` (*strings*).
 
 ### The work
-1. **Read how a kit plays**: which patch and zone a key picks, what is taken from the key's own patch and what from the
+1. **Read how a kit plays.** Done, v731 (HARDWARE_FIRMWARE.md {#rhythm-kit}): which patch and zone a key picks, what is taken from the key's own patch and what from the
    first, how voices are shared, what the octave does to the key's pitch.
-2. **The engine.** One `XtSynth` with a kit's five patches behind it, a voice reading the patch of its key; not five synths
+2. **The engine.** Done, v731 (`xt_kit`). One `XtSynth` with a kit's five patches behind it, a voice reading the patch of its key; not five synths
    added together, which would have five times the voices and five sets of LFOs. Everything patch-wide a voice reads (key
    assign, portamento, bend, Matrix, Step Modulator, tune) must go by its patch, as a zone's goes by its zone today.
    Check: `xt_tone`'s cases on kits, 0 different; every existing case and A/B render unchanged.

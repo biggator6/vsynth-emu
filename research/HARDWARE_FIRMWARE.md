@@ -1560,6 +1560,95 @@ A first run in this session's worktree is not the record: the worktree had no `a
 the sections and plugintests that read the projects' waves, and winincludes.py, could not run there. verify.sh --full
 runs in the main checkout, which has both.
 
+### A Rhythm Kit: five patches in one tone generator (2026-12-24, v731) {#rhythm-kit}
+
+**The ask.** "Start v731": research/VSYNTH_FEATURES_PLAN.md's step 3, items 1 and 2 [MAN pp. 102, 103]. The engine alone:
+no page, no loading, no switch yet.
+
+**What a kit is** [FW]. Five parts of the one tone generator, each with a whole patch of its own; rom.2 names four of them
+itself ("Part 13 - 16 are used for Rhythm Kit Function.", 0x89786634). Per slot, read from rom.2:
+
+| Slot | Part (0x897a0f7a) | Keys (0x897a0f58) |
+|---|---|---|
+| 0 | 0 | 36 to 47 |
+| 1 | 12 | 48 to 59 |
+| 2 | 13 | 60 to 71 |
+| 3 | 14 | 72 to 83 |
+| 4 | 15 | 84 to 96 |
+
+The transpose by slot (0x897a0f64) is 0 for all five, so a key sounds at its own pitch. The kits' first patches
+(0x897a0f80) are 493, 498, 503 and 508. Rhythm Map Mode and Number are IDs 0x51b and 0x51c, the mode's byte 0x89cf5e6c.
+0x89478340 gives a key's slot, 0x89478380 its part; a Program Change picks a kit at Bank MSB 0x57 (0x894765b0).
+
+**A key** [FW]. The dispatch (note-on 0x894d6de0) gives a message to every part listening on its channel, in order, and
+0x894d7d70 puts all of a kit's parts on part 0's. A part's note-on (0x894dbcb0) asks 0x894d6c80 first: the key as played,
+before any Octave Shift, must lie in its slot's range. So one part of the five plays, and a key outside 36 to 96 plays
+nothing. From there all is that part's own: its held keys (0x89cf52d8 + 0x24 a part), Octave Shift, MONO and Legato,
+Portamento's last keys, upper keys, tuning and bend. MONO truncates that part's notes alone, and Legato looks at them alone.
+
+A key's release (0x894d6e70) goes to every part with no such test, then lets go every note of the channel with that raw
+key. The velocity a legato takes on a return to an older held key is the channel's last, whichever part it was for.
+Controllers, pressure, the bender, Hold, Sostenuto and the mode messages reach all five.
+
+**Shared, and the first patch's** [FW]. The 24 notes and their lists are one pool. The Multi Step Modulator is part 0's
+only (0x894d96d0 answers 0 for another), and the tempo is part 0's Patch Tempo (0x89471ef0). The arpeggio and the effects
+are the kit's first patch's [MAN pp. 102, 103].
+
+**The active list holds a note until it is silent** [FW]. A key-off (0x894dc270) leaves a note on the list; the reaper
+(0x894d5040, 0x894d5a30) takes it off when its tone is over. +0x2c is 1 for a truncated note; +0x30 bit 0 is set when the
+part's patch changes (0x894d5130, 0x894d51d0, 0x894d52e0, 0x894d5340), not at a release, as had been read. New notes go in
+at the head (0x894d4da0), and searches run from it. So a note in its release still counts, and XtSynth was wrong in four
+places that xt_tone couldn't show, as its check made the same reading:
+- *The Multi Step Modulator* under Key Sync PART or VOICE runs on until the last tail is silent. It stopped at the last
+  key-off.
+- *A legato* re-keys a note in its release too.
+- *Playback Mode LEGATO's earlier note* is the newest whose key is down, else the oldest, tails among them.
+- *A key's release, Hold, Sostenuto and the mode messages* go by the notes' key flags alone (0x894d4e60, 0x894d4ec0,
+  0x894d4f00, 0x894d4f90, none with a test of +0x2c): a truncated note is let go too, its envelopes in release under its
+  0.7 ms fade. XtSynth passed over it.
+
+And a bender message is an update of every note whether or not the value moved (0x894d6ff0), where XtSynth skipped a repeat.
+
+**A key's presses are counted** [FW]. The channel counts each key's presses (N + 0x1c, 0x894d5ef0) and
+releases (N + 0x9c, 0x894d5f50), and a note keeps which press it was (+0x2e, set at its start and at a legato,
+0x894d5c30). A release lets go the notes whose press it has come to (0x894d4e60), and the key leaves the held
+keys when the two are equal, which clears them (0x894d6e70). So two presses of one key take two releases;
+XtSynth let both notes go at the first. A mode message clears the counts (0x894d6040), and a key let go after
+it reaches no note. In XtSynth: `XtKeyCounts` (`XtKeys.h`).
+
+**A tone's delete can wait** [FW]. The delete (0x894db7e0) asks the TVA whether it is done (0x894f5510); if not, it truncates
+the tone and sleeps until the fade is over (0x894f6710), the rendering task going on meanwhile. The reaper meets that only
+with a tone truncated in the block its release ends, on a level under 2^-16. In the interpreter nothing renders inside a
+call, so the check runs that fade out itself.
+
+**In XtSynth.** One synth, one pool of voices. `XtSynth::Zones` can hold a kit's four other zone sets; a zone's number is
+slot x 16 + zone, so a voice's zone says its part, and what reads a zone's settings needed no change. `keys` is one state a
+part. With no kit there is one part, and every key is its.
+
+**Checks.** `xt_kit` (`XtToneKit.cpp`, its firmware side `XtToneKitFw.h`, its draws `XtToneKitDraw.h`): five drawn patches
+in both, and runs of keys in and out of the range, releases, bends, controllers, pedals and mode messages, the firmware's own
+allocator, lists and part note-ons doing the choosing; each sounding voice compared, with its key
+flags, its chain key and which note it took for the earlier one: 0 different over 4,000 cases on ten seeds. The kit's OSCs
+have no waves, so what Playback Mode LEGATO copies from the earlier note's player isn't covered here. `xt_tone` 0 different, and the A/B renders the same.
+v731's draws brought it a BACKING wave in STEP started at its last event (seed 16, case 7608), whose records ran past the
+`vpdt` and past the zeros after it too, into another chunk: the firmware read that, the port zeros, and they parted without
+the port having to stop. A case now ends where a band player's records or segments leave those zeros (`bandsPastVpdt`,
+`XtToneCases.cpp`), 7 to 17 cases a seed of some 7,600. Not checked: the effects and arpeggio of a kit (the plugin's, with
+its loading), and anything against a real XT.
+
+**A Vari off player outside its wave.** Under Tempo Sync or Time Trip its step can take it far from the wave's
+samples: in `xt_tone extin`'s case 2859 to 67,691 frames before the first, past the 65,536 of zeros the check lays there
+for a stereo wave. The two players were equal word for word; the firmware read the next wave in memory, the port zeros. An
+XT reads its RAM there, so no port can equal it. A case now ends there too (`linearPastPad`, `XtToneCases.cpp`).
+
+**One open difference on a fresh seed** [gap]. `xt_tone`'s cases come from one stream of draws, so v731's changes redrew
+the later ones, and rare plants of `tone_muts.txt` needed other seeds. Of the 28 unused seeds that hunt ran (30 to 57),
+seed 37 differs with nothing planted: case 7367, block 32 (SOLO segments), a SOLO player with its walk step at 0x80000000
+(player +0x34) plays other audio from the block's 26th sample. It isn't rounding, and its cause isn't read yet. v731 didn't
+change that player. v730 differed on two of the same seeds, in other cases as its draws are others: 34, case 7275 (2
+values, -3e-10 against 0), and 45, case 6977 (playback modes, 182 values, the first 36460.36 against 36460.68), neither
+read. The seeds fcheck and the plants use are all 0 different.
+
 ### Exchange, and a wave's Information (2026-12-24, v730) {#wave-info}
 
 **The ask.** "Start v730": research/VSYNTH_FEATURES_PLAN.md's step 2, item 5, its last [MAN p. 112].
@@ -17963,7 +18052,8 @@ does, and xt_tone holds the whole against the firmware's own object beside the f
   so left by the stop, waits for the next. (The first wiring ran them on any count left over, which the MSM mode below
   showed as tracks a clock ahead after a stop.)
 - *Notes.* The allocator's head (`0x894d4b08`) is `msmNoteOn` in `tgNoteOn`, after MONO's truncation and before the voice is
-  taken; a legato doesn't reach it. "A key of part 0 down" (`0x894d5550(0)`) is a voice not let go, not truncated, whose key
+  taken; a legato doesn't reach it. **Withdrawn in v731** ({#rhythm-kit}): the two
+  counts here leave out a note let go; the list keeps it until it is silent, so both count it. As it stood: "A key of part 0 down" (`0x894d5550(0)`) is a voice not let go, not truncated, whose key
   is down (its key flag); "a note sounding" (`0x894d55a0(0)`) the same without the key.
 - *Its tone updates* (`0x894d96b0` → `0x894d72f0` → `0x894d50d0`, at a start, a stop and a clock that made a term again) are a
   controller's update of every sounding voice (`newBlocks`), through the hook `XtMsm::onUpdate`.
@@ -18663,7 +18753,7 @@ A band wave keeps the detection. The band encode also reads each marker's second
 
 Playback Mode (IDs 0x2d2, 0x306; the converter's input +0x5e) is RETRIGGER 0, LEGATO 1, STEP 2 or EVENT 3. LEGATO is now ported on every player, and STEP and EVENT on band waves. A LITE wave's converter never reads the mode (`0x894e3d50`, `0x894e3ee0`), so on the XT too it plays all four as RETRIGGER. STEP and EVENT on a SOLO wave are not done (below). The image's patches have STEP or EVENT on 37 PCM OSCs.
 
-**LEGATO: which earlier note.** The allocator (`0x894d4af0`, its search at `0x894d4c04`) looks on its active list for an earlier note of the part and zone that isn't released (+0x2c 0, +0x30 bit 0 clear): the first whose state word (+0x20) has bit 29 set, its key down, else the last. A note's allocation (`0x894d5b00`) sets the word to −1; the key's release (`0x894d58b0`) clears bit 29 and a truncation (`0x894d5ba0`) bit 30. The allocator hands the note's start three bytes: found, its key down, and its chain key (+0x6c4). `0x894db830` keeps the earlier block at +0x6c0, its +8 at +4 and the chain key at +0x6c4.
+**LEGATO: which earlier note.** (Withdrawn in part, v731, {#rhythm-kit}: +0x30 bit 0 marks a patch change, not a release, so a note let go counts; and the list runs newest first, so "the last" is the oldest.) The allocator (`0x894d4af0`, its search at `0x894d4c04`) looks on its active list for an earlier note of the part and zone that isn't released (+0x2c 0, +0x30 bit 0 clear): the first whose state word (+0x20) has bit 29 set, its key down, else the last. A note's allocation (`0x894d5b00`) sets the word to −1; the key's release (`0x894d58b0`) clears bit 29 and a truncation (`0x894d5ba0`) bit 30. The allocator hands the note's start three bytes: found, its key down, and its chain key (+0x6c4). `0x894db830` keeps the earlier block at +0x6c0, its +8 at +4 and the chain key at +0x6c4.
 
 **LEGATO in the converter.** The input (`0x89d185a8`) has the key at +3, the chain key at +5, and the key-down byte at +6. In the PCM tail alone (`0x894e2dac`), mode 1 with +6 set sets the block's +0x64, and the chain key picks a wave set's wave (`0x894e1570`); it reaches nothing else, the key follow included. Only at a note's start.
 
@@ -21441,7 +21531,7 @@ Each port has its own check, but XtSynth, which wires them together from the kno
   - COSM blocks go first, on the levels the COSM cached at its last update (object +0x104, +0x108, +0x10c). XtSynth set them after the envelopes, so a Sustain moved reached the block at once; on the XT it waits for the next tick.
   - The pass runs on any change, whatever moved. A COSM block's targets take the levels without the rates, so it can be heard with no COSM knob moved. XtSynth compared a long list of COSM fields; `Controls` now has `operator==`, and the list is gone.
   - The same pass is how the MOD's new block (`0x894f1c60`) arrives, and it clears an old OSC SYNC note's flag on Types 0…3. So a legato or any knob clears it, not only a MOD knob.
-  - A bender move is the same pass. The conversion `0x894ebbd0` and `0x894dba00` have only `0x894dc0b0` as caller, so a new value can reach a sounding tone no other way. `pitchBend` now sends the blocks. The message's path to `0x894dc0b0` is still not traced (the slot is in the vtable at `0x89833e30`, 12 bytes per entry); this is inference from the callers.
+  - A bender move is the same pass. The conversion `0x894ebbd0` and `0x894dba00` have only `0x894dc0b0` as caller, so a new value can reach a sounding tone no other way. `pitchBend` now sends the blocks (from v731 for a repeated value too, {#rhythm-kit}). The message's path to `0x894dc0b0` is still not traced (the slot is in the vtable at `0x89833e30`, 12 bytes per entry); this is inference from the callers.
 
 **What the check needs from outside the tone, and does.** All of it is in `carryFrom`, but for FM's lines, at each case's end (v106).
 - A firmware tone comes from a pool, XtSynth's voice keeps its objects. So before each note the port's analog fields (phases and whatever a waveform leaves), the DTVF's follower (D+0x98) and the MOD's (+0x18…+0x20, +0x28, +0x2c, +0x30, +0x40) are copied into the tone, and the MOD's tone number (+0x3c) is the voice's. Without this a note's start is not defined on either side. **So whether XtSynth's voice allocation hands the same leftovers as the XT's pool is not checked.**
