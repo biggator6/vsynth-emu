@@ -18,6 +18,7 @@
 #include "StartOffsetPluginTest.h"
 #include "Vc2ParamPluginTest.h"
 #include "Vc2PatchPluginTest.h"
+#include "KitPluginTest.h"
 #include "ZonePanelTest.h"
 #include "ZonePluginTest.h"
 #include "ZoneSwitchTest.h"
@@ -187,10 +188,11 @@ int arpPluginTest(const juce::File& rom, const juce::File& work) {
     const int arp = check.summary();
     // the MSM's (v193), the zones' (v195), the VC-2's parameters (v451), a .p02 onto them (v452), Start Offset's text (v478),
     // XtSynth's panel (v682), the processor's zone switch (v683), a zone's wave in a project's save (v685), the MSM's
-    // tracks to MIDI CC (v691)
+    // tracks to MIDI CC (v691), a Rhythm Kit (v732)
     return msmPluginTest(rom, work) | msmCcPluginTest(rom, work) | zonePluginTest(rom, work)
            | vc2ParamPluginTest(rom, work) | vc2PatchPluginTest(rom, work) | startOffsetPluginTest(rom, work)
-           | zonePanelTest(rom, work) | zoneSwitchTest(rom, work) | zoneProjectTest(rom, work) | arp;
+           | zonePanelTest(rom, work) | zoneSwitchTest(rom, work) | zoneProjectTest(rom, work)
+           | kitPluginTest(rom, work) | arp;
 }
 
 // Every parameter as a host sees it, one a line: rom.4 in from beside rom.2 first, as an instance with both finds it
@@ -218,5 +220,6 @@ int main(int argc, char** argv) {
     const char* mode = argc > 2 ? argv[2] : "";
     if (std::strcmp(mode, "vc2ids") == 0) return testMain(argc, argv, "arpplugin", vc2ParamStandIns);   // v451's child
     if (std::strcmp(mode, "zoneswitch") == 0) return testMain(argc, argv, "arpplugin", zoneSwitchTest);   // v683's alone
+    if (std::strcmp(mode, "kit") == 0) return testMain(argc, argv, "arpplugin", kitPluginTest);   // v732's alone
     return testMain(argc, argv, "arpplugin", std::strcmp(mode, "params") == 0 ? paramList : arpPluginTest);
 }

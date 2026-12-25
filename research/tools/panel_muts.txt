@@ -65,12 +65,12 @@ msm-editor-one-track|kXtMsmTrackIds * t + i; }|kXtMsmTrackIds * 0 * t + i; }|plu
 zones-store|p.apvts.state.setProperty("patchStore", juce::Base64::toBase64(store.data(), store.size()), nullptr);|;|plugin/Source/PluginZones.cpp|patch
 zones-restore|        loadZones(p, store, juce::File(p.apvts.state.getProperty("patchWaves").toString()), zone ? panel : 0, notes,|        if (false) loadZones(p, store, juce::File(p.apvts.state.getProperty("patchWaves").toString()), zone ? panel : 0, notes,|plugin/Source/PluginZones.cpp|patch
 zones-set|        post(p, withWaves);|        ;|plugin/Source/PluginZones.cpp|patch
-zones-wave-settings|            if (left == kept.end()) xtWaveOntoControls(w, o);|            ;|plugin/Source/PluginZones.cpp|patch
-zones-wave-tuning|            xtWaveOntoEncoded(w, *e);\n            enc[path] = std::move(e);|            enc[path] = std::move(e);|plugin/Source/PluginZones.cpp|patch
+zones-wave-settings|    if (!z.kept) xtWaveOntoControls(w, o);|    ;|plugin/Source/PluginZoneWaves.cpp|patch
+zones-wave-tuning|    if (e) xtWaveOntoEncoded(w, *e);|    ;|plugin/Source/PluginZoneWaves.cpp|patch
 zones-note|notes.add(juce::String(zones) + " zones, zone " + juce::String(panel + 1) + " on the panel");|(void)notes;|plugin/Source/PluginZones.cpp|patch
-zones-wave-number|            const int number = xtPatchWaveNumber(store, z, k);|            const int number = xtPatchWaveNumber(store, z, 0);|plugin/Source/PluginZones.cpp|patch
-zones-wave-zone|            const int number = xtPatchWaveNumber(store, z, k);|            const int number = xtPatchWaveNumber(store, 0, k);|plugin/Source/PluginZones.cpp|patch
-patch-stored-zone|auto e = xtSynthEncode(chans, 44100.0, type, 64, nullptr, 16, &w.events, &w.vpdt);|auto e = xtSynthEncode(chans, 44100.0, type, 64, nullptr, 16, &w.events);|plugin/Source/PluginZones.cpp|patch
+zones-wave-number|ZoneWaveOf of { z, k, xtPatchWaveNumber(store, z, k), std::nullopt };|ZoneWaveOf of { z, k, xtPatchWaveNumber(store, z, 0), std::nullopt };|plugin/Source/PluginZones.cpp|patch
+zones-wave-zone|ZoneWaveOf of { z, k, xtPatchWaveNumber(store, z, k), std::nullopt };|ZoneWaveOf of { z, k, xtPatchWaveNumber(store, 0, k), std::nullopt };|plugin/Source/PluginZones.cpp|patch
+patch-stored-zone|kBits, &w.events, &w.vpdt);|kBits, &w.events);|plugin/Source/PluginZoneWaves.cpp|patch
 # The splits' plugin side (v195): their parameters, read and write, a session's and one from before, every zone of a patch of
 # one zone, and an init zone silent, by VSynthEmuArpPluginTest's zone checks (ZonePluginTest.cpp). The Zones tab's and the
 # tab bar's plants went with today's editor (v196); D's ZONES page's are editor-d-zone-cell's.
@@ -135,21 +135,21 @@ editor-colour-vc2-vocoder|v("355") * (1.0f - noise), d.colour);|v("355") * (1.0f
 editor-colour-vc2-drawing|    return { area, osc_, face(), Look::blockColour(*this) };|    return { area, osc_, face(), Look::accent };|plugin/Source/UiOscPanel.cpp|layout
 # The patch box's project (v601, moved with the box out of UiHeader.cpp with the three above): the arrows' steps, greys and
 # what follows the session's patch, and a project's patches by slot with a hidden file passed over.
-editor-d-box-step|const int to = *project_.at + by;|const int to = *project_.at - by;|plugin/Source/UiPatchBox.cpp|layout
+editor-d-box-step|list.at(processor_, project_), by);|list.at(processor_, project_), -by);|plugin/Source/UiPatchBox.cpp|layout
 editor-d-box-unfollowed|    if (file == browsed_ && saves == saves_ && (file != juce::File() \|\| bankThere)) return;|    if (true) return;|plugin/Source/UiPatchBox.cpp|layout
-editor-d-box-prev-grey|prev_.setEnabled(listed && at > 0);|prev_.setEnabled(listed);|plugin/Source/UiPatchBox.cpp|layout
-editor-d-box-next-grey|next_.setEnabled(listed && at + 1 < count);|next_.setEnabled(listed);|plugin/Source/UiPatchBox.cpp|layout
-editor-d-box-where|projectName(project_) + ", " + juce::String(at + 1)|projectName(project_) + ", " + juce::String(at)|plugin/Source/UiPatchBox.cpp|layout
+editor-d-box-prev-grey|prev_.setEnabled(patchToward(list, project_, at, -1).has_value());|prev_.setEnabled(listed);|plugin/Source/UiPatchBox.cpp|layout
+editor-d-box-next-grey|next_.setEnabled(patchToward(list, project_, at, 1).has_value());|next_.setEnabled(listed);|plugin/Source/UiPatchBox.cpp|layout
+editor-d-box-where|what + juce::String(at + 1) + " of "|what + juce::String(at) + " of "|plugin/Source/UiPatchList.cpp|layout
 editor-d-box-loose|ProjectPatches p { inProject ? folder.getParentDirectory() : folder,|ProjectPatches p { folder.getParentDirectory(),|plugin/Source/PluginProject.cpp|layout
 # No plant takes ignoreHiddenFiles away: on a Mac it changes nothing, as NSFileManager's enumerator (JUCE's iterator)
 # never gives a "._" file (measured 2026-11-24); it holds on the systems whose iterators do.
 editor-d-box-unsorted|    out.sort();|    ;|plugin/Source/PluginProject.cpp|layout
 # v659: the factory bank in the box with no patch browsed (unlisted, listed only with a patch of it at, kept listed once
 # taken away), ▶ from none of it, a patch loaded and not marked browsed, and ROM... playing nothing.
-editor-d-box-factory-unlisted|projectAt(factoryProject(mode_), m.extension) : projectOf|ProjectPatches {} : projectOf|plugin/Source/UiPatchBox.cpp|layout
-editor-d-box-listed-at|const bool listed = !project_.patches.isEmpty();|const bool listed = project_.at.has_value();|plugin/Source/UiPatchBox.cpp|layout
-editor-d-box-bank-stale|const bool bankThere = !project_.patches.isEmpty() && project_.project.isDirectory();|const bool bankThere = !project_.patches.isEmpty();|plugin/Source/UiPatchBox.cpp|layout
-editor-d-box-first-step|        if (by > 0 && !project_.patches.isEmpty()) load(project_.patches.getFirst());|        ;|plugin/Source/UiPatchBox.cpp|layout
+editor-d-box-factory-unlisted|juce::File() ? projectAt(factoryProject(mode_), m.extension)\n|juce::File() ? ProjectPatches {}\n|plugin/Source/UiPatchBox.cpp|layout
+editor-d-box-listed-at|const bool listed = !project_.project.patches.isEmpty();|const bool listed = project_.project.at.has_value();|plugin/Source/UiPatchBox.cpp|layout
+editor-d-box-bank-stale|const bool bankThere = !was.patches.isEmpty() && was.project.isDirectory();|const bool bankThere = !was.patches.isEmpty();|plugin/Source/UiPatchBox.cpp|layout
+editor-d-box-first-step|at.value_or(-1) + by|at.value_or(-2) + by|plugin/Source/UiPatchList.cpp|layout
 editor-d-box-load-unbrowsed|    if (loaded) p.apvts.state.setProperty(modePatches(p.mode()).browsedKey, patch.getFullPathName(), nullptr);|    ;|plugin/Source/PluginFactoryBank.cpp|layout
 editor-d-header-unplayed|if (file.existsAsFile() && processor_.setRomFile(file)) playFactoryFirst(processor_);|if (file.existsAsFile()) processor_.setRomFile(file);|plugin/Source/UiHeader.cpp|layout
 editor-d-face-early|    if (Controls::box(type_, state, names.typeId, attached_)) addAndMakeVisible(type_);|    type_.onChange = [this] { refresh(); };\n    if (Controls::box(type_, state, names.typeId, attached_)) addAndMakeVisible(type_);|plugin/Source/UiFacedPanel.cpp|layout
@@ -389,7 +389,7 @@ save-as-slot|xtSlotFileName(last + 1, name.toStdString()|xtSlotFileName(last, na
 save-as-name|return xtSlotOfName(fileName) ? stem.substr(kXtSlotDigits + 1) : stem;|return stem;|plugin/Source/XtProjectNames.cpp|project
 editor-d-box-unsaving|    save_.setVisible(patchKindOf(mode_).save != nullptr);|    save_.setVisible(false);|plugin/Source/UiPatchBox.cpp|layout
 editor-d-box-init-hidden|    init_.setVisible(patchKindOf(mode_).init != nullptr);|    init_.setVisible(false);|plugin/Source/UiPatchBox.cpp|layout
-editor-d-box-init-unrun|    if (kind.init && !kind.init(processor_, &why))|    if (false)|plugin/Source/UiPatchBox.cpp|layout
+editor-d-box-init-unrun|const bool done = !kind.init \|\| kind.init(processor_, &why);|const bool done = !kind.init \|\| why.empty();|plugin/Source/UiPatchBox.cpp|layout
 editor-d-box-init-unplaced|    if (init_.isVisible()) init_.setBounds(|    if (false) init_.setBounds(|plugin/Source/UiPatchBox.cpp|layout
 editor-vc2-box-init-shown|    init_.setVisible(patchKindOf(mode_).init != nullptr);|    init_.setVisible(true);|plugin/Source/UiPatchBox.cpp|layout
 editor-vc2-box-init-given|juce::String(); }, nullptr, nullptr, nullptr },|juce::String(); }, nullptr, nullptr, initPatch },|plugin/Source/UiPatchBox.cpp|layout
@@ -1339,3 +1339,28 @@ editor-lib-exchange-any-count|chosen.size() == 2 && !held.empty()|!held.empty()|
 editor-lib-exchange-empty-lit|chosen.size() == 2 && !held.empty()|chosen.size() == 2|plugin/Source/UiLibraryPaneEdit.cpp|layout
 editor-lib-exchange-undone|p.swapFiles(c.kind(), chosen);|p.remove(c.kind(), chosen);|plugin/Source/UiLibraryPaneEdit.cpp|layout
 editor-lib-exchange-one|exchange(kind, two.front(), two.back(), why)|exchange(kind, two.back(), two.back(), why)|plugin/Source/PluginLibraryEdits.cpp|layout
+# A Rhythm Kit through the processor, by VSynthEmuArpPluginTest's kit check alone (v732): its numbers, the four patches
+# behind the first with their settings and waves, what isn't there, the session's words, and RHYTHM and PATCH.
+kit-first-number|kKitFirst = 493;|kKitFirst = 494;|plugin/Source/PluginKit.h|kit
+kit-not-behind|    set->kit = kitPartsOf(kit, base, waves, notes);|    ;|plugin/Source/PluginZones.cpp|kit
+kit-slot-order|behind.stores[i] = read.patch[i + 1].store;|behind.stores[i] = read.patch[i].store;|plugin/Source/PluginKit.cpp|kit
+kit-part-first-zone|        part.ctl[0] = xtPatchControls(store, 0, base);|        ;|plugin/Source/PluginZoneWaves.cpp|kit
+kit-part-one|slot > 0 ? kit->part[slot - 1] : *out;|slot > 0 ? kit->part[0] : *out;|plugin/Source/PluginZoneWaves.cpp|kit
+kit-part-osc-two|waves.take(of, o, z < reached ? &missing : nullptr);|if (k == 0) waves.take(of, o, z < reached ? &missing : nullptr);|plugin/Source/PluginZoneWaves.cpp|kit
+kit-missing-unsaid|out.missing.add("patch " + juce::String(number));|;|plugin/Source/PluginKit.cpp|kit
+kit-none-taken|if (kit < 1 \|\| kit > kKits \|\| !hasKit(from, kit))|if (kit < 1 \|\| kit > kKits)|plugin/Source/PluginKit.cpp|kit
+kit-stores-unkept|state.setProperty(kStoresKey, |state.setProperty("kitStoresLost", |plugin/Source/PluginKit.cpp|kit
+kit-number-stays|        state.removeProperty(kNumberKey, nullptr);|        ;|plugin/Source/PluginKit.cpp|kit
+kit-session-unread|kitFromState(p.apvts.state), keptFilesOf|PluginKit {}, keptFilesOf|plugin/Source/PluginZones.cpp|kit
+kit-last-forgotten|    state.setProperty(kLastKey, kit.number, nullptr);|    ;|plugin/Source/PluginKit.cpp|kit
+kit-patch-forgotten|    p.apvts.state.setProperty(kPatchBefore, browsed, nullptr);|    ;|plugin/Source/PluginKit.cpp|kit
+kit-not-browsed|    p.apvts.state.setProperty(browsedKey(), named.getFullPathName(), nullptr);|    ;|plugin/Source/PluginKit.cpp|kit
+# The patch box in Rhythm mode, by VSynthEmuEditorTest (v732).
+editor-rhythm-always|rhythm_.setEnabled(rhythm \|\| noKit.isEmpty());|rhythm_.setEnabled(true);|plugin/Source/UiRhythmSwitch.cpp|layout
+editor-rhythm-unsaid|rhythm_.setTooltip(noKit.isEmpty() ? juce::String(kRhythmTip) : noKit);|;|plugin/Source/UiRhythmSwitch.cpp|layout
+editor-rhythm-unlit|    rhythm_.setToggleState(rhythm, juce::dontSendNotification);|    ;|plugin/Source/UiRhythmSwitch.cpp|layout
+editor-rhythm-dead|if (rhythm != shown_ && onChoose) onChoose(rhythm);|;|plugin/Source/UiRhythmSwitch.cpp|layout
+editor-rhythm-unplaced|    rhythm_.setBounds(box.removeFromLeft(kPatchTagW).withTrimmedRight(kTagGap));|    box.removeFromLeft(kPatchTagW);|plugin/Source/UiPatchBox.cpp|layout
+editor-rhythm-init|init_.setEnabled(!kit);|init_.setEnabled(true);|plugin/Source/UiPatchBox.cpp|layout
+editor-rhythm-name|kit ? kitLabel(PluginKits::playing(processor_))|kit ? kitLabel(1)|plugin/Source/UiPatchBox.cpp|layout
+editor-rhythm-absent|{ return b.kits[(size_t)i]; }|{ return i >= 0 && i < (int)b.kits.size(); }|plugin/Source/UiPatchList.cpp|layout

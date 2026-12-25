@@ -225,6 +225,7 @@ int editorTest(const juce::File& rom, const juce::File& work, const juce::String
     check(!ed.vc2() && l.firstOf<Vc2SynthPage>([](Vc2SynthPage&) { return true; }) == nullptr,
           "the V-Synth's editor has the VC-2's pages");   // v499: its mode's alone
     patchBoxChecks(l, p, rom, work, check);   // its patches load their own controls into the processor
+    kitBoxChecks(l, p, rom, work, check);   // v732
     zoneChecks(l, ed, p, rom, work, check);   // v684, after it: a kit loaded, the panel switched
     libraryChecks(ed, p, work, check);   // v611
     samplingChecks(ed, p, work, check);   // v721

@@ -762,6 +762,11 @@ xt_cosm's check out of XtCosm.cpp v675 (2026-12-07, on claude/v665-cleanup; the 
   (1196 planted, 0 missed, 0 errors) and vc2-mode fast-forwarded to v674 (09a5f34), the tree verify.sh passed at
   v674. The kit's hooks patched on the way, on the user's word: KWB-169 (lesson-checks, a moved line hit twice) and
   KWB-170 (code-shape, template-law, once-only: moved code cut into parts stands), workflow-bugs.md.
+A Rhythm Kit loaded v732 (2026-12-25, branch claude/sampling after v731; the user's "Start v732";
+  HARDWARE_FIRMWARE.md {#rhythm-kit-load}): PATCH / RHYTHM in the patch box; in RHYTHM the arrows and the menu are the
+  project's kits R01 to R04 (patches 493 to 512), an octave a patch from C2. The pages show and edit the kit's first
+  patch; the other four play as saved until the kit's page (step 3 item 4). Unsaved edits are lost on the switch, as on
+  the XT (d-60). Not pushed.
 A Rhythm Kit in the engine v731 (2026-12-24, branch claude/sampling after v730; the user's "Start v731";
   HARDWARE_FIRMWARE.md {#rhythm-kit}): XtSynth can hold a kit's five patches, each key reading its own, checked by
   xt_kit against rom.2's five parts. Nothing in the plugin loads one yet. Heard in a patch today: the Multi Step

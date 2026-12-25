@@ -5100,3 +5100,5 @@ Round-2 recordings.  First build-out after that: real-time granular port
 - "Start v731": how a Rhythm Kit plays, and the engine for it ({#rhythm-kit}), step 3's first two items. Running rom.2's
   own allocator showed faults xt_tone's check had shared: a note in its release stays on the list. Committed and
   installed, not pushed.
+- "Start v732": a Rhythm Kit loaded from the project, and the patch box's PATCH / RHYTHM switch ({#rhythm-kit-load}),
+  step 3's third item. d-60, taken here. Committed and installed, not pushed.

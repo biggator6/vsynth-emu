@@ -209,7 +209,7 @@ XtSynth::Controls xtPatchControls(const std::vector<uint8_t>& store, int zone, c
     return c;
 }
 
-void xtPatchZoneSet(const std::vector<uint8_t>& store, const XtSynth::Controls& base, XtSynth::Zones& z) {
+void xtPatchZoneSet(const std::vector<uint8_t>& store, const XtSynth::Controls& base, XtZoneSet& z) {
     for (int i = 0; i < XtSynth::kZones; ++i) {
         if (i) z.ctl[i] = xtPatchControls(store, i, base);
         if (i) for (int k = 0; k < 2; ++k) z.number[i][k] = xtPatchWaveNumber(store, i, k);   // STEP's count starts again on another

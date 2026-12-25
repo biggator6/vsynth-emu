@@ -343,6 +343,9 @@ runners (`mutate_panel.py` by name, `mutate_files.py`, `mutate_fx.py`, `mutate_a
   `mutate_files.py` with the 6 `fwtemplates-` names, and `mutate_panel.py sampling-tmpl-short-read`.
 - If `XtFwWaveEdit.cpp`, `XtFwWaveLoad.cpp`, `XtFwWaveFile.cpp` or `XtFwMachine.cpp` changed (v726): `xt_waveedit` and
   `mutate_waveedit.py`, beside `mutate_files.py` with the `wavesave-` and `waveload-` names.
+- If `PluginKit.cpp` or `PluginZoneWaves.cpp` changed (v732): `VSynthEmuArpPluginTest <rom> kit` (the kit's check alone,
+  about 25 s) and `mutate_panel.py` with the `kit-`, `zones-` and `patch-stored-zone` names; for the box's switch
+  (`UiRhythmSwitch.cpp`, `UiPatchList.cpp`), the `editor-rhythm-` and `editor-d-box-` names.
 - If `XtSynthNotes.cpp`, `XtSynthZones.cpp`, `XtSynthStart.cpp`, `XtSynthMsm.cpp` or an `XtToneKit` file changed (v731):
   `xt_kit` beside `xt_tone`, and `mutate_tone.py` with the `kit-` names.
 - If `UiWaveInfo.cpp` or `XtFwWaveFile.cpp`'s `setInfo` changed (v730): `mutate_panel.py`'s `sampleedit-info-` plants, `mutate_files.py`'s `wavesave-info-`; for

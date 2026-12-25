@@ -58,6 +58,13 @@ with no patch browsed: "Internal.prj, 512 patches" under the name, ◀ grey, ▶
 ROM…'s file chosen with no patch loaded plays its 001, the box then at "Internal.prj, 1 of 512" (the user's "List and
 play 001"). A mode's extension and session key are `PluginProject`'s `modePatches`, its load `browsePatch`, from then.
 `VSynthEmuEditorTest`'s `patchBoxChecks` (`EditorPatchBoxTest.cpp`) and the `editor-d-box-` plants.
+From v732 (the user's d-37) the V-Synth's box has PATCH and RHYTHM, one over the other, where it said PATCH: two
+buttons, the mode played lit (`UiRhythmSwitch`; the VC-2's keeps the word). In RHYTHM ◀, ▶ and the menu are the
+project's four kits (`UiPatchList`'s table, a row for patches and one for kits): "R01  BreakWild", the first patch's
+name, over "Internal.prj, kit 1 of 4"; a kit with none of its patches there is grey in the menu and passed over by the
+arrows. RHYTHM is grey, its tooltip saying why, where the project has no kit; INIT is grey in it; Save… saves the kit's
+first patch; Browse… goes to a new project's first kit, if it has one; and a patch loaded from anywhere is PATCH again.
+`kitBoxChecks` (`EditorKitBoxTest.cpp`) and the `editor-rhythm-` plants.
 
 ### The blocks and the lower panel
 

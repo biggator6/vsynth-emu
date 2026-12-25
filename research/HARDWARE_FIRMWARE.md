@@ -1560,6 +1560,35 @@ A first run in this session's worktree is not the record: the worktree had no `a
 the sections and plugintests that read the projects' waves, and winincludes.py, could not run there. verify.sh --full
 runs in the main checkout, which has both.
 
+### A Rhythm Kit loaded (2026-12-25, v732) {#rhythm-kit-load}
+
+**The ask.** "Start v732": research/VSYNTH_FEATURES_PLAN.md's step 3, item 3, with the user's d-37, a PATCH / RHYTHM switch
+in the patch box [MAN pp. 31, 102, 103].
+
+**Which patches** [FW] [MAN p. 102]. The kit's set-up (0x894762f0) gives each of its five parts (0x897a0f7a) a program: the
+kit's first number (0x897a0f80) and the slot, at bank MSB 87. So R01 is 493 to 497, R02 498 to 502, R03 503 to 507 and R04
+508 to 512. No name of a kit's own was found; the XT's Internal project names the patches alone (the four first ones
+"BreakWild", "House&Ele", "HiTech&Nz", "HipTronic"). A number with no patch is an initialized one.
+
+**In and out** [FW]. The mode's handler (0x894764f0) reads Rhythm Map Mode and Number (IDs 0x51b, 0x51c). Going in, it saves
+the five parts' banks and programs (0x894761e0) and sets the kit; going out, it sets the saved ones again (0x89476260), which
+loads the patch before from the bank; a new Number while in it sets that kit.
+
+**In the plugin.** `PluginKits` (`PluginKit.h`): the first patch goes through `applyPatch` as any patch does, so the
+parameters, the effects and the arpeggio are its; the other four stand behind it in `XtZones::kit`, their settings by
+`xtPatchZoneSet`, their waves encoded in the zones' one job. That job is `PluginZoneWaves` now, out of `loadZones` as it
+stood: a wave two patches share is read and encoded once. R01's waves take 2.6 s, R02's 0.6 s, and the kit's sampled sounds
+play from then. The session keeps the kit's number and its four stores (`kitNumber`, `kitStores`); a patch's load takes them
+out. RHYTHM keeps the patch browsed (`kitPatch`) and goes to the kit played last (`kitLast`), else the project's first.
+
+**What differs from the XT.** A kit with none of its five patches in the project is refused, where the XT would play five
+initialized ones. Edits not saved are lost on the switch, as on the XT, which loads from its bank (d-60).
+
+**Checks.** `VSynthEmuArpPluginTest`'s `kitPluginTest`, on a project written from the disk image: each octave of R01 is bit
+for bit its patch loaded alone, keys 35 and 97 silent, the missing 500 plays as an initialized patch and is said, R03
+refused, the kit kept through a zone switch and a session, and the two switches. `kitBoxChecks` in the editor's test.
+Plants: `panel_muts.txt`'s `kit-` and `editor-rhythm-`. Not checked: against a real XT.
+
 ### A Rhythm Kit: five patches in one tone generator (2026-12-24, v731) {#rhythm-kit}
 
 **The ask.** "Start v731": research/VSYNTH_FEATURES_PLAN.md's step 3, items 1 and 2 [MAN pp. 102, 103]. The engine alone:

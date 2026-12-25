@@ -7,11 +7,15 @@
 // runs the V-Synth's PATCH Init.  Each mode's patches are a row of one table (kPatchKinds: its name and note, its save
 // and its init, neither for the VC-2's, v474; from v659 its file type and where the session keeps the patch browsed are
 // PluginProject.h's modePatches, its load browsePatch).  With no patch browsed (v659), the mode's factory bank is listed
-// (PluginFactoryBank.h): ◀ grey, ▶ and the menu load from its first.
+// (PluginFactoryBank.h): ◀ grey, ▶ and the menu load from its first.  And (v732) the V-Synth's PATCH / RHYTHM switch
+// (UiRhythmSwitch.h): in Rhythm mode the arrows and the menu are the project's four kits (UiPatchList.h).
 #include "PluginMode.h"
 #include "PluginProcessor.h"
 #include "PluginProject.h"
+#include "UiPatchList.h"
+#include "UiRhythmSwitch.h"
 #include <memory>
+#include <string>
 
 class PatchBox : public juce::Component {
 public:
@@ -24,6 +28,8 @@ public:
     void mouseUp(const juce::MouseEvent&) override;   // on the name: the project's menu
     // INIT's menu chose Execute: the mode's PATCH Init, a failure said (v473; a test's way in)
     void initialize();
+    // The switch's choice, as its click makes it (v732): into Rhythm mode or out, a failure said
+    void setRhythm(bool rhythm);
 
 private:
     VSynthEmuProcessor& processor_;
@@ -36,7 +42,10 @@ private:
     juce::Rectangle<int> menuMark_;   // the name's menu mark, drawn
     juce::File browsed_;              // the patch the session says was browsed, as last followed
     int saves_ = 0;                   // the LIBRARY page's Saves, as last followed (v613: its project listed again)
-    ProjectPatches project_;          // and its project
+    ListedProject project_;           // and its project
+    RhythmSwitch rhythm_;             // v732: the V-Synth's; the VC-2's box says PATCH in its place
+    bool rhythm() const;              // whether a kit plays
+    void said(bool done, const juce::String& title, const std::string& why);   // a failure in a box; the box as it is now
     void followBrowsed();
     void load(const juce::File& patch);
     void step(int by);

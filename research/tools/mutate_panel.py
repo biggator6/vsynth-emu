@@ -192,6 +192,7 @@ ENV={
  'restore':{'_bin':'VSynthEmuRestoreTest'},   # a session reopened: parts gone said, Effects' default and saved value (v687)
  'arp':{'_bin':'VSynthEmuArpTest'},   # XtSynth's arpeggiator heard: its router, ticks and what it sends (v189)
  'arpplugin':{'_bin':'VSynthEmuArpPluginTest'},   # its parameters, a patch's, a session's, through the processor (v190)
+ 'kit':{'_bin':'VSynthEmuArpPluginTest','_args':['kit']},   # a Rhythm Kit, that check alone (v732)
  'extin':{'_bin':'VSynthEmuExtInTest'},   # the outside input to the EXT IN OSC, the feed and the processor (v207)
  'project':{'_bin':'VSynthEmuProjectTest'},   # a project's own files: its wave links (v600), a patch saved (v602)
  'midi':{'_bin':'VSynthEmuMidiTest'},   # the plugin's MIDI ahead of the firmware's: its edits of the patch (v462)
@@ -232,10 +233,10 @@ def run(kind):
         if '_term' in e:                 # its stream's terminator that long (vpdt_term.py)
             t=e.pop('_term'); g=f[:-4]+'_term'+t+'.vpw'
             subprocess.run([sys.executable,REPO+'/research/tools/vpdt_term.py',f,g,t],capture_output=True); f=g
-    test=e.pop('_bin',None)   # a test binary of its own, given only the ROM
+    test=e.pop('_bin',None); args=e.pop('_args',[])   # a test binary of its own, given only the ROM, or a mode of it
     env=dict(os.environ, TEST_STOP_AT_FIRST='1')   # v660: a caught plant ends at its first failure, said last
     env.update(e)
-    cmd=[program(test),ROM] if test else [program('VSynthEmuTest'),ROM,f,'60',m]
+    cmd=[program(test),ROM,*args] if test else [program('VSynthEmuTest'),ROM,f,'60',m]
     return subprocess.run(cmd,capture_output=True,text=True,env=env,timeout=300)
 missed=0
 # ENV and MUTS are above; a build first, so the first error's time isn't the source's own.

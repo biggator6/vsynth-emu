@@ -6,10 +6,10 @@
 #include "PluginParamIds.h"
 #include "PluginPatchFiles.h"
 #include "PluginSetting.h"
+#include "PluginZoneWaves.h"
 #include "XtPatch.h"
 #include <algorithm>
 #include <array>
-#include <map>
 
 namespace {
 
@@ -106,7 +106,7 @@ void PluginZonePanel::restoreZones(VSynthEmuProcessor& p, juce::StringArray& not
         const bool zone = panel >= 0 && panel < kXtZones;
         if (!zone) notes.add("the session's panel zone " + juce::String(panel) + ", not a zone: zone 1");
         loadZones(p, store, juce::File(p.apvts.state.getProperty("patchWaves").toString()), zone ? panel : 0, notes,
-                  keptFilesOf(p.apvts.state));
+                  kitFromState(p.apvts.state), keptFilesOf(p.apvts.state));
         return;
     }
     PluginZoneModel& m = p.zones_;
@@ -153,9 +153,11 @@ void PluginZonePanel::post(VSynthEmuProcessor& p, std::shared_ptr<XtSynth::Zones
 // once the pool has encoded them: each wave once, as its own type, its own tuning and loop on it.  Every zone of every
 // patch (v195): one past the patch's own splits plays when a split moves to it, as on the XT, so the store is kept for a
 // patch of one zone too; what isn't here is noted only for a zone the patch's splits reach.  A zone the panel left
-// (`kept`, a session's) plays its kept file on the store's settings, which hold what the panel gave it.
+// (`kept`, a session's) plays its kept file on the store's settings, which hold what the panel gave it.  v732: a Rhythm
+// Kit's other four patches go with them, their waves encoded in the same job (PluginZoneWaves.h).
 void PluginZonePanel::loadZones(VSynthEmuProcessor& p, const std::vector<uint8_t>& store, const juce::File& waveFolder,
-                                int panel, juce::StringArray& notes, const PluginZoneFiles& kept) {
+                                int panel, juce::StringArray& notes, const PluginKit& kit,
+                                const PluginZoneFiles& kept) {
     PluginZoneModel& m = p.zones_;
     const int gen = ++m.gen;
     const int zones = xtPatchZones(store);
@@ -165,64 +167,42 @@ void PluginZonePanel::loadZones(VSynthEmuProcessor& p, const std::vector<uint8_t
     p.apvts.state.setProperty("patchWaves", waveFolder.getFullPathName(), nullptr);
     p.apvts.state.setProperty("panelZone", panel, nullptr);
     if (zones > 1) notes.add(juce::String(zones) + " zones, zone " + juce::String(panel + 1) + " on the panel");
+    kitToState(p.apvts.state, kit);
+    const XtSynth::Controls base = p.xtControls();
     auto set = std::make_shared<XtSynth::Zones>();
-    xtPatchZoneSet(store, p.xtControls(), *set);
-    if (panel != 0) set->ctl[0] = xtPatchControls(store, 0, p.xtControls());   // which xtPatchZoneSet leaves out
+    xtPatchZoneSet(store, base, *set);
+    if (panel != 0) set->ctl[0] = xtPatchControls(store, 0, base);   // which xtPatchZoneSet leaves out
     for (int k = 0; k < 2 && panel != 0; ++k) set->number[0][k] = xtPatchWaveNumber(store, 0, k);
     set->panel = panel;
     for (auto& zone : m.wave)
         for (PluginZoneWave& w : zone) w = PluginZoneWave {};
-    struct Want { int zone, osc; juce::String path; };
-    std::vector<Want> want;
-    std::map<juce::String, XtWaveFile> files;   // each wave once, by its file's path
+    PluginZoneWaves waves(waveFolder);
     PluginZonesHere here {};
     for (int z = 0; z < kXtZones; ++z)
         for (int k = 0; k < 2 && z != panel; ++k) {
             XtSynth::OscControls& o = k ? set->ctl[z].osc2 : static_cast<XtSynth::OscControls&>(set->ctl[z]);
-            const int number = xtPatchWaveNumber(store, z, k);
-            const auto left = kept.find({ z, k });
-            m.wave[(size_t)z][(size_t)k].kept = left != kept.end();
-            if (left != kept.end()) m.wave[(size_t)z][(size_t)k].file = left->second;
-            if (o.oscType != 1 || (number <= 0 && left == kept.end())) continue;
-            const juce::File f = left != kept.end() ? left->second : findWave(waveFolder, number);
-            const juce::String path = f.getFullPathName();
-            if (!files.count(path)) {
-                XtWaveFile w;
-                if (!(f.existsAsFile() && readVSynthWave(f, w))) w = XtWaveFile{};
-                files[path] = std::move(w);
+            PluginZoneWave& r = m.wave[(size_t)z][(size_t)k];
+            ZoneWaveOf of { z, k, xtPatchWaveNumber(store, z, k), std::nullopt };
+            if (const auto left = kept.find({ z, k }); left != kept.end()) {
+                r.kept = true;
+                r.file = left->second;
+                of.kept = left->second;
             }
-            const XtWaveFile& w = files[path];
-            if (w.frames <= 0 && z < zones) notes.addIfNotAlreadyThere("no wave " + juce::String(number));
-            if (w.frames <= 0) continue;
-            if (left == kept.end()) xtWaveOntoControls(w, o);
-            m.wave[(size_t)z][(size_t)k].file = f;
+            const auto file = waves.take(of, o, z < zones ? &notes : nullptr);
+            if (!file) continue;
+            r.file = *file;
             here[(size_t)z][(size_t)k] = true;
-            want.push_back({ z, k, path });
         }
+    set->kit = kitPartsOf(kit, base, waves, notes);   // v732
     keepZoneWaves(p.apvts.state, m);
     setPlays(p, zonePlaysOf(*set, store, here));
     post(p, set);
     p.xtActive_.store(true);
-    m.ready.store(want.empty());
-    if (want.empty()) return;
-    p.addEncode([&p, &m, gen, set, want = std::move(want), files = std::move(files)](const std::atomic<bool>&) {
-        std::map<juce::String, std::shared_ptr<XtEncoded>> enc;
-        for (const auto& [path, w] : files) {
-            if (gen != m.gen.load()) return;
-            if (w.frames <= 0) continue;
-            std::vector<std::vector<float>> chans((size_t)w.channels);
-            for (long i = 0; i < w.frames; ++i)
-                for (int c = 0; c < w.channels; ++c) chans[(size_t)c].push_back((float)w.pcm[(size_t)(i * w.channels + c)] / 32768.0f);
-            const int type = w.encodeType == 0 || w.encodeType == 1 || w.encodeType == 3 || w.encodeType == 5 ? w.encodeType : 1;
-            auto e = xtSynthEncode(chans, 44100.0, type, 64, nullptr, 16, &w.events, &w.vpdt);   // on its own vpdt, as the file has it
-            if (!e) continue;
-            xtWaveOntoEncoded(w, *e);
-            enc[path] = std::move(e);
-        }
-        auto withWaves = std::make_shared<XtSynth::Zones>(*set);
-        for (const Want& x : want)
-            if (const auto it = enc.find(x.path); it != enc.end()) withWaves->wave[x.zone][x.osc] = it->second;
-        if (gen != m.gen.load()) return;
+    m.ready.store(waves.empty());
+    if (waves.empty()) return;
+    p.addEncode([&p, &m, gen, set, waves = std::move(waves)](const std::atomic<bool>& stop) {
+        const auto withWaves = waves.encoded(*set, [&] { return stop.load() || gen != m.gen.load(); });
+        if (!withWaves) return;
         post(p, withWaves);
         m.ready.store(true);
     });

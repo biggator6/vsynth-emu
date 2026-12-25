@@ -112,7 +112,7 @@ Done when a resample from step 1 is cut, normalized, encoded and saved, and rom.
    added together, which would have five times the voices and five sets of LFOs. Everything patch-wide a voice reads (key
    assign, portamento, bend, Matrix, Step Modulator, tune) must go by its patch, as a zone's goes by its zone today.
    Check: `xt_tone`'s cases on kits, 0 different; every existing case and A/B render unchanged.
-3. **Loading, the switch and the session.** PATCH or RHYTHM and the kit's number; the five patches from the project, their
+3. **Loading, the switch and the session.** Done, v732 (HARDWARE_FIRMWARE.md {#rhythm-kit-load}). PATCH or RHYTHM and the kit's number; the five patches from the project, their
    waves encoded on the pool.
 4. **The kit's page**: 61 keys, the selected key's sound edited on the pages as they are, the Setup graph, pick by MIDI.
 5. **The kit's tools**: name, copy, initialize, delete, and write as five patches in the project by rom.2's writers.
@@ -268,6 +268,10 @@ The next two were taken while v730 was built, not asked:
   page's moves. Not taken: the XT's, which leaves the patches' numbers and so changes what they play.
 - **d-59, a saved wave holds what is played.** Original Key, Original Tempo and the Loop Modes go into the file, as the loops
   already did. Not taken: the values the wave was loaded with, which lost a change made on the page.
+
+Taken while v732 was built, not asked:
+- **d-60, PATCH / RHYTHM loads from the files.** Unsaved edits are lost on the switch, as on the XT and as ◀ ▶ do. Not
+  taken: asking first, or keeping both sides' edits.
 
 ## Risks {#feat-risks}
 

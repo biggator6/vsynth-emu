@@ -82,7 +82,9 @@ public:
     void applyVc2Patch(const std::string& name, const std::vector<uint8_t>& store);   // its apply (v473)
     std::vector<uint8_t> vc2PatchStore() const;
     juce::String vc2PatchName() const;
-    void applyPatch(const std::string& name, const std::vector<uint8_t>& store, int zone, const juce::File& waveFolder);
+    // `kit` the four patches behind it (PluginKit.h, v732), `missing` what its loader found isn't here
+    void applyPatch(const std::string& name, const std::vector<uint8_t>& store, int zone, const juce::File& waveFolder,
+                    const PluginKit& kit = {}, const juce::StringArray& missing = {});
     // How many zones the patch loaded last plays (1 for none), and whether its zones' waves are all encoded and in the synth.
     int patchZones() const { return zones_.zones.load(); }
     bool zonesReady() const { return zones_.ready.load(); }

@@ -70,6 +70,8 @@ target_sources(VSynthEmu PRIVATE
     Source/PluginMsm.cpp
     Source/PluginZones.cpp
     Source/PluginZonePanel.cpp      # v683: the switch between zones
+    Source/PluginZoneWaves.cpp      # v732: the waves a patch's zones play, a kit's among them
+    Source/PluginKit.cpp            # v732: a Rhythm Kit loaded
     Source/PluginPatchApply.cpp     # v683: applyPatch, moved out of PluginProcessor.cpp
     Source/PluginPatchFiles.cpp
     Source/PluginPresetWaves.cpp
@@ -93,6 +95,8 @@ target_sources(VSynthEmu PRIVATE
     Source/UiHeader.cpp
     Source/UiPatchBox.cpp
     Source/UiPatchSave.cpp
+    Source/UiPatchList.cpp          # v732: what the patch box browses, patches or kits
+    Source/UiRhythmSwitch.cpp       # v732: its PATCH / RHYTHM switch
     Source/UiPageBar.cpp
     Source/UiSkin.cpp               # v720: the skins' palettes, the one worn and kept
     Source/UiViewMenu.cpp           # v719: the View menu, the window's sizes; v720 the skins

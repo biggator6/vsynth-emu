@@ -179,3 +179,6 @@ void zoneChecks(LayoutCheck& l, SynthEditor& ed, VSynthEmuProcessor& p, const ju
                 TestChecks& check);
 void patchBoxChecks(LayoutCheck& l, VSynthEmuProcessor& p, const juce::File& rom, const juce::File& work,
                     TestChecks& check);
+// The same box in Rhythm mode (EditorKitBoxTest.cpp, v732), after patchBoxChecks, whose project has no kit
+void kitBoxChecks(LayoutCheck& l, VSynthEmuProcessor& p, const juce::File& rom, const juce::File& work,
+                  TestChecks& check);

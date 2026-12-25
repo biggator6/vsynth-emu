@@ -5,6 +5,7 @@
 // with, here, what a store can't hold of its waves.  A switch keeps every voice (XtZones::move, v682).  A patch's zones
 // are in PluginZones.cpp (the processor's loadZones and restoreZones, made this one's), the switch in
 // PluginZonePanel.cpp.
+#include "PluginKit.h"
 #include "PluginPlayedWave.h"
 #include "PluginWaveEdit.h"
 #include "XtFiles.h"
@@ -61,9 +62,11 @@ struct PluginZonePanel {
     static bool select(VSynthEmuProcessor& p, int zone, juce::String* why = nullptr);
     // A patch's zones but the panel's (zone `panel`), their settings to the synth at once and again with their waves once
     // the pool has encoded them; the store and the wave folder kept in the session (PluginZones.cpp, v195).  A zone in
-    // `kept` (a session's, of the zones the panel left) plays its kept file, its settings the store's
+    // `kept` (a session's, of the zones the panel left) plays its kept file, its settings the store's.  `kit`: the Rhythm
+    // Kit it is the first patch of, or none, kept in the session (v732)
     static void loadZones(VSynthEmuProcessor& p, const std::vector<uint8_t>& store, const juce::File& waveFolder,
-                          int panel, juce::StringArray& notes, const PluginZoneFiles& kept = {});
+                          int panel, juce::StringArray& notes, const PluginKit& kit = {},
+                          const PluginZoneFiles& kept = {});
     // A session's zones back, the panel on its zone ("panelZone", zone 1 before v683), what isn't there in notes; its
     // splits from its store if it has none (before v195)
     static void restoreZones(VSynthEmuProcessor& p, juce::StringArray& notes, bool hadSplits);

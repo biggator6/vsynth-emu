@@ -7,13 +7,15 @@
 #include "XtArpeggioPatch.h"
 #include "XtPatch.h"
 
-void VSynthEmuProcessor::applyPatch(const std::string& name, const std::vector<uint8_t>& store, int zone, const juce::File& waveFolder) {
+void VSynthEmuProcessor::applyPatch(const std::string& name, const std::vector<uint8_t>& store, int zone,
+                                    const juce::File& waveFolder, const PluginKit& kit,
+                                    const juce::StringArray& missing) {
     XtSynth::Controls c = xtWithPatchArp(store, xtPatchControls(store, zone, xtControls()));   // and its arpeggio (v190)
     // Its waves first, for what they say of themselves
     juce::File files[2];
     XtWaveFile waves[2];
     bool found[2] = {}, plain[2] = {};
-    juce::StringArray notes;
+    juce::StringArray notes = missing;
     for (int k = 0; k < 2; ++k) {
         XtSynth::OscControls& o = k ? c.osc2 : static_cast<XtSynth::OscControls&>(c);
         const int number = xtPatchWaveNumber(store, zone, k);
@@ -42,7 +44,7 @@ void VSynthEmuProcessor::applyPatch(const std::string& name, const std::vector<u
         else if (plain[k]) loadFile(files[k], k, false);   // played as the plugin plays a plain file, the patch's settings kept
         else unloadWave(k);
     }
-    PluginZonePanel::loadZones(*this, store, waveFolder, zone, notes);   // every zone but `zone` (v683)
+    PluginZonePanel::loadZones(*this, store, waveFolder, zone, notes, kit);   // every zone but `zone` (v683)
     for (int z = 0; z < xtPatchZones(store); ++z)
         for (const auto& m : xtPatchMissing(store, z)) notes.addIfNotAlreadyThere(m);
     patchName_ = juce::String(name);
