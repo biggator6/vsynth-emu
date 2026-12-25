@@ -40,7 +40,8 @@ struct PluginKits {
 
 // A project's file for its patch `number`, by its name's three digits; none without one
 juce::File patchNumbered(const ProjectPatches& from, int number);
-// Whether any of kit `kit`'s five is in the project, and the first kit that is, 0 for none
+// Whether any of kit `kit`'s five is in the project, false for a number that is no kit's; and the first
+// kit that is, 0 for none
 bool hasKit(const ProjectPatches& from, int kit);
 int firstKit(const ProjectPatches& from);
 

@@ -1348,7 +1348,8 @@ kit-part-first-zone|        part.ctl[0] = xtPatchControls(its, 0, base);|       
 kit-part-one|slot > 0 ? kit->part[slot - 1] : *out;|slot > 0 ? kit->part[0] : *out;|plugin/Source/PluginZoneWaves.cpp|kit
 kit-part-osc-two|if (const auto file = waves.take(|if (const auto file = k && of.slot ? std::nullopt : waves.take(|plugin/Source/PluginZones.cpp|kit
 kit-missing-unsaid|out.missing.add("patch " + juce::String(number));|;|plugin/Source/PluginKit.cpp|kit
-kit-none-taken|if (kit < 1 \|\| kit > kKits \|\| !hasKit(from, kit))|if (kit < 1 \|\| kit > kKits)|plugin/Source/PluginKit.cpp|kit
+kit-none-taken|if (!hasKit(from, kit))|if (kit < 1)|plugin/Source/PluginKit.cpp|kit
+kit-zero-there|    if (kit < 1 \|\| kit > kKits) return false;|    ;|plugin/Source/PluginKit.cpp|kit
 kit-stores-unkept|state.setProperty(kStoresKey, |state.setProperty("kitStoresLost", |plugin/Source/PluginKit.cpp|kit
 kit-number-stays|        state.removeProperty(kNumberKey, nullptr);|        ;|plugin/Source/PluginKit.cpp|kit
 kit-session-unread|const PluginKit kit = kitFromState(p.apvts.state);|const PluginKit kit {};|plugin/Source/PluginZones.cpp|kit

@@ -1,15 +1,16 @@
 #pragma once
 // A project with Rhythm Kits, from the disk image beside the ROM (v732): KitPluginTest's and the editor's patch box's.
-// Its 001, kit R01 whole and R02 without its 500; no R03 or R04; and the waves the kits' patches name.
+// Its 001 and 490, kit R01 whole and R02 without its 500; no R03 or R04; and the waves the kits' patches name.
 #include "TestPatches.h"
 #include "../Source/PluginKit.h"
 #include <set>
 
 inline constexpr int kKitMissing = 500;   // R02's third, left out of the project
+inline constexpr int kKitBelow = 490;     // under the first kit's, as a whole bank has them (v734)
 
 inline bool isKitTestPatch(int number) {
     const bool ofKits = number >= kitPatchNumber(1, 0) && number < kitPatchNumber(3, 0);
-    return number == 1 || (ofKits && number != kKitMissing);
+    return number == 1 || number == kKitBelow || (ofKits && number != kKitMissing);
 }
 
 // Written into `project`: each patch above under its own file name, each wave its zones name

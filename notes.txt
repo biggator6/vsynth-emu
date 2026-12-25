@@ -762,6 +762,9 @@ xt_cosm's check out of XtCosm.cpp v675 (2026-12-07, on claude/v665-cleanup; the 
   (1196 planted, 0 missed, 0 errors) and vc2-mode fast-forwarded to v674 (09a5f34), the tree verify.sh passed at
   v674. The kit's hooks patched on the way, on the user's word: KWB-169 (lesson-checks, a moved line hit twice) and
   KWB-170 (code-shape, template-law, once-only: moved code cut into parts stands), workflow-bugs.md.
+RHYTHM's first press v734 (2026-12-25, branch claude/sampling after v733; the user's "clicking the rhythm mode button
+  results in an error 'Internal.prj holds no patch of R00, 488 to 492'"): with no kit played yet it goes to the
+  project's first kit in a whole bank too. HARDWARE_FIRMWARE.md {#rhythm-kit-load}. Not pushed.
 A Rhythm Kit's page v733 (2026-12-25, branch claude/sampling after v732; the user's "Start v733";
   HARDWARE_FIRMWARE.md {#kit-panel}, UI_DESIGN.md {#kit-page}): with the patch box on RHYTHM the ZONES page is the kit's 61
   keys, C2 to C7, with the Setup screen's Level, Pan and three sends as a graph and knobs. The key selected, by a press, by

@@ -5104,3 +5104,5 @@ Round-2 recordings.  First build-out after that: real-time granular port
   step 3's third item. d-60, taken here. Committed and installed, not pushed.
 - "Start v733": the kit's page, its 61 keys each edited on the pages as they are ({#kit-panel}), step 3's fourth item. d-61
   to d-64, taken here. Committed and installed, not pushed.
+- "clicking the rhythm mode button results in an error": v732's fault in a whole bank, a kit 0 asked for
+  ({#rhythm-kit-load}). Fixed as v734, committed and installed, not pushed.

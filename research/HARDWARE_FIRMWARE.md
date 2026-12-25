@@ -1619,6 +1619,10 @@ stood: a wave two patches share is read and encoded once. R01's waves take 2.6 s
 play from then. The session keeps the kit's number and its four stores (`kitNumber`, `kitStores`); a patch's load takes them
 out. RHYTHM keeps the patch browsed (`kitPatch`) and goes to the kit played last (`kitLast`), else the project's first.
 
+**RHYTHM's first press** (v734). v732 kept 0 for "no kit played yet" and asked `hasKit` for it, which looked for numbers
+488 to 492; a whole bank has those, so RHYTHM asked for a kit R00 and was refused ("Internal.prj holds no patch of R00").
+The checks' project had no patch there. `hasKit` is false now for a number that is no kit's, and that project has a 490.
+
 **What differs from the XT.** A kit with none of its five patches in the project is refused, where the XT would play five
 initialized ones. Edits not saved are lost on the switch, as on the XT, which loads from its bank (d-60).
 

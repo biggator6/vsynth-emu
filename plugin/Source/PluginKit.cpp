@@ -68,6 +68,7 @@ juce::File patchNumbered(const ProjectPatches& from, int number) {
 }
 
 bool hasKit(const ProjectPatches& from, int kit) {
+    if (kit < 1 || kit > kKits) return false;   // v734: 0's numbers, 488 to 492, are a whole bank's patches
     return std::ranges::any_of(from.patches, [kit](const juce::File& f) {
         const int number = slotOfFile(f).value_or(0);
         return number >= kitPatchNumber(kit, 0) && number < kitPatchNumber(kit, kKitPatches);
@@ -112,7 +113,7 @@ int PluginKits::playing(const VSynthEmuProcessor& p) { return p.apvts.state.getP
 
 bool PluginKits::load(VSynthEmuProcessor& p, const ProjectPatches& from, int kit, std::string* why) {
     if (!p.hasRom()) return fail(why, "a Rhythm Kit needs the firmware image");
-    if (kit < 1 || kit > kKits || !hasKit(from, kit)) return fail(why, refusal(from, kit).c_str());
+    if (!hasKit(from, kit)) return fail(why, refusal(from, kit).c_str());
     KitRead read;
     if (!readKit(from, kit, read, why)) return false;
     PluginKit behind { kit, {} };

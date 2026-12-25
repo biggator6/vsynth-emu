@@ -89,7 +89,8 @@ void modes(TestChecks& check, const juce::File& rom, const ProjectPatches& from)
     check(PluginKits::leave(*p, from) && PluginKits::playing(*p) == 0, "PATCH with no kit does nothing");
     constexpr int kBefore = 502;   // not the project's first, which PATCH falls back to
     browsePatch(*p, patchNumbered(from, kBefore));
-    check(PluginKits::enter(*p, from), "RHYTHM");
+    std::string why;   // v734: with no kit played yet, and patches under the first kit's
+    check(PluginKits::enter(*p, from, &why), "RHYTHM should go in: " + why);
     plays(1, kitPatchNumber(1, 0), "RHYTHM should play the project's first kit");
     check(PluginKits::load(*p, from, 2), "R02");
     check(PluginKits::leave(*p, from), "PATCH");
@@ -108,7 +109,7 @@ int kitPluginTest(const juce::File& rom, const juce::File& work) {
     const Processor romIn = newProcessor(rom);
     // whose tables a patch's wave numbers are read by, below
     const ProjectPatches from = projectAt(writeKitProject(rom, work.getChildFile("Kits.prj")), "p00");
-    check(from.patches.size() == 10, "the project's ten patches, not " + std::to_string(from.patches.size()));
+    check(from.patches.size() == 11, "the project's eleven patches, not " + std::to_string(from.patches.size()));
     const bool numbers = kitPatchNumber(1, 0) == 493 && kitPatchNumber(2, 0) == 498 && kitPatchNumber(4, 4) == 512;
     check(numbers && kKits == 4 && kitLabel(4) == "R04", "the kits R01 to R04 as the manual has them [MAN p. 102]");
     octaves(check, rom, from);
