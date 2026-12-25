@@ -5118,3 +5118,5 @@ Round-2 recordings.  First build-out after that: real-time granular port
   ({#vc2-patch-palette}), the Patch Palette, its entries files in the plugin where the XT's are numbers. Breath's default was
   first written as CC02 from its descriptor; the test of a new session said OFF, as rom.4's defaults and the factory's file
   do. Step 9 done, and with it the plan, but for step 8 (d-43).
+  Checked: verify.sh whole; v813's 10 and v814's 45 plants caught, and 116 older ones in seven files the two changed. One,
+  vc2play-messages-after, hangs its test, which stopped mutate_panel.py: it counts a hang as caught now, as the others do.

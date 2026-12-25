@@ -233,6 +233,7 @@ unknown=sorted({a for a in sys.argv[1:] if not a.startswith('--')} - {m[0] for m
 if unknown: sys.exit('mutate_panel: no plant named: ' + ' | '.join(unknown))
 if sys.argv[1:]: MUTS=[m for m in MUTS if m[0] in sys.argv[1:] or ('--editor' in sys.argv and m[0].startswith('editor-'))]
 if not MUTS: sys.exit('mutate_panel: nothing to plant')
+LIMIT=int(os.environ.get('MUT_TIMEOUT','300'))   # seconds a run may take
 def run(kind):
     e=dict(ENV[kind]); f=e.pop('_file',W); m=e.pop('_mode','ensemble')   # a kind's own wave and Encode Type, or the chord as ENSEMBLE
     if '_preset' in e:                   # or a preset wave of the disk image, extracted
@@ -246,7 +247,8 @@ def run(kind):
     env=dict(os.environ, TEST_STOP_AT_FIRST='1')   # v660: a caught plant ends at its first failure, said last
     env.update(e)
     cmd=[program(test),ROM]+args if test else [program('VSynthEmuTest'),ROM,f,'60',m]
-    return subprocess.run(cmd,capture_output=True,text=True,env=env,timeout=300)
+    try: return subprocess.run(cmd,capture_output=True,text=True,env=env,timeout=LIMIT)
+    except subprocess.TimeoutExpired: return subprocess.CompletedProcess(cmd,124,'','stopped: it hung')   # v814: which counts, as mutlist's
 missed=0
 # ENV and MUTS are above; a build first, so the first error's time isn't the source's own.
 used=sorted({binary(m[4]) for m in MUTS})   # the binaries this run's kinds start
