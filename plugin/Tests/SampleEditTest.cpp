@@ -14,6 +14,7 @@
 
 namespace {
 using namespace SampleEditRigged;
+constexpr int kOwnMode = 1;   // Loop Mode's other loop, neither its default nor the rig's
 
 void typedAs(TestChecks& check, Rig& r, Row::Value v, const juce::String& text, int want) {
     typeInto(r.page.edits().typed(v), text);
@@ -49,6 +50,10 @@ void editAndBack(TestChecks& check, Rig& r, const Law& law) {
     r.points(kFrom, kTo, kCurrent);
     dragTo(r.view(), Point::fwdEnd, kLoopTo);
     dragTo(r.view(), Point::fwdStart, kLoopFrom);
+    PluginWaveEdit own;   // a backward loop of its own, in another mode than Loop Mode's
+    waveEditBackward(own, kOwnMode, 0, kFrames - 1);
+    PluginWaveEdits::setBackward(r.p, r.osc, own);
+    r.settled();
     const Seen before = seenOf(r);
     const Words was = fileWords(r.source), want = law.made(was);
     r.press(law.button);
@@ -62,7 +67,7 @@ void editAndBack(TestChecks& check, Rig& r, const Law& law) {
     check(v.at(Point::fwdStart) == kLoopFrom + law.loopMoves && v.at(Point::fwdEnd) == kLoopTo + law.loopMoves,
           who + ": the forward loop at " + std::to_string(v.at(Point::fwdStart)));
     check(v.at(Point::bwdStart) == 0 && v.at(Point::bwdEnd) == frames - 1, who + ": the backward loop isn't the wave");
-    check(PluginWaveEdits::backward(r.p, r.osc).bwdMode == kAlternate, who + ": the backward loop's mode changed");
+    check(PluginWaveEdits::backward(r.p, r.osc).bwdMode == kOwnMode, who + ": the backward loop's mode changed");
     XtWaveFile read;
     check(readVSynthWave(made, read) && read.encodeType == 0, who + ": the file isn't an XT's, LITE");
     check(fileWords(r.source) == was, who + ": the file it was made from was written over");

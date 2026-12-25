@@ -30,6 +30,19 @@ larger than the screen greyed; the window's corner still drags to any size betwe
 
 The SYNTH page is the path, the rack and the lower panel. The other pages take everything under the page bar.
 
+### A Rhythm Kit's page {#kit-page}
+
+v733 (`KitZonesPage`, `KitPage`, `UiKitPage.cpp`; d-61): the ZONES page while the patch box is on RHYTHM, after the XT's
+Setup screen [MAN p. 103]. Two cards. SETUP, the rest of the page: the 61 keys C2 to C7 as bars over a keyboard, in their
+patch's colour (the zones' first five), one amount at a time by the tabs Level, Pan, MFX, Cho and Rev; Pan's bars from the
+middle; a key whose OSCs are both off faint; the key selected on a lighter column with its value over it, its key in the
+accent. A press anywhere on a key's column selects it. KEY C#4, below: the five amounts as knobs, a line of the kit, patch
+and zone and what each OSC plays, ‹ › to the keys beside (grey at the ends), and Select Note by KBD (d-64), which selects the
+key played, on a MIDI keyboard or the footer's, while the page shows.
+
+The key selected is the panel's, so SYNTH, MODULATION, WAVE and the rest edit it. The page bar says ‹ KEY C#4 › in its
+patch's colour in place of the zone. The footer has the five octaves' bands and marks the key, its status "Kit R01".
+
 ### The patch box {#patch-box}
 
 Its own component from v601 (`PatchBox`, `UiPatchBox.cpp`), the header laying it out where it was, 400 wide (less the
@@ -174,6 +187,7 @@ a knob a cell (64) and a box or a switch two, a row as high as its tallest (`Con
   with its text in the warning colour. Bar's typing is asked for per bar (`Bar::allowTyping`), for a bar whose text is
   its number; only these have it.
   The footer outlines the panel's zone's band over its keys.
+  In Rhythm mode the page is the kit's ({#kit-page}).
 - **FX:** the Effects panel (`FxPanel`), in D's palette (`Look::cards`, which `FxPanel`, its `Ui::Page` of cards and its
   `Ui::Segmented` page buttons are given), so its cards, boxes, buttons, switches and sliders are drawn in D's look. A
   click on MFX, CHORUS or REVERB on the path opens the FX page at that effect's own page.

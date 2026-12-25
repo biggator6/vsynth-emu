@@ -142,6 +142,7 @@ bool all(const std::vector<float>& rms, int from, int to, bool loud) {
 // The analog saw with no patch, every block against XtSynth on the processor's own controls, given them at the same block
 void splitUnderNotes(TestChecks& check, const juce::File& rom) {
     VSynthEmuProcessor p;
+    effectsOff(p);   // v733: against XtSynth, which has no chip
     p.setRomFile(rom);
     for (const char* id : { "oscType", "ampAttack", "ampRelease" }) setParam(p, id, 0.0f);
     AgainstSynth both(p, kRate, kBlock);

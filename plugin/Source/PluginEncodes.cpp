@@ -139,6 +139,8 @@ void VSynthEmuProcessor::encodeWave(int osc, int choice, int depth) {
         static const char* names[] = { "LITE", "SOLO", "", "BACKING", "", "ENSEMBLE" };
         if (said.isNotEmpty()) return setStatus(who + said);
         // v492: "its own", short enough that a band type's fits the header's status line, as "auto" does
-        setStatus(who + "Encoded as " + names[type] + (choice != 0 ? "" : own >= 0 ? " (its own)" : " (auto)"));
+        // v733: said of OSC 1 alone, as after "OSC 2: " a band type's was cut
+        const char* whose = osc != 0 || choice != 0 ? "" : own >= 0 ? " (its own)" : " (auto)";
+        setStatus(who + "Encoded as " + names[type] + whose);
     }, replaced);   // v706: the stop the next encode of this OSC raises
 }

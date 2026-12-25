@@ -1560,6 +1560,44 @@ A first run in this session's worktree is not the record: the worktree had no `a
 the sections and plugintests that read the projects' waves, and winincludes.py, could not run there. verify.sh --full
 runs in the main checkout, which has both.
 
+### A Rhythm Kit's keys edited (2026-12-25, v733) {#kit-panel}
+
+**The ask.** "Start v733": research/VSYNTH_FEATURES_PLAN.md's step 3, item 4 [MAN pp. 102, 103]. The page:
+research/UI_DESIGN.md {#kit-page}.
+
+**The panel's number.** The panel (the parameters, the OSCs' waves and their pages) is on a zone of any of the kit's five
+patches, by its number in the synth: slot × 16 + zone, 0 to 79; 0 to 15 with a patch, as before. `panelNumber()` is that,
+`panelZone()` the zone in its patch. `PluginZonePanel::select` does what it did between two zones, and between two patches
+as well: the patch left gets the panel's values in its store and its set, its patch-wide ones on its zone 1, where the synth
+reads them; the patch come to brings its own tuning, bend, portamento, Matrix and splits. Notes keep sounding.
+
+**What a kit shares** (`xtSharedOn`): the tempo, the arpeggio, its pattern and the Multi Step Modulator, all part 0's on the
+XT ({#rhythm-kit}), so the first patch's. The parameters hold these whichever key the panel is on, and XtSynth reads them
+from the panel's controls. An edit of them updates the first patch's notes and not the panel's patch's. They are written
+into the first patch alone; the others' own, which nothing plays, stay in their stores.
+
+**A key's zone** (`PluginKitKeys`) is found as a note's is: the slot by the key, then its patch's Octave Shift and splits. Two
+keys can play one zone; the session keeps the key chosen (`kitKey`).
+
+**Saved.** The session keeps every patch's edits, and the panel on any of the five. Save… writes the kit's first patch,
+and Save Project As… its waves, from its store where the panel is on another; the other four are written by step 3's item 5.
+
+**Limits.** v683's stand for a kit's keys too: a plain file (not a V-Synth wave) put on a key plays while the session
+runs, but isn't back after a reload unless the panel was on that key; nor are WAVE page edits of a key the panel left.
+
+**Found on the way.** Two test programs started together both found one name free for their work folder, and the first to
+end took the other's away; the name is random now (`TestAppDir.h`). Two checks against XtSynth (the arpeggio's and the
+zones') had left the Effects on since v687, so on a busy machine the chip began within the render: 6 runs of 40 at once
+failed. And VSynthEmuArpPluginTest's processors, about 1 MB each, had outgrown the main thread's 8 MB stack once
+optimised into one function; its stack is 64 MB now. No fault of the plugin's: a host's processor is on the heap.
+
+**Checks.** `xt_kit`, its edits from any slot: 0 different at 300 cases on three seeds. `VSynthEmuArpPluginTest <rom> kitkeys`
+(KitKeysTest.cpp, KitProjectTest.cpp): the 61 keys' zones and amounts; the panel on each other patch, every octave as with no switch, a held note
+under it; edits kept through switches and a session and heard on their patch alone; the arpeggio set from another patch's key;
+the first patch and a project saved from there. Plants: `kitkeys-`, `kit-switch-`, `kit-save-`, `kit-session-`, `kitpage-`. xt_kit
+runs the firmware on XtSynth's clocks, so the shared tempo is `kitkeys`' to hold (`kitkeys-tempo-panel`). Not checked:
+against a real XT.
+
 ### A Rhythm Kit loaded (2026-12-25, v732) {#rhythm-kit-load}
 
 **The ask.** "Start v732": research/VSYNTH_FEATURES_PLAN.md's step 3, item 3, with the user's d-37, a PATCH / RHYTHM switch

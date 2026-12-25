@@ -4,7 +4,9 @@
 // parameters, and its waves the processor's own (PluginLoadedWave); every other zone is the set XtSynth plays (XtZones)
 // with, here, what a store can't hold of its waves.  A switch keeps every voice (XtZones::move, v682).  A patch's zones
 // are in PluginZones.cpp (the processor's loadZones and restoreZones, made this one's), the switch in
-// PluginZonePanel.cpp.
+// PluginZonePanel.cpp.  In a Rhythm Kit (v733) a zone is by its number in the synth, slot × 16 + zone, and the panel goes
+// to any of the five patches' zones: the patch-wide values change with the patch, what a kit shares and the system's
+// stay (xtSharedOn, xtSystemOn), as do the effects.
 #include "PluginKit.h"
 #include "PluginPlayedWave.h"
 #include "PluginWaveEdit.h"
@@ -21,6 +23,7 @@
 
 class VSynthEmuProcessor;
 
+constexpr int kKitZones = kXtZones * kXtKitSlots;   // a kit's, slot × 16 + zone; a patch alone has the first sixteen
 constexpr int kCurrentZoneId = 0x123;   // [FW 0x89790338 "Current Zone"; 0x897a167c: offset 0x14, 4 bits, 0…15]
 inline constexpr const char* kZoneSwitchBusy = "the waves are still encoding";   // why a switch is refused (busy)
 
@@ -44,20 +47,20 @@ using PluginZoneFiles = std::map<std::pair<int, int>, juce::File>;
 // The processor's zone state.  The message thread's, but for `posted`, which the zones' encode job sets too (under
 // `lock`), and the atomics, which the audio thread and the editor read
 struct PluginZoneModel {
-    std::atomic<int> gen { 0 }, zones { 1 }, panel { 0 };   // a patch's load's count, its zones, the panel's zone
+    std::atomic<int> gen { 0 }, zones { 1 }, panel { 0 };   // a load's count, the panel's patch's zones, its number
     std::atomic<bool> ready { true };                         // every zone's waves encoded and in the synth
     std::atomic<uint32_t> moves { 0 };   // the switches made; each set sent carries the count (XtZones::gen)
     std::mutex lock;
     std::shared_ptr<const XtSynth::Zones> posted;             // the set sent last, under `lock`
-    std::array<std::array<PluginZoneWave, 2>, kXtZones> wave;
+    std::array<std::array<PluginZoneWave, 2>, kKitZones> wave;
     std::atomic<bool> switching { false };   // a switch writing its zone's Encode Type and Depth: no encode queued
 };
 
 struct PluginZonePanel {
-    // Message thread: the panel to zone `zone` (0…15), as the XT's SHIFT + cursor.  The panel's values go to the zone it
+    // Message thread: the panel to zone `zone` (0…15, in a kit 0…79), as the XT's SHIFT + cursor.  The panel's values go to the zone it
     // leaves (the set, and the kept store's zone with Current Zone `zone`), the zone's own onto the parameters, its
     // encoded waves onto the panel's OSCs (no encode), and a move to the synth, which keeps every note.  False, `why`
-    // saying why, while a wave is being encoded (a patch's zones' or an OSC's), or for a zone past 16.  With no patch, the
+    // saying why, while a wave is being encoded (a patch's zones' or an OSC's), or for a zone past the last.  With no patch, the
     // firmware's default patch is the store first, as a save makes it
     static bool select(VSynthEmuProcessor& p, int zone, juce::String* why = nullptr);
     // A patch's zones but the panel's (zone `panel`), their settings to the synth at once and again with their waves once
@@ -72,6 +75,8 @@ struct PluginZonePanel {
     static void restoreZones(VSynthEmuProcessor& p, juce::StringArray& notes, bool hadSplits);
     // `set` to the synth and kept as the last sent, with the count of switches made unless it is a switch's own
     static void post(VSynthEmuProcessor& p, std::shared_ptr<XtSynth::Zones> set);
+    // The set sent last, none before a patch or a switch; takes `lock` (v733)
+    static std::shared_ptr<const XtSynth::Zones> sent(VSynthEmuProcessor& p);
     // What each zone plays, a line each, the panel's empty: the processor's "zonePlays" for the editor
     static void setPlays(VSynthEmuProcessor& p, const juce::StringArray& plays);
     // Whether a switch would be refused now: a patch's zones' waves or an OSC's wave being encoded (an Encode Type or
@@ -86,8 +91,8 @@ struct PluginZonePanel {
 
 private:   // the switch's steps (PluginZonePanel.cpp)
     static XtSynth::Zones postedOr(VSynthEmuProcessor& p, const std::vector<uint8_t>& store);
-    static void leave(VSynthEmuProcessor& p, XtSynth::Zones& set, int zone, const std::vector<uint8_t>& store);
-    static void arrive(VSynthEmuProcessor& p, const XtSynth::Zones& set, int zone, const XtSynth::Controls& left);
+    static void leave(VSynthEmuProcessor& p, XtZoneSet& part, int zone, const std::vector<uint8_t>& store);
+    static void arrive(VSynthEmuProcessor& p, const XtZoneSet& part, int zone, const XtSynth::Controls& common);
 };
 
 // The waves of the zones the panel left (PluginZoneWave::kept), into the session's "zoneWaves": a line each, its zone,
@@ -99,7 +104,7 @@ int currentZoneOf(const std::vector<uint8_t>& store);
 
 // Which zones' OSC waves are here, by zone and OSC
 using PluginZonesHere = std::array<std::array<bool, 2>, kXtZones>;
-// What each zone of `set` plays, a line each, its panel's empty: each OSC on, ANALOG or its wave by number (a wave not
-// here said so); with neither on, why it is silent (PluginZones.cpp)
-juce::StringArray zonePlaysOf(const XtSynth::Zones& set, const std::vector<uint8_t>& store,
+// What each zone of the panel's patch plays, a line each, the panel's (`panel`, in it) empty: each OSC on, ANALOG or its
+// wave by number (a wave not here said so); with neither on, why it is silent (PluginZones.cpp)
+juce::StringArray zonePlaysOf(const XtZoneSet& set, int panel, const std::vector<uint8_t>& store,
                               const PluginZonesHere& here);

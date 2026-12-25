@@ -88,7 +88,10 @@ public:
     // How many zones the patch loaded last plays (1 for none), and whether its zones' waves are all encoded and in the synth.
     int patchZones() const { return zones_.zones.load(); }
     bool zonesReady() const { return zones_.ready.load(); }
-    int panelZone() const { return zones_.panel.load(); }   // v683: the zone the parameters show (PluginZonePanel.h)
+    // v683: the zone the parameters show (PluginZonePanel.h), in its patch; v733: and as the synth numbers it, in a
+    // Rhythm Kit slot × 16 + zone
+    int panelZone() const { return panelNumber() % kXtZones; }
+    int panelNumber() const { return zones_.panel.load(); }
     juce::String getPatchName() const { return patchName_; }
     juce::String getPatchNote() const { return patchNote_; }
     juce::File lastPatchFolder() const;

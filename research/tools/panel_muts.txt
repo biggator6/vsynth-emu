@@ -67,9 +67,9 @@ zones-restore|        loadZones(p, store, juce::File(p.apvts.state.getProperty("
 zones-set|        post(p, withWaves);|        ;|plugin/Source/PluginZones.cpp|patch
 zones-wave-settings|    if (!z.kept) xtWaveOntoControls(w, o);|    ;|plugin/Source/PluginZoneWaves.cpp|patch
 zones-wave-tuning|    if (e) xtWaveOntoEncoded(w, *e);|    ;|plugin/Source/PluginZoneWaves.cpp|patch
-zones-note|notes.add(juce::String(zones) + " zones, zone " + juce::String(panel + 1) + " on the panel");|(void)notes;|plugin/Source/PluginZones.cpp|patch
-zones-wave-number|ZoneWaveOf of { z, k, xtPatchWaveNumber(store, z, k), std::nullopt };|ZoneWaveOf of { z, k, xtPatchWaveNumber(store, z, 0), std::nullopt };|plugin/Source/PluginZones.cpp|patch
-zones-wave-zone|ZoneWaveOf of { z, k, xtPatchWaveNumber(store, z, k), std::nullopt };|ZoneWaveOf of { z, k, xtPatchWaveNumber(store, 0, k), std::nullopt };|plugin/Source/PluginZones.cpp|patch
+zones-note|notes.add(juce::String(zones) + " zones, zone " + juce::String(panel % kXtZones + 1) + " on the panel");|(void)notes;|plugin/Source/PluginZones.cpp|patch
+zones-wave-number|ZoneWaveOf wave { number, k, part.number[z][k], std::nullopt };|ZoneWaveOf wave { number, k, part.number[z][0], std::nullopt };|plugin/Source/PluginZones.cpp|patch
+zones-wave-zone|ZoneWaveOf wave { number, k, part.number[z][k], std::nullopt };|ZoneWaveOf wave { number, k, part.number[0][k], std::nullopt };|plugin/Source/PluginZones.cpp|patch
 patch-stored-zone|kBits, &w.events, &w.vpdt);|kBits, &w.events);|plugin/Source/PluginZoneWaves.cpp|patch
 # The splits' plugin side (v195): their parameters, read and write, a session's and one from before, every zone of a patch of
 # one zone, and an init zone silent, by VSynthEmuArpPluginTest's zone checks (ZonePluginTest.cpp). The Zones tab's and the
@@ -80,7 +80,7 @@ zone-read-swapped|c.zoneUpper[z] = r.knob(kZoneIds[(size_t)z]);|c.zoneUpper[z] =
 zone-write-none|    for (int z = 0; z < kXtZones; ++z) set(kZoneIds[(size_t)z], (float)c.zoneUpper[z]);|    (void)c;|plugin/Source/PluginZones.cpp|arpplugin
 zone-old-session|for (int z = 0; z < kXtZones && !hadSplits; ++z)|for (int z = 0; z < kXtZones && hadSplits; ++z)|plugin/Source/PluginZones.cpp|arpplugin
 zone-old-session-seen|saved.getChildWithProperty("id", Params::zoneUpperId(0)).isValid();|true;|plugin/Source/PluginState.cpp|arpplugin
-zone-plays-past-count|plays.add(z == set.panel ? juce::String() : playsOf(set.ctl[z], store, z, here[(size_t)z]));|plays.add(z == set.panel \|\| z >= xtPatchZones(store) ? juce::String() : playsOf(set.ctl[z], store, z, here[(size_t)z]));|plugin/Source/PluginZones.cpp|arpplugin
+zone-plays-past-count|plays.add(z == panel ? juce::String()|plays.add(z == panel \|\| z >= xtPatchZones(store) ? juce::String()|plugin/Source/PluginZones.cpp|arpplugin
 zone-init-sounds|    if (!zones) c.on = c.osc2.on = false;\n||plugin/Source/XtSynthZones.cpp|arpplugin
 zone-pick-patch|    for (int i = 0; i < kXtZones; ++i) c.zoneUpper[i] = p(0x124 + i);   // the zones' Range Upper keys (v195)\n||plugin/Source/XtPatch.cpp|arpplugin
 
@@ -583,7 +583,7 @@ editor-wave-restore-forgets|    if (waveSettings) PluginWaveEdits::forget(*this,
 editor-wave-rack-never|    const int line = start_ != nullptr && startHeld_.load() ? (int)value(Params::kStartOffset) : -1;|    const int line = -1;|plugin/Source/UiOscPanel.cpp|layout
 editor-wave-rack-always|    const int line = start_ != nullptr && startHeld_.load() ? (int)value(Params::kStartOffset) : -1;|    const int line = start_ != nullptr ? (int)value(Params::kStartOffset) : -1;|plugin/Source/UiOscPanel.cpp|layout
 editor-wave-rack-unheard|    void parameterGestureChanged(int, bool starting) override { startHeld_.store(starting); }|    void parameterGestureChanged(int, bool) override {}|plugin/Source/UiOscPanel.h|layout
-editor-wave-page-missing|made<ZonesPage>, made<WavePage>,|made<ZonesPage>, noPage,|plugin/Source/UiPages.cpp|layout
+editor-wave-page-missing|made<KitZonesPage>, made<WavePage>,|made<KitZonesPage>, noPage,|plugin/Source/UiPages.cpp|layout
 editor-wave-bwd-onto-start|    e.bwdStart = (int)start;|    e.bwdStart = (int)start + 1;|plugin/Source/XtPatch.cpp|layout
 editor-wave-bwd-onto-mode|    e.bwdMode = std::clamp(mode, 0, 2);|    e.bwdMode = -1;|plugin/Source/XtPatch.cpp|layout
 # v480: Truncate (PluginWaveCut, the WAVE page's Edit region), by VSynthEmuEditorTest's waveCutChecks
@@ -788,7 +788,7 @@ panel-view-any-zone|        if (!v.active \|\| v.zone != s.panelZone) continue;|
 # a patch opening on zone 1, a save naming zone 1 its Current Zone, a session's panel zone not read.
 switch-take-first|        if (synth_.zonesTaken() != zones_.moves.load()) synth_.takeHandOver();\n|        ;\n|plugin/Source/PluginProcess.cpp|arpplugin
 switch-capture|    set.ctl[zone] = p.xtControls();\n    for (int k = 0; k < 2; ++k) {|    for (int k = 0; k < 2; ++k) {|plugin/Source/PluginZonePanel.cpp|arpplugin
-switch-store|    if (!panelIntoStore(p, store, was, zone, &err)) return refused(why, juce::String(err));|    ;|plugin/Source/PluginZonePanel.cpp|arpplugin
+switch-store|    if (!panelIntoStore(p, stores.of(from), place, &err)) return refused(why, juce::String(err));|    ;|plugin/Source/PluginZonePanel.cpp|arpplugin
 switch-own-zone|    if (own) s.zone = zone;|    ;|plugin/Source/PluginPatchSave.cpp|arpplugin
 switch-quiet|    if (zones_.switching.load()) return;|    if (false) return;|plugin/Source/PluginProcessor.cpp|arpplugin
 switch-load-zone|    const int panel = zone ? *zone : currentZoneOf(patch.store);|    const int panel = zone ? *zone : 0;|plugin/Source/PluginPatchFiles.cpp|arpplugin
@@ -810,11 +810,11 @@ editor-typed-on|    upper_.allowTyping();   // v686: a key number typed on a dou
 # after, the selector never shown the panel's zone, its arrows free while waves encode, a cell's press lost, no ring on
 # the panel's cell, no mark on the footer's keys.
 editor-zone-arrow|    before_.onClick = [this] { ask(-1); };|    before_.onClick = [this] { ask(1); };|plugin/Source/UiZoneSelector.cpp|layout
-editor-zone-show|    pageBar_->zoneSelector().show(processor_.panelZone(), !PluginZonePanel::busy(processor_), kZoneSwitchBusy);|    ;|plugin/Source/UiEditor.cpp|layout
-editor-zone-greyed|    before_.setEnabled(free && zone > 0);\n    after_.setEnabled(free && zone < kXtZones - 1);|    before_.setEnabled(zone > 0);\n    after_.setEnabled(zone < kXtZones - 1);|plugin/Source/UiZoneSelector.cpp|layout
+editor-zone-show|    pageBar_->zoneSelector().show(ZoneSelector::ofPanel(processor_), kZoneSwitchBusy);|    ;|plugin/Source/UiEditor.cpp|layout
+editor-zone-greyed|    before_.setEnabled(shown.free && shown.at > shown.first);\n    after_.setEnabled(shown.free && shown.at < shown.last);|    before_.setEnabled(shown.at > shown.first);\n    after_.setEnabled(shown.at < shown.last);|plugin/Source/UiZoneSelector.cpp|layout
 editor-zone-pick|    if (onPick) onPick(zone_);|    ;|plugin/Source/UiZonesPage.cpp|layout
 editor-zone-ring|    Look::paintPanel(g, getLocalBounds(), lit && lit(zone_), Footer::zoneColour(zone_));|    Look::paintPanel(g, getLocalBounds(), false, Footer::zoneColour(zone_));|plugin/Source/UiZonesPage.cpp|layout
-editor-zone-mark|            if (zone == markedZone()) markBand(g, r);   // v684: the panel's zone|            ;|plugin/Source/UiFooter.cpp|layout
+editor-zone-mark|        if (b.marked) markBand(g, r);|        ;|plugin/Source/UiFooter.cpp|layout
 # v687: Effects on by default (RestoreTest's effectsDefault): the default left off, and a restored session's switch
 # forced to the new default instead of the value it was saved with.
 effects-default-off|std::make_unique<juce::AudioParameterBool>(Params::kFxOn, "Effects", true)|std::make_unique<juce::AudioParameterBool>(Params::kFxOn, "Effects", false)|plugin/Source/PluginEffects.cpp|restore
@@ -1243,7 +1243,7 @@ sampleedit-no-current|at.current.value_or(0), job.edit.value|0L, job.edit.value|
 sampleedit-over-itself|editedFile(job.folder, job.wave.file, editKind(function).kept);|job.wave.file;|plugin/Source/PluginSampleEditRun.cpp|sampleedit
 sampleedit-name-grows|name.endsWith(kept) ? name : name + kept|name + kept|plugin/Source/PluginSampleEditRun.cpp|sampleedit
 sampleedit-other-wave| && stands(*done->onto, done->step)) take| && true) take|plugin/Source/PluginSampleEdit.cpp|sampleedit
-sampleedit-no-backward|    waveEditBackward(loops, done.bwdMode, static_cast<int>(read.bwdStart), static_cast<int>(read.bwdEnd));|    ;|plugin/Source/PluginSampleEdit.cpp|sampleedit
+# sampleedit-no-backward (v727) withdrawn in v733: from v730 the edited file holds its backward loop, which its load reads
 sampleedit-loop-end|    processor_.set(Params::oscId(osc, Params::kLoopEnd), s.loopEnd);|    ;|plugin/Source/PluginSampleEdit.cpp|sampleedit
 sampleedit-settings-reset|processor_.loadFile(s.file, osc, false);|processor_.loadFile(s.file, osc);|plugin/Source/PluginSampleEdit.cpp|sampleedit
 sampleedit-undo-session|        processor_.wave_[osc].edit = s.edit;|        ;|plugin/Source/PluginSampleEdit.cpp|sampleedit
@@ -1342,19 +1342,51 @@ editor-lib-exchange-one|exchange(kind, two.front(), two.back(), why)|exchange(ki
 # A Rhythm Kit through the processor, by VSynthEmuArpPluginTest's kit check alone (v732): its numbers, the four patches
 # behind the first with their settings and waves, what isn't there, the session's words, and RHYTHM and PATCH.
 kit-first-number|kKitFirst = 493;|kKitFirst = 494;|plugin/Source/PluginKit.h|kit
-kit-not-behind|    set->kit = kitPartsOf(kit, base, waves, notes);|    ;|plugin/Source/PluginZones.cpp|kit
+kit-not-behind|    set->kit = parts;   // v732|    ;|plugin/Source/PluginZones.cpp|kit
 kit-slot-order|behind.stores[i] = read.patch[i + 1].store;|behind.stores[i] = read.patch[i].store;|plugin/Source/PluginKit.cpp|kit
-kit-part-first-zone|        part.ctl[0] = xtPatchControls(store, 0, base);|        ;|plugin/Source/PluginZoneWaves.cpp|kit
+kit-part-first-zone|        part.ctl[0] = xtPatchControls(its, 0, base);|        ;|plugin/Source/PluginZones.cpp|kit
 kit-part-one|slot > 0 ? kit->part[slot - 1] : *out;|slot > 0 ? kit->part[0] : *out;|plugin/Source/PluginZoneWaves.cpp|kit
-kit-part-osc-two|waves.take(of, o, z < reached ? &missing : nullptr);|if (k == 0) waves.take(of, o, z < reached ? &missing : nullptr);|plugin/Source/PluginZoneWaves.cpp|kit
+kit-part-osc-two|if (const auto file = waves.take(|if (const auto file = k && of.slot ? std::nullopt : waves.take(|plugin/Source/PluginZones.cpp|kit
 kit-missing-unsaid|out.missing.add("patch " + juce::String(number));|;|plugin/Source/PluginKit.cpp|kit
 kit-none-taken|if (kit < 1 \|\| kit > kKits \|\| !hasKit(from, kit))|if (kit < 1 \|\| kit > kKits)|plugin/Source/PluginKit.cpp|kit
 kit-stores-unkept|state.setProperty(kStoresKey, |state.setProperty("kitStoresLost", |plugin/Source/PluginKit.cpp|kit
 kit-number-stays|        state.removeProperty(kNumberKey, nullptr);|        ;|plugin/Source/PluginKit.cpp|kit
-kit-session-unread|kitFromState(p.apvts.state), keptFilesOf|PluginKit {}, keptFilesOf|plugin/Source/PluginZones.cpp|kit
+kit-session-unread|const PluginKit kit = kitFromState(p.apvts.state);|const PluginKit kit {};|plugin/Source/PluginZones.cpp|kit
 kit-last-forgotten|    state.setProperty(kLastKey, kit.number, nullptr);|    ;|plugin/Source/PluginKit.cpp|kit
 kit-patch-forgotten|    p.apvts.state.setProperty(kPatchBefore, browsed, nullptr);|    ;|plugin/Source/PluginKit.cpp|kit
 kit-not-browsed|    p.apvts.state.setProperty(browsedKey(), named.getFullPathName(), nullptr);|    ;|plugin/Source/PluginKit.cpp|kit
+# A kit's keys edited, by KitKeysTest.cpp (kitkeys), and its page, by the editor's EditorKitPageTest.cpp (v733).
+kitkeys-octave-shift|key + kOctave * common.octave|key|plugin/Source/PluginKitKeys.cpp|kitkeys
+kitkeys-other-common|slot == number / kXtZones ? panel : set->set(slot).ctl[0];|set->ctl[0];|plugin/Source/PluginKitKeys.cpp|kitkeys
+kitkeys-outside|    if (!now.set \|\| key < kKitFirstKey \|\| key > kKitLastKey) {|    if (!now.set) {|plugin/Source/PluginKitKeys.cpp|kitkeys
+kitkeys-panel-stale|return of == number ? panel : set|return set|plugin/Source/PluginKitKeys.cpp|layout
+kitkeys-tempo-panel|ctl.patchTempo, 200|common(0).patchTempo, 200|plugin/Source/XtSynthClock.cpp|kitkeys
+kitkeys-chosen-unkept|    p.apvts.state.setProperty(kKeyChosen, key, nullptr);|    ;|plugin/Source/PluginKitKeys.cpp|kitkeys
+kit-switch-common-lost|    if (from != slot) common = xtZoneOnCommon(common, left);|    ;|plugin/Source/PluginZonePanel.cpp|kitkeys
+kit-switch-common-same|commonThere(there, left, from == slot)|left|plugin/Source/PluginZonePanel.cpp|kitkeys
+kit-switch-shared-own|    xtSharedOn(c, left);\n    return c;|    return c;|plugin/Source/PluginZonePanel.cpp|kitkeys
+kit-switch-system-old|    xtSystemOn(c, left);\n||plugin/Source/PluginZonePanel.cpp|kitkeys
+kit-switch-store-first|stores.keep(p.apvts.state, from);|stores.keep(p.apvts.state, 0);|plugin/Source/PluginZonePanel.cpp|kitkeys
+kit-switch-splits|    p.writeZoneControls(c);   // v733: another patch's splits|    ;|plugin/Source/PluginZonePanel.cpp|kitkeys
+kit-switch-zones|    if (from != slot) m.zones.store(xtPatchZones(stores.of(slot)));|    ;|plugin/Source/PluginZonePanel.cpp|kitkeys
+kit-switch-all-first|% kXtZones, from == 0 };|% kXtZones, true };|plugin/Source/PluginZonePanel.cpp|kitkeys
+kit-save-panel-first|const bool here = p.panelNumber() < kXtZones;|const bool here = true;|plugin/Source/PluginPatchSave.cpp|kitkeys
+kit-save-shared-lost|: withShared({}, p.currentControls());|: XtPatchIds {};|plugin/Source/PluginPatchSave.cpp|kitkeys
+kit-project-panel|if (zone != p.panelNumber()) return|if (zone != p.panelZone()) return|plugin/Source/PluginProjectSave.cpp|kitkeys
+kit-session-panel|panel < (kit.number != 0 ? kKitZones : kXtZones);|panel < kXtZones;|plugin/Source/PluginZones.cpp|kitkeys
+kit-session-waves|zone >= kKitZones \|\| osc < 0|zone >= kXtZones \|\| osc < 0|plugin/Source/PluginZones.cpp|kitkeys
+kit-arp-panel|const Controls& first = ctl;|const Controls& first = common(0);|plugin/Source/XtSynthArp.cpp|kitkeys
+kitpage-unheard|midi_.heard(msg);|;|plugin/Source/PluginProcess.cpp|layout
+kitpage-any-key|if (byKeyboard_->getToggleState() && key >=|if (key >=|plugin/Source/UiKitPage.cpp|layout
+kitpage-heard-before|    heard_ = processor_.midiIn().lastHeard();\n    wanted_|    wanted_|plugin/Source/UiKitPage.cpp|layout
+kitpage-pick-dropped|if (there \|\| why != kZoneSwitchBusy) wanted_.reset();|wanted_.reset();|plugin/Source/UiKitPage.cpp|layout
+kitpage-after-top|free && key && *key < kKitLastKey|free && key|plugin/Source/UiKitPage.cpp|layout
+kitpage-one-tab|const auto amount = (size_t)amounts_->chosen();|const auto amount = (size_t)0;|plugin/Source/UiKitPage.cpp|layout
+kitpage-cells-stay|    showCards(!kit);|    ;|plugin/Source/UiKitPage.cpp|layout
+kitpage-first-patch|kitPatchNumber(std::max(kit, 1), slot)|kitPatchNumber(std::max(kit, 1), 0 * slot)|plugin/Source/UiKitPage.cpp|layout
+kitpage-by-unkept|        processor_.apvts.state.setProperty(kByKeyboard, byKeyboard_->getToggleState(), nullptr);|        ;|plugin/Source/UiKitPage.cpp|layout
+kitpage-selector-zone|if (PluginKits::playing(p) == 0) {|if (PluginKits::playing(p) >= 0) {|plugin/Source/UiZoneSelector.cpp|layout
+kitpage-key-unmarked|/ kXtZones), true });|/ kXtZones), false });|plugin/Source/UiFooter.cpp|layout
 # The patch box in Rhythm mode, by VSynthEmuEditorTest (v732).
 editor-rhythm-always|rhythm_.setEnabled(rhythm \|\| noKit.isEmpty());|rhythm_.setEnabled(true);|plugin/Source/UiRhythmSwitch.cpp|layout
 editor-rhythm-unsaid|rhythm_.setTooltip(noKit.isEmpty() ? juce::String(kRhythmTip) : noKit);|;|plugin/Source/UiRhythmSwitch.cpp|layout

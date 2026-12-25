@@ -13,7 +13,7 @@ using namespace xtsynth;
 // a quarter, which is 480 ticks with its +0x10 at 20 (0x894714b0).  It is part 0's tempo, a kit's first patch's.  The converters read the tempo
 // back from it (0x894e2d20), which is why 233 BPM plays at 233.4.
 int XtSynth::clockPeriod() const {
-    const int t = std::clamp(common(0).patchTempo, 200, 2500);
+    const int t = std::clamp(ctl.patchTempo, 200, 2500);   // the panel's, on any of its patches (v733: xtSharedOn)
     return 3000 * 20 / (t / 10);
 }
 

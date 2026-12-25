@@ -29,7 +29,7 @@ std::optional<int> copyFiles(const juce::File& from, const juce::File& to, const
 // What plays zone `zone`'s OSC `osc`: the panel's the processor's own, its loops in the frames its view shows
 // (PluginWaveEdits::save's), every other zone's the zone panel's kept wave
 std::optional<PluginPlayedWave> playedAt(VSynthEmuProcessor& p, int zone, int osc) {
-    if (zone != p.panelZone()) return PluginZonePanel::played(p, zone, osc);
+    if (zone != p.panelNumber()) return PluginZonePanel::played(p, zone, osc);
     const auto view = p.waveView(osc);
     return PluginWaveEdits::played(p, osc, view ? view->frames : 0);
 }
@@ -41,7 +41,7 @@ std::optional<PluginPlayedWave> playedAt(VSynthEmuProcessor& p, int zone, int os
 std::optional<ZoneWaveSlots> wavesIn(VSynthEmuProcessor& p, const juce::File& ownWaves, ProjectWaveTaking& t,
                                      std::string* why) {
     ZoneWaveSlots slots;
-    const int panel = p.panelZone();
+    const int panel = p.panelNumber();   // v733: in a kit past the first patch's sixteen, on another patch
     const XtSynth::Controls c = p.currentControls();
     const std::vector<uint8_t> store = p.keptStore();
     for (int zone = 0; zone < kXtZones; ++zone) {

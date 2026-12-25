@@ -45,6 +45,11 @@ XtControls xtZoneOnCommon(XtControls c, const XtControls& common);
 // The settings of the whole tone generator, no patch's: `from`'s onto c (v731)
 void xtSystemOn(XtControls& c, const XtControls& from);
 
+// What a kit's patches share, its first patch's [MAN p. 102] [FW: part 0's alone, {#rhythm-kit}]: the tempo, the
+// arpeggio with its pattern and the Multi Step Modulator, `from`'s onto c (v733).  The panel holds them whichever patch
+// it is on, so the knobs, the transport and the Modulator's page always move the kit's own
+void xtSharedOn(XtControls& c, const XtControls& from);
+
 // The keys zone `zone` (0…15) plays, lo…hi, on the part's table as XtSynth::xtZoneOf picks by it (0x894794f0: each entry
 // the larger of its upper key and the one before, the last 127): lo > hi for a zone no key reaches (v195, the Zones tab)
 struct XtZoneKeys { int lo, hi; };

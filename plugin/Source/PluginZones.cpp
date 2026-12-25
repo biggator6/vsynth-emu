@@ -45,17 +45,47 @@ PluginZoneFiles keptFilesOf(const juce::ValueTree& state) {
         const juce::StringArray part = juce::StringArray::fromTokens(line, "\t", "");
         if (part.size() < 2) continue;
         const int zone = part[0].getIntValue(), osc = part[1].getIntValue();
-        if (zone < 0 || zone >= kXtZones || osc < 0 || osc > 1) continue;
+        if (zone < 0 || zone >= kKitZones || osc < 0 || osc > 1) continue;
         kept[{ zone, osc }] = part.size() > 2 && part[2].isNotEmpty() ? juce::File(part[2]) : juce::File();
     }
     return kept;
+}
+
+// What a load reads one patch's zones by: the patch's slot in a kit (0 for a patch alone) and store, the panel's number,
+// and the files the panel left
+struct SlotLoad {
+    int slot;
+    const std::vector<uint8_t>& store;
+    int panel;
+    const PluginZoneFiles& kept;
+};
+
+// Each zone's waves of the patch, its settings in `part`, for the encodes to come, the panel's left to the processor;
+// what isn't here in `notes`, for a zone the patch's splits reach
+void takeSlot(const SlotLoad& of, XtZoneSet& part, PluginZoneWaves& waves, PluginZoneModel& m,
+              juce::StringArray& notes) {
+    const int zones = xtPatchZones(of.store);
+    for (int z = 0; z < kXtZones; ++z) {
+        const int number = of.slot * kXtZones + z;
+        for (int k = 0; k < 2 && number != of.panel; ++k) {
+            XtSynth::OscControls& o = k ? part.ctl[z].osc2 : static_cast<XtSynth::OscControls&>(part.ctl[z]);
+            PluginZoneWave& r = m.wave[(size_t)number][(size_t)k];
+            ZoneWaveOf wave { number, k, part.number[z][k], std::nullopt };
+            if (const auto left = of.kept.find({ number, k }); left != of.kept.end()) {
+                r.kept = true;
+                r.file = left->second;
+                wave.kept = left->second;
+            }
+            if (const auto file = waves.take(wave, o, z < zones ? &notes : nullptr)) r.file = *file;
+        }
+    }
 }
 
 } // namespace
 
 void keepZoneWaves(juce::ValueTree& state, const PluginZoneModel& m) {
     juce::StringArray lines;
-    for (int z = 0; z < kXtZones; ++z)
+    for (int z = 0; z < kKitZones; ++z)
         for (int k = 0; k < 2; ++k) {
             const PluginZoneWave& w = m.wave[(size_t)z][(size_t)k];
             if (!w.kept || z == m.panel.load()) continue;
@@ -64,11 +94,11 @@ void keepZoneWaves(juce::ValueTree& state, const PluginZoneModel& m) {
     state.setProperty("zoneWaves", lines.joinIntoString("\n"), nullptr);
 }
 
-juce::StringArray zonePlaysOf(const XtSynth::Zones& set, const std::vector<uint8_t>& store,
+juce::StringArray zonePlaysOf(const XtZoneSet& set, int panel, const std::vector<uint8_t>& store,
                               const PluginZonesHere& here) {
     juce::StringArray plays;
     for (int z = 0; z < kXtZones; ++z)
-        plays.add(z == set.panel ? juce::String() : playsOf(set.ctl[z], store, z, here[(size_t)z]));
+        plays.add(z == panel ? juce::String() : playsOf(set.ctl[z], store, z, here[(size_t)z]));
     return plays;
 }
 
@@ -103,10 +133,11 @@ void PluginZonePanel::restoreZones(VSynthEmuProcessor& p, juce::StringArray& not
         p.set(kZoneIds[(size_t)z], (float)(store.empty() ? kUpperDefault : xtPatchValue(store, 0x124 + z)));
     if (!store.empty()) {
         const int panel = p.apvts.state.getProperty("panelZone", 0);
-        const bool zone = panel >= 0 && panel < kXtZones;
+        const PluginKit kit = kitFromState(p.apvts.state);
+        const bool zone = panel >= 0 && panel < (kit.number != 0 ? kKitZones : kXtZones);
         if (!zone) notes.add("the session's panel zone " + juce::String(panel) + ", not a zone: zone 1");
         loadZones(p, store, juce::File(p.apvts.state.getProperty("patchWaves").toString()), zone ? panel : 0, notes,
-                  kitFromState(p.apvts.state), keptFilesOf(p.apvts.state));
+                  kit, keptFilesOf(p.apvts.state));
         return;
     }
     PluginZoneModel& m = p.zones_;
@@ -154,48 +185,48 @@ void PluginZonePanel::post(VSynthEmuProcessor& p, std::shared_ptr<XtSynth::Zones
 // patch (v195): one past the patch's own splits plays when a split moves to it, as on the XT, so the store is kept for a
 // patch of one zone too; what isn't here is noted only for a zone the patch's splits reach.  A zone the panel left
 // (`kept`, a session's) plays its kept file on the store's settings, which hold what the panel gave it.  v732: a Rhythm
-// Kit's other four patches go with them, their waves encoded in the same job (PluginZoneWaves.h).
+// Kit's other four patches go with them, their waves encoded in the same job (PluginZoneWaves.h); v733: a session's
+// panel on any of the five.
 void PluginZonePanel::loadZones(VSynthEmuProcessor& p, const std::vector<uint8_t>& store, const juce::File& waveFolder,
                                 int panel, juce::StringArray& notes, const PluginKit& kit,
                                 const PluginZoneFiles& kept) {
     PluginZoneModel& m = p.zones_;
     const int gen = ++m.gen;
-    const int zones = xtPatchZones(store);
+    const int slot = panel / kXtZones, slots = kit.number != 0 ? kXtKitSlots : 1;
+    const auto storeOf = [&](int s) -> const std::vector<uint8_t>& {
+        return s > 0 ? kit.stores[(size_t)s - 1] : store;
+    };
+    const int zones = xtPatchZones(storeOf(slot));
     m.zones.store(zones);
     m.panel.store(panel);
     p.apvts.state.setProperty("patchStore", juce::Base64::toBase64(store.data(), store.size()), nullptr);
     p.apvts.state.setProperty("patchWaves", waveFolder.getFullPathName(), nullptr);
     p.apvts.state.setProperty("panelZone", panel, nullptr);
-    if (zones > 1) notes.add(juce::String(zones) + " zones, zone " + juce::String(panel + 1) + " on the panel");
+    if (zones > 1)
+        notes.add(juce::String(zones) + " zones, zone " + juce::String(panel % kXtZones + 1) + " on the panel");
     kitToState(p.apvts.state, kit);
     const XtSynth::Controls base = p.xtControls();
     auto set = std::make_shared<XtSynth::Zones>();
-    xtPatchZoneSet(store, base, *set);
-    if (panel != 0) set->ctl[0] = xtPatchControls(store, 0, base);   // which xtPatchZoneSet leaves out
-    for (int k = 0; k < 2 && panel != 0; ++k) set->number[0][k] = xtPatchWaveNumber(store, 0, k);
+    const auto parts = slots > 1 ? std::make_shared<XtKitParts>() : nullptr;
+    const auto partOf = [&](int s) -> XtZoneSet& { return s > 0 ? parts->part[s - 1] : *set; };
     set->panel = panel;
     for (auto& zone : m.wave)
         for (PluginZoneWave& w : zone) w = PluginZoneWave {};
     PluginZoneWaves waves(waveFolder);
+    for (int s = 0; s < slots; ++s) {
+        XtZoneSet& part = partOf(s);
+        const std::vector<uint8_t>& its = storeOf(s);
+        xtPatchZoneSet(its, base, part);
+        part.ctl[0] = xtPatchControls(its, 0, base);   // zone 1, which xtPatchZoneSet leaves out
+        for (int k = 0; k < 2; ++k) part.number[0][k] = xtPatchWaveNumber(its, 0, k);
+        takeSlot({ s, its, panel, kept }, part, waves, m, notes);
+    }
+    set->kit = parts;   // v732
     PluginZonesHere here {};
     for (int z = 0; z < kXtZones; ++z)
-        for (int k = 0; k < 2 && z != panel; ++k) {
-            XtSynth::OscControls& o = k ? set->ctl[z].osc2 : static_cast<XtSynth::OscControls&>(set->ctl[z]);
-            PluginZoneWave& r = m.wave[(size_t)z][(size_t)k];
-            ZoneWaveOf of { z, k, xtPatchWaveNumber(store, z, k), std::nullopt };
-            if (const auto left = kept.find({ z, k }); left != kept.end()) {
-                r.kept = true;
-                r.file = left->second;
-                of.kept = left->second;
-            }
-            const auto file = waves.take(of, o, z < zones ? &notes : nullptr);
-            if (!file) continue;
-            r.file = *file;
-            here[(size_t)z][(size_t)k] = true;
-        }
-    set->kit = kitPartsOf(kit, base, waves, notes);   // v732
+        for (int k = 0; k < 2; ++k) here[(size_t)z][(size_t)k] = waves.taken(slot * kXtZones + z, k);
     keepZoneWaves(p.apvts.state, m);
-    setPlays(p, zonePlaysOf(*set, store, here));
+    setPlays(p, zonePlaysOf(partOf(slot), panel % kXtZones, storeOf(slot), here));
     post(p, set);
     p.xtActive_.store(true);
     m.ready.store(waves.empty());

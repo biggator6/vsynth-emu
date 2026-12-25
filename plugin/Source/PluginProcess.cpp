@@ -148,6 +148,7 @@ void VSynthEmuProcessor::playFile(juce::AudioBuffer<float>& buffer, const juce::
 // messages are controllers too.  A host's controller has made its edits of the patch already (PluginMidiIn::ahead)
 void VSynthEmuProcessor::toSynth(const juce::MidiMessage& msg) {
     sampling_.heard(msg);   // v722: a take's trigger
+    midi_.heard(msg);       // v733: a kit's key picked by playing it
     if (msg.isNoteOn()) synth_.noteOn(msg.getNoteNumber(), msg.getFloatVelocity());
     else if (msg.isNoteOff()) synth_.noteOff(msg.getNoteNumber(), msg.getFloatVelocity());
     else if (msg.isPitchWheel()) synth_.pitchBend(msg.getPitchWheelValue());

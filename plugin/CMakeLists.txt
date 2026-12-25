@@ -72,6 +72,7 @@ target_sources(VSynthEmu PRIVATE
     Source/PluginZonePanel.cpp      # v683: the switch between zones
     Source/PluginZoneWaves.cpp      # v732: the waves a patch's zones play, a kit's among them
     Source/PluginKit.cpp            # v732: a Rhythm Kit loaded
+    Source/PluginKitKeys.cpp        # v733: its 61 keys, the panel on one
     Source/PluginPatchApply.cpp     # v683: applyPatch, moved out of PluginProcessor.cpp
     Source/PluginPatchFiles.cpp
     Source/PluginPresetWaves.cpp
@@ -142,6 +143,7 @@ target_sources(VSynthEmu PRIVATE
     Source/UiPlayPage.cpp
     Source/UiZoneStrip.cpp
     Source/UiZonesPage.cpp
+    Source/UiKitPage.cpp            # v733: the ZONES page in Rhythm mode
     Source/UiLibraryPage.cpp        # v611: the LIBRARY page, its panes and columns
     Source/UiLibraryPane.cpp
     Source/UiLibraryColumn.cpp

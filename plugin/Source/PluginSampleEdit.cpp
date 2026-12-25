@@ -46,7 +46,7 @@ bool PluginSampleEdit::begin(int osc, const Edit& edit) {
     if (job->onto) {
         job->bwdMode = backwardMode(*job->onto);
         job->step.before = stateOf(*job->onto, job->onto == osc ? edit.at : Points {});
-        job->step.zone = processor_.panelZone();
+        job->step.zone = processor_.panelNumber();
     }
     busy_ = true;
     const auto work = [this, job](const std::atomic<bool>&) { return finish(*job); };
@@ -78,7 +78,7 @@ bool PluginSampleEdit::stands(int osc, const Step& step) const {
     waveEventsDrop(was);
     waveEventsDrop(now);
     return now == was && PluginWaveEdits::fileOf(processor_, osc) == step.before.file
-           && processor_.panelZone() == step.zone;
+           && processor_.panelNumber() == step.zone;
 }
 
 // An edit that went: the clipboard as it left it, and its file on its OSC; where that OSC's wave has changed since it
@@ -132,14 +132,14 @@ void PluginSampleEdit::put(int osc, const State& s) {
 
 void PluginSampleEdit::aboutToEdit(int osc, const Points& at) {
     const State before = stateOf(osc, at);
-    steps_[static_cast<size_t>(osc)].push_back({ before, before.file, processor_.panelZone() });
+    steps_[static_cast<size_t>(osc)].push_back({ before, before.file, processor_.panelNumber() });
 }
 
 bool PluginSampleEdit::canUndo(int osc) const {
     const auto& steps = steps_[static_cast<size_t>(osc)];
     if (steps.empty() || busy_.load() || !processor_.hasFileLoaded(osc)) return false;
     return steps.back().after == PluginWaveEdits::fileOf(processor_, osc)
-           && steps.back().zone == processor_.panelZone();
+           && steps.back().zone == processor_.panelNumber();
 }
 
 bool PluginSampleEdit::undo(int osc) {

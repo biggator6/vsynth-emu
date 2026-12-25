@@ -1025,7 +1025,7 @@ tone, msm: 200 cases, 338 notes, 218645 blocks, 6038 of the MSM's tone updates, 
 tone, msm: 0 different
 == xt_kit
 kit: 300 cases, 262 of them kits, 2270 notes (by octave 595 301 294 356 289, 435 outside), 186 taken by a sounding tone, 131 edits, 157 panel moves
-kit: 256283 blocks, 6913 tone updates, 138678272 checks
+kit: 256283 blocks, 6912 tone updates, 138678272 checks
 kit: 0 different
 == xt_fx
 MFX 0 Thru: 8192 samples, 0 different

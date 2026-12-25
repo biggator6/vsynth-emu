@@ -36,33 +36,69 @@ void readInto(PluginZoneWave& r) {
     r.isOwn = true;
 }
 
-PluginZonesHere hereOf(const XtSynth::Zones& set) {
+PluginZonesHere hereOf(const XtZoneSet& set) {
     PluginZonesHere here {};
     for (int z = 0; z < kXtZones; ++z)
         for (int k = 0; k < 2; ++k) here[(size_t)z][(size_t)k] = set.wave[z][k] != nullptr;
     return here;
 }
 
+// The stores of what plays (v733): the patch's, a kit's first, and the four behind it, by slot
+struct PanelStores {
+    std::vector<uint8_t> first;
+    PluginKit kit;
+    std::vector<uint8_t>& of(int slot) { return slot > 0 ? kit.stores[(size_t)slot - 1] : first; }
+    // The one of `slot`, as a session keeps it
+    void keep(juce::ValueTree& state, int slot) const {
+        if (slot > 0) kitToState(state, kit);
+        else state.setProperty("patchStore", juce::Base64::toBase64(first.data(), first.size()), nullptr);
+    }
+};
+
+// The set as a switch changes it, a kit's parts copied to be changed as well (v733)
+struct PanelSet {
+    std::shared_ptr<XtSynth::Zones> set;
+    std::shared_ptr<XtKitParts> parts;
+    explicit PanelSet(const XtSynth::Zones& was)
+        : set(std::make_shared<XtSynth::Zones>(was)), parts(was.kit ? std::make_shared<XtKitParts>(*was.kit) : nullptr) {
+        set->kit = parts;
+    }
+    XtZoneSet& of(int slot) { return slot > 0 ? parts->part[slot - 1] : *set; }
+};
+
+// What the parameters hold of the patch the panel goes to besides its zone's own: the patch-wide values as they are in
+// the same patch, another patch's own with what the kit shares and the system's staying (v733)
+XtSynth::Controls commonThere(const XtZoneSet& there, const XtSynth::Controls& left, bool samePatch) {
+    if (samePatch) return left;
+    XtSynth::Controls c = there.ctl[0];
+    xtSystemOn(c, left);
+    xtSharedOn(c, left);
+    return c;
+}
+
 } // namespace
+
+std::shared_ptr<const XtSynth::Zones> PluginZonePanel::sent(VSynthEmuProcessor& p) {
+    const std::scoped_lock lock(p.zones_.lock);
+    return p.zones_.posted;
+}
 
 // The set sent last; with no patch, the default patch's zones as loadZones makes them
 XtSynth::Zones PluginZonePanel::postedOr(VSynthEmuProcessor& p, const std::vector<uint8_t>& store) {
-    {
-        const std::lock_guard<std::mutex> g(p.zones_.lock);
-        if (p.zones_.posted) return *p.zones_.posted;
-    }
+    if (const auto last = sent(p)) return *last;
     XtSynth::Zones set;
     xtPatchZoneSet(store, p.xtControls(), set);
     set.panel = p.zones_.panel.load();
     return set;
 }
 
-// Zone `zone` as the panel leaves it: the parameters' values, the OSCs' encoded waves (as the synth plays them) and
-// what the store can't hold of them
-void PluginZonePanel::leave(VSynthEmuProcessor& p, XtSynth::Zones& set, int zone, const std::vector<uint8_t>& store) {
+// Zone `number`, of its patch's `set`, as the panel leaves it: the parameters' values, the OSCs' encoded waves (as the
+// synth plays them) and what the store can't hold of them
+void PluginZonePanel::leave(VSynthEmuProcessor& p, XtZoneSet& set, int number, const std::vector<uint8_t>& store) {
+    const int zone = number % kXtZones;
     set.ctl[zone] = p.xtControls();
     for (int k = 0; k < 2; ++k) {
-        PluginZoneWave& r = p.zones_.wave[(size_t)zone][(size_t)k];
+        PluginZoneWave& r = p.zones_.wave[(size_t)number][(size_t)k];
         r.encodeType = juce::roundToInt(paramValue(p, Params::oscId(k, Params::kEncodeType)));
         r.encodeDepth = juce::roundToInt(paramValue(p, Params::oscId(k, Params::kEncodeDepth)));
         r.file = oscWaveFile(p, k);
@@ -81,17 +117,19 @@ void PluginZonePanel::leave(VSynthEmuProcessor& p, XtSynth::Zones& set, int zone
     }
 }
 
-// Zone `zone` onto the panel: its own blocks on the common `left` gave, to the parameters (only those that differ move);
-// its Encode Type and Depth, with no encode; its waves, encoded as the set has them, onto the OSCs
-void PluginZonePanel::arrive(VSynthEmuProcessor& p, const XtSynth::Zones& set, int zone,
-                             const XtSynth::Controls& left) {
-    const XtSynth::Controls c = xtZoneOnCommon(set.ctl[zone], left);
+// Zone `number`, of its patch's `set`, onto the panel: its own blocks on `common`, to the parameters (only those that
+// differ move); its Encode Type and Depth, with no encode; its waves, encoded as the set has them, onto the OSCs
+void PluginZonePanel::arrive(VSynthEmuProcessor& p, const XtZoneSet& set, int number,
+                             const XtSynth::Controls& common) {
+    const int zone = number % kXtZones;
+    const XtSynth::Controls c = xtZoneOnCommon(set.ctl[zone], common);
     p.writeOscControls(c);
     p.writeCosmControls(c);
     p.writeToneControls(c);
     p.writeOsc2Controls(c);
+    p.writeZoneControls(c);   // v733: another patch's splits
     for (int k = 0; k < 2; ++k) {
-        PluginZoneWave& r = p.zones_.wave[(size_t)zone][(size_t)k];
+        PluginZoneWave& r = p.zones_.wave[(size_t)number][(size_t)k];
         if (r.buffer.getNumSamples() == 0) readInto(r);
         setParamValue(p, Params::oscId(k, Params::kEncodeType), (float)r.encodeType);
         setParamValue(p, Params::oscId(k, Params::kEncodeDepth), (float)r.encodeDepth);
@@ -135,11 +173,13 @@ std::optional<PluginPlayedWave> PluginZonePanel::played(VSynthEmuProcessor& p, i
     if (keptWave(p, zone, osc) == juce::File()) return std::nullopt;
     PluginPlayedWave w;
     {
-        const std::scoped_lock lock(p.zones_.lock);
-        const auto& set = p.zones_.posted;
-        if (!set || !set->wave[zone][osc]) return std::nullopt;
-        w.encoded = set->wave[zone][osc];
-        const XtSynth::OscControls& o = osc ? set->ctl[zone].osc2 : set->ctl[zone];
+        const auto last = sent(p);
+        if (!last) return std::nullopt;
+        const XtZoneSet& set = last->set(zone / kXtZones);
+        const int own = zone % kXtZones;
+        if (!set.wave[own][osc]) return std::nullopt;
+        w.encoded = set.wave[own][osc];
+        const XtSynth::OscControls& o = osc ? set.ctl[own].osc2 : set.ctl[own];
         w.loopStart = o.loopStart;
         w.loopEnd = o.loopEnd;
         w.originalKey = o.rootKey;   // v730
@@ -164,33 +204,44 @@ bool PluginZonePanel::busy(const VSynthEmuProcessor& p) {
 bool PluginZonePanel::select(VSynthEmuProcessor& p, int zone, juce::String* why) {
     PluginZoneModel& m = p.zones_;
     const int was = m.panel.load();
-    if (zone < 0 || zone >= kXtZones) return refused(why, "no zone " + juce::String(zone + 1));
+    const int zones = PluginKits::playing(p) != 0 ? kKitZones : kXtZones;
+    if (zone < 0 || zone >= zones) return refused(why, "no zone " + juce::String(zone + 1));
     if (zone == was) return true;
     if (!xtSynthRomReady()) return refused(why, "a zone needs the firmware image");
     p.handleUpdateNowIfNeeded();   // an Encode Type or Depth change still waiting for the message loop, acted on first
     if (busy(p)) return refused(why, kZoneSwitchBusy);
-    std::vector<uint8_t> store = p.keptStore();
+    PanelStores stores { p.keptStore(), kitFromState(p.apvts.state) };
     const uint8_t none = 0;   // with no patch loaded, the firmware's default patch, as a save makes it
-    if (store.empty() && !xtFwPatchStore(&none, 0, store)) return refused(why, "the firmware's default patch failed");
+    if (stores.first.empty() && !xtFwPatchStore(&none, 0, stores.first))
+        return refused(why, "the firmware's default patch failed");
     p.midi_.edits.flush();   // a MIDI edit lands on the zone it was made on
-    auto set = std::make_shared<XtSynth::Zones>(postedOr(p, store));
+    PanelSet to(postedOr(p, stores.first));
+    const auto& set = to.set;
+    const int from = was / kXtZones, slot = zone / kXtZones;
+    if (std::max(from, slot) > 0 && !to.parts) return refused(why, "the kit's patches aren't in the synth");
+    const PanelPlace place { was % kXtZones, (from == slot ? zone : was) % kXtZones, from == 0 };
     std::string err;
-    if (!panelIntoStore(p, store, was, zone, &err)) return refused(why, juce::String(err));
-    leave(p, *set, was, store);
-    p.apvts.state.setProperty("patchStore", juce::Base64::toBase64(store.data(), store.size()), nullptr);
+    if (!panelIntoStore(p, stores.of(from), place, &err)) return refused(why, juce::String(err));
+    leave(p, to.of(from), was, stores.of(from));
+    const XtSynth::Controls left = to.of(from).ctl[place.zone];
+    XtSynth::Controls& common = to.of(from).ctl[0];   // where the synth reads a patch's the panel isn't on (v733)
+    if (from != slot) common = xtZoneOnCommon(common, left);
+    stores.keep(p.apvts.state, from);
     const uint32_t gen = ++m.moves;   // before the parameters move: processBlock holds them from here
     m.switching.store(true);
-    arrive(p, *set, zone, set->ctl[was]);
+    XtZoneSet& there = to.of(slot);
+    arrive(p, there, zone, commonThere(there, left, from == slot));
     m.switching.store(false);
     p.midi_.edits.flush();
-    set->ctl[zone] = p.xtControls();
+    there.ctl[zone % kXtZones] = p.xtControls();
     set->panel = zone;
     set->move = true;
     set->gen = gen;
     m.panel.store(zone);
+    if (from != slot) m.zones.store(xtPatchZones(stores.of(slot)));
     p.apvts.state.setProperty("panelZone", zone, nullptr);
     keepZoneWaves(p.apvts.state, m);
-    setPlays(p, zonePlaysOf(*set, store, hereOf(*set)));
+    setPlays(p, zonePlaysOf(there, zone % kXtZones, stores.of(slot), hereOf(there)));
     post(p, set);
     return true;
 }

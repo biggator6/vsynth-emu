@@ -85,7 +85,7 @@ void XtSynth::clockIn() {
 // The patch's settings and pattern as 0x8930c190 and 0x8930ca30 give them, when they have changed.  A Switch going off stops
 // it (setSettings) and its tracker lets go; going on, the part's held keys keep their own note-offs.
 void XtSynth::arpSync() {
-    const Controls& first = common(0);   // a kit's first patch's (v731)
+    const Controls& first = ctl;   // a kit's first patch's (v731), the panel's on any of its patches (v733: xtSharedOn)
     if (!(first.arpPattern == patternGiven)) {
         arp.setPattern(first.arpPattern);
         patternGiven = first.arpPattern;

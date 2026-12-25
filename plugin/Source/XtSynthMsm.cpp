@@ -47,7 +47,7 @@ bool XtSynth::msmHook() {
 // The section's settings, part 0's: a patch (msmPatch) stops it and reads them (0x894d9950); an edit reads them without
 // stopping it (0x894d9b20), unless the Master Switch went off
 void XtSynth::msmSync() {
-    const XtMsmSettings& settings = common(0).msm;
+    const XtMsmSettings& settings = ctl.msm;   // the panel's, on any of a kit's patches (v733: xtSharedOn)
     if (msmPatchDue.exchange(false, std::memory_order_relaxed)) {
         msm.load(settings, 0);
         msmGiven = settings;

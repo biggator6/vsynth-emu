@@ -109,11 +109,21 @@ XtPatchIds nameIds(const juce::String& name) {
     return ids;
 }
 
-// The panel's values as a store holds them, its zone `zone`'s own and the common's (the tone, the MSM, the arpeggio)
-XtPatchIds panelIds(const VSynthEmuProcessor& p, const std::vector<uint8_t>& store, int zone) {
+// What a kit's patches share (xtSharedOn), beside `ids`: the tempo, the MSM and the arpeggio
+constexpr int kTempo = 0x11d;   // [FW] Patch Tempo
+XtPatchIds withShared(XtPatchIds ids, const XtSynth::Controls& c) {
+    ids[kTempo] = c.patchTempo;
+    return xtArpPatchIds(xtWithMsmIds(std::move(ids), c.msm), c.arp, c.arpPattern);
+}
+
+// The panel's values as a store holds them, its zone's own and the common's (the tone, and in a kit's first patch or a
+// patch alone what a kit's patches share)
+XtPatchIds panelIds(const VSynthEmuProcessor& p, const std::vector<uint8_t>& store, int zone, bool first) {
     const XtSynth::Controls c = p.currentControls();
-    return keepingLoops(
-        keepingThrough(xtArpPatchIds(xtWithMsmIds(xtPatchIds(c), c.msm), c.arp, c.arpPattern), c, store, zone), p);
+    XtPatchIds ids = xtPatchIds(c);
+    if (first) ids = withShared(std::move(ids), c);
+    else ids.erase(kTempo);
+    return keepingLoops(keepingThrough(std::move(ids), c, store, zone), p);
 }
 
 // `tone` (the panel's at zone `zone`) and `first`'s into the store's first bank, then `tone` and what `typed` gives
@@ -137,9 +147,9 @@ XtPatchIds waveIds(const PatchWaveSlots& slots) {
 }
 } // namespace
 
-bool panelIntoStore(const VSynthEmuProcessor& p, std::vector<uint8_t>& store, int zone, int current,
-                    std::string* why) {
-    return panelInto(store, panelIds(p, store, zone), zone, currentZoneIds(current), [] { return XtPatchIds {}; }, why);
+bool panelIntoStore(const VSynthEmuProcessor& p, std::vector<uint8_t>& store, const PanelPlace& at, std::string* why) {
+    const XtPatchIds tone = panelIds(p, store, at.zone, at.first);
+    return panelInto(store, tone, at.zone, currentZoneIds(at.current), [] { return XtPatchIds {}; }, why);
 }
 
 juce::File oscWaveFile(const VSynthEmuProcessor& p, int osc) {
@@ -157,8 +167,12 @@ bool patchFileOf(const VSynthEmuProcessor& p, const juce::String& name, const Zo
     std::vector<uint8_t> store = p.keptStore();
     const uint8_t none = 0;   // with no patch loaded, the firmware's default patch under no file's bytes
     if (store.empty() && !xtFwPatchStore(&none, 0, store)) return fail(why, "the firmware's default patch failed");
-    const int zone = p.panelZone();   // v683: the panel's own IDs at its zone, and the patch opens on it
-    const XtPatchIds tone = merged(waveIds(slots[(size_t)zone]), panelIds(p, store, zone));   // its slots first
+    // v683: the panel's own IDs at its zone, and the patch opens on it; v733: with the panel on another patch of a kit,
+    // this one is its store and what the kit shares
+    const bool here = p.panelNumber() < kXtZones;
+    const int zone = here ? p.panelZone() : currentZoneOf(store);
+    const XtPatchIds panel = here ? panelIds(p, store, zone, true) : withShared({}, p.currentControls());
+    const XtPatchIds tone = merged(waveIds(slots[(size_t)zone]), panel);   // its slots first
     // The first bank first, the types among it; then the typed values, by the types the store now holds
     const XtPatchIds first = merged(merged(nameIds(name), effectIds(p, store, false)), currentZoneIds(zone));
     bool set = panelInto(store, tone, zone, first, [&] { return effectIds(p, store, true); }, why);

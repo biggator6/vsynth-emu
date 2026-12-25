@@ -4,3 +4,5 @@
 // A Rhythm Kit through the processor (KitPluginTest.cpp, v732), run by VSynthEmuArpPluginTest last, or alone as its mode
 // `kit`: 0 if every check holds, its summary the last line
 int kitPluginTest(const juce::File& rom, const juce::File& work);
+// Its keys edited (KitKeysTest.cpp, v733), run after it, or alone as the mode `kitkeys`
+int kitKeysTest(const juce::File& rom, const juce::File& work);

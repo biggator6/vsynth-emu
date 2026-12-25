@@ -42,7 +42,7 @@ void XtSynth::mixBlock(float* lr) {
     input.push(test, 32);
 #endif
     const int32_t* in = input.block();               // the block's input, for the EXT IN OSCs: taken every block, as it comes
-    fxTempo.store(common(0).patchTempo, std::memory_order_relaxed);
+    fxTempo.store(ctl.patchTempo, std::memory_order_relaxed);
     fxSix.store(clockExt ? clockSix : 0, std::memory_order_relaxed);
     // The tempo clock, here on the blocks; ahead of the tone update, as one choice of the two
     // tasks' order on the XT.  From outside: the timer's ms in this block first, then its clocks

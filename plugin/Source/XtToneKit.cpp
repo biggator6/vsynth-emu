@@ -62,11 +62,12 @@ struct KitCase : KitDraw {
         k.bend(kBendCentre);
         return k.tables(slots) && k.m.settings(true) && k.run();
     }
-    // A knob of the panel's: its part's notes are updated, and no other part's
+    // A knob of the panel's: its part's notes are updated, and no other part's; the Modulator's, the first part's
     bool edit() {
         const bool msm = drawEdit();
-        ids(slotOfPanel());
-        const bool ok = k.tables(slots) && (!msm || (k.m.settings(false) && k.run())) && k.updatePart(slotOfPanel());
+        const int part = msm ? 0 : slotOfPanel();
+        ids(part);
+        const bool ok = k.tables(slots) && (!msm || (k.m.settings(false) && k.run())) && k.updatePart(part);
         syn->setControls(knobs());
         return ok;
     }

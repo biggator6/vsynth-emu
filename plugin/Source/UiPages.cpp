@@ -2,13 +2,13 @@
 #include "UiPages.h"
 #include "FxPanel.h"
 #include "UiBlocks.h"
+#include "UiKitPage.h"
 #include "UiLibraryPage.h"
 #include "UiLook.h"
 #include "UiModPage.h"
 #include "UiPlayPage.h"
 #include "UiSamplingPage.h"
 #include "UiWavePage.h"
-#include "UiZonesPage.h"
 
 namespace Pages {
 
@@ -64,7 +64,7 @@ std::unique_ptr<juce::Component> effects(VSynthEmuProcessor& p) {
 
 // Each page's maker, in Blocks::kPages' order: SYNTH, MODULATION, FX, PLAY, ZONES, WAVE, SAMPLING, LIBRARY
 constexpr std::array<Maker, Blocks::kPages.size()> kMakers { noPage, made<ModulationPage>, effects, made<PlayPage>,
-                                                             made<ZonesPage>, made<WavePage>, made<SamplingPage>,
+                                                             made<KitZonesPage>, made<WavePage>, made<SamplingPage>,
                                                              made<LibraryPage> };
 
 }

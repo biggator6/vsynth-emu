@@ -114,7 +114,7 @@ Done when a resample from step 1 is cut, normalized, encoded and saved, and rom.
    Check: `xt_tone`'s cases on kits, 0 different; every existing case and A/B render unchanged.
 3. **Loading, the switch and the session.** Done, v732 (HARDWARE_FIRMWARE.md {#rhythm-kit-load}). PATCH or RHYTHM and the kit's number; the five patches from the project, their
    waves encoded on the pool.
-4. **The kit's page**: 61 keys, the selected key's sound edited on the pages as they are, the Setup graph, pick by MIDI.
+4. **The kit's page**. Done, v733 (HARDWARE_FIRMWARE.md {#kit-panel}, UI_DESIGN.md {#kit-page}): 61 keys, the selected key's sound edited on the pages as they are, the Setup graph, pick by MIDI.
 5. **The kit's tools**: name, copy, initialize, delete, and write as five patches in the project by rom.2's writers.
 
 Done when a kit of the user's project plays over C2–C7, is edited, saved, and loaded by rom.2.
@@ -272,6 +272,15 @@ The next two were taken while v730 was built, not asked:
 Taken while v732 was built, not asked:
 - **d-60, PATCH / RHYTHM loads from the files.** Unsaved edits are lost on the switch, as on the XT and as ◀ ▶ do. Not
   taken: asking first, or keeping both sides' edits.
+
+Taken while v733 was built, not asked:
+- **d-61, the ZONES page is the kit's page.** In Rhythm mode the 61 keys take the zones' place. Not taken: a tenth page.
+- **d-62, the arpeggio, tempo, Step Modulator and effects are the kit's, from any key.** They are its first patch's, as on
+  the XT, so they stay on the panel as the key changes. Not taken: greying them away from the first octave.
+- **d-63, Save… writes the kit's first patch alone**, until item 5 writes all five. Edits of the other four are in the
+  session. Not taken: greying Save….
+- **d-64, Select Note by KBD** works while the kit's page shows, and is on at first. Not taken: selecting from every page, which
+  would move the panel while a part is played.
 
 ## Risks {#feat-risks}
 

@@ -123,19 +123,26 @@ void xtSystemOn(XtControls& c, const XtControls& from) {
     c.parallel = from.parallel;
 }
 
+void xtSharedOn(XtControls& c, const XtControls& from) {
+    c.patchTempo = from.patchTempo;
+    c.arp = from.arp;
+    c.arpPattern = from.arpPattern;
+    c.msm = from.msm;
+}
+
 // A zone's own blocks (IDs 0x293…0x3e6 and the COSMs': the tone block, the envelopes, the LFOs), the rest `common`'s: the
 // patch's common (tuning, tempo, key assign, portamento, bend, the Matrix, the arpeggio and its pattern, the Multi Step
 // Modulator, the upper keys) and the system's, which aren't a zone's.  Moved from zoneControls (v682), the arpeggio, its
 // pattern, the MSM and the upper keys added, which XtSynth reads from ctl alone, so no note's sound moves by them.
 XtControls xtZoneOnCommon(XtControls c, const XtControls& common) {
     xtSystemOn(c, common);
+    xtSharedOn(c, common);
     c.patchCoarse = common.patchCoarse;
     c.patchFine = common.patchFine;
     c.scaleTune = common.scaleTune;
     std::copy(std::begin(common.scale), std::end(common.scale), c.scale);
     c.bendUp = common.bendUp;
     c.bendDown = common.bendDown;
-    c.patchTempo = common.patchTempo;
     c.portamento = common.portamento;
     c.portaMode = common.portaMode;
     c.portaType = common.portaType;
@@ -145,9 +152,6 @@ XtControls xtZoneOnCommon(XtControls c, const XtControls& common) {
     c.legato = common.legato;
     c.octave = common.octave;
     std::copy(std::begin(common.matrix), std::end(common.matrix), c.matrix);
-    c.arp = common.arp;
-    c.arpPattern = common.arpPattern;
-    c.msm = common.msm;
     std::copy(std::begin(common.zoneUpper), std::end(common.zoneUpper), c.zoneUpper);
     return c;
 }
@@ -173,9 +177,18 @@ void XtSynth::zonesFollow() {
 // New knob values reach a playing voice at the next update (mixBlock),
 // through the voice update's smoothing, as on the XT.  Any change is an update of every note of the part (0x894d7760), whatever its zone,
 // and each reads its own zone's settings again: a voice on another zone sees only what of zone 1's it reads, the patch's common.
-// A kit's other parts are updated only by what is theirs too, the system's (v731)
+// A kit's other parts are updated only by what is theirs too, the system's (v731); what its patches share is the first
+// patch's, so an edit of it updates that part's notes and not the panel's (v733)
 void XtSynth::setControls(const Controls& c) {
     const bool anyChanged = !(c == ctl);
+    const int panelSlot = panelZone / kZones;
+    bool sharedChanged = false, ownChanged = anyChanged;
+    if (anyChanged && panelSlot > 0) {
+        Controls was = ctl;
+        xtSharedOn(was, c);
+        sharedChanged = !(was == ctl);
+        ownChanged = !(was == c);
+    }
     // what each sounding zone had: a voice's update compares its own zone's settings
     bool sounding[kAllZones] = {};
     if (anyChanged)
@@ -193,7 +206,10 @@ void XtSynth::setControls(const Controls& c) {
     xtModBlock(ctl.mod, modBlk[panelZone]);
     // the Multi Step Modulator's section (XtSynthMsm.cpp), then the knobs' update of every voice
     msmSync();
+    const auto updated = [&](const Voice& v) {
+        if (slotOf(v) == panelSlot) return ownChanged;
+        return (sharedChanged && slotOf(v) == 0) || !(zc(v) == zoneWas[v.zone]);
+    };
     for (Voice& v : voice)
-        if (v.active && (slotOf(v) == panelZone / kZones || !(zc(v) == zoneWas[v.zone])))
-            liveUpdate(v, zc(v), zoneWas[v.zone], anyChanged);
+        if (v.active && updated(v)) liveUpdate(v, zc(v), zoneWas[v.zone], anyChanged);
 }

@@ -110,6 +110,11 @@ ZonesPage::~ZonesPage() {
     selected_.removeListener(this);
 }
 
+void ZonesPage::showCards(bool shown) {
+    keysCard_->setVisible(shown);
+    zonesCard_->setVisible(shown);
+}
+
 // The splits from their parameters onto the map and the cells, with what each zone plays (none while the page is being
 // made: the watch's first call comes before them)
 void ZonesPage::refresh() {

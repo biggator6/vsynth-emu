@@ -127,8 +127,8 @@ struct KitDraw {
     // A knob of the panel's zone or of its patch's common, another value than it had; true for the Modulator's
     bool drawEdit() {
         Ctl& common = commonOfPanel();
-        if (slotOfPanel() == 0 && r.one(3)) {
-            int& dest = common.msm.track[r.range(0, XtMsmSettings::kTracks - 1)].dest;
+        if (r.one(3)) {   // the first patch's, whichever the panel is on (v733)
+            int& dest = set[0].ctl[0].msm.track[r.range(0, XtMsmSettings::kTracks - 1)].dest;
             dest = (dest + r.range(1, kXtMsmDests - 1)) % kXtMsmDests;
             return true;
         }
@@ -137,10 +137,12 @@ struct KitDraw {
         return false;
     }
 
-    // The panel's knobs: its zone's blocks on its patch's common, with the system's, slot 0's as drawn
+    // The panel's knobs: its zone's blocks on its patch's common, with the system's, and what a kit's patches share,
+    // slot 0's as drawn
     Ctl knobs() {
         Ctl c = xtZoneOnCommon(zoneOfPanel(), commonOfPanel());
         xtSystemOn(c, set[0].ctl[0]);
+        xtSharedOn(c, set[0].ctl[0]);
         return c;
     }
     // What XtSynth is given; for a move, the zone the panel goes to as the knobs will be

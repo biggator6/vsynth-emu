@@ -762,6 +762,11 @@ xt_cosm's check out of XtCosm.cpp v675 (2026-12-07, on claude/v665-cleanup; the 
   (1196 planted, 0 missed, 0 errors) and vc2-mode fast-forwarded to v674 (09a5f34), the tree verify.sh passed at
   v674. The kit's hooks patched on the way, on the user's word: KWB-169 (lesson-checks, a moved line hit twice) and
   KWB-170 (code-shape, template-law, once-only: moved code cut into parts stands), workflow-bugs.md.
+A Rhythm Kit's page v733 (2026-12-25, branch claude/sampling after v732; the user's "Start v733";
+  HARDWARE_FIRMWARE.md {#kit-panel}, UI_DESIGN.md {#kit-page}): with the patch box on RHYTHM the ZONES page is the kit's 61
+  keys, C2 to C7, with the Setup screen's Level, Pan and three sends as a graph and knobs. The key selected, by a press, by
+  the arrows or by playing it, is what every other page edits. Tempo, arpeggio, Step Modulator and effects stay the kit's.
+  Edits of all five patches are kept in the session; Save... writes the first one alone until step 3 item 5. Not pushed.
 A Rhythm Kit loaded v732 (2026-12-25, branch claude/sampling after v731; the user's "Start v732";
   HARDWARE_FIRMWARE.md {#rhythm-kit-load}): PATCH / RHYTHM in the patch box; in RHYTHM the arrows and the menu are the
   project's kits R01 to R04 (patches 493 to 512), an octave a patch from C2. The pages show and edit the kit's first

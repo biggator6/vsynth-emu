@@ -22,6 +22,14 @@ inline bool drawnIn(const juce::Image& shot, juce::Point<float> at, juce::Colour
     return shot.getBounds().contains(p) && shot.getPixelAt(p.x, p.y) == c;
 }
 
+// Whether two drawings are the same (EditorZoneTest.cpp's; here from v733, the kit's page's check taking it too)
+inline bool sameImage(const juce::Image& a, const juce::Image& b) {
+    for (int y = 0; y < std::min(a.getHeight(), b.getHeight()); ++y)
+        for (int x = 0; x < std::min(a.getWidth(), b.getWidth()); ++x)
+            if (a.getPixelAt(x, y) != b.getPixelAt(x, y)) return false;
+    return true;
+}
+
 // A page as the kind it should be, shown; none, and said, if it isn't (moved here from EditorPagesTest.cpp in v480,
 // the WAVE page's checks taking it too)
 template <class T>
@@ -182,3 +190,6 @@ void patchBoxChecks(LayoutCheck& l, VSynthEmuProcessor& p, const juce::File& rom
 // The same box in Rhythm mode (EditorKitBoxTest.cpp, v732), after patchBoxChecks, whose project has no kit
 void kitBoxChecks(LayoutCheck& l, VSynthEmuProcessor& p, const juce::File& rom, const juce::File& work,
                   TestChecks& check);
+// The ZONES page in Rhythm mode (EditorKitPageTest.cpp, v733), with a folder drawn into it, kit-*.png
+void kitPageChecks(LayoutCheck& l, SynthEditor& ed, VSynthEmuProcessor& p, const juce::File& work,
+                   const juce::String& shots, TestChecks& check);

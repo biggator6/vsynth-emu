@@ -5102,3 +5102,5 @@ Round-2 recordings.  First build-out after that: real-time granular port
   installed, not pushed.
 - "Start v732": a Rhythm Kit loaded from the project, and the patch box's PATCH / RHYTHM switch ({#rhythm-kit-load}),
   step 3's third item. d-60, taken here. Committed and installed, not pushed.
+- "Start v733": the kit's page, its 61 keys each edited on the pages as they are ({#kit-panel}), step 3's fourth item. d-61
+  to d-64, taken here. Committed and installed, not pushed.

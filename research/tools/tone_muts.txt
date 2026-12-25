@@ -1008,7 +1008,7 @@ zone-oscenv|XtEnvParams XtSynth::oscEnvParams(const Voice& v, const OscVoice& s,
 zone-start|    const Controls& Z = zc(zone);                      // the zone's, all through the note's start|    const Controls& Z = ctl;|tonestart
 zone-voice-zone|    v->active = true;\n    v->zone = zone;\n|    v->active = true;\n|tonestart
 zone-wave|    v->wave = v->extIn ? nullptr : waveOf(zone, 0);|    v->wave = v->extIn ? nullptr : waveOf(zone > 1 ? zone - 1 : zone, 0);|tonestart
-zone-update-new|            liveUpdate(v, zc(v), zoneWas[v.zone], anyChanged);|            liveUpdate(v, ctl, zoneWas[v.zone], anyChanged);|tonezones
+zone-update-new|if (v.active && updated(v)) liveUpdate(v, zc(v), |if (v.active && updated(v)) liveUpdate(v, ctl, |tonezones
 zone-follow|        return;\n    }\n    zonesFollow();\n|        return;\n    }\n|tonezones
 zone-patch-upper|c.zoneUpper[i] = p(0x124 + i);|c.zoneUpper[i] = 127;|tonepatch
 zone-pick-unused|xtZoneOf(P.zoneUpper, key)|xtZoneOf(zoneCtl[0].zoneUpper, key)|tonenotes
@@ -1168,7 +1168,7 @@ msm-lfo-rate-osc1|const int term = v.msm[(&s == &v ? xtmsm::Osc1 : xtmsm::Osc2) 
 msm-tlfo-rate|v.mx[xtmx::TvaLfoRate] + v.msm[xtmsm::Tva + xtmsm::TvaLfoRate]|v.mx[xtmx::TvaLfoRate]|wireenvknobs
 msm-chorus-send|k.chorusSend = Z.chorusSend + v.msm[xtmsm::ChoSend]|k.chorusSend = Z.chorusSend + v.msm[xtmsm::RevSend]|wireenvknobs
 msm-ms-none|    msmMs(d);\n||wirearp
-msm-edit-unsynced|    msmSync();\n    for (Voice& v : voice)|    for (Voice& v : voice)|wirezones
+msm-edit-unsynced|    msmSync();\n    const auto updated|    const auto updated|wirezones
 check-msm-unreplayed|        if (asked.empty()) return true;|        asked.clear();\n        if (asked.empty()) return true;|wirefwmsm
 check-msm-unstopped|            if (!fw.stop(n)) return false;\n||wirecheck
 # v203, the EXT IN OSC: through xt_tone's EXT IN mode (mode extin), the only run that draws it
@@ -1245,8 +1245,8 @@ kit-prev-oldest|return a->age > b->age; });|return a->age < b->age; });|tonestar
 kit-prev-truncated|if (&w != v && w.active && !w.damping && w.zone == zone)|if (&w != v && w.active && w.zone == zone)|tonestart||kit
 kit-prev-tails|if (&w != v && w.active && !w.damping && w.zone == zone)|if (&w != v && w.active && !w.releasing && !w.damping && w.zone == zone)|tonestart||kit
 kit-bend-same|    bender = std::clamp(value, 0, 16383);|    if (value == bender) return;\n    bender = std::clamp(value, 0, 16383);|tone||kit
-kit-update-all|if (v.active && (slotOf(v) == panelZone / kZones \|\| !(zc(v) == zoneWas[v.zone])))|if (v.active)|tonezones||kit
-kit-update-panel-only|if (v.active && (slotOf(v) == panelZone / kZones \|\| !(zc(v) == zoneWas[v.zone])))|if (v.active && v.zone == panelZone)|tonezones||kit
+kit-update-all|return (sharedChanged && slotOf(v) == 0) \|\| !(zc(v) == zoneWas[v.zone]);|return true;|tonezones||kit
+kit-update-panel-only|if (slotOf(v) == panelSlot) return ownChanged;|if (v.zone == panelZone) return ownChanged;|tonezones||kit
 kit-common-panel|    c = xtZoneOnCommon(c, zones->set(slot).ctl[0]);\n|    c = xtZoneOnCommon(c, ctl);\n|tonezones||kit
 kit-system-own|    xtSystemOn(c, ctl);\n    return c;|    return c;|tonezones||kit
 kit-move-set|const XtZoneSet& set = zones->set(panelZone / kZones);|const XtZoneSet& set = zones->set(0);|tonezones||kit
@@ -1254,5 +1254,6 @@ kit-msm-other-parts|return v.active && !v.damping && v.zone < kXtZones;|return v
 kit-msm-head-parts|msm.noteOn(slot,|msm.noteOn(0,|tonemsm||kit
 kit-msm-terms-parts|const int part = slotOf(v),|const int part = 0,|tonemsm||kit
 kit-msm-update-parts|if (v.active && slotOf(v) == 0) s.|if (v.active) s.|tonemsm||kit
-kit-msm-panel|settings = common(0).msm;|settings = ctl.msm;|tonemsm||kit
-kit-tempo-panel|common(0).patchTempo, 200|ctl.patchTempo, 200|toneclock||kit
+kit-msm-panel|settings = ctl.msm;|settings = common(0).msm;|tonemsm||kit
+kit-update-shared-panel|if (slotOf(v) == panelSlot) return ownChanged;|if (slotOf(v) == panelSlot) return anyChanged;|tonezones||kit
+kit-update-shared-lost|(sharedChanged && slotOf(v) == 0) \|\| ||tonezones||kit

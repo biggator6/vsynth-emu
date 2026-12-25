@@ -58,6 +58,7 @@ public:
     ZonesPage(const ZonesPage&) = delete;
     ZonesPage& operator=(const ZonesPage&) = delete;
     ZoneCell& cell(int zone) { return *cells_[(size_t)zone]; }
+    void showCards(bool shown);   // v733: hidden while a kit's page takes their place (UiKitPage.h)
     void resized() override;
 
 private:
