@@ -106,3 +106,16 @@ mics-centre-lost|.setting.at(id) + d.centre,|.setting.at(id),|vc2mics
 mics-name-unfilled|name.resize(kVc2MicNameLength, ' ');|name.resize(kVc2MicNameLength, '_');|vc2mics
 mics-last-lost|id = Vc2MicSetting::kFirst; id <= Vc2MicSetting::kLast; ++id) {|id = Vc2MicSetting::kFirst; id < Vc2MicSetting::kLast; ++id) {|vc2mics
 mics-flat-eq|    for (const int gain : kGains) s.at(gain) = kFlat;|    ;|vc2mics
+# v814: the Patch Palette's file and a patch's call (Vc2PaletteStoreCheck.cpp)
+palette-ids-swapped|kMsb = 0x522, kLsb = 0x523,|kMsb = 0x523, kLsb = 0x522,|vc2palette
+palette-stride|kRecord = 4; |kRecord = 5; |vc2palette
+palette-header|kHeader = 0x30, |kHeader = 0x2f, |vc2palette
+palette-any-kind|           && std::memcmp(file.data() + kKindAt, kKind, sizeof kKind - 1) == 0 && |           && |vc2palette
+palette-any-count| && file[kCountAt] == kVc2PaletteEntries;|;|vc2palette
+palette-any-size|file.size() >= kFileBytes|file.size() + 1 >= kFileBytes|vc2palette
+palette-first-bank|kFirstBank = 64, |kFirstBank = 128, |vc2palette
+palette-lsb-off|(call.lsb - 1) * kPrograms|call.lsb * kPrograms|vc2palette
+palette-past-bank|    if (call.lsb == 0) return call.program < kFirstBank ? call.program + 1 : 0;|    if (call.lsb == 0) return call.program + 1;|vc2palette
+palette-any-msb|    if (call.msb != kUserMsb) return 0;|    ;|vc2palette
+palette-mic-lost|{ kMic, mic }|{ kMic, 1 }|vc2palette
+palette-one-entry|        ++at;\n    }\n    return true;\n}\n\nbool|    }\n    return true;\n}\n\nbool|vc2palette

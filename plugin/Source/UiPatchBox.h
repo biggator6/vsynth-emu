@@ -13,6 +13,7 @@
 #include "PluginProject.h"
 #include "PluginVc2Manage.h"
 #include "UiPatchSave.h"
+#include "UiVc2Palette.h"
 #include <memory>
 
 class PatchBox : public juce::Component {
@@ -29,6 +30,7 @@ public:
     void mouseUp(const juce::MouseEvent&) override;   // on the name: the project's menu
     // INIT's menu chose Execute: the mode's PATCH Init, a failure said (v473; a test's way in)
     void initialize();
+    void openPalette(juce::Component& at);   // v814: the VC-2's PATCH PALETTE, in a window at a control of the header's
 
 private:
     VSynthEmuProcessor& processor_;
@@ -45,7 +47,8 @@ private:
     Vc2Compare compare_;              // v804: the VC-2's Compare
     void managed();                   // v804: what plays or the project's files changed from the menu
     void followBrowsed();
-    void load(const juce::File& patch);
+    bool load(const juce::File& patch);   // false for one that won't
+    juce::Component::SafePointer<Vc2PaletteCard> palette_;   // v814: the one open
     void step(int by);
     void showMenu();
     void choose();

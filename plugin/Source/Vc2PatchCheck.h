@@ -49,5 +49,23 @@ long vc2PatchTypes(Vc2Fw& fw, const std::vector<Vc2PatchOnDisk>& files, int case
 long vc2PatchCosmTypes(Vc2Fw& fw, const std::vector<Vc2PatchOnDisk>& files, int seed);
 // The Patch Controller Copy's (v804, Vc2ControllerCopyCheck.cpp): from a source of each category to every file's patch
 long vc2PatchControllerCopies(const std::vector<Vc2PatchOnDisk>& files, int seed);
+// Files that aren't `file`'s kind (v814, out of Vc2MicStoreCheck.cpp): none, one cut short, another chunk's name, a
+// count of records one short.  `takes` reads and puts one, true if either took it or what it gave moved; one refused stays as
+// it is
+template <class Takes>
+void vc2OthersRefused(const std::vector<uint8_t>& file, Vc2PatchTally& t, Takes takes) {
+    constexpr size_t kNameAt = 0x10, kCountAt = 0x23;   // [FW] in the file's head
+    std::vector<uint8_t> shortened = file, other = file, fewer = file;
+    shortened.pop_back();
+    other[kNameAt] ^= 1;
+    --fewer[kCountAt];
+    for (std::vector<uint8_t> bad : { std::vector<uint8_t>(), shortened, other, fewer }) {
+        const std::vector<uint8_t> as = bad;
+        if (takes(bad) || bad != as) t.differs("a file that isn't one was taken");
+        ++t.compared;
+    }
+}
 // The mic settings' (v807, Vc2MicStoreCheck.cpp), on the disk image's file of them
 long vc2PatchMics(Vc2Fw& fw, const std::vector<uint8_t>& file, int cases, int seed);
+// The Patch Palette's (v814, Vc2PaletteStoreCheck.cpp), on the disk image's file of it
+long vc2PatchPalettes(Vc2Fw& fw, const std::vector<uint8_t>& file, int cases, int seed);

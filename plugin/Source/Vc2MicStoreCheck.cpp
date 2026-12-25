@@ -55,20 +55,6 @@ Vc2MicBank drawnBank(std::mt19937& rng) {
     }
     return bank;
 }
-
-void refused(const File& file, Vc2PatchTally& t) {
-    File shortened = file, other = file, seven = file;
-    shortened.pop_back();
-    other[0x10] ^= 1;     // the chunk's name
-    seven[0x23] = 7;      // its count of settings
-    for (File bad : { File(), shortened, other, seven }) {
-        const File as = bad;
-        Vc2MicBank bank = vc2MicDefaults();
-        const bool read = vc2MicRead(bad, bank), put = vc2MicPut(bank, bad);
-        if (read || put || bad != as || bank != vc2MicDefaults()) t.differs("a file that isn't one was taken");
-        ++t.compared;
-    }
-}
 } // namespace
 
 long vc2PatchMics(Vc2Fw& fw, const File& file, int cases, int seed) {
@@ -94,7 +80,11 @@ long vc2PatchMics(Vc2Fw& fw, const File& file, int cases, int seed) {
             t.differs(which + " moved the file's head");
         againstRom(fw, into, which, t);
     }
-    refused(file, t);
+    vc2OthersRefused(file, t, [](File& bad) {
+        Vc2MicBank any = vc2MicDefaults();
+        const bool read = vc2MicRead(bad, any), put = vc2MicPut(any, bad);
+        return read || put || any != vc2MicDefaults();
+    });
     return t.say("names' characters and values, over the image's file and " + std::to_string(cases) + " drawn");
 }
 #endif

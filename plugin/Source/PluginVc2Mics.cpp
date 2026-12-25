@@ -116,8 +116,7 @@ bool PluginVc2Mics::writeProject(const juce::File& project, std::string* why) co
         mine = now_.bank;
         factory = file_;
     }
-    const auto into = [&mine](FileBytes& file) { return vc2MicPut(mine, file); };
-    return putInProject(project.getChildFile(kVc2MicFile), factory, into, "the mic settings", why);
+    return putKept(project, kVc2MicFile, factory, mine, vc2MicPut, "the mic settings", why);
 }
 
 void PluginVc2Mics::toState(juce::ValueTree& state) const {

@@ -1015,6 +1015,7 @@ edits: 13813 IDs' edit messages, in every zone and COSM, against rom.4's own, 20
 effect types: 8462 puts by rom.4's front, the whole store after each, over 66 types, 0 different
 COSM types: 740 puts by rom.4's front, the whole store after each, over 17 types, 0 different
 controller copy: 1536 patches copied to, the whole store each, over 12 categories, 0 different
+patch palettes: 5701 entries and calls, over the image's file and 40 drawn, 0 different
 mic settings: 13452 names' characters and values, over the image's file and 40 drawn, 0 different
 xt_vc2patch: 0 different
 == xt_vc2chord

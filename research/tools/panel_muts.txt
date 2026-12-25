@@ -1180,7 +1180,7 @@ vc2cosm-others-as-read|vc2CosmTypeHas(store, p.id, p.zone, p.cosm) ?|true ?|plug
 # projsave-'s). Not planted: the menu's Save Project As..., which opens the system's file window
 vc2proj-no-links|if (!browsed \|\| !own.getChildFile("Wave").isDirectory()) {|if (false) {|plugin/Source/PluginVc2Project.cpp|arpplugin
 vc2proj-new-slot|browsed ? patches.getChildFile(patch.getFileName()) : nextSlotFile|nextSlotFile|plugin/Source/PluginVc2Project.cpp|arpplugin
-vc2proj-patch-as-was|    return saveVc2Patch(p, name, report.patch, why);|    return true;|plugin/Source/PluginVc2Project.cpp|arpplugin
+vc2proj-patch-as-was|    if (!saveVc2Patch(p, name, report.patch, why)) return false;|    return true;|plugin/Source/PluginVc2Project.cpp|arpplugin
 vc2proj-unnamed|p.vc2PatchName().isEmpty() ?|false ?|plugin/Source/PluginVc2Project.cpp|arpplugin
 vc2proj-uncounted|    if (!browsed) report.patches = 1;|    ;|plugin/Source/PluginVc2Project.cpp|arpplugin
 vc2proj-bank-beside|browsed ? patch.getParentDirectory() : juce::File();|projectAt(own, kind.extension).patches[0].getParentDirectory();|plugin/Source/PluginVc2Project.cpp|arpplugin
@@ -1337,3 +1337,27 @@ vc2breath-unmapped| \|\| id == kBreathAssign)|)|plugin/Source/Vc2SystemStore.cpp
 vc2breath-param-first|    addIds(set, runIds(kTuneAndEq), 0, 0);\n    addIds(set, runIds(kBreath), 0, 0);|    addIds(set, runIds(kBreath), 0, 0);\n    addIds(set, runIds(kTuneAndEq), 0, 0);|plugin/Source/PluginVc2Params.cpp|arpplugin
 vc2breath-pedal-name|    if (rom4 && p.id == Vc2Breath::kAssign) name = "Breath Assign";\n||plugin/Source/PluginVc2Params.cpp|arpplugin
 editor-vc2breath-lost|    { "ba", "Breath" },\n||plugin/Source/UiVc2Pages.cpp|layout
+# v814: the Patch Palette kept (Vc2PaletteTest.cpp) and its card (EditorVc2PaletteTest.cpp)
+vc2palette-unread|    if (!vc2PaletteRead(file, kept)) file.clear();|    file.clear();|plugin/Source/PluginVc2Palette.cpp|arpplugin
+vc2palette-mic-range|    all[at] = { f.patch, micOf(f.mic) };|    all[at] = f;|plugin/Source/PluginVc2Palette.cpp|arpplugin
+vc2palette-same-owns|    if (all != now_.all) take(all, true);|    take(all, true);|plugin/Source/PluginVc2Palette.cpp|arpplugin
+vc2palette-renamed-lost|    return at != beside.end() ? *at : juce::File();|    return {};|plugin/Source/PluginVc2Palette.cpp|arpplugin
+vc2palette-any-folder|    return its ? slotOfFile(file).value_or(0) : 0;|    return slotOfFile(file).value_or(0);|plugin/Source/PluginVc2Palette.cpp|arpplugin
+vc2palette-this-folder-only| \|\| std::ranges::any_of(has, named);|;|plugin/Source/PluginVc2Palette.cpp|arpplugin
+vc2palette-left-unsaid| != juce::File()) ++left;| != juce::File()) ;|plugin/Source/PluginVc2Palette.cpp|arpplugin
+vc2palette-factory-written|    if (!n.own) return true;|    ;|plugin/Source/PluginVc2Palette.cpp|arpplugin
+vc2palette-project-elsewhere|    take(favouritesOf(kept, project), true);|    take(favouritesOf(kept, factoryProject(PluginMode::vc2)), true);|plugin/Source/PluginVc2Palette.cpp|arpplugin
+vc2palette-saved-untouched|    if (n.own) state.setProperty(kPaletteKey|    if (true) state.setProperty(kPaletteKey|plugin/Source/PluginVc2Palette.cpp|arpplugin
+vc2palette-old-session-keeps|    take(own ? all : factory_, own);|    if (own) take(all, own);|plugin/Source/PluginVc2Palette.cpp|arpplugin
+vc2palette-session-unwritten|    vc2Play().palette().toState(state);   // v814|    ;|plugin/Source/PluginState.cpp|arpplugin
+vc2palette-session-unread|        vc2Play().palette().fromState(apvts.state);   // v814|        ;|plugin/Source/PluginState.cpp|arpplugin
+vc2palette-project-unwritten|    return p.vc2Play().palette().writeProject(dest, beside, report.outside, why);   // v814: once every patch is there|    return true;|plugin/Source/PluginVc2Project.cpp|arpplugin
+vc2palette-never-begun|    palette_.begin();   // v814|    ;|plugin/Source/PluginVc2Play.cpp|arpplugin
+editor-vc2palette-bank-one|return bank_ * kVc2PaletteNumbers + n;|return n;|plugin/Source/UiVc2Palette.h|layout
+editor-vc2palette-mic-left|    p_.vc2Play().mics().choose(f.mic - 1);|    ;|plugin/Source/UiVc2Palette.cpp|layout
+editor-vc2palette-mic-anyway|    if (!load_ \|\| !load_(file)) return say(file.getFileName() + " doesn't load");|    if (!load_ \|\| !load_(file)) say(file.getFileName() + " doesn't load");|plugin/Source/UiVc2Palette.cpp|layout
+editor-vc2palette-gone-unsaid| + " (not there)"||plugin/Source/UiVc2Palette.cpp|layout
+editor-vc2palette-set-nothing|        return say("The patch playing has no file: save it first, then Set");|        return;|plugin/Source/UiVc2Palette.cpp|layout
+editor-vc2palette-mic-deaf|            f.mic = lines_[n]->mic.getSelectedId();|            ;|plugin/Source/UiVc2Palette.cpp|layout
+editor-vc2palette-on-unshown|    l.patch.setToggleState(file != juce::File() && file == browsed|    l.patch.setToggleState(false && file == browsed|plugin/Source/UiVc2Palette.cpp|layout
+editor-vc2palette-unopened|    paletteOpen_.onClick = [this] { patch_.openPalette(paletteOpen_); };|    ;|plugin/Source/UiHeader.cpp|layout

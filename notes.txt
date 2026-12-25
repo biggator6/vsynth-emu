@@ -762,6 +762,13 @@ xt_cosm's check out of XtCosm.cpp v675 (2026-12-07, on claude/v665-cleanup; the 
   (1196 planted, 0 missed, 0 errors) and vc2-mode fast-forwarded to v674 (09a5f34), the tree verify.sh passed at
   v674. The kit's hooks patched on the way, on the user's word: KWB-169 (lesson-checks, a moved line hit twice) and
   KWB-170 (code-shape, template-law, once-only: moved code cut into parts stands), workflow-bugs.md.
+The VC-2's Patch Palette v814
+  PALETTE, beside the patch box, opens the patches kept at hand: eight banks of eight, each a patch and the mic setting that
+  goes with it.  A click loads one; Set keeps the patch playing there, once it has a file.  Until you set one they are the
+  factory's, its patches 1 to 64.  They're saved with the session, and into a project saved from it (its own patches; how
+  many were left out is said).  Read project's takes in the browsed project's own.
+  HARDWARE_FIRMWARE.md {#vc2-patch-palette}.  Not held to an XT.  Not pushed.
+
 The VC-2's Breath v813
   The mic's volume is a controller now, as on the XT: the Matrix's source BREATH follows it, and so does the controller chosen
   in the MODULATION page's Breath box.  It starts at OFF, as the XT's does, so nothing changes until a controller is chosen

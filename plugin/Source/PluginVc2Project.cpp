@@ -38,5 +38,6 @@ bool saveVc2Project(VSynthEmuProcessor& p, const juce::File& patch, const juce::
     const juce::File patches = dest.getChildFile("Patch");
     report.patch = browsed ? patches.getChildFile(patch.getFileName()) : nextSlotFile(patches, name, kind.extension);
     if (!browsed) report.patches = 1;
-    return saveVc2Patch(p, name, report.patch, why);
+    if (!saveVc2Patch(p, name, report.patch, why)) return false;
+    return p.vc2Play().palette().writeProject(dest, beside, report.outside, why);   // v814: once every patch is there
 }

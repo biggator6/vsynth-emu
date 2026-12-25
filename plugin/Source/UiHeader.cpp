@@ -14,7 +14,7 @@ namespace {
 // Where each part sits, left to right, in the drawing's units (UI_DESIGN.md, "The window")
 constexpr int kLeft = 16, kModeX = 176, kModeW = 64, kPatchW = 400, kPatchH = 32;
 constexpr int kTempoX = 812, kTempoLabelW = 46, kTempoW = 56, kEffectsW = 84, kRomStateW = 96, kRomW = 60;
-constexpr int kButtonH = 26, kMicW = 84, kMicGap = 8;
+constexpr int kButtonH = 26, kMicW = 84, kMicGap = 8, kPaletteW = 84;
 constexpr int kVc2Tempo = 0x13a, kVc2Clock = 0x43;   // [FW] the VC-2's Patch Tempo and Clock Source (0 INT, 1 MIDI)
 constexpr auto kOpen = juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles;
 constexpr std::array<const char*, 2> kModeName { "V-SYNTH", "VC-2" };   // in PluginMode's order, where the switch was
@@ -42,9 +42,13 @@ Header::Header(VSynthEmuProcessor& p)
     rom_.onClick = [this] { chooseRom(); };
     mic_.onClick = [this] { if (onMic) onMic(); };
     addChildComponent(mic_);
+    paletteOpen_.setTooltip("The patches kept at hand: eight banks of eight, each with its mic setting");
+    paletteOpen_.onClick = [this] { patch_.openPalette(paletteOpen_); };
+    addChildComponent(paletteOpen_);
     const std::initializer_list<juce::Component*> parts = { &build_, &patch_, &tempo_, &romState_, &rom_, &effects_ };
     for (juce::Component* c : parts) addAndMakeVisible(c);
     mic_.setVisible(mode_ == PluginMode::vc2);
+    paletteOpen_.setVisible(mode_ == PluginMode::vc2);
     patch_.setMode(mode_);
     refresh();
 }
@@ -68,6 +72,7 @@ void Header::resized() {
         auto whole = patchBox_;
         mic_.setBounds(whole.removeFromRight(kMicW).withSizeKeepingCentre(kMicW, kButtonH));
         patchBox_ = whole.withTrimmedRight(kMicGap);
+        paletteOpen_.setBounds(patchBox_.getX() - kMicGap - kPaletteW, mid - kButtonH / 2, kPaletteW, kButtonH);
     }
     patch_.setBounds(patchBox_);
     tempoBox_ = { kTempoX + kTempoLabelW, mid - 12, kTempoW, 24 };

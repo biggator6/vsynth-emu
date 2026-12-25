@@ -65,7 +65,8 @@ The page bar reads SYNTH, VOCODER, MODULATION, FX, PLAY, ZONES, and from v811 WA
 
 - **The header**: the mode switch at VC-2 (lit, no longer greyed); the patch box a `.p02`'s name (`vc2PatchName`), its
   Browse… loading a `.p02` (`loadVc2Patch`), and no INIT (v474, the user's "vc-2 mode doesn't need an init"); the
-  tempo the Patch Tempo, 0x13a, or the host's while Clock Source is on it (v714); a MIC chip between the patch box and the tempo ("6. The mic's state"); the Effects switch and the ROM's state as they are, the state rom.4's.
+  tempo the Patch Tempo, 0x13a, or the host's while Clock Source is on it (v714); a MIC chip between the patch box and the tempo ("6. The mic's state");
+  PALETTE at the patch box's left ({#vc2-palette}, v814); the Effects switch and the ROM's state as they are, the state rom.4's.
 - **No Multi Step Modulator**: rom.4 has none, so MODULATION has no MSM card.
 - **No loaded waves**: a VC-2 OSC on PCM plays the VC-2's library by its Wave Number, so the OSC panel has no Load…
   and DETAILS no Key, Loop Start, Loop End or Original Tempo (the plugin's own settings for a loaded file).
@@ -384,6 +385,14 @@ processor gives it of `Vc2Synth` (the peak, the voiced flag, the tracked period 
 voices sounding, the output's peak and the engine's bands for the display), read lock-free on the editor's timer as D
 reads the loaded wave's view (`PluginWaveView.cpp`). That view is step 4.5's second half, once step 4.3's `Vc2Synth` is
 whole. "Mode off" in the sense of the V-Synth mode chosen needs no line: the VC-2's pages show only in VC-2 mode.
+
+## The patch palette {#vc2-palette}
+
+v814 (`UiVc2Palette`, d-44). The header's PALETTE button, 84 wide in the free space left of the patch box, opens a card in a
+window at it, drawn in the editor and scaled with it, on every page. Eight bank buttons over eight lines; a line is its number,
+its patch (a button: load it and put its mic setting on; lit while both are on), its mic setting and Set, which keeps the
+patch playing with the mic setting that's on. "Read project's" on the title is the other cards' own. The foot says what
+couldn't be done: a patch not there, one that doesn't load, or Set with a patch that has no file.
 
 ## 7. What building it takes (for step 4.5's second half) {#vc2-build}
 

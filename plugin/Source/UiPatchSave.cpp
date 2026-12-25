@@ -48,6 +48,9 @@ juce::String reportOf(const juce::File& dest, const ProjectSaved& r) {
     if (!r.converted.isEmpty())
         text << "\n\nThe XT can't load these files as they were, so they're written from the audio the plugin plays: "
              << r.converted.joinIntoString(", ");
+    if (r.outside > 0)
+        text << "\n\n" << r.outside << " of the patch palette's entries are patches of other folders, so they're empty "
+             << "in this project's palette.";
     return text;
 }
 

@@ -111,7 +111,16 @@ void PatchBox::save() {
     if (patchKindOf(mode_).save) showPatchSaveMenu(save_, saving(), chooser_);
 }
 
-PatchBox::~PatchBox() { compare_.end(processor_); }
+PatchBox::~PatchBox() {
+    if (palette_ != nullptr) palette_->leave();
+    compare_.end(processor_);
+}
+
+void PatchBox::openPalette(juce::Component& at) {
+    const juce::Component::SafePointer<PatchBox> box(this);
+    const auto loadOne = [box](const juce::File& patch) { return box != nullptr && box->load(patch); };
+    palette_ = Vc2PaletteCard::open(processor_, at, loadOne);
+}
 
 void PatchBox::managed() {
     saves_ = -1;   // the project listed again
@@ -251,9 +260,11 @@ void PatchBox::step(int by) {
     if (to >= 0 && to < project_.patches.size()) load(project_.patches[to]);
 }
 
-void PatchBox::load(const juce::File& patch) {
-    if (browsePatch(processor_, patch)) compare_.forget();   // v804: loading lets an edit go, as it does without Compare
+bool PatchBox::load(const juce::File& patch) {
+    const bool loaded = browsePatch(processor_, patch);
+    if (loaded) compare_.forget();   // v804: loading lets an edit go, as it does without Compare
     refresh();
+    return loaded;
 }
 
 // A patch of the mode's own, or a project's folder: its first patch, and the project to browse
@@ -263,10 +274,10 @@ void PatchBox::choose() {
     chooser_->launchAsync(kOpen, [this](const juce::FileChooser& fc) {
         const juce::File chosen = fc.getResult();
         const juce::String extension = modePatches(mode_).extension;
-        if (chosen.existsAsFile()) return load(chosen);
+        if (chosen.existsAsFile()) return (void)load(chosen);
         if (!chosen.isDirectory()) return;
         const ProjectPatches p = projectAt(chosen, extension);
-        if (!p.patches.isEmpty()) return load(p.patches.getFirst());
+        if (!p.patches.isEmpty()) return (void)load(p.patches.getFirst());
         juce::AlertWindow::showMessageBoxAsync(juce::AlertWindow::InfoIcon, "No patches",
                                                chosen.getFileName() + " holds no ." + extension
                                                    + " patches, in itself or in a Patch folder");

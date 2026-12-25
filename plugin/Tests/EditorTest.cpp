@@ -204,6 +204,7 @@ static void vc2Pages(ModeEditor& vc2, const juce::File& work, const juce::File& 
     vc2TypesChecks(vc2.ed, vc2.p, check);   // v801
     vc2MicCardChecks(vc2.ed, vc2.p, work, pictures, check);   // v807
     vc2ChordCardChecks(vc2.ed, vc2.p, work, pictures, check);   // v809
+    vc2PaletteCardChecks(vc2.ed, vc2.p, work, pictures, check);   // v814
     vc2WavesPageChecks(vc2.ed, vc2.p, work, pictures, check);   // v811
     vc2ColourChecks(vc2.ed, vc2.p, check);   // v661
     vc2StructureFlowChecks(vc2.ed, check);   // v695

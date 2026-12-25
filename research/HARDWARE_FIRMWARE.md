@@ -1560,6 +1560,31 @@ A first run in this session's worktree is not the record: the worktree had no `a
 the sections and plugintests that read the projects' waves, and winincludes.py, could not run there. verify.sh --full
 runs in the main checkout, which has both.
 
+### The VC-2's Patch Palette (2026-12-24, v814) {#vc2-patch-palette}
+
+Its manual's pp. 11 and 17: 64 favourites, eight banks of eight, each calling a patch and a mic setting.
+
+**The file**, a project's "VC-2 Palette.s00" (304 bytes): the chunk's name `VIPaVC_2` at 0x10, the count of entries (64) at
+0x23, an entry's bytes (4) at 0x27, the entries from 0x30. An entry is five IDs, packed as every rom.4 store is: 0x521 Switch
+(1 bit), 0x522 Bank Select MSB, 0x523 LSB, 0x524 Program Number (7 bits each), 0x525 Sampling Template Number (4 bits, 1 to
+8: the mic setting). rom.4 loads it at `0x89345150`, saves it at `0x89345870`, and keeps it at `0x89adda10`; `0x89320ed0` aims
+a read object at an entry and `0x89320ef0` reads its four values. The factory's has patches 1 to 64 in order, mic setting 1.
+
+**A patch's call** (`0x89318a20`): MSB 87 is the user's patches, any other MSB none of them; LSB 0 with a Program Change under
+64 is patch PC + 1; LSB n from 1 is (n - 1) × 128 + 64 + PC + 1; past the count of patches, none.
+
+**On the XT** Register (`0x894615b0`) writes the playing patch's call and mic setting at Bank × 8 + Number and saves the file;
+a recall (`0x89461680`) sends the call and sets the mic setting. Neither reads the Switch, so the port leaves it as it is.
+
+**The port** (`Vc2PaletteStore`): xt_vc2patch's "patch palettes" line, 0 different: the image's file and 200 drawn, 26,181
+entries and calls against rom.4's own aim, read and call.
+
+**In the plugin** (`PluginVc2Palette`) an entry is a patch's file, not its number, since a session isn't in a project; a
+file renamed since is found by its slot. The palette is the factory's until one is set or a project's is read by asking,
+then the session's. A project saved gets the entries whose patches it has, at their slots; the rest are empty there and
+counted in the message. The window (UI_DESIGN_VC2.md {#vc2-palette}) loads a patch as the patch box does, then puts the mic
+setting on. **Not settled**: what the Switch is for. Not held to an XT.
+
 ### The VC-2's Breath (2026-12-24, v813) {#vc2-breath}
 
 The mic's volume as a controller (its manual p. 39, Controller > Breath). rom.4 sends it as MIDI of its own, by the number in

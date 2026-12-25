@@ -147,7 +147,7 @@ Hosts differ: some keep Program Change and SysEx to themselves and never give th
 
 One version for each kept:
 - **Skipped** (d-44): **Talk Switch** (p. 11): the dry mic straight through and the effect silent, one switch in the header.
-- **Patch Palette** (pp. 11, 17): favourites, on the V-Synth's own ({#feat-patch}, step 4 there), so after it.
+- **Done in v814** ({#vc2-patch-palette}). **Patch Palette** (pp. 11, 17): favourites, a patch and a mic setting each.
 - **Done in v813** ({#vc2-breath}). **Breath** (p. 39): the mic's volume as a controller for the Matrix. As MIDI sent out it needs a MIDI output, which the
   effect doesn't have; inside the plugin it doesn't.
 - **Skipped** (d-44): **DIRECT OUT**, the raw mic (p. 13): the host has the dry track already, so not recommended.

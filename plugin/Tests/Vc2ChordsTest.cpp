@@ -5,6 +5,7 @@
 // what a session starts with keeps its own; a project's are read only when asked, and a folder with none changes
 // nothing.
 #include "TestControls.h"
+#include "TestKept.h"
 #include "TestPatches.h"
 #include "Vc2PatchPluginTest.h"
 #include "../Source/PluginFactoryBank.h"
@@ -20,15 +21,13 @@ constexpr std::array<uint8_t, 2> kPlayedIn = { 71, 40 };   // not in their order
 
 PluginVc2Chords& chordsOf(VSynthEmuProcessor& p) { return p.vc2Play().chords(); }
 
-std::optional<Vc2ChordsKept> keptIn(const juce::File& project) {
-    Vc2ChordsKept kept;
-    const auto bytes = fileBytesOf(project.getChildFile(kVc2SystemFile));
-    return bytes && vc2ChordsRead(*bytes, kept) ? std::optional(kept) : std::nullopt;
+std::optional<Vc2ChordsKept> chordsIn(const juce::File& project) {
+    return keptIn<Vc2ChordsKept>(project.getChildFile(kVc2SystemFile), vc2ChordsRead);
 }
 
 void factorysFirst(TestChecks& check, VSynthEmuProcessor& p, const juce::File& bank) {
     const PluginVc2Chords::Now n = chordsOf(p).now();
-    const auto factory = keptIn(bank);
+    const auto factory = chordsIn(bank);
     check(factory.has_value(), "the factory's project should have the chords");
     check(n.ready && !n.own && factory && n.chords == factory->chords,
           "a new session should have the factory's chords");
@@ -67,16 +66,9 @@ void sessionsKept(TestChecks& check, VSynthEmuProcessor& p, const juce::MemoryBl
     back.vc2Play().tick();
     check(chordsOf(back).now().own && chordsOf(back).now().chords == mine, "a session should bring its chords back");
     open(back, older);
-    const auto factory = keptIn(factoryProject(PluginMode::vc2));
+    const auto factory = chordsIn(factoryProject(PluginMode::vc2));
     check(!chordsOf(back).now().own && factory && chordsOf(back).now().chords == factory->chords,
           "a session with none should have the factory's");
-}
-
-// The two projects' files alike once the second has the first's chords put back in it
-bool onlyChordsMoved(const juce::File& was, const juce::File& is) {
-    auto a = fileBytesOf(was.getChildFile(kVc2SystemFile)), b = fileBytesOf(is.getChildFile(kVc2SystemFile));
-    Vc2ChordsKept had;
-    return a && b && *a != *b && vc2ChordsRead(*a, had) && vc2ChordsPut(had, *b) && *a == *b;
 }
 
 void projectsKept(TestChecks& check, VSynthEmuProcessor& p, const juce::File& bank, const juce::File& work) {
@@ -87,8 +79,9 @@ void projectsKept(TestChecks& check, VSynthEmuProcessor& p, const juce::File& ba
     const Vc2Chords mine = chordsOf(p).now().chords;
     setParam(p, grid, static_cast<float>(kNewGrid));
     check(p.loadVc2Patch(patch) && saveVc2Project(p, patch, saved, r, &why), "the project should save: " + why);
-    check(keptIn(saved) == Vc2ChordsKept { mine, kNewGrid }, "a project saved should have the chords and the Grid");
-    check(onlyChordsMoved(bank, saved), "and nothing else of its file moved");
+    check(chordsIn(saved) == Vc2ChordsKept { mine, kNewGrid }, "a project saved should have the chords and the Grid");
+    const juce::File was = bank.getChildFile(kVc2SystemFile), is = saved.getChildFile(kVc2SystemFile);
+    check(onlyKeptMoved<Vc2ChordsKept>(was, is, vc2ChordsRead, vc2ChordsPut), "and nothing else of its file moved");
     const bool none = !chordsOf(p).readProject(work, &why) && why.find(kVc2SystemFile) != std::string::npos;
     check(none && chordsOf(p).now().chords == mine, "a folder without them should say so and change nothing");
     chordsOf(p).set(kMoved, 0, 1);
@@ -100,15 +93,15 @@ void projectsKept(TestChecks& check, VSynthEmuProcessor& p, const juce::File& ba
     other.vc2Play().tick();
     const juce::File from = projectAt(saved, "p02").patches[kBrowsedPatch];
     const juce::File kept = work.getChildFile("ChordsKept.vc2"), moved = work.getChildFile("ChordsGrid.vc2");
-    check(other.loadVc2Patch(from) && saveVc2Project(other, from, kept, r, &why) && keptIn(kept) == keptIn(saved),
+    check(other.loadVc2Patch(from) && saveVc2Project(other, from, kept, r, &why) && chordsIn(kept) == chordsIn(saved),
           "a project saved from what a session starts with should keep its own: " + why);
     check(!chordsOf(other).now().own, "and browsing it shouldn't have taken its chords up");
     setParam(other, grid, 0.0f);
-    check(saveVc2Project(other, from, moved, r, &why) && keptIn(moved) == Vc2ChordsKept { mine, 0 },
+    check(saveVc2Project(other, from, moved, r, &why) && chordsIn(moved) == Vc2ChordsKept { mine, 0 },
           "the Grid moved alone should leave the project's chords: " + why);
     const bool gone = moved.getChildFile(kVc2SystemFile).deleteFile();
     const bool given = gone && chordsOf(p).writeProject(moved, kNewGrid, &why);
-    check(given && keptIn(moved) == Vc2ChordsKept { mine, kNewGrid },
+    check(given && chordsIn(moved) == Vc2ChordsKept { mine, kNewGrid },
           "a project with no such file should be given one: " + why);
 }
 } // namespace

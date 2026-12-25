@@ -167,6 +167,9 @@ void vc2MicCardChecks(SynthEditor& ed, VSynthEmuProcessor& p, const juce::File& 
 // Its PLAY page's card of the twelve chords (EditorVc2ChordTest.cpp, v809)
 void vc2ChordCardChecks(SynthEditor& ed, VSynthEmuProcessor& p, const juce::File& work, const juce::File& pictures,
                         TestChecks& check);
+// v814: the PATCH PALETTE (EditorVc2PaletteTest.cpp)
+void vc2PaletteCardChecks(SynthEditor& ed, VSynthEmuProcessor& p, const juce::File& work, const juce::File& pictures,
+                          TestChecks& check);
 // Its WAVES page (EditorVc2WavesTest.cpp, v811), a wave to import made in `work`
 void vc2WavesPageChecks(SynthEditor& ed, VSynthEmuProcessor& p, const juce::File& work, const juce::File& pictures,
                         TestChecks& check);

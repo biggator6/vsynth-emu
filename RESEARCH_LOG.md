@@ -5114,4 +5114,7 @@ Round-2 recordings.  First build-out after that: real-time granular port
   ported already, so it was parameters, two cards and checks. Two copies of one test begun together failed each other over a
   shared folder, likely what step 4 saw of VSynthEmuArpPluginTest's folder too; each run has its own name now. Step 7 done.
 - "for now skip program change and sysex" (2026-12-24): step 8 skipped (d-43). "Build breath and patch pallete, skip talk and direct
-  out": d-44; v813 ({#vc2-breath}), Breath. rom.4's ID for it is named for the V-Synth's pedal, so its reader named it.
+  out": d-44; v813 ({#vc2-breath}), Breath. rom.4's ID for it is named for the V-Synth's pedal, so its reader named it. v814
+  ({#vc2-patch-palette}), the Patch Palette, its entries files in the plugin where the XT's are numbers. Breath's default was
+  first written as CC02 from its descriptor; the test of a new session said OFF, as rom.4's defaults and the factory's file
+  do. Step 9 done, and with it the plan, but for step 8 (d-43).

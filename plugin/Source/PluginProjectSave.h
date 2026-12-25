@@ -20,6 +20,7 @@ struct ProjectSaved {
     // v703: the waves the XT writes after the save (d-30), by their files' names in the new project, and of them those
     // whose files its loader refuses, written from the audio the plugin plays (d-29)
     juce::StringArray written, converted;
+    int outside = 0;   // v814: the VC-2 palette's entries whose patches the project hasn't, empty in it
 };
 
 // A new project's folder begun, either mode's (v803): made, and `own`'s .s00 files, its Wave folder and the mode's patches

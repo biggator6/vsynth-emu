@@ -17,3 +17,10 @@ FileBytes projectFileBytes(const juce::File& file);                // empty for 
 // only when it moved.  False, and why, naming `what`, when neither takes it or it can't be written
 [[nodiscard]] bool putInProject(const juce::File& to, const FileBytes& factory,
                                 const std::function<bool(FileBytes&)>& put, const char* what, std::string* why);
+// `kept` whole into the project's own file `name` by its kind's `put` (v814, out of PluginVc2Mics.cpp), as above
+template <class Kept>
+[[nodiscard]] bool putKept(const juce::File& project, const char* name, const FileBytes& factory, const Kept& kept,
+                           bool (*put)(const Kept&, FileBytes&), const char* what, std::string* why) {
+    const auto into = [&kept, put](FileBytes& file) { return put(kept, file); };
+    return putInProject(project.getChildFile(name), factory, into, what, why);
+}

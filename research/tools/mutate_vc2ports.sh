@@ -268,6 +268,7 @@ VC2PORTS=(
     "vc2fxtypes|Vc2FxTypes.cpp|XT_VC2PATCH_MAIN|vc2patch_obj|VC2PATCH"
     "vc2ctlcopy|Vc2ControllerCopy.cpp|XT_VC2PATCH_MAIN|vc2patch_obj|VC2PATCH"
     "vc2mics|Vc2MicStore.cpp|XT_VC2PATCH_MAIN|vc2patch_obj|VC2PATCH"
+    "vc2palette|Vc2PaletteStore.cpp|XT_VC2PATCH_MAIN|vc2patch_obj|VC2PATCH"
     "vc2chord|Vc2ChordMemory.cpp|XT_VC2CHORD_MAIN|vc2chord_obj|VC2CHORD"
     "vc2chordset|Vc2ChordSettings.cpp|XT_VC2CHORD_MAIN|vc2chord_obj|VC2CHORD"
     "vc2chordfile|Vc2ChordStore.cpp|XT_VC2CHORD_MAIN|vc2chord_obj|VC2CHORD"

@@ -15,6 +15,7 @@ void vc2ManageChecks(TestChecks& check, const juce::File& rom, const juce::File&
 // v807 and v809: what a project's system files keep, each on a VC-2 session just opened
 void vc2MicsChecks(TestChecks& check, VSynthEmuProcessor& p, const juce::File& work);
 void vc2ChordsChecks(TestChecks& check, VSynthEmuProcessor& p, const juce::File& work);
+void vc2PaletteChecks(TestChecks& check, VSynthEmuProcessor& p, const juce::File& work);   // v814
 void vc2WavesChecks(TestChecks& check, VSynthEmuProcessor& p, const juce::File& work);   // v810: the wave library
 void vc2CosmTypeChecks(TestChecks& check, const std::vector<DiskPatch>& patches, const juce::File& work);
 void vc2PatchSaveChecks(TestChecks& check, const std::vector<DiskPatch>& patches, const juce::File& work);

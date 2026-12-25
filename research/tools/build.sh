@@ -32,6 +32,7 @@ for b in "${BUILT[@]}"; do rm -f "$O/$b"; done
    $( [ -f Vc2CosmTypesCheck.cpp ] && echo Vc2CosmTypesCheck.cpp ) \
    $( [ -f Vc2ControllerCopy.cpp ] && echo Vc2ControllerCopy.cpp Vc2ControllerCopyCheck.cpp ) \
    $( [ -f Vc2MicStore.cpp ] && echo Vc2MicStore.cpp Vc2MicStoreCheck.cpp ) \
+   $( [ -f Vc2PaletteStore.cpp ] && echo Vc2PaletteStore.cpp Vc2PaletteStoreCheck.cpp ) \
    -o "$O/xt_vc2patch" &
 # rom.4's wave loaders (v500) against rom.4's own, their file calls answered alike: the index's parse, the store's pool
 [ -f Vc2WavesCheck.cpp ] && cc -DXT_VC2WAVES_MAIN Vc2WavesCheck.cpp Vc2WaveIndexCheck.cpp Vc2WaveIndex.cpp \

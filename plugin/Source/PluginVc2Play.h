@@ -14,6 +14,7 @@
 #include "PluginVc2Chords.h"
 #include "PluginVc2Fx.h"
 #include "PluginVc2Mics.h"
+#include "PluginVc2Palette.h"
 #include "PluginVc2Preview.h"
 #include "PluginVc2Patch.h"
 #include "PluginVc2Waves.h"
@@ -84,6 +85,7 @@ public:
     const PluginVc2Fx& fx() const { return fx_; }   // v458: the effects, for the checks
     PluginVc2Mics& mics() { return mics_; }         // v807: the eight mic settings
     const PluginVc2Mics& mics() const { return mics_; }
+    PluginVc2Palette& palette() { return palette_; }   // v814: the Patch Palette
     PluginVc2Chords& chords() { return chords_; }   // v809: the twelve chords, and the keys the part is sent
     PluginKeysHeard& keys() { return keys_; }
     PluginVc2Waves& ownWaves() { return ownWaves_; }   // v810: the session's wave library
@@ -174,6 +176,7 @@ private:
     PluginVc2Fx fx_;                          // v458: the effects, rom.4's unit
     PluginVc2Mics mics_;                      // v807
     PluginVc2Chords chords_;                  // v809
+    PluginVc2Palette palette_;                // v814
     PluginKeysHeard keys_;
     std::atomic<float>* fxOn_ = nullptr;      // v458: the Effects switch, the V-Synth's and the VC-2's one
 };

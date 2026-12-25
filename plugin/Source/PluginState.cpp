@@ -17,6 +17,7 @@ void VSynthEmuProcessor::getStateInformation(juce::MemoryBlock& destData) {
     vc2PatchToState(vc2Patch_, state);   // PluginVc2Patch.cpp, v452: the VC-2 patch's store and name
     vc2Play().mics().toState(state);   // v807
     vc2Play().chords().toState(state);   // v809
+    vc2Play().palette().toState(state);   // v814
     vc2Play().ownWaves().toState(state);   // v810
     PluginWaveEdits::toState(*this, state);   // v479: the WAVE page's edits of each OSC's wave
     std::unique_ptr<juce::XmlElement> xml(state.createXml());
@@ -51,6 +52,7 @@ void VSynthEmuProcessor::setStateInformation(const void* data, int sizeInBytes) 
         vc2PatchFromState(vc2Patch_, apvts.state);
         vc2Play().mics().fromState(apvts.state);   // v807
         vc2Play().chords().fromState(apvts.state);   // v809
+        vc2Play().palette().fromState(apvts.state);   // v814
         vc2Play().ownWaves().fromState(apvts.state);   // v810
         return;
     }
