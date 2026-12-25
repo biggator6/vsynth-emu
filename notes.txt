@@ -762,6 +762,11 @@ xt_cosm's check out of XtCosm.cpp v675 (2026-12-07, on claude/v665-cleanup; the 
   (1196 planted, 0 missed, 0 errors) and vc2-mode fast-forwarded to v674 (09a5f34), the tree verify.sh passed at
   v674. The kit's hooks patched on the way, on the user's word: KWB-169 (lesson-checks, a moved line hit twice) and
   KWB-170 (code-shape, template-law, once-only: moved code cut into parts stands), workflow-bugs.md.
+A Rhythm Kit's tools v735 (2026-12-25, branch claude/sampling after v734; the user's "Start v735";
+  HARDWARE_FIRMWARE.md {#kit-tools}, UI_DESIGN.md {#patch-box}): in Rhythm mode Save... writes all five patches,
+  over the kit's own files or as another kit R01 to R04 (so a kit is copied); INIT is the XT's RHYTHM Init, a zone a
+  key; the name's menu has Name... and Delete. Save Project As... writes the five too. The XT's RHYTHM Copy, one
+  key's part to another key, comes with PATCH Copy (step 4). Not pushed.
 RHYTHM's first press v734 (2026-12-25, branch claude/sampling after v733; the user's "clicking the rhythm mode button
   results in an error 'Internal.prj holds no patch of R00, 488 to 492'"): with no kit played yet it goes to the
   project's first kit in a whole bank too. HARDWARE_FIRMWARE.md {#rhythm-kit-load}. Not pushed.

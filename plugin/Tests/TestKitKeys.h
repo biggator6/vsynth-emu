@@ -3,6 +3,7 @@
 // (KitKeysTest.cpp and KitProjectTest.cpp, v733), on TestKits.h's R01.
 #include "TestKitPlays.h"
 #include "../Source/PluginKitKeys.h"
+#include "../Source/PluginPatchFiles.h"
 #include "../Source/XtPatch.h"
 
 inline constexpr int kKit = 1;
@@ -48,6 +49,15 @@ inline int waveKeyOf(const Kit& k, int slot) {
     for (int key : octaveOf(slot)) {
         const int zone = zoneOf(k, slot, key);
         if (zone > 0 && zone != zoneOf(k, slot, key - 1) && playsWave(k, slot, zone)) return key;
+    }
+    return 0;
+}
+
+// The length of the wave numbered `number` in a saved project; 0 for none
+inline long savedWaveLength(const juce::File& project, int number) {
+    for (const juce::File& f : project.getChildFile("Wave").findChildFiles(juce::File::findFiles, false)) {
+        XtWaveFile wave;
+        if (slotOfFile(f) == number && readVSynthWave(f, wave)) return static_cast<long>(wave.frames);
     }
     return 0;
 }

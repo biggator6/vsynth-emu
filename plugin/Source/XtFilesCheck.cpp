@@ -218,7 +218,8 @@ int main(int argc, char** argv) {
     const int shortBad = xtPatchCheckShort(diskImage);
     const int linksWrong = xtPresetWavesCheck(diskImage, first);   // XtPresetWavesCheck.cpp, v600
     const int savesWrong = xtPatchSaveCheck(diskImage, first);     // XtPatchSaveCheck.cpp, v602
-    const int initWrong = xtPatchInitCheck(diskImage, first);      // XtPatchInitCheck.cpp, v473
+    const int initWrong = xtPatchInitCheck(diskImage, first)       // XtPatchInitCheck.cpp, v473
+                          + xtKitInitCheck(diskImage, first);      // XtKitInitCheck.cpp, v735
     const int waveSavesWrong = xtWaveSaveCheck(argv[1], first) + xtWaveImportCheck(argv[1], first);   // v482, v488
     const int projectsWrong = xtProjectCheck(argv[1], diskImage, first)    // XtProjectCheck.cpp, v604
                               + xtProjectImportCheck(argv[1], diskImage)   // XtProjectImportCheck.cpp, v605

@@ -75,9 +75,12 @@ From v732 (the user's d-37) the V-Synth's box has PATCH and RHYTHM, one over the
 buttons, the mode played lit (`UiRhythmSwitch`; the VC-2's keeps the word). In RHYTHM ◀, ▶ and the menu are the
 project's four kits (`UiPatchList`'s table, a row for patches and one for kits): "R01  BreakWild", the first patch's
 name, over "Internal.prj, kit 1 of 4"; a kit with none of its patches there is grey in the menu and passed over by the
-arrows. RHYTHM is grey, its tooltip saying why, where the project has no kit; INIT is grey in it; Save… saves the kit's
-first patch; Browse… goes to a new project's first kit, if it has one; and a patch loaded from anywhere is PATCH again.
-`kitBoxChecks` (`EditorKitBoxTest.cpp`) and the `editor-rhythm-` plants.
+arrows. RHYTHM is grey, its tooltip saying why, where the project has no kit. From v735 the buttons and the menu
+are the kit's: Save… offers "Save over R01" and "Save as R02, in place of R02  Name" (a kit with nothing there has no
+"in place of"), asking before it replaces any, and Save Project As…; INIT is headed INITIALIZE RHYTHM KIT; under the
+four kits the name's menu has Name…, typed over the box's name (Return keeps it, Escape doesn't), and Delete with the
+kits again, the ones that aren't there and the factory project's grey (`UiPatchBoxKit.cpp`). Browse… goes to a new project's first kit, if it has one; and a patch loaded from anywhere is PATCH again.
+`kitBoxChecks` (`EditorKitBoxTest.cpp`) and the `editor-rhythm-` and `editor-kit-` plants.
 
 ### The blocks and the lower panel
 

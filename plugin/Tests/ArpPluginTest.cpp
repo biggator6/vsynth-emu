@@ -193,7 +193,7 @@ int arpPluginTest(const juce::File& rom, const juce::File& work) {
     return msmPluginTest(rom, work) | msmCcPluginTest(rom, work) | zonePluginTest(rom, work)
            | vc2ParamPluginTest(rom, work) | vc2PatchPluginTest(rom, work) | startOffsetPluginTest(rom, work)
            | zonePanelTest(rom, work) | zoneSwitchTest(rom, work) | zoneProjectTest(rom, work)
-           | kitPluginTest(rom, work) | kitKeysTest(rom, work) | arp;
+           | kitPluginTest(rom, work) | kitKeysTest(rom, work) | kitToolsTest(rom, work) | arp;
 }
 
 // Every parameter as a host sees it, one a line: rom.4 in from beside rom.2 first, as an instance with both finds it
@@ -223,5 +223,6 @@ int main(int argc, char** argv) {
     if (std::strcmp(mode, "zoneswitch") == 0) return testMain(argc, argv, "arpplugin", zoneSwitchTest);   // v683's alone
     if (std::strcmp(mode, "kit") == 0) return testMain(argc, argv, "arpplugin", kitPluginTest);   // v732's alone
     if (std::strcmp(mode, "kitkeys") == 0) return testMain(argc, argv, "arpplugin", kitKeysTest);   // v733's alone
+    if (std::strcmp(mode, "kittools") == 0) return testMain(argc, argv, "arpplugin", kitToolsTest);
     return testMain(argc, argv, "arpplugin", std::strcmp(mode, "params") == 0 ? paramList : arpPluginTest);
 }

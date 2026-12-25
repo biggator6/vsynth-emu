@@ -384,7 +384,7 @@ save-other-types|if (typed && !xtTypedInStoredType(store, s.id, s.zone, s.cosm))
 save-every-value|if (storeRead(store, s) != value) changed.push_back(s);|changed.push_back(s);|plugin/Source/PluginPatchSave.cpp|project
 save-name|ids[kNameFirst + k] = static_cast<int>(padded[k]);|ids[kNameFirst + k] = static_cast<int>(padded[0]);|plugin/Source/PluginPatchSave.cpp|project
 save-cosm-zone|(cosm ? s.cosm : s.zone) = high;|s.zone = high;|plugin/Source/PluginPatchSave.cpp|project
-save-effects-typed|panelInto(store, tone, zone, first, [&] { return effectIds(p, store, true); }, why);|panelInto(store, tone, zone, first, [&] { return XtPatchIds {}; }, why);|plugin/Source/PluginPatchSave.cpp|project
+save-effects-typed|panelInto(store, tone, zone, first, [&] { return effects(true); }, why);|panelInto(store, tone, zone, first, [&] { return XtPatchIds {}; }, why);|plugin/Source/PluginPatchSave.cpp|project
 save-as-slot|xtSlotFileName(last + 1, name.toStdString()|xtSlotFileName(last, name.toStdString()|plugin/Source/PluginProject.cpp|project
 save-as-name|return xtSlotOfName(fileName) ? stem.substr(kXtSlotDigits + 1) : stem;|return stem;|plugin/Source/XtProjectNames.cpp|project
 editor-d-box-unsaving|    save_.setVisible(patchKindOf(mode_).save != nullptr);|    save_.setVisible(false);|plugin/Source/UiPatchBox.cpp|layout
@@ -792,12 +792,12 @@ switch-store|    if (!panelIntoStore(p, stores.of(from), place, &err)) return re
 switch-own-zone|    if (own) s.zone = zone;|    ;|plugin/Source/PluginPatchSave.cpp|arpplugin
 switch-quiet|    if (zones_.switching.load()) return;|    if (false) return;|plugin/Source/PluginProcessor.cpp|arpplugin
 switch-load-zone|    const int panel = zone ? *zone : currentZoneOf(patch.store);|    const int panel = zone ? *zone : 0;|plugin/Source/PluginPatchFiles.cpp|arpplugin
-switch-save-zone|effectIds(p, store, false)), currentZoneIds(zone));|effectIds(p, store, false)), currentZoneIds(0));|plugin/Source/PluginPatchSave.cpp|arpplugin
+switch-save-zone|effects(false)), currentZoneIds(zone));|effects(false)), currentZoneIds(0));|plugin/Source/PluginPatchSave.cpp|arpplugin
 switch-session-zone|        const int panel = p.apvts.state.getProperty("panelZone", 0);|        const int panel = 0;|plugin/Source/PluginZones.cpp|arpplugin
 # A zone's own wave in a project's save, by VSynthEmuArpPluginTest's ZoneProjectTest (v685): the zone's wave not given a
 # slot, the zone's slot not written into the saved patch.
-project-zone-waves|    const juce::File wave = own ? oscWaveFile(p, osc) : PluginZonePanel::keptWave(p, zone, osc);|    const juce::File wave = own ? oscWaveFile(p, osc) : juce::File();|plugin/Source/PluginProjectSave.cpp|arpplugin
-project-zone-slots|        if (other != zone) set = setChanged(store, waveIds(slots[(size_t)other]), false, other, why);|        if (false) set = setChanged(store, waveIds(slots[(size_t)other]), false, other, why);|plugin/Source/PluginPatchSave.cpp|arpplugin
+project-zone-waves|    const juce::File wave = own ? oscWaveFile(p, osc) : PluginZonePanel::keptWave(p, number, osc);|    const juce::File wave = own ? oscWaveFile(p, osc) : juce::File();|plugin/Source/PluginProjectSave.cpp|arpplugin
+project-zone-slots|        if (other != zone) set = setChanged(store, waveIds(what.waves[(size_t)other]), false, other, why);|        if (false) set = setChanged(store, waveIds(what.waves[(size_t)other]), false, other, why);|plugin/Source/PluginPatchSave.cpp|arpplugin
 # A bar's value typed, by VSynthEmuEditorTest's zoneChecks (EditorZoneTest.cpp's typedUpper, v686): no field on a
 # double-click, the slider's own double-click in its place, a number out of range or text set (clamped or read as 0),
 # the ZONES page's bars not given typing.
@@ -1371,8 +1371,8 @@ kit-switch-store-first|stores.keep(p.apvts.state, from);|stores.keep(p.apvts.sta
 kit-switch-splits|    p.writeZoneControls(c);   // v733: another patch's splits|    ;|plugin/Source/PluginZonePanel.cpp|kitkeys
 kit-switch-zones|    if (from != slot) m.zones.store(xtPatchZones(stores.of(slot)));|    ;|plugin/Source/PluginZonePanel.cpp|kitkeys
 kit-switch-all-first|% kXtZones, from == 0 };|% kXtZones, true };|plugin/Source/PluginZonePanel.cpp|kitkeys
-kit-save-panel-first|const bool here = p.panelNumber() < kXtZones;|const bool here = true;|plugin/Source/PluginPatchSave.cpp|kitkeys
-kit-save-shared-lost|: withShared({}, p.currentControls());|: XtPatchIds {};|plugin/Source/PluginPatchSave.cpp|kitkeys
+kit-save-panel-first|const bool here = p.panelNumber() / kXtZones == what.slot;|const bool here = true;|plugin/Source/PluginPatchSave.cpp|kitkeys
+kit-save-shared-lost|isFirst ? withShared({}, p.currentControls()) : XtPatchIds {};|XtPatchIds {};|plugin/Source/PluginPatchSave.cpp|kitkeys
 kit-project-panel|if (zone != p.panelNumber()) return|if (zone != p.panelZone()) return|plugin/Source/PluginProjectSave.cpp|kitkeys
 kit-session-panel|panel < (kit.number != 0 ? kKitZones : kXtZones);|panel < kXtZones;|plugin/Source/PluginZones.cpp|kitkeys
 kit-session-waves|zone >= kKitZones \|\| osc < 0|zone >= kXtZones \|\| osc < 0|plugin/Source/PluginZones.cpp|kitkeys
@@ -1388,12 +1388,41 @@ kitpage-first-patch|kitPatchNumber(std::max(kit, 1), slot)|kitPatchNumber(std::m
 kitpage-by-unkept|        processor_.apvts.state.setProperty(kByKeyboard, byKeyboard_->getToggleState(), nullptr);|        ;|plugin/Source/UiKitPage.cpp|layout
 kitpage-selector-zone|if (PluginKits::playing(p) == 0) {|if (PluginKits::playing(p) >= 0) {|plugin/Source/UiZoneSelector.cpp|layout
 kitpage-key-unmarked|/ kXtZones), true });|/ kXtZones), false });|plugin/Source/UiFooter.cpp|layout
+# A Rhythm Kit's tools, by VSynthEmuArpPluginTest's kittools check alone and the editor's (v735): its
+# save's five files, names, waves and numbers, its name, its Init and its Delete, and the patch box's way to each.
+kittool-save-one|slot < (int)files.size(); ++slot) {|slot < 1; ++slot) {|plugin/Source/PluginProjectSave.cpp|kittools
+kittool-save-numbers|number = kitPatchNumber(kit, slot);|number = kitPatchNumber(1, slot);|plugin/Source/PluginProjectSave.cpp|kittools
+kittool-save-old-name|return to == named \|\| to.moveFileTo(named) ? named : juce::File();|return to;|plugin/Source/PluginProjectSave.cpp|kittools
+kittool-save-doubled|const juce::File to = held ? there : named;|const juce::File to = named;|plugin/Source/PluginProjectSave.cpp|kittools
+kittool-save-panel-off|here ? panelIds(p, store, zone, isFirst) : shared;|here && isFirst ? panelIds(p, store, zone, isFirst) : shared;|plugin/Source/PluginPatchSave.cpp|kittools
+kittool-save-all-named|isFirst ? nameIds(what.name) : XtPatchIds {};|nameIds(what.name);|plugin/Source/PluginPatchSave.cpp|kittools
+kittool-save-all-effects|return isFirst ? effectIds(p, store, typed) : XtPatchIds {};|return effectIds(p, store, typed);|plugin/Source/PluginPatchSave.cpp|kittools
+kittool-save-wave-zone|const int number = part * kXtZones + zone;|const int number = zone;|plugin/Source/PluginProjectSave.cpp|kittools
+kittool-save-stays|    playing.number = kit;|    ;|plugin/Source/PluginProjectSave.cpp|kittools
+kittool-save-unbrowsed|p.apvts.state.setProperty(modePatches(PluginMode::vsynth).browsedKey, first.getFullPathName(), nullptr);|;|plugin/Source/PluginProjectSave.cpp|kittools
+kittool-project-alone|(kit != 0 && patch.getParentDirectory().isDirectory())|false|plugin/Source/PluginProjectSave.cpp|kittools
+kittool-save-still-missing|    PluginKitTools::nowHere(p);|    ;|plugin/Source/PluginProjectSave.cpp|kittools
+kittool-name-empty|if (kept.empty()) return|if (false) return|plugin/Source/PluginKitTools.cpp|kittools
+kittool-name-long|if (kept.size() > (size_t)kKitNameChars) return|if (false) return|plugin/Source/PluginKitTools.cpp|kittools
+kittool-name-slash|if (!std::ranges::all_of(kept, xtEditSayable)) return|if (false) return|plugin/Source/PluginKitTools.cpp|kittools
+kittool-name-unkept|    p.apvts.state.setProperty("patchName", p.patchName_, nullptr);|    ;|plugin/Source/PluginKitTools.cpp|kittools
+kittool-init-order|made[i + 1].store;|made[i].store;|plugin/Source/PluginKitTools.cpp|kittools
+kittool-init-alone|juce::File(), behind);|juce::File());|plugin/Source/PluginKitTools.cpp|kittools
+kittool-delete-factory|if (from.project == factoryProject(PluginMode::vsynth)) return|if (false) return|plugin/Source/PluginKitTools.cpp|kittools
+kittool-delete-next|patchNumbered(from, kitPatchNumber(kit, slot));|patchNumbered(from, kitPatchNumber(kit, slot) + 1);|plugin/Source/PluginKitTools.cpp|kittools
+editor-kit-unlisted|    saves_ = kNeverFollowed;|    (void)kNeverFollowed;|plugin/Source/UiPatchBoxKit.cpp|layout
+editor-kit-unasked|if (there) askThen(|if (false) askThen(|plugin/Source/UiPatchBoxKit.cpp|layout
+editor-kit-any-answer|if (sure && box != nullptr) act(*box);|if (box != nullptr) act(*box);|plugin/Source/UiPatchBoxKit.cpp|layout
+editor-kit-place-unsaid|there && !own ? as + ", in place of " + name : as|as|plugin/Source/UiPatchBoxKit.cpp|layout
+editor-kit-delete-lit|PluginKitTools::whyKept(project_.project, kit).isEmpty();|true;|plugin/Source/UiPatchBoxKit.cpp|layout
+editor-kit-name-dead|PluginKitTools::name(processor_, name, &why);|why.empty();|plugin/Source/UiPatchBoxKit.cpp|layout
+editor-kit-name-unmade|[this](const juce::String& name) { nameKit(name); };|nullptr;|plugin/Source/UiPatchBox.cpp|layout
 # The patch box in Rhythm mode, by VSynthEmuEditorTest (v732).
 editor-rhythm-always|rhythm_.setEnabled(rhythm \|\| noKit.isEmpty());|rhythm_.setEnabled(true);|plugin/Source/UiRhythmSwitch.cpp|layout
 editor-rhythm-unsaid|rhythm_.setTooltip(noKit.isEmpty() ? juce::String(kRhythmTip) : noKit);|;|plugin/Source/UiRhythmSwitch.cpp|layout
 editor-rhythm-unlit|    rhythm_.setToggleState(rhythm, juce::dontSendNotification);|    ;|plugin/Source/UiRhythmSwitch.cpp|layout
 editor-rhythm-dead|if (rhythm != shown_ && onChoose) onChoose(rhythm);|;|plugin/Source/UiRhythmSwitch.cpp|layout
 editor-rhythm-unplaced|    rhythm_.setBounds(box.removeFromLeft(kPatchTagW).withTrimmedRight(kTagGap));|    box.removeFromLeft(kPatchTagW);|plugin/Source/UiPatchBox.cpp|layout
-editor-rhythm-init|init_.setEnabled(!kit);|init_.setEnabled(true);|plugin/Source/UiPatchBox.cpp|layout
+editor-rhythm-init|    if (rhythm()) return said(PluginKitTools::init(|    if (false) return said(PluginKitTools::init(|plugin/Source/UiPatchBox.cpp|layout
 editor-rhythm-name|kit ? kitLabel(PluginKits::playing(processor_))|kit ? kitLabel(1)|plugin/Source/UiPatchBox.cpp|layout
 editor-rhythm-absent|{ return b.kits[(size_t)i]; }|{ return i >= 0 && i < (int)b.kits.size(); }|plugin/Source/UiPatchList.cpp|layout

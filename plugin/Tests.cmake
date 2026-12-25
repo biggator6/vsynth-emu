@@ -28,7 +28,8 @@ vse_add_test(VSynthEmuArpTest Tests/ArpTest.cpp Tests/TestMain.cpp)
 vse_add_test(VSynthEmuArpPluginTest Tests/ArpPluginTest.cpp Tests/MsmPluginTest.cpp Tests/MsmCcPluginTest.cpp Tests/ZonePluginTest.cpp Tests/ZonePanelTest.cpp
              Tests/Vc2ParamPluginTest.cpp Tests/Vc2PatchPluginTest.cpp Tests/StartOffsetPluginTest.cpp Tests/TestMain.cpp
              Tests/ZoneSwitchTest.cpp Tests/TestNote.cpp Tests/ZoneProjectTest.cpp Tests/TestWave.cpp
-             Tests/KitPluginTest.cpp Tests/KitKeysTest.cpp Tests/KitProjectTest.cpp)   # a Rhythm Kit (v732), its keys edited (v733)
+             Tests/KitPluginTest.cpp Tests/KitKeysTest.cpp Tests/KitProjectTest.cpp   # a Rhythm Kit (v732), its keys edited (v733)
+             Tests/KitToolsTest.cpp)   # its tools (v735)
 # Its checks hold several processors each, about 1 MB apiece, on the main thread's stack, and optimised whole they are one
 # function: past the 8 MB it has by default (v733)
 if(APPLE)

@@ -194,6 +194,7 @@ ENV={
  'arpplugin':{'_bin':'VSynthEmuArpPluginTest'},   # its parameters, a patch's, a session's, through the processor (v190)
  'kit':{'_bin':'VSynthEmuArpPluginTest','_args':['kit']},   # a Rhythm Kit, that check alone (v732)
  'kitkeys':{'_bin':'VSynthEmuArpPluginTest','_args':['kitkeys']},   # its keys edited, that check alone (v733)
+ 'kittools':{'_bin':'VSynthEmuArpPluginTest','_args':['kittools']},   # its tools, that check alone (v735)
  'extin':{'_bin':'VSynthEmuExtInTest'},   # the outside input to the EXT IN OSC, the feed and the processor (v207)
  'project':{'_bin':'VSynthEmuProjectTest'},   # a project's own files: its wave links (v600), a patch saved (v602)
  'midi':{'_bin':'VSynthEmuMidiTest'},   # the plugin's MIDI ahead of the firmware's: its edits of the patch (v462)

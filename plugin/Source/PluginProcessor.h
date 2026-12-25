@@ -219,6 +219,7 @@ private:
     // A patch's zones, the panel's among them, and the switch between them (PluginZonePanel.h, v683; a patch's zones as
     // they stood from v195, PluginZones.cpp, with the splits' parameters)
     friend struct PluginZonePanel;
+    friend struct PluginKitTools;
     PluginZoneModel zones_;
 
     // ── Encoding (background) ────────────────────────────────────────────────

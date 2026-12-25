@@ -8,6 +8,14 @@
 #include <functional>
 #include <memory>
 #include <string>
+#include <vector>
+
+// One item of the menu: what it says, whether it can be chosen, and what it does
+struct SaveChoice {
+    juce::String label;
+    bool enabled = true;
+    std::function<void()> act;
+};
 
 struct PatchSaving {
     juce::File own;                // the patch's own file, none for a patch not from one
@@ -18,6 +26,7 @@ struct PatchSaving {
     std::function<void(const juce::File& file)> saved;
     // The project's save (v603), none for a mode without one: into a new project's folder
     std::function<bool(const juce::File& dest, ProjectSaved& report, std::string* why)> saveProject;
+    std::vector<SaveChoice> kits {};   // v735, in Rhythm mode: these in place of Save and Save As…
 };
 
 // The menu, under `target`; `chooser` keeps Save As…'s file chooser while it's open

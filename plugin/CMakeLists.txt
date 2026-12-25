@@ -73,6 +73,7 @@ target_sources(VSynthEmu PRIVATE
     Source/PluginZoneWaves.cpp      # v732: the waves a patch's zones play, a kit's among them
     Source/PluginKit.cpp            # v732: a Rhythm Kit loaded
     Source/PluginKitKeys.cpp        # v733: its 61 keys, the panel on one
+    Source/PluginKitTools.cpp       # v735: its name, Init and Delete
     Source/PluginPatchApply.cpp     # v683: applyPatch, moved out of PluginProcessor.cpp
     Source/PluginPatchFiles.cpp
     Source/PluginPresetWaves.cpp
@@ -95,6 +96,7 @@ target_sources(VSynthEmu PRIVATE
     Source/UiKnob.cpp
     Source/UiHeader.cpp
     Source/UiPatchBox.cpp
+    Source/UiPatchBoxKit.cpp        # v735: a kit's tools in the box
     Source/UiPatchSave.cpp
     Source/UiPatchList.cpp          # v732: what the patch box browses, patches or kits
     Source/UiRhythmSwitch.cpp       # v732: its PATCH / RHYTHM switch

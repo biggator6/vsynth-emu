@@ -72,17 +72,12 @@ void saveProjectAs(const PatchSaving& s, std::unique_ptr<juce::FileChooser>& cho
     });
 }
 
-// One item of the menu: what it says, whether it can be chosen, and what it does
-struct SaveChoice {
-    juce::String label;
-    bool enabled = true;
-    std::function<void()> act;
-};
 } // namespace
 
 void showPatchSaveMenu(juce::Component& target, const PatchSaving& s, std::unique_ptr<juce::FileChooser>& chooser) {
     const bool own = s.own.existsAsFile();
-    std::vector<SaveChoice> choices {
+    std::vector<SaveChoice> choices = s.kits;
+    if (choices.empty()) choices = {
         { own ? "Save over " + s.own.getFileName() : juce::String("Save (the patch has no file)"), own,
           [s] { saveOver(s); } },
         { "Save As...", true, [s, &chooser] { saveAs(s, chooser); } },

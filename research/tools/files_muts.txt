@@ -68,6 +68,9 @@ patchinit-routine|kInit = 0x89482540, kNoName = 0;|kInit = 0x89482bc0, kNoName =
 patchinit-named|kInit = 0x89482540, kNoName = 0;|kInit = 0x89482540, kNoName = 0x8c104000;|patchinit
 patchinit-short|    out.store.resize(static_cast<size_t>(kXtPatchBytes));|    out.store.resize(static_cast<size_t>(kXtPatchBytes) - 8);|patchinit
 patchinit-read-off|    m.cpu.read(kStore, out.store.data(), out.store.size());|    m.cpu.read(kStore + 1, out.store.data(), out.store.size());|patchinit
+# The RHYTHM Init (v735), by xt_files' kit init: line: the PATCH Init run for it; every slot as the first's part
+kitinit-routine|kKitInit = 0x89482bc0, kKitParts|kKitInit = 0x89482540, kKitParts|patchinit
+kitinit-one-part|m.cpu.rd8(part++)|m.cpu.rd8(part)|patchinit
 # A wave saved by rom.2's own writer (v482, XtFwWaveFile.cpp), by xt_files' waves saved: line: the XT's word at 0x10
 # (left 0, or its page unmapped); the blocks read in the wrong order (XtWaveFile.cpp, as the check reads them).  The
 # plants of v482 to v487 on the entry the harness put (its blocks, their places and vtables, its list and node, the

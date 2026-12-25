@@ -32,6 +32,17 @@ bool patchFileOf(const VSynthEmuProcessor& p, const juce::String& name, const Zo
                  std::vector<uint8_t>& file, std::string* why = nullptr);
 bool patchFileOf(const VSynthEmuProcessor& p, const juce::String& name, std::vector<uint8_t>& file,
                  std::string* why = nullptr);
+// The same of the kit playing's patch of slot `slot` (v735; slot 0 its first, which is the patch above).  Another's name
+// is its store's own, and so are its effects and what a kit shares, which the kit doesn't play
+struct PatchToSave {
+    int slot = 0;
+    juce::String name;   // the first's
+    ZoneWaveSlots waves {};
+};
+bool patchFileOf(const VSynthEmuProcessor& p, const PatchToSave& what, std::vector<uint8_t>& file,
+                 std::string* why = nullptr);
+// The store slot `slot` plays: the loaded patch's or the kit's first (empty with none), then the kit's behind it
+std::vector<uint8_t> playingStore(const VSynthEmuProcessor& p, int slot);
 // Where the panel's values go in a store: its zone, the Current Zone the store then has, and whether the store is the
 // patch's or a kit's first one's, which holds what a kit's patches share (xtSharedOn); a kit's other patch keeps its
 // own of that, which the kit doesn't play (v733)

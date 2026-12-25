@@ -5,8 +5,17 @@
 // value written by the firmware's setters, and the name "INIT PATCH".  Its check is xt_files' init part
 // (XtPatchInitCheck.cpp).  Needs xtFwOpen.  Not for the audio thread.
 #include "XtFiles.h"
+#include "XtSynthZones.h"
+#include <array>
 #include <string>
 
 // The initialized patch: its store (kXtPatchBytes, as the firmware holds the patch) and its name.  False (and why) with
 // no image, or if the routine fails
 bool xtFwPatchInit(XtPatchFile& out, std::string* why = nullptr);
+
+// The RHYTHM Init (v735; HARDWARE_FIRMWARE.md {#kit-tools}): the window's EXECUTE (0x893c5ac0) runs 0x89482bc0 on each of
+// a Rhythm Kit's five parts, by slot here.  The same initialized patch, but a zone a key (the fifteen Range Uppers from
+// 60 on, the last 127) and the part's own Octave Shift, which puts its octave of the kit on them.  Checked by xt_files'
+// kit init part (XtKitInitCheck.cpp)
+using XtKitPatches = std::array<XtPatchFile, kXtKitSlots>;
+bool xtFwKitInit(XtKitPatches& out, std::string* why = nullptr);

@@ -1560,6 +1560,44 @@ A first run in this session's worktree is not the record: the worktree had no `a
 the sections and plugintests that read the projects' waves, and winincludes.py, could not run there. verify.sh --full
 runs in the main checkout, which has both.
 
+### A Rhythm Kit's tools: Write, Name, Init, Delete (2026-12-25, v735) {#kit-tools}
+
+**The ask.** "Start v735": research/VSYNTH_FEATURES_PLAN.md's step 3, item 5 [MAN pp. 75, 103]. The controls:
+research/UI_DESIGN.md {#patch-box}. The RHYTHM menu's table is at 0x898533b8: Write, Name, Init, Copy, Delete, Data
+Transfer, Setup.
+
+**A kit has no name of its own.** NAME reads and sets the 12 characters of the kit's first part's patch
+(0x893b2a40, by the part table at 0x897a0f7a), and the Write screen shows "R01:" and that name (0x893d0f50).
+`PluginKitTools::name` does the same; the file takes the name when the kit is saved.
+
+**Write** (0x893d0db0, a destination kit in ID 0x13c0; the menu's WRITE RHYTHM KIT, 0x893c5b70, to the current
+one). For each slot, 0 to 4, the part's patch is written at the kit's first number (0x897a0f80) + slot
+(0x89480100, 0x89480670, 0x894800d0), stopping at the first error; the destination is then the current kit
+(ID 0x13c2). So a kit is copied whole by writing it to another number: `saveKit`, whose five files are all made
+before the first is written. A file is named by the patch it holds; a number with no file, which plays an
+initialized patch, has that patch's file after a save.
+
+**Init** (0x893c5ac0, "INITIALIZE RHYTHM KIT"): EXECUTE runs 0x89482bc0 (store, name, part number) on parts 0,
+12, 13, 14 and 15, asks each's change (0x8947e270), then refreshes. It is the PATCH Init (0x89482540, v473) with
+a zone a key: the fifteen Range Uppers 60, 61, ... and 127, and each part's Octave Shift, which puts its octave of
+the kit on them. `xtFwKitInit` runs the same routine in the interpreter. `xt_files`' `kit init:` line: the five
+parts after EXECUTE against it, 0 bytes different, the other eleven parts unmoved, CANCEL moving nothing, 60 keys
+on 60 zones, and every value against the firmware's reads, 0 different.
+
+**Delete** (0x893cc4c0) initializes the kit's five numbers with an empty name, stopping at an error. The project
+here is files, so the five go to the Trash, and the empty numbers play an initialized patch as on the XT.
+
+**RHYTHM Copy is not here yet.** It copies one part of a key's sound (zone, an OSC, a COSM, TVA, or the first
+patch's effects, arpeggio and steps) from a key of any kit to a key of this one (0x893c7e90; key to patch and zone
+0x894613f0, kit and key 0x894614b0), by the routines PATCH Copy uses (0x8947eb90, 0x8947e3f0, 0x8947e6e0,
+0x8947e960 from the parts; 0x8947f680, 0x8947ede0, 0x8947f120, 0x8947f3f0 from stored patches). It goes with PATCH
+Copy, step 4's first item.
+
+**Checks.** `VSynthEmuArpPluginTest <rom> kittools`: a kit saved unchanged is its files byte for byte, and as
+another kit the same five; edits on three patches' keys, a wave from outside among them, saved and loaded again
+bit for bit in sound; the name, Init, Delete and a project saved. The box's way to each: `kitBoxChecks`. Plants
+`kittool-`, `editor-kit-`, `kitinit-`.
+
 ### A Rhythm Kit's keys edited (2026-12-25, v733) {#kit-panel}
 
 **The ask.** "Start v733": research/VSYNTH_FEATURES_PLAN.md's step 3, item 4 [MAN pp. 102, 103]. The page:

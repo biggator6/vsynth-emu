@@ -3,7 +3,6 @@
 // on the panel's zone of the same place in the other patch.  Run among VSynthEmuArpPluginTest's `kitkeys`.
 #include "TestKitKeys.h"
 #include "TestWave.h"
-#include "../Source/PluginPatchFiles.h"
 #include "../Source/PluginProjectSave.h"
 #include <optional>
 #include <utility>
@@ -48,15 +47,6 @@ int wavesMoved(const Kit& k, const std::vector<uint8_t>& store, int but) {
         if (at != but * 2)
             moved += xtPatchWaveNumber(store, at / 2, at % 2) != xtPatchWaveNumber(k.stores[0], at / 2, at % 2);
     return moved;
-}
-
-// The length of the wave numbered `number` in a saved project; 0 for none
-long savedWaveLength(const juce::File& project, int number) {
-    for (const juce::File& f : project.getChildFile("Wave").findChildFiles(juce::File::findFiles, false)) {
-        XtWaveFile wave;
-        if (slotOfFile(f) == number && readVSynthWave(f, wave)) return static_cast<long>(wave.frames);
-    }
-    return 0;
 }
 
 } // namespace

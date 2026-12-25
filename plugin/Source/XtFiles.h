@@ -217,6 +217,7 @@ int xtPatchCheckShort(const XtDiskImage& disk);   // XtPatchShortCheck.cpp (move
 // The PATCH Init (XtPatchInitCheck.cpp, v473): the window's EXECUTE run on part 0 against xtFwPatchInit, CANCEL, the
 // default a file is read over, and the store against the firmware's reads; prints its line, gives how many are wrong
 int xtPatchInitCheck(const XtDiskImage& disk, bool first);
+int xtKitInitCheck(const XtDiskImage& disk, bool first);   // the RHYTHM Init's (XtKitInitCheck.cpp, v735)
 // The preset wave at `at`, edited in its chunks, as a project's RIFF and LITE wave, and plain and short WAVs that aren't
 // waves (XtWaveFileCheck.cpp): prints its line, and gives how many came out wrong
 int xtWaveCheckOwn(const std::vector<uint8_t>& disk, size_t at);

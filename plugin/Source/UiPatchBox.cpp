@@ -6,7 +6,6 @@
 #include "PluginPatchSave.h"
 #include "UiLook.h"
 #include "UiParts.h"
-#include "UiPatchSave.h"
 #include <algorithm>
 #include <array>
 #include <optional>
@@ -18,6 +17,7 @@ constexpr int kSaveW = 56, kInitW = 44, kTagGap = 6;
 constexpr const char* kNotLoaded = "Not loaded";
 constexpr float kMark = 3.5f;   // the menu mark's half width
 constexpr const char* kInitTitle = "INITIALIZE PATCH";   // [FW] the XT's own words over its PATCH Init's EXECUTE
+constexpr const char* kKitInitTitle = "INITIALIZE RHYTHM KIT";   // [FW] and over its RHYTHM Init's
 constexpr const char* kInitRun = "Execute";               // INIT's one choice, as the XT's window's EXECUTE
 constexpr auto kOpen = juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles
                        | juce::FileBrowserComponent::canSelectDirectories;
@@ -71,6 +71,8 @@ PatchBox::PatchBox(VSynthEmuProcessor& p)
     addChildComponent(init_);
     rhythm_.onChoose = [this](bool rhythm) { setRhythm(rhythm); };
     addChildComponent(rhythm_);
+    renamer_.onName = [this](const juce::String& name) { nameKit(name); };
+    addChildComponent(renamer_);
     setMode(mode_);
 }
 
@@ -89,7 +91,7 @@ void PatchBox::setMode(PluginMode mode) {
 void PatchBox::askInit() {
     if (!patchKindOf(mode_).init) return;
     juce::PopupMenu menu;
-    menu.addSectionHeader(kInitTitle);
+    menu.addSectionHeader(rhythm() ? kKitInitTitle : kInitTitle);
     menu.addItem(1, kInitRun);
     const juce::Component::SafePointer<PatchBox> box(this);
     menu.showMenuAsync(juce::PopupMenu::Options().withTargetComponent(&init_), [box](int chosen) {
@@ -100,6 +102,7 @@ void PatchBox::askInit() {
 void PatchBox::initialize() {
     const PatchKind& kind = patchKindOf(mode_);
     std::string why;
+    if (rhythm()) return said(PluginKitTools::init(processor_, &why), kKitInitTitle, why);
     const bool done = !kind.init || kind.init(processor_, &why);
     said(done, kInitTitle, why);
 }
@@ -139,6 +142,7 @@ void PatchBox::save() {
                                                                          std::string* why) {
             return box != nullptr && save(box->processor_, own, dest, r, why);
         };
+    if (rhythm()) s.kits = kitSaves();
     showPatchSaveMenu(save_, s, chooser_);
 }
 
@@ -176,8 +180,6 @@ void PatchBox::refresh() {
     projectLine_.setText(listed ? where : juce::String(), juce::dontSendNotification);
     prev_.setEnabled(patchToward(list, project_, at, -1).has_value());
     next_.setEnabled(patchToward(list, project_, at, 1).has_value());
-    init_.setEnabled(!kit);
-    init_.setTooltip(kit ? "INIT is a patch's: choose PATCH first" : "");
     const juce::String noKit = projectName(project_.project) + " holds no Rhythm Kit (patches 493 to 512)";
     const bool anyKit = std::ranges::find(project_.kits, true) != project_.kits.end();
     rhythm_.show(kit, anyKit ? juce::String() : noKit);
@@ -236,6 +238,7 @@ void PatchBox::showMenu() {
     menu.addSectionHeader(projectName(project_.project));
     for (int i = 0; i < list.count(project_); ++i)
         menu.addItem(i + 1, list.name(project_, i), list.here(project_, i), at == i);
+    if (rhythm()) addKitTools(menu);
     const auto options = juce::PopupMenu::Options().withTargetComponent(&patchName_).withMaximumNumColumns(1);
     const juce::Component::SafePointer<PatchBox> box(this);
     menu.showMenuAsync(options, [box, &list, shown = project_](int chosen) {

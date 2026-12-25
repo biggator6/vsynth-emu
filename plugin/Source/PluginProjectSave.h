@@ -35,3 +35,11 @@ bool saveProject(VSynthEmuProcessor& p, const juce::File& patch, const juce::Fil
 // or a wave that won't copy.  v703: a wave from outside taken as saveProject takes one
 bool savePatchInProject(VSynthEmuProcessor& p, const juce::String& name, const juce::File& file,
                         std::string* why = nullptr);
+
+// The Rhythm Kit playing saved as kit `kit` of the project whose patches are in `patches` (v735; [FW 0x893d0db0], the
+// XT's Write, which writes its five patches to a kit's five numbers): each over the number's file, or as a file of its
+// own, "NNN name.p00", where the number has none; a file whose patch had another name takes the new one's.  Their waves
+// go as savePatchInProject's do.  The kit playing is then kit `kit`, as on the XT, its first patch's file the one
+// browsed.  All five are made before the first is written.  False (and why) as above, or with no kit playing.
+// saveProject writes a playing kit's five into the new project the same way
+bool saveKit(VSynthEmuProcessor& p, const juce::File& patches, int kit, std::string* why = nullptr);

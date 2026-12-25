@@ -8,14 +8,21 @@
 // and its init, neither for the VC-2's, v474; from v659 its file type and where the session keeps the patch browsed are
 // PluginProject.h's modePatches, its load browsePatch).  With no patch browsed (v659), the mode's factory bank is listed
 // (PluginFactoryBank.h): ◀ grey, ▶ and the menu load from its first.  And (v732) the V-Synth's PATCH / RHYTHM switch
-// (UiRhythmSwitch.h): in Rhythm mode the arrows and the menu are the project's four kits (UiPatchList.h).
+// (UiRhythmSwitch.h): in Rhythm mode the arrows and the menu are the project's four kits (UiPatchList.h),
+// and (v735, UiPatchBoxKit.cpp) Save… writes the kit whole, to its number or another, INIT is the XT's RHYTHM
+// Init, and the menu has the kit's Name… and Delete.
 #include "PluginMode.h"
 #include "PluginProcessor.h"
+#include "PluginKitTools.h"
 #include "PluginProject.h"
+#include "UiAsk.h"
 #include "UiPatchList.h"
+#include "UiPatchSave.h"
 #include "UiRhythmSwitch.h"
+#include <functional>
 #include <memory>
 #include <string>
+#include <vector>
 
 class PatchBox : public juce::Component {
 public:
@@ -30,6 +37,12 @@ public:
     void initialize();
     // The switch's choice, as its click makes it (v732): into Rhythm mode or out, a failure said
     void setRhythm(bool rhythm);
+    // The kit's tools (UiPatchBoxKit.cpp, v735): Save…'s kits, the name typed over the box's, the menu's deletes
+    std::vector<SaveChoice> kitSaves();
+    std::vector<SaveChoice> kitDeletes();
+    void beginNaming();
+    Ui::Ask ask = Ui::askByAlert;     // a check answers itself, and keeps what a delete takes
+    KitDiscard discard = toTrash;
 
 private:
     VSynthEmuProcessor& processor_;
@@ -43,10 +56,19 @@ private:
     juce::File browsed_;              // the patch the session says was browsed, as last followed
     int saves_ = 0;                   // the LIBRARY page's Saves, as last followed (v613: its project listed again)
     ListedProject project_;           // and its project
+    Ui::Renamer renamer_;             // v735: the kit's name, over the name while it's typed
     RhythmSwitch rhythm_;             // v732: the V-Synth's; the VC-2's box says PATCH in its place
     bool rhythm() const;              // whether a kit plays
     void said(bool done, const juce::String& title, const std::string& why);   // a failure in a box; the box as it is now
     void followBrowsed();
+    void kitsChanged(bool done, const juce::String& title, const std::string& why);
+    void askThen(const juce::String& question, const juce::String& yes, std::function<void(PatchBox&)> act);
+    using KitChoice = std::function<SaveChoice(int kit, const juce::String& name)>;
+    std::vector<SaveChoice> forEachKit(const KitChoice& choice);
+    void saveKitAs(int kit);
+    void deleteKit(int kit);
+    void nameKit(const juce::String& name);
+    void addKitTools(juce::PopupMenu& menu);
     void load(const juce::File& patch);
     void step(int by);
     void showMenu();

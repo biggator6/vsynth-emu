@@ -6,3 +6,5 @@
 int kitPluginTest(const juce::File& rom, const juce::File& work);
 // Its keys edited (KitKeysTest.cpp, v733), run after it, or alone as the mode `kitkeys`
 int kitKeysTest(const juce::File& rom, const juce::File& work);
+// Its tools, its saves among them (KitToolsTest.cpp, v735), run after them, or alone as the mode `kittools`
+int kitToolsTest(const juce::File& rom, const juce::File& work);
