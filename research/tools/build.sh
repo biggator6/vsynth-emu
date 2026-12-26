@@ -17,7 +17,7 @@ cd "$S" || exit 1
 # The lists of sources the programs are made from: FW, SH4, VF, SARP, V4 (their own file from v673)
 source "$REPO/research/tools/build_lists.sh"
 # Every program this builds, gone first, so one that fails to build isn't run as it was
-BUILT=(xt_osc xt_cosm xt_lfo xt_env xt_fw xt_enc xt_analog xt_synth xt_tone xt_fx xt_files xt_arp xt_msm xt_vc2params
+BUILT=(xt_osc xt_cosm xt_lfo xt_env xt_fw xt_enc xt_analog xt_synth xt_tone xt_fx xt_files xt_arp xt_msm xt_shaper xt_vc2params
        xt_vc2in xt_vc2legacy xt_vc2hireso xt_vc2vocoder xt_vc2carrier xt_vc2tracker xt_vc2kind6 xt_vc2autonote
        xt_vc2mixer xt_vc2tone xt_vc2osc classifier_test rd xt_vc2tva xt_vc2cosm xt_vc2libm xt_vc2voices xt_vc2notes
        xt_vc2keys xt_vc2sets xt_vc2settings xt_vc2midi xt_vc2synth xt_vc2patch xt_vc2waves xt_vc2kernel)
@@ -265,6 +265,9 @@ ARP=(XtArpeggio.cpp XtArpeggioStep.cpp XtArpeggioMotifs.cpp XtArpeggioCheck.cpp 
 [ -f XtMsm.cpp ] && cc -DXT_MSM_MAIN XtMsm.cpp XtMsmTrack.cpp XtMsmPatch.cpp XtMsmCheck.cpp XtMsmCases.cpp \
    $( [ -f XtMsmGraph.cpp ] && echo XtMsmGraph.cpp XtMsmGraphCheck.cpp ) "${VF[@]}" \
    "${FW[@]}" XtMultiBandPlayer.cpp XtSoloVoice.cpp XtSoloEncoder.cpp "${SH4[@]}" -o "$O/xt_msm" &
+# Sound Shaper (v743): its lists, setups and Virtual Pad, the templates' setups read from the XT's update
+[ -f XtShaper.cpp ] && cc -DXT_SHAPER_MAIN XtShaper.cpp XtShaperPad.cpp XtShaperCheck.cpp XtUpdateFile.cpp "${VF[@]}" \
+   "${FW[@]}" XtMultiBandPlayer.cpp XtSoloVoice.cpp XtSoloEncoder.cpp "${SH4[@]}" -o "$O/xt_shaper" &
 # Auto's classifier on a voiced and a pure tone (v191: what the legacy engine's tests kept of it)
 CLS=$( [ -f ContentClassifier.cpp ] && [ -f ../Tests/ClassifierTest.cpp ] && echo classifier_test )
 [ -n "$CLS" ] && cc ../Tests/ClassifierTest.cpp ContentClassifier.cpp -o "$O/classifier_test" &
@@ -274,5 +277,5 @@ for b in xt_osc xt_lfo xt_env xt_fw xt_enc xt_synth $CLS rd \
          $( [ -f XtCosm.cpp ] && echo xt_cosm ) $( [ -f XtAnalog.cpp ] && echo xt_analog ) \
          $( [ -f XtFxChip.cpp ] && echo xt_fx ) $( [ -f XtFiles.cpp ] && echo xt_files ) \
          $( [ -f XtToneCheck.cpp ] && echo xt_tone ) $( [ -f XtArpeggio.cpp ] && echo xt_arp ) \
-         $( [ -f XtMsm.cpp ] && echo xt_msm ) $( [ -f XtToneKit.cpp ] && echo xt_kit ); do
+         $( [ -f XtMsm.cpp ] && echo xt_msm ) $( [ -f XtShaper.cpp ] && echo xt_shaper ) $( [ -f XtToneKit.cpp ] && echo xt_kit ); do
   [ -x "$O/$b" ] || { echo "build: $b missing"; exit 1; }; done

@@ -1560,6 +1560,46 @@ A first run in this session's worktree is not the record: the worktree had no `a
 the sections and plugintests that read the projects' waves, and winincludes.py, could not run there. verify.sh --full
 runs in the main checkout, which has both.
 
+### Sound Shaper (2026-12-26, v743) {#sound-shaper}
+
+**The templates** (manual pp. 40, 41, 77, 78) aren't in rom.2 but on the XT's own flash drive, which only the whole
+update, `V-SynthXT.rom`, holds ({#update-file}). rom.2 loads one at `0x89492a50`:
+`Sound Shaper\<group>\Patch\<name>.p00`, a patch as any other, then `Config\<name>.ssp`, 56 bytes. 17 groups, 84 templates; a folder's and a file's
+number isn't shown. Their waves are the factory project's.
+
+**A setup's 56 bytes**, s16 unless said: eight knobs' rows (+0), eight switches' (+0x10), each pad's X knob (u8, +0x20)
+and Y knob (+0x22), X max (+0x24), X min (+0x28), Y max (+0x2c), Y min (+0x30) and on (+0x34, only 1 is on,
+`0x8936fc80`). A row past its list is row 0, no assign.
+
+**The lists**, 12 bytes a row (ID, name, label): 349 knobs at `0x89859f7c`, 81 switches at `0x8985afd8`. A row's place
+says which COSM its ID is of (`0x8936f9a0`, `0x8936fa60`). Four knobs, an OSC's PW and Fat, are named by its analog wave
+(`0x8936fb20`, by the kind `0x8937cc80` gives). The FX tab's knobs go by Type: 3 of 42 MFX Types at `0x8976c03a`, 2 of
+9 chorus at `0x8976bfea`, 2 of 11 reverb at `0x8976c00e` after the OSC mix's reverb send (`0x893b9240`).
+
+#### The Virtual Pad {#shaper-pad}
+
+Two squares overlap, XY1's rims under and at the right, XY2's over and at the left (`0x893bf210`). A press on a rim sets
+that axis alone at once; one inside sets nothing, and a drag moves both by how far it goes (`0x893be540`, `0x893be650`).
+A value within its limits is kept there; one already outside moves freely. Y is sent before X (`0x893bfc60`). A pad
+that is off still takes touches on its rims.
+
+#### The update's file {#update-file}
+
+`V-SynthXT.rom`: the model `MI004   `, then from +16 rows of 16 bytes, high byte first: the flash address, the size, a
+16-bit sum of the bytes and where they are in the file; the rows end where the first section begins. The drive's
+directory is at flash `0x8070001c` (`0x8948ab40`), 12 bytes a file: its path's address, its bytes' and its size's,
+185 files, up to `0xffffffff`.
+
+**In the plugin.** `XtUpdateFile` reads the file, `XtShaper` the lists and a setup, `XtShaperPad` is the pad;
+`PluginShaper` finds the update and loads a template, `PluginShaperIds` has the plugin's parameter for each ID. The page
+is `UiShaperPage` and its three parts (UI_DESIGN.md {#shaper-page}).
+
+**Checks.** `xt_shaper`: every row of both lists, the 84 templates' setups and drawn ones, given to rom.2's own
+assigning, naming and window, and touches on the pad: what is assigned, named, sent and held compared, 0 different at
+seeds 2024, 7 and 99. The FX tab's three tables are read, not run: that each names a parameter the effect's Type has is
+`VSynthEmuShaperTest`'s, with every control the templates use set at both ends and read back by its ID. Plants:
+`mutate_shaper.py`, and `mutate_panel.py`'s `shaper-`.
+
 ### The Multi Step Modulator's menu (2026-12-26, v742) {#msm-graph}
 
 **The menu** (manual p. 84; its table at `0x898537f0`, 0x14 bytes an item, the names at `0x8978723c` on) is handled by

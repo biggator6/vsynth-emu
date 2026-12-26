@@ -27,7 +27,8 @@
 # PORT=msm: XtMsm.cpp (the Multi Step Modulator, v192) under xt_msm, [cases] its random cases and SEED its seed;
 # PORT=msmtrack: XtMsmTrack.cpp, PORT=msmpatch: XtMsmPatch.cpp, the same.
 # PORT=midi: XtMidiEdits.cpp (rom.2's edits of the patch from MIDI, v462) under xt_midi, PORT=preview: XtPreview.cpp (the
-# WAVE page's PREVIEW, v696) under xt_preview, PORT=sampler: XtSampler.cpp (v721) under xt_sampler, PORT=metronome: XtMetronome.cpp (v723) under xt_metronome, [cases] its cases, SEED its seed (mutate_parts.sh's SEEDED_PORTS).
+# WAVE page's PREVIEW, v696) under xt_preview, PORT=sampler: XtSampler.cpp (v721) under xt_sampler, PORT=metronome: XtMetronome.cpp (v723) under xt_metronome, PORT=shaper, shaperpad, shaperupdate:
+# XtShaper.cpp, XtShaperPad.cpp, XtUpdateFile.cpp (v743) under xt_shaper, [cases] its cases, SEED its seed (mutate_parts.sh's SEEDED_PORTS).
 # PORT=vc2…: rom.4's ports under their checks, on rom.4 ($ROM4): mutate_vc2ports.sh's list (v220).
 # PORT=toneknobs, toneenvknobs, toneupdate, tonezones, tonenotes: XtSynthKnobs.cpp, XtSynthEnvKnobs.cpp, XtSynthUpdate.cpp,
 # XtSynthZones.cpp, XtSynthNotes.cpp under xt_tone (v193: XtSynth's parts by job); tonefwcpp, tonefwh, tonecases,

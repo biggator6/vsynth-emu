@@ -23,6 +23,15 @@ target_sources(VSynthEmu PRIVATE
     Source/UiSamplingMeter.cpp
     Source/UiSamplingPage.cpp
     Source/UiSamplingRows.cpp    # v723: a card's switches and knobs
+    Source/PluginShaper.cpp      # v743: Sound Shaper: the update's templates, their controls, the Virtual Pad
+    Source/PluginShaperIds.cpp
+    Source/UiShaperControls.cpp
+    Source/UiShaperEffects.cpp
+    Source/UiShaperPad.cpp
+    Source/UiShaperPage.cpp
+    Source/XtShaper.cpp
+    Source/XtShaperPad.cpp
+    Source/XtUpdateFile.cpp
     Source/XtSampling.cpp    # v721: the sampler at the synth's output
     Source/XtSampler.cpp
     Source/XtSamplerLevels.cpp   # v722: Trigger Level's words

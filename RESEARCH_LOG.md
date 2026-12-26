@@ -5122,3 +5122,6 @@ Round-2 recordings.  First build-out after that: real-time granular port
   d-86 to d-88 taken here. Next: what the user names; Morph stays on hold.
 - 2026-12-26, "Step Modulator options": the MSM's menu and Hand Draw ({#msm-graph}), v742, step 6 of the
   features plan; d-89 to d-91 taken here. Next: what the user names (Sound Shaper); Morph on hold.
+- 2026-12-26, "Start Sound Shaper": the templates found on the update's own drive, not in rom.2, and the SHAPER
+  page ({#sound-shaper}), v743, step 4 item 5 of the features plan; d-92 to d-95 taken here. Next: what the user
+  names; Morph on hold.

@@ -14,6 +14,10 @@ SEEDED_PORTS=(
     "waveeditload XT_WAVEEDIT_MAIN waveedit_obj XtFwWaveLoad XtWaveEditCheck XtWaveEditLaw XtFwWaveFile XtFwWaveEdit XtFwFileOut"
     # and the SAMPLE screens' aids (v729)
     "waveaids XT_WAVEAIDS_MAIN waveaids_obj XtFwWaveAids XtWaveAidsCheck XtWaveAidsLaw"
+    # Sound Shaper's lists and setups, its Virtual Pad, and the update they are read from (v743)
+    "shaper XT_SHAPER_MAIN shaper_obj XtShaper XtShaperCheck XtShaperPad XtUpdateFile"
+    "shaperpad XT_SHAPER_MAIN shaper_obj XtShaperPad XtShaperCheck XtShaper XtUpdateFile"
+    "shaperupdate XT_SHAPER_MAIN shaper_obj XtUpdateFile XtShaperCheck XtShaper XtShaperPad"
     # and its metronome (v723)
     "metronome XT_METRONOME_MAIN metronome_obj XtMetronome XtMetronomeCheck XtMetronomeSound XtSampler XtSamplerLevels"
 )

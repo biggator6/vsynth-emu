@@ -204,6 +204,7 @@ ENV={
  'project':{'_bin':'VSynthEmuProjectTest'},   # a project's own files: its wave links (v600), a patch saved (v602)
  'midi':{'_bin':'VSynthEmuMidiTest'},   # the plugin's MIDI ahead of the firmware's: its edits of the patch (v462)
  'msmgraph':{'_bin':'VSynthEmuMsmGraphTest'},   # the MSM's MENU and Hand Draw (v742)
+ 'shaper':{'_bin':'VSynthEmuShaperTest'},   # Sound Shaper's templates and page (v743)
  'sampling':{'_bin':'VSynthEmuSamplingTest'},   # the SAMPLING page's recorder: a take against the outs, kept (v721)
  'sampleedit':{'_bin':'VSynthEmuSampleEditTest'},   # the WAVE page's edits of the samples, their files and Undo (v727)
  'output':{'_bin':'VSynthEmuOutputTest'},   # the file played with no image: every sample a number, nothing allocated (v665)
@@ -225,6 +226,7 @@ ENV={
  'fx-assign':{'TEST_FX':'1','TEST_BUS':'0,0,1,1'},
  'fx-mode':{'TEST_FX':'1','TEST_BUS':'0,0,2,0'},
 }
+RUN_S=900   # v743: a whole test's seconds; VSynthEmuArpPluginTest's parts had come to 300, the limit before
 def binary(kind):   # the one test binary a kind's run starts (run)
     return ENV[kind].get('_bin','VSynthEmuTest')
 # A name no plant has stops the run, as mutlist.plants does for the other runners: zsh's one word of many names, or a
@@ -245,7 +247,7 @@ def run(kind):
     env=dict(os.environ, TEST_STOP_AT_FIRST='1')   # v660: a caught plant ends at its first failure, said last
     env.update(e)
     cmd=[program(test),ROM,*args] if test else [program('VSynthEmuTest'),ROM,f,'60',m]
-    return subprocess.run(cmd,capture_output=True,text=True,env=env,timeout=300)
+    return subprocess.run(cmd,capture_output=True,text=True,env=env,timeout=RUN_S)
 missed=0
 # ENV and MUTS are above; a build first, so the first error's time isn't the source's own.
 used=sorted({binary(m[4]) for m in MUTS})   # the binaries this run's kinds start

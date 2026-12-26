@@ -67,9 +67,9 @@ if [ $BUILT = 1 ]; then
     # processor against the part driven directly, bit for bit, nothing allocated in processBlock; the plugin's MIDI ahead
     # of the firmware's (v462): rom.2's six edits of the patch onto the parameters, the host told, the later setter winning;
     # the SAMPLING page's recorder (v721): a take against MAIN by the XT's law, what's heard unchanged, kept and loaded;
-    # the Multi Step Modulator's MENU and Hand Draw (v742)
+    # the Multi Step Modulator's MENU and Hand Draw (v742); Sound Shaper's templates and page (v743)
     for t in Teardown Restore WaveFile Rom Switch Step DiskImage Arp ArpPlugin Editor ExtIn Output Project Vc2Play \
-             Midi Sampling SampleEdit MsmGraph; do
+             Midi Sampling SampleEdit MsmGraph Shaper; do
         checkTest "build/plugin/VSynthEmu${t}Test" "$ROM"
     done
     # Every patch of the firmware's image through the parameters and effects, and a project on disk against XtSynth

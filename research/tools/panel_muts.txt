@@ -1607,3 +1607,36 @@ bars-right-learn|MidiLearn::learnsFor(*bars_[barAt(e.position.x)])|MidiLearn::le
 bars-wheel|    bar.mouseWheelMove(e.getEventRelativeTo(&bar), w);|    ;|plugin/Source/UiBars.cpp|msmgraph
 bars-double|    bar.mouseDoubleClick(e.getEventRelativeTo(&bar));|    ;|plugin/Source/UiBars.cpp|msmgraph
 bars-hand|b->setInterceptsMouseClicks(!on, !on);|;|plugin/Source/UiBars.cpp|msmgraph
+# Sound Shaper (v743), by VSynthEmuShaperTest: the update found, its templates loaded, kept and forgotten; the page's boxes,
+# arrows, names, effects and waves; the Virtual Pad's gestures.  The port under it is mutate_shaper.py's
+shaper-sum-unread|if (is != sum) return xtfile::fail|if (is == sum + 0x10000) return xtfile::fail|plugin/Source/XtUpdateFile.cpp|shaper
+shaper-group-numbered|groups.push_back({ unnumbered(folder), {} });|groups.push_back({ folder, {} });|plugin/Source/PluginShaper.cpp|shaper
+shaper-in-app-folder|        at.push_back(appDir().getChildFile(PluginShaper::kUpdateName));|        ;|plugin/Source/PluginShaper.cpp|shaper
+shaper-in-a-kit|if (PluginKits::playing(p) != 0) return|if (PluginKits::playing(p) < 0) return|plugin/Source/PluginShaper.cpp|shaper
+shaper-setup-dropped|    p.apvts.state.setProperty(kSetupKey,|    if (at.group < 0) p.apvts.state.setProperty(kSetupKey,|plugin/Source/PluginShaper.cpp|shaper
+shaper-template-dropped|    p.apvts.state.setProperty(kTemplateKey,|    if (at.group < 0) p.apvts.state.setProperty(kTemplateKey,|plugin/Source/PluginShaper.cpp|shaper
+shaper-not-forgotten|    PluginShaper::forget(*this);|    ;|plugin/Source/PluginPatchApply.cpp|shaper
+shaper-setup-not-forgotten|    p.apvts.state.removeProperty(kSetupKey, nullptr);|    ;|plugin/Source/PluginShaper.cpp|shaper
+shaper-wave-unset|    p.loadFile(wave, osc);|    ;|plugin/Source/PluginShaper.cpp|shaper
+shaper-osc-gap|id - osc * group.gap|id - group.gap|plugin/Source/PluginShaperIds.cpp|shaper
+shaper-cosm-line|Params::cosmId(*line, name)|Params::cosmId(0, name)|plugin/Source/PluginShaperIds.cpp|shaper
+shaper-id-row|{ 0x3b1, "ampAttack" }|{ 0x3b1, "ampRelease" }|plugin/Source/PluginShaperIds.cpp|shaper
+shaper-wave-osc|at - std::begin(kShaperWaveIds)|0|plugin/Source/PluginShaperIds.cpp|shaper
+shaper-step-stops|to = { to.group + 1, 0 };|to = { to.group, 0 };|plugin/Source/UiShaperPage.cpp|shaper
+shaper-step-back|to.index = count(--to.group) - 1;|to.index = count(--to.group) - 2;|plugin/Source/UiShaperPage.cpp|shaper
+shaper-names-still|    for (const int kind : kinds) now << " " << kind;|    ;|plugin/Source/UiShaperPage.cpp|shaper
+shaper-why-unsaid|why_ = PluginShaper::load(processor_, at, &why) ? std::string() : why;|why_ = PluginShaper::load(processor_, at, &why) ? why : std::string();|plugin/Source/UiShaperPage.cpp|shaper
+shaper-chooser-stays|choose_.setVisible(library_ == nullptr &&|choose_.setVisible(library_ == library_ &&|plugin/Source/UiShaperPage.cpp|shaper
+shaper-boxes-still|    templates_.setSelectedItemIndex(at ? at->index : -1, juce::dontSendNotification);|    ;|plugin/Source/UiShaperPage.cpp|shaper
+shaper-pad-button|pad_->setOn(pad, padSwitch(pad).getToggleState());|pad_->setOn(0, padSwitch(pad).getToggleState());|plugin/Source/UiShaperPage.cpp|shaper
+shaper-column-narrow|kLeftW = 664|kLeftW = 660|plugin/Source/UiShaperPage.cpp|shaper
+shaper-pad-order|{ { { kY, sent[i].y }, { kX, sent[i].x } } }|{ { { kX, sent[i].x }, { kY, sent[i].y } } }|plugin/Source/UiShaperPad.cpp|shaper
+shaper-pad-gestures|if (std::ranges::find(open_, param) == open_.end()) {|if (param != nullptr) {|plugin/Source/UiShaperPad.cpp|shaper
+shaper-pad-open|param->endChangeGesture();|param->getValue();|plugin/Source/UiShaperPad.cpp|shaper
+shaper-pad-hovers|    if (pressed_) send(pads_.move(at));|    send(pads_.down(at));|plugin/Source/UiShaperPad.cpp|shaper
+shaper-pad-stale|    readValues();\n    pressed_ = true;|    pressed_ = true;|plugin/Source/UiShaperPad.cpp|shaper
+shaper-fx-type|if (shownType_ != type) {|if (!shownType_) {|plugin/Source/UiShaperEffects.cpp|shaper
+shaper-fx-send|constexpr int kReverbSend = 0x2a2;|constexpr int kReverbSend = 0x2a3;|plugin/Source/UiShaperEffects.cpp|shaper
+shaper-fx-unset|        processor_.setFxParam(id, juce::roundToInt(shown->dial().getValue()));|        ;|plugin/Source/UiShaperEffects.cpp|shaper
+shaper-fx-unfollowed|        knob.made->dial().setValue(now, juce::dontSendNotification);|        ;|plugin/Source/UiShaperEffects.cpp|shaper
+shaper-waves-unheard|if (box_.getSelectedId() > 0) (void)|if (box_.getSelectedId() < 0) (void)|plugin/Source/UiShaperControls.cpp|shaper

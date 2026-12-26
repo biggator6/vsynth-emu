@@ -90,6 +90,9 @@ vse_add_test(VSynthEmuSamplingTest Tests/SamplingTest.cpp Tests/SamplingKeepTest
 # The Multi Step Modulator's MENU and Hand Draw (v742)
 vse_add_test(VSynthEmuMsmGraphTest Tests/MsmGraphTest.cpp Tests/MsmGraphStrokeTest.cpp
              Tests/LayoutControls.cpp Tests/TestMain.cpp)
+# Sound Shaper (v743): the templates, their controls, the page and its Virtual Pad
+vse_add_test(VSynthEmuShaperTest Tests/ShaperTest.cpp Tests/ShaperPageTest.cpp Tests/ShaperPlayTest.cpp
+             Tests/LayoutControls.cpp Tests/TestMain.cpp)
 # The WAVE page's edits of the samples (v727): each pressed on the page, its file, Undo
 vse_add_test(VSynthEmuSampleEditTest Tests/SampleEditTest.cpp Tests/SampleEditClipboardTest.cpp
              Tests/SampleEditAidsTest.cpp Tests/SampleInfoTest.cpp
@@ -108,4 +111,5 @@ add_dependencies(VSynthEmuVerify VSynthEmu_All VSynthEmuFx_All VSynthEmuTest VSy
                  VSynthEmuRestoreTest VSynthEmuRomTest VSynthEmuSwitchTest VSynthEmuStepTest
                  VSynthEmuDiskImageTest VSynthEmuArpTest VSynthEmuArpPluginTest VSynthEmuEditorTest
                  VSynthEmuExtInTest VSynthEmuOutputTest VSynthEmuProjectTest VSynthEmuVc2PlayTest VSynthEmuMidiTest
-                 VSynthEmuSamplingTest VSynthEmuSampleEditTest VSynthEmuMsmGraphTest)
+                 VSynthEmuSamplingTest VSynthEmuSampleEditTest VSynthEmuMsmGraphTest
+                 VSynthEmuShaperTest)

@@ -8,6 +8,7 @@
 #include "UiModPage.h"
 #include "UiPlayPage.h"
 #include "UiSamplingPage.h"
+#include "UiShaperPage.h"
 #include "UiWavePage.h"
 
 namespace Pages {
@@ -62,10 +63,10 @@ std::unique_ptr<juce::Component> effects(VSynthEmuProcessor& p) {
     return std::make_unique<FxPanel>(p, Look::cards());
 }
 
-// Each page's maker, in Blocks::kPages' order: SYNTH, MODULATION, FX, PLAY, ZONES, WAVE, SAMPLING, LIBRARY
+// Each page's maker, in Blocks::kPages' order: SYNTH, MODULATION, FX, PLAY, ZONES, WAVE, SHAPER, SAMPLING, LIBRARY
 constexpr std::array<Maker, Blocks::kPages.size()> kMakers { noPage, made<ModulationPage>, effects, made<PlayPage>,
-                                                             made<KitZonesPage>, made<WavePage>, made<SamplingPage>,
-                                                             made<LibraryPage> };
+                                                             made<KitZonesPage>, made<WavePage>, made<ShaperPage>,
+                                                             made<SamplingPage>, made<LibraryPage> };
 
 }
 

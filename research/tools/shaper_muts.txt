@@ -1,0 +1,35 @@
+# xt_shaper's planted errors (v743), in XtShaper.cpp unless a port says otherwise: name|old|new[|port[|seed]]
+shaper-knob-lines|kKnobLines { 0x63, 0xc9,|kKnobLines { 0x64, 0xc9,
+shaper-knob-lines-end|0xd7, 0x13d }|0xd7, 0x13c }
+shaper-switch-lines|kSwitchLines { 0x25, 0x32, 0x37, 0x44 }|kSwitchLines { 0x25, 0x32, 0x37, 0x43 }
+shaper-lines-swapped|if (row >= first1 && row <= last1) return 0;|if (row >= first1 && row <= last1) return 1;
+shaper-wave-names|{ 0x41, 1, 0x8985b3dc }|{ 0x41, 0, 0x8985b3dc }
+shaper-row-past|row < 0 \|\| row >= rows ? 0 : row|row < 0 \|\| row > rows ? 0 : row
+shaper-row-under|row < 0 \|\| row >= rows ? 0 : row|row >= rows ? 0 : row
+shaper-no-knob|k < kXtShaperControls ? std::optional<int>(k) : std::nullopt|std::optional<int>(k % kXtShaperControls)
+shaper-switches-place|half(0x10 + 2 * i)|half(0x12 + 2 * i)
+shaper-axes-swapped|p.x = knobOf(0x20 + i);\n        p.y = knobOf(0x22 + i);|p.x = knobOf(0x22 + i);\n        p.y = knobOf(0x20 + i);
+shaper-limits-swapped|p.xMax = half(0x24 + 2 * i);\n        p.xMin = half(0x28 + 2 * i);|p.xMax = half(0x28 + 2 * i);\n        p.xMin = half(0x24 + 2 * i);
+shaper-y-limit|p.yMin = half(0x30 + 2 * i);|p.yMin = half(0x2c + 2 * i);
+shaper-pad-on|half(0x34 + 2 * i) == 1|half(0x34 + 2 * i) != 0
+shaper-wave-own|return waveform - kFirstOwn + 2;|return waveform - kFirstOwn + 1;
+shaper-wave-plain|waveform <= kLastPlain);|waveform < kLastPlain);
+shaper-wave-sub|return !plain && subOctave != 0 ? 1 : 0;|return subOctave != 0 ? 1 : 0;
+pad-corner|{ 25, 39 }, { 1, 15 }|{ 25, 39 }, { 1, 16 }|shaperpad
+pad-rim-min|return rimAfter ? std::optional<int>(min) : std::nullopt;|return std::nullopt;|shaperpad
+pad-rim-max|return rimAfter ? std::nullopt : std::optional<int>(max);|return std::nullopt;|shaperpad
+pad-scale|(max - min) / (kXtShaperPadInner - 1)|(max - min) / kXtShaperPadInner|shaperpad
+pad-box-edge|p.x <= left_ + kXtShaperPadSize &&|p.x < left_ + kXtShaperPadSize &&|shaperpad
+pad-inside-edge|p.x <= l + kXtShaperPadInner &&|p.x < l + kXtShaperPadInner &&|shaperpad
+pad-y-foot|kXtShaperPadInner) - 1;   // Y|kXtShaperPadInner);   // Y|shaperpad
+pad-free-clamped|return was >= lo && was <= hi ? std::clamp(to, lo, hi) : to;|return std::clamp(to, lo, hi);|shaperpad
+pad-unclamped|return was >= lo && was <= hi ? std::clamp(to, lo, hi) : to;|return to;|shaperpad
+pad-jumps|from_[a] = v[a].value_or(kNoValue);|from_[a] = 0;|shaperpad
+pad-from-kept|            from_[a] = *v[a];|            ;|shaperpad
+pad-press-sends|        held_ = moving_ = true;\n        return {};|        held_ = moving_ = true;\n        return { v[0], v[1] };|shaperpad
+pad-rim-lost|    held_ = true;\n    last_ = v;|    last_ = v;|shaperpad
+pad-rim-into|        if (inside(p)) return {};|        ;|shaperpad
+pad-same-again|    if (v == last_) return {};|    ;|shaperpad
+pad-off-deaf|if (on[i] \|\| pad[i].rimAt(p))|if (on[i])|shaperpad
+pad-off-heard|if (on[i] \|\| pad[i].rimAt(p))|if (i < pad.size())|shaperpad
+pad-held-on|    for (XtShaperPad& a : pad) a.up();|    ;|shaperpad

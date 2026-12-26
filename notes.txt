@@ -762,6 +762,10 @@ xt_cosm's check out of XtCosm.cpp v675 (2026-12-07, on claude/v665-cleanup; the 
   (1196 planted, 0 missed, 0 errors) and vc2-mode fast-forwarded to v674 (09a5f34), the tree verify.sh passed at
   v674. The kit's hooks patched on the way, on the user's word: KWB-169 (lesson-checks, a moved line hit twice) and
   KWB-170 (code-shape, template-law, once-only: moved code cut into parts stands), workflow-bugs.md.
+Sound Shaper v743 (2026-12-26, branch claude/sampling after v742; the user's "Start Sound Shaper"; HARDWARE_FIRMWARE.md
+  {#sound-shaper}, UI_DESIGN.md {#shaper-page}): the SHAPER page: the XT's 84 templates in 17 groups, each with its
+  eight switches, eight knobs, effects and Virtual Pad. The templates are read from the user's V-SynthXT.rom, the
+  update rom.2 was unpacked from: beside rom.2, in the folder above it, or chosen on the page. Not pushed.
 Step Modulator options v742 (2026-12-26, branch claude/sampling after v741; the user's "Step Modulator options";
   HARDWARE_FIRMWARE.md {#msm-graph}, UI_DESIGN.md {#msm-menu}): MENU on the MODULATION page's Multi Step Modulator:
   Reset, Invert, Reverse, Shift R and L, the XT's sixteen presets, Copy Graph from a track or a patch, and Hand Draw,

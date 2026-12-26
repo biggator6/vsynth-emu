@@ -82,6 +82,22 @@ four kits the name's menu has Name…, typed over the box's name (Return keeps i
 kits again, the ones that aren't there and the factory project's grey (`UiPatchBoxKit.cpp`). Browse… goes to a new project's first kit, if it has one; and a patch loaded from anywhere is PATCH again.
 `kitBoxChecks` (`EditorKitBoxTest.cpp`) and the `editor-rhythm-` and `editor-kit-` plants.
 
+### The SHAPER page {#shaper-page}
+
+From v743, the instrument's page between WAVE and SAMPLING. Along the top SOUND SHAPER: the group's box, the
+template's, `<` and `>` through them all, and a line saying what is playing or what is wrong. A template loads as it is
+chosen, as a patch does, so SAVE keeps it. Under it at the left (664 wide) SWITCHES, KNOBS and
+EFFECTS, at the right VIRTUAL PAD.
+
+The switches and knobs are the ordinary controls of the patch's parameters (`ControlGrid`), under the XT's own short
+names; a place with nothing on it says "not assigned". A Wave Number is a box of the factory project's waves. EFFECTS
+has a row for each of MFX, Chorus and Reverb: its switch, its Type and its main two or three knobs. On the pad XY1 is
+in `accent` and XY2 in `mod`; each rim says its knob and value, a finger on it moves that one alone, and a point past
+the pad's limits is hollow at the edge. XY1 and XY2 at the right of the title turn each off.
+
+With no update found the page says what file it needs and shows "Choose V-SynthXT.rom...". In Rhythm mode a template is
+refused, and the line says to press PATCH.
+
 ### The Multi Step Modulator's menu {#msm-menu}
 
 From v742, a MENU button between the MSM card's track tabs and its MSM switch, for the track shown. It lists Reset

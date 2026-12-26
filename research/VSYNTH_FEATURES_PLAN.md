@@ -149,8 +149,14 @@ This is the largest step: item 2 changes what every voice reads.
    DONE v739 (d-71 to d-73).
 
 5. **Sound Shaper** (pp. 40, 41, 77, 78), in the plan from the user's 2026-12-23: "when you get to the 'sound shaper'
-   templates - look into adding randomization and patch morphing capability". The XT's templates and their controls first,
-   from rom.2, not read yet.
+   templates - look into adding randomization and patch morphing capability". The XT's templates and their controls first.
+   DONE v743 (HARDWARE_FIRMWARE.md {#sound-shaper}). Taken while it was built, for the user to overturn:
+   - **d-92, the templates are read from the user's `V-SynthXT.rom`**, the update rom.2 was unpacked from: sought beside
+     each rom.2, in the folder above it and in the plugin's own folder, or chosen on the page and remembered.
+   - **d-93, it is a page of its own, SHAPER**, between WAVE and SAMPLING; refused in Rhythm mode.
+   - **d-94, a template's waves come from the factory project**, whatever project is browsed.
+   - **d-95, a template loads as it is chosen**, and its controls stay with the session until another patch loads; the
+     pads' XY1 and XY2 go back to the template's own when the editor is opened again.
 6. **Randomization and patch morphing** (Randomize DONE v740, Morph on hold), looked into with it (the same ask). Neither is known to be the XT's, so they'd be
    the plugin's own and are designed and put to the user before any code. The design, with its decisions:
    [RANDOM_MORPH_PLAN.md](RANDOM_MORPH_PLAN.md) (2026-12-26). What it answers:

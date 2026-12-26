@@ -102,6 +102,9 @@ FILES=("$REPO"/analysis/projects/*/Wave/*.wav "$REPO"/analysis/projects/*.prj/Pa
 [ -x "$X/xt_arp" ] && part xt_arp 'echo "== xt_arp"; "$X/xt_arp" "$ROM" 1000 2024'
 # The Multi Step Modulator against the firmware's own object: the disk image's patches that use it, and random cases
 [ -x "$X/xt_msm" ] && part xt_msm 'echo "== xt_msm"; "$X/xt_msm" "$ROM" 300 2024'
+# Sound Shaper's lists, setups and Virtual Pad against rom.2's own, on the update's 84 templates and random setups (v743)
+FILES=("$REPO"/firmware/extracted/VSYNTHXTv202/Update*/V-SynthXT.rom)
+[ -x "$X/xt_shaper" ] && part xt_shaper 'echo "== xt_shaper"; "$X/xt_shaper" "$ROM" 60 2024'
 # rom.2's edits of the patch from MIDI against the firmware's own port handler and OS part object (v462)
 [ -x "$X/xt_midi" ] && part xt_midi 'echo "== xt_midi"; "$X/xt_midi" "$ROM" 200 2024'
 # The WAVE page's PREVIEW against rom.2's own sample preview: its start, render and the block's mix (v696)

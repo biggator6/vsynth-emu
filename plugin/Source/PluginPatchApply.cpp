@@ -3,6 +3,7 @@
 // zone names (PluginPatchParts.h, v736); every other zone to the synth as the patch's data (PluginZonePanel.h).
 #include "PluginPatchParts.h"
 #include "PluginProcessor.h"
+#include "PluginShaper.h"
 #include "XtArpeggioPatch.h"
 #include "XtPatch.h"
 
@@ -11,6 +12,7 @@ void VSynthEmuProcessor::applyPatch(const std::string& name, const std::vector<u
                                     const juce::StringArray& missing) {
     compare_.stop();
     random_.forget();
+    PluginShaper::forget(*this);   // v743: a template's setup is its own patch's
     XtSynth::Controls c = xtWithPatchArp(store, xtPatchControls(store, zone, xtControls()));   // and its arpeggio (v190)
     // Its waves first, for what they say of themselves
     std::array<PatchOscWave, 2> waves;
