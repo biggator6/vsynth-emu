@@ -1560,6 +1560,30 @@ A first run in this session's worktree is not the record: the worktree had no `a
 the sections and plugintests that read the projects' waves, and winincludes.py, could not run there. verify.sh --full
 runs in the main checkout, which has both.
 
+### The Multi Step Modulator's menu (2026-12-26, v742) {#msm-graph}
+
+**The menu** (manual p. 84; its table at `0x898537f0`, 0x14 bytes an item, the names at `0x8978723c` on) is handled by
+`0x893f1480` (message 0x80, the item in r6): 0 Reset, 2 Invert, 3 Reverse, 4 Shift R, 5 Shift L, 6 the presets'
+window, 7 Copy Graph's, 9 Hand Draw. It reads the shown track's sixteen steps from the ID at `0x8996cac8`, edits them
+in a buffer and writes them back. All go by **all sixteen steps, whatever the End Point**: Invert negates about 0, the
+Shifts wrap.
+
+**The presets**: sixteen graphs of sixteen s16 at `0x89777c68` (512 bytes, up to the window's text), -63 to +63, all
+named "Preset". The window (`0x893f7b60`) writes one as it is chosen; Cancel puts back the sixteen it saved.
+
+**Copy Graph** copies the sixteen steps alone, no setting: from a track of the patch (`0x8947ed20`) or from a track of
+a stored patch (`0x8947fba0`), always into the patch being edited.
+
+**Hand Draw** is a flag at `0x89865da4`, on as the XT starts, in no patch.
+
+**In the plugin.** `XtMsmGraph` has the five edits as a table and the presets, read from the user's rom.2 with the
+tracks' tables (`xtMsmLoadTables`, which refuses a value past 63). `UiMsmMenu.cpp` is the menu, `UprightBars` the
+stroke. An edit opens every gesture before the first step moves and closes them after the last.
+
+**Checks.** `xt_msm`'s `graphs:` line: all 98 settings drawn at random, then presses of the menu, the presets and both
+copies on part 0's store, every setting compared after each. Part 0's machine is `XtFwPart0.h`, shared with `xt_arp`.
+`VSynthEmuMsmGraphTest`: the menu and the stroke in the editor. Plants `graph-`, `msmmenu-`, `bars-`.
+
 ### The arpeggio's recorders (2026-12-26, v741) {#arp-record}
 
 **The objects.** Three of one family, each with an arpeggio of its own: the player (`0x8987cef8`), Real Rec

@@ -82,6 +82,19 @@ four kits the name's menu has Name…, typed over the box's name (Return keeps i
 kits again, the ones that aren't there and the factory project's grey (`UiPatchBoxKit.cpp`). Browse… goes to a new project's first kit, if it has one; and a patch loaded from anywhere is PATCH again.
 `kitBoxChecks` (`EditorKitBoxTest.cpp`) and the `editor-rhythm-` and `editor-kit-` plants.
 
+### The Multi Step Modulator's menu {#msm-menu}
+
+From v742, a MENU button between the MSM card's track tabs and its MSM switch, for the track shown. It lists Reset
+Value; Invert, Reverse and the two Shifts; Preset, sixteen in two columns, each drawn beside its name in `mod`; Copy
+Graph, from another track (its own grey) or from a track of a patch of the project the patch box browses, as saved;
+and Hand Draw, ticked while on. The presets are grey with no firmware. A patch that can't be read is said in a box,
+and changes nothing.
+
+With Hand Draw on, as the card opens, a stroke across the bars sets each one it passes, those a fast stroke jumps
+over along its line. Off, a drag moves the one bar it began on. Either way the wheel, a double-click (back to 0) and
+the right-click's MIDI learn are the bar's under the mouse. The switch is the four tracks' together, and isn't kept
+in the session.
+
 ### The arpeggio's recorder {#arp-record}
 
 From v741, a row between the PLAY page's arpeggio pattern and its Value row: REAL REC, STEP REC, STOP, < and >, then a

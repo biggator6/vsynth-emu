@@ -189,6 +189,13 @@ DONE, v741 (HARDWARE_FIRMWARE.md {#arp-record}). Taken while it was built, for t
 
 ## Step 6. Step Modulator options {#feat-msm}
 
+DONE, v742 (HARDWARE_FIRMWARE.md {#msm-graph}). Taken while it was built, for the user to overturn:
+- **d-89, Hand Draw is on as the editor opens**, as on the XT, for the four tracks together, and isn't kept in the
+  session.
+- **d-90, a preset is set at one click**, where the XT's window sets it as it is chosen and has a Cancel. The edit
+  reaches the host as one gesture; whether its undo takes all sixteen steps back at once isn't tried in a host yet.
+- **d-91, Copy Graph's patches are those of the project the patch box browses**, as they were saved.
+
 ### What the XT does (pp. 68, 83, 84)
 - A menu on a track's sixteen steps: Reset, Invert, Reverse, Shift Right, Shift Left, a preset graph, Copy Graph between
   tracks and between patches, and Hand Draw.

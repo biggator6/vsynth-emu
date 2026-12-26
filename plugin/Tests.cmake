@@ -87,6 +87,9 @@ vse_add_test(VSynthEmuSamplingTest Tests/SamplingTest.cpp Tests/SamplingKeepTest
              Tests/SamplingMetronomeTest.cpp Tests/SamplingPreEffectTest.cpp Tests/SamplingTemplateTest.cpp
              Tests/TestAllocations.cpp
              Tests/TestMain.cpp Tests/TestWave.cpp)
+# The Multi Step Modulator's MENU and Hand Draw (v742)
+vse_add_test(VSynthEmuMsmGraphTest Tests/MsmGraphTest.cpp Tests/MsmGraphStrokeTest.cpp
+             Tests/LayoutControls.cpp Tests/TestMain.cpp)
 # The WAVE page's edits of the samples (v727): each pressed on the page, its file, Undo
 vse_add_test(VSynthEmuSampleEditTest Tests/SampleEditTest.cpp Tests/SampleEditClipboardTest.cpp
              Tests/SampleEditAidsTest.cpp Tests/SampleInfoTest.cpp
@@ -105,4 +108,4 @@ add_dependencies(VSynthEmuVerify VSynthEmu_All VSynthEmuFx_All VSynthEmuTest VSy
                  VSynthEmuRestoreTest VSynthEmuRomTest VSynthEmuSwitchTest VSynthEmuStepTest
                  VSynthEmuDiskImageTest VSynthEmuArpTest VSynthEmuArpPluginTest VSynthEmuEditorTest
                  VSynthEmuExtInTest VSynthEmuOutputTest VSynthEmuProjectTest VSynthEmuVc2PlayTest VSynthEmuMidiTest
-                 VSynthEmuSamplingTest VSynthEmuSampleEditTest)
+                 VSynthEmuSamplingTest VSynthEmuSampleEditTest VSynthEmuMsmGraphTest)

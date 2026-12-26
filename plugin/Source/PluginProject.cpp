@@ -42,6 +42,12 @@ ProjectPatches projectAt(const juce::File& folder, const juce::String& extension
     return { folder, patchesIn(inside.isDirectory() ? inside : folder, extension), std::nullopt };
 }
 
+ProjectPatches browsedProject(PluginMode mode, const juce::String& patch) {
+    const char* const extension = modePatches(mode).extension;
+    if (patch.isEmpty()) return projectAt(factoryProject(mode), extension);
+    return projectOf(juce::File(patch), extension);
+}
+
 juce::String projectName(const ProjectPatches& p) { return p.project.getFileName(); }
 
 std::optional<int> slotOfFile(const juce::File& file) { return xtSlotOfName(file.getFileName().toStdString()); }

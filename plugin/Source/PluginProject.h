@@ -30,6 +30,9 @@ struct ProjectPatches {
 ProjectPatches projectOf(const juce::File& patch, const juce::String& extension);
 // A project's folder (one holding Patch, or holding the patches themselves) and its patches of `extension`
 ProjectPatches projectAt(const juce::File& folder, const juce::String& extension);
+// The project of the patch a session says was browsed, by its path; with none, the mode's factory project
+// (the patch box's, v659; its own function from v742, the MSM's Copy Graph taking it too)
+ProjectPatches browsedProject(PluginMode mode, const juce::String& patch);
 // The project's name to show: its folder's, as the XT lists it
 juce::String projectName(const ProjectPatches& p);
 

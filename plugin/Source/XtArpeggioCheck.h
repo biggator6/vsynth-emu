@@ -79,10 +79,9 @@ XtArpTally xtArpPatternEditCheck(const std::string& rom, long cases, unsigned se
 // The recorders (v741): XtArpRecorder against the firmware's two objects, their mode switch, settings and
 // click, on part 0's store (XtArpRecorderCheck.cpp)
 XtArpTally xtArpRecorderCheck(const std::string& rom, long cases, unsigned seed, bool first);
-// What both of those start from: the firmware's default patch, and a machine whose part 0 has its stores at
-// kSamp, the OS's and the screen's calls answered
+// What both of those start from: the firmware's default patch, and its machine
+// (XtFwPart0.h)
 std::vector<uint8_t> xtArpDefaultStore();
-void xtArpPart0(xtfw::Machine& m);
 // Two patterns' lines and cells, each pair to `same`
 template <class Same>
 void xtArpEachAlike(const XtArpPattern& got, const XtArpPattern& want, Same&& same) {

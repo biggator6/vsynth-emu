@@ -81,3 +81,13 @@ shown|return t.stopped() ? -1 : t.cur;|return t.cur;
 # The patch's reads
 patch-raw|xtPatchValue(store, id)|xtPatchRaw(store, id)|msmpatch
 patch-last|id <= kXtMsmLastId|id < kXtMsmLastId|msmpatch
+# The menu on a track's graph (v742), by xt_msm's graphs section
+graph-reset|g.fill(0);|g.fill(1);|msmgraph
+graph-invert|g.begin(), std::negate {}|g.begin() + 1, std::negate {}|msmgraph
+graph-invert-abs|std::negate {}); }|[](int v) { return -std::abs(v); }); }|msmgraph
+graph-reverse|std::ranges::reverse(g);|std::reverse(g.begin(), g.end() - 1);|msmgraph
+graph-right|g.end() - 1, g.end()|g.end() - 2, g.end()|msmgraph
+graph-left|g.begin() + 1, g.end()|g.end() - 1, g.end()|msmgraph
+graph-order|{ "Shift Value R", shiftRight }, { "Shift Value L", shiftLeft }|{ "Shift Value R", shiftLeft }, { "Shift Value L", shiftRight }|msmgraph
+graph-table|kGraphTab = 0x89777c68|kGraphTab = 0x89777c66|msmtrack
+graph-bytes|b[0] \| b[1] << 8|b[1] \| b[0] << 8|msmtrack

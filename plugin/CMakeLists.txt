@@ -136,7 +136,7 @@ target_sources(VSynthEmu PRIVATE
     Source/UiControlGrid.cpp
     Source/UiCard.cpp
     Source/UiPages.cpp
-    Source/UiMsm.cpp
+    Source/UiMsm.cpp Source/UiMsmMenu.cpp
     Source/UiBars.cpp
     Source/UiMatrix.cpp
     Source/UiModPage.cpp
@@ -194,7 +194,7 @@ target_sources(VSynthEmu PRIVATE
     Source/XtSynthEnvKnobs.cpp
     Source/XtSynthMsm.cpp
     Source/XtMsm.cpp
-    Source/XtMsmTrack.cpp
+    Source/XtMsmTrack.cpp Source/XtMsmGraph.cpp
     Source/XtMsmPatch.cpp
     Source/XtTempoTicks.cpp
     Source/XtArpeggio.cpp

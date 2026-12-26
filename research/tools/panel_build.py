@@ -1,8 +1,9 @@
 # mutate_panel.py's builds (v660; build() moved here from it as it stood, but for its folder): a build folder of its
 # own, without link-time optimisation (Platform.cmake's VSE_NO_LTO) and installing no plugin, so a planted error's
 # relink of its test takes seconds, not the 38 s the plugin's own build takes to optimise the whole program again.
-# Configured on its first use, whose build is whole; the plugin's own build/plugin is never touched.
-import math, os, subprocess, sys, tempfile, time
+# Configured at a run's first build (v742: every run's, as a test newer than the folder was no target of its
+# makefiles); the folder's first build is whole; the plugin's own build/plugin is never touched.
+import functools, math, os, subprocess, sys, tempfile, time
 
 XCODE = '/Applications/Xcode.app/Contents/Developer'
 SDK = os.environ.get('SDK', XCODE + '/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk')
@@ -13,9 +14,8 @@ SETTINGS = ['-DCMAKE_BUILD_TYPE=Release', '-DVSE_NO_LTO=ON', '-DVSE_COPY_PLUGIN=
             '-DCMAKE_OSX_SYSROOT=' + SDK]
 
 
-def configure():   # the folder made once, as notes.txt configures build/plugin but for the two settings above
-    if os.path.exists(BUILD + '/CMakeCache.txt'):
-        return
+@functools.cache   # once a run
+def configure():   # as notes.txt configures build/plugin but for the two settings above
     r = subprocess.run(['cmake', '-S', 'plugin', '-B', BUILD, *SETTINGS], capture_output=True, text=True,
                        env=dict(os.environ, SDKROOT=SDK))
     if r.returncode != 0:

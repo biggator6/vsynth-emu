@@ -762,6 +762,10 @@ xt_cosm's check out of XtCosm.cpp v675 (2026-12-07, on claude/v665-cleanup; the 
   (1196 planted, 0 missed, 0 errors) and vc2-mode fast-forwarded to v674 (09a5f34), the tree verify.sh passed at
   v674. The kit's hooks patched on the way, on the user's word: KWB-169 (lesson-checks, a moved line hit twice) and
   KWB-170 (code-shape, template-law, once-only: moved code cut into parts stands), workflow-bugs.md.
+Step Modulator options v742 (2026-12-26, branch claude/sampling after v741; the user's "Step Modulator options";
+  HARDWARE_FIRMWARE.md {#msm-graph}, UI_DESIGN.md {#msm-menu}): MENU on the MODULATION page's Multi Step Modulator:
+  Reset, Invert, Reverse, Shift R and L, the XT's sixteen presets, Copy Graph from a track or a patch, and Hand Draw,
+  a stroke across the bars. Held to rom.2's own menu. Not pushed.
 Arpeggio recording v741 (2026-12-26, branch claude/sampling after v740; the user's "Arpeggio recording";
   HARDWARE_FIRMWARE.md {#arp-record}, UI_DESIGN.md {#arp-record}): REAL REC, STEP REC and STOP under the PLAY page's
   arpeggio pattern. Real Rec records over a metronome, pass after pass; Step Rec a step at a time, its cursor moved by

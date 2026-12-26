@@ -164,8 +164,7 @@ void PatchBox::followBrowsed() {
     }
     browsed_ = file;
     saves_ = saves;
-    project_ = listedProject(file == juce::File() ? projectAt(factoryProject(mode_), m.extension)
-                                                  : projectOf(file, m.extension));
+    project_ = listedProject(browsedProject(mode_, path));
     listCategory(project_, category);
 }
 

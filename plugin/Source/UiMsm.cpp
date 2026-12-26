@@ -4,10 +4,11 @@
 #include "PluginMsmCc.h"
 #include "UiLook.h"
 #include "XtMsm.h"
+#include <algorithm>
 
 namespace {
 
-constexpr int kTopH = Field::kHeight, kSwitchW = 84, kKeySyncW = 120;
+constexpr int kTopH = Field::kHeight, kSwitchW = 84, kKeySyncW = 120, kMenuW = 62;
 constexpr int kEndPoint = 4;   // the End Point among a track's settings
 constexpr int kDestination = 7;   // and the Destination (v691)
 constexpr float kFaint = 0.35f;   // a setting the track doesn't follow, as the steps past its End Point
@@ -68,6 +69,16 @@ void MsmTrack::dimPast() {
     for (int s = 0; s < steps_.made(); ++s) steps_.bar((size_t)s).setAlpha(s <= end ? 1.0f : kFaint);
 }
 
+XtMsmGraph MsmTrack::graph() const {
+    XtMsmGraph g {};
+    std::ranges::transform(steps_.values(), g.begin(), [](double v) { return juce::roundToInt(v); });
+    return g;
+}
+
+void MsmTrack::putGraph(const XtMsmGraph& graph) {
+    steps_.setValues({ graph.begin(), graph.end() });
+}
+
 // The settings across the top, then the steps across the rest
 void MsmTrack::resized() {
     auto r = getLocalBounds();
@@ -77,14 +88,24 @@ void MsmTrack::resized() {
 }
 
 MsmView::MsmView(Controls::State& state)
-    : tabs_(trackNames(), { Look::sans(11.0f, "Bold", 0.06f), 0, 10 }),
+    : state_(state), tabs_(trackNames(), { Look::sans(11.0f, "Bold", 0.06f), 0, 10 }),
       keySync_(state, msmParamId(kXtMsmFirstId + 1), "Key Sync") {
     Controls::toggle(on_, state, msmParamId(kXtMsmFirstId), attached_);
-    for (juce::Component* c : std::initializer_list<juce::Component*> { &tabs_, &on_, &keySync_ }) addAndMakeVisible(c);
+    for (juce::Component* c : std::initializer_list<juce::Component*> { &tabs_, &menu_, &on_, &keySync_ })
+        addAndMakeVisible(c);
+    refused = [](const juce::String& title, const std::string& why) {
+        juce::AlertWindow::showMessageBoxAsync(juce::AlertWindow::WarningIcon, title, juce::String(why));
+    };
+    menu_.getProperties().set(Look::editorsOwn, true);
+    menu_.setTooltip("Edits the shown track's sixteen steps: reset, presets, copy, Hand Draw");
+    menu_.onClick = [this] {
+        graphMenu().showMenuAsync(juce::PopupMenu::Options().withTargetComponent(&menu_));
+    };
     for (int t = 0; t < kTracks; ++t) {
         tracks_[(size_t)t] = std::make_unique<MsmTrack>(state, t);
         addChildComponent(*tracks_[(size_t)t]);
     }
+    setHandDraw(handDraw_);
     tabs_.onChoose = [this](int t) { showTrack(t); };
     showTrack(0);
 }
@@ -101,6 +122,8 @@ void MsmView::resized() {
     keySync_.setBounds(top.removeFromRight(kKeySyncW));
     top.removeFromRight(ControlGrid::kGap);
     on_.setBounds(top.removeFromRight(kSwitchW).withTrimmedTop(kTopH - 24));
+    top.removeFromRight(ControlGrid::kGap);
+    menu_.setBounds(top.removeFromRight(kMenuW).withTrimmedTop(kTopH - 24));
     tabs_.setBounds(top.withTrimmedTop(kTopH - 24));
     r.removeFromTop(ControlGrid::kGap);
     for (const auto& t : tracks_) t->setBounds(r);

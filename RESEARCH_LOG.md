@@ -5120,3 +5120,5 @@ Round-2 recordings.  First build-out after that: real-time granular port
   here. Next: what the user names; Morph stays on hold.
 - 2026-12-26, "Arpeggio recording": Real Rec and Step Rec ({#arp-record}), v741, step 5 of the features plan;
   d-86 to d-88 taken here. Next: what the user names; Morph stays on hold.
+- 2026-12-26, "Step Modulator options": the MSM's menu and Hand Draw ({#msm-graph}), v742, step 6 of the
+  features plan; d-89 to d-91 taken here. Next: what the user names (Sound Shaper); Morph on hold.

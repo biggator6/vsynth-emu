@@ -68,4 +68,6 @@ private:
     void compare();
     void same(const char* what, long fwValue, long portValue);
 };
+// The menu on a track's graph (XtMsmGraphCheck.cpp, v742): its line said, and how many differ
+long xtMsmGraphCheck(const std::string& rom, long cases, unsigned seed, bool first);
 #endif

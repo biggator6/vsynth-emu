@@ -146,7 +146,7 @@ editor-d-box-loose|ProjectPatches p { inProject ? folder.getParentDirectory() : 
 editor-d-box-unsorted|    out.sort();|    ;|plugin/Source/PluginProject.cpp|layout
 # v659: the factory bank in the box with no patch browsed (unlisted, listed only with a patch of it at, kept listed once
 # taken away), ▶ from none of it, a patch loaded and not marked browsed, and ROM... playing nothing.
-editor-d-box-factory-unlisted|juce::File() ? projectAt(factoryProject(mode_), m.extension)\n|juce::File() ? ProjectPatches {}\n|plugin/Source/UiPatchBox.cpp|layout
+editor-d-box-factory-unlisted|if (patch.isEmpty()) return projectAt(factoryProject(mode), extension);|if (patch.isEmpty()) return {};|plugin/Source/PluginProject.cpp|layout
 editor-d-box-listed-at|const bool listed = !project_.project.patches.isEmpty();|const bool listed = project_.project.at.has_value();|plugin/Source/UiPatchBox.cpp|layout
 editor-d-box-bank-stale|const bool bankThere = !was.patches.isEmpty() && was.project.isDirectory();|const bool bankThere = !was.patches.isEmpty();|plugin/Source/UiPatchBox.cpp|layout
 editor-d-box-first-step|at.value_or(-1) + by|at.value_or(-2) + by|plugin/Source/UiPatchList.cpp|layout
@@ -1476,7 +1476,7 @@ editor-category-unticked|item.isTicked = ticked == category;|;|plugin/Source/UiP
 editor-category-in-kit|mode_ == PluginMode::vsynth && !rhythm()|mode_ == PluginMode::vsynth|plugin/Source/UiPatchBoxMenu.cpp|layout
 editor-category-menu-all|if (rhythm() \|\| list.here(project_, i))|if (i >= 0)|plugin/Source/UiPatchBoxMenu.cpp|layout
 editor-category-unfollowed|if (category != project_.category) listCategory(project_, category);|;|plugin/Source/UiPatchBox.cpp|layout
-editor-category-unlisted|extension));\n    listCategory(project_, category);|extension));|plugin/Source/UiPatchBox.cpp|layout
+editor-category-unlisted|path));\n    listCategory(project_, category);|path));|plugin/Source/UiPatchBox.cpp|layout
 editor-category-saved-stale|    browsed_ = juce::File();|    ;|plugin/Source/UiPatchBoxMenu.cpp|layout
 editor-category-copy-part|    b.category.reset();\n    return b;|    return b;|plugin/Source/UiPatchList.cpp|layout
 editor-lib-category-unread|    readCategories(project);|    ;|plugin/Source/PluginLibrary.cpp|layout
@@ -1581,3 +1581,29 @@ recbar-waits-untold|if (rec.waiting()) return "Waiting for the host's audio";|;|
 recbar-lights|step_.setToggleState(m == Mode::step, juce::dontSendNotification);|;|plugin/Source/UiArpRecord.cpp|layout
 recbar-stop-lit|stop_.setEnabled(!idle);|;|plugin/Source/UiArpRecord.cpp|layout
 arprec-line-stale|if (p.line[indexOf(l)] != stateOf(l.number, l.ctrl)) l = {};|;|plugin/Source/XtArpRecorder.cpp|layout
+# The MSM card's MENU and Hand Draw (v742), by VSynthEmuMsmGraphTest: each item's track, what it does and what is greyed;
+# a preset's drawing; the copies; a graph set as one gesture; the stroke's fill, gestures and end; the bars' own under it
+msmmenu-reset|            run(g);|            run(g = {});|plugin/Source/UiMsmMenu.cpp|msmgraph
+msmmenu-shown|MsmTrack& shownTrack() { return track(shown()); }|MsmTrack& shownTrack() { return track(0); }|plugin/Source/UiMsm.h|msmgraph
+msmmenu-preset-next|v.shownTrack().putGraph(xtMsmPresetGraph(n));|v.shownTrack().putGraph(xtMsmPresetGraph(n / 2));|plugin/Source/UiMsmMenu.cpp|msmgraph
+msmmenu-preset-drawn|new PresetPick(item.text, xtMsmPresetGraph(n))|new PresetPick(item.text, xtMsmPresetGraph(0))|plugin/Source/UiMsmMenu.cpp|msmgraph
+msmmenu-preset-norom|presetMenu(), xtMsmTablesLoaded());|presetMenu());|plugin/Source/UiMsmMenu.cpp|msmgraph
+msmmenu-own|item.isEnabled = t != shown();|;|plugin/Source/UiMsmMenu.cpp|msmgraph
+msmmenu-copy-track|v.track(t).graph()|v.track(0).graph()|plugin/Source/UiMsmMenu.cpp|msmgraph
+msmmenu-copy-stored|s.track[track].steps, graph|s.track[0].steps, graph|plugin/Source/UiMsmMenu.cpp|msmgraph
+msmmenu-refused|    else refused("Graph not copied", why);|    ;|plugin/Source/UiMsmMenu.cpp|msmgraph
+msmmenu-gone-set|    if (graphOf(patch, from, graph, &why)) shown|    if (graphOf(patch, from, graph, &why) \|\| true) shown|plugin/Source/UiMsmMenu.cpp|msmgraph
+msmmenu-tick|draw.isTicked = handDraw_;|draw.isTicked = true;|plugin/Source/UiMsmMenu.cpp|msmgraph
+msmmenu-draw-one|for (const auto& t : tracks_) t->bars().setHandDraw(on);|shownTrack().bars().setHandDraw(on);|plugin/Source/UiMsmMenu.cpp|msmgraph
+msmmenu-place|menu_.setBounds(top.removeFromRight(kMenuW)|menu_.setBounds(top.withLeft(top.getRight() - kMenuW)|plugin/Source/UiMsm.cpp|msmgraph
+bars-put-loose|open[i] = std::make_unique<Held::element_type>(*bars_[i]);|open[i] = nullptr;|plugin/Source/UiBars.cpp|msmgraph
+bars-fill|if (i == first && first != last) continue;|if (i != last) continue;|plugin/Source/UiBars.cpp|msmgraph
+bars-line|const float along = i == last ? 1.0f :|const float along = i != 99 ? 1.0f :|plugin/Source/UiBars.cpp|msmgraph
+bars-held-again|if (held_[i] == nullptr) held_[i]|held_[i]|plugin/Source/UiBars.cpp|msmgraph
+bars-held-on|    held_.clear();|    ;|plugin/Source/UiBars.cpp|msmgraph
+bars-pen-on|    pen_.reset();|    ;|plugin/Source/UiBars.cpp|msmgraph
+bars-right-draws|if (!menu) drawTo(e.position);|drawTo(e.position);|plugin/Source/UiBars.cpp|msmgraph
+bars-right-learn|MidiLearn::learnsFor(*bars_[barAt(e.position.x)])|MidiLearn::learnsFor(*bars_[0])|plugin/Source/UiBars.cpp|msmgraph
+bars-wheel|    bar.mouseWheelMove(e.getEventRelativeTo(&bar), w);|    ;|plugin/Source/UiBars.cpp|msmgraph
+bars-double|    bar.mouseDoubleClick(e.getEventRelativeTo(&bar));|    ;|plugin/Source/UiBars.cpp|msmgraph
+bars-hand|b->setInterceptsMouseClicks(!on, !on);|;|plugin/Source/UiBars.cpp|msmgraph

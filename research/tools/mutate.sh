@@ -136,16 +136,18 @@ elif [[ "$PORT" =~ ^(arp|arpstep|arpmotif|ticks|arpring|arpedit|arprec|arpreckey
            XtFwMachine XtMultiBandPlayer XtSoloVoice XtSoloEncoder Sh4Interp Sh4Setup
            $( [ -f "$S/XtFwEncode.cpp" ] && echo XtFwEncode XtFwEvents ))
     TONE=(-DXT_ARP_MAIN -DXT_HARNESS_SWITCHES)   # the header's plant's flags, as the tone's own
-elif [[ "$PORT" =~ ^msm(track|patch)?$ ]]; then
+elif [[ "$PORT" =~ ^msm(track|patch|graph)?$ ]]; then
     # The Multi Step Modulator against xt_msm: XtMsm.cpp, with PORT=msmtrack XtMsmTrack.cpp, with PORT=msmpatch
     # XtMsmPatch.cpp; [cases] its random cases, SEED its seed (default 2024), XT_MSM_STOP its first case that differs
     case "$PORT" in
         msmtrack) F=XtMsmTrack.cpp ;;
         msmpatch) F=XtMsmPatch.cpp ;;
+        msmgraph) F=XtMsmGraph.cpp ;;   # v742
         *) F=XtMsm.cpp ;;
     esac
     ARGS=("${SEED:-2024}")
-    harnessParts XT_MSM_MAIN msm_obj XtMsm XtMsmTrack XtMsmPatch XtMsmCheck XtMsmCases
+    harnessParts XT_MSM_MAIN msm_obj XtMsm XtMsmTrack XtMsmPatch XtMsmCheck XtMsmCases \
+                 XtMsmGraph XtMsmGraphCheck
 elif row=$(seededRow "$PORT"); then   # a harness of one planted file and its check, SEED its seed (mutate_parts.sh)
     read -r -a parts <<< "$row"
     seededParts "${parts[@]}"

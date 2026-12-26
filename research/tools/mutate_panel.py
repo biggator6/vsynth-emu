@@ -203,6 +203,7 @@ ENV={
  'extin':{'_bin':'VSynthEmuExtInTest'},   # the outside input to the EXT IN OSC, the feed and the processor (v207)
  'project':{'_bin':'VSynthEmuProjectTest'},   # a project's own files: its wave links (v600), a patch saved (v602)
  'midi':{'_bin':'VSynthEmuMidiTest'},   # the plugin's MIDI ahead of the firmware's: its edits of the patch (v462)
+ 'msmgraph':{'_bin':'VSynthEmuMsmGraphTest'},   # the MSM's MENU and Hand Draw (v742)
  'sampling':{'_bin':'VSynthEmuSamplingTest'},   # the SAMPLING page's recorder: a take against the outs, kept (v721)
  'sampleedit':{'_bin':'VSynthEmuSampleEditTest'},   # the WAVE page's edits of the samples, their files and Undo (v727)
  'output':{'_bin':'VSynthEmuOutputTest'},   # the file played with no image: every sample a number, nothing allocated (v665)
@@ -248,7 +249,8 @@ def run(kind):
 missed=0
 # ENV and MUTS are above; a build first, so the first error's time isn't the source's own.
 used=sorted({binary(m[4]) for m in MUTS})   # the binaries this run's kinds start
-build(used)
+first=build(used)
+if first.startswith('failed'): sys.exit('mutate_panel: the unplanted build '+first)   # v742
 # Every run must fail for the plant's reason: with nothing planted, each kind of run has to pass first.
 for kind in sorted({m[4] for m in MUTS}):
     r=run(kind)
