@@ -183,7 +183,7 @@ bool PluginZonePanel::select(VSynthEmuProcessor& p, int zone, juce::String* why)
     m.panel.store(zone);
     if (from != slot) m.zones.store(xtPatchZones(stores.of(slot)));
     p.apvts.state.setProperty("panelZone", zone, nullptr);
-    keepZoneWaves(p.apvts.state, m);
+    keepZoneWaves(p.apvts.state, m, *set);
     setPlays(p, zonePlaysOf(there, zone % kXtZones, stores.of(slot), hereOf(there)));
     post(p, set);
     return true;

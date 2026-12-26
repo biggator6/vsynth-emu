@@ -30,7 +30,8 @@ vse_add_test(VSynthEmuArpPluginTest Tests/ArpPluginTest.cpp Tests/MsmPluginTest.
              Tests/ZoneSwitchTest.cpp Tests/TestNote.cpp Tests/ZoneProjectTest.cpp Tests/TestWave.cpp
              Tests/KitPluginTest.cpp Tests/KitKeysTest.cpp Tests/KitProjectTest.cpp   # a Rhythm Kit (v732), its keys edited (v733)
              Tests/KitToolsTest.cpp   # its tools (v735)
-             Tests/PatchCopyTest.cpp)   # PATCH Copy (v736)
+             Tests/PatchCopyTest.cpp   # PATCH Copy (v736)
+             Tests/ZoneSessionTest.cpp)   # what a session keeps of the zones left (v737)
 # Its checks hold several processors each, about 1 MB apiece, on the main thread's stack, and optimised whole they are one
 # function: past the 8 MB it has by default (v733)
 if(APPLE)

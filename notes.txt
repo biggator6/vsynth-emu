@@ -762,6 +762,10 @@ xt_cosm's check out of XtCosm.cpp v675 (2026-12-07, on claude/v665-cleanup; the 
   (1196 planted, 0 missed, 0 errors) and vc2-mode fast-forwarded to v674 (09a5f34), the tree verify.sh passed at
   v674. The kit's hooks patched on the way, on the user's word: KWB-169 (lesson-checks, a moved line hit twice) and
   KWB-170 (code-shape, template-law, once-only: moved code cut into parts stands), workflow-bugs.md.
+A session's zones v737 (2026-12-25, branch claude/sampling after v736; the user's "Fix it"; HARDWARE_FIRMWARE.md
+  {#zone-session}): a project reopened in the host gave the waves of the zones not on the panel the panel's Original
+  Key, Original Tempo and loop. Each zone now keeps its own. A project saved before v737 takes them from the wave
+  files. Not pushed.
 PATCH Copy and RHYTHM Copy v736 (2026-12-25, branch claude/sampling after v735; the user's "Start v736";
   HARDWARE_FIRMWARE.md {#patch-copy}, UI_DESIGN.md {#patch-copy}): "Copy..." in the menu under the patch's name copies
   a zone, OSC, COSM, TVA, MFX, chorus, reverb, arpeggio or the Step Modulator from the patch playing or another of the

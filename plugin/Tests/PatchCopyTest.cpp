@@ -1,8 +1,8 @@
 // PATCH Copy and RHYTHM Copy through the processor (v736; HARDWARE_FIRMWARE.md {#patch-copy}), on TestKits.h's project.
 // A patch, its nine parts one after the other, from what plays and from another patch: after each the patch as a save
 // writes it is the one before with rom.2's own copy made on it (xt_files checks that copy against the XT's windows), the
-// panel is on the zone copied to, and its values and waves are those of that patch loaded; at the end the processor
-// and that patch loaded sound the same, and its session does on the panel's zone.
+// panel is on the zone copied to, and its values and waves are those of that patch loaded; at the end the processor,
+// its session and that patch loaded sound the same.
 // An OSC with a wave from outside, its edits and its settings not saved yet: all of it on the OSC it is copied to.
 // A Rhythm Kit: a key onto a key of another octave, from the kit playing and from another; the whole patch's parts onto
 // its first patch, the panel staying; saved and loaded again it sounds the same.
@@ -132,12 +132,8 @@ void ofPatch(const Copies& t) {
     const std::vector<float> now = played(*p, keys);
     t.check(!silent(fresh), "the copied patch should sound");
     t.check(now == fresh, "the patch copied into, as loaded: " + parting(now, fresh));
-    // Its session on the panel's zone: a zone the panel left loses there, copy or no copy (from v683), the loop of a
-    // wave that loops whatever its switch says (research/VSYNTH_FEATURES_PLAN.md {#feat-patch})
-    const std::vector<int> shown { keys[(size_t)p->panelZone()] };
-    const Processor again = restored(t.check, t.rom, session), whole = t.loaded(store);
-    const std::vector<float> a = played(*again, shown), b = played(*whole, shown);
-    t.check(!silent(a) && a == b, "its session, as loaded: " + parting(a, b));
+    const std::vector<float> again = played(*restored(t.check, t.rom, session), keys);
+    t.check(again == fresh, "its session, as loaded: " + parting(again, fresh));
 }
 
 // A wave from outside with a loop and a fine tune of its own on OSC 1, copied to OSC 2 of another zone or its own

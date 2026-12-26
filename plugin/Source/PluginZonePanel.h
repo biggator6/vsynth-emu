@@ -10,6 +10,7 @@
 #include "PluginKit.h"
 #include "PluginPlayedWave.h"
 #include "PluginWaveEdit.h"
+#include "PluginZoneWaves.h"
 #include "XtFiles.h"
 #include "XtSynth.h"
 #include <juce_audio_basics/juce_audio_basics.h>
@@ -42,8 +43,8 @@ struct PluginZoneWave {
     bool kept = false;                      // the panel left it: the session keeps its file ("zoneWaves")
 };
 
-// The waves of the zones the panel left, by (zone, OSC), as a session keeps them: each its file (none for no wave)
-using PluginZoneFiles = std::map<std::pair<int, int>, juce::File>;
+// The waves of the zones the panel left, by (zone, OSC), as a session keeps them
+using PluginZoneFiles = std::map<std::pair<int, int>, PluginZoneKept>;
 
 // The processor's zone state.  The message thread's, but for `posted`, which the zones' encode job sets too (under
 // `lock`), and the atomics, which the audio thread and the editor read
@@ -119,8 +120,8 @@ private:   // the switch's steps (PluginZonePanel.cpp)
 };
 
 // The waves of the zones the panel left (PluginZoneWave::kept), into the session's "zoneWaves": a line each, its zone,
-// OSC and file, which restoreZones reads back
-void keepZoneWaves(juce::ValueTree& state, const PluginZoneModel& m);
+// OSC and file, and its key, tempo and loop as `set` has them (v737), which restoreZones reads back
+void keepZoneWaves(juce::ValueTree& state, const PluginZoneModel& m, const XtSynth::Zones& set);
 
 // A store's Current Zone: the zone a patch opens on
 int currentZoneOf(const std::vector<uint8_t>& store);

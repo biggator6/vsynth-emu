@@ -4,6 +4,7 @@
 #include "XtFirmware.h"
 #include "XtPatch.h"
 #include <algorithm>
+#include <cmath>
 
 namespace {
 constexpr int kPcm = 1;            // [FW] OSC Type 1, PCM: an OSC that plays a wave
@@ -26,6 +27,39 @@ std::shared_ptr<XtEncoded> encodeAsStored(const XtWaveFile& w) {
 }
 } // namespace
 
+PluginWaveSet PluginWaveSet::of(const XtSynth::OscControls& o) {
+    return { o.rootKey, o.origTempo, o.loopMode, o.loopStart, o.loopEnd, o.loop };
+}
+
+void PluginWaveSet::onto(XtSynth::OscControls& o) const {
+    o.rootKey = rootKey;
+    o.origTempo = origTempo;
+    o.loopMode = loopMode;
+    o.loopStart = loopStart;
+    o.loopEnd = loopEnd;
+    o.loop = loop;
+}
+
+juce::String PluginWaveSet::cells() const {
+    constexpr int kDigits = 9;   // after the first: a float comes back as it was
+    juce::StringArray out { juce::String(rootKey), juce::String(origTempo), juce::String(loopMode) };
+    for (const float at : { loopStart, loopEnd }) out.add(juce::String(static_cast<double>(at), kDigits, true));
+    out.add(loop ? "1" : "0");
+    return out.joinIntoString("\t");
+}
+
+std::optional<PluginWaveSet> PluginWaveSet::read(const juce::StringArray& cells, int at) {
+    constexpr int kCells = 6, kTopKey = 127, kModes = 3;
+    if (cells.size() < at + kCells) return std::nullopt;
+    const auto part = [&](int i) {
+        const double v = cells[at + i].getDoubleValue();
+        return std::isfinite(v) ? static_cast<float>(std::clamp(v, 0.0, 1.0)) : 0.0f;
+    };
+    return PluginWaveSet { std::clamp(cells[at].getIntValue(), 0, kTopKey), std::max(1, cells[at + 1].getIntValue()),
+                           std::clamp(cells[at + 2].getIntValue(), 0, kModes - 1), part(3), part(4),
+                           cells[at + 5].getIntValue() != 0 };
+}
+
 std::optional<juce::File> PluginZoneWaves::take(const ZoneWaveOf& z, XtSynth::OscControls& o,
                                                 juce::StringArray* missing) {
     if (o.oscType != kPcm || (z.number <= 0 && !z.kept)) return std::nullopt;
@@ -41,7 +75,7 @@ std::optional<juce::File> PluginZoneWaves::take(const ZoneWaveOf& z, XtSynth::Os
         if (missing != nullptr) missing->addIfNotAlreadyThere("no wave " + juce::String(z.number));
         return std::nullopt;
     }
-    if (!z.kept) xtWaveOntoControls(w, o);
+    if (z.own) xtWaveOntoControls(w, o);
     want_.push_back({ z.zone, z.osc, path });
     return f;
 }

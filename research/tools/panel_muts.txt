@@ -65,7 +65,7 @@ msm-editor-one-track|kXtMsmTrackIds * t + i; }|kXtMsmTrackIds * 0 * t + i; }|plu
 zones-store|p.apvts.state.setProperty("patchStore", juce::Base64::toBase64(store.data(), store.size()), nullptr);|;|plugin/Source/PluginZones.cpp|patch
 zones-restore|        loadZones(p, store, juce::File(p.apvts.state.getProperty("patchWaves").toString()), zone ? panel : 0, notes,|        if (false) loadZones(p, store, juce::File(p.apvts.state.getProperty("patchWaves").toString()), zone ? panel : 0, notes,|plugin/Source/PluginZones.cpp|patch
 zones-set|        post(p, withWaves);|        ;|plugin/Source/PluginZones.cpp|patch
-zones-wave-settings|    if (!z.kept) xtWaveOntoControls(w, o);|    ;|plugin/Source/PluginZoneWaves.cpp|patch
+zones-wave-settings|    if (z.own) xtWaveOntoControls(w, o);|    ;|plugin/Source/PluginZoneWaves.cpp|patch
 zones-wave-tuning|    if (e) xtWaveOntoEncoded(w, *e);|    ;|plugin/Source/PluginZoneWaves.cpp|patch
 zones-note|notes.add(juce::String(zones) + " zones, zone " + juce::String(panel % kXtZones + 1) + " on the panel");|(void)notes;|plugin/Source/PluginZones.cpp|patch
 zones-wave-number|ZoneWaveOf wave { number, k, part.number[z][k], std::nullopt };|ZoneWaveOf wave { number, k, part.number[z][0], std::nullopt };|plugin/Source/PluginZones.cpp|patch
@@ -1448,3 +1448,15 @@ copywin-kit-number|kit_ ? stored + 1 : stored;|stored;|plugin/Source/UiPatchCopy
 copywin-zone-first|kit_ ? key : processor_.panelZone()|kit_ ? key : 0|plugin/Source/UiPatchCopy.cpp|layout
 copywin-steps-unsaid|none.isEmpty() && part_ == XtCopyPart::arpeggio;|false;|plugin/Source/UiPatchCopy.cpp|layout
 copywin-no-item|if (mode_ == PluginMode::vsynth) addCopy(menu);|;|plugin/Source/UiPatchBox.cpp|layout
+# What a session keeps of the waves of the zones left (v737), by VSynthEmuArpPluginTest's zonesession.
+zonesession-key|    o.rootKey = rootKey;|    ;|plugin/Source/PluginZoneWaves.cpp|zonesession
+zonesession-tempo|    o.origTempo = origTempo;|    ;|plugin/Source/PluginZoneWaves.cpp|zonesession
+zonesession-mode|    o.loopMode = loopMode;|    ;|plugin/Source/PluginZoneWaves.cpp|zonesession
+zonesession-start|    o.loopStart = loopStart;|    ;|plugin/Source/PluginZoneWaves.cpp|zonesession
+zonesession-end|    o.loopEnd = loopEnd;|    ;|plugin/Source/PluginZoneWaves.cpp|zonesession
+zonesession-switch|    o.loop = loop;|    ;|plugin/Source/PluginZoneWaves.cpp|zonesession
+zonesession-rounded|kDigits = 9;|kDigits = 3;|plugin/Source/PluginZoneWaves.cpp|zonesession
+zonesession-old-bare|wave.own = !left->second.set;|wave.own = false;|plugin/Source/PluginZones.cpp|zonesession
+zonesession-own-over|wave.own = !left->second.set;|wave.own = true;|plugin/Source/PluginZones.cpp|zonesession
+zonesession-kit-slot|set.set(z / kXtZones).ctl|set.set(0).ctl|plugin/Source/PluginZones.cpp|zonesession
+zonesession-osc1|PluginWaveSet::of(k ? c.osc2 : static_cast<const XtSynth::OscControls&>(c))|PluginWaveSet::of(c)|plugin/Source/PluginZones.cpp|zonesession

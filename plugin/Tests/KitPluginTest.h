@@ -10,3 +10,5 @@ int kitKeysTest(const juce::File& rom, const juce::File& work);
 int kitToolsTest(const juce::File& rom, const juce::File& work);
 // PATCH Copy and RHYTHM Copy (PatchCopyTest.cpp, v736), run after them, or alone as the mode `patchcopy`
 int patchCopyTest(const juce::File& rom, const juce::File& work);
+// The waves of the zones the panel left, in a session (ZoneSessionTest.cpp, v737), or alone as the mode `zonesession`
+int zoneSessionTest(const juce::File& rom, const juce::File& work);

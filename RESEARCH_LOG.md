@@ -5110,3 +5110,5 @@ Round-2 recordings.  First build-out after that: real-time granular port
   item. d-65 and d-66, taken here. Committed and installed, not pushed.
 - "Start v736": PATCH Copy and RHYTHM Copy ({#patch-copy}), step 4's first item. d-67, taken here. Committed and
   installed, not pushed.
+- "Fix it": a session's zones keep their waves' key, tempo and loop ({#zone-session}), a fault from v683. v737,
+  committed and installed, not pushed.

@@ -1560,6 +1560,26 @@ A first run in this session's worktree is not the record: the worktree had no `a
 the sections and plugintests that read the projects' waves, and winincludes.py, could not run there. verify.sh --full
 runs in the main checkout, which has both.
 
+### A session's zones keep their key, tempo and loop (2026-12-25, v737) {#zone-session}
+
+**The fault**, from v683, found by v736's check of a session. The session kept the file alone of a wave on a zone the
+panel had left, "on the store's settings". But no patch holds a wave's Original Key, Original Tempo, loop mode or loop
+points: they are the wave file's, put on the parameters by a load. So a reopened session gave such a zone the values of
+the zone on the panel: a wrong pitch where the keys differ, a wrong loop. The Loop switch was lost too for a wave whose
+loop record says the switch doesn't decide: the plugin shows it on, and a save keeps the patch's own (`keepingLoops`).
+
+**The fix.** A `zoneWaves` line has six cells more after the file: the key, the tempo, the loop mode, the loop's start
+and end (floats, back bit for bit) and the switch (`PluginWaveSet`, PluginZoneWaves.h), as the zone was left with them.
+A line without them, a session's from before v737, takes them from the wave's file, as its patch's load does; an edit of
+them made then was never saved. Saving the project again writes the new lines.
+
+**Still not kept**, as v683 says: the WAVE page's edits of a wave on a zone left, and a plain file's wave there.
+
+**Checks.** `VSynthEmuArpPluginTest <rom> zonesession` (`ZoneSessionTest.cpp`): a patch of twelve zones, each left in
+turn, one's values edited, then the panel's set apart; the session's every zone the same in values and bit for bit in
+sound; the same session with v683's lines against the patch loaded; a kit's key in another octave. Seen failing first.
+PATCH Copy's check hears its session on every zone. Plants `zonesession-`.
+
 ### PATCH Copy and RHYTHM Copy (2026-12-25, v736) {#patch-copy}
 
 **The ask.** "Start v736": research/VSYNTH_FEATURES_PLAN.md's step 4, item 1 [MAN pp. 73, 75]. The window:
@@ -1596,9 +1616,7 @@ the kits' patches have Octave Shifts of -3 to +3. `VSynthEmuArpPluginTest <rom> 
 from the patch playing and from another, the patch as a save writes it against rom.2's copy, the controls and waves
 against that patch loaded, and the sound bit for bit; a wave from outside; a kit's keys, saved and loaded.
 
-**Found, not new, open.** A session reopened loses, on a zone the panel left, the loop of a wave that loops whatever its
-switch says, so that zone sounds different until its patch is loaded again. It is so with no copy made: the same check
-after zone switches alone differs at the same note. The cause is read from the code, not proved.
+**Found on the way:** a session's zones lost their waves' key, tempo and loop, fixed in v737: {#zone-session}.
 
 ### A Rhythm Kit's tools: Write, Name, Init, Delete (2026-12-25, v735) {#kit-tools}
 
@@ -4506,7 +4524,8 @@ them on the zone left. A switch takes about 5.5 ms on the test kit.
 
 **The session** keeps `panelZone`, absent for a session from before v683, which opens on zone 1. It also keeps
 `zoneWaves`: each OSC file of the zones the panel left. On a restore those zones play their kept file on the store's
-settings, not their wave's own loop and key, which a patch's load puts on.
+settings, not their wave's own loop and key, which a patch's load puts on. (A fault: the store doesn't hold
+those. Fixed in v737, {#zone-session}.)
 
 **Split first, for the line limit:**
 - PluginProcessor.h (298 lines): the zone state went to `PluginZoneModel` (PluginZonePanel.h), and loadZones and

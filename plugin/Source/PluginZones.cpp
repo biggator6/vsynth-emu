@@ -38,7 +38,8 @@ juce::String playsOf(const XtSynth::Controls& c, const std::vector<uint8_t>& sto
     return what.isEmpty() ? juce::String("OSCs off, silent") : what.joinIntoString(", ");
 }
 
-// A session's waves of the zones the panel left ("zoneWaves", v683): a line each, its zone, its OSC and its file's path
+// A session's waves of the zones the panel left ("zoneWaves", v683): a line each, its zone, its OSC, its file's path
+// and, from v737, its key, tempo and loop
 PluginZoneFiles keptFilesOf(const juce::ValueTree& state) {
     PluginZoneFiles kept;
     for (const juce::String& line : juce::StringArray::fromLines(state.getProperty("zoneWaves").toString())) {
@@ -46,7 +47,8 @@ PluginZoneFiles keptFilesOf(const juce::ValueTree& state) {
         if (part.size() < 2) continue;
         const int zone = part[0].getIntValue(), osc = part[1].getIntValue();
         if (zone < 0 || zone >= kKitZones || osc < 0 || osc > 1) continue;
-        kept[{ zone, osc }] = part.size() > 2 && part[2].isNotEmpty() ? juce::File(part[2]) : juce::File();
+        const juce::File file = part.size() > 2 && part[2].isNotEmpty() ? juce::File(part[2]) : juce::File();
+        kept[{ zone, osc }] = { file, PluginWaveSet::read(part, 3) };
     }
     return kept;
 }
@@ -73,8 +75,10 @@ void takeSlot(const SlotLoad& of, XtZoneSet& part, PluginZoneWaves& waves, Plugi
             ZoneWaveOf wave { number, k, part.number[z][k], std::nullopt };
             if (const auto left = of.kept.find({ number, k }); left != of.kept.end()) {
                 r.kept = true;
-                r.file = left->second;
-                wave.kept = left->second;
+                r.file = left->second.file;
+                wave.kept = r.file;
+                wave.own = !left->second.set;   // a session from before v737 doesn't say: the wave's own
+                if (left->second.set) left->second.set->onto(o);
             }
             if (const auto file = waves.take(wave, o, z < zones ? &notes : nullptr)) r.file = *file;
         }
@@ -83,13 +87,15 @@ void takeSlot(const SlotLoad& of, XtZoneSet& part, PluginZoneWaves& waves, Plugi
 
 } // namespace
 
-void keepZoneWaves(juce::ValueTree& state, const PluginZoneModel& m) {
+void keepZoneWaves(juce::ValueTree& state, const PluginZoneModel& m, const XtSynth::Zones& set) {
     juce::StringArray lines;
     for (int z = 0; z < kKitZones; ++z)
         for (int k = 0; k < 2; ++k) {
             const PluginZoneWave& w = m.wave[(size_t)z][(size_t)k];
             if (!w.kept || z == m.panel.load()) continue;
-            lines.add(juce::String(z) + "\t" + juce::String(k) + "\t" + w.file.getFullPathName());
+            const XtSynth::Controls& c = set.set(z / kXtZones).ctl[z % kXtZones];
+            const auto its = PluginWaveSet::of(k ? c.osc2 : static_cast<const XtSynth::OscControls&>(c));
+            lines.add(juce::String(z) + "\t" + juce::String(k) + "\t" + w.file.getFullPathName() + "\t" + its.cells());
         }
     state.setProperty("zoneWaves", lines.joinIntoString("\n"), nullptr);
 }
@@ -184,7 +190,7 @@ void PluginZonePanel::post(VSynthEmuProcessor& p, std::shared_ptr<XtSynth::Zones
 // once the pool has encoded them: each wave once, as its own type, its own tuning and loop on it.  Every zone of every
 // patch (v195): one past the patch's own splits plays when a split moves to it, as on the XT, so the store is kept for a
 // patch of one zone too; what isn't here is noted only for a zone the patch's splits reach.  A zone the panel left
-// (`kept`, a session's) plays its kept file on the store's settings, which hold what the panel gave it.  v732: a Rhythm
+// (`kept`, a session's) plays its kept file on the store's settings, and the key, tempo and loop kept with it.  v732: a Rhythm
 // Kit's other four patches go with them, their waves encoded in the same job (PluginZoneWaves.h); v733: a session's
 // panel on any of the five.
 void PluginZonePanel::loadZones(VSynthEmuProcessor& p, const std::vector<uint8_t>& store, const juce::File& waveFolder,
@@ -225,7 +231,7 @@ void PluginZonePanel::loadZones(VSynthEmuProcessor& p, const std::vector<uint8_t
     PluginZonesHere here {};
     for (int z = 0; z < kXtZones; ++z)
         for (int k = 0; k < 2; ++k) here[(size_t)z][(size_t)k] = waves.taken(slot * kXtZones + z, k);
-    keepZoneWaves(p.apvts.state, m);
+    keepZoneWaves(p.apvts.state, m, *set);
     setPlays(p, zonePlaysOf(partOf(slot), panel % kXtZones, storeOf(slot), here));
     post(p, set);
     p.xtActive_.store(true);

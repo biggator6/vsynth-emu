@@ -13,11 +13,31 @@
 #include <utility>
 #include <vector>
 
+// What an OSC's settings hold of its wave, which no patch does (v737): its key and tempo, and its loop,
+// the switch too, on for a wave that loops whatever its patch says, which a save leaves out
+struct PluginWaveSet {
+    int rootKey = 60, origTempo = 1200000, loopMode = 1;
+    float loopStart = 0.0f, loopEnd = 1.0f;
+    bool loop = false;
+    static PluginWaveSet of(const XtSynth::OscControls& o);
+    void onto(XtSynth::OscControls& o) const;
+    // As the cells of a session's "zoneWaves" line, and from those at `at` on; none in a line from before v737
+    juce::String cells() const;
+    static std::optional<PluginWaveSet> read(const juce::StringArray& cells, int at);
+};
+
+// A wave of a zone the panel left, as a session keeps it: its file (none for no wave) and its settings
+struct PluginZoneKept {
+    juce::File file;
+    std::optional<PluginWaveSet> set;
+};
+
 // Which zone's OSC plays a wave, and what it reads of the patch: its Wave Number, and the file the panel left it (a
-// session's, PluginZoneFiles), which plays on the zone's settings as they are
+// session's, PluginZoneFiles).  `own`: the wave's own key, tempo and loop go on the zone, else its settings have them
 struct ZoneWaveOf {
     int zone, osc, number;
     std::optional<juce::File> kept;
+    bool own = true;
 };
 
 class PluginZoneWaves {
