@@ -82,6 +82,14 @@ four kits the name's menu has Name…, typed over the box's name (Return keeps i
 kits again, the ones that aren't there and the factory project's grey (`UiPatchBoxKit.cpp`). Browse… goes to a new project's first kit, if it has one; and a patch loaded from anywhere is PATCH again.
 `kitBoxChecks` (`EditorKitBoxTest.cpp`) and the `editor-rhythm-` and `editor-kit-` plants.
 
+### Compare {#patch-compare}
+
+From v739, in the V-Synth's patch box alone, between the arrows and INIT; the box is 62 wider to the left for it.
+It is a switch, lit from the press while the saved patch loads and while it is heard, the line under the name saying
+which ("Compare: loading the saved patch", "Compare: the saved patch is heard"). The panel goes on showing the edit.
+It goes off at the next press, or by itself at an edit, a load or a save. It is grey with no saved patch to hear,
+its tip saying so. `Ui::showSwitch` shows it as it is, and the RHYTHM switch.
+
 ### Categories {#patch-category}
 
 From v738, in the V-Synth's Patch mode alone. The menu under the patch's name has, after "Copy...", two submenus:

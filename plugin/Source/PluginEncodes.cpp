@@ -59,6 +59,7 @@ constexpr int kTypeOfChoice[] = { 1, 3, 5, 0 };   // the Encode Type's choices 1
 // asked to stop by the time its encode would start, Auto's classifier stopped part way or a close before it, ends there.
 void VSynthEmuProcessor::encodeWave(int osc, int choice, int depth) {
     LoadedWave& w = wave_[osc];
+    compare_.touch();
     if (!w.loaded.load()) return;
     if (!xtSynthRomReady()) {
         xtActive_.store(false);
@@ -133,7 +134,7 @@ void VSynthEmuProcessor::encodeWave(int osc, int choice, int depth) {
             said = PluginWaveEdits::eventsDone(*this, osc, edit, depth, results);   // the lock is re-entrant
         }
         publishWaveView(osc, chans, rate, e->frames);
-        synth_.setSample(e, osc);
+        hearing_.wave(e, osc);
         PluginWaveEdits::learnSpan(*this, osc);   // v699: a learnt Start Offset over this wave
         xtActive_.store(true);
         static const char* names[] = { "LITE", "SOLO", "", "BACKING", "", "ENSEMBLE" };

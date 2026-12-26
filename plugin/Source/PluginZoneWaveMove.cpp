@@ -116,7 +116,7 @@ void PluginZonePanel::put(VSynthEmuProcessor& p, const XtSynth::Controls& c,
         std::optional<PluginWaveTaken>& t = waves[(size_t)k];
         if (!t) continue;
         waveOnto(p, k, t->wave, t->encoded);
-        p.synth_.setSample(t->encoded, k);
+        p.hearing_.wave(t->encoded, k);
     }
     p.zones_.switching.store(false);
 }

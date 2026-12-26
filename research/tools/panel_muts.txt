@@ -1130,7 +1130,7 @@ sampling-play-unstopped|if (plays_) player.stop();\n            break;|break;|pl
 sampling-chip-deaf|if (const int32_t* words = s->sampled()) sampler.block(words);|(void)s->sampled();|plugin/Source/XtSynthOut.cpp|sampling
 sampling-ready-early|return routed_.load() == wanted().ask ? Phase::ready : Phase::arming;|return Phase::ready;|plugin/Source/PluginSampling.cpp|sampling
 sampling-fades-unwaited|constexpr int kFadeTicks = 21;|constexpr int kFadeTicks = 0;|plugin/Source/PluginSamplingRoute.cpp|sampling
-sampling-never-ready|if (!effectsWanted() \|\| !fxUnit_) sampling_.withoutChip(romFile_);|;|plugin/Source/PluginEffects.cpp|sampling
+sampling-never-ready|if (!effectsWanted() \|\| !fx_.unit) sampling_.withoutChip(fx_.rom);|;|plugin/Source/PluginEffects.cpp|sampling
 sampling-unrouted|if (effectsWanted()) sampling_.route(c);|;|plugin/Source/PluginEffects.cpp|sampling
 sampling-gone-folder-made|if (!into.isDirectory() \|\| !to.replaceWithData|if (!into.createDirectory().wasOk() \|\| !to.replaceWithData|plugin/Source/PluginSampling.cpp|sampling
 sampling-take-lost|                keeping_ = false;   // the take stays|                sampler_.letGo(); keeping_ = false;   // the take stays|plugin/Source/PluginSampling.cpp|sampling
@@ -1418,9 +1418,9 @@ editor-kit-delete-lit|PluginKitTools::whyKept(project_.project, kit).isEmpty();|
 editor-kit-name-dead|PluginKitTools::name(processor_, name, &why);|why.empty();|plugin/Source/UiPatchBoxKit.cpp|layout
 editor-kit-name-unmade|[this](const juce::String& name) { nameKit(name); };|nullptr;|plugin/Source/UiPatchBox.cpp|layout
 # The patch box in Rhythm mode, by VSynthEmuEditorTest (v732).
-editor-rhythm-always|rhythm_.setEnabled(rhythm \|\| noKit.isEmpty());|rhythm_.setEnabled(true);|plugin/Source/UiRhythmSwitch.cpp|layout
-editor-rhythm-unsaid|rhythm_.setTooltip(noKit.isEmpty() ? juce::String(kRhythmTip) : noKit);|;|plugin/Source/UiRhythmSwitch.cpp|layout
-editor-rhythm-unlit|    rhythm_.setToggleState(rhythm, juce::dontSendNotification);|    ;|plugin/Source/UiRhythmSwitch.cpp|layout
+editor-rhythm-always|b.setEnabled(on \|\| can);|b.setEnabled(true);|plugin/Source/UiParts.h|layout
+editor-rhythm-unsaid|        b.setTooltip(tip);\n||plugin/Source/UiParts.h|layout
+editor-rhythm-unlit|        b.setToggleState(on, juce::dontSendNotification);\n||plugin/Source/UiParts.h|layout
 editor-rhythm-dead|if (rhythm != shown_ && onChoose) onChoose(rhythm);|;|plugin/Source/UiRhythmSwitch.cpp|layout
 editor-rhythm-unplaced|    rhythm_.setBounds(box.removeFromLeft(kPatchTagW).withTrimmedRight(kTagGap));|    box.removeFromLeft(kPatchTagW);|plugin/Source/UiPatchBox.cpp|layout
 editor-rhythm-init|    if (rhythm()) return said(PluginKitTools::init(|    if (false) return said(PluginKitTools::init(|plugin/Source/UiPatchBox.cpp|layout
@@ -1490,3 +1490,35 @@ editor-lib-category-two|theirs.size() == 1|!theirs.empty()|plugin/Source/UiLibra
 editor-lib-category-unset|if (!rewrite(patch, xtPatchCategorySets(category), why)) return false;|;|plugin/Source/XtProjectEditPut.cpp|layout
 editor-lib-category-no-undo|if (changed) commit(std::move(next));|if (changed) now = std::move(next);|plugin/Source/XtProjectEditPut.cpp|layout
 editor-lib-category-empty-edit|if (changed) commit(std::move(next));|commit(std::move(next));|plugin/Source/XtProjectEditPut.cpp|layout
+compare-old-controls|    controlsNow(controls);\n|    ;\n|plugin/Source/PluginHearing.cpp|compare
+compare-own-waves|p_.synth_.setSample(waves[(size_t)k], k);|;|plugin/Source/PluginHearing.cpp|compare
+compare-own-zones|    p_.synth_.setZones(std::move(sent));|    ;|plugin/Source/PluginHearing.cpp|compare
+compare-encode-heard|if (!on_.load()) p_.synth_.setSample(|p_.synth_.setSample(|plugin/Source/PluginHearing.cpp|compare
+compare-zones-heard|if (!on_.load()) p_.synth_.setZones(|p_.synth_.setZones(|plugin/Source/PluginHearing.cpp|compare
+compare-waves-not-back|own[(size_t)k] = p_.wave_[k].encoded;|;|plugin/Source/PluginHearing.cpp|compare
+compare-zones-not-back|send(p_.zones_.posted, nullptr, own);|send(nullptr, nullptr, own);|plugin/Source/PluginHearing.cpp|compare
+compare-fx-not-heard|            c.set(id, value);\n        }\n        return true;|            ;\n        }\n        return true;|plugin/Source/PluginHearing.cpp|compare
+compare-fx-not-back|for (const auto& [id, value] : under_) c.set(id, value);|;|plugin/Source/PluginHearing.cpp|compare
+compare-fx-under-again|if (!holds(under_, id)) under_|under_|plugin/Source/PluginHearing.cpp|compare
+compare-fx-stays|        effectsOn_ = false;|        ;|plugin/Source/PluginHearing.cpp|compare
+compare-system-lost|own[i]->setValueNotifyingHost(its[i]->getValue());|;|plugin/Source/PluginCompare.cpp|compare
+compare-fx-over-saved|if (VSynthEmuProcessor::fxKnobOf(id) == nullptr) to|to|plugin/Source/PluginCompare.cpp|compare
+compare-any-file|return file.existsAsFile() ? file : juce::File();|return file;|plugin/Source/PluginCompare.cpp|compare
+compare-kit-as-patch|kit != 0) {|kit < 0) {|plugin/Source/PluginCompare.cpp|compare
+compare-unsettled|!PluginZonePanel::settled(*other_)|false|plugin/Source/PluginCompare.cpp|compare
+compare-touch-lost|if (touched_.exchange(false)) return stop();|touched_.store(false);|plugin/Source/PluginCompare.cpp|compare
+compare-knob-not-end|override { touch(); }|override {}|plugin/Source/PluginCompare.h|compare
+compare-junk-plays|    } else if (!other->loadPatch(file)|    } else if (!other->loadPatch(file) && false|plugin/Source/PluginCompare.cpp|compare
+compare-fx-edit-not-end|    compare_.touch();\n}|}|plugin/Source/PluginEffects.cpp|compare
+compare-encode-not-end|    compare_.touch();\n    if (!w.loaded.load()) return;\n    if (!xtSynthRomReady())|    if (!w.loaded.load()) return;\n    if (!xtSynthRomReady())|plugin/Source/PluginEncodes.cpp|compare
+compare-switch-not-end|    p.compare_.stop();\n||plugin/Source/PluginZonePanel.cpp|compare
+compare-copy-not-end|    p.compare().stop();\n||plugin/Source/PluginPatchCopy.cpp|compare
+compare-load-not-end|    compare_.stop();\n||plugin/Source/PluginPatchApply.cpp|compare
+compare-session-not-end|    compare_.stop();\n||plugin/Source/PluginState.cpp|compare
+compare-process-own|heard != nullptr ? *heard : xtControls()|xtControls()|plugin/Source/PluginProcess.cpp|compare
+editor-compare-no-line|comparing.isNotEmpty() ? comparing : listed|listed|plugin/Source/UiPatchBox.cpp|layout
+editor-compare-hidden|compare_.setVisible(mode_ == PluginMode::vsynth);|;|plugin/Source/UiPatchBox.cpp|layout
+editor-compare-stays|        c.stop();\n        return refresh();|        return refresh();|plugin/Source/UiPatchCompare.cpp|layout
+editor-compare-outlives|{ processor_.compare().stop(); }|{}|plugin/Source/UiPatchCompare.cpp|layout
+editor-compare-save-on|    processor_.compare().stop();   // v739\n||plugin/Source/UiPatchBoxMenu.cpp|layout
+editor-compare-tip|any ? kTip : kNothing|kTip|plugin/Source/UiPatchCompare.cpp|layout

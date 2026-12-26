@@ -123,9 +123,9 @@ MUTS=[
  ('knob-id-gain',PE,'{ "fxGain", 0x76 }','{ "fxGain", 0x3e }','fx'),
  ('state-no-edits',PS,'state.setProperty("fxEdits", edits, nullptr);',';','fx-edit'),
  ('state-no-back',PS,'if (pair.contains("=")) setFxParam(','if (false) setFxParam(','fx-edit'),
- ('no-apply-knobs',PE,'for (const auto& k : kFxKnobs) c.set(k.id, '
-  '(int)std::lround(apvts.getRawParameterValue(k.name)->load()));',';','fx-live'),
- ('no-apply-edits',PE,'if (v != kFxNoEdit) c.set(id, v); }\n}','}\n}','fx-live'),
+ ('no-apply-knobs',PE,'    for (const auto& k : kFxKnobs)\n        values.emplace_back(k.id, '
+  '(int)std::lround(apvts.getRawParameterValue(k.name)->load()));\n','','fx-live'),
+ ('no-apply-edits',PE,'v != PluginFxState::kNoEdit) values.emplace_back(id, v);','false) values.emplace_back(id, v);','fx-live'),
  ('no-tick',PE,'    c.tick();\n',';\n','fx-live'),
  ('no-matrix',PE,'c.setMatrix(synth_.fxMatrix(0), synth_.fxMatrix(1), synth_.fxMatrix(2));',';','fx-matrix'),
  ('no-clock',PE,'c.outsideClock(synth_.fxClockSix());',';','fx-host'),
@@ -198,6 +198,7 @@ ENV={
  'patchcopy':{'_bin':'VSynthEmuArpPluginTest','_args':['patchcopy']},   # PATCH Copy, that check alone (v736)
  'zonesession':{'_bin':'VSynthEmuArpPluginTest','_args':['zonesession']},   # the zones left, in a session (v737)
  'category':{'_bin':'VSynthEmuArpPluginTest','_args':['category']},   # a patch's Category (v738)
+ 'compare':{'_bin':'VSynthEmuArpPluginTest','_args':['compare']},   # Compare alone (v739)
  'extin':{'_bin':'VSynthEmuExtInTest'},   # the outside input to the EXT IN OSC, the feed and the processor (v207)
  'project':{'_bin':'VSynthEmuProjectTest'},   # a project's own files: its wave links (v600), a patch saved (v602)
  'midi':{'_bin':'VSynthEmuMidiTest'},   # the plugin's MIDI ahead of the firmware's: its edits of the patch (v462)

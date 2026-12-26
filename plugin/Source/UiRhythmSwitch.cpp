@@ -1,6 +1,7 @@
 // The patch box's PATCH / RHYTHM switch: see UiRhythmSwitch.h (v732).
 #include "UiRhythmSwitch.h"
 #include "UiLook.h"
+#include "UiParts.h"
 
 namespace {
 constexpr int kGap = 2;
@@ -29,9 +30,7 @@ void RhythmSwitch::show(bool rhythm, const juce::String& noKit) {
     shown_ = rhythm;
     noKit_ = noKit;
     patch_.setToggleState(!rhythm, juce::dontSendNotification);
-    rhythm_.setToggleState(rhythm, juce::dontSendNotification);
-    rhythm_.setEnabled(rhythm || noKit.isEmpty());
-    rhythm_.setTooltip(noKit.isEmpty() ? juce::String(kRhythmTip) : noKit);
+    Ui::showSwitch(rhythm_, rhythm, noKit.isEmpty() ? juce::String(kRhythmTip) : noKit, noKit.isEmpty());
 }
 
 void RhythmSwitch::resized() {

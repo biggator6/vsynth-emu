@@ -4,9 +4,10 @@
 #include <juce_audio_formats/juce_audio_formats.h>
 #include "XtSynth.h"
 #include "XtHostInput.h"
-#include "XtFxControl.h"
 #include "PluginArp.h"
+#include "PluginCompare.h"
 #include "PluginControlReads.h"
+#include "PluginFxState.h"
 #include "PluginLoadedWave.h"
 #include "PluginMidiIn.h"
 #include "PluginMode.h"
@@ -18,7 +19,6 @@
 #include "PluginVc2Play.h"
 #include "PluginWaveView.h"
 #include "PluginZonePanel.h"
-#include <climits>
 #include <mutex>
 #include <optional>
 struct LibraryProjects;   // PluginLibrary.h, v613
@@ -126,6 +126,8 @@ public:
     PluginNextEvent& nextEvent() { return nextEvent_; }   // v690: the WAVE page's ask of the next note's STEP count
     XtPreviewAsk& preview() { return synth_.preview(); }   // v696: the WAVE page's PREVIEW (XtPreviewAsk.h)
     PluginSampleEdit& sampleEdit() { return sampleEdit_; }   // v727: the WAVE page's edits of the samples
+    PluginCompare& compare() { return compare_; }    // v739: the saved patch heard over the one being edited
+    PluginHearing& hearing() { return hearing_; }
     PluginSampling& sampling() { return sampling_; }  // v721: the SAMPLING page's recorder (PluginSampling.h)
 
     // ── The XT's firmware (rom.2) ────────────────────────────────────────────
@@ -144,11 +146,12 @@ public:
     // What the control thread does each time round, also callable from a test: with the Effects switch on and rom.2 here, the chip and its driver come up (the first time) and take
     // what's changed.  Never on the audio thread.
     void fxTick();
-    bool effectsRunning() const { return fxRunning_.load(); }
+    bool effectsRunning() const { return fx_.running.load(); }
     void fxManualTicks();                           // for PluginTest: no thread, so fxTick falls where it says
     // The effects' parameters that aren't the host's to automate: those whose meaning hangs on a type, and the system's EQ.  By the firmware's ID, any thread.  fxParam: `fallback` if it hasn't been set.
     void setFxParam(int id, int value);
     int fxParam(int id, int fallback) const;
+    std::vector<std::pair<int, int>> fxValues() const;   // every one set, the parameters' too, by ID (v739)
     // Message thread: names and ranges, once rom.2 is here (ok false till then).
     const XtFxCatalog& fxCatalog();
     // The firmware's ID behind one of the plugin's effect parameters, or -1.
@@ -179,17 +182,8 @@ private:
     std::vector<float> scratch_;                // right channel for a mono output bus
     int tripKnob_ = 0;                          // the Time Trip knob as XtSynth last had it
 
-    // The effect chip and its driver, made the first time the Effects switch is on.  They cost a core's share and some memory, so not before.
     class FxThread;
-    std::unique_ptr<FxThread> fxThread_;
-    std::unique_ptr<XtFxUnit> fxUnit_;
-    std::mutex fxLock_;                         // one control thread at a time: its own, or a test's
-    juce::String romFile_;                      // under fxLock_
-    std::atomic<bool> fxRunning_ { false };
-    bool fxManual_ = false;
-    std::atomic<bool> fxPatchPending_ { false };  // a saved state came back: all of it, as a patch change
-    static constexpr int kFxIds = 0x8d0, kFxNoEdit = INT_MIN;
-    std::atomic<int> fxEdits_[kFxIds];
+    PluginFxState fx_;                          // the effects' (v739, out of here)
     void fxApply(XtFxControl& c);
     bool effectsWanted() const;                 // the Effects switch
     XtFxCatalog fxCatalog_;
@@ -221,7 +215,10 @@ private:
     friend struct PluginZonePanel;
     friend struct PluginKitTools;
     friend struct PluginPatchParts;   // v736
+    friend class PluginHearing;       // v739
     PluginZoneModel zones_;
+    PluginHearing hearing_ { *this };
+    PluginCompare compare_ { *this };
 
     // ── Encoding (background) ────────────────────────────────────────────────
     juce::ThreadPool encodePool_ { 1 };

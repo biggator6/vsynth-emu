@@ -32,7 +32,7 @@ void PluginPatchParts::effects(VSynthEmuProcessor& p, const std::vector<uint8_t>
         if (knob != nullptr) hostSets(p, knob, fx.value);
         else p.setFxParam(fx.id, fx.value);
     }
-    p.fxPatchPending_ = true;
+    p.fx_.patchPending = true;
 }
 
 void PluginPatchParts::steps(VSynthEmuProcessor& p, const std::vector<uint8_t>& store) {

@@ -96,7 +96,7 @@ bool VSynthEmuProcessor::openRom(const juce::File& file) {
         return false;
     }
     apvts.state.setProperty(kRomKey, file.getFullPathName(), nullptr);
-    { const std::lock_guard<std::mutex> lock(fxLock_); romFile_ = file.getFullPathName(); }
+    { const std::lock_guard<std::mutex> lock(fx_.lock); fx_.rom = file.getFullPathName(); }
     setStatus("ROM ready");
     writeFactoryBank(mode_);   // v659: the mode's factory project, once (PluginFactoryBank.h); quiet, as the waves are
     if (mode_ == PluginMode::vc2) {   // v499: the VC-2's rom.4 and disk image beside it, the V-Synth's waves none

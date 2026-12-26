@@ -16,7 +16,6 @@ VSynthEmuProcessor::VSynthEmuProcessor(PluginMode mode)
       apvts(*this, nullptr, "VSynthEmu", createParameterLayout(mode)),
       mode_(mode)
 {
-    for (auto& e : fxEdits_) e.store(kFxNoEdit, std::memory_order_relaxed);
     formatManager_.registerBasicFormats();   // WAV, AIFF, OGG, FLAC
     formatManager_.registerFormat(new XtVpwFormat(), false);
 
@@ -45,14 +44,14 @@ private:
 
 // fxTick, the effects' parameters by the firmware's ID and the catalog are in PluginEffects.cpp (v172, v207)
 void VSynthEmuProcessor::fxManualTicks() {
-    fxManual_ = true;
-    if (fxThread_) fxThread_->stopThread(2000);
-    fxThread_.reset();
+    fx_.manual = true;
+    if (fx_.thread) fx_.thread->stopThread(2000);
+    fx_.thread.reset();
 }
 
 VSynthEmuProcessor::~VSynthEmuProcessor() {
-    if (fxThread_) fxThread_->stopThread(2000);
-    fxThread_.reset();
+    if (fx_.thread) fx_.thread->stopThread(2000);
+    fx_.thread.reset();
     for (const auto& id : Params::encodeParamIds())
         apvts.removeParameterListener(id, this);
     encodePool_.removeAllJobs(true, -1);   // no deadline: each job hears the stop and ends (PluginEncodes.cpp, v185)
@@ -67,7 +66,7 @@ void VSynthEmuProcessor::prepareToPlay(double sampleRate, int samplesPerBlock) {
     hostIn_.prepare(sampleRate, synth_.input);   // the outside input at this rate, feeding the EXT IN OSCs (v207)
     vc2Play_.prepare(sampleRate, samplesPerBlock);   // the VC-2's part, its input and output at this rate (v455)
     scratch_.assign((size_t)std::max(samplesPerBlock, 1) * 2, 0.0f);
-    if (!fxThread_ && !fxManual_) { fxThread_ = std::make_unique<FxThread>(*this); fxThread_->startThread(); }
+    if (!fx_.thread && !fx_.manual) { fx_.thread = std::make_unique<FxThread>(*this); fx_.thread->startThread(); }
     playbackPos_  = -1;
     activeVoices_ = 0;
 }
@@ -129,12 +128,14 @@ void VSynthEmuProcessor::unloadWave(int osc) {
     w.name.clear();
     ++waveViewGen_[osc];           // v728: the editor's drawings of it go
     apvts.state.setProperty(osc ? "loadedFilePath2" : "loadedFilePath", juce::String(), nullptr);
-    synth_.setSample(nullptr, osc);
+    compare_.touch();
+    hearing_.wave(nullptr, osc);
     PluginWaveEdits::learnSpan(*this, osc);   // v699: a learnt Start Offset over the whole range again
 }
 
 void VSynthEmuProcessor::loadFile(const juce::File& file, int osc, bool waveSettings)
 {
+    compare_.stop();
     if (waveSettings) PluginWaveEdits::forget(*this, osc);   // v479: a new wave; a restore keeps the edit it set
     if (xtSynthRomReady() && isVSynthWave(file)) {
         XtWaveFile wave;

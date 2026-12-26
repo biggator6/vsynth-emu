@@ -182,7 +182,7 @@ void PluginZonePanel::post(VSynthEmuProcessor& p, std::shared_ptr<XtSynth::Zones
     if (!set->move) set->gen = m.moves.load();   // so a set that isn't a switch holds no controls back
     const std::lock_guard<std::mutex> g(m.lock);
     m.posted = set;
-    p.synth_.setZones(std::move(set));
+    p.hearing_.zones(std::move(set));
 }
 
 // The patch's zones but the panel's (the user's decision, 2026-11-05: the patch's data, not the parameters; v683: every

@@ -54,8 +54,10 @@ void VSynthEmuProcessor::processBlock(juce::AudioBuffer<float>& buffer,
         // v683: a zone switch's move taken first, then its parameters, as setControls has always come before the block;
         // they wait a block if the synth can't take it yet, so no block plays them on the zone left
         if (synth_.zonesTaken() != zones_.moves.load()) synth_.takeHandOver();
-        if (synth_.zonesTaken() == zones_.moves.load())   // v691: a track on MIDI CC on no destination, here alone
-            synth_.setControls(midi_.msmCc.routed(xtControls()));
+        if (synth_.zonesTaken() == zones_.moves.load()) {   // v691: a track on MIDI CC on no destination, here alone
+            const XtSynth::Controls* heard = hearing_.controls();   // v739: another patch's, over the parameters'
+            synth_.setControls(midi_.msmCc.routed(heard != nullptr ? *heard : xtControls()));
+        }
         synth_.useBusSink(midi_.edits.read(reads_.fxOn) >= 0.5f);   // looked up once, as the controls are (v664)
         synth_.hostClock(transport.bpm, transport.moving, transport.ppq);
         sampling_.transport(transport.moving, isNonRealtime());   // v722: a take's MIDI trigger, before the block's sound

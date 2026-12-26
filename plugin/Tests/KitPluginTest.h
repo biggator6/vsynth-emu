@@ -14,3 +14,5 @@ int patchCopyTest(const juce::File& rom, const juce::File& work);
 int zoneSessionTest(const juce::File& rom, const juce::File& work);
 // A patch's Category (CategoryTest.cpp, v738), or alone as the mode `category`
 int categoryTest(const juce::File& rom, const juce::File& work);
+// Compare (CompareTest.cpp, v739), or alone as the mode `compare`
+int compareTest(const juce::File& rom, const juce::File& work);

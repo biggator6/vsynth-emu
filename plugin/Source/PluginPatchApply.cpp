@@ -9,6 +9,7 @@
 void VSynthEmuProcessor::applyPatch(const std::string& name, const std::vector<uint8_t>& store, int zone,
                                     const juce::File& waveFolder, const PluginKit& kit,
                                     const juce::StringArray& missing) {
+    compare_.stop();
     XtSynth::Controls c = xtWithPatchArp(store, xtPatchControls(store, zone, xtControls()));   // and its arpeggio (v190)
     // Its waves first, for what they say of themselves
     std::array<PatchOscWave, 2> waves;

@@ -762,6 +762,10 @@ xt_cosm's check out of XtCosm.cpp v675 (2026-12-07, on claude/v665-cleanup; the 
   (1196 planted, 0 missed, 0 errors) and vc2-mode fast-forwarded to v674 (09a5f34), the tree verify.sh passed at
   v674. The kit's hooks patched on the way, on the user's word: KWB-169 (lesson-checks, a moved line hit twice) and
   KWB-170 (code-shape, template-law, once-only: moved code cut into parts stands), workflow-bugs.md.
+Compare v739 (2026-12-26, branch claude/sampling after v738; the user's "Yes, write the design, then start Compare";
+  HARDWARE_FIRMWARE.md {#compare}, UI_DESIGN.md {#patch-compare}): the patch box has Compare, which plays the saved
+  patch, the one Save would replace, in place of the one being edited (in Rhythm mode the saved kit). Pressed again, or
+  at any edit, load or save, the edit is back exactly. Nothing moves in the host. Not pushed.
 Categories v738 (2026-12-25, branch claude/sampling after v737; the user's "Start v738"; HARDWARE_FIRMWARE.md
   {#patch-category}, UI_DESIGN.md {#patch-category}): the menu under the patch's name has Category, which gives the
   patch one of the XT's sixteen, kept by a save, and Browse category, which leaves that one's patches alone in the menu

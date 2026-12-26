@@ -19,6 +19,7 @@ void PatchBox::showCategory(std::optional<int> category) {
 
 // Listed again even under the same file: the patch saved may be of another category now
 void PatchBox::followSaved(const juce::File& file) {
+    processor_.compare().stop();   // v739
     processor_.apvts.state.setProperty(modePatches(mode_).browsedKey, file.getFullPathName(), nullptr);
     browsed_ = juce::File();
     refresh();

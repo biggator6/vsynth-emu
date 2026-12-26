@@ -146,12 +146,14 @@ This is the largest step: item 2 changes what every voice reads.
    PUT OFF (the user, 2026-12-25: "patch palette can wait - it makes little sense in a plugin vs a performance
    instrument"). Next after item 2 is item 4.
 4. **Compare**: the patch at the save's number played in place of the edited one, then the edit back exactly.
+   DONE v739 (d-71 to d-73).
 
 5. **Sound Shaper** (pp. 40, 41, 77, 78), in the plan from the user's 2026-12-23: "when you get to the 'sound shaper'
    templates - look into adding randomization and patch morphing capability". The XT's templates and their controls first,
    from rom.2, not read yet.
 6. **Randomization and patch morphing**, looked into with it (the same ask). Neither is known to be the XT's, so they'd be
-   the plugin's own and are designed and put to the user before any code. To answer then:
+   the plugin's own and are designed and put to the user before any code. The design, with its decisions d-74 to
+   d-80 waiting for the user: [RANDOM_MORPH_PLAN.md](RANDOM_MORPH_PLAN.md) (2026-12-26). What it answers:
    - Randomize: which parts (an OSC, a COSM, the envelopes, the effects), how far from the patch as it stands, what is
      never touched (levels, the waves, the zones), whether Sound Shaper's own controls and ranges make good bounds, and
      one undo for a press.
@@ -306,6 +308,13 @@ Taken while v736 was built, not asked:
   alone, or All again at each project.
 - **d-70, several patches given one at once on the LIBRARY page.** The XT gives one patch at a time. Not taken: a row's
   menu for one patch alone.
+
+- **d-71, Compare is a button in the patch box**, not a switch in a save window as on the XT: the plugin's Save opens
+  the system's own file window, which can't have one. It plays the patch browsed, which Save offers to replace.
+- **d-72, the panel keeps showing the edit** while the saved patch is heard, and an edit made then ends Compare, so
+  no control is ever turned unheard. Not taken: the panel showing the saved patch, which would move every parameter in
+  the host and write itself into its automation.
+- **d-73, closing the editor ends Compare**, as nothing would then show it is on.
 
 ## Risks {#feat-risks}
 

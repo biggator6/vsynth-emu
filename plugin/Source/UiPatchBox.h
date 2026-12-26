@@ -29,6 +29,7 @@
 class PatchBox : public juce::Component {
 public:
     explicit PatchBox(VSynthEmuProcessor& p);
+    ~PatchBox() override;
     void setMode(PluginMode mode);
     // The name, the note, the project and the arrows as they are now (the header's refresh, the editor's timer)
     void refresh();
@@ -47,6 +48,7 @@ public:
     // The menu's Category and Browse category (v738): the playing patch given one; one's patches alone browsed, or all
     void giveCategory(int category);
     void showCategory(std::optional<int> category);
+    void compare();   // Compare's press (v739, UiPatchCompare.cpp): on, or off again
     void followSaved(const juce::File& file);   // the file a save wrote browsed, its project listed again (v738)
     juce::PopupMenu projectMenu();   // what a click on the name opens, a patch or a kit by its place from 1
     Ui::Ask ask = Ui::askByAlert;     // a check answers itself, and keeps what a delete takes
@@ -58,7 +60,7 @@ private:
     PluginMode mode_ = PluginMode::vsynth;
     juce::Label patchName_, patchNote_, projectLine_;
     bool noted_ = false, listed_ = false;   // a note under the name, a project to browse: as it was laid out
-    juce::TextButton browse_ { "Browse..." }, save_ { "Save..." }, init_ { "INIT" };
+    juce::TextButton browse_ { "Browse..." }, save_ { "Save..." }, init_ { "INIT" }, compare_ { "Compare" };
     juce::ArrowButton prev_, next_;
     std::unique_ptr<juce::FileChooser> chooser_;
     juce::Rectangle<int> menuMark_;   // the name's menu mark, drawn
@@ -85,5 +87,7 @@ private:
     void showMenu();
     void choose();
     void save();      // Save… (v602)
+    void showCompare();                  // the button as Compare is (v739)
+    juce::String compareLine() const;    // and what the line under the name says of it, empty while it's off
     void askInit();   // INIT's menu (v473)
 };

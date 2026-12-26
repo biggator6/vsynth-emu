@@ -12,7 +12,7 @@
 
 namespace {
 // Where each part sits, left to right, in the drawing's units (UI_DESIGN.md, "The window")
-constexpr int kLeft = 16, kModeX = 176, kModeW = 64, kPatchW = 400, kPatchH = 32;
+constexpr int kLeft = 16, kModeX = 176, kModeW = 64, kPatchW = 400, kCompareW = 62, kPatchH = 32;
 constexpr int kTempoX = 812, kTempoLabelW = 46, kTempoW = 56, kEffectsW = 84, kRomStateW = 96, kRomW = 60;
 constexpr int kButtonH = 26, kMicW = 84, kMicGap = 8;
 constexpr int kVc2Tempo = 0x13a, kVc2Clock = 0x43;   // [FW] the VC-2's Patch Tempo and Clock Source (0 INT, 1 MIDI)
@@ -69,6 +69,7 @@ void Header::resized() {
         mic_.setBounds(whole.removeFromRight(kMicW).withSizeKeepingCentre(kMicW, kButtonH));
         patchBox_ = whole.withTrimmedRight(kMicGap);
     }
+    if (mode_ == PluginMode::vsynth) patchBox_ = patchBox_.withLeft(patchBox_.getX() - kCompareW);   // v739: Compare
     patch_.setBounds(patchBox_);
     tempoBox_ = { kTempoX + kTempoLabelW, mid - 12, kTempoW, 24 };
     tempo_.setBounds(tempoBox_);

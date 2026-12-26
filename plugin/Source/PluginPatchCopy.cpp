@@ -109,6 +109,7 @@ bool PluginPatchCopy::run(VSynthEmuProcessor& p, const ProjectPatches& project, 
                           std::string* why) {
     if (!p.hasRom()) return fail(why, "a copy needs the firmware image");
     if (const juce::String none = whyNot(ask); none.isNotEmpty()) return fail(why, none.toRawUTF8());
+    p.compare().stop();
     const bool ofZone = xtCopyOfZone(ask.part);
     if (ofZone && !PluginZonePanel::settled(p)) return fail(why, kZoneSwitchBusy);
     Source from;

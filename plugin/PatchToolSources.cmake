@@ -10,5 +10,8 @@ target_sources(VSynthEmu PRIVATE
     Source/PluginPatchCategory.cpp  # the playing patch's, and the one browsed by
     Source/UiPatchCategory.cpp      # the categories as a menu
     Source/UiLibraryColumnFilter.cpp  # the LIBRARY page's patches by category
+    Source/PluginHearing.cpp        # v739: what the synth hears in place of the parameters' patch
+    Source/PluginCompare.cpp        # the saved patch, heard so
+    Source/UiPatchCompare.cpp       # the patch box's Compare
     Source/UiPatchBoxMenu.cpp       # the patch box's menu, out of UiPatchBox.cpp
 )

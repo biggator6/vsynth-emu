@@ -14,7 +14,7 @@
 namespace {
 // Where each part sits, left to right, in the drawing's units (UI_DESIGN.md, "The patch box")
 constexpr int kBrowseW = 76, kPatchTagW = 56, kArrowW = 18, kArrowH = 14, kButtonH = 26, kNoteH = 11, kMarkW = 10;
-constexpr int kSaveW = 56, kInitW = 44, kTagGap = 6;
+constexpr int kSaveW = 56, kInitW = 44, kCompareW = 62, kTagGap = 6;
 constexpr float kMark = 3.5f;   // the menu mark's half width
 constexpr const char* kInitTitle = "INITIALIZE PATCH";   // [FW] the XT's own words over its PATCH Init's EXECUTE
 constexpr const char* kKitInitTitle = "INITIALIZE RHYTHM KIT";   // [FW] and over its RHYTHM Init's
@@ -61,6 +61,8 @@ PatchBox::PatchBox(VSynthEmuProcessor& p)
     browse_.onClick = [this] { choose(); };
     save_.onClick = [this] { save(); };
     init_.onClick = [this] { askInit(); };
+    compare_.onClick = [this] { compare(); };
+    compare_.getProperties().set(Look::editorsOwn, true);
     prev_.onClick = [this] { step(-1); };
     next_.onClick = [this] { step(1); };
     prev_.getProperties().set(Look::editorsOwn, true);   // the editor's own, no parameter's (LayoutCheck's walk)
@@ -69,6 +71,7 @@ PatchBox::PatchBox(VSynthEmuProcessor& p)
     for (juce::Component* c : Parts { &patchName_, &browse_, &prev_, &next_ }) addAndMakeVisible(c);
     addChildComponent(save_);
     addChildComponent(init_);
+    addChildComponent(compare_);
     rhythm_.onChoose = [this](bool rhythm) { setRhythm(rhythm); };
     addChildComponent(rhythm_);
     renamer_.onName = [this](const juce::String& name) { nameKit(name); };
@@ -83,6 +86,7 @@ void PatchBox::setMode(PluginMode mode) {
     save_.setVisible(patchKindOf(mode_).save != nullptr);
     init_.setVisible(patchKindOf(mode_).init != nullptr);
     rhythm_.setVisible(mode_ == PluginMode::vsynth);
+    compare_.setVisible(mode_ == PluginMode::vsynth);
     resized();
     refresh();
 }
@@ -174,13 +178,15 @@ void PatchBox::refresh() {
     Look::showText(patchName_, name.isNotEmpty() ? name : juce::String("No patch loaded"),
                    name.isNotEmpty() ? Look::text : Look::muted);
     // What the patch asks for that isn't here (its waves, an OSC's external input), under its name; else its project
-    const juce::String note = kind.note(processor_);
+    const juce::String comparing = compareLine();   // v739: said before either
+    const juce::String note = comparing.isEmpty() ? kind.note(processor_) : juce::String();
+    showCompare();
     patchNote_.setText(note.isNotEmpty() ? "not here: " + note : juce::String(), juce::dontSendNotification);
     const bool listed = !project_.project.patches.isEmpty();   // v659: a bank none of whose patches is browsed, too
     const PatchLister& list = patchLister(kit);
     const std::optional<int> at = list.at(processor_, project_);
     const juce::String where = list.where(project_, at);
-    projectLine_.setText(listed ? where : juce::String(), juce::dontSendNotification);
+    projectLine_.setText(comparing.isNotEmpty() ? comparing : listed ? where : juce::String(), juce::dontSendNotification);
     prev_.setEnabled(patchToward(list, project_, at, -1).has_value());
     next_.setEnabled(patchToward(list, project_, at, 1).has_value());
     const juce::String noKit = projectName(project_.project) + " holds no Rhythm Kit (patches 493 to 512)";
@@ -203,6 +209,8 @@ void PatchBox::resized() {
     if (save_.isVisible()) save_.setBounds(box.removeFromRight(kSaveW).withSizeKeepingCentre(kSaveW, kButtonH));
     browse_.setBounds(box.removeFromRight(kBrowseW).withSizeKeepingCentre(kBrowseW, kButtonH));
     if (init_.isVisible()) init_.setBounds(box.removeFromRight(kInitW).withSizeKeepingCentre(kInitW, kButtonH));
+    if (compare_.isVisible())
+        compare_.setBounds(box.removeFromRight(kCompareW).withSizeKeepingCentre(kCompareW, kButtonH));
     next_.setBounds(box.removeFromRight(kArrowW).withSizeKeepingCentre(kArrowW, kArrowH));
     prev_.setBounds(box.removeFromRight(kArrowW).withSizeKeepingCentre(kArrowW, kArrowH));
     rhythm_.setBounds(box.removeFromLeft(kPatchTagW).withTrimmedRight(kTagGap));

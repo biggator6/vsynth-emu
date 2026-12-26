@@ -1560,6 +1560,37 @@ A first run in this session's worktree is not the record: the worktree had no `a
 the sections and plugintests that read the projects' waves, and winincludes.py, could not run there. verify.sh --full
 runs in the main checkout, which has both.
 
+### Compare (2026-12-26, v739) {#compare}
+
+**On the XT.** Compare is a switch in the PATCH Write window (manual pp. 53 and 76): while it's on, the patch at the
+save's destination plays in place of the one edited, so what a write would replace can be heard first. Its button's
+records are at `0x8983d380` and `0x8983d49c`, its text at `0x897728dc`. The routine behind it wasn't ported or run: the
+plugin plays the saved file by its own load, whose every step is already the firmware's.
+
+**In the plugin.** `PluginCompare.h`: the saved patch is the one browsed, the file Save would replace; in a Rhythm Kit,
+the saved kit. It is loaded into a second, silent processor, which first takes this one's parameters and effects, so
+what a patch leaves alone (the system's) stands as it is here. Once its waves are encoded, its controls, zones, two
+waves and effects are taken and it goes. `PluginHearing.h` puts them over the processor's own at the synth's three feeds
+and the effects' tick. The parameters, the session and the waves edited never move, so the edit comes back exactly and a
+host hears of nothing. An encode that ends meanwhile is kept and sent when Compare goes off.
+
+**The order.** The count of moves goes up, then the controls and the waves, the zones last: processBlock gives the synth
+no controls until it has taken those zones, so no block plays one patch's on the other's. No check covers
+this order: it matters only to the audio thread's timing, and a render on one thread sounds the same without it.
+
+**What ends it.** A control taken in the editor, an effect's value, an Encode Type, a wave, a zone switch, a copy, a
+load, a save, a session restored, the editor closed. A host's automation doesn't: it moves the edit, unheard till then.
+
+**A fault found on the way.** The effects' values that are parameters (the MFX, chorus and reverb types and levels) went
+to the second processor twice, the second time as edits that stood over the saved patch's: it would have sounded through
+the edit's reverb. The check through the chip caught it.
+
+**Checks.** `VSynthEmuArpPluginTest <rom> compare` (`CompareTest.cpp`): on, a render bit for bit a fresh load's of the
+file, by the synth and through the chip, and a kit's by the synth; off, bit for bit the edit never compared; the
+session's bytes the same before, during and after, no parameter told of; the effects' store back; each thing that ends
+it. `EditorCompareTest.cpp`, in VSynthEmuEditorTest: the button. From the press to the sound took 1.6 s in the check,
+the saved patch's waves encoding. Plants `compare-`, `editor-compare-`.
+
 ### A patch's Category (2026-12-25, v738) {#patch-category}
 
 **The parameter.** Patch Category is `0x10f` in the store: 0 to 15, 0 (No Assign) by default, one of the patch's own

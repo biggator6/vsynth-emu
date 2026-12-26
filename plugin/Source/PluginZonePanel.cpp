@@ -152,6 +152,7 @@ bool PluginZonePanel::select(VSynthEmuProcessor& p, int zone, juce::String* why)
     if (zone < 0 || zone >= zones) return refused(why, "no zone " + juce::String(zone + 1));
     if (zone == was) return true;
     if (!xtSynthRomReady()) return refused(why, "a zone needs the firmware image");
+    p.compare_.stop();
     if (!settled(p)) return refused(why, kZoneSwitchBusy);
     PanelStores stores { p.keptStore(), kitFromState(p.apvts.state) };
     const uint8_t none = 0;   // with no patch loaded, the firmware's default patch, as a save makes it

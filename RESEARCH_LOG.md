@@ -5114,3 +5114,5 @@ Round-2 recordings.  First build-out after that: real-time granular port
   committed and installed, not pushed.
 - "Start v738": a patch's Category, given, saved, browsed by, and on the LIBRARY page ({#patch-category}), step 4's second
   item. d-68 to d-70, taken here. Committed and installed, not pushed.
+- 2026-12-26, "Yes, write the design, then start Compare": the design of Randomize and Morph (RANDOM_MORPH_PLAN.md), and
+  Compare ({#compare}), step 4's fourth item. d-71 to d-73, taken here. The user: Randomize next, Morph on hold.
