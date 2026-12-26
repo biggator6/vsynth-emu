@@ -33,7 +33,8 @@ vse_add_test(VSynthEmuArpPluginTest Tests/ArpPluginTest.cpp Tests/MsmPluginTest.
              Tests/PatchCopyTest.cpp   # PATCH Copy (v736)
              Tests/ZoneSessionTest.cpp   # what a session keeps of the zones left (v737)
              Tests/CategoryTest.cpp      # a patch's Category (v738)
-             Tests/CompareTest.cpp)      # Compare (v739)
+             Tests/CompareTest.cpp       # Compare (v739)
+             Tests/RandomTest.cpp)       # Randomize (v740)
 # Its checks hold several processors each, about 1 MB apiece, on the main thread's stack, and optimised whole they are one
 # function: past the 8 MB it has by default (v733)
 if(APPLE)
@@ -61,6 +62,7 @@ vse_add_test(VSynthEmuEditorTest Tests/EditorTest.cpp Tests/EditorRackTest.cpp T
              Tests/EditorLibraryExchangeTest.cpp   # its Exchange (v730)
              Tests/EditorCategoryTest.cpp   # the categories, the patch box's and the page's (v738)
              Tests/EditorCompareTest.cpp   # the patch box's Compare (v739)
+             Tests/EditorRandomTest.cpp   # Randomize's window (v740)
              Tests/EditorSamplingTest.cpp   # the SAMPLING page (v721)
              Tests/EditorSamplingTemplateTest.cpp   # its templates (v725)
              Tests/EditorViewTest.cpp   # the window's size and the View menu (v719)

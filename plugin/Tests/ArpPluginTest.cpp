@@ -195,7 +195,7 @@ int arpPluginTest(const juce::File& rom, const juce::File& work) {
            | zonePanelTest(rom, work) | zoneSwitchTest(rom, work) | zoneProjectTest(rom, work)
            | kitPluginTest(rom, work) | kitKeysTest(rom, work) | kitToolsTest(rom, work)
            | patchCopyTest(rom, work) | zoneSessionTest(rom, work) | categoryTest(rom, work)
-           | compareTest(rom, work) | arp;
+           | compareTest(rom, work) | randomTest(rom, work) | arp;
 }
 
 // Every parameter as a host sees it, one a line: rom.4 in from beside rom.2 first, as an instance with both finds it
@@ -230,5 +230,6 @@ int main(int argc, char** argv) {
     if (std::strcmp(mode, "zonesession") == 0) return testMain(argc, argv, "arpplugin", zoneSessionTest);
     if (std::strcmp(mode, "category") == 0) return testMain(argc, argv, "arpplugin", categoryTest);
     if (std::strcmp(mode, "compare") == 0) return testMain(argc, argv, "arpplugin", compareTest);
+    if (std::strcmp(mode, "random") == 0) return testMain(argc, argv, "arpplugin", randomTest);
     return testMain(argc, argv, "arpplugin", std::strcmp(mode, "params") == 0 ? paramList : arpPluginTest);
 }

@@ -45,6 +45,7 @@ public:
     std::vector<SaveChoice> kitDeletes();
     void beginNaming();
     void openCopy();   // the menu's Copy... (v736, UiPatchCopy.h)
+    void openRandom();   // and its Randomize... (v740, UiPatchRandom.h)
     // The menu's Category and Browse category (v738): the playing patch given one; one's patches alone browsed, or all
     void giveCategory(int category);
     void showCategory(std::optional<int> category);

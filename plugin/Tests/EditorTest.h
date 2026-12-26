@@ -197,6 +197,8 @@ void categoryBoxChecks(LayoutCheck& l, VSynthEmuProcessor& p, const juce::File& 
                        TestChecks& check);
 // The patch box's Compare (EditorCompareTest.cpp, v739), after it, on its project
 void compareBoxChecks(LayoutCheck& l, VSynthEmuProcessor& p, const juce::File& work, TestChecks& check);
+// Randomize's window (EditorRandomTest.cpp, v740), after it
+void randomViewChecks(LayoutCheck& l, VSynthEmuProcessor& p, TestChecks& check);
 // The ZONES page in Rhythm mode (EditorKitPageTest.cpp, v733), with a folder drawn into it, kit-*.png
 void kitPageChecks(LayoutCheck& l, SynthEditor& ed, VSynthEmuProcessor& p, const juce::File& work,
                    const juce::String& shots, TestChecks& check);

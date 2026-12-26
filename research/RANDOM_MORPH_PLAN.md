@@ -2,7 +2,7 @@
 
 Asked for by the user (2026-12-23: "look into adding randomization and patch morphing capability"). Step 4 item 6 of
 [VSYNTH_FEATURES_PLAN.md](VSYNTH_FEATURES_PLAN.md). The XT has neither, so nothing here is checked against rom.2 but the
-values each writes. **No code until the user has answered {#rm-decisions}.**
+values each writes. Randomize is built (v740); Morph is on hold {#rm-decisions}.
 
 ## What was measured {#rm-measured}
 
@@ -66,7 +66,7 @@ one lane, not a hundred, and a morph never overwrites A until Keep.
 
 **The user, 2026-12-26:** "the next item up can be randomize but we can hold off on morph for now". So d-80 is taken:
 Randomize follows Compare (v739). **Morph is ON HOLD**, with d-77, d-78 and d-79, until the user asks for it. d-74, d-75
-and d-76 are Randomize's and still open.
+and d-76 were taken as recommended on "Start Randomize" (2026-12-26).
 
 - **d-74, what Randomize draws from.** Recommended: parts of the factory patches, by the Amount. Otherwise: random
   numbers within each value's range, wilder, and often silent or harsh.
@@ -82,6 +82,17 @@ and d-76 are Randomize's and still open.
 - **d-80, the order.** Recommended: Randomize, then Morph, then Sound Shaper. Randomize is the smaller and makes the
   blend that Morph uses. Otherwise: Sound Shaper first, as the plan had it.
 
+Taken while it was built (v740), for the user to overturn:
+- **d-81, more is left alone**: OSC Pitch and its Keyfollow, for d-76's reason; what is a wave's own (Wave Gain, Start
+  Offset, Loop, Tempo Sync); the TVA's Output Assign; the Arpeggio's Hold. The Matrix and the Step Modulator are no
+  part of it.
+- **d-82, a part that would be silent isn't drawn**: with Change types, an OSC never becomes one that is off, waits for
+  the outside input, or plays a wave where none is loaded; an arpeggio is drawn only from patches that have one on.
+- **d-83, the effects**: with the Types kept, the MFX, the chorus and the reverb each come from a patch of their own, as
+  few have all three Types alike; with Change types, all three from one.
+- **d-84, a part whose Type changes comes whole** at any Amount, as its values mean other things.
+- **d-85, Back undoes the parts pressed**, not the whole patch, so an edit made elsewhere since stays.
+
 ## The work {#rm-work}
 
 1. **The blend.** Two stores and an amount give a third, by part, each value within its descriptor's range. Check: at 0
@@ -93,4 +104,4 @@ and d-76 are Randomize's and still open.
 4. **The morph's engine**, its parameter, B's waves, the session. Check: at 0 the sound is bit for bit A's.
 5. **Its strip**, Keep and Off.
 
-Items 1 and 2 are one version, 3 and 4 one or two, 5 one.
+Items 1 and 2 were one version, v740 (DONE); 3 and 4 one or two, 5 one.

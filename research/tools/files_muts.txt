@@ -319,3 +319,23 @@ category-none|bytes.empty() ? 0 : xtPatchCategory(bytes)|0|category
 category-buttons|kButtons = 0x89839ea0|kButtons = 0x89839ec8|category
 category-stride|kButtonBytes = 40|kButtonBytes = 80|category
 category-short-file|std::copy_n(data, bytes, store.begin());|std::copy_n(data, 8, store.begin());
+# v740, a part of a patch moved towards another's (XtPatchBlend.cpp), caught by xt_files' blend line
+blend-round|half = gone < 0 ? -kWhole / 2 : kWhole / 2;|half = 0;|blend
+blend-osc-coarse|run(0x05, 0x06)|run(0x05, 0x07)|blend
+blend-osc-missing|run(0x2d, 0x2e)|run(0x2d, 0x2d)|blend
+blend-arp-hold|BlendRun { 0x430, 0x437 }|BlendRun { 0x42f, 0x437 }|blend
+blend-tva-output|BlendRun { 0x299, 0x2a2 }|BlendRun { 0x299, 0x2a3 }|blend
+blend-cosm-envelopes|kFirstEnvelope + kCosmEnvelopes * cosm|kFirstEnvelope|blend
+blend-envelope-long|kEnvelopeIds * (first + count) - 1|kEnvelopeIds * (first + count)|blend
+blend-typed-list|{ xtOscId(0, kOscWave), xtOscId(1, kOscWave), 0x430, 0x434, 0x437,\n                                 0x597,|{ xtOscId(0, kOscWave), xtOscId(1, kOscWave), 0x430, 0x434, 0x437,\n                                 0x5a1,|blend
+blend-osc-wave-list|{ xtOscId(0, kOscWave), xtOscId(1, kOscWave),|{ xtOscId(0, kOscWave), 0x430,|blend
+blend-note-typed|by.isNote && (by.isNote(id, was) \|\| by.isNote(id, its))|false|blend
+blend-note-first|timed && std::max(was, its) >= kFirstNote|timed && was >= kFirstNote|blend
+blend-lists-always|if (by.types) blendPut(|blendPut(|blend
+blend-on-unread| && xtBlendOn(at, unit) == xtBlendOn(its, unit);|;|blend
+blend-type-unread|xtBlendType(at, unit) == xtBlendType(its, unit) && |true && |blend
+blend-at-nought|if (by.amount <= 0) return;|;|blend
+blend-pattern-line|const int line = ofPattern(at.id) ? at.line : zone;|const int line = zone;|blend
+blend-slots-left|for (const int slot : blendSlots(u)) ids.push_back({ slot });||blend
+blend-typed-zone|u.slots, id, to.zone, u.cosm)|u.slots, id, at.zone, u.cosm)|blend
+blend-through-on|u.slots != 0 && blendValue(own, u, u.type) == 0|false|blend

@@ -1560,6 +1560,40 @@ A first run in this session's worktree is not the record: the worktree had no `a
 the sections and plugintests that read the projects' waves, and winincludes.py, could not run there. verify.sh --full
 runs in the main checkout, which has both.
 
+### Randomize (2026-12-26, v740) {#randomize}
+
+**The XT has none.** It is the plugin's own, by RANDOM_MORPH_PLAN.md {#rm-random}. What rom.2 can say of it is that
+every value is one its own setters take, and what each ID is.
+
+**The blend.** `XtPatchBlend.h` moves a part of one store towards another's. A part is one unit or a few, a unit a run
+of IDs with its switch, its Type and, of a COSM or an effect, its typed block. Numbers go by the amount in whole steps.
+A switch, a Type, a list or a note length has nothing part way: it stays, or with Change types is the other's. If the
+Type or the switch differs, the unit comes whole or not at all.
+
+**What is a list.** An ID whose range is 5 or less, or one of the longer lists named in `blendLongList`. The check asks
+rom.2's own value text (0x89461a70) of each value of all 1,305 kinds: one with more than one word among its values must
+count as a list.
+
+**A time's high half.** An envelope's times and an LFO's rate have an ID of their own just before them, unnamed in the
+ID table, for their upper bits: `0x314 + 13n` before an envelope's attack, `0x316 + 13n` before its decay, `0x319 + 13n`
+before its release, `0x3bf + 8n` before an LFO's rate. The named ID reads and writes both, so the blend goes by it
+alone. A value from 128 up is a note length.
+
+**PATCH Copy leaves an effect's switch.** rom.2's copies of the MFX, the chorus and the reverb bring the Type and its
+values, not the switches 0x120 to 0x122. Randomize's Change types does bring them.
+
+**In the plugin.** `PluginRandom.h`: a press reads what plays as a save would write it, blends, and puts the parts back
+on the parameters and effects. The factory patches are the user's own project's, each read when first drawn: reading all
+512 took 1.4 s a press, and as drawn a press takes 20 to 110 ms. A patch is drawn again when it would move nothing. Back
+puts back the press's own parts, so an edit made elsewhere since stays.
+
+**Checks.** `xt_files`' `patch blend:` line: 96 units whole against rom.2's PATCH Copy; 810 blends against rom.2's
+setter given the same values, each number to the nearest step, 0 and 100 exact, and nothing outside the unit moved;
+about one in four goes towards a patch whose Type or switch differs.
+`VSynthEmuArpPluginTest <rom> random` (`RandomTest.cpp`): each part alone, loaded again the same; Types changing; Back
+through twenty presses, from another zone and in a kit. `EditorRandomTest.cpp`, in VSynthEmuEditorTest: the window.
+Plants `blend-`, `random-`, `randomview-`.
+
 ### Compare (2026-12-26, v739) {#compare}
 
 **On the XT.** Compare is a switch in the PATCH Write window (manual pp. 53 and 76): while it's on, the patch at the

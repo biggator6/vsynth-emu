@@ -222,6 +222,7 @@ int xtPatchCheckShort(const XtDiskImage& disk);   // XtPatchShortCheck.cpp (move
 int xtPatchInitCheck(const XtDiskImage& disk, bool first);
 int xtKitInitCheck(const XtDiskImage& disk, bool first);   // the RHYTHM Init's (XtKitInitCheck.cpp, v735)
 int xtPatchCategoryCheck(const XtDiskImage& disk);   // Patch Category's (XtPatchCategoryCheck.cpp, v738)
+int xtPatchBlendCheck(const XtDiskImage& disk, bool first);   // a blend's (XtPatchBlendCheck.cpp, v740)
 int xtPatchCopyCheck(const XtDiskImage& disk);   // PATCH and RHYTHM Copy's (XtPatchCopyCheck.cpp, v736)
 // The preset wave at `at`, edited in its chunks, as a project's RIFF and LITE wave, and plain and short WAVs that aren't
 // waves (XtWaveFileCheck.cpp): prints its line, and gives how many came out wrong

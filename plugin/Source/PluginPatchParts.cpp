@@ -2,9 +2,12 @@
 #include "PluginPatchParts.h"
 #include "PluginParamIds.h"
 #include "PluginPatchFiles.h"
+#include "PluginPatchSave.h"
 #include "PluginProcessor.h"
 #include "XtArpeggioPatch.h"
 #include "XtPatch.h"
+#include "XtSynthZones.h"
+#include <utility>
 
 namespace {
 void hostSets(VSynthEmuProcessor& p, const juce::String& id, int value) {
@@ -24,6 +27,26 @@ void PatchOscWave::find(const juce::File& folder, int number, XtSynth::Controls&
     const juce::String said = why.empty() ? juce::String() : ": " + juce::String(why);
     if (found) xtWaveOntoControls(wave, o);
     else if (!plain) notes.add("no wave " + juce::String(number) + said);
+}
+
+bool PluginPatchParts::now(const VSynthEmuProcessor& p, int slot, std::vector<uint8_t>& store,
+                           std::string* why) {
+    std::vector<uint8_t> bytes;
+    XtPatchFile read;
+    if (!patchFileOf(p, PatchToSave { slot, p.getPatchName() }, bytes, why)) return false;
+    if (!xtPatchRead(bytes.data(), bytes.size(), read, why)) return false;
+    store = std::move(read.store);
+    return true;
+}
+
+void PluginPatchParts::zone(VSynthEmuProcessor& p, const std::vector<uint8_t>& store, int zone) {
+    const XtSynth::Controls was = p.currentControls();
+    XtSynth::Controls c = xtPatchControls(store, zone, was);
+    xtSystemOn(c, was);
+    xtSharedOn(c, was);
+    c.loop = was.loop;   // a wave that loops whatever its switch says goes on so
+    c.osc2.loop = was.osc2.loop;
+    PluginZonePanel::put(p, c, {});
 }
 
 void PluginPatchParts::effects(VSynthEmuProcessor& p, const std::vector<uint8_t>& store) {

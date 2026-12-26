@@ -199,6 +199,7 @@ ENV={
  'zonesession':{'_bin':'VSynthEmuArpPluginTest','_args':['zonesession']},   # the zones left, in a session (v737)
  'category':{'_bin':'VSynthEmuArpPluginTest','_args':['category']},   # a patch's Category (v738)
  'compare':{'_bin':'VSynthEmuArpPluginTest','_args':['compare']},   # Compare alone (v739)
+ 'random':{'_bin':'VSynthEmuArpPluginTest','_args':['random']},   # Randomize alone (v740)
  'extin':{'_bin':'VSynthEmuExtInTest'},   # the outside input to the EXT IN OSC, the feed and the processor (v207)
  'project':{'_bin':'VSynthEmuProjectTest'},   # a project's own files: its wave links (v600), a patch saved (v602)
  'midi':{'_bin':'VSynthEmuMidiTest'},   # the plugin's MIDI ahead of the firmware's: its edits of the patch (v462)

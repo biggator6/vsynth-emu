@@ -6,6 +6,7 @@
 #include "XtSynth.h"
 #include <juce_core/juce_core.h>
 #include <cstdint>
+#include <string>
 #include <vector>
 
 class VSynthEmuProcessor;
@@ -26,6 +27,12 @@ struct PatchOscWave {
 };
 
 struct PluginPatchParts {
+    // What plays, in slot `slot` of a kit or alone (0), as a save would write it now (v740)
+    static bool now(const VSynthEmuProcessor& p, int slot, std::vector<uint8_t>& store,
+                    std::string* why = nullptr);
+    // The panel's zone, `zone` of `store`, onto the parameters: its waves stay, as do what a kit shares and the
+    // system's (v740)
+    static void zone(VSynthEmuProcessor& p, const std::vector<uint8_t>& store, int zone);
     // Every effect's values as the store holds them, onto the parameters and the processor's own
     static void effects(VSynthEmuProcessor& p, const std::vector<uint8_t>& store);
     // The store's arpeggio and pattern, and its Multi Step Modulator

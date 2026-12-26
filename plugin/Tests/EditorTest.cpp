@@ -228,6 +228,7 @@ int editorTest(const juce::File& rom, const juce::File& work, const juce::String
     kitBoxChecks(l, p, rom, work, check);   // v732
     categoryBoxChecks(l, p, rom, work, check);   // v738
     compareBoxChecks(l, p, work, check);   // v739
+    randomViewChecks(l, p, check);   // v740
     patchCopyViewChecks(l, p, projectAt(work.getChildFile("BoxKits.prj"), "p00"), check);   // v736
     kitPageChecks(l, ed, p, work, rest[0] == "list" ? juce::String() : rest[0], check);   // v733, on its project
     zoneChecks(l, ed, p, rom, work, check);   // v684, after it: a kit loaded, the panel switched

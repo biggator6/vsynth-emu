@@ -6,6 +6,7 @@
 #include "XtHostInput.h"
 #include "PluginArp.h"
 #include "PluginCompare.h"
+#include "PluginRandom.h"
 #include "PluginControlReads.h"
 #include "PluginFxState.h"
 #include "PluginLoadedWave.h"
@@ -127,6 +128,7 @@ public:
     XtPreviewAsk& preview() { return synth_.preview(); }   // v696: the WAVE page's PREVIEW (XtPreviewAsk.h)
     PluginSampleEdit& sampleEdit() { return sampleEdit_; }   // v727: the WAVE page's edits of the samples
     PluginCompare& compare() { return compare_; }    // v739: the saved patch heard over the one being edited
+    PluginRandom& random() { return random_; }   // v740: Randomize
     PluginHearing& hearing() { return hearing_; }
     PluginSampling& sampling() { return sampling_; }  // v721: the SAMPLING page's recorder (PluginSampling.h)
 
@@ -219,6 +221,7 @@ private:
     PluginZoneModel zones_;
     PluginHearing hearing_ { *this };
     PluginCompare compare_ { *this };
+    PluginRandom random_ { *this };
 
     // ── Encoding (background) ────────────────────────────────────────────────
     juce::ThreadPool encodePool_ { 1 };

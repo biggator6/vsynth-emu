@@ -5,6 +5,7 @@
 #include "PluginProjectSave.h"
 #include "UiPatchBox.h"
 #include "UiPatchCopy.h"
+#include "UiPatchRandom.h"
 
 namespace {
 // "R02's patches (498 to 502)"
@@ -79,11 +80,21 @@ void PatchBox::openCopy() {
     });
 }
 
-// Copy… over the menu's patches or kits, where a long list doesn't hide it
+void PatchBox::openRandom() {
+    const juce::Component::SafePointer<PatchBox> box(this);
+    PatchRandomView::open(processor_, patchName_, [box] {
+        if (box != nullptr) box->refresh();
+    });
+}
+
+// Copy… and Randomize… over the menu's patches or kits, where a long list doesn't hide it
 void PatchBox::addCopy(juce::PopupMenu& menu) {
     const juce::Component::SafePointer<PatchBox> box(this);
     menu.addItem("Copy...", processor_.hasRom(), false, [box] {
         if (box != nullptr) box->openCopy();
+    });
+    menu.addItem("Randomize...", processor_.hasRom(), false, [box] {
+        if (box != nullptr) box->openRandom();
     });
     menu.addSeparator();
 }

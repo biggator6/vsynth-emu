@@ -30,6 +30,7 @@ VF=(XtFiles.cpp XtWaveFile.cpp $( [ -f XtDiskImage.cpp ] && echo XtDiskImage.cpp
     $( [ -f XtKitInitCheck.cpp ] && echo XtKitInitCheck.cpp )   # the RHYTHM Init's check (v735)
     $( [ -f XtFwPatchCopy.cpp ] && echo XtFwPatchCopy.cpp XtPatchCopyCheck.cpp )   # PATCH Copy (v736)
     $( [ -f XtPatchCategory.cpp ] && echo XtPatchCategory.cpp XtPatchCategoryCheck.cpp )   # (v738)
+    $( [ -f XtPatchBlend.cpp ] && echo XtPatchBlend.cpp XtPatchBlendCheck.cpp XtFxValueText.cpp )   # (v740)
     $( [ -f XtFwWaveFile.cpp ] && echo XtFwFileOut.cpp XtFwWaveFile.cpp XtWaveSaveCheck.cpp )
     $( [ -f XtFwWaveLoad.cpp ] && echo XtFwWaveLoad.cpp ) $( [ -f XtFilesCheck.cpp ] && echo XtFilesCheck.cpp )
     $( [ -f XtWaveImportCheck.cpp ] && echo XtWaveImportCheck.cpp )
@@ -74,3 +75,8 @@ SARP+=($( [ -f XtRateOut.cpp ] && echo XtRateOut.cpp ))   # render's read at the
 # descriptors' form, XtPatchStore.cpp, is with each program's own
 source "$REPO/research/tools/vc2_tables.sh"
 V4=($(vc2Tables . .cpp))
+# V4 for a program that links VF as well, without the files VF has too (the values' text, v740)
+V4BESIDEVF=()
+for f in "${V4[@]}"; do
+    [[ " ${VF[*]} " == *" $f "* ]] || V4BESIDEVF+=("$f")
+done

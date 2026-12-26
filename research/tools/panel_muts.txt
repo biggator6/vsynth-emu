@@ -1522,3 +1522,32 @@ editor-compare-stays|        c.stop();\n        return refresh();|        return
 editor-compare-outlives|{ processor_.compare().stop(); }|{}|plugin/Source/UiPatchCompare.cpp|layout
 editor-compare-save-on|    processor_.compare().stop();   // v739\n||plugin/Source/UiPatchBoxMenu.cpp|layout
 editor-compare-tip|any ? kTip : kNothing|kTip|plugin/Source/UiPatchCompare.cpp|layout
+# v740, Randomize (PluginRandom.cpp), each caught by its own check, then its window's, by the editor's
+random-off-too|if (xtBlendOn({ store, zone }, u) && drawUnits(|if (drawUnits(|plugin/Source/PluginRandom.cpp|random
+random-press-of-nothing|return moved != store;|return true;|plugin/Source/PluginRandom.cpp|random
+random-silent-osc|return !silent && xtBlendOn(at, units.front());|return true;|plugin/Source/PluginRandom.cpp|random
+random-each-its-patch|return drawUnits(store, zone, units, d, [&](|return drawUnits(store, zone, { units.front() }, d, [&](|plugin/Source/PluginRandom.cpp|random
+random-first-patch|std::shuffle(patches.begin(), patches.end(), gen_);|;|plugin/Source/PluginRandom.cpp|random
+random-zone-first|if (ofZone) PluginPatchParts::zone(p_, store, s.number % kXtZones);|if (ofZone) PluginPatchParts::zone(p_, store, 0);|plugin/Source/PluginRandom.cpp|random
+random-effects-unheard|if (has(s.parts, XtBlendPart::effects)) PluginPatchParts::effects(p_, store);|;|plugin/Source/PluginRandom.cpp|random
+random-steps-unheard|if (has(s.parts, XtBlendPart::arpeggio)) PluginPatchParts::steps(p_, store);|;|plugin/Source/PluginRandom.cpp|random
+random-unkept|PluginPatchParts::keep(p_, store, ofZone ? s.number / kXtZones : 0);|;|plugin/Source/PluginRandom.cpp|random
+random-kit-slot|const int slot = xtBlendOfZone(parts.front()) ? s.number / kXtZones : 0;|const int slot = 0;|plugin/Source/PluginRandom.cpp|random
+random-left-unsaid|else left.add(randomPartName(part));|else {}|plugin/Source/PluginRandom.cpp|random
+random-twenty-one|if (presses_.size() > kMostBack)|if (presses_.size() > kMostBack + 1)|plugin/Source/PluginRandom.cpp|random
+random-back-whole|for (const XtBlendUnit u : xtBlendUnits(part)) xtBlendCopy(store, zone, { s.store, zone }, u);|store = s.store;|plugin/Source/PluginRandom.cpp|random
+random-back-stays|!PluginZonePanel::select(p_, s.number, &said)|false|plugin/Source/PluginRandom.cpp|random
+random-back-again|    presses_.pop_back();|    ;|plugin/Source/PluginRandom.cpp|random
+random-loops-lost|    c.osc2.loop = was.osc2.loop;|    c.osc2.loop = !was.osc2.loop;|plugin/Source/PluginPatchParts.cpp|random
+random-load-keeps|    random_.forget();|    ;|plugin/Source/PluginPatchApply.cpp|random
+random-session-keeps|    random_.forget();|    ;|plugin/Source/PluginState.cpp|random
+randomview-parts-unasked|random_.ask.parts[i] = parts_[i].getToggleState();|;|plugin/Source/UiPatchRandom.cpp|layout
+randomview-parts-forgotten|b.setToggleState(random_.ask.parts[i], juce::dontSendNotification);|;|plugin/Source/UiPatchRandom.cpp|layout
+randomview-amount-unasked|random_.ask.amount = juce::roundToInt(amount_.getValue());|;|plugin/Source/UiPatchRandom.cpp|layout
+randomview-amount-forgotten|amount_.setValue(random_.ask.amount, juce::dontSendNotification);|;|plugin/Source/UiPatchRandom.cpp|layout
+randomview-types-unasked|random_.ask.types = types_.getToggleState();|;|plugin/Source/UiPatchRandom.cpp|layout
+randomview-types-forgotten|types_.setToggleState(random_.ask.types, juce::dontSendNotification);|;|plugin/Source/UiPatchRandom.cpp|layout
+randomview-back-lit|back_.setEnabled(random_.backs() > 0);|;|plugin/Source/UiPatchRandom.cpp|layout
+randomview-nothing-lit|randomize_.setEnabled(any && random_.ask.amount > 0 && |randomize_.setEnabled(|plugin/Source/UiPatchRandom.cpp|layout
+randomview-untold|if (done && done_) done_();|;|plugin/Source/UiPatchRandom.cpp|layout
+randomview-no-item|menu.addItem("Randomize...", processor_.hasRom()|menu.addItem("Randomize...", false|plugin/Source/UiPatchBoxKit.cpp|layout

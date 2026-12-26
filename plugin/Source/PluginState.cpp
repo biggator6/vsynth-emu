@@ -28,6 +28,7 @@ void VSynthEmuProcessor::setStateInformation(const void* data, int sizeInBytes) 
     const juce::ValueTree saved = juce::ValueTree::fromXml(*xml);
     const bool hadSplits = saved.getChildWithProperty("id", Params::zoneUpperId(0)).isValid();   // v195 on
     compare_.stop();
+    random_.forget();
     midi_.edits.drop();   // v462: the session's values, not a MIDI edit made before it came
     apvts.replaceState(saved);
     restoreArpPattern();   // v190: a session before it has none

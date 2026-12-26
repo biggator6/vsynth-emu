@@ -4,4 +4,4 @@
    XtSoloEncoder.cpp XtSoloVoice.cpp XtLinearPlayer.cpp XtLitePlayer.cpp XtMultiBandPlayer.cpp XtEnvelope.cpp \
    XtLfo.cpp XtOsc.cpp XtCosm.cpp XtAnalog.cpp "${FW[@]}" "${SH4[@]}" "${VF[@]}" XtPatch.cpp "${SARP[@]}" \
    XtArpeggioPatch.cpp XtMsmPatch.cpp XtToneFirmware.cpp XtToneCases.cpp XtToneCarry.cpp XtToneMsm.cpp \
-   XtTonePanel.cpp XtTonePatchIds.cpp XtPatchIds.cpp XtSynthRom.cpp "${V4[@]}" -o "$O/xt_kit" &
+   XtTonePanel.cpp XtTonePatchIds.cpp XtPatchIds.cpp XtSynthRom.cpp "${V4BESIDEVF[@]}" -o "$O/xt_kit" &

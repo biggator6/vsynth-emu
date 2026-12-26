@@ -2,7 +2,6 @@
 #include "PluginPatchCopy.h"
 #include "PluginKitKeys.h"
 #include "PluginPatchParts.h"
-#include "PluginPatchSave.h"
 #include "PluginProcessor.h"
 #include "XtPatch.h"
 #include "XtSynthZones.h"
@@ -20,16 +19,6 @@ struct Source {
     juce::File file;
 };
 
-// What plays in slot `slot` as a save would write it now
-bool storeNow(const VSynthEmuProcessor& p, int slot, std::vector<uint8_t>& store, std::string* why) {
-    std::vector<uint8_t> bytes;
-    XtPatchFile read;
-    if (!patchFileOf(p, PatchToSave { slot, p.getPatchName() }, bytes, why)) return false;
-    if (!xtPatchRead(bytes.data(), bytes.size(), read, why)) return false;
-    store = std::move(read.store);
-    return true;
-}
-
 bool sourceNow(VSynthEmuProcessor& p, int at, Source& from, std::string* why) {
     int number = at;
     if (PluginKits::playing(p) != 0) {
@@ -40,7 +29,7 @@ bool sourceNow(VSynthEmuProcessor& p, int at, Source& from, std::string* why) {
     }
     from.zone = number % kXtZones;
     from.playing = number;
-    return storeNow(p, number / kXtZones, from.store, why);
+    return PluginPatchParts::now(p, number / kXtZones, from.store, why);
 }
 
 bool sourceStored(const VSynthEmuProcessor& p, const ProjectPatches& project, const PluginCopyAsk& ask, Source& from,
@@ -118,7 +107,7 @@ bool PluginPatchCopy::run(VSynthEmuProcessor& p, const ProjectPatches& project, 
     const int slot = ofZone ? p.panelNumber() / kXtZones : 0;
     const XtPatchCopy what { ask.part, from.zone, ofZone ? p.panelZone() : 0, ask.fromUnit, ask.toUnit };
     std::vector<uint8_t> store;
-    if (!storeNow(p, slot, store, why) || !xtFwPatchCopy(store, from.store, what, why)) return false;
+    if (!PluginPatchParts::now(p, slot, store, why) || !xtFwPatchCopy(store, from.store, what, why)) return false;
     if (ofZone) zoneOnto(p, store, from, what);
     else if (ask.part >= XtCopyPart::arpeggio) PluginPatchParts::steps(p, store);
     else PluginPatchParts::effects(p, store);

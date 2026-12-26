@@ -151,9 +151,9 @@ This is the largest step: item 2 changes what every voice reads.
 5. **Sound Shaper** (pp. 40, 41, 77, 78), in the plan from the user's 2026-12-23: "when you get to the 'sound shaper'
    templates - look into adding randomization and patch morphing capability". The XT's templates and their controls first,
    from rom.2, not read yet.
-6. **Randomization and patch morphing**, looked into with it (the same ask). Neither is known to be the XT's, so they'd be
-   the plugin's own and are designed and put to the user before any code. The design, with its decisions d-74 to
-   d-80 waiting for the user: [RANDOM_MORPH_PLAN.md](RANDOM_MORPH_PLAN.md) (2026-12-26). What it answers:
+6. **Randomization and patch morphing** (Randomize DONE v740, Morph on hold), looked into with it (the same ask). Neither is known to be the XT's, so they'd be
+   the plugin's own and are designed and put to the user before any code. The design, with its decisions:
+   [RANDOM_MORPH_PLAN.md](RANDOM_MORPH_PLAN.md) (2026-12-26). What it answers:
    - Randomize: which parts (an OSC, a COSM, the envelopes, the effects), how far from the patch as it stands, what is
      never touched (levels, the waves, the zones), whether Sound Shaper's own controls and ranges make good bounds, and
      one undo for a press.

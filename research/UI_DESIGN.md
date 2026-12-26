@@ -82,6 +82,15 @@ four kits the name's menu has Name…, typed over the box's name (Return keeps i
 kits again, the ones that aren't there and the factory project's grey (`UiPatchBoxKit.cpp`). Browse… goes to a new project's first kit, if it has one; and a patch loaded from anywhere is PATCH again.
 `kitBoxChecks` (`EditorKitBoxTest.cpp`) and the `editor-rhythm-` and `editor-kit-` plants.
 
+### Randomize {#patch-random}
+
+From v740, "Randomize..." after "Copy..." in the menu under the patch's name, in the V-Synth alone: a call-out of the
+copy window's size and look. The nine parts are buttons each lit by itself, the OSCs, MOD and the COSMs over the TVA,
+the LFOs, the effects and the arpeggio; under them Amount, 0 to 100 and 25 at first, and Change types, off at first.
+Then what came of a press, and Back and Randomize. Randomize is grey with no part chosen or an Amount of 0, the line
+saying so; Back with nothing to go back to. A part that is off, or has no factory patch of its Type, is left and named.
+What is chosen is kept while the window is closed, not in the session.
+
 ### Compare {#patch-compare}
 
 From v739, in the V-Synth's patch box alone, between the arrows and INIT; the box is 62 wider to the left for it.

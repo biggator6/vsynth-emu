@@ -14,4 +14,7 @@ target_sources(VSynthEmu PRIVATE
     Source/PluginCompare.cpp        # the saved patch, heard so
     Source/UiPatchCompare.cpp       # the patch box's Compare
     Source/UiPatchBoxMenu.cpp       # the patch box's menu, out of UiPatchBox.cpp
+    Source/XtPatchBlend.cpp         # v740: a part of a patch moved towards another's
+    Source/PluginRandom.cpp         # Randomize: factory patches' parts, and Back
+    Source/UiPatchRandom.cpp        # its window
 )

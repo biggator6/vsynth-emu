@@ -118,7 +118,7 @@ cc -DXT_SYNTH_MAIN XtSynth.cpp XtSoloEncoder.cpp XtSoloVoice.cpp XtLinearPlayer.
    $( [ -f XtToneMsm.cpp ] && echo XtToneFirmware.cpp XtToneCases.cpp XtToneCarry.cpp XtToneMsm.cpp ) \
    $( [ -f XtTonePanel.cpp ] && echo XtTonePanel.cpp ) \
    $( [ -f XtTonePatchIds.cpp ] && echo XtTonePatchIds.cpp ) $( [ -f XtPatchIds.cpp ] && echo XtPatchIds.cpp ) \
-   $( [ -f XtSynthRom.cpp ] && echo XtSynthRom.cpp ) "${V4[@]}" -o "$O/xt_tone" &
+   $( [ -f XtSynthRom.cpp ] && echo XtSynthRom.cpp ) "${V4BESIDEVF[@]}" -o "$O/xt_tone" &
 # rom.4's parameter tables against its own routines (v199), on rom.4
 [ -f Vc2ParamsCheck.cpp ] && cc -DXT_VC2PARAMS_MAIN Vc2ParamsCheck.cpp "${V4[@]}" XtPatchStore.cpp "${FW[@]}" \
    XtMultiBandPlayer.cpp XtSoloVoice.cpp "${SH4[@]}" -o "$O/xt_vc2params" &

@@ -16,3 +16,5 @@ int zoneSessionTest(const juce::File& rom, const juce::File& work);
 int categoryTest(const juce::File& rom, const juce::File& work);
 // Compare (CompareTest.cpp, v739), or alone as the mode `compare`
 int compareTest(const juce::File& rom, const juce::File& work);
+// Randomize (RandomTest.cpp, v740), or alone as the mode `random`
+int randomTest(const juce::File& rom, const juce::File& work);
