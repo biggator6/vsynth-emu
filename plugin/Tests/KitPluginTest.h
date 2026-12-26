@@ -12,3 +12,5 @@ int kitToolsTest(const juce::File& rom, const juce::File& work);
 int patchCopyTest(const juce::File& rom, const juce::File& work);
 // The waves of the zones the panel left, in a session (ZoneSessionTest.cpp, v737), or alone as the mode `zonesession`
 int zoneSessionTest(const juce::File& rom, const juce::File& work);
+// A patch's Category (CategoryTest.cpp, v738), or alone as the mode `category`
+int categoryTest(const juce::File& rom, const juce::File& work);

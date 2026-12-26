@@ -19,6 +19,7 @@ struct LibraryRow {
     int number = 0;
     std::string name;
     bool filled = false, played = false, link = false;
+    int category = 0;   // a patch's own (v738), 0 for none
 };
 
 struct LibraryProject {
@@ -78,6 +79,8 @@ bool libraryRemove(LibraryProject& project, XtEditKind kind, const std::vector<i
 bool libraryExchange(LibraryProject& project, XtEditKind kind, const std::vector<int>& two, std::string* why);
 // Rename: XtProjectEdit::rename
 bool libraryRename(LibraryProject& project, XtEditKind kind, int number, const std::string& name, std::string* why);
+// Category (v738): the patches at `numbers` given it (XtProjectEdit::categorize)
+bool libraryCategorize(LibraryProject& project, const std::vector<int>& numbers, int category, std::string* why);
 // Undo: the last edit taken back, false when there is none
 bool libraryUndo(LibraryProject& project);
 

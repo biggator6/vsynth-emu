@@ -314,3 +314,8 @@ patchcopy-parts-swapped|0x8947f120, 0x8947f3f0|0x8947f3f0, 0x8947f120|patchcopy
 patchcopy-playing-source|c.wr16(kSource + kIsStored, 1);|c.wr16(kSource + kIsStored, 0);|patchcopy
 patchcopy-key-octave|key + kOctave * xtPatchValue(store, kOctaveShift)|key|patchcopy
 patchcopy-key-last|zone < kXtZones - 1 && shifted|zone < kXtZones - 2 && shifted|patchcopy
+category-id|xtPatchValue(store, kXtPatchCategoryId)|xtPatchValue(store, kXtPatchCategoryId - 1)|category
+category-none|bytes.empty() ? 0 : xtPatchCategory(bytes)|0|category
+category-buttons|kButtons = 0x89839ea0|kButtons = 0x89839ec8|category
+category-stride|kButtonBytes = 40|kButtonBytes = 80|category
+category-short-file|std::copy_n(data, bytes, store.begin());|std::copy_n(data, 8, store.begin());

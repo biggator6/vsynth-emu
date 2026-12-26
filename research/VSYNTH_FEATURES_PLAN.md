@@ -141,7 +141,10 @@ This is the largest step: item 2 changes what every voice reads.
    patch box. Check: every part, zone pair and OSC pair against rom.2's, 0 different. DONE v736, with RHYTHM Copy.
    Not one edit for the host's undo: the parameters reach the host one by one, as a patch's load sends them.
 2. **Categories**: set beside the name, saved; a filter in the patch box's Browse and on the LIBRARY page.
+   DONE v738 (d-68 to d-70).
 3. **Patch Palette**, from and to the project's `.s00` by rom.2's routines; a strip opened from the patch box.
+   PUT OFF (the user, 2026-12-25: "patch palette can wait - it makes little sense in a plugin vs a performance
+   instrument"). Next after item 2 is item 4.
 4. **Compare**: the patch at the save's number played in place of the edited one, then the edit back exactly.
 
 5. **Sound Shaper** (pp. 40, 41, 77, 78), in the plan from the user's 2026-12-23: "when you get to the 'sound shaper'
@@ -295,6 +298,14 @@ Taken while v736 was built, not asked:
   but reads it from the patch of the key it goes to, and it takes a key over all fifteen splits for zone 1's: either way the wrong
   sound is copied. The plugin copies the key that was chosen. The arpeggio's copy bringing the Step Modulator's
   settings is kept, and said in the window. Not taken: all three as on the XT.
+
+- **d-68, Category is in the menu under the patch's name**, not a control of its own in the header, which has no room
+  left beside the name. Not taken: a second line in the patch box.
+- **d-69, the category browsed by holds for the arrows too**, stays when another project is browsed, and is kept in the
+  session. The line under the name says it, so an arrow that passes patches over isn't a surprise. Not taken: the menu
+  alone, or All again at each project.
+- **d-70, several patches given one at once on the LIBRARY page.** The XT gives one patch at a time. Not taken: a row's
+  menu for one patch alone.
 
 ## Risks {#feat-risks}
 

@@ -226,6 +226,7 @@ int editorTest(const juce::File& rom, const juce::File& work, const juce::String
           "the V-Synth's editor has the VC-2's pages");   // v499: its mode's alone
     patchBoxChecks(l, p, rom, work, check);   // its patches load their own controls into the processor
     kitBoxChecks(l, p, rom, work, check);   // v732
+    categoryBoxChecks(l, p, rom, work, check);   // v738
     patchCopyViewChecks(l, p, projectAt(work.getChildFile("BoxKits.prj"), "p00"), check);   // v736
     kitPageChecks(l, ed, p, work, rest[0] == "list" ? juce::String() : rest[0], check);   // v733, on its project
     zoneChecks(l, ed, p, rom, work, check);   // v684, after it: a kit loaded, the panel switched

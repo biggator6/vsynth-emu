@@ -192,6 +192,9 @@ void kitBoxChecks(LayoutCheck& l, VSynthEmuProcessor& p, const juce::File& rom, 
                   TestChecks& check);
 // PATCH Copy's window (EditorPatchCopyTest.cpp, v736), on the project the patch box's checks browsed
 void patchCopyViewChecks(LayoutCheck& l, VSynthEmuProcessor& p, const ProjectPatches& from, TestChecks& check);
+// The categories in the box's menu (EditorCategoryTest.cpp, v738), after kitBoxChecks, whose kits it loads one of
+void categoryBoxChecks(LayoutCheck& l, VSynthEmuProcessor& p, const juce::File& rom, const juce::File& work,
+                       TestChecks& check);
 // The ZONES page in Rhythm mode (EditorKitPageTest.cpp, v733), with a folder drawn into it, kit-*.png
 void kitPageChecks(LayoutCheck& l, SynthEditor& ed, VSynthEmuProcessor& p, const juce::File& work,
                    const juce::String& shots, TestChecks& check);

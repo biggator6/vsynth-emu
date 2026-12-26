@@ -8,6 +8,7 @@ FILEPORT_ROWS=(
     "patchsave XtFwPatchFile.cpp"
     "patchinit XtFwPatchInit.cpp"
     "patchcopy XtFwPatchCopy.cpp"
+    "category XtPatchCategory.cpp"         # a patch's Category (v738)
     "wavesave XtFwWaveFile.cpp"
     "fileout XtFwFileOut.cpp"
     "waveload XtFwWaveLoad.cpp"

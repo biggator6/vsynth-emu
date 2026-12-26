@@ -135,8 +135,8 @@ editor-colour-vc2-vocoder|v("355") * (1.0f - noise), d.colour);|v("355") * (1.0f
 editor-colour-vc2-drawing|    return { area, osc_, face(), Look::blockColour(*this) };|    return { area, osc_, face(), Look::accent };|plugin/Source/UiOscPanel.cpp|layout
 # The patch box's project (v601, moved with the box out of UiHeader.cpp with the three above): the arrows' steps, greys and
 # what follows the session's patch, and a project's patches by slot with a hidden file passed over.
-editor-d-box-step|list.at(processor_, project_), by);|list.at(processor_, project_), -by);|plugin/Source/UiPatchBox.cpp|layout
-editor-d-box-unfollowed|    if (file == browsed_ && saves == saves_ && (file != juce::File() \|\| bankThere)) return;|    if (true) return;|plugin/Source/UiPatchBox.cpp|layout
+editor-d-box-step|list.at(processor_, project_), by);|list.at(processor_, project_), -by);|plugin/Source/UiPatchBoxMenu.cpp|layout
+editor-d-box-unfollowed|    if (file == browsed_ && saves == saves_ && (file != juce::File() \|\| bankThere)) {|    if (true) {|plugin/Source/UiPatchBox.cpp|layout
 editor-d-box-prev-grey|prev_.setEnabled(patchToward(list, project_, at, -1).has_value());|prev_.setEnabled(listed);|plugin/Source/UiPatchBox.cpp|layout
 editor-d-box-next-grey|next_.setEnabled(patchToward(list, project_, at, 1).has_value());|next_.setEnabled(listed);|plugin/Source/UiPatchBox.cpp|layout
 editor-d-box-where|what + juce::String(at + 1) + " of "|what + juce::String(at) + " of "|plugin/Source/UiPatchList.cpp|layout
@@ -986,7 +986,7 @@ editor-lib-wave-file-name|row = { number, wave->record, true, false, wave->kind 
 editor-lib-link-unmarked|true, false, wave->kind == XtWaveKind::link };|true, false, false };|plugin/Source/PluginLibrary.cpp|layout
 editor-lib-played-unmarked|            waves[static_cast<size_t>(ref.wave - 1)].played = true;|            ;|plugin/Source/PluginLibrary.cpp|layout
 editor-lib-mark-undrawn|    if (r->played) {|    if (false) {|plugin/Source/UiLibraryColumn.cpp|layout
-editor-lib-rows-filled-only|    return project_ != nullptr && project_->edit ? xtEditColumn(kind_).count : 0;|    return project_ != nullptr && project_->edit ? libraryFilled(*project_, kind_) : 0;|plugin/Source/UiLibraryColumn.cpp|layout
+editor-lib-rows-filled-only|shown_.resize(static_cast<size_t>(xtEditColumn(kind_).count));|shown_.resize(static_cast<size_t>(libraryFilled(*project_, kind_)));|plugin/Source/UiLibraryColumnFilter.cpp|layout
 editor-lib-select-one|    list_.setMultipleSelectionEnabled(true);|    list_.setMultipleSelectionEnabled(false);|plugin/Source/UiLibraryColumn.cpp|layout
 editor-lib-patch-partners-first|            if (const auto* waves = ofPatch(number)) lit.insert(waves->begin(), waves->end());|            if (const auto* waves = ofPatch(number)) lit.insert(*waves->begin());|plugin/Source/PluginLibrary.cpp|layout
 editor-lib-wave-partners-off|            if (project.wavesOf[at].contains(number)) lit.insert(static_cast<int>(at) + 1);|            if (project.wavesOf[at].contains(number)) lit.insert(static_cast<int>(at));|plugin/Source/PluginLibrary.cpp|layout
@@ -1007,13 +1007,13 @@ editor-lib-into-stale|    libraryRefresh(into);\n    return !drop.option|    ret
 editor-lib-rows-stale|    if (took) libraryRefresh(project);|    ;|plugin/Source/PluginLibraryEdits.cpp|layout
 editor-lib-over-unasked|        if (into.edit->at(drop.kind, at) && !dropped) over.push_back(at);|        if (false) over.push_back(at);|plugin/Source/PluginLibraryEdits.cpp|layout
 editor-lib-over-own-asked|        const bool dropped = &into == &from && std::ranges::find(drop.numbers, at) != drop.numbers.end();|        const bool dropped = false;|plugin/Source/PluginLibraryEdits.cpp|layout
-editor-lib-edge-over|    if (within < kEdge) return DropPoint { row + 1, XtEditPlace::before };|    if (false) return DropPoint { row + 1, XtEditPlace::before };|plugin/Source/UiLibraryColumnEdit.cpp|layout
+editor-lib-edge-over|    if (within < kEdge) return DropPoint { number, XtEditPlace::before };|    if (within < kEdge) return DropPoint { number, XtEditPlace::over };|plugin/Source/UiLibraryColumnEdit.cpp|layout
 editor-lib-option-unread|onDrop(*source, *point, juce::ModifierKeys::currentModifiers.isAltDown());|onDrop(*source, *point, false);|plugin/Source/UiLibraryColumnEdit.cpp|layout
 editor-lib-any-kind-taken|    return source != nullptr && source->kind() == kind_ && project_ != nullptr|    return source != nullptr && project_ != nullptr|plugin/Source/UiLibraryColumnEdit.cpp|layout
 editor-lib-no-drag|    return juce::String(xtEditColumn(kind_).folder);|    return {};|plugin/Source/UiLibraryColumnEdit.cpp|layout
 editor-lib-delete-deaf|    if (onDelete) onDelete(selected());|    if (false) onDelete(selected());|plugin/Source/UiLibraryColumnEdit.cpp|layout
 editor-lib-return-deaf|numbers.size() == 1) beginRename(numbers.front());|numbers.size() == 2) beginRename(numbers.front());|plugin/Source/UiLibraryColumnEdit.cpp|layout
-editor-lib-menu-row-off|    if (e.mods.isPopupMenu() && onMenu) onMenu(row + 1);|    if (e.mods.isPopupMenu() && onMenu) onMenu(row);|plugin/Source/UiLibraryColumnEdit.cpp|layout
+editor-lib-menu-row-off|if (e.mods.isPopupMenu() && onMenu) onMenu(shown_[(size_t)row]);|if (e.mods.isPopupMenu() && onMenu) onMenu(shown_[(size_t)row] - 1);|plugin/Source/UiLibraryColumnEdit.cpp|layout
 editor-lib-rename-blank|    renamer_.begin(row.withTrimmedLeft(kNumberX + kNumberW), juce::String(r->name));|    renamer_.begin(row.withTrimmedLeft(kNumberX + kNumberW), {});|plugin/Source/UiLibraryColumnEdit.cpp|layout
 editor-lib-rename-unsaid|    else edited("\"" + name.toStdString() + "\" not taken: " + why);|    else edited({});|plugin/Source/UiLibraryPaneEdit.cpp|layout
 editor-lib-rename-menu-off|"Rename", held == std::vector<int> { number },|"Rename", false,|plugin/Source/UiLibraryPaneEdit.cpp|layout
@@ -1447,7 +1447,7 @@ copywin-kit-absent|from.setItemEnabled(kStoredFirst + i, list.here(project_, i))
 copywin-kit-number|kit_ ? stored + 1 : stored;|stored;|plugin/Source/UiPatchCopy.cpp|layout
 copywin-zone-first|kit_ ? key : processor_.panelZone()|kit_ ? key : 0|plugin/Source/UiPatchCopy.cpp|layout
 copywin-steps-unsaid|none.isEmpty() && part_ == XtCopyPart::arpeggio;|false;|plugin/Source/UiPatchCopy.cpp|layout
-copywin-no-item|if (mode_ == PluginMode::vsynth) addCopy(menu);|;|plugin/Source/UiPatchBox.cpp|layout
+copywin-no-item|if (mode_ == PluginMode::vsynth) addCopy(menu);|;|plugin/Source/UiPatchBoxMenu.cpp|layout
 # What a session keeps of the waves of the zones left (v737), by VSynthEmuArpPluginTest's zonesession.
 zonesession-key|    o.rootKey = rootKey;|    ;|plugin/Source/PluginZoneWaves.cpp|zonesession
 zonesession-tempo|    o.origTempo = origTempo;|    ;|plugin/Source/PluginZoneWaves.cpp|zonesession
@@ -1460,3 +1460,33 @@ zonesession-old-bare|wave.own = !left->second.set;|wave.own = false;|plugin/Sour
 zonesession-own-over|wave.own = !left->second.set;|wave.own = true;|plugin/Source/PluginZones.cpp|zonesession
 zonesession-kit-slot|set.set(z / kXtZones).ctl|set.set(0).ctl|plugin/Source/PluginZones.cpp|zonesession
 zonesession-osc1|PluginWaveSet::of(k ? c.osc2 : static_cast<const XtSynth::OscControls&>(c))|PluginWaveSet::of(c)|plugin/Source/PluginZones.cpp|zonesession
+# A patch's Category through the processor (v738), by VSynthEmuArpPluginTest's mode category.
+category-unkept|    PluginPatchParts::keep(p, store, 0);|    ;|plugin/Source/PluginPatchCategory.cpp|category
+category-of-kit|PluginKits::playing(p) != 0|false|plugin/Source/PluginPatchCategory.cpp|category
+category-all-again|else p.apvts.state.removeProperty(kShown, nullptr);|;|plugin/Source/PluginPatchCategory.cpp|category
+category-shown-unkept|if (category) p.apvts.state.setProperty(kShown, *category, nullptr);|if (category) {}|plugin/Source/PluginPatchCategory.cpp|category
+category-others-there|return !b.category \|\| b.categories[(size_t)i] == *b.category;|return i >= 0;|plugin/Source/UiPatchList.cpp|category
+category-count-all|count += there;|count += 1;|plugin/Source/UiPatchList.cpp|category
+category-place-all|before += at && i < *at ? there : 0;|before += at && i < *at ? 1 : 0;|plugin/Source/UiPatchList.cpp|category
+category-line-unnamed|b.category ? b.categoryName + ", " : juce::String();|juce::String();|plugin/Source/UiPatchList.cpp|category
+category-other-placed|if (at && patchThere(b, *at))|if (at)|plugin/Source/UiPatchList.cpp|category
+category-phrases|kPhrases { 9, 10 };|kPhrases { 9, 11 };|plugin/Source/XtPatchCategory.cpp|category
+# The categories on the editor, the patch box's and the LIBRARY page's (v738).
+editor-category-unticked|item.isTicked = ticked == category;|;|plugin/Source/UiPatchCategory.cpp|layout
+editor-category-in-kit|mode_ == PluginMode::vsynth && !rhythm()|mode_ == PluginMode::vsynth|plugin/Source/UiPatchBoxMenu.cpp|layout
+editor-category-menu-all|if (rhythm() \|\| list.here(project_, i))|if (i >= 0)|plugin/Source/UiPatchBoxMenu.cpp|layout
+editor-category-unfollowed|if (category != project_.category) listCategory(project_, category);|;|plugin/Source/UiPatchBox.cpp|layout
+editor-category-unlisted|extension));\n    listCategory(project_, category);|extension));|plugin/Source/UiPatchBox.cpp|layout
+editor-category-saved-stale|    browsed_ = juce::File();|    ;|plugin/Source/UiPatchBoxMenu.cpp|layout
+editor-category-copy-part|    b.category.reset();\n    return b;|    return b;|plugin/Source/UiPatchList.cpp|layout
+editor-lib-category-unread|    readCategories(project);|    ;|plugin/Source/PluginLibrary.cpp|layout
+editor-lib-category-any|row.category == item - 1|item > 0|plugin/Source/UiLibraryColumnFilter.cpp|layout
+editor-lib-category-lights|if (onSelect) onSelect(kind_, {});|;|plugin/Source/UiLibraryColumnFilter.cpp|layout
+editor-lib-category-selected|numbers.push_back(shown_[(size_t)rows[k]]);|numbers.push_back(rows[k] + 1);|plugin/Source/UiLibraryColumn.cpp|layout
+editor-lib-category-double|onDouble(shown_[(size_t)row]);|onDouble(row + 1);|plugin/Source/UiLibraryColumn.cpp|layout
+editor-lib-category-dropped|const int number = shown_[(size_t)row];|const int number = row + 1;|plugin/Source/UiLibraryColumnEdit.cpp|layout
+editor-lib-category-menu|onMenu(shown_[(size_t)row]);|onMenu(row + 1);|plugin/Source/UiLibraryColumnEdit.cpp|layout
+editor-lib-category-two|theirs.size() == 1|!theirs.empty()|plugin/Source/UiLibraryPaneEdit.cpp|layout
+editor-lib-category-unset|if (!rewrite(patch, xtPatchCategorySets(category), why)) return false;|;|plugin/Source/XtProjectEditPut.cpp|layout
+editor-lib-category-no-undo|if (changed) commit(std::move(next));|if (changed) now = std::move(next);|plugin/Source/XtProjectEditPut.cpp|layout
+editor-lib-category-empty-edit|if (changed) commit(std::move(next));|commit(std::move(next));|plugin/Source/XtProjectEditPut.cpp|layout

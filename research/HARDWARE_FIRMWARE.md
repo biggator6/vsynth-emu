@@ -1560,6 +1560,33 @@ A first run in this session's worktree is not the record: the worktree had no `a
 the sections and plugintests that read the projects' waves, and winincludes.py, could not run there. verify.sh --full
 runs in the main checkout, which has both.
 
+### A patch's Category (2026-12-25, v738) {#patch-category}
+
+**The parameter.** Patch Category is `0x10f` in the store: 0 to 15, 0 (No Assign) by default, one of the patch's own
+file, so a save keeps it. Manual pp. 61-62 (setting it) and 74-75 (the PATCH List by category).
+
+**The window that sets it.** Its buttons' records are 40 bytes apart from `0x89839ea0`, each one's text pointer first,
+in the value's order. The handler `0x893b4950` takes buttons 12 to 27 as the values 0 to 15 and calls the setter
+`0x8937ced0` with the ID in r5, r6 and r7 -1, and the value on the stack. It opens by `0x893b46d0` and is cancelled by
+`0x893b4870`. The short names drawn elsewhere are at `0x89879b48`. The plugin reads the names from the user's rom.2 by
+the buttons' records: a line break there is "/" between two words ("Pad/Strings"), a space in the two phrases
+("Melodic Sequence", "Rhythmic Sequence").
+
+**The PATCH List's search.** `0x893cd650` takes buttons 11 to 26 as the categories 0 to 15 and lists every patch of
+that one, of 1 to 512, in number order: halfwords at `0x8996bbcc`, their count at `0x898604f4`. It reads a patch's
+category by `0x893c3210`.
+
+**In the plugin.** `XtPatchCategory.h`: the ID, the names, a file's category. `XtProjectEdit::categorize` gives one to
+patches of an open project, one edit for its Undo, none where every one has it already. `PluginPatchCategory.h`: the
+patch playing's, in the store a save writes; and the category browsed by, a property of the session's state.
+
+**Checks.** `xt_files <rom> category`: the 512 factory patches read as rom.2 reads them, each category's list the PATCH
+List's, the sixteen buttons' values and names, one given and written, 0 different. `VSynthEmuArpPluginTest <rom>
+category` (`CategoryTest.cpp`): a save's file otherwise byte for byte the same, a session, a kit, the steps.
+`EditorCategoryTest.cpp`, in VSynthEmuEditorTest: the box's menus and the LIBRARY page. Listing the 512 factory files by
+a category takes about 8 ms, done at each step while one is browsed by. Plants `category-`, `editor-category-`,
+`editor-lib-category-`.
+
 ### A session's zones keep their key, tempo and loop (2026-12-25, v737) {#zone-session}
 
 **The fault**, from v683, found by v736's check of a session. The session kept the file alone of a wave on a zone the

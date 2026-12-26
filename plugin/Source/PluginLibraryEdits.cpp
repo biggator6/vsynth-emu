@@ -51,6 +51,11 @@ bool libraryRename(LibraryProject& project, XtEditKind kind, int number, const s
     return refreshed(project, project.edit->rename(kind, number, name, why));
 }
 
+bool libraryCategorize(LibraryProject& project, const std::vector<int>& numbers, int category, std::string* why) {
+    if (!project.edit) return refusedUnopened(why);
+    return refreshed(project, project.edit->categorize(numbers, category, why));
+}
+
 bool libraryUndo(LibraryProject& project) {
     return project.edit && refreshed(project, project.edit->undo());
 }

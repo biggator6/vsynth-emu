@@ -43,18 +43,20 @@ bool keyIn(juce::Component& focus, const juce::KeyPress& key) {
 
 // `source`'s selection dragged and dropped on `target`'s row `number`: at its middle over it, at its top edge before
 // it; with Option or not.  Whether the target took the drag and drew where it would drop.
-bool dropOn(LibraryColumn& target, LibraryColumn& source, int number, XtEditPlace place, bool option) {
+bool dropOn(LibraryColumn& target, LibraryColumn& source, int number, XtEditPlace where, bool option) {
     juce::ListBox& list = target.list();
-    list.scrollToEnsureRowIsOnscreen(number - 1);
-    const auto row = list.getRowPosition(number - 1, true).translated(list.getX(), list.getY());
-    const juce::Point<int> at = place == XtEditPlace::over ? row.getCentre() : row.getTopLeft() + juce::Point { 20, 1 };
+    const int place = rowShowing(target, number);
+    if (place < 0) return false;
+    list.scrollToEnsureRowIsOnscreen(place);
+    const auto row = list.getRowPosition(place, true).translated(list.getX(), list.getY());
+    const juce::Point<int> at = where == XtEditPlace::over ? row.getCentre() : row.getTopLeft() + juce::Point { 20, 1 };
     juce::SparseSet<int> rows;
     for (int selected : source.selected()) rows.addRange({ selected - 1, selected });
     const juce::var description = source.list().getListBoxModel()->getDragSourceDescription(rows);
     const juce::DragAndDropTarget::SourceDetails details(description, &source.list(), at);
     if (description.isVoid() || !target.isInterestedInDragSource(details)) return false;
     target.itemDragMove(details);
-    const bool drawn = target.hovered() && target.hovered()->number == number && target.hovered()->place == place;
+    const bool drawn = target.hovered() && target.hovered()->number == number && target.hovered()->place == where;
     Mods::currentModifiers = option ? kOption : Mods {};
     target.itemDropped(details);
     Mods::currentModifiers = {};
@@ -239,6 +241,7 @@ void libraryEditChecks(SynthEditor& ed, VSynthEmuProcessor& p, const juce::File&
     paneChecks(ed, a, b, check);
     rowEditChecks(ed, p, a, check);
     libraryExchangeChecks(ed, a, check);   // v730
+    libraryCategoryChecks(ed, a, check);   // v738
     editedWaveChecks(ed, p, a, check);
     libraryFileChecks(ed, p, a, b, work, check);   // v613
 }

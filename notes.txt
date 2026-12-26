@@ -762,6 +762,11 @@ xt_cosm's check out of XtCosm.cpp v675 (2026-12-07, on claude/v665-cleanup; the 
   (1196 planted, 0 missed, 0 errors) and vc2-mode fast-forwarded to v674 (09a5f34), the tree verify.sh passed at
   v674. The kit's hooks patched on the way, on the user's word: KWB-169 (lesson-checks, a moved line hit twice) and
   KWB-170 (code-shape, template-law, once-only: moved code cut into parts stands), workflow-bugs.md.
+Categories v738 (2026-12-25, branch claude/sampling after v737; the user's "Start v738"; HARDWARE_FIRMWARE.md
+  {#patch-category}, UI_DESIGN.md {#patch-category}): the menu under the patch's name has Category, which gives the
+  patch one of the XT's sixteen, kept by a save, and Browse category, which leaves that one's patches alone in the menu
+  and the arrows. The LIBRARY page's PATCH column has a box that shows one category's patches, each row says its own,
+  and a row's menu gives one to the rows chosen. Not pushed.
 A session's zones v737 (2026-12-25, branch claude/sampling after v736; the user's "Fix it"; HARDWARE_FIRMWARE.md
   {#zone-session}): a project reopened in the host gave the waves of the zones not on the panel the panel's Original
   Key, Original Tempo and loop. Each zone now keeps its own. A project saved before v737 takes them from the wave

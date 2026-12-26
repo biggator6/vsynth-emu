@@ -3,6 +3,7 @@
 #include "PluginProcessor.h"
 #include "PluginProject.h"
 #include "XtFirmware.h"
+#include "XtPatchCategory.h"
 #include <algorithm>
 
 LibraryProjects& VSynthEmuProcessor::library() {
@@ -34,6 +35,13 @@ void readRows(LibraryProject& out, const XtProject& read) {
         if (const XtProjectWave* wave = xtProjectWaveAt(read, number))
             row = { number, wave->record, true, false, wave->kind == XtWaveKind::link };
     }
+}
+
+// Each patch's category, from its file's own bytes (v738)
+void readCategories(LibraryProject& out) {
+    for (LibraryRow& row : out.rows[columnOf(XtEditKind::patch)])
+        if (const XtEditFile* file = out.edit->at(XtEditKind::patch, row.number))
+            row.category = xtPatchCategoryOfFile(file->bytes->data(), file->bytes->size());
 }
 
 // Whether the file at `number` of `kind`'s column is as the folder holds it (a number past the column, none
@@ -85,6 +93,7 @@ void libraryRefresh(LibraryProject& project) {
     if (!project.edit) return;
     const XtProject read = xtProjectRead(*project.edit);
     readRows(project, read);
+    readCategories(project);
     readPlayers(project);
     project.waveBytes = xtProjectWaveBytes(read);
 }

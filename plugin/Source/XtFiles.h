@@ -92,6 +92,9 @@ struct XtPatchFile {
 // A .p00 into the store: the firmware's defaults under the file's bytes (a shorter file is an older one), then its layout
 // upgrade.  False (and why) if it isn't a patch.
 bool xtPatchRead(const uint8_t* file, size_t size, XtPatchFile& out, std::string* why = nullptr);
+// A .p00's own bytes at their places in a store, the rest 0: a value read without the firmware (v738); empty for a
+// file that isn't one
+std::vector<uint8_t> xtPatchFileBytes(const uint8_t* file, size_t size);
 // A patch file's store as xtPatchRead reads it, empty for a file that isn't one (v605: the import's check and
 // ProjectSaveAsTest's)
 std::vector<uint8_t> xtPatchStoreOf(const std::vector<uint8_t>& file);
@@ -218,6 +221,7 @@ int xtPatchCheckShort(const XtDiskImage& disk);   // XtPatchShortCheck.cpp (move
 // default a file is read over, and the store against the firmware's reads; prints its line, gives how many are wrong
 int xtPatchInitCheck(const XtDiskImage& disk, bool first);
 int xtKitInitCheck(const XtDiskImage& disk, bool first);   // the RHYTHM Init's (XtKitInitCheck.cpp, v735)
+int xtPatchCategoryCheck(const XtDiskImage& disk);   // Patch Category's (XtPatchCategoryCheck.cpp, v738)
 int xtPatchCopyCheck(const XtDiskImage& disk);   // PATCH and RHYTHM Copy's (XtPatchCopyCheck.cpp, v736)
 // The preset wave at `at`, edited in its chunks, as a project's RIFF and LITE wave, and plain and short WAVs that aren't
 // waves (XtWaveFileCheck.cpp): prints its line, and gives how many came out wrong

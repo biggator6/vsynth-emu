@@ -2,6 +2,7 @@
 #include "UiPatchBox.h"
 #include "PluginFactoryBank.h"
 #include "PluginLibrary.h"
+#include "PluginPatchCategory.h"
 #include "PluginPatchInit.h"
 #include "PluginPatchSave.h"
 #include "UiLook.h"
@@ -14,7 +15,6 @@ namespace {
 // Where each part sits, left to right, in the drawing's units (UI_DESIGN.md, "The patch box")
 constexpr int kBrowseW = 76, kPatchTagW = 56, kArrowW = 18, kArrowH = 14, kButtonH = 26, kNoteH = 11, kMarkW = 10;
 constexpr int kSaveW = 56, kInitW = 44, kTagGap = 6;
-constexpr const char* kNotLoaded = "Not loaded";
 constexpr float kMark = 3.5f;   // the menu mark's half width
 constexpr const char* kInitTitle = "INITIALIZE PATCH";   // [FW] the XT's own words over its PATCH Init's EXECUTE
 constexpr const char* kKitInitTitle = "INITIALIZE RHYTHM KIT";   // [FW] and over its RHYTHM Init's
@@ -132,10 +132,8 @@ void PatchBox::save() {
                     [box, save = kind.save](const juce::String& name, const juce::File& f, std::string* why) {
                         return box != nullptr && save(box->processor_, name, f, why);
                     },
-                    [box, property = modePatches(mode_).browsedKey](const juce::File& f) {
-                        if (box == nullptr) return;
-                        box->processor_.apvts.state.setProperty(property, f.getFullPathName(), nullptr);
-                        box->refresh();
+                    [box](const juce::File& f) {
+                        if (box != nullptr) box->followSaved(f);
                     } };
     if (kind.saveProject)
         s.saveProject = [box, save = kind.saveProject, own = browsed_](const juce::File& dest, ProjectSaved& r,
@@ -155,11 +153,16 @@ void PatchBox::followBrowsed() {
     const ProjectPatches& was = project_.project;
     const bool bankThere = !was.patches.isEmpty() && was.project.isDirectory();
     const int saves = processor_.library().saves;
-    if (file == browsed_ && saves == saves_ && (file != juce::File() || bankThere)) return;
+    const auto category = mode_ == PluginMode::vsynth ? PluginPatchCategory::shown(processor_) : std::nullopt;
+    if (file == browsed_ && saves == saves_ && (file != juce::File() || bankThere)) {
+        if (category != project_.category) listCategory(project_, category);   // v738
+        return;
+    }
     browsed_ = file;
     saves_ = saves;
     project_ = listedProject(file == juce::File() ? projectAt(factoryProject(mode_), m.extension)
                                                   : projectOf(file, m.extension));
+    listCategory(project_, category);
 }
 
 void PatchBox::refresh() {
@@ -228,40 +231,6 @@ void PatchBox::paint(juce::Graphics& g) {
 
 void PatchBox::mouseUp(const juce::MouseEvent& e) {
     if (patchName_.getBounds().contains(e.getPosition()) || menuMark_.contains(e.getPosition())) showMenu();
-}
-
-juce::PopupMenu PatchBox::projectMenu() {
-    const PatchLister& list = patchLister(rhythm());
-    const std::optional<int> at = list.at(processor_, project_);
-    juce::PopupMenu menu;
-    if (mode_ == PluginMode::vsynth) addCopy(menu);
-    menu.addSectionHeader(projectName(project_.project));
-    for (int i = 0; i < list.count(project_); ++i)
-        menu.addItem(i + 1, list.name(project_, i), list.here(project_, i), at == i);
-    if (rhythm()) addKitTools(menu);
-    return menu;
-}
-
-void PatchBox::showMenu() {
-    if (!listed_) return;
-    const PatchLister& list = patchLister(rhythm());
-    const auto options = juce::PopupMenu::Options().withTargetComponent(&patchName_).withMaximumNumColumns(1);
-    const juce::Component::SafePointer<PatchBox> box(this);
-    projectMenu().showMenuAsync(options, [box, &list, shown = project_](int chosen) {
-        if (box == nullptr || chosen <= 0) return;
-        std::string why;
-        const bool done = list.load(box->processor_, shown, chosen - 1, &why);
-        box->said(done, kNotLoaded, why);
-    });
-}
-
-void PatchBox::step(int by) {
-    const PatchLister& list = patchLister(rhythm());
-    const auto to = patchToward(list, project_, list.at(processor_, project_), by);   // v659: from none, ▶ the first
-    if (!to) return;
-    std::string why;
-    const bool done = list.load(processor_, project_, *to, &why);
-    said(done, kNotLoaded, why);
 }
 
 void PatchBox::load(const juce::File& patch) {

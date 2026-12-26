@@ -6,4 +6,9 @@ target_sources(VSynthEmu PRIVATE
     Source/PluginPatchParts.cpp     # a patch's effects, arpeggio and waves onto the processor, applyPatch's too
     Source/PluginZoneWaveMove.cpp   # a zone's values and waves onto the panel, the zone switch's too
     Source/UiPatchCopy.cpp          # their window
+    Source/XtPatchCategory.cpp      # v738: a patch's Category
+    Source/PluginPatchCategory.cpp  # the playing patch's, and the one browsed by
+    Source/UiPatchCategory.cpp      # the categories as a menu
+    Source/UiLibraryColumnFilter.cpp  # the LIBRARY page's patches by category
+    Source/UiPatchBoxMenu.cpp       # the patch box's menu, out of UiPatchBox.cpp
 )

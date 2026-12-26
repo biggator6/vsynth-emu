@@ -101,6 +101,9 @@ public:
     // name the XT's load wouldn't give back from the file (xtLoadedName) or a patch's store wouldn't hold, or a
     // character a file name can't hold
     bool rename(XtEditKind kind, int number, const std::string& name, std::string* why = nullptr);
+    // The patches at `numbers` given Category `category` by rom.2's setter and writer (v738), one edit for Undo; one of
+    // that category already keeps its bytes, and an edit that changes none isn't one
+    bool categorize(const std::vector<int>& numbers, int category, std::string* why = nullptr);
     // Import Wave (v610): a wave file from outside, `bytes` named `fileName`, put at `to`, over or before, as it is, at
     // the name xtImportedWaveFile gives it (d-24: rom.2's project load reads a plain .wav, .aif or a .vpw by the loader
     // its Import Files uses, so the XT holds what its own import makes).  Refused for an extension no loader takes, or

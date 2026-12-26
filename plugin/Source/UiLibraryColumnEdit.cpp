@@ -16,14 +16,15 @@ LibraryColumn* draggedFrom(const juce::DragAndDropTarget::SourceDetails& details
 } // namespace
 
 std::optional<LibraryColumn::DropPoint> LibraryColumn::dropAt(int y) const {
-    const int count = xtEditColumn(kind_).count;
+    const int count = static_cast<int>(shown_.size());
     const int inList = y - list_.getY();
     const int row = list_.getRowContainingPosition(0, inList);
     if (project_ == nullptr || !project_->edit || row < 0 || row >= count) return std::nullopt;
     const int within = inList - list_.getRowPosition(row, true).getY();
-    if (within < kEdge) return DropPoint { row + 1, XtEditPlace::before };
-    if (within >= kRowH - kEdge && row + 1 < count) return DropPoint { row + 2, XtEditPlace::before };
-    return DropPoint { row + 1, XtEditPlace::over };
+    const int number = shown_[(size_t)row];
+    if (within < kEdge) return DropPoint { number, XtEditPlace::before };
+    if (within >= kRowH - kEdge && row + 1 < count) return DropPoint { shown_[(size_t)row + 1], XtEditPlace::before };
+    return DropPoint { number, XtEditPlace::over };
 }
 
 bool LibraryColumn::isInterestedInDragSource(const SourceDetails& details) {
@@ -52,8 +53,9 @@ void LibraryColumn::itemDropped(const SourceDetails& details) {
 // Where a drag over the column would drop: an outline over the row it goes over, or a line at the top of the row it
 // goes before
 void LibraryColumn::paintOverChildren(juce::Graphics& g) {
-    if (!hover_) return;
-    const auto row = list_.getRowPosition(hover_->number - 1, true).translated(list_.getX(), list_.getY());
+    const std::optional<int> at = hover_ ? rowAt(hover_->number) : std::nullopt;
+    if (!at) return;
+    const auto row = list_.getRowPosition(*at, true).translated(list_.getX(), list_.getY());
     if (hover_->place == XtEditPlace::before) {
         Ui::fill(g, row.withHeight(kLineH), Look::accent);
         return;
@@ -76,14 +78,15 @@ void LibraryColumn::returnKeyPressed(int) {
 }
 
 void LibraryColumn::listBoxItemClicked(int row, const juce::MouseEvent& e) {
-    if (e.mods.isPopupMenu() && onMenu) onMenu(row + 1);
+    if (e.mods.isPopupMenu() && onMenu) onMenu(shown_[(size_t)row]);
 }
 
 void LibraryColumn::beginRename(int number) {
     const LibraryRow* r = rowOf(number);
-    if (r == nullptr || !r->filled) return;
+    const std::optional<int> at = rowAt(number);
+    if (r == nullptr || !r->filled || !at) return;
     renaming_ = number;
-    list_.scrollToEnsureRowIsOnscreen(number - 1);
-    const auto row = list_.getRowPosition(number - 1, true).translated(list_.getX(), list_.getY());
+    list_.scrollToEnsureRowIsOnscreen(*at);
+    const auto row = list_.getRowPosition(*at, true).translated(list_.getX(), list_.getY());
     renamer_.begin(row.withTrimmedLeft(kNumberX + kNumberW), juce::String(r->name));
 }

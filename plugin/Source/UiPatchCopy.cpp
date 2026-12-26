@@ -20,7 +20,7 @@ size_t partRow(int part) { return part < kZoneParts ? 0 : 1; }
 } // namespace
 
 PatchCopyView::PatchCopyView(VSynthEmuProcessor& p, ListedProject project, std::function<void()> done)
-    : processor_(p), project_(std::move(project)), kit_(PluginKits::playing(p) != 0), done_(std::move(done)) {
+    : processor_(p), project_(everyCategory(std::move(project))), kit_(PluginKits::playing(p) != 0), done_(std::move(done)) {
     Look::setTextLook(title_, Look::sans(12.0f, "Bold", 0.1f), Look::text, juce::Justification::centredLeft);
     title_.setText(kit_ ? "RHYTHM COPY" : "PATCH COPY", juce::dontSendNotification);
     for (juce::Label* l : { &from_, &to_, &said_ })

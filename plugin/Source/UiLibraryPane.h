@@ -70,6 +70,7 @@ public:
     MidiLearn::Menus::Shower showMenu;
     // The row menu's items, by their ids
     static constexpr int kRenameItem = 1, kDeleteItem = 2, kExchangeItem = 3;
+    static constexpr int kCategoryItem = 100;   // Category's (v738): No Assign's, the other fifteen after it
 
     void undo();
     bool keyPressed(const juce::KeyPress& key) override;
@@ -109,6 +110,8 @@ private:
     void make(LibraryPane& from, const LibraryDrop& drop);
     void remove(XtEditKind kind, const std::vector<int>& numbers);
     void swapFiles(XtEditKind kind, const std::vector<int>& two);   // v730: the menu's Exchange
+    void addCategories(juce::PopupMenu& menu, const std::vector<int>& held) const;   // v738
+    void categorize(const std::vector<int>& numbers, int category);
     void rename(XtEditKind kind, int number, const juce::String& name);
     void menu(LibraryColumn& column, int number);
     // What the title line says besides the project's name (none: nothing); and after an edit, that and each column

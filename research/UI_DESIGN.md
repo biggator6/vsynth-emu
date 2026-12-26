@@ -82,6 +82,20 @@ four kits the name's menu has Name…, typed over the box's name (Return keeps i
 kits again, the ones that aren't there and the factory project's grey (`UiPatchBoxKit.cpp`). Browse… goes to a new project's first kit, if it has one; and a patch loaded from anywhere is PATCH again.
 `kitBoxChecks` (`EditorKitBoxTest.cpp`) and the `editor-rhythm-` and `editor-kit-` plants.
 
+### Categories {#patch-category}
+
+From v738, in the V-Synth's Patch mode alone. The menu under the patch's name has, after "Copy...", two submenus:
+Category, the XT's sixteen with the patch's ticked, a click giving it another (kept by Save); and Browse category, All
+and the sixteen, the one browsed by ticked. Browsed by one, the menu and the arrows have its patches alone, and the line
+under the name says it and the place among them ("Internal.prj, Pad/Strings, 2 of 41"); a patch of another category
+playing, the line has the count alone. It is kept in the session, whatever project is browsed. "Copy..." still offers
+every patch. A Rhythm Kit has no category, so neither is there in Rhythm mode.
+
+On the LIBRARY page, the PATCH column's head has a box, "All categories" and the sixteen. It shows that one's patches
+alone, by their own numbers: a click, a drop, a double-click and a rename go by the number shown. A change of it clears
+what was chosen. A row says its category at its right, muted. A row's menu has Category, ticked where the rows chosen
+have the same, and gives it to all of them as one edit.
+
 ### PATCH Copy and RHYTHM Copy {#patch-copy}
 
 From v736, "Copy..." heads the menu under the patch's or the kit's name, in the V-Synth alone. It opens a callout,

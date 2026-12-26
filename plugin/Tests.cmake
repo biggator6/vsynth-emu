@@ -31,7 +31,8 @@ vse_add_test(VSynthEmuArpPluginTest Tests/ArpPluginTest.cpp Tests/MsmPluginTest.
              Tests/KitPluginTest.cpp Tests/KitKeysTest.cpp Tests/KitProjectTest.cpp   # a Rhythm Kit (v732), its keys edited (v733)
              Tests/KitToolsTest.cpp   # its tools (v735)
              Tests/PatchCopyTest.cpp   # PATCH Copy (v736)
-             Tests/ZoneSessionTest.cpp)   # what a session keeps of the zones left (v737)
+             Tests/ZoneSessionTest.cpp   # what a session keeps of the zones left (v737)
+             Tests/CategoryTest.cpp)     # a patch's Category (v738)
 # Its checks hold several processors each, about 1 MB apiece, on the main thread's stack, and optimised whole they are one
 # function: past the 8 MB it has by default (v733)
 if(APPLE)
@@ -57,6 +58,7 @@ vse_add_test(VSynthEmuEditorTest Tests/EditorTest.cpp Tests/EditorRackTest.cpp T
              Tests/EditorLibraryTest.cpp Tests/EditorLibraryEditTest.cpp   # the LIBRARY page (v611), its edits (v612)
              Tests/EditorLibraryFileTest.cpp   # its project's actions (v613)
              Tests/EditorLibraryExchangeTest.cpp   # its Exchange (v730)
+             Tests/EditorCategoryTest.cpp   # the categories, the patch box's and the page's (v738)
              Tests/EditorSamplingTest.cpp   # the SAMPLING page (v721)
              Tests/EditorSamplingTemplateTest.cpp   # its templates (v725)
              Tests/EditorViewTest.cpp   # the window's size and the View menu (v719)

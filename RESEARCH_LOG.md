@@ -5112,3 +5112,5 @@ Round-2 recordings.  First build-out after that: real-time granular port
   installed, not pushed.
 - "Fix it": a session's zones keep their waves' key, tempo and loop ({#zone-session}), a fault from v683. v737,
   committed and installed, not pushed.
+- "Start v738": a patch's Category, given, saved, browsed by, and on the LIBRARY page ({#patch-category}), step 4's second
+  item. d-68 to d-70, taken here. Committed and installed, not pushed.

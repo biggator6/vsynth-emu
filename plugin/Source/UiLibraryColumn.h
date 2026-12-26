@@ -9,6 +9,8 @@
 // drop on a column of its kind (a DragAndDropTarget: on a row over it, at a row's top or bottom edge before it or the
 // next, drawn while the drag is over it), Delete and Return (the ListBox's keys), Cmd-A (the ListBox's, selecting
 // every row), a menu on a row; each said to the pane, which makes it.  Rename's editor over the row's name.
+// The patch column's categories (v738; UiLibraryColumnFilter.cpp): each patch's at its row's right, and a box in the
+// head that shows one category's patches alone, their numbers their own; a row is then not its number less one.
 #include "PluginLibrary.h"
 #include "UiAsk.h"
 #include <juce_gui_basics/juce_gui_basics.h>
@@ -36,6 +38,10 @@ public:
     // The row a number shows, as it is drawn; none past the column or with no project
     const LibraryRow* rowOf(int number) const;
     juce::ListBox& list() { return list_; }
+    // The category's patches shown alone, or every number; its box; and the numbers in the rows, in order
+    void showCategory(std::optional<int> category);
+    juce::ComboBox& categories() { return categories_; }
+    const std::vector<int>& shown() const { return shown_; }
 
     // Where a drop at `y` (this column's) lands: the number, over its file or before it; none off the rows
     struct DropPoint {
@@ -68,6 +74,9 @@ public:
 
 private:
     int getNumRows() override;
+    std::optional<int> rowAt(int number) const;   // where a number is shown, none while its row isn't
+    void fillShown();
+    void fillCategories();
     void paintListBoxItem(int row, juce::Graphics&, int width, int height, bool selected) override;
     void selectedRowsChanged(int lastRowSelected) override;
     void listBoxItemClicked(int row, const juce::MouseEvent&) override;
@@ -84,4 +93,7 @@ private:
     Ui::Renamer renamer_;
     int renaming_ = 0;     // the number Rename's editor is over, or was last
     juce::ListBox list_;
+    std::vector<int> shown_;
+    juce::ComboBox categories_;   // the patch column's: All, then the sixteen
+    std::vector<std::string> categoryNames_;
 };

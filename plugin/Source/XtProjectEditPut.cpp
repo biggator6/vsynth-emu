@@ -3,6 +3,7 @@
 #include "XtProjectEdit.h"
 #include "XtFiles.h"
 #include "XtFwPatchFile.h"
+#include "XtPatchCategory.h"
 #include "XtProjectImport.h"
 #include <filesystem>
 #include <string_view>
@@ -156,6 +157,21 @@ bool XtProjectEdit::bring(const XtProjectEdit& other, XtEditKind kind, int from,
     XtEditFile brought { patch.newFile.substr(kXtSlotDigits), xtEditBytes(patch.bytes), {}, true, newId() };
     brought.refs = xtPatchWaveRefs(xtPatchStoreOf(patch.bytes));
     return land(std::move(next), kind, { std::move(brought), to, place, {} }, why);
+}
+
+bool XtProjectEdit::categorize(const std::vector<int>& numbers, int category, std::string* why) {
+    if (category < 0 || category >= kXtPatchCategories) return fail(why, "not a category");
+    XtEditState next = now;
+    bool changed = false;
+    for (const int number : numbers) {
+        if (!at(XtEditKind::patch, number)) return fail(why, "no patch at that number");
+        XtEditFile& patch = *columnFileAt(next.patches, number);
+        if (xtPatchCategoryOfFile(patch.bytes->data(), patch.bytes->size()) == category) continue;
+        if (!rewrite(patch, xtPatchCategorySets(category), why)) return false;
+        changed = true;
+    }
+    if (changed) commit(std::move(next));
+    return true;
 }
 
 bool XtProjectEdit::rename(XtEditKind kind, int number, const std::string& name, std::string* why) {

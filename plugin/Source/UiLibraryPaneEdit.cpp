@@ -1,6 +1,7 @@
 // A LIBRARY pane's edits: a drop, Delete, Rename, the row's menu and Undo (UiLibraryPane.h, v612)
 #include "UiLibraryPane.h"
 #include "PluginFactoryBank.h"
+#include "UiPatchCategory.h"
 #include <algorithm>
 #include <iterator>
 
@@ -107,12 +108,32 @@ void LibraryPane::menu(LibraryColumn& column, int number) {
     };
     juce::PopupMenu items;
     for (const Row& row : rows) items.addItem(row.id, row.name, row.lit);
+    if (column.kind() == XtEditKind::patch) addCategories(items, held);
     juce::Component::SafePointer<LibraryPane> self(this);
     juce::Component::SafePointer<LibraryColumn> safe(&column);
-    showMenu(items, column, [self, safe, rows](int item) {
+    showMenu(items, column, [self, safe, rows, held](int item) {
+        if (self != nullptr && item >= kCategoryItem) return self->categorize(held, item - kCategoryItem);
         const auto row = std::ranges::find(rows, item, &Row::id);
         if (self != nullptr && safe != nullptr && row != rows.end()) row->act(*self, *safe);
     });
+}
+
+// Category, its sixteen: the one every patch chosen has ticked
+void LibraryPane::addCategories(juce::PopupMenu& menu, const std::vector<int>& held) const {
+    std::set<int> theirs;
+    for (const int number : held)
+        theirs.insert(libraryRows(*project_, XtEditKind::patch)[(size_t)number - 1].category);
+    const auto ticked = theirs.size() == 1 ? std::optional<int>(*theirs.begin()) : std::nullopt;
+    const auto each = categoryMenu(ticked, [](juce::PopupMenu::Item& item, int category) {
+        item.itemID = kCategoryItem + category;
+    });
+    menu.addSubMenu("Category", each, !held.empty());
+}
+
+void LibraryPane::categorize(const std::vector<int>& numbers, int category) {
+    if (project_ == nullptr) return;
+    std::string why;
+    edited(libraryCategorize(*project_, numbers, category, &why) ? std::string() : why);
 }
 
 void LibraryPane::swapFiles(XtEditKind kind, const std::vector<int>& two) {
