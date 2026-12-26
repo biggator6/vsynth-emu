@@ -53,10 +53,7 @@ class FwEdit {
 public:
     explicit FwEdit(const std::string& rom) : m(rom) {
         if (!m.ok) return;
-        const uint32_t part = m.cpu.rd32(kParts);
-        m.cpu.wr8(part, 1);
-        for (const uint32_t at : { 4u, 8u, 0x10u }) m.cpu.wr32(part + at, xtfw::kSamp);
-        for (const uint32_t a : kQuiet) m.cpu.hook(a, [](Sh4& c) { c.ret(0); });
+        xtArpPart0(m);
         m.cpu.hook(kFocus, [](Sh4& c) { c.ret(kInputArea); });
         m.cpu.hook(kText, [this](Sh4& c) {
             char t[16] = {};
@@ -126,20 +123,15 @@ struct EditCase {
         if (fwValue == portValue) return;
         differs(std::string(what) + ": firmware " + std::to_string(fwValue) + ", port " + std::to_string(portValue));
     }
+    void alike(const XtArpPattern& got, const XtArpPattern& want, const std::string& of) {
+        xtArpEachAlike(got, want, [&](const char* what, int a, int b) { same((of + what).c_str(), a, b); });
+    }
     void compare() {
-        const XtArpPattern got = fw.pattern();
-        for (int l = 0; l < XtArpPattern::kLines; ++l) {
-            same("line", got.line[l], port.line[l]);
-            for (int s = 0; s < XtArpPattern::kSteps; ++s) same("cell", got.cell[s][l], port.cell[s][l]);
-        }
+        alike(fw.pattern(), port, "");
     }
     // What the redraw shows, and the pattern as the arpeggio lays it out (0x8930ca30) against xtArpLaidOut
     void compareShown() {
-        const XtArpPattern laid = fw.laidOut(), portLaid = xtArpLaidOut(port);
-        for (int l = 0; l < XtArpPattern::kLines; ++l) {
-            same("laid-out line", laid.line[l], portLaid.line[l]);
-            for (int s = 0; s < XtArpPattern::kSteps; ++s) same("laid-out cell", laid.cell[s][l], portLaid.cell[s][l]);
-        }
+        alike(fw.laidOut(), xtArpLaidOut(port), "laid-out ");
         fw.redraw();
         ++t.values;
         const std::string want = xtArpValueText(port, at);
@@ -205,18 +197,25 @@ struct EditCase {
         ++t.steps;
     }
 };
+} // namespace
 
-std::vector<uint8_t> defaultStore() {
+std::vector<uint8_t> xtArpDefaultStore() {
     std::vector<uint8_t> store;
     const uint8_t none = 0;
     return xtFwPatchStore(&none, 0, store) ? store : std::vector<uint8_t> {};
 }
-} // namespace
+
+void xtArpPart0(xtfw::Machine& m) {
+    const uint32_t part = m.cpu.rd32(kParts);
+    m.cpu.wr8(part, 1);
+    for (const uint32_t at : { 4u, 8u, 0x10u }) m.cpu.wr32(part + at, xtfw::kSamp);
+    for (const uint32_t a : kQuiet) m.cpu.hook(a, [](Sh4& c) { c.ret(0); });
+}
 
 XtArpTally xtArpPatternEditCheck(const std::string& rom, long cases, unsigned seed, bool first) {
     XtArpTally t;
     FwEdit fw(rom);
-    const std::vector<uint8_t> store = defaultStore();
+    const std::vector<uint8_t> store = xtArpDefaultStore();
     if (!fw.ok() || store.empty()) {
         t.failed = true;
         return t;

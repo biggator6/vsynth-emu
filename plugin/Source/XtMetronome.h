@@ -7,6 +7,13 @@
 #include "XtSampler.h"
 #include <cstdint>
 #include <memory>
+#include <utility>
+
+// Its state, for the arpeggio's check: heard, going, which click and where in it
+struct XtMetronomeNow {
+    bool mixed, on, accented;
+    int place, frames;
+};
 
 class XtMetronome {
 public:
@@ -25,12 +32,24 @@ public:
     // [FW 0x8930eb00] [FW 0x894daef0] `ticks` of the tempo clock passed, 480 a quarter, a millisecond's at a time; true
     // when the measures counted in have gone by: the recorder is to start here
     bool tick(int32_t ticks);
+    // The arpeggio's while Real Rec runs (v741): heard from here, quiet until its first beat [FW 0x894da750];
+    // each beat as its step begins [FW 0x894da9f0]; and quiet again.  hold() with nothing going
+    void hold(std::shared_ptr<const XtMetronomeSound> sound) { sound_ = std::move(sound); }
+    void open();
+    void beat(bool accented);
+    void close() { mixed_ = false; }
+    XtMetronomeNow now() const { return { mixed_, on_, accented_, place_, frames_ }; }
+
     // [FW 0x894dab5a] The next block's click at Metronome Level (0x50b), mono, in the bus's units; false when silent
     bool block(int32_t* out, int level);
+    // The same added to the outs, L then R a frame, at the level the preview's words reach MAIN at
+    // (XtSynthOut.cpp)
+    void addTo(float* lr, int level);
 
 private:
     void start();                          // [FW 0x894da820] [FW 0x894da850]
     bool click();                          // [FW 0x894daef0]
+    void sound(bool accented);             // which click plays, from its start
     Setup setup_;
     std::shared_ptr<const XtMetronomeSound> sound_;
     int measures_ = 0;                     // [FW 0x894a6a66] the recorder's +0x1a8

@@ -61,11 +61,14 @@ XtTake::Click PluginSampling::click() {
     made.setup.type = static_cast<XtMetronome::Type>(get(kMetronome));
     made.setup.beats = static_cast<uint8_t>(get(kBeats));
     made.setup.unit = static_cast<uint8_t>(get(kUnit));
-    const bool unread = get(kMetronome) != 0 && !sound_;
-    const std::vector<std::string> images = unread ? xtSynthRomPaths() : std::vector<std::string>();
-    if (!images.empty()) sound_ = XtMetronomeSound::load(images.front());
-    made.sound = sound_;
+    made.sound = get(kMetronome) != 0 ? metronomeSound() : sound_;
     return made;
+}
+
+std::shared_ptr<const XtMetronomeSound> PluginSampling::metronomeSound() {
+    const std::vector<std::string> images = sound_ ? std::vector<std::string>() : xtSynthRomPaths();
+    if (!images.empty()) sound_ = XtMetronomeSound::load(images.front());
+    return sound_;
 }
 
 bool PluginSampling::readLevels() {

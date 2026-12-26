@@ -20,7 +20,9 @@ vse_add_test(VSynthEmuStepTest Tests/StepTest.cpp Tests/TestMain.cpp Tests/TestN
 # The firmware's disk image reader on damaged images: refused, or each cluster once
 vse_add_test(VSynthEmuDiskImageTest Tests/DiskImageTest.cpp Tests/TestMain.cpp)
 # XtSynth's arpeggiator heard: a note a quarter at two tempos, the Switch off, the Hold pedal (v189)
-vse_add_test(VSynthEmuArpTest Tests/ArpTest.cpp Tests/TestMain.cpp)
+# its recorders (v741)
+vse_add_test(VSynthEmuArpTest Tests/ArpTest.cpp Tests/ArpRecordTest.cpp Tests/TestAllocations.cpp
+             Tests/TestMain.cpp)
 # The arpeggio's plugin side: its parameters, a patch's arpeggio, a session's, and a chord through the processor (v190);
 # then the Multi Step Modulator's: its parameters, the image's patches with it on, a note, a patch's load stopping it (v193);
 # the VC-2's parameters against rom.4 (v451), and a .p02 onto them and the session (v452); XtSynth's panel (v682) and
@@ -64,6 +66,7 @@ vse_add_test(VSynthEmuEditorTest Tests/EditorTest.cpp Tests/EditorRackTest.cpp T
              Tests/EditorCompareTest.cpp   # the patch box's Compare (v739)
              Tests/EditorRandomTest.cpp   # Randomize's window (v740)
              Tests/EditorSamplingTest.cpp   # the SAMPLING page (v721)
+             Tests/EditorArpRecordTest.cpp   # the arpeggio's recorder (v741)
              Tests/EditorSamplingTemplateTest.cpp   # its templates (v725)
              Tests/EditorViewTest.cpp   # the window's size and the View menu (v719)
              Tests/EditorSkinTest.cpp   # the skins (v720)

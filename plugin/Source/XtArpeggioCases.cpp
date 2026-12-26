@@ -209,6 +209,8 @@ int main(int argc, char** argv) {
     std::printf("\n");
     const bool ticks = reportTally("ticks", "ms", xtTempoTicksCheck(rom, kTickCases, seed, presets.first));
     const bool edits = reportTally("edits", "edits", xtArpPatternEditCheck(rom, cases / 5, seed, presets.first));
-    return presets.different + random.different == 0 && ticks && edits ? 0 : 1;
+    const XtArpTally recorded = xtArpRecorderCheck(rom, cases / 5, seed, presets.first);
+    const bool records = reportTally("records", "operations", recorded);
+    return presets.different + random.different == 0 && ticks && edits && records ? 0 : 1;
 }
 #endif

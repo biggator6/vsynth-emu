@@ -5,6 +5,7 @@
 // cursor's line) and ALL CLEAR, the choices of its Clear window; and INIT, the pattern an initialized patch has (the
 // user's d-6).  What each writes is XtArpPatternEdit's; each goes into the session as a patch's pattern does.
 #include "UiArpPattern.h"
+#include "UiArpRecord.h"
 #include <array>
 #include <memory>
 
@@ -12,8 +13,10 @@ class ArpPatternEditor : public juce::Component {
 public:
     ArpPatternEditor(VSynthEmuProcessor& p, ArpPatternView::Source source);
     void resized() override;
+    bool keyPressed(const juce::KeyPress& k) override { return record_.cursorKey(k); }   // v741
 
     ArpPatternView& view() { return view_; }
+    ArpRecordBar& record() { return record_; }   // v741
     juce::TextButton& valueButton(int b) { return *buttons_[(size_t)b]; }
     juce::TextButton& lineClear() { return lineClear_; }
     juce::TextButton& allClear() { return allClear_; }
@@ -22,6 +25,7 @@ public:
 
 private:
     ArpPatternView view_;
+    ArpRecordBar record_;
     juce::Label value_;
     std::array<std::unique_ptr<juce::TextButton>, kXtArpButtons> buttons_;
     juce::TextButton lineClear_ { "LINE CLEAR" }, allClear_ { "ALL CLEAR" }, init_ { "INIT" };

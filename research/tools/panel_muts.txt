@@ -39,7 +39,7 @@ arp-pattern-unsaved|    apvts.state.setProperty("arpPattern", juce::Base64::toBa
 arp-pattern-unrestored|    restoreArpPattern();   // v190: a session before it has none|    ;|plugin/Source/PluginState.cpp|arpplugin
 arp-old-session-kept|    XtArpPattern p = xtArpDefaultPattern();|    XtArpPattern p = arpWords_.load();|plugin/Source/PluginArp.cpp|arpplugin
 arp-default-empty|    return xtArpInitPattern();|    return XtArpPattern {};|plugin/Source/PluginArp.cpp|arpplugin
-arp-words-half|for (size_t i = 0; i < kWords; ++i)|for (size_t i = 0; i < kWords / 2; ++i)|plugin/Source/PluginArp.cpp|arpplugin
+arp-words-half|i < kWords; ++i) words_[i]|i < kWords / 2; ++i) words_[i]|plugin/Source/XtArpPatternWords.h|arpplugin
 arp-patch-tone-only|xtWithPatchArp(store, xtPatchControls(store, zone, xtControls()))|xtPatchControls(store, zone, xtControls())|plugin/Source/PluginPatchApply.cpp|patch
 # v707: the switch's arpeggio said missing as the v190 line did; its anchor, a comment v206 reflowed, was NOTEXT from it
 arp-said-missing|    (void)store;\n    (void)zone;\n    return {};|    (void)zone;\n    return xtPatchValue(store, 0x42e) ? std::vector<std::string> { "arpeggio" } : std::vector<std::string> {};|plugin/Source/XtPatch.cpp|arpplugin
@@ -1168,11 +1168,11 @@ editor-sampling-level-always|    { "Trigger Level", PluginSampling::kLevel, leve
 editor-sampling-no-input-unsaid|source == PluginSampling::kInput && !processor_.hasInput()|false|plugin/Source/UiSamplingPage.cpp|layout
 editor-sampling-level-text|juce::String(s.shownLevel(v)) + " dB"|juce::String(v)|plugin/Source/UiSamplingCards.cpp|layout
 editor-sampling-source-unsaid|line += kReadyLines[static_cast<size_t>(source)];|line += kReadyLines[0];|plugin/Source/UiSamplingPage.cpp|layout
-sampling-clicks-rendered|    if (rendering_) return;\n||plugin/Source/XtSampling.cpp|sampling
+sampling-clicks-rendered|rendering_ ? unheard.data() : lr;|lr;|plugin/Source/XtSampling.cpp|sampling
 sampling-render-untold|transport(transport.moving, isNonRealtime());|transport(transport.moving, false);|plugin/Source/PluginProcess.cpp|sampling
-sampling-clicks-one-side|for (int side = 0; side < 2; ++side) *lr++ +=|for (int side = 0; side < 2; ++side) *lr++ += side ? 0.0f :|plugin/Source/XtSampling.cpp|sampling
-sampling-clicks-level|constexpr float kWordToOut = 0x1p-30f;|constexpr float kWordToOut = 0x1p-31f;|plugin/Source/XtSampling.cpp|sampling
-sampling-clicks-on|if (!listening() \|\| !held_->metronome|if (!held_ \|\| !held_->metronome|plugin/Source/XtSampling.cpp|sampling
+sampling-clicks-one-side|for (int side = 0; side < 2; ++side) *lr++ +=|for (int side = 0; side < 2; ++side) *lr++ += side ? 0.0f :|plugin/Source/XtMetronome.cpp|sampling
+sampling-clicks-level|constexpr float kWordToOut = 0x1p-30f;|constexpr float kWordToOut = 0x1p-31f;|plugin/Source/XtMetronome.cpp|sampling
+sampling-clicks-on|    if (!listening()) return;\n    std::array|    if (!held_) return;\n    std::array|plugin/Source/XtSampling.cpp|sampling
 sampling-count-starts-nothing|if (held_ && held_->metronome.tick(ticks)) held_->recorder.start();|if (held_) held_->metronome.tick(ticks);|plugin/Source/XtSampling.cpp|sampling
 sampling-metronome-unfollowed|    held_->metronome.follow(was, held_->recorder.state());|    (void)was;|plugin/Source/XtSampling.cpp|sampling
 sampling-clicks-recorded|        if (const int32_t* words = s->sampled()) sampler.block(words);   // v721: and of MAIN, for the sampler\n        sampler.click(lr);|        sampler.click(frame);\n        if (const int32_t* words = s->sampled()) sampler.block(words);|plugin/Source/XtSynthOut.cpp|sampling
@@ -1181,7 +1181,7 @@ sampling-clicks-copy-silent|    sampler.click(lr);   // v723\n|    ;\n|plugin/So
 sampling-clicks-untimed|    if (d != 0) sampler.tick(d);|    if (d != 0) sampler.tick(d + 1);|plugin/Source/XtSynthArp.cpp|sampling
 sampling-off-counts|get(kMetronome) == 0 ? 0 : get(kCountIn)|get(kCountIn)|plugin/Source/PluginSampling.cpp|sampling
 sampling-beats-lost|    made.setup.beats = static_cast<uint8_t>(get(kBeats));|    ;|plugin/Source/PluginSampling.cpp|sampling
-sampling-sound-lost|    made.sound = sound_;|    ;|plugin/Source/PluginSampling.cpp|sampling
+sampling-sound-lost|made.sound = get(kMetronome) != 0 ? metronomeSound() : sound_;|;|plugin/Source/PluginSampling.cpp|sampling
 sampling-click-level-late|        sampler_.setClickLevel(to);\n|        ;\n|plugin/Source/PluginSamplingSettings.cpp|sampling
 editor-sampling-count-unsaid|    if (state == XtSampler::State::countIn) return Phase::counting;|    if (state == XtSampler::State::countIn) return Phase::ready;|plugin/Source/PluginSampling.cpp|layout
 editor-sampling-count-always|{ "OFF", "1 MEASURE", "2 MEASURES" }, counts }|{ "OFF", "1 MEASURE", "2 MEASURES" }, clicks }|plugin/Source/UiSamplingCards.cpp|layout
@@ -1551,3 +1551,33 @@ randomview-back-lit|back_.setEnabled(random_.backs() > 0);|;|plugin/Source/UiPat
 randomview-nothing-lit|randomize_.setEnabled(any && random_.ask.amount > 0 && |randomize_.setEnabled(|plugin/Source/UiPatchRandom.cpp|layout
 randomview-untold|if (done && done_) done_();|;|plugin/Source/UiPatchRandom.cpp|layout
 randomview-no-item|menu.addItem("Randomize...", processor_.hasRom()|menu.addItem("Randomize...", false|plugin/Source/UiPatchBoxKit.cpp|layout
+arprec-key-again|if (xtArpBit(keys_.data(), note)) return;|;|plugin/Source/XtArpRecording.cpp|arp
+arprec-bank-kept|if (number == kBankMsb \|\| |if (false && number == kBankMsb \|\| |plugin/Source/XtArpRecording.cpp|arp
+arprec-put-lost|if (put != tookPut_) recorder_.put(put_.load());|;|plugin/Source/XtArpRecording.cpp|arp
+arprec-put-untold|if (taken_.load(std::memory_order_acquire) != puts_.load(std::memory_order_acquire)) return false;|;|plugin/Source/XtArpRecording.cpp|arp
+arprec-back-lost|for (; by < 0; ++by) recorder_.back();|;|plugin/Source/XtArpRecording.cpp|arp
+arprec-silent|if (sound_) recorder_.metronome().hold(sound_);|;|plugin/Source/XtArpRecording.cpp|arp
+arprec-panic-goes-on|    if (!on()) return;\n    recorder_.stop();|    if (!on()) return;|plugin/Source/XtArpRecording.cpp|arp
+arprec-settings-old|if (!(s == given_)) recorder_.setSettings(s);|;|plugin/Source/XtArpRecording.cpp|arp
+arprec-unheard|    arpRecording.click(lr);\n|\n|plugin/Source/XtSynthOut.cpp|arp
+arprec-key-unrecorded|if (recorded) arpRecording.noteOn(note, vel);|;|plugin/Source/XtSynthArp.cpp|arp
+arprec-off-unrecorded|if (arpRecording.on()) arpRecording.noteOff(note);|;|plugin/Source/XtSynthArp.cpp|arp
+arprec-cc-unrecorded|if (arpRecording.on()) arpRecording.controller(number, value);|;|plugin/Source/XtSynthArp.cpp|arp
+arprec-arp-plays|if (recorded \|\| !arp.on) {|if (!arp.on) {|plugin/Source/XtSynthArp.cpp|arp
+arprec-not-played|XtArpeggio& played = arpRecording.on() ? arpRecording.player() : arp;|XtArpeggio& played = arp;|plugin/Source/XtSynthArp.cpp|arp
+arprec-stuck-key|tgKeysAtSwitch, note) \|\| !arp.on \|\| arpRecording.on()) {|tgKeysAtSwitch, note) \|\| !arp.on) {|plugin/Source/XtSynthArp.cpp|arp
+arprec-no-panic|    arpRecording.panic();\n|\n|plugin/Source/XtSynthArp.cpp|arp
+arprec-left-mono|for (int side = 0; side < 2; ++side) *lr++ +=|for (int side = 0; side < 2; ++side) *lr++ =|plugin/Source/XtMetronome.cpp|arp
+recbar-twice|if (isTimerRunning()) return;\n    handed_|handed_|plugin/Source/UiArpRecord.cpp|layout
+recbar-page-left|if (!ShowingTimer::drawn(*this) && rec.mode() != Mode::off) end();|;|plugin/Source/UiArpRecord.cpp|layout
+recbar-edit-lost|        rec.put(now);\n|\n|plugin/Source/UiArpRecord.cpp|layout
+recbar-not-kept|view_.edit([&recorded](XtArpPattern& p) { p = recorded; });|;|plugin/Source/UiArpRecord.cpp|layout
+recbar-cursor|view_.setCursor({ view_.cursor().line, step });|;|plugin/Source/UiArpRecord.cpp|layout
+recbar-runs-on|if (ended) stopTimer();|;|plugin/Source/UiArpRecord.cpp|layout
+recbar-left-right|move(right ? 1 : -1);|move(right ? -1 : 1);|plugin/Source/UiArpRecord.cpp|layout
+recbar-other-keys|if (!right && !k.isKeyCode(juce::KeyPress::leftKey)) return false;|;|plugin/Source/UiArpRecord.cpp|layout
+recbar-key-idle|if (p_.arpRecording().mode() != Mode::step) return false;|;|plugin/Source/UiArpRecord.cpp|layout
+recbar-waits-untold|if (rec.waiting()) return "Waiting for the host's audio";|;|plugin/Source/UiArpRecord.cpp|layout
+recbar-lights|step_.setToggleState(m == Mode::step, juce::dontSendNotification);|;|plugin/Source/UiArpRecord.cpp|layout
+recbar-stop-lit|stop_.setEnabled(!idle);|;|plugin/Source/UiArpRecord.cpp|layout
+arprec-line-stale|if (p.line[indexOf(l)] != stateOf(l.number, l.ctrl)) l = {};|;|plugin/Source/XtArpRecorder.cpp|layout

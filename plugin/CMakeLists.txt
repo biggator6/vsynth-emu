@@ -142,6 +142,7 @@ target_sources(VSynthEmu PRIVATE
     Source/UiModPage.cpp
     Source/UiArpPattern.cpp
     Source/UiArpPatternEdit.cpp
+    Source/UiArpRecord.cpp
     Source/UiPlayPage.cpp
     Source/UiZoneStrip.cpp
     Source/UiZonesPage.cpp
@@ -201,6 +202,9 @@ target_sources(VSynthEmu PRIVATE
     Source/XtArpeggioMotifs.cpp
     Source/XtArpeggioPatch.cpp
     Source/XtArpPatternEdit.cpp
+    Source/XtArpRecorder.cpp       # v741: Real Rec and Step Rec
+    Source/XtArpRecorderKeys.cpp
+    Source/XtArpRecording.cpp
     Source/XtSynthRom.cpp
     Source/XtMultiBandPlayer.cpp
     Source/Sh4Interp.cpp

@@ -217,6 +217,7 @@ int editorTest(const juce::File& rom, const juce::File& work, const juce::String
     viewChecks(l, ed, p, check);   // v719
     padChecks(l, ed, p, check);
     patternChecks(l, ed, p, check);
+    recorderChecks(l, ed, p, check);   // v741
     learnChecks(l, ed, p, check);
     ringChecks(l, ed, p, check);
     colourChecks(ed, p, work, check);   // v658

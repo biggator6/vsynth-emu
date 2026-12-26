@@ -257,7 +257,8 @@ VHI=(Vc2HiresoWarp.cpp Vc2HiresoTables.cpp Vc2HiresoRate.cpp Vc2HiresoAnalysis.c
 # The arpeggiator against the firmware's own object (v188), on the disk image's patches; the tempo ticks it steps on
 # (v189); the Pattern Edit's edits against its screen, setter and clears (v468)
 ARP=(XtArpeggio.cpp XtArpeggioStep.cpp XtArpeggioMotifs.cpp XtArpeggioCheck.cpp XtArpeggioCases.cpp XtTempoTicks.cpp
-     XtTempoTicksCheck.cpp XtArpeggioPatch.cpp XtArpPatternEdit.cpp XtArpPatternEditCheck.cpp)
+     XtTempoTicksCheck.cpp XtArpeggioPatch.cpp XtArpPatternEdit.cpp XtArpPatternEditCheck.cpp
+     XtArpRecorder.cpp XtArpRecorderKeys.cpp XtArpRecorderCheck.cpp XtMetronome.cpp)   # v741
 [ -f XtArpeggio.cpp ] && cc -DXT_ARP_MAIN "${ARP[@]}" "${VF[@]}" "${FW[@]}" XtMultiBandPlayer.cpp \
    XtSoloVoice.cpp XtSoloEncoder.cpp "${SH4[@]}" -o "$O/xt_arp" &
 # the Multi Step Modulator (v192 on), with the patches' reads for the presets

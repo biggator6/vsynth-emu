@@ -6,6 +6,7 @@
 //   XtArpeggio.cpp: keys, settings, the timer, the step and what it sends.  XtArpeggioMotifs.cpp: which key a step plays.
 // Real-time: no allocation, no locks.  Checked against the firmware's own object by XT_ARP_MAIN (XtArpeggioCheck.cpp).
 #include <cstdint>
+#include <span>
 
 // The settings the patch gives it, as 0x8930c190 reads them (IDs 0x42e…0x437), copied to the object's +0xac…+0xb4
 struct XtArpSettings {
@@ -40,6 +41,12 @@ struct XtArpEvent {
     uint8_t status = 0;
     uint8_t d1 = 0;
     uint8_t d2 = 0;
+};
+
+// A step as it began (v741), for what records on the steps: its number, and whether the first since the start
+struct XtArpStep {
+    uint8_t step = 0;
+    bool first = false;
 };
 
 // A key's place in the keys held, in the order played (+0x108 + key·12: +0 key, +1 velocity, +4 prev, +8 next)
@@ -80,6 +87,9 @@ public:
     int eventCount() const { return nEvents; }
     const XtArpEvent* events() const { return eventBuf; }
     void clearEvents() { nEvents = 0; }
+    // The steps begun since the last clearSteps, the first kMaxSteps of them
+    std::span<const XtArpStep> stepsBegun() const { return { begun, (size_t)nBegun }; }
+    void clearSteps() { nBegun = 0; }
 
     // The object's fields (offsets in the firmware's), public for its check
     int32_t pos = 0;                          // +0x1c: ticks since the start
@@ -139,6 +149,9 @@ public:
 private:
     XtArpEvent eventBuf[kMaxEvents];
     int nEvents = 0;
+    static constexpr int kMaxSteps = 32;
+    XtArpStep begun[kMaxSteps];
+    int nBegun = 0;
     void send(int status, int d1, int d2);
     void makeShuffle(int r, int s);           // 0x89304430
     void pedalCheck();                        // 0x89303380

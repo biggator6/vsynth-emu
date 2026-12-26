@@ -163,6 +163,13 @@ This is the largest step: item 2 changes what every voice reads.
 
 ## Step 5. Arpeggio recording {#feat-arp}
 
+DONE, v741 (HARDWARE_FIRMWARE.md {#arp-record}). Taken while it was built, for the user to overturn:
+- **d-86, Step Rec's count of held keys starts at 0.** rom.2 leaves it standing if a recording ends with a key held,
+  and then the next one's cursor doesn't move on.
+- **d-87, not recorded**: Bank Select, as on the XT, and the MIDI mode messages (120 to 127) too, which hosts send as
+  they stop.
+- **d-88, the pattern can be edited while it records**, and a patch loaded meanwhile is recorded into.
+
 ### What the XT does (pp. 66, 67)
 - Real Rec: with Grid and End Point set, a metronome sounds and playing is recorded over the pattern's length, pass after
   pass, each adding notes and controllers.

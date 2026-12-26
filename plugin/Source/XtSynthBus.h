@@ -1,6 +1,7 @@
 #pragma once
 // XtSynth's output bus and what the effects' driver reads of it: moved from XtSynth.h as they stood (v682), a base of
 // XtSynth, which mixes the bus (XtSynthBlock.cpp) and hands it on (busOut, XtSynthOut.cpp).  No JUCE.
+#include "XtArpRecording.h"
 #include "XtBus.h"
 #include "XtPreview.h"
 #include "XtPreviewAsk.h"
@@ -23,9 +24,11 @@ public:
     // block's end (XtSynthPreview.cpp)
     XtPreviewAsk& preview() { return previewAsk; }
     XtSampling& sampling() { return sampler; }   // v721: the sampler, its take given and read (XtSampling.h)
+    XtArpRecording& recording() { return arpRecording; }   // v741: the arpeggio's Real Rec and Step Rec
 
 protected:
     XtSampling sampler;
+    XtArpRecording arpRecording;
     XtPreviewAsk previewAsk;
     XtPreview previewPlayer;   // rom.2's one sample preview player (XtPreview.h)
     int previewOsc = -1;       // the OSC whose wave it was started on

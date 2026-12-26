@@ -1560,6 +1560,33 @@ A first run in this session's worktree is not the record: the worktree had no `a
 the sections and plugintests that read the projects' waves, and winincludes.py, could not run there. verify.sh --full
 runs in the main checkout, which has both.
 
+### The arpeggio's recorders (2026-12-26, v741) {#arp-record}
+
+**The objects.** Three of one family, each with an arpeggio of its own: the player (`0x8987cef8`), Real Rec
+(`0x8987dc40`, methods `0x897f0680`) and Step Rec (`0x8987e9f8`, methods `0x897f077c`), the last two on the same base
+(constructor `0x89304bb0`). A mode switch (`0x8930d970`) sends keys and controllers to one of them; the part hears
+them too, whatever the Switch. The Pattern Edit screen closing (`0x893f8610`) puts the player back, so a recording
+ends with its page. The screen's buttons act only from the stopped state.
+
+**The lines.** Both start by reading the pattern: a line with anything in it belongs to its State and Note/CC, the rest
+are free. A new pitch or controller takes the first free line; with none left it isn't recorded.
+
+**Real Rec** runs its own arpeggio on the pattern as RHYTHM, set going by key 10. The click sounds every 4 steps,
+accented every 16, whatever the Grid. A key goes to the step playing, or, more than 20 ms into it, to the next; a
+release likewise. A held key is tied through each step passed, once round at most, and its release clears the ties an
+earlier pass left after it. A step's writes are laid out once it has played, so they are first heard on the next pass.
+
+**Step Rec** writes at its cursor. A key let go is tied from its step to the cursor, then the last key up moves the
+cursor on. The cursor goes back only with no key held, and wraps at the End Point. A new recording starts at step 1.
+
+**In the plugin.** `XtArpRecorder` is the port. `XtArpRecording` is it between the page and the audio thread, with no
+lock: the page asks, moves the cursor and puts a pattern edited meanwhile; the audio thread shows back what it wrote.
+
+**Checks.** `xt_arp`'s `records:` line: seeded keys, controllers, cursor moves, settings and restarts through rom.2's
+own objects, every line, cell and note compared each time. `VSynthEmuArpTest` (`ArpRecordTest.cpp`): the click at 90
+and 140 BPM, known playing on known steps, three passes, Step Rec's ties, chord and rest. `EditorArpRecordTest.cpp`:
+the bar. Plants `rec-`, `arprec-`, `recbar-`.
+
 ### Randomize (2026-12-26, v740) {#randomize}
 
 **The XT has none.** It is the plugin's own, by RANDOM_MORPH_PLAN.md {#rm-random}. What rom.2 can say of it is that

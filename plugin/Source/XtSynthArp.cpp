@@ -3,6 +3,8 @@
 // mode), and what it sends reaches the part as played notes do (tgNoteOn, tgNoteOff, tgController).  The host's notes are
 // the XT's own keys here, as with Remote Keyboard Switch on (ID 0x9b; the user's MIDI IN reaches the arpeggio only so).
 // HARDWARE_FIRMWARE.md, "The arpeggiator in XtSynth".
+// While a recording is on (v741; XtArpRecording.h) the keys and controllers go to it and to the part, whatever
+// the Switch, and Real Rec's own arpeggio plays in place of this one [FW 0x8930d970].
 #include "XtSynth.h"
 #include <algorithm>
 #include <cmath>
@@ -28,22 +30,29 @@ void clearKeys(uint16_t (&map)[8]) {
 void XtSynth::noteOn(int note, float velocity) {
     arpSync();
     const int vel = velocityOf(velocity);
-    if (!arp.on || vel == 0) {
-        (arp.on ? noteOff(note, velocity) : tgNoteOn(note, velocity));
+    const bool recorded = arpRecording.on();
+    if (vel == 0 && (arp.on || recorded)) {
+        noteOff(note, velocity);
+        return;
+    }
+    if (recorded) arpRecording.noteOn(note, vel);
+    if (recorded || !arp.on) {
+        tgNoteOn(note, velocity);
         return;
     }
     const bool known = xtArpBit(arpKeys, note);
     xtArpSetBit(arpKeys, note);
     if (known) arp.noteOn(note, vel);
     arp.noteOn(note, vel);
-    arpApply();
+    arpApply(arp);
 }
 
 // A key down at the part when the Switch went on has its note-off there (the choice here, not read in the firmware); a key
 // of the arpeggio's goes to it if its tracker had it (0x8930ad40 gives 1), at velocity 64
 void XtSynth::noteOff(int note, float velocity) {
     arpSync();
-    if (xtArpBit(tgKeysAtSwitch, note) || !arp.on) {
+    if (arpRecording.on()) arpRecording.noteOff(note);
+    if (xtArpBit(tgKeysAtSwitch, note) || !arp.on || arpRecording.on()) {
         xtArpClearBit(tgKeysAtSwitch, note);
         tgNoteOff(note, velocity);
         return;
@@ -51,23 +60,25 @@ void XtSynth::noteOff(int note, float velocity) {
     if (!xtArpBit(arpKeys, note)) return;
     xtArpClearBit(arpKeys, note);
     arp.noteOff(note);
-    arpApply();
+    arpApply(arp);
 }
 
 // The Hold pedal holds the arpeggio's keys while it's on (0x8930a360 into 0x89303a80; the manual's "hold pedal", the router's
 // condition on it, this[0x179], not read); every other controller is the part's, as played
 void XtSynth::controller(int number, int value) {
     arpSync();
-    if (!arp.on || number != kHoldPedal) {
+    if (arpRecording.on()) arpRecording.controller(number, value);
+    if (!arp.on || number != kHoldPedal || arpRecording.on()) {
         tgController(number, value);
         return;
     }
     arp.pedal(std::clamp(value, 0, 127));
-    arpApply();
+    arpApply(arp);
 }
 
 // The panic: the arpeggio as built, given the patch's settings again at the next block
 void XtSynth::allNotesOff() {
+    arpRecording.panic();
     arp.reset();
     arpGiven = {};
     patternGiven = {};
@@ -85,6 +96,13 @@ void XtSynth::clockIn() {
 // The patch's settings and pattern as 0x8930c190 and 0x8930ca30 give them, when they have changed.  A Switch going off stops
 // it (setSettings) and its tracker lets go; going on, the part's held keys keep their own note-offs.
 void XtSynth::arpSync() {
+    if (arpRecording.take(ctl.arpPattern, ctl.arp)) {
+        arp.stop();
+        arpApply(arp);
+        clearKeys(arpKeys);
+        arpApply(arpRecording.player());   // at its end its notes', ahead of the keys left at the part
+        std::copy(std::begin(keys[0].held), std::end(keys[0].held), tgKeysAtSwitch);
+    }
     const Controls& first = ctl;   // a kit's first patch's (v731), the panel's on any of its patches (v733: xtSharedOn)
     if (!(first.arpPattern == patternGiven)) {
         arp.setPattern(first.arpPattern);
@@ -96,7 +114,7 @@ void XtSynth::arpSync() {
     arpGiven = first.arp;
     if (arp.on && !was) std::copy(std::begin(keys[0].held), std::end(keys[0].held), tgKeysAtSwitch);
     if (!arp.on) clearKeys(arpKeys);
-    arpApply();
+    arpApply(arp);
 }
 
 // Each block: the ms it holds, each the clock object's ticks (0x894710e0) given to the tempo timer (0x894710b0), then the
@@ -115,23 +133,25 @@ void XtSynth::arpMs() {
     const int32_t d = arpTicks.take();
     if (d != 0) arp.tick(d);
     if (d != 0) sampler.tick(d);   // v723: the sampler's metronome
-    arpFlag();
+    if (arpRecording.on()) arpRecording.tick(d);   // v741: every ms, whose count dates a key from its step
+    XtArpeggio& played = arpRecording.on() ? arpRecording.player() : arp;
+    arpFlag(played);
     msmMs(d);
-    arpApply();
+    arpApply(played);
 }
 
 // The Multi Step Modulator's arpeggio flag, as the arpeggio's last call left it
-void XtSynth::arpFlag() {
-    if (arp.msmFlag < 0) return;
-    msm.arpeggio(arp.msmFlag != 0);
-    arp.msmFlag = -1;
+void XtSynth::arpFlag(XtArpeggio& from) {
+    if (from.msmFlag < 0) return;
+    msm.arpeggio(from.msmFlag != 0);
+    from.msmFlag = -1;
 }
 
 // What it sent, to the part as the tone generator's input takes it (0x894d42e0): notes and controllers
-void XtSynth::arpApply() {
-    arpFlag();
-    for (int i = 0; i < arp.eventCount(); ++i) {
-        const XtArpEvent& e = arp.events()[i];
+void XtSynth::arpApply(XtArpeggio& from) {
+    arpFlag(from);
+    for (int i = 0; i < from.eventCount(); ++i) {
+        const XtArpEvent& e = from.events()[i];
         switch (e.status & kKind) {
             case kNoteOn:
                 tgNoteOn(e.d1, (float)e.d2 / kVelocityFull);
@@ -146,5 +166,5 @@ void XtSynth::arpApply() {
                 break;
         }
     }
-    arp.clearEvents();
+    from.clearEvents();
 }

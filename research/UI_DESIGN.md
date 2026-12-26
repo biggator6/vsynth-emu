@@ -82,6 +82,14 @@ four kits the name's menu has Name…, typed over the box's name (Return keeps i
 kits again, the ones that aren't there and the factory project's grey (`UiPatchBoxKit.cpp`). Browse… goes to a new project's first kit, if it has one; and a patch loaded from anywhere is PATCH again.
 `kitBoxChecks` (`EditorKitBoxTest.cpp`) and the `editor-rhythm-` and `editor-kit-` plants.
 
+### The arpeggio's recorder {#arp-record}
+
+From v741, a row between the PLAY page's arpeggio pattern and its Value row: REAL REC, STEP REC, STOP, < and >, then a
+line of text. The button that records is lit; the other is grey till STOP; STOP is grey when nothing records; < and >
+are lit in Step Rec alone, whose cursor the left and right arrow keys move too. The text says what is wanted next, or
+that the host's audio isn't running yet. While it records, the pattern is drawn as it is written and the cursor's
+column follows the step; the pattern can still be edited. Leaving the page ends the recording and keeps it.
+
 ### Randomize {#patch-random}
 
 From v740, "Randomize..." after "Copy..." in the menu under the patch's name, in the V-Synth alone: a call-out of the

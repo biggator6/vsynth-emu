@@ -349,6 +349,9 @@ runners (`mutate_panel.py` by name, `mutate_files.py`, `mutate_fx.py`, `mutate_a
 - If `PluginKitKeys.cpp`, `PluginZonePanel.cpp` or `PluginPatchSave.cpp` changed (v733): `VSynthEmuArpPluginTest <rom> kitkeys`
   (a kit's keys edited, about 85 s) and `mutate_panel.py` with the `kitkeys-`, `kit-switch-`, `kit-save-`, `kit-session-`
   and `switch-` names; if `UiKitPage.cpp` changed, its `kitpage-` names.
+- If `XtArpRecorder*.cpp` or `XtMetronome.cpp` changed (v741): `xt_arp` and `mutate_arp.py` with the `rec-` names
+  (`PORT=arprec`, `arpreckeys`, `arpclick`); `XtArpRecording.cpp` or `XtSynthArp.cpp`: `VSynthEmuArpTest` and
+  `mutate_panel.py` with the `arprec-` names; `UiArpRecord.cpp`: the `recbar-` names.
 - If `XtPatchBlend.cpp` changed (v740): `xt_files <rom> blend` (a few seconds; `XT_FILES_FIRST=1` says what differs)
   and `mutate_files.py` with the `blend-` names; `PluginRandom.*` or `PluginPatchParts.*`: `VSynthEmuArpPluginTest <rom>
   random` (25 s) and `mutate_panel.py` with the `random-` names; `UiPatchRandom.cpp`: the `randomview-` names.

@@ -257,8 +257,8 @@ private:
     void arpSync();                                  // the patch's settings and pattern, when changed
     void arpBlock();                                 // a block's ms, then the ms timer on
     void arpMs();                                    // one ms of ticks
-    void arpApply();                                 // what it sent, to the part
-    void arpFlag();                                  // the Multi Step Modulator's arpeggio flag
+    void arpApply(XtArpeggio& from);                 // what it, or a recorder's (v741), sent, to the part
+    void arpFlag(XtArpeggio& from);                  // the Multi Step Modulator's arpeggio flag
     void ccDefaults();                               // the channel's controllers at power-on (0x89475290)
     void applyRates(OscVoice& s);
     void tvaUpdate(Voice& v);

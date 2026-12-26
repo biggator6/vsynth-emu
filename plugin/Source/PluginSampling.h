@@ -75,6 +75,8 @@ public:
     bool saveTemplates(const juce::File& project, juce::String& why);
     static constexpr int kPreTriggerMs = 10;     // [MAN] a step of Pre Trigger
     bool readLevels();                           // Trigger Level's words, read from the ROM once there is one: false before
+    // The metronome's sound, read from rom.2 once; none without it.  Real Rec's too (v741)
+    std::shared_ptr<const XtMetronomeSound> metronomeSound();
     bool knowsLevels() const { return levels_.loaded(); }
     float decibels(int level) const { return levels_.decibels(level); }   // a Trigger Level's, of full scale
     const std::string& shownLevel(int level) const { return levels_.text(level); }   // and as the XT shows it

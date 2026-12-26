@@ -126,6 +126,7 @@ public:
     const XtSynthView& modulation() const { return modView_; }   // v464: the newest note's, for the knobs' rings
     PluginNextEvent& nextEvent() { return nextEvent_; }   // v690: the WAVE page's ask of the next note's STEP count
     XtPreviewAsk& preview() { return synth_.preview(); }   // v696: the WAVE page's PREVIEW (XtPreviewAsk.h)
+    XtArpRecording& arpRecording() { return synth_.recording(); }   // v741: the arpeggio's recorders
     PluginSampleEdit& sampleEdit() { return sampleEdit_; }   // v727: the WAVE page's edits of the samples
     PluginCompare& compare() { return compare_; }    // v739: the saved patch heard over the one being edited
     PluginRandom& random() { return random_; }   // v740: Randomize
@@ -274,7 +275,7 @@ private:
     void readArpControls(XtSynth::Controls& c, ControlReads::Run& r) const;
     void writeArpControls(const XtSynth::Controls& c);
     void restoreArpPattern();                        // a session's, or the XT's default (setStateInformation)
-    ArpPatternWords arpWords_;
+    ArpPatternWords arpWords_ { xtArpDefaultPattern() };
     // The Multi Step Modulator's 98 settings, after the arpeggio's (PluginMsm.cpp, v193); and a patch's controls, which
     // stop it as the XT's patch load does
     static void addMsmParams(ParamList& params);

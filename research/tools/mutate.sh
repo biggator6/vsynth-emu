@@ -21,7 +21,8 @@
 # PORT=files; PORT=tonestore: XtPatchStore.cpp under xt_tone; PORT=tonearp: XtSynthArp.cpp under xt_tone (v189).
 # PORT=arp: XtArpeggio.cpp (the arpeggiator's keys and settings, v188), PORT=arpstep: XtArpeggioStep.cpp (its timer and
 # step), PORT=arpmotif: XtArpeggioMotifs.cpp (its motifs), PORT=ticks: XtTempoTicks.cpp (the tempo ticks it steps on,
-# v189), PORT=arpedit: XtArpPatternEdit.cpp (the Pattern Edit's edits, v468), under xt_arp; [cases] its random cases,
+# v189), PORT=arpedit: XtArpPatternEdit.cpp (the Pattern Edit's edits, v468), PORT=arprec and arpreckeys:
+# XtArpRecorder.cpp and XtArpRecorderKeys.cpp (the recorders, v741), arpclick: XtMetronome.cpp, under xt_arp; [cases] its random cases,
 # after the presets.
 # PORT=msm: XtMsm.cpp (the Multi Step Modulator, v192) under xt_msm, [cases] its random cases and SEED its seed;
 # PORT=msmtrack: XtMsmTrack.cpp, PORT=msmpatch: XtMsmPatch.cpp, the same.
@@ -70,6 +71,7 @@ if [ -n "$TF" ]; then   # XtSynth's wiring, against xt_tone (the rest built once
            $( [ -f "$S/XtSynthPreview.cpp" ] && echo XtSynthPreview XtPreview XtSynthEncode ) \
            $( [ -f "$S/XtSampling.cpp" ] && echo XtSampling XtSampler ) \
            $( [ -f "$S/XtMetronome.cpp" ] && echo XtMetronome ) \
+           $( [ -f "$S/XtArpRecording.cpp" ] && echo XtArpRecorder XtArpRecorderKeys XtArpRecording ) \
            $( [ -f "$S/XtRateOut.cpp" ] && echo XtRateOut ) $( [ -f "$S/XtSynthImport.cpp" ] && echo XtSynthImport ) \
            $( [ -f "$S/XtFwEncode.cpp" ] && echo XtFwEncode XtFwEvents ) \
            $(vc2Tables "$S"))   # XtRateOut: render's read (v455)   # rom.4's tables, which XtSynthRom.cpp loads: vc2_tables.sh's list (v231)
@@ -113,19 +115,24 @@ elif [[ "$PORT" =~ ^(fxc|fxv|fxi|fxe|fxim|fxu|fxs|fx4c|fx4i|fx4u|fx4in)$ ]]; the
     esac
     [[ "$PORT" == fx4* ]] && IMAGE="$ROM4"
     fxParts XtFxChip "${KEEP[@]}"
-elif [[ "$PORT" =~ ^(arp|arpstep|arpmotif|ticks|arpring|arpedit)$ ]]; then   # XtArpeggio against the firmware's object; XT_ARP_STOP stops it
+elif [[ "$PORT" =~ ^(arp|arpstep|arpmotif|ticks|arpring|arpedit|arprec|arpreckeys|arpclick)$ ]]; then   # XtArpeggio against the firmware's object; XT_ARP_STOP stops it
     case "$PORT" in
         ticks) F=XtTempoTicks.cpp ;;
         arpstep) F=XtArpeggioStep.cpp ;;
         arpmotif) F=XtArpeggioMotifs.cpp ;;
         arpring) F=XtRing.h ;;   # v354: the keys' ring, a header: every part built from a copy (below)
+        arprec) F=XtArpRecorder.cpp ;;   # v741: Real Rec and Step Rec, under xt_arp's records section
+        arpreckeys) F=XtArpRecorderKeys.cpp ;;
+        arpclick) F=XtMetronome.cpp ;;
         arpedit) F=XtArpPatternEdit.cpp ;;   # v468: the Pattern Edit's edits, under xt_arp's edits section
         *) F=XtArpeggio.cpp ;;
     esac
     harnessParts XT_ARP_MAIN arp_obj XtArpeggio XtArpeggioStep XtArpeggioMotifs XtArpeggioCheck XtArpeggioCases \
-                 XtTempoTicks XtTempoTicksCheck XtArpeggioPatch XtArpPatternEdit XtArpPatternEditCheck
+                 XtTempoTicks XtTempoTicksCheck XtArpeggioPatch XtArpPatternEdit XtArpPatternEditCheck \
+                 XtArpRecorder XtArpRecorderKeys XtArpRecorderCheck XtMetronome
     PARTS=(XtArpeggio XtArpeggioStep XtArpeggioMotifs XtArpeggioCheck XtArpeggioCases XtTempoTicks XtTempoTicksCheck
-           XtArpeggioPatch XtArpPatternEdit XtArpPatternEditCheck XtFiles XtWaveFile XtDiskImage XtPatchStore XtFirmware
+           XtArpeggioPatch XtArpPatternEdit XtArpPatternEditCheck XtArpRecorder XtArpRecorderKeys
+           XtArpRecorderCheck XtMetronome XtFiles XtWaveFile XtDiskImage XtPatchStore XtFirmware
            XtFwMachine XtMultiBandPlayer XtSoloVoice XtSoloEncoder Sh4Interp Sh4Setup
            $( [ -f "$S/XtFwEncode.cpp" ] && echo XtFwEncode XtFwEvents ))
     TONE=(-DXT_ARP_MAIN -DXT_HARNESS_SWITCHES)   # the header's plant's flags, as the tone's own

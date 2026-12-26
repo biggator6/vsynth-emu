@@ -52,14 +52,36 @@ bool XtMetronome::tick(int32_t ticks) {
     return on_ && next_ <= now_ && click();
 }
 
-bool XtMetronome::click() {
-    accented_ = beat_ == 0;
-    const bool last = accented_ && left_ > 0 && --left_ == 0;
+void XtMetronome::sound(bool accented) {
+    accented_ = accented;
     place_ = 0;
-    frames_ = accented_ ? XtMetronomeSound::kAccentFrames : XtMetronomeSound::kBeatFrames;
+    frames_ = accented ? XtMetronomeSound::kAccentFrames : XtMetronomeSound::kBeatFrames;
+}
+
+void XtMetronome::open() {
+    on_ = false;
+    mixed_ = true;
+}
+
+void XtMetronome::beat(bool accented) {
+    sound(accented);
+    on_ = true;
+}
+
+bool XtMetronome::click() {
+    sound(beat_ == 0);
+    const bool last = accented_ && left_ > 0 && --left_ == 0;
     if (++beat_ >= setup_.beats) beat_ = 0;
     next_ += kWholeTicks / kUnits[setup_.unit];
     return last;
+}
+
+void XtMetronome::addTo(float* lr, int level) {
+    constexpr float kWordToOut = 0x1p-30f;
+    std::array<int32_t, kFrames> words {};
+    if (!block(words.data(), level)) return;
+    for (const int32_t w : words)
+        for (int side = 0; side < 2; ++side) *lr++ += static_cast<float>(w) * kWordToOut;
 }
 
 bool XtMetronome::block(int32_t* out, int level) {

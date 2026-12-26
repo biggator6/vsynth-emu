@@ -18,8 +18,11 @@ void initialized(XtArpPattern& p, XtArpCursor) {
 }
 }
 
-ArpPatternEditor::ArpPatternEditor(VSynthEmuProcessor& p, ArpPatternView::Source source) : view_(p, std::move(source)) {
+ArpPatternEditor::ArpPatternEditor(VSynthEmuProcessor& p, ArpPatternView::Source source)
+    : view_(p, std::move(source)), record_(p, view_) {
     addAndMakeVisible(view_);
+    addAndMakeVisible(record_);
+    setWantsKeyboardFocus(true);   // the arrow keys, Step Rec's cursor
     Look::setTextLook(value_, Look::mono(11.0f), Look::text, juce::Justification::centredLeft);
     addAndMakeVisible(value_);
     for (int b = 0; b < kXtArpButtons; ++b) {
@@ -53,10 +56,13 @@ void ArpPatternEditor::follow() {
         buttons_[(size_t)b]->setButtonText(xtArpButtonName(b, ctrl));
 }
 
-// The pattern over the bar: Value and the six buttons from the left, the clears and INIT from the right
+// The pattern over two bars: the recorder's (v741); then Value and the six buttons from the left, the clears
+// and INIT from the right
 void ArpPatternEditor::resized() {
     auto r = getLocalBounds();
     auto bar = r.removeFromBottom(kBarH);
+    r.removeFromBottom(kBarGap);
+    record_.setBounds(r.removeFromBottom(kBarH));
     r.removeFromBottom(kBarGap);
     view_.setBounds(r);
     value_.setBounds(bar.removeFromLeft(kValueW));

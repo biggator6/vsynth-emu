@@ -96,14 +96,11 @@ void XtSampling::tick(int32_t ticks) {
     if (held_ && held_->metronome.tick(ticks)) held_->recorder.start();
 }
 
-// At the level the preview's words reach MAIN at (XtSynthOut.cpp)
 void XtSampling::click(float* lr) {
-    constexpr float kWordToOut = 0x1p-30f;
-    std::array<int32_t, XtMetronome::kFrames> words {};
-    if (!listening() || !held_->metronome.block(words.data(), clickLevel_.load(std::memory_order_relaxed))) return;
-    if (rendering_) return;
-    for (const int32_t w : words)
-        for (int side = 0; side < 2; ++side) *lr++ += static_cast<float>(w) * kWordToOut;
+    if (!listening()) return;
+    std::array<float, 2 * XtMetronome::kFrames> unheard {};
+    float* const to = rendering_ ? unheard.data() : lr;
+    held_->metronome.addTo(to, clickLevel_.load(std::memory_order_relaxed));
 }
 
 void XtSampling::before(XtPreview& player) {

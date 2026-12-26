@@ -23,6 +23,7 @@ void XtSynth::busOut(float* lr) {
         if (const int32_t* back = s->returned()) input.push(back, 32);
         if (const int32_t* words = s->sampled()) sampler.block(words);   // v721: and of MAIN, for the sampler
         sampler.click(lr);   // v723: its metronome, after what it records
+        arpRecording.click(lr);   // v741: and Real Rec's
         return;
     }
     sampler.withoutChip(frame, main, outside);   // v721
@@ -36,6 +37,7 @@ void XtSynth::busOut(float* lr) {
     // frameGain undoes rom.2's Out Gain for TG's −24), played at 2^-34, so a bus word at 2^-30
     if (main) for (int i = 0; i < 64; ++i) lr[i] += (float)main[i] * 0x1p-30f;
     sampler.click(lr);   // v723
+    arpRecording.click(lr);
 }
 
 // The bus's blocks at the host's rate, through XtRateOut (v455: its render moved there as it stood)

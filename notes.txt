@@ -762,6 +762,10 @@ xt_cosm's check out of XtCosm.cpp v675 (2026-12-07, on claude/v665-cleanup; the 
   (1196 planted, 0 missed, 0 errors) and vc2-mode fast-forwarded to v674 (09a5f34), the tree verify.sh passed at
   v674. The kit's hooks patched on the way, on the user's word: KWB-169 (lesson-checks, a moved line hit twice) and
   KWB-170 (code-shape, template-law, once-only: moved code cut into parts stands), workflow-bugs.md.
+Arpeggio recording v741 (2026-12-26, branch claude/sampling after v740; the user's "Arpeggio recording";
+  HARDWARE_FIRMWARE.md {#arp-record}, UI_DESIGN.md {#arp-record}): REAL REC, STEP REC and STOP under the PLAY page's
+  arpeggio pattern. Real Rec records over a metronome, pass after pass; Step Rec a step at a time, its cursor moved by
+  < and > or the arrow keys. Held to rom.2's own recorders. Not pushed.
 Randomize v740 (2026-12-26, branch claude/sampling after v739; the user's "Start Randomize"; HARDWARE_FIRMWARE.md
   {#randomize}, UI_DESIGN.md {#patch-random}): "Randomize..." in the menu under the patch's name moves the parts chosen
   towards a factory patch's drawn at random, by the Amount; Change types lets them become another kind of sound; Back
