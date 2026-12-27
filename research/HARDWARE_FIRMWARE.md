@@ -3006,6 +3006,17 @@ an editor nobody resized, a setting past the limits brought inside them; the key
 8780/8780 (8671 before, 109 new). Plants: the 11 `editor-view-` names, 11 caught, 0 missed. Not checked: a host's own window at
 200%, a second screen, Windows' display scaling.
 
+### Release 0.1.9 prepared (2026-12-27, v816) {#release-0-1-9}
+
+**The ask** (the user, 2026-12-27: "once complete and clean, push and prepare 0.1.9"). The published v0.1.8
+({#release-0-1-8}, tag at 2b3e9d6d) holds nothing of the VC-2's features, v800 to v814, merged as v815
+({#vc2-features-merged}). The instrument has no new feature in it.
+
+**Now**, as v744 did for 0.1.8: `plugin/CMakeLists.txt`'s `project()` and release.yml's hint say 0.1.9, and
+RELEASE_NOTES.md has "What's new in 0.1.9". It says what changes in an old session: with the Effects on, the VC-2's
+voice goes through the chip, 3.8 ms later ({#vc2-mic-path}). The VC-2 has 12 parameters more than
+0.1.8 (1333 to 1345: the chord memory's three, the system's eight, Breath); the instrument's 767 are as they were.
+
 ### The VC-2's features merged with the V-Synth's (2026-12-27, v815) {#vc2-features-merged}
 
 v800 to v814 were made beside v721 to v744, and both had added some of the same things. One of each stays:
@@ -3017,6 +3028,15 @@ v800 to v814 were made beside v721 to v744, and both had added some of the same 
   alone, right for rom.4. rom.2's unit gives its USB pair the same input (`feedsUsb`), so the sampler's check differed at
   662825 of 692158 samples until the reference was given it there too. The port was as it had been.
 - **Compare**: each mode keeps its own (`PluginCompare`, v739; `Vc2Compare`, v804), the line under the name one function.
+- **The lists before it landed** (2026-12-27): the tone's 1242, the chip's (`--control` 201, `--vc2` 100), the
+  arpeggio's 145, the VC-2's (parameters 10, `--in` 78, `--patch` 104, `--waves` 224, `--chord` 38, `--keys` 105,
+  `--synth` 344) and 141 of the panel's in the files neither side had as they are now. Three weren't caught at first: two
+  named text that had changed, and the waves' `lib-empty-from` had no check, so Vc2WaveLibraryCheck.cpp's "Search
+  Empty" was made. Then all were caught.
+- **The push** (2026-12-27, the user's "lets proceed with merge/push"): vc2-mode a fast-forward to 172180a7; verify.sh
+  --full on it clean (fcheck as baseline, 811 checks, 203 of 203 sections; renders against 2b3e9d6d 4/4 identical;
+  windows iterators 653/653, includes 1158/1158; the editor 22872/22872; vc2play 1529/1529; auval 767 and 1345);
+  GitHub's master 2b3e9d6d to 172180a7, a fast-forward; local master with it.
 
 ### Release 0.1.8 prepared (2026-12-26, v744) {#release-0-1-8}
 

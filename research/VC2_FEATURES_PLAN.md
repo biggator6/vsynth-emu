@@ -1,6 +1,6 @@
 # The VC-2's missing features: the plan {#vc2-features-plan}
 
-Proposed 2026-12-23, its decisions d-39 to d-42 taken the same day; steps 1 and 2 are done (v800, v801), step 3 (v802, v803, v804), and step 4's first part (v805). The user's words (2026-12-23): "Plan VC-2 changes listed above separately."
+Proposed 2026-12-23, its decisions d-39 to d-42 taken the same day; steps 1 to 7 and step 9's Breath and Patch Palette are done (v800 to v814), in vc2-mode and on GitHub from v815; step 8, Talk Switch and DIRECT OUT are skipped (d-43, d-44). The user's words (2026-12-23): "Plan VC-2 changes listed above separately."
 It takes the list given that day in its order. The V-Synth's plan is `research/VSYNTH_FEATURES_PLAN.md`; the rules there
 ({#feat-rules}) hold here too, with rom.4 for rom.2.
 

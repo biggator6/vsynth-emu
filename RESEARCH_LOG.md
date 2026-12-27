@@ -5187,3 +5187,6 @@ Round-2 recordings.  First build-out after that: real-time granular port
 - 2026-12-26, "Full verify, push": GitHub's master 57d7dbea to cbd44436; the Windows build succeeded (notes.txt).
 - 2026-12-26, "Prepare v0.1.8": v744, the version and its notes ({#release-0-1-8}); pushed, and the draft v0.1.8
   made and read clean ("Run the release"), then published ("Publish it").
+- 2026-12-27, "lets proceed with merge/push": v800 to v814 merged with v721 to v744 as v815
+  ({#vc2-features-merged}), landed and pushed; GitHub's master 172180a7.
+- 2026-12-27, "prepare 0.1.9": v816, the version and its notes ({#release-0-1-9}).

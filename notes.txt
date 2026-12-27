@@ -5922,4 +5922,8 @@ Release 0.1.8 prepared v744 (2026-12-26, on vc2-mode after v743; the user's "Pre
 The VC-2's features merged v815 (2026-12-27; the user's "lets proceed with merge/push", having tried the carrier, the
   effects' settings, saving and the patch tools, the palette, the chords and the system's settings; HARDWARE_FIRMWARE.md
   {#vc2-features-merged}): vc2-mode (v721 to v744) into claude/vc2-carrier (v800 to v814), 34 files' conflicts. New:
-  UiPatchBoxVc2.cpp, the patch box's VC-2 part, out of UiPatchBox.cpp at its line limit.
+  UiPatchBoxVc2.cpp, the patch box's VC-2 part, out of UiPatchBox.cpp at its line limit. Landed in
+  vc2-mode and pushed 2026-12-27, verify.sh --full clean; GitHub's master 2b3e9d6d to 172180a7.
+Release 0.1.9 prepared v816 (2026-12-27; the user's "once complete and clean, push and prepare 0.1.9";
+  HARDWARE_FIRMWARE.md {#release-0-1-9}): plugin/CMakeLists.txt's project() 0.1.9, release.yml's input hint 0.1.9,
+  RELEASE_NOTES.md's "What's new in 0.1.9" (the VC-2's v800 to v814 as a user meets them).

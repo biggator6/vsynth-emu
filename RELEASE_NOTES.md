@@ -15,6 +15,32 @@ at run time, and stay silent until they have it. I can't supply the images.
 Roland, V-Synth, VariPhrase, COSM and VC-2 are trademarks of Roland Corporation. This project isn't affiliated with
 Roland, and Roland doesn't endorse it.
 
+## What's new in 0.1.9
+
+This release adds much of what the VC-2 was still missing from the card. The instrument is as it was in 0.1.8.
+
+- Processor patches play. These patches take an outside sound in place of the synth, and the plugin was silent on
+  them. The VC-2 now has a second input, Carrier: route a track to the plugin's sidechain and the voice shapes that
+  sound, with no key held.
+- Effect settings. The FX page has the settings of each MFX, chorus and reverb type. Changing a Type now sets that
+  type's own values, as the XT does. Before, it kept the last type's numbers, on the effects and on the COSM blocks.
+- Saving. Save... in the patch box names and saves a patch, or saves a whole project as a `.vc2` folder. The same menu
+  has Compare, Delete, and the XT's copy of the controller settings to a range of patches.
+- Mic settings. The MIC SETTING card on the VOCODER page has the XT's eight, each with Pre Gain, Mic Level, a
+  three-band EQ and a compressor, limiter or noise suppressor.
+- With the Effects on, the voice now goes through the effect chip on its way to the vocoder, as on the XT. It arrives
+  3.8 ms later than it did, and sessions you saved with an earlier version have this too. With the Effects off the
+  voice goes straight in as before, and the mic settings aren't heard.
+- Chord Memory. The card on the PLAY page keeps a chord of up to four notes for each of the twelve keys, and one key
+  plays the chord. Drag the notes, or play a chord and press Store.
+- Your own waves. The WAVES page lists the session's 127 Wave Numbers. You can import WAV, AIFF and .vpw files, preview,
+  copy, move, exchange and delete them, and a project you save takes your waves with it. An imported wave is silent
+  while an OSC's Loop and Vari switches are both off. The XT's firmware does the same.
+- Master Tune, Master Key Shift and the output EQ are on the FX page and can be automated.
+- Breath. The level of your voice can drive any Matrix destination. Choose a controller number for Breath on the
+  MODULATION page, then use BREATH as a source.
+- Patch Palette. The Palette button holds 64 favourites in eight banks, each calling a patch and a mic setting.
+
 ## What's new in 0.1.8
 
 This release adds much of what the instrument was still missing from the XT.
