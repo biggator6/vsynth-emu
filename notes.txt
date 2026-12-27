@@ -864,6 +864,110 @@ The VC-2's carrier input v800 (2026-12-23, branch claude/vc2-carrier; the user's
   their held C4 asked for as a patch is given, without which they were silent. The MIC IN card and chip say when no
   carrier comes in. The play test 242/242; 97 plants, all caught (two of v714's that matched
   nothing refitted); verify.sh clean; auval on the new effect succeeded, 1333 parameters. Not tried in a host. Not pushed.
+Sound Shaper v743 (2026-12-26, branch claude/sampling after v742; the user's "Start Sound Shaper"; HARDWARE_FIRMWARE.md
+  {#sound-shaper}, UI_DESIGN.md {#shaper-page}): the SHAPER page: the XT's 84 templates in 17 groups, each with its
+  eight switches, eight knobs, effects and Virtual Pad. The templates are read from the user's V-SynthXT.rom, the
+  update rom.2 was unpacked from: beside rom.2, in the folder above it, or chosen on the page. Not pushed.
+Step Modulator options v742 (2026-12-26, branch claude/sampling after v741; the user's "Step Modulator options";
+  HARDWARE_FIRMWARE.md {#msm-graph}, UI_DESIGN.md {#msm-menu}): MENU on the MODULATION page's Multi Step Modulator:
+  Reset, Invert, Reverse, Shift R and L, the XT's sixteen presets, Copy Graph from a track or a patch, and Hand Draw,
+  a stroke across the bars. Held to rom.2's own menu. Not pushed.
+Arpeggio recording v741 (2026-12-26, branch claude/sampling after v740; the user's "Arpeggio recording";
+  HARDWARE_FIRMWARE.md {#arp-record}, UI_DESIGN.md {#arp-record}): REAL REC, STEP REC and STOP under the PLAY page's
+  arpeggio pattern. Real Rec records over a metronome, pass after pass; Step Rec a step at a time, its cursor moved by
+  < and > or the arrow keys. Held to rom.2's own recorders. Not pushed.
+Randomize v740 (2026-12-26, branch claude/sampling after v739; the user's "Start Randomize"; HARDWARE_FIRMWARE.md
+  {#randomize}, UI_DESIGN.md {#patch-random}): "Randomize..." in the menu under the patch's name moves the parts chosen
+  towards a factory patch's drawn at random, by the Amount; Change types lets them become another kind of sound; Back
+  goes back up to twenty presses. Waves, zones, pitch, level and tempo are never touched. Not pushed.
+Compare v739 (2026-12-26, branch claude/sampling after v738; the user's "Yes, write the design, then start Compare";
+  HARDWARE_FIRMWARE.md {#compare}, UI_DESIGN.md {#patch-compare}): the patch box has Compare, which plays the saved
+  patch, the one Save would replace, in place of the one being edited (in Rhythm mode the saved kit). Pressed again, or
+  at any edit, load or save, the edit is back exactly. Nothing moves in the host. Not pushed.
+Categories v738 (2026-12-25, branch claude/sampling after v737; the user's "Start v738"; HARDWARE_FIRMWARE.md
+  {#patch-category}, UI_DESIGN.md {#patch-category}): the menu under the patch's name has Category, which gives the
+  patch one of the XT's sixteen, kept by a save, and Browse category, which leaves that one's patches alone in the menu
+  and the arrows. The LIBRARY page's PATCH column has a box that shows one category's patches, each row says its own,
+  and a row's menu gives one to the rows chosen. Not pushed.
+A session's zones v737 (2026-12-25, branch claude/sampling after v736; the user's "Fix it"; HARDWARE_FIRMWARE.md
+  {#zone-session}): a project reopened in the host gave the waves of the zones not on the panel the panel's Original
+  Key, Original Tempo and loop. Each zone now keeps its own. A project saved before v737 takes them from the wave
+  files. Not pushed.
+PATCH Copy and RHYTHM Copy v736 (2026-12-25, branch claude/sampling after v735; the user's "Start v736";
+  HARDWARE_FIRMWARE.md {#patch-copy}, UI_DESIGN.md {#patch-copy}): "Copy..." in the menu under the patch's name copies
+  a zone, OSC, COSM, TVA, MFX, chorus, reverb, arpeggio or the Step Modulator from the patch playing or another of the
+  project, and in Rhythm mode a key's sound to another key. ARP brings the Step Modulator's settings too, as on the
+  XT; two faults of the XT's RHYTHM Copy are left out (d-67). Not pushed.
+A Rhythm Kit's tools v735 (2026-12-25, branch claude/sampling after v734; the user's "Start v735";
+  HARDWARE_FIRMWARE.md {#kit-tools}, UI_DESIGN.md {#patch-box}): in Rhythm mode Save... writes all five patches,
+  over the kit's own files or as another kit R01 to R04 (so a kit is copied); INIT is the XT's RHYTHM Init, a zone a
+  key; the name's menu has Name... and Delete. Save Project As... writes the five too. The XT's RHYTHM Copy, one
+  key's part to another key, comes with PATCH Copy (step 4). Not pushed.
+RHYTHM's first press v734 (2026-12-25, branch claude/sampling after v733; the user's "clicking the rhythm mode button
+  results in an error 'Internal.prj holds no patch of R00, 488 to 492'"): with no kit played yet it goes to the
+  project's first kit in a whole bank too. HARDWARE_FIRMWARE.md {#rhythm-kit-load}. Not pushed.
+A Rhythm Kit's page v733 (2026-12-25, branch claude/sampling after v732; the user's "Start v733";
+  HARDWARE_FIRMWARE.md {#kit-panel}, UI_DESIGN.md {#kit-page}): with the patch box on RHYTHM the ZONES page is the kit's 61
+  keys, C2 to C7, with the Setup screen's Level, Pan and three sends as a graph and knobs. The key selected, by a press, by
+  the arrows or by playing it, is what every other page edits. Tempo, arpeggio, Step Modulator and effects stay the kit's.
+  Edits of all five patches are kept in the session; Save... writes the first one alone until step 3 item 5. Not pushed.
+A Rhythm Kit loaded v732 (2026-12-25, branch claude/sampling after v731; the user's "Start v732";
+  HARDWARE_FIRMWARE.md {#rhythm-kit-load}): PATCH / RHYTHM in the patch box; in RHYTHM the arrows and the menu are the
+  project's kits R01 to R04 (patches 493 to 512), an octave a patch from C2. The pages show and edit the kit's first
+  patch; the other four play as saved until the kit's page (step 3 item 4). Unsaved edits are lost on the switch, as on
+  the XT (d-60). Not pushed.
+A Rhythm Kit in the engine v731 (2026-12-24, branch claude/sampling after v730; the user's "Start v731";
+  HARDWARE_FIRMWARE.md {#rhythm-kit}): XtSynth can hold a kit's five patches, each key reading its own, checked by
+  xt_kit against rom.2's five parts. Nothing in the plugin loads one yet. Heard in a patch today: the Multi Step
+  Modulator (Key Sync PART or VOICE) runs through release tails, Playback Mode LEGATO takes the XT's earlier note, a
+  legato re-keys tails, one key pressed twice takes two releases. Not pushed.
+Exchange and a wave's Information v730 (2026-12-24, branch claude/sampling after v729; the user's "Start v730";
+  HARDWARE_FIRMWARE.md {#wave-info}): Exchange in the LIBRARY page's row menu swaps two numbers' files, the patches following
+  their waves (d-58), one step of Undo. The WAVE page has Original Key, Fine Tune and the backward Loop Mode. A wave saved
+  now holds the key, tempo and loop modes it is played with (d-59); before, the ones it was loaded with. This ends the
+  sample editing (step 2). Not pushed.
+The SAMPLE screens' aids v729 (2026-12-24, branch claude/sampling after v728; the user's "Start v729";
+  HARDWARE_FIRMWARE.md {#sample-edit-aids}): a second row on the WAVE page. Adjust and Zero Cross each way move the point last
+  pressed; Length Lock keeps a region's length, on them and on a drag; Original Tempo set from the loop's time signature,
+  measures and beats. All rom.2's own sums. Not pushed.
+The sample edits' clipboard v728 (2026-12-24, branch claude/sampling after v727; the user's "Start v728";
+  HARDWARE_FIRMWARE.md {#sample-edit-clipboard}): Copy, Paste, Insert and Region on the WAVE page's row. One clipboard for
+  both OSCs and every zone, filled by Cut, Copy and Clear, not saved with the session. Copy leaves the wave's loops as they
+  are (d-52); Region goes to a file or to the end of the other OSC's wave (d-53). Not pushed.
+The sample edits on the WAVE page v727 (2026-12-24, branch claude/sampling after v726; the user's "Start v727";
+  HARDWARE_FIRMWARE.md {#sample-edit-page}): Cut, Normalize, Reverse, Trim, LR-Mix, Clear and Zero Insert on the Edit
+  region, by rom.2's own EXECUTE, and Undo, an edit at a time, Truncate's too. Each edit makes a wave of its own in the
+  samples folder, never over the one it was made from (d-49), plays as LITE, as on the XT (d-50), and Undo leaves the
+  files there and isn't saved with the session (d-51). Not pushed.
+The sample edits' engine v726 (2026-12-24, branch claude/sampling after v725; the user's "Start v726";
+  HARDWARE_FIRMWARE.md {#sample-edit}): the XT's twelve SAMPLE edits, Cut to Region, by rom.2's own EXECUTE in the
+  interpreter, held to a law in our own words (xt_waveedit). The WAVE page's edits come next, so nothing new shows yet.
+  Two faults went: a take of more than about a minute in stereo couldn't be kept (since v721), and a wave encoded
+  BACKING or ENSEMBLE couldn't be saved once truncated. Not pushed.
+The sampler's templates v725 (2026-12-24, branch claude/sampling after v724; the user's "Start v725";
+  HARDWARE_FIRMWARE.md {#sampler-templates}): the XT's eight sampling templates on the SAMPLING page, by rom.2's own
+  routines: chosen, edited, named, put back to the factory's, and read from and saved to a project's V-Synth
+  Template.s00. The metronome is OFF in the plugin's factory ones (d-47) and Resampl is chosen at first (d-48), so Start
+  now waits for a note until another is chosen. Trigger Level shows the XT's own text. The settings the page kept before
+  v725 aren't carried over. Not pushed.
+The sampler's pre-effects v724 (2026-12-23, branch claude/sampling after v723; the user's "Start v724";
+  HARDWARE_FIRMWARE.md {#sampler-pre-effects}): the XT's compressor, limiter and noise suppressor on what the SAMPLING
+  page records, run by rom.2's own driver on the effect chip, with Effects on or off. OFF until chosen. The limiter
+  takes its Ratio as LMT+NS is chosen, which the XT's doesn't (d-45). Their sound has no recording of the XT's to go by.
+  Not pushed.
+The sampler's metronome and count-in v723 (2026-12-23, branch claude/sampling after v722; the user's "Start v723";
+  HARDWARE_FIRMWARE.md {#sampler-metronome}): the XT's clicks, from the user's image, heard in the main output and in no
+  take, silent when the host renders; Count In of 1 or 2 measures before a MANUAL take. On the plugin's one tempo, OFF
+  until chosen (d-44). Not pushed.
+The sampler's input and triggers v722 (2026-12-23, branch claude/sampling after v721; the user's "Start v722";
+  HARDWARE_FIRMWARE.md {#sampler-triggers}): the SAMPLING page records the plugin's input too, and Start can wait for a
+  trigger: the host's transport or a MIDI start, a level, or a note, with up to a second kept from before it (Pre
+  Trigger). Not pushed.
+The sampler, RESAMPL v721 (2026-12-23, branch claude/sampling from vc2-mode's 3fcf5d3c; the user's "Start Resample";
+  HARDWARE_FIRMWARE.md {#sampler}, UI_DESIGN.md {#sampling-page}): the SAMPLING page records what the plugin plays, its
+  effects included, by a port of rom.2's recorder and the chip's own routing for RESAMPL. Arm, Start, Stop, Preview, OK,
+  Retry, Cancel; Sampling Type and Pre Gain; five minutes; the wave kept in a folder the user chooses and loaded on an
+  OSC. Unlike the XT, what is heard doesn't drop while it is armed (d-43). Not pushed.
 v719 and v720 landed in vc2-mode (2026-12-22, the user's "tested in Reaper. merge both"): a fast-forward from 6ab3aed.
   Then pushed (the user's "Full verify, push"): verify.sh --full clean, GitHub's master 78060e9..57d7dbe, Windows run
   51136300170 succeeded. HARDWARE_FIRMWARE.md {#skins}, "Merged into vc2-mode" and "Pushed".
@@ -5801,3 +5905,21 @@ Next highest-value work (awaiting user input):
      granular streaming port is the first build-out.
   4. Perfect-periodic F0 instability (low priority; see EngineTests.cpp note).
   5. Firmware reverse engineering — see FIRMWARE RE above.
+v721 to v743 merged into vc2-mode (2026-12-26, the user's "Sound Shaper works, merge them", after testing v739 to v743):
+  a fast-forward from 3fcf5d3c to 9881cb17, the tree verify.sh passed at v743. Before it, the whole tone list (planted
+  1242, missed 0, errors 0) and the VC-2 lists whose checks build on a changed file beyond XtFiles.h's added
+  declarations, whole and 10 at a time: the parameters' 10, --patch 63, --waves 198, --keys 105, --settings 864, each
+  missed 0, errors 0. Pushed the same day on "Full verify, push":
+  verify.sh --full on f8f030f8 clean but for winincludes.py's table, which lacked std::negate (added, cbd44436, and
+  that check run again: 1063 of 1063); GitHub's master 57d7dbea to cbd44436, a fast-forward of 27 commits, local
+  master with it; Windows run 52044237776 succeeded. The VC-2's v800 to v814 (claude/vc2-carrier) are not in it.
+Release 0.1.8 prepared v744 (2026-12-26, on vc2-mode after v743; the user's "Prepare v0.1.8"; HARDWARE_FIRMWARE.md
+  {#release-0-1-8}): plugin/CMakeLists.txt's project() 0.1.8, release.yml's input hint 0.1.8, RELEASE_NOTES.md's
+  "What's new in 0.1.8" (v719 to v743 as a user meets them). Pushed on "push it when
+  verify passes" (verify.sh --full clean, Windows run 52052250822 succeeded), then "Run the release": run 52054764180,
+  the draft v0.1.8 at 2b3e9d6d, both zips read clean once releasecheck.py's "MI004", now the plugin's own word too
+  (v743), was made rom.0's two model IDs. Published on "Publish it", 2026-12-27 04:49:12 UTC, the latest.
+The VC-2's features merged v815 (2026-12-27; the user's "lets proceed with merge/push", having tried the carrier, the
+  effects' settings, saving and the patch tools, the palette, the chords and the system's settings; HARDWARE_FIRMWARE.md
+  {#vc2-features-merged}): vc2-mode (v721 to v744) into claude/vc2-carrier (v800 to v814), 34 files' conflicts. New:
+  UiPatchBoxVc2.cpp, the patch box's VC-2 part, out of UiPatchBox.cpp at its line limit.

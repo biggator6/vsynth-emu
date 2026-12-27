@@ -16,7 +16,7 @@ XtSynth::Controls xtPatchControls(const std::vector<uint8_t>& store, int zone, c
 // Zones 2…16's controls, as XtSynth::Zones keeps a patch's zones (the user's decision, 2026-11-05); their waves are the caller's to
 // find.  `base` as xtPatchControls'.  The zones past xtPatchZones' are read too: a key reaches them when a split moves (v195).  The
 // upper keys are the common's, xtPatchControls' (Controls::zoneUpper).
-void xtPatchZoneSet(const std::vector<uint8_t>& store, const XtSynth::Controls& base, XtSynth::Zones& z);
+void xtPatchZoneSet(const std::vector<uint8_t>& store, const XtSynth::Controls& base, XtZoneSet& z);
 
 // A wave's own settings on its OSC's controls, as the firmware's voice takes them from the wave: Original Key and Tempo, the loop as
 // fractions of it, and a Loop forced on where the wave's record says the switch doesn't decide.

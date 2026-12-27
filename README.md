@@ -99,6 +99,10 @@ instrument needs `V-SynthXT.rom.2.bin`. The VC-2 needs that one too, with `V-Syn
 `V-SynthXTDiskImage.bin.0.bin` in the same folder. On Windows, keep them in a folder whose path has no accented
 letters.
 
+Sound Shaper's templates (the instrument's SHAPER page) are read from `V-SynthXT.rom` itself. Run as above, it is in the
+folder over `unpacked`, where the plugin looks; if you move the unpacked files, put it beside them or choose it on the
+page.
+
 ## First use
 
 Open either plugin in your host, click **ROM...** at the right of the header and choose `V-SynthXT.rom.2.bin`. The

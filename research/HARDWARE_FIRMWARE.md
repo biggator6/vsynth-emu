@@ -1560,6 +1560,858 @@ A first run in this session's worktree is not the record: the worktree had no `a
 the sections and plugintests that read the projects' waves, and winincludes.py, could not run there. verify.sh --full
 runs in the main checkout, which has both.
 
+### Sound Shaper (2026-12-26, v743) {#sound-shaper}
+
+**The templates** (manual pp. 40, 41, 77, 78) aren't in rom.2 but on the XT's own flash drive, which only the whole
+update, `V-SynthXT.rom`, holds ({#update-file}). rom.2 loads one at `0x89492a50`:
+`Sound Shaper\<group>\Patch\<name>.p00`, a patch as any other, then `Config\<name>.ssp`, 56 bytes. 17 groups, 84 templates; a folder's and a file's
+number isn't shown. Their waves are the factory project's.
+
+**A setup's 56 bytes**, s16 unless said: eight knobs' rows (+0), eight switches' (+0x10), each pad's X knob (u8, +0x20)
+and Y knob (+0x22), X max (+0x24), X min (+0x28), Y max (+0x2c), Y min (+0x30) and on (+0x34, only 1 is on,
+`0x8936fc80`). A row past its list is row 0, no assign.
+
+**The lists**, 12 bytes a row (ID, name, label): 349 knobs at `0x89859f7c`, 81 switches at `0x8985afd8`. A row's place
+says which COSM its ID is of (`0x8936f9a0`, `0x8936fa60`). Four knobs, an OSC's PW and Fat, are named by its analog wave
+(`0x8936fb20`, by the kind `0x8937cc80` gives). The FX tab's knobs go by Type: 3 of 42 MFX Types at `0x8976c03a`, 2 of
+9 chorus at `0x8976bfea`, 2 of 11 reverb at `0x8976c00e` after the OSC mix's reverb send (`0x893b9240`).
+
+#### The Virtual Pad {#shaper-pad}
+
+Two squares overlap, XY1's rims under and at the right, XY2's over and at the left (`0x893bf210`). A press on a rim sets
+that axis alone at once; one inside sets nothing, and a drag moves both by how far it goes (`0x893be540`, `0x893be650`).
+A value within its limits is kept there; one already outside moves freely. Y is sent before X (`0x893bfc60`). A pad
+that is off still takes touches on its rims.
+
+#### The update's file {#update-file}
+
+`V-SynthXT.rom`: the model `MI004   `, then from +16 rows of 16 bytes, high byte first: the flash address, the size, a
+16-bit sum of the bytes and where they are in the file; the rows end where the first section begins. The drive's
+directory is at flash `0x8070001c` (`0x8948ab40`), 12 bytes a file: its path's address, its bytes' and its size's,
+185 files, up to `0xffffffff`.
+
+**In the plugin.** `XtUpdateFile` reads the file, `XtShaper` the lists and a setup, `XtShaperPad` is the pad;
+`PluginShaper` finds the update and loads a template, `PluginShaperIds` has the plugin's parameter for each ID. The page
+is `UiShaperPage` and its three parts (UI_DESIGN.md {#shaper-page}).
+
+**Checks.** `xt_shaper`: every row of both lists, the 84 templates' setups and drawn ones, given to rom.2's own
+assigning, naming and window, and touches on the pad: what is assigned, named, sent and held compared, 0 different at
+seeds 2024, 7 and 99. The FX tab's three tables are read, not run: that each names a parameter the effect's Type has is
+`VSynthEmuShaperTest`'s, with every control the templates use set at both ends and read back by its ID. Plants:
+`mutate_shaper.py`, and `mutate_panel.py`'s `shaper-`.
+
+### The Multi Step Modulator's menu (2026-12-26, v742) {#msm-graph}
+
+**The menu** (manual p. 84; its table at `0x898537f0`, 0x14 bytes an item, the names at `0x8978723c` on) is handled by
+`0x893f1480` (message 0x80, the item in r6): 0 Reset, 2 Invert, 3 Reverse, 4 Shift R, 5 Shift L, 6 the presets'
+window, 7 Copy Graph's, 9 Hand Draw. It reads the shown track's sixteen steps from the ID at `0x8996cac8`, edits them
+in a buffer and writes them back. All go by **all sixteen steps, whatever the End Point**: Invert negates about 0, the
+Shifts wrap.
+
+**The presets**: sixteen graphs of sixteen s16 at `0x89777c68` (512 bytes, up to the window's text), -63 to +63, all
+named "Preset". The window (`0x893f7b60`) writes one as it is chosen; Cancel puts back the sixteen it saved.
+
+**Copy Graph** copies the sixteen steps alone, no setting: from a track of the patch (`0x8947ed20`) or from a track of
+a stored patch (`0x8947fba0`), always into the patch being edited.
+
+**Hand Draw** is a flag at `0x89865da4`, on as the XT starts, in no patch.
+
+**In the plugin.** `XtMsmGraph` has the five edits as a table and the presets, read from the user's rom.2 with the
+tracks' tables (`xtMsmLoadTables`, which refuses a value past 63). `UiMsmMenu.cpp` is the menu, `UprightBars` the
+stroke. An edit opens every gesture before the first step moves and closes them after the last.
+
+**Checks.** `xt_msm`'s `graphs:` line: all 98 settings drawn at random, then presses of the menu, the presets and both
+copies on part 0's store, every setting compared after each. Part 0's machine is `XtFwPart0.h`, shared with `xt_arp`.
+`VSynthEmuMsmGraphTest`: the menu and the stroke in the editor. Plants `graph-`, `msmmenu-`, `bars-`.
+
+### The arpeggio's recorders (2026-12-26, v741) {#arp-record}
+
+**The objects.** Three of one family, each with an arpeggio of its own: the player (`0x8987cef8`), Real Rec
+(`0x8987dc40`, methods `0x897f0680`) and Step Rec (`0x8987e9f8`, methods `0x897f077c`), the last two on the same base
+(constructor `0x89304bb0`). A mode switch (`0x8930d970`) sends keys and controllers to one of them; the part hears
+them too, whatever the Switch. The Pattern Edit screen closing (`0x893f8610`) puts the player back, so a recording
+ends with its page. The screen's buttons act only from the stopped state.
+
+**The lines.** Both start by reading the pattern: a line with anything in it belongs to its State and Note/CC, the rest
+are free. A new pitch or controller takes the first free line; with none left it isn't recorded.
+
+**Real Rec** runs its own arpeggio on the pattern as RHYTHM, set going by key 10. The click sounds every 4 steps,
+accented every 16, whatever the Grid. A key goes to the step playing, or, more than 20 ms into it, to the next; a
+release likewise. A held key is tied through each step passed, once round at most, and its release clears the ties an
+earlier pass left after it. A step's writes are laid out once it has played, so they are first heard on the next pass.
+
+**Step Rec** writes at its cursor. A key let go is tied from its step to the cursor, then the last key up moves the
+cursor on. The cursor goes back only with no key held, and wraps at the End Point. A new recording starts at step 1.
+
+**In the plugin.** `XtArpRecorder` is the port. `XtArpRecording` is it between the page and the audio thread, with no
+lock: the page asks, moves the cursor and puts a pattern edited meanwhile; the audio thread shows back what it wrote.
+
+**Checks.** `xt_arp`'s `records:` line: seeded keys, controllers, cursor moves, settings and restarts through rom.2's
+own objects, every line, cell and note compared each time. `VSynthEmuArpTest` (`ArpRecordTest.cpp`): the click at 90
+and 140 BPM, known playing on known steps, three passes, Step Rec's ties, chord and rest. `EditorArpRecordTest.cpp`:
+the bar. Plants `rec-`, `arprec-`, `recbar-`.
+
+### Randomize (2026-12-26, v740) {#randomize}
+
+**The XT has none.** It is the plugin's own, by RANDOM_MORPH_PLAN.md {#rm-random}. What rom.2 can say of it is that
+every value is one its own setters take, and what each ID is.
+
+**The blend.** `XtPatchBlend.h` moves a part of one store towards another's. A part is one unit or a few, a unit a run
+of IDs with its switch, its Type and, of a COSM or an effect, its typed block. Numbers go by the amount in whole steps.
+A switch, a Type, a list or a note length has nothing part way: it stays, or with Change types is the other's. If the
+Type or the switch differs, the unit comes whole or not at all.
+
+**What is a list.** An ID whose range is 5 or less, or one of the longer lists named in `blendLongList`. The check asks
+rom.2's own value text (0x89461a70) of each value of all 1,305 kinds: one with more than one word among its values must
+count as a list.
+
+**A time's high half.** An envelope's times and an LFO's rate have an ID of their own just before them, unnamed in the
+ID table, for their upper bits: `0x314 + 13n` before an envelope's attack, `0x316 + 13n` before its decay, `0x319 + 13n`
+before its release, `0x3bf + 8n` before an LFO's rate. The named ID reads and writes both, so the blend goes by it
+alone. A value from 128 up is a note length.
+
+**PATCH Copy leaves an effect's switch.** rom.2's copies of the MFX, the chorus and the reverb bring the Type and its
+values, not the switches 0x120 to 0x122. Randomize's Change types does bring them.
+
+**In the plugin.** `PluginRandom.h`: a press reads what plays as a save would write it, blends, and puts the parts back
+on the parameters and effects. The factory patches are the user's own project's, each read when first drawn: reading all
+512 took 1.4 s a press, and as drawn a press takes 20 to 110 ms. A patch is drawn again when it would move nothing. Back
+puts back the press's own parts, so an edit made elsewhere since stays.
+
+**Checks.** `xt_files`' `patch blend:` line: 96 units whole against rom.2's PATCH Copy; 810 blends against rom.2's
+setter given the same values, each number to the nearest step, 0 and 100 exact, and nothing outside the unit moved;
+about one in four goes towards a patch whose Type or switch differs.
+`VSynthEmuArpPluginTest <rom> random` (`RandomTest.cpp`): each part alone, loaded again the same; Types changing; Back
+through twenty presses, from another zone and in a kit. `EditorRandomTest.cpp`, in VSynthEmuEditorTest: the window.
+Plants `blend-`, `random-`, `randomview-`.
+
+### Compare (2026-12-26, v739) {#compare}
+
+**On the XT.** Compare is a switch in the PATCH Write window (manual pp. 53 and 76): while it's on, the patch at the
+save's destination plays in place of the one edited, so what a write would replace can be heard first. Its button's
+records are at `0x8983d380` and `0x8983d49c`, its text at `0x897728dc`. The routine behind it wasn't ported or run: the
+plugin plays the saved file by its own load, whose every step is already the firmware's.
+
+**In the plugin.** `PluginCompare.h`: the saved patch is the one browsed, the file Save would replace; in a Rhythm Kit,
+the saved kit. It is loaded into a second, silent processor, which first takes this one's parameters and effects, so
+what a patch leaves alone (the system's) stands as it is here. Once its waves are encoded, its controls, zones, two
+waves and effects are taken and it goes. `PluginHearing.h` puts them over the processor's own at the synth's three feeds
+and the effects' tick. The parameters, the session and the waves edited never move, so the edit comes back exactly and a
+host hears of nothing. An encode that ends meanwhile is kept and sent when Compare goes off.
+
+**The order.** The count of moves goes up, then the controls and the waves, the zones last: processBlock gives the synth
+no controls until it has taken those zones, so no block plays one patch's on the other's. No check covers
+this order: it matters only to the audio thread's timing, and a render on one thread sounds the same without it.
+
+**What ends it.** A control taken in the editor, an effect's value, an Encode Type, a wave, a zone switch, a copy, a
+load, a save, a session restored, the editor closed. A host's automation doesn't: it moves the edit, unheard till then.
+
+**A fault found on the way.** The effects' values that are parameters (the MFX, chorus and reverb types and levels) went
+to the second processor twice, the second time as edits that stood over the saved patch's: it would have sounded through
+the edit's reverb. The check through the chip caught it.
+
+**Checks.** `VSynthEmuArpPluginTest <rom> compare` (`CompareTest.cpp`): on, a render bit for bit a fresh load's of the
+file, by the synth and through the chip, and a kit's by the synth; off, bit for bit the edit never compared; the
+session's bytes the same before, during and after, no parameter told of; the effects' store back; each thing that ends
+it. `EditorCompareTest.cpp`, in VSynthEmuEditorTest: the button. From the press to the sound took 1.6 s in the check,
+the saved patch's waves encoding. Plants `compare-`, `editor-compare-`.
+
+### A patch's Category (2026-12-25, v738) {#patch-category}
+
+**The parameter.** Patch Category is `0x10f` in the store: 0 to 15, 0 (No Assign) by default, one of the patch's own
+file, so a save keeps it. Manual pp. 61-62 (setting it) and 74-75 (the PATCH List by category).
+
+**The window that sets it.** Its buttons' records are 40 bytes apart from `0x89839ea0`, each one's text pointer first,
+in the value's order. The handler `0x893b4950` takes buttons 12 to 27 as the values 0 to 15 and calls the setter
+`0x8937ced0` with the ID in r5, r6 and r7 -1, and the value on the stack. It opens by `0x893b46d0` and is cancelled by
+`0x893b4870`. The short names drawn elsewhere are at `0x89879b48`. The plugin reads the names from the user's rom.2 by
+the buttons' records: a line break there is "/" between two words ("Pad/Strings"), a space in the two phrases
+("Melodic Sequence", "Rhythmic Sequence").
+
+**The PATCH List's search.** `0x893cd650` takes buttons 11 to 26 as the categories 0 to 15 and lists every patch of
+that one, of 1 to 512, in number order: halfwords at `0x8996bbcc`, their count at `0x898604f4`. It reads a patch's
+category by `0x893c3210`.
+
+**In the plugin.** `XtPatchCategory.h`: the ID, the names, a file's category. `XtProjectEdit::categorize` gives one to
+patches of an open project, one edit for its Undo, none where every one has it already. `PluginPatchCategory.h`: the
+patch playing's, in the store a save writes; and the category browsed by, a property of the session's state.
+
+**Checks.** `xt_files <rom> category`: the 512 factory patches read as rom.2 reads them, each category's list the PATCH
+List's, the sixteen buttons' values and names, one given and written, 0 different. `VSynthEmuArpPluginTest <rom>
+category` (`CategoryTest.cpp`): a save's file otherwise byte for byte the same, a session, a kit, the steps.
+`EditorCategoryTest.cpp`, in VSynthEmuEditorTest: the box's menus and the LIBRARY page. Listing the 512 factory files by
+a category takes about 8 ms, done at each step while one is browsed by. Plants `category-`, `editor-category-`,
+`editor-lib-category-`.
+
+### A session's zones keep their key, tempo and loop (2026-12-25, v737) {#zone-session}
+
+**The fault**, from v683, found by v736's check of a session. The session kept the file alone of a wave on a zone the
+panel had left, "on the store's settings". But no patch holds a wave's Original Key, Original Tempo, loop mode or loop
+points: they are the wave file's, put on the parameters by a load. So a reopened session gave such a zone the values of
+the zone on the panel: a wrong pitch where the keys differ, a wrong loop. The Loop switch was lost too for a wave whose
+loop record says the switch doesn't decide: the plugin shows it on, and a save keeps the patch's own (`keepingLoops`).
+
+**The fix.** A `zoneWaves` line has six cells more after the file: the key, the tempo, the loop mode, the loop's start
+and end (floats, back bit for bit) and the switch (`PluginWaveSet`, PluginZoneWaves.h), as the zone was left with them.
+A line without them, a session's from before v737, takes them from the wave's file, as its patch's load does; an edit of
+them made then was never saved. Saving the project again writes the new lines.
+
+**Still not kept**, as v683 says: the WAVE page's edits of a wave on a zone left, and a plain file's wave there.
+
+**Checks.** `VSynthEmuArpPluginTest <rom> zonesession` (`ZoneSessionTest.cpp`): a patch of twelve zones, each left in
+turn, one's values edited, then the panel's set apart; the session's every zone the same in values and bit for bit in
+sound; the same session with v683's lines against the patch loaded; a kit's key in another octave. Seen failing first.
+PATCH Copy's check hears its session on every zone. Plants `zonesession-`.
+
+### PATCH Copy and RHYTHM Copy (2026-12-25, v736) {#patch-copy}
+
+**The ask.** "Start v736": research/VSYNTH_FEATURES_PLAN.md's step 4, item 1 [MAN pp. 73, 75]. The window:
+research/UI_DESIGN.md {#patch-copy}.
+
+**The windows.** PATCH Copy's EXECUTE is 0x893c7570, RHYTHM Copy's 0x893c7e90. The numbers: ID 0x13fc the source patch
+or kit (0 is TEMP, what plays), 0x13fa the source zone or key, 0x13fb where it goes. The buttons (read by 0x89376930)
+0xc to 0x14 are the nine parts, 0x15 and 0x19 the source's and the destination's OSC 1, 0x17 and 0x1b COSM 1.
+
+**The routines.** From a stored patch: ZONE 0x8947f680, OSC 0x8947ede0, COSM 0x8947f120, TVA 0x8947f3f0, MFX
+0x8947f860, CHORUS 0x8947f900, REVERB 0x8947f990, ARPEGGIO 0x8947fa40, STEP MOD 0x8947fb10. From TEMP: 0x8947eb90,
+0x8947e3f0, 0x8947e6e0, 0x8947e960, the first four only: the effects, the arpeggio and the steps are one a patch, so
+with TEMP as the source EXECUTE copies nothing. Afterwards the part's change is asked for (0x8947e270) and
+"Completed!" shown (0x8934cd10). ZONE copies the zone's sound, not its split. A kit's key goes to its patch and zone by
+0x894613f0 (playing) and 0x894614b0 (stored); a kit's effects, arpeggio and steps are its first patch's.
+
+**The arpeggio's copy brings the steps.** 0x8947fad0 copies 34 lines of 34 bytes from the pattern at 0x128c, where the
+pattern has 16. So it takes the Step Modulator's settings (0x14ac on) too, and runs on past the patch into the next
+part's memory. The plugin keeps the first, as the XT does, and the window says so; nothing past the patch is written.
+
+**Two faults of RHYTHM Copy left out** (d-67). A key over all fifteen splits is taken for zone 1's (0x89461250,
+0x894611f0), where the key plays zone 16. And from the kit playing, the source key's zone is found in that key's patch
+but read from the patch of the key it goes to, so a copy across octaves takes another key's sound. `xtStoreZoneOf` gives the zone a key plays.
+
+**The plugin.** `xtFwPatchCopy` runs the stored patch's routine in the interpreter on two stores, what plays read as a
+save would write it, so an unsaved edit is copied too. `PluginPatchCopy::run` puts the panel on the zone or key copied
+to, then the copied zone's values on the parameters. An OSC that plays brings its encoded wave with its edits, its key,
+tempo and loop points, which no patch holds; one from a stored patch has its wave read from that project.
+
+**Checks.** `xt_files`' `patch copy:` and `kit copy:` lines: 360 copies each through the EXECUTEs against
+`xtFwPatchCopy`, 0 bytes different, the other parts unmoved but for the run past the patch, the two faults' cases
+counted (12 keys over every split, 49 read from the wrong octave);
+the kits' patches have Octave Shifts of -3 to +3. `VSynthEmuArpPluginTest <rom> patchcopy`: each part
+from the patch playing and from another, the patch as a save writes it against rom.2's copy, the controls and waves
+against that patch loaded, and the sound bit for bit; a wave from outside; a kit's keys, saved and loaded.
+
+**Found on the way:** a session's zones lost their waves' key, tempo and loop, fixed in v737: {#zone-session}.
+
+### A Rhythm Kit's tools: Write, Name, Init, Delete (2026-12-25, v735) {#kit-tools}
+
+**The ask.** "Start v735": research/VSYNTH_FEATURES_PLAN.md's step 3, item 5 [MAN pp. 75, 103]. The controls:
+research/UI_DESIGN.md {#patch-box}. The RHYTHM menu's table is at 0x898533b8: Write, Name, Init, Copy, Delete, Data
+Transfer, Setup.
+
+**A kit has no name of its own.** NAME reads and sets the 12 characters of the kit's first part's patch
+(0x893b2a40, by the part table at 0x897a0f7a), and the Write screen shows "R01:" and that name (0x893d0f50).
+`PluginKitTools::name` does the same; the file takes the name when the kit is saved.
+
+**Write** (0x893d0db0, a destination kit in ID 0x13c0; the menu's WRITE RHYTHM KIT, 0x893c5b70, to the current
+one). For each slot, 0 to 4, the part's patch is written at the kit's first number (0x897a0f80) + slot
+(0x89480100, 0x89480670, 0x894800d0), stopping at the first error; the destination is then the current kit
+(ID 0x13c2). So a kit is copied whole by writing it to another number: `saveKit`, whose five files are all made
+before the first is written. A file is named by the patch it holds; a number with no file, which plays an
+initialized patch, has that patch's file after a save.
+
+**Init** (0x893c5ac0, "INITIALIZE RHYTHM KIT"): EXECUTE runs 0x89482bc0 (store, name, part number) on parts 0,
+12, 13, 14 and 15, asks each's change (0x8947e270), then refreshes. It is the PATCH Init (0x89482540, v473) with
+a zone a key: the fifteen Range Uppers 60, 61, ... and 127, and each part's Octave Shift, which puts its octave of
+the kit on them. `xtFwKitInit` runs the same routine in the interpreter. `xt_files`' `kit init:` line: the five
+parts after EXECUTE against it, 0 bytes different, the other eleven parts unmoved, CANCEL moving nothing, 60 keys
+on 60 zones, and every value against the firmware's reads, 0 different.
+
+**Delete** (0x893cc4c0) initializes the kit's five numbers with an empty name, stopping at an error. The project
+here is files, so the five go to the Trash, and the empty numbers play an initialized patch as on the XT.
+
+**RHYTHM Copy** came with PATCH Copy, v736: {#patch-copy}.
+
+**Checks.** `VSynthEmuArpPluginTest <rom> kittools`: a kit saved unchanged is its files byte for byte, and as
+another kit the same five; edits on three patches' keys, a wave from outside among them, saved and loaded again
+bit for bit in sound; the name, Init, Delete and a project saved. The box's way to each: `kitBoxChecks`. Plants
+`kittool-`, `editor-kit-`, `kitinit-`.
+
+### A Rhythm Kit's keys edited (2026-12-25, v733) {#kit-panel}
+
+**The ask.** "Start v733": research/VSYNTH_FEATURES_PLAN.md's step 3, item 4 [MAN pp. 102, 103]. The page:
+research/UI_DESIGN.md {#kit-page}.
+
+**The panel's number.** The panel (the parameters, the OSCs' waves and their pages) is on a zone of any of the kit's five
+patches, by its number in the synth: slot × 16 + zone, 0 to 79; 0 to 15 with a patch, as before. `panelNumber()` is that,
+`panelZone()` the zone in its patch. `PluginZonePanel::select` does what it did between two zones, and between two patches
+as well: the patch left gets the panel's values in its store and its set, its patch-wide ones on its zone 1, where the synth
+reads them; the patch come to brings its own tuning, bend, portamento, Matrix and splits. Notes keep sounding.
+
+**What a kit shares** (`xtSharedOn`): the tempo, the arpeggio, its pattern and the Multi Step Modulator, all part 0's on the
+XT ({#rhythm-kit}), so the first patch's. The parameters hold these whichever key the panel is on, and XtSynth reads them
+from the panel's controls. An edit of them updates the first patch's notes and not the panel's patch's. They are written
+into the first patch alone; the others' own, which nothing plays, stay in their stores.
+
+**A key's zone** (`PluginKitKeys`) is found as a note's is: the slot by the key, then its patch's Octave Shift and splits. Two
+keys can play one zone; the session keeps the key chosen (`kitKey`).
+
+**Saved.** The session keeps every patch's edits, and the panel on any of the five. Save… writes the kit's first patch,
+and Save Project As… its waves, from its store where the panel is on another; the other four are written by step 3's item 5.
+
+**Limits.** v683's stand for a kit's keys too: a plain file (not a V-Synth wave) put on a key plays while the session
+runs, but isn't back after a reload unless the panel was on that key; nor are WAVE page edits of a key the panel left.
+
+**Found on the way.** Two test programs started together both found one name free for their work folder, and the first to
+end took the other's away; the name is random now (`TestAppDir.h`). Two checks against XtSynth (the arpeggio's and the
+zones') had left the Effects on since v687, so on a busy machine the chip began within the render: 6 runs of 40 at once
+failed. And VSynthEmuArpPluginTest's processors, about 1 MB each, had outgrown the main thread's 8 MB stack once
+optimised into one function; its stack is 64 MB now. No fault of the plugin's: a host's processor is on the heap.
+
+**Checks.** `xt_kit`, its edits from any slot: 0 different at 300 cases on three seeds. `VSynthEmuArpPluginTest <rom> kitkeys`
+(KitKeysTest.cpp, KitProjectTest.cpp): the 61 keys' zones and amounts; the panel on each other patch, every octave as with no switch, a held note
+under it; edits kept through switches and a session and heard on their patch alone; the arpeggio set from another patch's key;
+the first patch and a project saved from there. Plants: `kitkeys-`, `kit-switch-`, `kit-save-`, `kit-session-`, `kitpage-`. xt_kit
+runs the firmware on XtSynth's clocks, so the shared tempo is `kitkeys`' to hold (`kitkeys-tempo-panel`). Not checked:
+against a real XT.
+
+### A Rhythm Kit loaded (2026-12-25, v732) {#rhythm-kit-load}
+
+**The ask.** "Start v732": research/VSYNTH_FEATURES_PLAN.md's step 3, item 3, with the user's d-37, a PATCH / RHYTHM switch
+in the patch box [MAN pp. 31, 102, 103].
+
+**Which patches** [FW] [MAN p. 102]. The kit's set-up (0x894762f0) gives each of its five parts (0x897a0f7a) a program: the
+kit's first number (0x897a0f80) and the slot, at bank MSB 87. So R01 is 493 to 497, R02 498 to 502, R03 503 to 507 and R04
+508 to 512. No name of a kit's own was found; the XT's Internal project names the patches alone (the four first ones
+"BreakWild", "House&Ele", "HiTech&Nz", "HipTronic"). A number with no patch is an initialized one.
+
+**In and out** [FW]. The mode's handler (0x894764f0) reads Rhythm Map Mode and Number (IDs 0x51b, 0x51c). Going in, it saves
+the five parts' banks and programs (0x894761e0) and sets the kit; going out, it sets the saved ones again (0x89476260), which
+loads the patch before from the bank; a new Number while in it sets that kit.
+
+**In the plugin.** `PluginKits` (`PluginKit.h`): the first patch goes through `applyPatch` as any patch does, so the
+parameters, the effects and the arpeggio are its; the other four stand behind it in `XtZones::kit`, their settings by
+`xtPatchZoneSet`, their waves encoded in the zones' one job. That job is `PluginZoneWaves` now, out of `loadZones` as it
+stood: a wave two patches share is read and encoded once. R01's waves take 2.6 s, R02's 0.6 s, and the kit's sampled sounds
+play from then. The session keeps the kit's number and its four stores (`kitNumber`, `kitStores`); a patch's load takes them
+out. RHYTHM keeps the patch browsed (`kitPatch`) and goes to the kit played last (`kitLast`), else the project's first.
+
+**RHYTHM's first press** (v734). v732 kept 0 for "no kit played yet" and asked `hasKit` for it, which looked for numbers
+488 to 492; a whole bank has those, so RHYTHM asked for a kit R00 and was refused ("Internal.prj holds no patch of R00").
+The checks' project had no patch there. `hasKit` is false now for a number that is no kit's, and that project has a 490.
+
+**What differs from the XT.** A kit with none of its five patches in the project is refused, where the XT would play five
+initialized ones. Edits not saved are lost on the switch, as on the XT, which loads from its bank (d-60).
+
+**Checks.** `VSynthEmuArpPluginTest`'s `kitPluginTest`, on a project written from the disk image: each octave of R01 is bit
+for bit its patch loaded alone, keys 35 and 97 silent, the missing 500 plays as an initialized patch and is said, R03
+refused, the kit kept through a zone switch and a session, and the two switches. `kitBoxChecks` in the editor's test.
+Plants: `panel_muts.txt`'s `kit-` and `editor-rhythm-`. Not checked: against a real XT.
+
+### A Rhythm Kit: five patches in one tone generator (2026-12-24, v731) {#rhythm-kit}
+
+**The ask.** "Start v731": research/VSYNTH_FEATURES_PLAN.md's step 3, items 1 and 2 [MAN pp. 102, 103]. The engine alone:
+no page, no loading, no switch yet.
+
+**What a kit is** [FW]. Five parts of the one tone generator, each with a whole patch of its own; rom.2 names four of them
+itself ("Part 13 - 16 are used for Rhythm Kit Function.", 0x89786634). Per slot, read from rom.2:
+
+| Slot | Part (0x897a0f7a) | Keys (0x897a0f58) |
+|---|---|---|
+| 0 | 0 | 36 to 47 |
+| 1 | 12 | 48 to 59 |
+| 2 | 13 | 60 to 71 |
+| 3 | 14 | 72 to 83 |
+| 4 | 15 | 84 to 96 |
+
+The transpose by slot (0x897a0f64) is 0 for all five, so a key sounds at its own pitch. The kits' first patches
+(0x897a0f80) are 493, 498, 503 and 508. Rhythm Map Mode and Number are IDs 0x51b and 0x51c, the mode's byte 0x89cf5e6c.
+0x89478340 gives a key's slot, 0x89478380 its part; a Program Change picks a kit at Bank MSB 0x57 (0x894765b0).
+
+**A key** [FW]. The dispatch (note-on 0x894d6de0) gives a message to every part listening on its channel, in order, and
+0x894d7d70 puts all of a kit's parts on part 0's. A part's note-on (0x894dbcb0) asks 0x894d6c80 first: the key as played,
+before any Octave Shift, must lie in its slot's range. So one part of the five plays, and a key outside 36 to 96 plays
+nothing. From there all is that part's own: its held keys (0x89cf52d8 + 0x24 a part), Octave Shift, MONO and Legato,
+Portamento's last keys, upper keys, tuning and bend. MONO truncates that part's notes alone, and Legato looks at them alone.
+
+A key's release (0x894d6e70) goes to every part with no such test, then lets go every note of the channel with that raw
+key. The velocity a legato takes on a return to an older held key is the channel's last, whichever part it was for.
+Controllers, pressure, the bender, Hold, Sostenuto and the mode messages reach all five.
+
+**Shared, and the first patch's** [FW]. The 24 notes and their lists are one pool. The Multi Step Modulator is part 0's
+only (0x894d96d0 answers 0 for another), and the tempo is part 0's Patch Tempo (0x89471ef0). The arpeggio and the effects
+are the kit's first patch's [MAN pp. 102, 103].
+
+**The active list holds a note until it is silent** [FW]. A key-off (0x894dc270) leaves a note on the list; the reaper
+(0x894d5040, 0x894d5a30) takes it off when its tone is over. +0x2c is 1 for a truncated note; +0x30 bit 0 is set when the
+part's patch changes (0x894d5130, 0x894d51d0, 0x894d52e0, 0x894d5340), not at a release, as had been read. New notes go in
+at the head (0x894d4da0), and searches run from it. So a note in its release still counts, and XtSynth was wrong in four
+places that xt_tone couldn't show, as its check made the same reading:
+- *The Multi Step Modulator* under Key Sync PART or VOICE runs on until the last tail is silent. It stopped at the last
+  key-off.
+- *A legato* re-keys a note in its release too.
+- *Playback Mode LEGATO's earlier note* is the newest whose key is down, else the oldest, tails among them.
+- *A key's release, Hold, Sostenuto and the mode messages* go by the notes' key flags alone (0x894d4e60, 0x894d4ec0,
+  0x894d4f00, 0x894d4f90, none with a test of +0x2c): a truncated note is let go too, its envelopes in release under its
+  0.7 ms fade. XtSynth passed over it.
+
+And a bender message is an update of every note whether or not the value moved (0x894d6ff0), where XtSynth skipped a repeat.
+
+**A key's presses are counted** [FW]. The channel counts each key's presses (N + 0x1c, 0x894d5ef0) and
+releases (N + 0x9c, 0x894d5f50), and a note keeps which press it was (+0x2e, set at its start and at a legato,
+0x894d5c30). A release lets go the notes whose press it has come to (0x894d4e60), and the key leaves the held
+keys when the two are equal, which clears them (0x894d6e70). So two presses of one key take two releases;
+XtSynth let both notes go at the first. A mode message clears the counts (0x894d6040), and a key let go after
+it reaches no note. In XtSynth: `XtKeyCounts` (`XtKeys.h`).
+
+**A tone's delete can wait** [FW]. The delete (0x894db7e0) asks the TVA whether it is done (0x894f5510); if not, it truncates
+the tone and sleeps until the fade is over (0x894f6710), the rendering task going on meanwhile. The reaper meets that only
+with a tone truncated in the block its release ends, on a level under 2^-16. In the interpreter nothing renders inside a
+call, so the check runs that fade out itself.
+
+**In XtSynth.** One synth, one pool of voices. `XtSynth::Zones` can hold a kit's four other zone sets; a zone's number is
+slot x 16 + zone, so a voice's zone says its part, and what reads a zone's settings needed no change. `keys` is one state a
+part. With no kit there is one part, and every key is its.
+
+**Checks.** `xt_kit` (`XtToneKit.cpp`, its firmware side `XtToneKitFw.h`, its draws `XtToneKitDraw.h`): five drawn patches
+in both, and runs of keys in and out of the range, releases, bends, controllers, pedals and mode messages, the firmware's own
+allocator, lists and part note-ons doing the choosing; each sounding voice compared, with its key
+flags, its chain key and which note it took for the earlier one: 0 different over 4,000 cases on ten seeds. The kit's OSCs
+have no waves, so what Playback Mode LEGATO copies from the earlier note's player isn't covered here. `xt_tone` 0 different, and the A/B renders the same.
+v731's draws brought it a BACKING wave in STEP started at its last event (seed 16, case 7608), whose records ran past the
+`vpdt` and past the zeros after it too, into another chunk: the firmware read that, the port zeros, and they parted without
+the port having to stop. A case now ends where a band player's records or segments leave those zeros (`bandsPastVpdt`,
+`XtToneCases.cpp`), 7 to 17 cases a seed of some 7,600. Not checked: the effects and arpeggio of a kit (the plugin's, with
+its loading), and anything against a real XT.
+
+**A Vari off player outside its wave.** Under Tempo Sync or Time Trip its step can take it far from the wave's
+samples: in `xt_tone extin`'s case 2859 to 67,691 frames before the first, past the 65,536 of zeros the check lays there
+for a stereo wave. The two players were equal word for word; the firmware read the next wave in memory, the port zeros. An
+XT reads its RAM there, so no port can equal it. A case now ends there too (`linearPastPad`, `XtToneCases.cpp`).
+
+**One open difference on a fresh seed** [gap]. `xt_tone`'s cases come from one stream of draws, so v731's changes redrew
+the later ones, and rare plants of `tone_muts.txt` needed other seeds. Of the 28 unused seeds that hunt ran (30 to 57),
+seed 37 differs with nothing planted: case 7367, block 32 (SOLO segments), a SOLO player with its walk step at 0x80000000
+(player +0x34) plays other audio from the block's 26th sample. It isn't rounding, and its cause isn't read yet. v731 didn't
+change that player. v730 differed on two of the same seeds, in other cases as its draws are others: 34, case 7275 (2
+values, -3e-10 against 0), and 45, case 6977 (playback modes, 182 values, the first 36460.36 against 36460.68), neither
+read. The seeds fcheck and the plants use are all 0 different.
+
+### Exchange, and a wave's Information (2026-12-24, v730) {#wave-info}
+
+**The ask.** "Start v730": research/VSYNTH_FEATURES_PLAN.md's step 2, item 5, its last [MAN p. 112].
+
+**Exchange** [FW]. The SAMPLE screen's Copy, Move and Exchange are 0x8949f460, 0x8949f6d0 and 0x8949f940 (destination,
+source). Exchange swaps the two waves' numbers; with no wave at the destination it is a move, with none at the source, or a
+preset's there, it answers -1 ("Src Not Exists !"). It touches no patch, so on the XT a patch plays the other wave after it.
+Ours, on the LIBRARY page, renumbers the patches both ways, as the page's moves do (d-58).
+
+**The Information screen's values** [FW]. Ranges at 0x89379c70, the getters' dispatch 0x8937c210, the setters' 0x8937c620.
+The first three setters take the wave's key (its number from 0, + 3000), the last two a pointer to its number:
+
+| Value | ID | Range | Setter | In the file |
+|---|---|---|---|---|
+| Original Tempo | 0x13ae | 20 to 250 BPM, x 10,000 | 0x894a6440 | vpsc +0x1c, 32 bits |
+| Original Pitch | 0x13b1 | 0 to 127 | 0x894a6360 | vpsc +0xa, a byte |
+| Fine Tune | 0x13b3 | -50 to +50 cents | 0x894a6320 | vpsc +0x18, 32 bits |
+| Forward Loop Mode | 0x13b8 | 0 One Shot, 1 One Way, 2 Alternate | 0x894a4a50 | vplp +0x18, a byte |
+| Backward Loop Mode | 0x13b9 | the same | 0x894a4a70 | vplp +0x19, a byte |
+
+Value 0x13b2 has a setter of its own too (0x894a62e0), which writes the 16 bits before the pitch's byte. It was first taken for the
+pitch; the file written showed it isn't. What it is isn't read.
+
+**In a save** (`XtWaveInfo`, `XtFwWaveFile.cpp`). The setters run after the loops' and before the encode. Every wave written, Save Wave's,
+a sample edit's and a project's, now holds the Original Key, Original Tempo and Loop Modes it is played with, and its Fine
+Tune; before v730 it kept those it was loaded with. A project's save copies a wave's own file only where these are the file's too, and a wave
+a session had written into a project before v730 is written once more, at a new number.
+
+**On the page.** Original Key and Loop Mode are the OSC's own parameters. Fine Tune and the backward Loop Mode are the
+wave's, kept with its edits in the session.
+
+**Checks.** `xt_files`: Exchange against rom.2's own load, 0 different at each seed; all five values set on each looped wave of the image, the
+file otherwise byte for byte the same, one wave in eight encoded after it. `VSynthEmuSampleEditTest`: the page's controls to the file and back, on
+both OSCs; `VSynthEmuProjectTest` and `VSynthEmuArpPluginTest`: a project's save, a zone's wave. Not checked: anything against a real XT.
+
+### The SAMPLE screens' aids: Adjust, Zero Cross Search, Length Lock, Original Tempo (2026-12-24, v729) {#sample-edit-aids}
+
+**The ask.** "Start v729": research/VSYNTH_FEATURES_PLAN.md's step 2, item 4 [MAN pp. 114-118]. rom.2's own buttons run in
+the interpreter on the page's points and samples (`XtFwWaveAids`), the screens' values answered by hooks.
+
+**The points** [FW], values by ID: Current 0x139c; the forward loop 0x139d, 0x139e; the backward loop 0x139f, its later
+frame, that screen's Start, and 0x13a0, its earlier, the End; Edit Start and End 0x13a1, 0x13a2; the last frame 0x13a3;
+Length Lock 0x13a4. Screens 0x14f Edit, 0x150 forward, 0x151 backward; the point a button moves at 0x89873108 (0 Start,
+1 End, 2 Current). Values are read by 0x8937ce90 and set, held to their range, by 0x8937ced0.
+
+**Adjust** (0x893813d0, 0x893817b0, 0x89381bc0, a screen each; 1 is left). The point goes to the nearest other place on its
+side: the wave's ends, the screen's loop, Current and, on Edit, the region. Locked, the other end isn't one of the places.
+- Unlocked, Edit's ends may not come to each other's frame, and a loop's not nearer than 16 frames: refused, not held.
+- Locked, both move as far; refused where the ends move inward and the other end would leave the wave.
+
+**Zero Cross Search** (0x8943ba60; right 0x894a8660, left 0x894a8730). The next frame, two on to the right, where every channel
+goes from zero or under to zero or over, and not all are silent; to the left from one frame back, two in a stereo wave. None: the
+wave's last frame, or 0. The same refusals. A screen's Start takes Current with it when it passes it; its End doesn't.
+
+**Length Lock on a point set to a frame** (the six setters, 0x89382300 … 0x89382850). Both ends move by the same, held inside the
+wave. A drag can't wait on the interpreter, so this one is worked out here (`xtWaveLocked`).
+
+**Original Tempo** (0x13ae, × 10,000, 20 to 250 BPM; 0x8943b690): beats = Meas × Sign's beats + Beat; tempo = beats × (four
+minutes of frames × 10,000 / the forward loop's end less its start) / Sign's unit, single precision toward zero. The way
+back (0x8943b530), as the screen opens: the beats the loop has at the tempo, + 0.5, cut; past 99 measures it is 1 and 0.
+
+**On the page.** The point moved is the last pressed, ringed and named. The search reads the samples as imported, as PREVIEW
+does. Meas and Beat are the way back's until one is set by hand, which then stays until another wave is loaded (d-54 … d-57).
+A press takes about a millisecond; the worst, five minutes of silence in stereo, 1.8 s measured.
+
+**Checks.** `xt_waveaids`: 0 different of 4,000 cases at each of six seeds, Adjust, Zero Cross, the tempo both ways, and 24,000
+locked sets a seed against the setters. `VSynthEmuSampleEditTest`: the page's buttons on both OSCs. Not checked: anything
+against a real XT.
+
+### The sample edits' clipboard and Region (2026-12-24, v728) {#sample-edit-clipboard}
+
+**The ask.** "Start v728": research/VSYNTH_FEATURES_PLAN.md's step 2, item 3. What each edit does to a wave is
+{#sample-edit}'s; this is how the plugin has them.
+
+**The clipboard** is one for the plugin's window, for both OSCs and every zone: the V-Synth .wav rom.2's writer makes of
+its clipboard wave (key `0x1000000`) after Cut, Copy or Clear, given back to the store before Paste or Insert. It isn't
+in the session, as the XT's goes with its power. 32 frames or fewer empty it, as the XT takes so few; Paste and Insert are
+then grey.
+
+**Copy** changes nothing on the OSC. rom.2's sets the backward loop to the whole wave, as every function but Region does;
+the plugin's leaves the loops, so Copy has no Undo step (d-52).
+
+**Region.** The XT asks for a sample number: an empty one gets the region as a new sample, one with a sample has it added
+to its end [MAN p. 117]. The plugin's choice is a file in the samples folder that no OSC plays, or the other OSC, its wave the
+sample of that number: with a wave the region goes to its end, with none it is the OSC's new wave (d-53). The step is the
+other OSC's to undo.
+
+**Checks.** `VSynthEmuSampleEditTest`, exact: a region copied and pasted past its wave's end; the same clipboard inserted
+into a mono wave on the other OSC and in another zone (half the sum); what Cut and Clear leave in it; Region to a file, to
+the end of a mono wave and to an OSC with none, each undone. 159/159, its 38 plants caught. It found a fault from
+before: an OSC's wave unloaded stayed drawn on the WAVE page (`unloadWave` didn't move the view's count). Not checked: Region of a wave past the XT's store.
+
+### The sample edits on the WAVE page (2026-12-24, v727) {#sample-edit-page}
+
+**The ask.** "Start v727": research/VSYNTH_FEATURES_PLAN.md's step 2, item 2: the edits that need no clipboard, with Undo.
+
+**The numbers' ranges.** EXECUTE's three values are IDs of the edit window's own table (`0x89379c70`; its cases
+`0x8937a020`, `0x8937a030`, `0x8937a040`): Trim's length `0x13a9`, 1 to 100 samples; Normalize's percentage `0x13aa`, 0 to
+100; Zero Insert's length `0x13ab`, 0 to `0x266666` (2,516,582) samples. The plugin's own first values are 100, 100 and
+44100, the manual's examples (pp. 116-117), not read from the table.
+
+**In the plugin** (`PluginSampleEdit`). The wave an edit is given is the one the OSC plays, the session's Truncate, loops
+and backward loop in it, written by rom.2's writer with no encode (an edit drops it); from the plugin's own audio where
+the XT's loader won't take the file, or the file isn't at 44.1 kHz: the loader's conversion of one ends a frame or two
+before the plugin's (22049 frames of 24000 at 48 kHz, the plugin's 22051), which is what the page shows and the points
+are in. Save Wave and a project's save still go by the loader's. `xtFwWaveEdit` runs the function off the message thread. Its wave goes to the samples
+folder (d-32) at the next slot, named as the wave with " edit" once however often it is edited, and onto the OSC with the
+loops, the Edit region and Current as rom.2 left them, its pitch, Vari and Encode Type settings as they stood. An OSC
+given another wave meanwhile keeps that one, and the edit's file stays in the folder.
+
+**Undo** goes back an edit at a time, Truncate among them, to the wave, the session's edits, the loops, the region and
+Current as they were (the XT's `0x894a8cb0` goes back one). It is an OSC's own, for the wave the edit made in the zone it
+was made in, and isn't kept in the session. Undo deletes no file (d-32).
+
+**Checks.** `VSynthEmuSampleEditTest`: each of the seven pressed on the page on a stereo wave, its file against a law
+worked out in the test from the wave's own samples (exact, Trim and Normalize to 1 of a 16-bit word where their gain
+rounds), the loops and points after it, LITE, the wave it was made from untouched; then Undo; and a 48 kHz
+wave playing as SOLO, edited at the XT's 44.1 kHz.
+
+### The sample edits (2026-12-24, v726) {#sample-edit}
+
+**The ask.** "Start v726": research/VSYNTH_FEATURES_PLAN.md's step 2, item 1: the engine, for all twelve functions.
+
+**The screen.** The SAMPLE screen's Edit button (`0x8944b460`, event 0xc) first opens the wave, `0x8949f2e0(wave)`, which
+makes a band wave's samples again from its bands (`0x894a20c0`). The edit window's EXECUTE is `0x89380e00(function)`, the
+functions 0 to 11 in the manual's order (pp. 116–117): Cut, Truncate, Copy, Clear, Paste, Insert, Zero Insert, LR-Mix,
+Trim, Normalize, Reverse, Region. It makes the function's object (`0x894a8990`), gives it its value (`0x894a8bd0`) and its
+range (`0x894a8b80`), keeps the audio for Undo (`0x894a8c00`), runs it and drops the encode (`0x894a8c70`), then sets the
+points and loops. Undo is `0x894a8cb0`. The clipboard is a wave of the store's own, key `0x1000000`, made at the store's
+init with 32 frames; 32 or fewer count as empty.
+
+**What each does** to a wave of n frames, the region being Edit Start to Edit End:
+- Cut puts the region in the clipboard, both ends kept, and leaves n − (End − Start) − 1 frames. What follows moves down
+  from Edit End itself and one frame short (`0x894a9f90`): the region's last frame stays, and the wave's last one goes.
+- Truncate keeps the region, both ends. Copy puts it in the clipboard; Clear does too, and silences it.
+- Paste writes the clipboard over the wave at Current, which grows if it must; Insert puts it in there, and Zero Insert
+  puts in that many frames of silence. A mono clipboard goes twice into a stereo wave, a stereo one's half sum, rounded
+  to zero, into a mono wave; Region's the same.
+- LR-Mix makes a stereo wave mono by that half sum.
+- Trim fades the whole wave in and out, whatever the region, over its length (half the wave at most): a gain from 0 by
+  1/length a frame. In stereo the fade out begins at the last frame's left, so the last frame's right keeps its level.
+- Normalize brings the region's peak to the percentage of full scale, 100 at most. It leaves the last frame out, of the
+  peak and of the gain. At 100 % the peak comes out as 32768 where the division is exact, which a word holds as −32768;
+  a −32768 in the wave isn't taken as a peak.
+- Reverse swaps (End − Start)/2 pairs from the ends in, so of an even count of frames the middle two stay as they were.
+- Region makes the region a wave of its own, or adds it to the end of the wave named.
+
+All but Copy and Region leave the wave LITE. Every function but Region sets the backward loop to the whole wave, Copy
+too. The forward loop moves with what is cut or put in before it, and becomes the whole wave when the edit reaches into
+it; Truncate keeps one that lies inside the region. Paste, Insert and Zero Insert leave Edit Start and End on what came
+in. Each point is then held to the wave.
+
+**Refused**: −1 no wave; −2 a region backwards, or of one frame for Cut, Truncate, Copy, Clear and Region, Zero Insert of
+0, LR-Mix on a mono wave; −3 an empty clipboard; −4 no room to keep the audio, where the screen asks EXECUTE or CANCEL;
+−5 no room for the result.
+
+**A wave too short to save.** The writer leaves the samples out of a wave whose data block has nothing past 0x20 bytes
+(`0x8949ea30`, `0x894a43b0`): one cut to nothing, or a new one by Region of 32 bytes or fewer (16 frames, 8 in stereo).
+No load takes such a file, so the port refuses the edit, an answer of its own.
+
+**In the port** (`XtFwWaveEdit`) nothing is written by hand: the wave, the clipboard and Region's other wave are loaded by
+rom.2's loader, the wave opened, EXECUTE run whole with the screen's reads and sets answered (`0x8937ce90`,
+`0x8937ced0`), and each wave it made or changed written by rom.2's writer. Nothing in the plugin calls it yet: the WAVE
+page's edits are the plan's next item.
+
+**Found on the way: long takes.** The store was given 12 MB whatever its wave, so a wave of more than about a minute in
+stereo was refused (−35), and with it a long take's Keep since v721, though takes run to five minutes (d-33). The store is
+now sized by its wave (`xtfw::storeBytesFor`), and the machine's RAM with it.
+
+**Band waves can be truncated.** {#wave-writer-cut} left open what the XT does with one, and the port refused it. The XT
+opens the wave first, as above, and so now does `xtFwWaveFile`. Its samples may differ from the file's by up to 2.
+
+**Checks.** `xt_waveedit`, against a law in our own words (`XtWaveEditLaw`), 0 different: 600 seeded cases of the twelve on
+mono and stereo waves, the refusals among them; Truncate byte for byte the one a saved wave has; each function on waves
+encoded SOLO, BACKING and ENSEMBLE, mono and stereo; the shortest results; and five minutes of stereo, saved and cut.
+`xt_files`' waves saved: 78 of 78 truncated as the law, the 5 band waves now among them. Not checked: −1, −4 and −5, which
+no case reaches; Region added to its own wave; Undo, which the plugin will keep by its own files.
+
+### The sampler's templates (2026-12-24, v725) {#sampler-templates}
+
+**The ask.** "Start v725": research/VSYNTH_FEATURES_PLAN.md's step 1, item 5, its last.
+
+**In the image.** A template is 22 bytes, bit-packed by the descriptors at `0x897a167c` (12 bytes an ID): a name of eight
+characters (IDs `0x4f0` to `0x4f7`) and the SAMPLING screen's settings (`0x4f8` to `0x511`): Sampling Type, Input Source
+(ANALOG, OPTICAL, COAXIAL, RESAMPL), Trigger Mode, Trigger Level, Pre Trigger, Pre Gain, the pre-effect's twelve
+({#sampler-pre-effects}), Metro Type, its Level, Count In, Clock Source, the beat's two, and a flag for USB (`0x510`).
+`0x894823e0` (record, which) clears a record, sets every ID's default and, for 0 to 7, the factory's name and values from
+the table at `0x897a1408`: Mic, Line, Coaxial, Resampl, Comp, Limiter, MIDI, USB (XT), as the manual prints them (pp.
+104–105). All eight have the metronome on REC; Resampl waits for a NOTE. The eight are the XT's system's, not a patch's,
+at `0x89979e80`, and an edit on the screen is an edit of the one chosen (parameter `0x34`).
+
+**The file**, a project's `V-Synth Template.s00`, 224 bytes: "SVD1" with its `0x001e`, "SLTa" "KATE" and where the
+records are and how long, how many (8) and how long each (22), then the eight. The reader is `0x89492190`, the writer
+`0x89492560`. The reader answers a file cut short as read, with what it lacks left as it was in memory.
+
+**Trigger Level's text.** The screen has its own list of 128 texts (`0x89850b9c`): 64 is "-12.0", 32 "-24.0", 0 "-oo".
+The threshold used is the next word up in its table, −11.75 dB for 64 ({#sampler-triggers}). v722 took the knob's text from
+the threshold, so it said −12 dB at 63; it now shows the XT's text. The mark on the bars stays at the threshold used.
+
+**In the port** nothing is written by hand: `XtFwTemplates` runs those routines in the interpreter, each value through
+rom.2's getter and setter (`0x89484310`, `0x89484330`). It refuses a file cut short itself.
+
+**In the plugin** (`PluginSamplingTemplates`). The page's settings are the chosen template's. All eight are kept whole in
+settings.xml, for every project, with what the plugin has no use for (Clock Source, USB, OPTICAL and COAXIAL, which it
+shows as INPUT), so a file goes out with it as it came. They are read from the image once, the first time there is one.
+The plugin's factory eight have the metronome OFF (d-47), and the one chosen at first is Resampl (d-48). A take armed and
+not started is armed again by the template chosen. Load and Save are a project's file, asked for: opening a patch or a
+project changes no template. The factory project isn't written, nor a folder with no Patch or Wave.
+
+**On the page** they are the second card's title line: eight names, Name…, Load…, Save…, Factory ({#sampling-page} in
+UI_DESIGN.md). A question first wherever eight would be replaced.
+
+**Checks.** `xt_files`' "sampling templates": the factory's eight are those of the disk image's Internal.prj, which Roland
+made; each project's file read and written again is its own bytes (2 files); 320 drawn over every range, read back by the
+file's own bits and by rom.2's reader, 0 different; 8 damaged files refused. `VSynthEmuSamplingTest` 672/672: the manual's
+values, each template's own settings and name in a new processor, a project's file both ways, each refusal changing
+nothing, a take made again by the one chosen. `VSynthEmuEditorTest`
+10053/10053: the names, the editor over one, each question and its no, what is said, and every row and knob following the
+template chosen, which found the knobs staying at the last one's values (`SamplingRows::show`, fixed before the commit).
+
+**Plants**, all caught: `mutate_files.py` 12, `mutate_sampler.py` 30, `mutate_panel.py` 129. Two
+of the last were missed at first, by checks since tightened (all eight stand-ins set, where seven kept are none; the
+names and the buttons each looked at while a take is under way), and caught when run again. verify.sh, winiter.py and
+winincludes.py clean.
+
+**Not checked.** A file of the plugin's loaded by an XT.
+
+### The sampler's pre-effects (2026-12-23, v724) {#sampler-pre-effects}
+
+**The ask.** "Start v724": research/VSYNTH_FEATURES_PLAN.md's step 1, item 4, on {#sampler}'s routing.
+
+**In the image.** PreEffect Type (parameter `0x4fe`: OFF, COMP+NS, LMT+NS, NS) and eleven values (`0x4ff` to `0x509`):
+Compressor Sustain, Attack, Tone, Level; Limiter Ratio, Threshold, Release, Tone, Level; Noise Suppressor Threshold,
+Release. The effects' programs always have the three at `0x230` to `0x2bb`, between the sampler's Pre Gain and the
+words handed back; the type is two words (`0x251`, `0x298`). The sampler's set-up (`0x894a76ac` to `0x894a7742`) gives
+the driver the type (`0x894d3ed0`), then eleven bytes (`0x894d3ee0`) in the driver's own order, Attack before Sustain
+and the limiter's Threshold, Release, Ratio, then posts event `0x100` (`0x894d3b70`), whose routine (`0x894d3bc0`)
+sends what changed.
+
+**In the port** nothing of the driver is written by hand: `XtFxControl` runs it. `XtPreEffect.h` has the order.
+
+**A fault of the XT's, not kept** (d-45). As LMT+NS is chosen the routine notes the Ratio wanted as sent (`0x894d3e02`)
+and sends every value but it, so on the XT the limiter keeps the ratio the chip had, 100:1 from power on, until Ratio is
+moved. The plugin asks with another ratio first, so the driver itself sends the one shown.
+
+**What they do**, on `XtFxChip`, a 1 kHz tone. Limiter at Threshold −36, fed 0 dB: 6.6 dB down at 1.5:1, 11.6 at 2:1, 17.0
+at 4:1, 22.1 at 100:1, so its curve isn't the plain one from the threshold; under about −24 dB it changes nothing. Its
+Release at 80 takes over a second to let go of a full-scale tone. Compressor at Sustain 64: 0 dB to −8.6, −12 to
+−16.6, −36 and under as they were. Noise suppressor at Threshold −20: −36 to −43, −48 to −67. Both Levels are decibels.
+
+**With Effects off** (d-46) the plugin's chip isn't run, and the pre-effects are its programs. The sampler then has a
+chip of its own, made the first time a take wants one, fed MAIN with MULTI in it and the input; what it plays is heard by
+nobody, and it runs only while the sampler listens.
+
+**On the page** the PRE-EFFECT card: Type, Limiter Ratio, and the type's own knobs, the others' not shown. To fit it Load
+on and the folder share a row, and Beat Unit is a knob.
+
+**Checks.** `xt_sampler` 0 different: 400 cases of drawn settings, the set-up's type and bytes against `XtPreEffect.h`'s.
+`xt_fx control`: 19 levels by what the manual says each setting does, 0 different; the unit against the reference chip on
+the same driver, 200 changes of all twelve, 692158 samples, whole states, 0 different. `VSynthEmuSamplingTest`
+617/617: each type and setting in the kept take, alike to 0.1 dB with Effects on and off, for the input and RESAMPL (output on MULTI and MAIN); a
+type chosen while armed; what is heard the same to the bit; no allocation. `VSynthEmuEditorTest`: each type's knobs shown
+and no other's, the cards within the page.
+
+**Plants**, all caught: `mutate_fx.py --control` 200 and `--vc2` 82, `mutate_sampler.py` 30, `mutate_panel.py` 84. Four
+were missed at first: the tests didn't record a patch whose output is MAIN, tell a take made anew from the one armed, or
+tell a knob hidden from one at rest, and the sampler's own chip was told twice to send. fxthreads.sh found no races.
+verify.sh clean (A/B 4/4 identical, plugintests bit-identical, sampling 617, editor 10038, auval 767 and 1333);
+winiter.py 512/512, winincludes.py 921/921.
+
+**Not checked.** Their sound against the XT's: there is no recording of it. The chip's core is JE-8086's, and the MFX
+programs run on it were held to captures; these were not.
+
+### The sampler's metronome and count-in (2026-12-23, v723) {#sampler-metronome}
+
+**The ask.** "Start v723": research/VSYNTH_FEATURES_PLAN.md's step 1, item 3, on {#sampler}'s recorder.
+
+**The object** (`0x89cf7eac`; `XtMetronome`). Two sounds in the image, 16-bit at 44.1 kHz: an accent (`0x897c4a38`,
+16384 frames) on a measure's first beat and a click (`0x897cca38`, 4288 frames) on the others. A block's words
+(`0x894dab5a` on) are the sample 12 bits up by the level's gain, truncated, the same on both sides, added at the mixer
+(`0x894db3e0`) to DIRECT OUT while the sampling screen is open and to MAIN elsewhere, so RESAMPL never takes them. The
+gain (`0x894da8b0`) is 0 at Level 0, 1 at 127 and half a dB a step between. Our own `pow` differs from the firmware's in
+the last bits at 106 to 121 of its 128 levels, so `XtMetronomeSound` has rom.2's routine make them as it loads.
+
+**Its time.** The tempo timer's ticks, 480 a quarter; a beat is 1920 over the Beat's denominator (`0x894daef0`), a
+measure its numerator of them. The clock's quarter is 60000 / BPM in whole ms, so at 104 BPM a beat is 0.9 ms short of
+itself, as the arpeggio's is. Each click is timed from when the last was due, not from when it sounded.
+
+**When it sounds.** Metro Type OFF never, and the set-up (`0x894a7840`) then clears Count In too; REC from START to
+STOP; ALWAYS from the set-up on, START beginning its measure again. Count In is MANUAL's alone: START then counts 1 or 2
+measures and the accent after them begins the take (`0x894a6710`), without restarting the clicks; START as it counts records at once.
+With another trigger START only waits, and the clicks begin with the take.
+
+**In the port** the firmware's start and restart are one, its timer's due time and its two counts of accents one
+number each: planted errors in what was left out changed nothing the harness could see, or nothing at all.
+
+**In the plugin** (d-36, d-44). The click is in the main output after the recorder has taken its frame, so in no take,
+and silent while the host renders to a file, though Count In still counts. It goes by the plugin's one clock, the header's Tempo or
+the host's: the XT's sampling screen's Tempo sets the machine's one tempo too. The clicks end with the take, ALWAYS's too, so Preview is
+heard alone. Metro Type is OFF until chosen. The page's METRONOME card: Metro Type, Count In, Beat Unit, Beat, Level.
+
+**Checks.** `xt_metronome` 0 different: 3000 cases of 30.7 million values, the set-up, START, STOP, ticks and blocks
+drawn, the recorder with it. `VSynthEmuSamplingTest` 487/487: on the host's 90 and 140 BPM and the plugin's own 96,
+Effects off and on, each beat is the ROM's sound sample for sample within 4 ms of its place, the take begins a measure
+on and is silent; REC, ALWAYS, OFF, Level 0, START as it counts, Cancel, rendering; no allocation.
+`VSynthEmuEditorTest`: the card's rows live only when they do something, the count-in said.
+
+**Also.** A switch at rest keeps its choice at half its colour; it had been drawn as dark as the card, unreadable.
+
+**Plants**, all caught: `mutate_metronome.py` 29, `mutate_sampler.py` 30, `mutate_fx.py --control` 195 and `--vc2` 82,
+`mutate_tone.py --changed` 6, `mutate_panel.py` 100 (20 new). fxthreads.sh found no races.
+verify.sh clean (A/B 4/4 identical, plugintests bit-identical, editor 10024, auval 767 and 1333); winiter.py 509/509,
+winincludes.py 916/916.
+
+**Not checked.** The click against a recording of the XT's; a host other than the test's.
+
+### The sampler's input and its triggers (2026-12-23, v722) {#sampler-triggers}
+
+**The ask.** "Start v722": research/VSYNTH_FEATURES_PLAN.md's step 1, item 2, on {#sampler}'s recorder.
+
+**The input.** The set-up maps Input Source to the chip's code (`0x894a7404` on): ANALOG 0, OPTICAL and COAXIAL 2, RESAMPL
+4, USB 5. The plugin's one input is asked for as ANALOG (`XtFxSampling::input`), whose slots the unit already gives it.
+Measured on the ported chip, words 0 and 1 are the input by RESAMPL's law (Sampling Type, the DC blocker, Pre Gain) but
+at its own level, so 0 dB in records at 0 dB, and two frames late, not three. Words 2 and 3 are the input as it came,
+a frame late, before Pre Gain: what the recorder's other two meters watch. What is heard, and what the EXT IN OSCs are
+handed, are the unrouted plugin's to the bit. Without the chip `XtSampling::withoutChip` makes the same from the input.
+
+**The triggers.** START with a trigger set waits (state 1); START again records at once. MIDI messages reach the recorder
+through `0x894a7e20` (`XtSampler::message`): waiting, NOTE's is a note-on of any channel and MIDI's a sequencer's start
+(0xfa); recording on MIDI's trigger, a stop (0xfc) is STOP; a continue is nothing. LEVEL's is in the audio block, a peak at
+or over the threshold. The threshold is the 128 words at `0x897a7fe0` read from the end by Trigger Level
+(`XtSamplerLevels`): 127 is 0 dB, 63 is -12 dB, 31 is -24 dB, by steps of 1/8 dB at the top and 3/4 at the bottom, 0 the
+manual's minus infinity (-64 dB in the table). The knob's text was these until v725; the XT's screen shows texts of its
+own, a step under ({#sampler-templates}).
+
+**In the plugin.** NOTE's note is any that reaches the synth, the editor's keys too. MIDI's start is the host's transport
+beginning to move, or a MIDI start (d-35), and its stop ends the take; a transport already moving when Start is pressed is
+not a start. A setting changed before Start arms the take again, as the XT's screen runs its set-up again; once started
+they rest. The page: Input Source, Trigger Mode, Trigger Level (its mark over the bars), Pre Trigger; a kept wave of the
+input is `NNN Input.wav`. With INPUT chosen and no input from the host, the page says so.
+
+**Checks.** `xt_sampler` 0 different, the handler, the thresholds and ANALOG's code among them. `xt_fx control`'s "the
+sampler's words through the unit" 96 of 96, half of them the input. `VSynthEmuSamplingTest` 277/277: the input kept to two
+16-bit steps in every Type, Effects on and off; each trigger's start and what isn't one; LEVEL's take beginning with Pre
+Trigger's silence, the sound where the ring ends; no allocation. `VSynthEmuEditorTest`: the switches, knobs, the mark,
+the wait.
+
+**Plants**, all caught: `mutate_sampler.py` 30 (6 new), `mutate_fx.py --control` 195 (2 new) and `--vc2` 82,
+`mutate_tone.py --changed` 4, `mutate_panel.py` 66 (18 new; vc2play-clock-no-head and -not-moving had found no text since
+v714's merge, and have theirs again). verify.sh clean (A/B 4/4 identical, plugintests bit-identical, editor 10005, auval
+767 and 1333); winiter.py 505/505, winincludes.py 909/909, which now knows `std::greater`.
+
+**Not checked.** A host's transport or input beyond the test's; an XT recording of either.
+
+### The sampler: RESAMPL recorded, kept and loaded (2026-12-23, v721) {#sampler}
+
+**The ask.** "Start Resample": research/VSYNTH_FEATURES_PLAN.md's step 1, item 1. The XT's SAMPLING screen with Input
+Source on RESAMPL and its trigger on MANUAL. The input and the other triggers: {#sampler-triggers}.
+
+**Where the XT records.** The audio task (`0x894daac0`) copies words 0 to 3 of each of a block's 32 returned frames
+(`0x894db220`, to `0x89cf76f8`; word k is the chip's GRAM 0x90 + 2k, read at 0x91 + 2k once it has rotated) and hands
+them to the recorder (`0x894a6e80`, the object at `0x89ceb8f4`). So the chip, not the CPU, chooses what is recorded.
+
+**The recorder** (`XtSampler`). Set-up `0x894a7100`, START `0x894a6a10`, STOP `0x894a6ad0`, the ring's join
+`0x894a7c90`. Its states: ready 0, waiting for a trigger 1, count-in 2, recording 3, stopped 4, failed 5. A sample is its
+word's top 16 bits, no dither or rounding. Until it records, each block goes into a ring of value x 441 / 32 x 32 + 32
+frames (Pre Trigger's 10 ms steps), which STOP puts at the take's start, so a take with no Pre Trigger is 32 frames longer
+than what was recorded. It stops itself when fewer than 0x100 frames are left. LEVEL starts on a peak that reaches its
+threshold (the table at `0x897a7fe0` by 0x7f less the level), the block that reaches it recorded.
+
+**What the chip is asked for.** Setters for the source (`0x894af1e0`, RESAMPL 4), Sampling Type (`0x894af200`), Pre Gain
+(`0x894af290`, -12 to +36 dB) and the switch (`0x894af2b0`), sent by event 0x40's routine (`0x894aee80`, the route
+`0x894aea70`); then the pre-effect's (`0x894d3ed0`, event 0x100), OFF.
+
+**What comes back**, measured on the ported chip under the firmware's own driver:
+- Words 0 and 1 are MAIN, the effects' returns in it, before Master Level and Output Gain, three frames late, through a
+  one-pole DC blocker (1/512 a frame), at Pre Gain. STEREO is L and R, MIX their mean on both, L and R one side on both.
+  The chip's truncation leaves about one 16-bit step of offset. DIR is not recorded.
+- MAIN reaches it at a sixteenth of the frame's word, so a full-scale voice records near -24 dB at Pre Gain 0. That is the
+  XT's own level; Pre Gain is there for it.
+- The routing fades in over about 0.2 s.
+
+**Where the plugin differs from the XT, on purpose (d-43).** While RESAMPL is armed the XT fades MAIN out and plays the
+recorded signal in its place a sixteenth as loud, and its switch adds DIR to MAIN's outs. In a host that is a 24 dB drop
+for as long as the page is armed. `XtFxControl::keepMain` puts those five words back in the same batch: what is heard is
+the unrouted plugin's to the bit, and what is recorded is the XT's.
+
+**Without the chip** (Effects off) `XtSampling::withoutChip` makes the words from the bus by that law: MAIN and MULTI
+(which comes back into MAIN), not DIR, without the three
+frames. Its DC starts from nothing at Arm, so Start waits the 0.2 s the chip's fades take there too: without the wait a
+take began up to 1% off.
+
+**The threads.** A take's memory (five minutes of stereo, d-33, about 53 MB) is made, zeroed and freed on the message
+thread; the audio thread says which take it may still touch, so one let go of is freed only after it. No lock, file or
+allocation in processBlock. OK writes the take by rom.2's own wave writer, on the encode pool, at the folder's next number
+(`NNN Resample.wav`), and loads it on the OSC chosen. The folder is the user's (d-32): asked for at the first OK, kept in
+settings.xml; one that can't be written says so and leaves the take. The plugin deletes no kept wave.
+
+**Checks.** `xt_sampler` 0 different (400 cases). `xt_fx control`'s "the sampler's words through the unit": four Types at
+six Pre Gains, the words in the law, what is heard identical. `VSynthEmuSamplingTest`: the take kept against MAIN, Effects
+off within two 16-bit steps, on within that and 0.1% of the peak (the chip's gains are 16-bit words); what is heard
+bit-identical to a processor that isn't recording; no allocation in any block; previewed, kept, refused, cancelled, made
+again, stopped at five minutes; a kept take played back at its root with Vari off and LITE, -120 dB from itself, the
+measure's floor. `VSynthEmuEditorTest`: the page in each phase.
+
+**Plants**, all caught: `mutate_sampler.py` 24, `mutate_fx.py --control` 193 (9 new, `sampling-`) and `--vc2` 82,
+`mutate_tone.py --changed` 4, `mutate_panel.py` 74 (30 new, and the changed files' old ones). Two were missed at first, the
+ring and the fades' wait: the test compared a take only from its 6000th frame, and from its first it also found the fault
+in the copy's DC above. verify.sh clean (A/B 4/4 identical, plugintests bit-identical, editor 9990, sampling 115, auval 767
+and 1333); winiter.py 502/502, winincludes.py 904/904.
+
+**Found on the way.** `Allocations::watchHeap`'s hook read a thread-local, whose first touch on a new thread allocates and
+calls the hook again without end; it now knows the counted thread by its handle.
+
+**Not checked.** A resample recorded on the user's XT against this one: the last bit's rule and the chip's offset are the
+ported chip's. A host.
+
 ### The VC-2's Patch Palette (2026-12-24, v814) {#vc2-patch-palette}
 
 Its manual's pp. 11 and 17: 64 favourites, eight banks of eight, each calling a patch and a mic setting.
@@ -2153,6 +3005,46 @@ screen too small, too narrow, tiny and unknown; the size kept and opened at by a
 an editor nobody resized, a setting past the limits brought inside them; the keyboard folded at a size. The editor
 8780/8780 (8671 before, 109 new). Plants: the 11 `editor-view-` names, 11 caught, 0 missed. Not checked: a host's own window at
 200%, a second screen, Windows' display scaling.
+
+### The VC-2's features merged with the V-Synth's (2026-12-27, v815) {#vc2-features-merged}
+
+v800 to v814 were made beside v721 to v744, and both had added some of the same things. One of each stays:
+- **The chip's words 0 to 3** (`XtFxUnit::sampled`): the sampler's (v721) and the mic's (v806) are one read, filled once a
+  frame by `sampledBack` (XtFxSampling.cpp).
+- **The pre-effect's setters** in each image are one row (`XtFxImage.cpp`): rom.2's for the sampler, rom.4's for the mic.
+  `XtFxControl::mic` does nothing on rom.2, whose pre-effect is its sampler's, and `sample` nothing on rom.4.
+- **The unit's check with the input's noise** (`unitAgainstReference`): the mic's fed the noise to the analog slots
+  alone, right for rom.4. rom.2's unit gives its USB pair the same input (`feedsUsb`), so the sampler's check differed at
+  662825 of 692158 samples until the reference was given it there too. The port was as it had been.
+- **Compare**: each mode keeps its own (`PluginCompare`, v739; `Vc2Compare`, v804), the line under the name one function.
+
+### Release 0.1.8 prepared (2026-12-26, v744) {#release-0-1-8}
+
+**The ask** (the user, 2026-12-26: "Prepare v0.1.8"). The published v0.1.7 ({#release-0-1-7}, tag at 78060e9) holds nothing
+from v719 on: the window's size and the skins (v719, v720), and the V-Synth features of
+research/VSYNTH_FEATURES_PLAN.md (v721 to v743). The VC-2's v800 to v814 are on claude/vc2-carrier, not in it: the VC-2
+effect of this release is 0.1.7's with v719 and v720.
+
+**Now**, as v717 did for 0.1.7: `plugin/CMakeLists.txt`'s `project()` and release.yml's hint say 0.1.8.
+RELEASE_NOTES.md has "What's new in 0.1.8", and "What you need" says Sound Shaper reads `V-SynthXT.rom` itself. The
+number is the user's. No parameter added since 0.1.7 (767 and 1333).
+
+**The push** (2026-12-26, the user's "push it when verify passes"). verify.sh --full on v744 (2b3e9d6d) clean: fcheck as
+baseline (795 checks, 200 of 200 sections), A/B 4/4 identical, windows iterators 597/597 and includes 1063/1063, the
+editor 10616/10616, patch apply 0 failed, release notes 0 misses, auval 767 and 1333. GitHub's master cbd44436 to
+2b3e9d6d, a fast-forward; local master with it. Windows run 52052250822 succeeded.
+
+**The release run** (2026-12-26, the user's "Run the release"). `gh workflow run release.yml --ref master -f
+version=0.1.8`: run 52054764180 on 2b3e9d6d, every job green (version, macos, windows / build, draft) in 36 minutes. Its
+draft "V-Synth Emu 0.1.8": tag v0.1.8 at 2b3e9d6d, a draft, not a prerelease, its page RELEASE_NOTES.md at 2b3e9d6d;
+V-Synth-Emu-0.1.8-macOS.zip 35,525,053 bytes, V-Synth-Emu-0.1.8-Windows-VST3.zip 10,800,572 bytes. releasecheck.py first
+said 6 misses, one in each binary: the string "MI004", which v743's `XtUpdateFile.cpp` names itself to know an update file
+by its header. No window of the images was in any. The checker's string is now rom.0's two model IDs together, SYRB1 and
+MI004; selftest passed, then 0 misses on both zips: the six binaries' build id 0.1.8 (the Mac's x86_64 and arm64,
+minos 11.0; the Windows' PE32+ x86-64 DLLs), the Info.plists 0.1.8 and AU 264, the four documents 2b3e9d6d's.
+
+**Published** (2026-12-27 04:49:12 UTC, the user's "Publish it"). `gh release edit v0.1.8 --draft=false --latest`: the
+latest, tag v0.1.8 at 2b3e9d6d; the page and both zips answer HTTP 200 without sign-in.
 
 ### Release 0.1.7 prepared (2026-12-21, v717) {#release-0-1-7}
 
@@ -4394,7 +5286,8 @@ them on the zone left. A switch takes about 5.5 ms on the test kit.
 
 **The session** keeps `panelZone`, absent for a session from before v683, which opens on zone 1. It also keeps
 `zoneWaves`: each OSC file of the zones the panel left. On a restore those zones play their kept file on the store's
-settings, not their wave's own loop and key, which a patch's load puts on.
+settings, not their wave's own loop and key, which a patch's load puts on. (A fault: the store doesn't hold
+those. Fixed in v737, {#zone-session}.)
 
 **Split first, for the line limit:**
 - PluginProcessor.h (298 lines): the zone state went to `PluginZoneModel` (PluginZonePanel.h), and loadZones and
@@ -5787,8 +6680,8 @@ The status wording changed. The own type's status was "Encoded as X (the wave's 
 cut the band types' version short. It is now "(its own)", as short as "(auto)". ENSEMBLE's is the longest, which is
 why the plugin check uses it.
 
-Still open: Truncate on a wave already encoded with bands (the file's own BACKING or ENSEMBLE, loaded and cut) is
-refused ([HW], {#wave-writer-cut}). Only the order the XT's screens use, cut and then encode, is reproduced.
+(Withdrawn, v726, {#sample-edit}: it works now.) Still open: Truncate on a wave already encoded with bands (the file's
+own BACKING or ENSEMBLE, loaded and cut) is refused ([HW], {#wave-writer-cut}). Only the order the XT's screens use, cut and then encode, is reproduced.
 
 ### Save Wave writes the encode the synth plays (2026-11-28, v491) {#wave-save-encode}
 
@@ -5960,7 +6853,9 @@ can run it on the harness's entry:
 by rom.2's Truncate, then written: the 73 keep the law, those frames' bytes both ends kept, type LITE with the kept
 frames, no vpno, vpdt or rdmd, the loops the whole wave, vmdl and LIST as they were.
 
-**The band waves** [HW] open: on the 5 that come back, rom.2's Truncate keeps the right length but not their samples,
+**The band waves** (withdrawn as open, v726: the XT's edit screen makes a band wave's samples again from its bands before
+any edit, `0x8949f2e0`, read in its code and run on the 5, {#sample-edit}; what follows is what v487 saw without it).
+[HW] open: on the 5 that come back, rom.2's Truncate keeps the right length but not their samples,
 something like the lowest band (belleville_1: 1 where the file has 682). The load's rebuild makes the bands in place
 over the samples (its load device given the samples' address as both source and target) and puts their pointers over
 the data block's +0x1c, through which Truncate's object takes its audio. Whether the XT does the same, or its SAMPLE
@@ -18086,7 +18981,8 @@ does, and xt_tone holds the whole against the firmware's own object beside the f
   so left by the stop, waits for the next. (The first wiring ran them on any count left over, which the MSM mode below
   showed as tracks a clock ahead after a stop.)
 - *Notes.* The allocator's head (`0x894d4b08`) is `msmNoteOn` in `tgNoteOn`, after MONO's truncation and before the voice is
-  taken; a legato doesn't reach it. "A key of part 0 down" (`0x894d5550(0)`) is a voice not let go, not truncated, whose key
+  taken; a legato doesn't reach it. **Withdrawn in v731** ({#rhythm-kit}): the two
+  counts here leave out a note let go; the list keeps it until it is silent, so both count it. As it stood: "A key of part 0 down" (`0x894d5550(0)`) is a voice not let go, not truncated, whose key
   is down (its key flag); "a note sounding" (`0x894d55a0(0)`) the same without the key.
 - *Its tone updates* (`0x894d96b0` → `0x894d72f0` → `0x894d50d0`, at a start, a stop and a clock that made a term again) are a
   controller's update of every sounding voice (`newBlocks`), through the hook `XtMsm::onUpdate`.
@@ -18786,7 +19682,7 @@ A band wave keeps the detection. The band encode also reads each marker's second
 
 Playback Mode (IDs 0x2d2, 0x306; the converter's input +0x5e) is RETRIGGER 0, LEGATO 1, STEP 2 or EVENT 3. LEGATO is now ported on every player, and STEP and EVENT on band waves. A LITE wave's converter never reads the mode (`0x894e3d50`, `0x894e3ee0`), so on the XT too it plays all four as RETRIGGER. STEP and EVENT on a SOLO wave are not done (below). The image's patches have STEP or EVENT on 37 PCM OSCs.
 
-**LEGATO: which earlier note.** The allocator (`0x894d4af0`, its search at `0x894d4c04`) looks on its active list for an earlier note of the part and zone that isn't released (+0x2c 0, +0x30 bit 0 clear): the first whose state word (+0x20) has bit 29 set, its key down, else the last. A note's allocation (`0x894d5b00`) sets the word to −1; the key's release (`0x894d58b0`) clears bit 29 and a truncation (`0x894d5ba0`) bit 30. The allocator hands the note's start three bytes: found, its key down, and its chain key (+0x6c4). `0x894db830` keeps the earlier block at +0x6c0, its +8 at +4 and the chain key at +0x6c4.
+**LEGATO: which earlier note.** (Withdrawn in part, v731, {#rhythm-kit}: +0x30 bit 0 marks a patch change, not a release, so a note let go counts; and the list runs newest first, so "the last" is the oldest.) The allocator (`0x894d4af0`, its search at `0x894d4c04`) looks on its active list for an earlier note of the part and zone that isn't released (+0x2c 0, +0x30 bit 0 clear): the first whose state word (+0x20) has bit 29 set, its key down, else the last. A note's allocation (`0x894d5b00`) sets the word to −1; the key's release (`0x894d58b0`) clears bit 29 and a truncation (`0x894d5ba0`) bit 30. The allocator hands the note's start three bytes: found, its key down, and its chain key (+0x6c4). `0x894db830` keeps the earlier block at +0x6c0, its +8 at +4 and the chain key at +0x6c4.
 
 **LEGATO in the converter.** The input (`0x89d185a8`) has the key at +3, the chain key at +5, and the key-down byte at +6. In the PCM tail alone (`0x894e2dac`), mode 1 with +6 set sets the block's +0x64, and the chain key picks a wave set's wave (`0x894e1570`); it reaches nothing else, the key follow included. Only at a note's start.
 
@@ -21564,7 +22460,7 @@ Each port has its own check, but XtSynth, which wires them together from the kno
   - COSM blocks go first, on the levels the COSM cached at its last update (object +0x104, +0x108, +0x10c). XtSynth set them after the envelopes, so a Sustain moved reached the block at once; on the XT it waits for the next tick.
   - The pass runs on any change, whatever moved. A COSM block's targets take the levels without the rates, so it can be heard with no COSM knob moved. XtSynth compared a long list of COSM fields; `Controls` now has `operator==`, and the list is gone.
   - The same pass is how the MOD's new block (`0x894f1c60`) arrives, and it clears an old OSC SYNC note's flag on Types 0…3. So a legato or any knob clears it, not only a MOD knob.
-  - A bender move is the same pass. The conversion `0x894ebbd0` and `0x894dba00` have only `0x894dc0b0` as caller, so a new value can reach a sounding tone no other way. `pitchBend` now sends the blocks. The message's path to `0x894dc0b0` is still not traced (the slot is in the vtable at `0x89833e30`, 12 bytes per entry); this is inference from the callers.
+  - A bender move is the same pass. The conversion `0x894ebbd0` and `0x894dba00` have only `0x894dc0b0` as caller, so a new value can reach a sounding tone no other way. `pitchBend` now sends the blocks (from v731 for a repeated value too, {#rhythm-kit}). The message's path to `0x894dc0b0` is still not traced (the slot is in the vtable at `0x89833e30`, 12 bytes per entry); this is inference from the callers.
 
 **What the check needs from outside the tone, and does.** All of it is in `carryFrom`, but for FM's lines, at each case's end (v106).
 - A firmware tone comes from a pool, XtSynth's voice keeps its objects. So before each note the port's analog fields (phases and whatever a waveform leaves), the DTVF's follower (D+0x98) and the MOD's (+0x18…+0x20, +0x28, +0x2c, +0x30, +0x40) are copied into the tone, and the MOD's tone number (+0x3c) is the voice's. Without this a note's start is not defined on either side. **So whether XtSynth's voice allocation hands the same leftovers as the XT's pool is not checked.**

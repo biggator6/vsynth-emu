@@ -1583,7 +1583,7 @@ int XtToneProbe::run(int argc, char** argv, bool extIn) {
             if (fw.partMono() && heldKey && fw.partLegato()) {
                 ++legatos;
                 for (FwNote& n : fn)
-                    if (n.live && !n.released && !fw.legato(n, keyOf(raw[i]))) return false;
+                    if (fw.listed(n) && !fw.legato(n, keyOf(raw[i]))) return false;
             } else {
                 if (fw.partMono())
                     for (FwNote& n : fn)
@@ -1593,7 +1593,7 @@ int XtToneProbe::run(int argc, char** argv, bool extIn) {
                 const int zone = fw.zoneOf(keyOf(raw[i]));
                 const FwNote* prev = nullptr;
                 for (const FwNote* o : { &fn[1 - i] })
-                    if (o->live && !o->off && !o->ended && fw.c.rd8(o->BL + 0x6c6) == zone) prev = o;
+                    if (fw.listed(*o) && fw.c.rd8(o->BL + 0x6c6) == zone) prev = o;
                 if (!fw.start(fn[i], i, keyOf(raw[i]), zone, carryFrom(nextVoice()), prev)) return false;
                 ++notes;
                 // a LITE player's +4, which LEGATO's copy reads, is what its tone slot last held, which XtSynth's voices don't keep
@@ -1635,9 +1635,9 @@ int XtToneProbe::run(int argc, char** argv, bool extIn) {
             if (!fw.keyOff(raw[i], relVel[i], back)) return false;
             if (fw.partMono() && back >= 0)
                 for (FwNote& n : fn)
-                    if (n.live && !n.released) { ++legatos; if (!fw.legato(n, keyOf(back))) return false; }
+                    if (fw.listed(n)) { ++legatos; if (!fw.legato(n, keyOf(back))) return false; }
             for (FwNote& n : fn)
-                if (n.live && !n.released && n.raw == raw[i] && !fw.keyRelease(n)) return false;
+                if (fw.letGo(n, raw[i]) && !fw.keyRelease(n)) return false;
             syn.noteOff(raw[i], (float)relVel[i] / 127.0f);
             compareAll(blk);
             return true;
@@ -1664,7 +1664,7 @@ int XtToneProbe::run(int argc, char** argv, bool extIn) {
             } else if (ccMoved) {
                 XtToneProbe::bend(syn, fw.bender);
                 syn.controller(kCcNum[ccAt], ccTo);
-            } else syn.pitchBend(fw.bender);
+            } else if (moved) syn.pitchBend(fw.bender);   // a bender message is an update on both, moved or not (v731)
             compareAll(blk);
             return true;
         };
@@ -1722,7 +1722,7 @@ int XtToneProbe::run(int argc, char** argv, bool extIn) {
             if (number == 126 ? value <= 16 : value == 0) {
                 if (!fw.keysCleared()) return false;
                 for (FwNote& n : fn) {
-                    if (!n.live || n.released) continue;
+                    if (!fw.sounding(n)) continue;
                     if (number == 120) { ++truncates; if (!fw.truncate(n)) return false; }
                     else if (!fw.keyRelease(n)) return false;
                 }
@@ -1811,7 +1811,7 @@ int XtToneProbe::run(int argc, char** argv, bool extIn) {
         const int tripJump = !sweepOn && !backCase && r.one(4) ? r.range(1, 2) : 0, tripFirst = sweepOn ? 0 : r.range(0, 2), tripLift = sweepOn || farCase || backCase ? 0 : r.range(0, 2), tripAgain = !sweepOn && !farCase && !backCase && r.one(2) ? r.range(1, 40) : -1;
         float tripAngle = (float)r.range(0, 628) * 0.01f;
 
-        for (FwNote& n : fn) { n.vi = -1; n.live = n.released = n.ended = false; }
+        for (FwNote& n : fn) { n.vi = -1; n.live = n.ended = false; }
         fw.cosmBuf = cosmBase;
         bool keyDown[2] = {};
         // The mix's first words, which follow OSC 2's buffer: between the cases XtSynth's tails
@@ -2052,7 +2052,7 @@ int XtToneProbe::run(int argc, char** argv, bool extIn) {
                 bool past = false;
                 for (FwNote* n : order)
                     if (n->live && n->vi >= 0)
-                        for (int o = 0; o < 2; ++o) { const XtSynth::OscVoice& sv = osc(syn.voice[n->vi], o); past |= sv.on && !sv.analog && !sv.lite && !sv.linear && sv.wave && (sv.wave->type == 1 ? sv.solo.readPastWave() : sv.mb.readPastWave()); }
+                        for (int o = 0; o < 2; ++o) { const XtSynth::OscVoice& sv = osc(syn.voice[n->vi], o); past |= sv.on && !sv.analog && sv.wave && (sv.linear ? linearPastPad(sv.lin, sv.wave->frames, sv.wave->channels) : !sv.lite && (sv.wave->type == 1 ? sv.solo.readPastWave() : sv.mb.readPastWave() || bandsPastVpdt(sv.mb))); }
                 if (past) {
                     ++wild;
                     if (rep.first) std::printf("  case %d block %d: a seek or an event read past its vpdt\n", g, blk);

@@ -1,6 +1,7 @@
 # The arpeggiator's planted errors: name|old|new|port (arp XtArpeggio.cpp, arpstep XtArpeggioStep.cpp, arpmotif
 # XtArpeggioMotifs.cpp, ticks XtTempoTicks.cpp: the tempo ticks it steps on, v189; arpring XtRing.h, the keys' ring, v354;
-# arpedit XtArpPatternEdit.cpp, the Pattern Edit's edits, v468).  mutate_arp.py runs them, each through xt_arp against the
+# arpedit XtArpPatternEdit.cpp, the Pattern Edit's edits, v468;
+# arprec XtArpRecorder.cpp, arpreckeys XtArpRecorderKeys.cpp, arpclick XtMetronome.cpp, the recorders, v741).  mutate_arp.py runs them, each through xt_arp against the
 # firmware's own object, screen and setters.
 key-numbers|keys[k].key = (uint8_t)k;|keys[k].key = (uint8_t)(k + 1);|arp
 shuffle-8th-span|const int span = 120 * r / 100;|const int span = 121 * r / 100;|arp
@@ -115,3 +116,38 @@ edit-text-ctrl-rest|{ XtArpMark::none, "***" }|{ XtArpMark::none, "  0" }|arpedi
 edit-text-number|"%3d", p.cell[at.step][at.line] - 1|"%3d", p.cell[at.step][at.line]|arpedit
 laid-out-ctrl-most|std::min<int>(line & kLineNumber, kXtArpCtrlMost)|(line & kLineNumber)|arp
 laid-out-ctrl-only|        if (line & kCtrlLine) line =|        line =|arp
+rec-motif|constexpr int kRhythm = 5;|constexpr int kRhythm = 4;|arprec
+rec-play-velocity|kPlayVelocity = 127;|kPlayVelocity = 126;|arprec
+rec-lines-kept|    lines_.fill({});\n    held_ = 0;|    held_ = 0;|arprec
+rec-cursor-kept|    cursor_ = 0;\n    readLines();|    readLines();|arprec
+rec-switch-off|    played.on = true;|    ;|arprec
+rec-end|    end_ = s.endPoint;|    end_ = s.endPoint - 1;|arprec
+rec-stop-plays|        player_.stop();|        ;|arprec
+rec-stop-click|        metronome_.close();|        ;|arprec
+rec-ties-free|return cells[line] > 0; };|return cells[line] > 1; };|arprec
+rec-first-line|find_if(lines_.rbegin(),|find_if(std::next(lines_.rbegin()),|arprec
+rec-state|((ctrl ? XtArpRecorder::kCtrlBit : 0) \| number)|(number)|arprec
+rec-ties-left|    for (int s = from; pattern_|    for (int s = from + 1; pattern_|arprec
+rec-tie-wrap|end_ - began + to + 1 : to - began|end_ - began + to : to - began|arprec
+rec-tie-clears|    clearTies(l, to + 1);|    ;|arprec
+rec-late-note|        l->pending = velocity + 1;|        l->pending = velocity;|arpreckeys
+rec-late-off|        l->ends = true;|        l->ends = false;|arpreckeys
+rec-off-ties|    l->began = kNone;\n    clearTies(*l, step());|    l->began = kNone;|arpreckeys
+rec-off-lineless|        if (--held_ == 0) forward();|        if (l && --held_ == 0) forward();|arpreckeys
+rec-control-value|    write(step(), *l, value + 1);|    write(step(), *l, value);|arpreckeys
+rec-forward-wrap|cursor_ >= end_ ? 0|cursor_ > end_ ? 0|arpreckeys
+rec-back-held|if (stepping() && held_ == 0) cursor_|if (stepping()) cursor_|arpreckeys
+rec-back-wrap|cursor_ == 0 ? end_|cursor_ == 0 ? 0|arpreckeys
+rec-click-beat|kBeatSteps = 4,|kBeatSteps = 8,|arpreckeys
+rec-click-accent|kAccentSteps = 16;|kAccentSteps = 8;|arpreckeys
+rec-first-step|        if (!s.first) stepBegan(s.step);|        stepBegan(s.step);|arpreckeys
+rec-step-late|        stepAt_ = now_;|        stepAt_ = now_ + 1;|arpreckeys
+rec-round|        if (since == 0) l.began = kNone;|        ;|arpreckeys
+rec-own-step|if (since != 1 && since != -end_)|if (since != -end_)|arpreckeys
+rec-own-step-round|if (since != 1 && since != -end_)|if (since != 1)|arpreckeys
+rec-pending-began|        l.began = step;\n        l.pending|        l.pending|arpreckeys
+rec-pending-kept|        l.pending = kNone;|        ;|arpreckeys
+rec-ends-ties|    clearTies(l, step);|    ;|arpreckeys
+rec-lay-out|    if (changes_ != before) layOut();|    ;|arpreckeys
+rec-beat-off|    sound(accented);\n    on_ = true;|    sound(accented);|arpclick
+rec-beat-plain|    sound(accented);\n    on_ = true;|    sound(false);\n    on_ = true;|arpclick

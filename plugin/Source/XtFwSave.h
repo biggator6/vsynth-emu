@@ -6,6 +6,7 @@
 // the XT leaves in the project's folder, to check the model's plan by (XtProjectCleanFilesCheck.cpp).  Not for the
 // audio thread.  Needs xtFwOpen.
 #include "Sh4Interp.h"
+#include "XtFwWaveLoad.h"
 #include <cstdint>
 #include <optional>
 #include <string>
@@ -39,6 +40,15 @@ std::optional<std::vector<XtFwSavedFile>> xtFwSavePatches(const std::vector<std:
 // than one file
 std::optional<std::string> xtFwSaveWave(const std::vector<uint8_t>& file, const std::string& fileName, int slot,
                                         std::string* why);
+// rom.2's three .s00 files, in the save's order; `object` is where each one's reader leaves it and its writer takes it
+enum class XtFwSystemFile : size_t { palette, templates, system };
+uint32_t xtFwSystemObject(XtFwSystemFile f);
+// `bytes` as `f`'s reader is given them on `c`: it must outlive `c`'s calls
+xtfw::WaveIn xtFwSystemIn(Sh4& c, XtFwSystemFile f, const std::vector<uint8_t>& bytes);
+// `in` read by `f`'s reader into its object; false (and why) if it is refused
+bool xtFwSystemRead(Sh4& c, XtFwSystemFile f, xtfw::WaveIn& in, std::string* why);
+// `f`'s object as its writer writes it; none (and why) if it fails, or writes another file
+std::optional<std::vector<uint8_t>> xtFwSystemWritten(Sh4& c, XtFwSystemFile f, std::string* why);
 // The three .s00 files' names, in the save's order, as rom.2 has them (0x897a7da0 Palette, 0x897a7d00 Template,
 // 0x897a7d6c System)
 std::vector<std::string> xtFwSystemNames();

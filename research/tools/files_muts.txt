@@ -68,6 +68,9 @@ patchinit-routine|kInit = 0x89482540, kNoName = 0;|kInit = 0x89482bc0, kNoName =
 patchinit-named|kInit = 0x89482540, kNoName = 0;|kInit = 0x89482540, kNoName = 0x8c104000;|patchinit
 patchinit-short|    out.store.resize(static_cast<size_t>(kXtPatchBytes));|    out.store.resize(static_cast<size_t>(kXtPatchBytes) - 8);|patchinit
 patchinit-read-off|    m.cpu.read(kStore, out.store.data(), out.store.size());|    m.cpu.read(kStore + 1, out.store.data(), out.store.size());|patchinit
+# The RHYTHM Init (v735), by xt_files' kit init: line: the PATCH Init run for it; every slot as the first's part
+kitinit-routine|kKitInit = 0x89482bc0, kKitParts|kKitInit = 0x89482540, kKitParts|patchinit
+kitinit-one-part|m.cpu.rd8(part++)|m.cpu.rd8(part)|patchinit
 # A wave saved by rom.2's own writer (v482, XtFwWaveFile.cpp), by xt_files' waves saved: line: the XT's word at 0x10
 # (left 0, or its page unmapped); the blocks read in the wrong order (XtWaveFile.cpp, as the check reads them).  The
 # plants of v482 to v487 on the entry the harness put (its blocks, their places and vtables, its list and node, the
@@ -82,14 +85,13 @@ wavesave-loops-fwd-as-bwd|{ l.loopStart, 0, 0 }|{ l.loopStart, 0, 1 }|wavesave
 wavesave-loops-end-as-start|{ l.loopEnd, 1, 0 }|{ l.loopEnd, 0, 0 }|wavesave
 wavesave-loops-number|    c.wr32(kLoopSet.numberWord, kNumber);|    c.wr32(kLoopSet.numberWord, kNumber + 1);|wavesave
 # Truncate by rom.2's edit engine (v487): never run, made for another wave, given its range the wrong way, its run
-# skipped; the store's key not rom.2's; a band wave's Truncate let through, or its type read for another wave (v488)
+# skipped; the store's key not rom.2's; a band wave truncated without the edit screen's opening (v726)
 wavesave-cut-never|    if (edits.cut && !truncate(c, *edits.cut, why)) return false;|    ;|wavesave
 wavesave-cut-other-wave|{ kEdit.engine, kWave, kEdit.truncate }|{ kEdit.engine, kWave + 1, kEdit.truncate }|wavesave
 wavesave-cut-swapped|{ kEdit.engine, from, to, from }|{ kEdit.engine, to, from, from }|wavesave
 wavesave-cut-unrun|kEdit { 0x894a8990, 0x894a8b80, 0x894a8c00,|kEdit { 0x894a8990, 0x894a8b80, 0x894a8c70,|wavesave
 wavesave-key-zero|kNumber = kWave + 3000;|kNumber = kWave;|wavesave
-wavesave-band-cut|    if (edits.cut && xtWaveHasBands((int)type)) return fail(why, "a band wave's Truncate is open");|    ;|wavesave
-wavesave-type-other|c.call(kTypeOf, { kNumber }|c.call(kTypeOf, { kNumber + 1 }|wavesave
+wavesave-band-cut|    if (edits.cut && !xtfw::openForEdit(c, kWave, why)) return false;|    ;|wavesave
 # The wave loaded by the XT's own loader (v488, XtFwWaveLoad.cpp), by xt_files' waves saved: and waves imported:
 # lines: the file's reads given nothing or counted wrong, its size short, the store's heap too small, the override
 # word left 0, each kernel call unanswered; the loader given another key.  (A seek from the start the loader makes on
@@ -97,13 +99,13 @@ wavesave-type-other|c.call(kTypeOf, { kNumber }|c.call(kTypeOf, { kNumber + 1 }|
 waveload-read-none|        if (n > 0) s.write(s.r[5], in.bytes.data() + in.at, n);|        ;|waveload
 waveload-read-count|        in.at += n;|        in.at += n / 2;|waveload
 waveload-stat-short|        s.wr32(s.r[5], size);|        s.wr32(s.r[5], size / 2);|waveload
-waveload-heap-small|kStoreHeapBytes = 0xc00000|kStoreHeapBytes = 0x8000|waveload
+waveload-heap-small|{ kStoreHeap, heapBytes }|{ kStoreHeap, 0x8000 }|waveload
 waveload-override-left|    c.wr32(kOverride, kNoOverride);|    ;|waveload
 waveload-lock|    c.hook(kKernel.lock,|    if (false) c.hook(kKernel.lock,|waveload
 waveload-unlock|    c.hook(kKernel.unlock,|    if (false) c.hook(kKernel.unlock,|waveload
 waveload-base-name|    c.hook(kKernel.baseName,|    if (false) c.hook(kKernel.baseName,|waveload
 waveload-display|    c.hook(kKernel.display,|    if (false) c.hook(kKernel.display,|waveload
-wavesave-load-key|xtfw::loadIntoStore(m->cpu, in, kNumber, why)|xtfw::loadIntoStore(m->cpu, in, kNumber + 1, why)|wavesave
+wavesave-load-key|xtfw::machineHolding(in, kNumber, why)|xtfw::machineHolding(in, kNumber + 1, why)|wavesave
 # The encode by rom.2's Encode EXECUTE (v490), by xt_files' waves imported: line: never run, SOLO given as BACKING, its
 # job skipped, the first detection skipped, the job queue unanswered, an add made a delete.  (The screen's close, and
 # its detection again after each edit, change nothing written, so no plant on them could fail; the second went.)
@@ -113,9 +115,8 @@ wavesave-encode-no-job|    ran = ran && (!queued \|\| c.call(kEncode.job, { c.rd
 wavesave-encode-no-detect|    ran = ran && c.call(kEncode.detect, { kEncode.screen, depth }, xtfw::kStack);\n    for|    for|wavesave
 wavesave-encode-queue|    c.hook(kEncodeJob.queue, [](Sh4& s) { s.ret(0); });|    ;|wavesave
 wavesave-encode-add-delete|edit.add ? kEncode.add : kEncode.remove|edit.add ? kEncode.remove : kEncode.add|wavesave
-# A cut then encoded (v492), by xt_files' waves imported: line's cut then encoded BACKING and ENSEMBLE: the band
-# wave's Truncate refused by the type asked, not the wave's; the encode made before the cut.
-wavesave-band-cut-asked|    if (edits.cut && xtWaveHasBands((int)type)) return|    if (edits.cut && xtWaveHasBands(edits.encode ? edits.encode->type : (int)type)) return|wavesave
+# A cut then encoded (v492), by xt_files' waves imported: line's cut then encoded BACKING and ENSEMBLE: the encode
+# made before the cut.
 wavesave-encode-before-cut|    if (edits.cut && !truncate(c, *edits.cut, why)) return false;|    if (edits.encode && !encode(c, *edits.encode, why)) return false;\n    if (edits.cut && !truncate(c, *edits.cut, why)) return false;|wavesave
 # v604, the librarian's project (XtProject.cpp): its references, numbers, kinds, links, players and size, which xt_files'
 # project lines count against the firmware's reads; and the two reads moved into XtPatchStore.cpp
@@ -285,3 +286,56 @@ ids-bring-wave|        wave.id = newId();   // v613: the other project's ids are
 ids-bring-waves|theirs->bytes, {}, false, newId() };|theirs->bytes, {}, false, theirs->id };|editput
 ids-bring-patch|xtEditBytes(patch.bytes), {}, true, newId() };|xtEditBytes(patch.bytes), {}, true, 0 };|editput
 ids-import|xtEditBytes(bytes), {}, false, newId() };|xtEditBytes(bytes), {}, false, 0 };|editimport
+# The sampling templates (v725)
+fwtemplates-factory|{ templateAt(t), static_cast<uint32_t>(t) }|{ templateAt(t), static_cast<uint32_t>(t ^ 1) }|fwtemplates
+fwtemplates-record|kRecordBytes = 22,|kRecordBytes = 21,|fwtemplates
+fwtemplates-short|kHeadBytes + kRecordBytes * kXtTemplates|kHeadBytes|fwtemplates
+fwtemplates-name|        out[t].name.erase(out[t].name.find_last_not_of(' ') + 1);|        ;|fwtemplates
+fwtemplates-values|kXtTemplateFirst, from.values, why|kXtTemplateFirst + 1, from.values, why|fwtemplates
+fwtemplates-plain|{ templateAt(t), kPlain }|{ templateAt(t), 0 }|fwtemplates
+fwsave-templates-writer|0x89979e80, 0x89492190, 0x89492560 }|0x89979e80, 0x89492190, 0x89492ef0 }|fwsave
+# v730: a wave's Information by rom.2's setters, and Exchange
+wavesave-info-never|    if (edits.info && !setInfo(c, *edits.info, why)) return false;|    ;|wavesave
+wavesave-info-pitch|kSetPitchAt = 0x894a6360|kSetPitchAt = 0x894a62e0|wavesave
+wavesave-info-fine|{ kSetFineAt, kNumber, info.headerCents }|{ kSetFineAt, kNumber, 0 }|wavesave
+wavesave-info-tempo|{ kSetTempoAt, kNumber, info.tempo }|{ kSetFineAt, kNumber, info.headerCents }|wavesave
+wavesave-info-modes|info.bwdMode } } };|info.fwdMode } } };|wavesave
+wavesave-info-number|    c.wr32(kLoopSet.numberWord, kNumber);\n    const bool set|    c.wr32(kLoopSet.numberWord, kNumber + 1);\n    const bool set|wavesave
+editput-exchange-unfollowed|kind == XtEditKind::wave && !renumber(next.patches, moved, why)) return false;\n    commit(std::move(next));\n    return true;\n}\n\nbool XtProjectEdit::bring|false) return false;\n    commit(std::move(next));\n    return true;\n}\n\nbool XtProjectEdit::bring|editput
+editput-exchange-half-followed|    if (at(kind, second)) moved[second] = first;|    ;|editput
+editput-exchange-one-number|    if (first == second) return fail(|    if (false) return fail(|editput
+editput-exchange-two-empty|    if (!at(kind, first) && !at(kind, second)) return fail(|    if (false) return fail(|editput
+# v736, PATCH Copy and RHYTHM Copy (XtFwPatchCopy.cpp), each caught by xt_files' two copy lines
+patchcopy-zone-from|static_cast<uint8_t>(what.fromZone)|0|patchcopy
+patchcopy-unit-from|static_cast<uint8_t>(what.fromUnit)|0|patchcopy
+patchcopy-zone-to|static_cast<uint32_t>(what.toZone)|0u|patchcopy
+patchcopy-unit-to|static_cast<uint32_t>(what.toUnit)|0u|patchcopy
+patchcopy-parts-swapped|0x8947f120, 0x8947f3f0|0x8947f3f0, 0x8947f120|patchcopy
+patchcopy-playing-source|c.wr16(kSource + kIsStored, 1);|c.wr16(kSource + kIsStored, 0);|patchcopy
+patchcopy-key-octave|key + kOctave * xtPatchValue(store, kOctaveShift)|key|patchcopy
+patchcopy-key-last|zone < kXtZones - 1 && shifted|zone < kXtZones - 2 && shifted|patchcopy
+category-id|xtPatchValue(store, kXtPatchCategoryId)|xtPatchValue(store, kXtPatchCategoryId - 1)|category
+category-none|bytes.empty() ? 0 : xtPatchCategory(bytes)|0|category
+category-buttons|kButtons = 0x89839ea0|kButtons = 0x89839ec8|category
+category-stride|kButtonBytes = 40|kButtonBytes = 80|category
+category-short-file|std::copy_n(data, bytes, store.begin());|std::copy_n(data, 8, store.begin());
+# v740, a part of a patch moved towards another's (XtPatchBlend.cpp), caught by xt_files' blend line
+blend-round|half = gone < 0 ? -kWhole / 2 : kWhole / 2;|half = 0;|blend
+blend-osc-coarse|run(0x05, 0x06)|run(0x05, 0x07)|blend
+blend-osc-missing|run(0x2d, 0x2e)|run(0x2d, 0x2d)|blend
+blend-arp-hold|BlendRun { 0x430, 0x437 }|BlendRun { 0x42f, 0x437 }|blend
+blend-tva-output|BlendRun { 0x299, 0x2a2 }|BlendRun { 0x299, 0x2a3 }|blend
+blend-cosm-envelopes|kFirstEnvelope + kCosmEnvelopes * cosm|kFirstEnvelope|blend
+blend-envelope-long|kEnvelopeIds * (first + count) - 1|kEnvelopeIds * (first + count)|blend
+blend-typed-list|{ xtOscId(0, kOscWave), xtOscId(1, kOscWave), 0x430, 0x434, 0x437,\n                                 0x597,|{ xtOscId(0, kOscWave), xtOscId(1, kOscWave), 0x430, 0x434, 0x437,\n                                 0x5a1,|blend
+blend-osc-wave-list|{ xtOscId(0, kOscWave), xtOscId(1, kOscWave),|{ xtOscId(0, kOscWave), 0x430,|blend
+blend-note-typed|by.isNote && (by.isNote(id, was) \|\| by.isNote(id, its))|false|blend
+blend-note-first|timed && std::max(was, its) >= kFirstNote|timed && was >= kFirstNote|blend
+blend-lists-always|if (by.types) blendPut(|blendPut(|blend
+blend-on-unread| && xtBlendOn(at, unit) == xtBlendOn(its, unit);|;|blend
+blend-type-unread|xtBlendType(at, unit) == xtBlendType(its, unit) && |true && |blend
+blend-at-nought|if (by.amount <= 0) return;|;|blend
+blend-pattern-line|const int line = ofPattern(at.id) ? at.line : zone;|const int line = zone;|blend
+blend-slots-left|for (const int slot : blendSlots(u)) ids.push_back({ slot });||blend
+blend-typed-zone|u.slots, id, to.zone, u.cosm)|u.slots, id, at.zone, u.cosm)|blend
+blend-through-on|u.slots != 0 && blendValue(own, u, u.type) == 0|false|blend

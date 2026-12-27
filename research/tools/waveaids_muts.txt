@@ -1,0 +1,30 @@
+# waveaids_muts.txt: xt_waveaids' deliberate errors (mutate_waveaids.py, v729): name|old|new, in XtFwWaveAids.cpp.  (No plant on the
+# screen given to Zero Cross as its argument: it goes by the one in memory.)
+point-unheld|point ? std::clamp(value, 0L, values[kLastId]) : value;|point ? value : value;
+from-as-to|{ kFromId, p.from }|{ kFromId, p.to }
+to-as-from|{ kToId, p.to }|{ kToId, p.from }
+current-as-from|{ kCurrentId, p.current }|{ kCurrentId, p.from }
+last-less|{ kLastId, p.last }|{ kLastId, p.last - 1 }
+lock-off|{ kLockId, locked }|{ kLockId, 0 }
+forward-swapped|{ kLoopIds, p.forward[0] }, { kLoopIds + 1, p.forward[1] }|{ kLoopIds, p.forward[1] }, { kLoopIds + 1, p.forward[0] }
+backward-swapped|{ kLoopIds + 2, p.backward[1] }, { kLoopIds + 3, p.backward[0] }|{ kLoopIds + 2, p.backward[0] }, { kLoopIds + 3, p.backward[1] }
+backward-read-swapped|{ v[kLoopIds + 3], v[kLoopIds + 2] }|{ v[kLoopIds + 2], v[kLoopIds + 3] }
+adjust-chosen-unset|    c->wr16(kChosenAt, static_cast<uint16_t>(move.chosen));\n    const auto screen|    const auto screen
+adjust-screen-edit|kAdjust.at(screen)|kAdjust.at(screen * 0)
+adjust-one-way|kAdjust.at(screen), { move.earlier }|kAdjust.at(screen), { 1 }
+zero-chosen-unset|    c->wr16(kChosenAt, static_cast<uint16_t>(move.chosen));\n    c->wr32|    c->wr32
+zero-screen-edit|kScreenAt, static_cast<uint16_t>(move.screen)|kScreenAt, static_cast<uint16_t>(XtWaveScreen::edit)
+zero-one-way|{ static_cast<uint32_t>(move.screen), move.earlier }|{ static_cast<uint32_t>(move.screen), 0 }
+zero-frames-less|kFramesIn, static_cast<uint32_t>(frames)|kFramesIn, static_cast<uint32_t>(frames - 1)
+zero-stereo-as-mono|wave.channels == 2);|0);
+zero-samples-late|kSamplesIn, kSamples);|kSamplesIn, kSamples + 2);
+tempo-meas-unset|    values[kMeasuresId] = meter.measures;|    ;
+tempo-beat-unset|    values[kBeatId] = meter.beat;|    ;
+measures-tempo-unset|    values[kTempoId] = tempo;|    ;
+measures-swapped|static_cast<int>(values[kMeasuresId]),|static_cast<int>(values[kBeatId]),
+length-less|{ kLoopIds + 1, length }|{ kLoopIds + 1, length - 1 }
+unit-as-beats|{ kUnitId, meter.unit }|{ kUnitId, 1 }
+beats-fixed|{ kBeatsId, meter.beats }|{ kBeatsId, 4 }
+lock-start-free|-ends.first, last - ends.second);|-ends.first - 1, last - ends.second);
+lock-end-free|-ends.first, last - ends.second);|-ends.first, last - ends.first);
+lock-other-end|(earlier ? ends.first : ends.second)|(earlier ? ends.second : ends.first)

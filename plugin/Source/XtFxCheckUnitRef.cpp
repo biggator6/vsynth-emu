@@ -63,7 +63,10 @@ void unitAgainstReference(const char* rom, int randomEvents, uint32_t seed, cons
         const std::array<float, 2> lr = playInput(*unit, whole, block->frame());
         auto& rt = ref->runtime();
         for (int w = 0; w < kFrameWords; w++) rt.writeGram(block->word(w), (uint8_t)InputNoise::kInputs[w]);
-        for (int i = 0; i < kInputSlots; i++) rt.writeGram(0, (uint8_t)InputNoise::kInputs[kFrameWords + i]);
+        for (int i = 0; i < kInputSlots; i++) {   // v815: the USB pair, then the analog, which has its own below
+            const bool usb = way.fx.image.feedsUsb && i < kSides;
+            rt.writeGram(usb ? in[i] : 0, (uint8_t)InputNoise::kInputs[kFrameWords + i]);
+        }
         for (int i = 0; i < kSides; i++) rt.writeGram(in[i], (uint8_t)InputNoise::kInputs[kAnalogAt + i]);
         ref->runProgram(768);
         ref->sync();

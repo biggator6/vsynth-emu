@@ -14,6 +14,29 @@
 // k >> 4), set and cleared before these run.
 #include <cstdint>
 
+// The channel's counts of each key's presses and releases (N + 0x1c, + 0x9c), so a key pressed twice is let go once a
+// release: a release reaches the notes whose press it has come to (0x894d4e60).  A mode message clears them
+// (0x894d6040), and a key let go after it reaches none.
+struct XtKeyCounts {
+    uint8_t on[128] = {}, off[128] = {};
+
+    static void count(uint8_t& n) { n = n < UINT8_MAX ? (uint8_t)(n + 1) : n; }
+    void press(int key) { count(on[key & 127]); }      // 0x894d5ef0
+    // 0x894d5f50: true when the key is up, every press of it let go
+    bool release(int key) {
+        const int k = key & 127;
+        if (on[k] == 0) return false;
+        count(off[k]);
+        return off[k] == on[k];
+    }
+    bool reaches(int key, int press) const { return press <= off[key & 127]; }
+    // 0x894d6e70's end
+    void settle(int key) {
+        const int k = key & 127;
+        if (on[k] == off[k]) on[k] = off[k] = 0;
+    }
+};
+
 struct XtKeyState {
     int cur = 0;
     int32_t lastMs = 0;

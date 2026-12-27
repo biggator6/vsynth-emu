@@ -66,7 +66,7 @@ void XtSynth::mixBlock(float* lr) {
     if (tick) tickCount -= kTickFrames;
     tickCount += 32;
     if (tick) {
-        for (int z = 0; z < kZones; ++z) {
+        for (int z = 0; z < kAllZones; ++z) {
             freeLfo[z].tick(1);
             freeLfo2[z].tick(1);
             for (XtLfoFree& f : freeClfo[z]) f.tick(1);

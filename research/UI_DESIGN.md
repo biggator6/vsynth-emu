@@ -30,6 +30,19 @@ larger than the screen greyed; the window's corner still drags to any size betwe
 
 The SYNTH page is the path, the rack and the lower panel. The other pages take everything under the page bar.
 
+### A Rhythm Kit's page {#kit-page}
+
+v733 (`KitZonesPage`, `KitPage`, `UiKitPage.cpp`; d-61): the ZONES page while the patch box is on RHYTHM, after the XT's
+Setup screen [MAN p. 103]. Two cards. SETUP, the rest of the page: the 61 keys C2 to C7 as bars over a keyboard, in their
+patch's colour (the zones' first five), one amount at a time by the tabs Level, Pan, MFX, Cho and Rev; Pan's bars from the
+middle; a key whose OSCs are both off faint; the key selected on a lighter column with its value over it, its key in the
+accent. A press anywhere on a key's column selects it. KEY C#4, below: the five amounts as knobs, a line of the kit, patch
+and zone and what each OSC plays, ‹ › to the keys beside (grey at the ends), and Select Note by KBD (d-64), which selects the
+key played, on a MIDI keyboard or the footer's, while the page shows.
+
+The key selected is the panel's, so SYNTH, MODULATION, WAVE and the rest edit it. The page bar says ‹ KEY C#4 › in its
+patch's colour in place of the zone. The footer has the five octaves' bands and marks the key, its status "Kit R01".
+
 ### The patch box {#patch-box}
 
 Its own component from v601 (`PatchBox`, `UiPatchBox.cpp`), the header laying it out where it was, 400 wide (less the
@@ -60,6 +73,95 @@ with no patch browsed: "Internal.prj, 512 patches" under the name, ◀ grey, ▶
 ROM…'s file chosen with no patch loaded plays its 001, the box then at "Internal.prj, 1 of 512" (the user's "List and
 play 001"). A mode's extension and session key are `PluginProject`'s `modePatches`, its load `browsePatch`, from then.
 `VSynthEmuEditorTest`'s `patchBoxChecks` (`EditorPatchBoxTest.cpp`) and the `editor-d-box-` plants.
+From v732 (the user's d-37) the V-Synth's box has PATCH and RHYTHM, one over the other, where it said PATCH: two
+buttons, the mode played lit (`UiRhythmSwitch`; the VC-2's keeps the word). In RHYTHM ◀, ▶ and the menu are the
+project's four kits (`UiPatchList`'s table, a row for patches and one for kits): "R01  BreakWild", the first patch's
+name, over "Internal.prj, kit 1 of 4"; a kit with none of its patches there is grey in the menu and passed over by the
+arrows. RHYTHM is grey, its tooltip saying why, where the project has no kit. From v735 the buttons and the menu
+are the kit's: Save… offers "Save over R01" and "Save as R02, in place of R02  Name" (a kit with nothing there has no
+"in place of"), asking before it replaces any, and Save Project As…; INIT is headed INITIALIZE RHYTHM KIT; under the
+four kits the name's menu has Name…, typed over the box's name (Return keeps it, Escape doesn't), and Delete with the
+kits again, the ones that aren't there and the factory project's grey (`UiPatchBoxKit.cpp`). Browse… goes to a new project's first kit, if it has one; and a patch loaded from anywhere is PATCH again.
+`kitBoxChecks` (`EditorKitBoxTest.cpp`) and the `editor-rhythm-` and `editor-kit-` plants.
+
+### The SHAPER page {#shaper-page}
+
+From v743, the instrument's page between WAVE and SAMPLING. Along the top SOUND SHAPER: the group's box, the
+template's, `<` and `>` through them all, and a line saying what is playing or what is wrong. A template loads as it is
+chosen, as a patch does, so SAVE keeps it. Under it at the left (664 wide) SWITCHES, KNOBS and
+EFFECTS, at the right VIRTUAL PAD.
+
+The switches and knobs are the ordinary controls of the patch's parameters (`ControlGrid`), under the XT's own short
+names; a place with nothing on it says "not assigned". A Wave Number is a box of the factory project's waves. EFFECTS
+has a row for each of MFX, Chorus and Reverb: its switch, its Type and its main two or three knobs. On the pad XY1 is
+in `accent` and XY2 in `mod`; each rim says its knob and value, a finger on it moves that one alone, and a point past
+the pad's limits is hollow at the edge. XY1 and XY2 at the right of the title turn each off.
+
+With no update found the page says what file it needs and shows "Choose V-SynthXT.rom...". In Rhythm mode a template is
+refused, and the line says to press PATCH.
+
+### The Multi Step Modulator's menu {#msm-menu}
+
+From v742, a MENU button between the MSM card's track tabs and its MSM switch, for the track shown. It lists Reset
+Value; Invert, Reverse and the two Shifts; Preset, sixteen in two columns, each drawn beside its name in `mod`; Copy
+Graph, from another track (its own grey) or from a track of a patch of the project the patch box browses, as saved;
+and Hand Draw, ticked while on. The presets are grey with no firmware. A patch that can't be read is said in a box,
+and changes nothing.
+
+With Hand Draw on, as the card opens, a stroke across the bars sets each one it passes, those a fast stroke jumps
+over along its line. Off, a drag moves the one bar it began on. Either way the wheel, a double-click (back to 0) and
+the right-click's MIDI learn are the bar's under the mouse. The switch is the four tracks' together, and isn't kept
+in the session.
+
+### The arpeggio's recorder {#arp-record}
+
+From v741, a row between the PLAY page's arpeggio pattern and its Value row: REAL REC, STEP REC, STOP, < and >, then a
+line of text. The button that records is lit; the other is grey till STOP; STOP is grey when nothing records; < and >
+are lit in Step Rec alone, whose cursor the left and right arrow keys move too. The text says what is wanted next, or
+that the host's audio isn't running yet. While it records, the pattern is drawn as it is written and the cursor's
+column follows the step; the pattern can still be edited. Leaving the page ends the recording and keeps it.
+
+### Randomize {#patch-random}
+
+From v740, "Randomize..." after "Copy..." in the menu under the patch's name, in the V-Synth alone: a call-out of the
+copy window's size and look. The nine parts are buttons each lit by itself, the OSCs, MOD and the COSMs over the TVA,
+the LFOs, the effects and the arpeggio; under them Amount, 0 to 100 and 25 at first, and Change types, off at first.
+Then what came of a press, and Back and Randomize. Randomize is grey with no part chosen or an Amount of 0, the line
+saying so; Back with nothing to go back to. A part that is off, or has no factory patch of its Type, is left and named.
+What is chosen is kept while the window is closed, not in the session.
+
+### Compare {#patch-compare}
+
+From v739, in the V-Synth's patch box alone, between the arrows and INIT; the box is 62 wider to the left for it.
+It is a switch, lit from the press while the saved patch loads and while it is heard, the line under the name saying
+which ("Compare: loading the saved patch", "Compare: the saved patch is heard"). The panel goes on showing the edit.
+It goes off at the next press, or by itself at an edit, a load or a save. It is grey with no saved patch to hear,
+its tip saying so. `Ui::showSwitch` shows it as it is, and the RHYTHM switch.
+
+### Categories {#patch-category}
+
+From v738, in the V-Synth's Patch mode alone. The menu under the patch's name has, after "Copy...", two submenus:
+Category, the XT's sixteen with the patch's ticked, a click giving it another (kept by Save); and Browse category, All
+and the sixteen, the one browsed by ticked. Browsed by one, the menu and the arrows have its patches alone, and the line
+under the name says it and the place among them ("Internal.prj, Pad/Strings, 2 of 41"); a patch of another category
+playing, the line has the count alone. It is kept in the session, whatever project is browsed. "Copy..." still offers
+every patch. A Rhythm Kit has no category, so neither is there in Rhythm mode.
+
+On the LIBRARY page, the PATCH column's head has a box, "All categories" and the sixteen. It shows that one's patches
+alone, by their own numbers: a click, a drop, a double-click and a rename go by the number shown. A change of it clears
+what was chosen. A row says its category at its right, muted. A row's menu has Category, ticked where the rows chosen
+have the same, and gives it to all of them as one edit.
+
+### PATCH Copy and RHYTHM Copy {#patch-copy}
+
+From v736, "Copy..." heads the menu under the patch's or the kit's name, in the V-Synth alone. It opens a callout,
+420 by 206 (`PatchCopyView`, `UiPatchCopy.cpp`): the XT's nine parts as two rows of buttons (ZONE, OSC, COSM, TVA, those
+of a zone; MFX, CHORUS, REVERB, ARP, STEP MOD, those of the patch); From, a box of what plays and the browsed project's
+patches or kits, then the zone or the key, then which OSC or COSM; To, the same without the first; Execute, and beside
+it what was said last. A box the part doesn't use is grey. With what plays as the source, a part there is one of greys
+Execute and says to choose another patch. ARP says it brings the Step Modulator's settings, as on the XT. After a copy
+it says "Completed!", the pages show the zone or the key copied to, and the window stays for the next one.
+`patchCopyViewChecks` (`EditorPatchCopyTest.cpp`) and the `copywin-` plants.
 
 ### The blocks and the lower panel
 
@@ -169,6 +271,7 @@ a knob a cell (64) and a box or a switch two, a row as high as its tallest (`Con
   with its text in the warning colour. Bar's typing is asked for per bar (`Bar::allowTyping`), for a bar whose text is
   its number; only these have it.
   The footer outlines the panel's zone's band over its keys.
+  In Rhythm mode the page is the kit's ({#kit-page}).
 - **FX:** the Effects panel (`FxPanel`), in D's palette (`Look::cards`, which `FxPanel`, its `Ui::Page` of cards and its
   `Ui::Segmented` page buttons are given), so its cards, boxes, buttons, switches and sliders are drawn in D's look. A
   click on MFX, CHORUS or REVERB on the path opens the FX page at that effect's own page.
@@ -232,8 +335,44 @@ a knob a cell (64) and a box or a switch two, a row as high as its tallest (`Con
   rule), lit while it plays, a second press a stop; greyed with the event buttons (on LITE, the line saying why). While
   it plays the Playing line is at its place, as the XT draws its one line there; Current stays where Delete and Add act.
   HARDWARE_FIRMWARE.md {#wave-preview}.
+  v727 {#sample-edit-row}: the XT's SAMPLE edits on a row of their own between the wave's line and the wave, 24 high out
+  of the wave's (now 280): Cut, Normalize, Reverse, Trim, LR-Mix, Clear, Zero Insert, each 80 wide, the most wanted
+  first; beside Normalize its percent, beside Trim and Zero Insert their samples, each a bar 84 wide dragged, or typed on
+  a double-click; Undo at the right end, grey with nothing to go back to. With no samples folder chosen the first press
+  asks for one, as SAMPLING's OK does, then makes the edit. While one is made the row, Truncate, Revert, Add, Delete and
+  Save Wave are grey; the zoom, the event steps and Preview aren't. HARDWARE_FIRMWARE.md {#sample-edit-page}.
+  v728: the row is Cut, Copy, Paste, Insert, Clear, then Normalize, Reverse, Trim, LR-Mix, Zero Insert and Region, each as
+  wide as its name needs (42 to 82), the numbers 72; Paste and Insert grey while the clipboard is empty; beside Region where
+  it goes, a pair 104 wide: File, or the other OSC by its name. {#sample-edit-clipboard} there.
+  v729: the aids' row under it, 24 high, out of the wave's (now 248): the name of the point they move, whose handle has a ring in
+  `accent`; Adjust and Zero Cross, a button each way; Length Lock, lit while on; then Sign (beats and unit), Meas and Beat, a
+  bar each, Set with the tempo they make on it, and the OSC's Original Tempo. {#sample-edit-aids} there.
+  v730: the last card has a second row: Original Key (the OSC's), Fine Tune (the wave's, a knob in cents) and Backward Loop
+  Mode (One Shot, One Way, Alternate), the wave 8 less high for it. {#wave-info} there.
+- **SAMPLING** {#sampling-page} (v721 on; research/VSYNTH_FEATURES_PLAN.md step 1, decisions d-32 … d-36, d-43 … d-48): the
+  XT's SAMPLING screen, after WAVE, the instrument's alone. Four cards. TAKE (RESAMPLE until v722): on its title line the buttons, from the
+  right OK, Cancel, Preview, Stop, Start, Arm, each grey unless the take can do it; under it the line that says what it
+  is doing or waits for, in `label` (`warning` where it can't record), the time recorded of the time there is
+  ("0:07.4 of 5:00"), and the sound's two levels as bars in `accent` over `field`, `warning` at full scale, their peaks
+  in dB beside them. Arm makes the take's memory and routes MAIN to it, Start records, Stop ends it, Preview plays the
+  take and again stops it, OK keeps it, Cancel lets it go; Arm once a take is made is the XT's RETRY and says "Retry".
+  With Trigger Mode on LEVEL a line in `text` over both bars marks its level (v722). TEMPLATE (SETTINGS until v725), its title line the
+  eight templates by name, one chosen, whose settings the cards below show and change; Name… opens an editor over the
+  chosen name (eight characters; a template with none shows its number), Load… and Save… read and write a V-Synth
+  project's eight, Factory puts the XT's back; a question first wherever eight would be replaced, and what came of it on
+  TAKE's line, a refusal in `warning`. Under it, a row each: Input Source
+  (RESAMPL, INPUT; v722), Sampling Type (STEREO, MIX, L, R), Trigger Mode (MANUAL, MIDI, LEVEL, NOTE; v722), the OSC the
+  kept wave loads on and on the same row the folder it is kept in with Folder…; at the right the knobs Pre Gain (−12 … +36 dB, a
+  double-click 0 dB), Trigger Level (in dB, LEVEL's alone) and Pre Trigger (0 … 1000 ms). With a trigger Start waits
+  and the line says for what; Start again records. PRE-EFFECT (v724): PreEffect Type (OFF, COMP+NS, LMT+NS, NS), Limiter Ratio (1.5:1 … 100:1, LMT+NS's
+  alone), and at the right the type's own knobs, the others' not shown: Sustain, Attack, Tone, Level, or Threshold,
+  Release, Tone, Level, then NS Thresh and NS Release. METRONOME (v723): Metro Type (OFF, REC, ALWAYS), Count In (OFF, 1 MEASURE, 2 MEASURES; MANUAL's alone),
+  and the knobs Beat ("3/4"), Beat Unit (/2 … /32; a switch until v724) and Level; all but Metro Type rest while it is OFF, and
+  the line says "Counting in". The settings rest from Start until the take is stopped. The first OK with
+  no folder chosen opens the picker, on the plugin's own folder. None of it is a parameter: the templates and the
+  folder are kept in settings.xml for every project.
 - **LIBRARY** {#library-page} (v611 on; research/LIBRARIAN_PLAN.md step 5, its outline `{#lib-page}`, decisions d-16,
-  d-19, d-21 … d-23 and d-25): the seventh page, after WAVE, the instrument's alone (d-26: none in the VC-2's). The
+  d-19, d-21 … d-23 and d-25): the last page, after WAVE and (v721) SAMPLING, the instrument's alone (d-26: none in the VC-2's). The
   V-Synth Librarian's project windows (its manual, 3-1), in D's palette: the page split into two equal panes (d-21,
   `kLibraryPanes`), each made by one class from its index and each the same. A pane is a card: on its title line
   the project's name, "read only" for the factory project (d-25), and at its right the project's waves' size, as the
@@ -265,7 +404,8 @@ a knob a cell (64) and a box or a switch two, a row as high as its tallest (`Con
   inserts, the files from there up to the first empty number moving up one. Several rows land at the next numbers in
   order, and a drop that would put one over a file still to put is refused. A column takes only its own kind's drag.
   Delete (or Backspace) takes the selection away; Return, or Rename in a row's menu (a right-click: Rename, Delete),
-  renames a row in a field over its name; Cmd-A selects every number of the column (the list's own). Undo (on the
+  renames a row in a field over its name; Exchange in the menu (v730) swaps two
+  numbers' files, lit with exactly two chosen and a file at one of them, the patches following their waves (d-58); Cmd-A selects every number of the column (the list's own). Undo (on the
   title line after Open… until v613, the tool line's last from it) and Cmd-Z take back the pane's last edit, a whole
   drop or Delete one edit; it is lit while
   there is one. A refused edit (a name the XT's files can't hold, a drop that can't land) is said on the title line in

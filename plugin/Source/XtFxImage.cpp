@@ -25,15 +25,20 @@ constexpr Place kMatrixTake { 0x894ad4e0, 0 }, kMatrixApply { 0x894ad4f0, 0 };
 // The EXT IN request and its event's routine (v400: rom.4's 0x8935b050 pairs rom.2's by what it does, External In Type to
 // the routing's wanted byte 6, with no Source byte; its event 0x893620e0 is the effect task's event 0x40, as rom.2's)
 constexpr Place kInputRequest { 0x894a7dd0, 0x8935b050 }, kInputEvent { 0x894aee80, 0x893620e0 };
+// The sampler's setters of that routing (v721), as its set-up (0x894a7100) calls them.  The VC-2's mode has no sampling
+// here, so rom.4's aren't paired but for what its mic asks (v805)
+constexpr Place kSampleSource { 0x894af1e0, 0 }, kSampleType { 0x894af200, 0 };
+constexpr Place kSampleGain { 0x894af290, 0x893622d0 }, kSampleOn { 0x894af2b0, 0 };
+// Its pre-effect's type (0x4fe) and the routine the effect task runs on the event 0x100 it posts
+constexpr Place kPreEffectType { 0x894d3ed0, 0x8938ea10 }, kPreEffectEvent { 0x894d3bc0, 0x8938f390 };
+// (v724) and its values' setter
+constexpr Place kPreEffectValues { 0x894d3ee0, 0x8938ea20 };
 // A control change (v402): rom.4's driver keeps CC 91 and 93 (0x893608a0, from its receiver 0x89360b90) and posts its
 // event 0x10, whose routine (0x89360930) scales the MFX's Reverb and Chorus Sends by them.  rom.2's driver takes none
 constexpr Place kControllerStore { 0, 0x893608a0 }, kControllerEvent { 0, 0x89360930 };
 // The input's pre-effect (v805), as rom.4's set-up (0x8935a450) calls for the mic's: the routing's Pre Gain, the type, the
 // values and the event 0x100's routine.  That routine waits by the OS's timer and wait themselves, not by the driver's
-// sleep, which is the same three calls (0x89365e50).  rom.2's are its sampler's and aren't paired here
-constexpr Place kSampleGain { 0, 0x893622d0 };
-constexpr Place kPreEffectType { 0, 0x8938ea10 }, kPreEffectValues { 0, 0x8938ea20 };
-constexpr Place kPreEffectEvent { 0, 0x8938f390 };
+// sleep, which is the same three calls (0x89365e50).  Those four are the sampler's own setters above
 constexpr Place kTimer { 0, 0x89301800 }, kTimerWait { 0, 0x893017f0 };
 constexpr Place kSleep { 0x894b26a0, 0x89365e50 }, kPutWord { 0x894af400, 0x89362490 };
 constexpr Place kGetWord { 0x894af510, 0x89362610 }, kPutCoefficient { 0x894af610, 0x893626d0 };
@@ -89,7 +94,8 @@ constexpr XtFxImage imageOn(Side s, const Facts& f) {
         .takeMessage = kTakeMessage.*s, .clockPoll = kClockPoll.*s,
         .matrixTake = kMatrixTake.*s, .matrixApply = kMatrixApply.*s,
         .inputRequest = kInputRequest.*s, .inputEvent = kInputEvent.*s,
-        .sampleGain = kSampleGain.*s,
+        .sampleSource = kSampleSource.*s, .sampleType = kSampleType.*s,
+        .sampleGain = kSampleGain.*s, .sampleOn = kSampleOn.*s,
         .preEffectType = kPreEffectType.*s, .preEffectEvent = kPreEffectEvent.*s,
         .preEffectValues = kPreEffectValues.*s,
         .timer = kTimer.*s, .timerWait = kTimerWait.*s,

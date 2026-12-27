@@ -54,6 +54,7 @@ void WaveEditView::refresh() {
             editFrom_ = at(Point::fwdStart);
             editTo_ = at(Point::fwdEnd);
         }
+        takeEditPoints();   // v727
         readEvents();   // v481: as the wave last encoded plays them; v655: with the edits it doesn't play yet
         madeSpan_ = -1;
         repaint();
@@ -169,7 +170,7 @@ bool WaveEditView::truncate() {
     const auto [start, end] = waveLoopAfterCut(at(Point::fwdStart), at(Point::fwdEnd), editFrom_, editTo_);
     const int mode = bwd_.backward ? bwd_.bwdMode : (int)watch_.value(kLoopMode);
     const long kept = editTo_ - editFrom_ + 1;
-    if (!PluginWaveEdits::truncate(processor_, osc_, editFrom_, editTo_, mode)) return false;
+    if (!PluginWaveEdits::truncate(processor_, osc_, editFrom_, editTo_, mode, at(Point::current))) return false;
     for (const auto& [i, frame] : { std::pair<size_t, long> { kLoopStart, start }, { kLoopEnd, end } }) {
         watch_.begin(i);
         setLoopEnd(i, frame, kept);
@@ -199,14 +200,13 @@ void WaveEditView::mouseDown(const juce::MouseEvent& e) {
     scrolling_ = dragging_ == Point::none && frames_ > 0;
     grabbedFirst_ = first_;
     grabbedX_ = e.position.x;
-    if (const size_t i = watchedOf(dragging_); i != kNone) watch_.begin(i);
-    const bool bwd = dragging_ == Point::bwdStart || dragging_ == Point::bwdEnd;
-    if (bwd && !bwd_.backward)   // a backward loop of its own from here, the forward loop's until now
-        waveEditBackward(bwd_, (int)watch_.value(kLoopMode), (int)at(Point::fwdStart), (int)at(Point::fwdEnd));
+    choose(dragging_);   // v729: the aids' point from here
+    gestures(dragging_, true);
+    if (dragging_ == Point::bwdStart || dragging_ == Point::bwdEnd) ownBackward();
 }
 
 void WaveEditView::mouseDrag(const juce::MouseEvent& e) {
-    if (dragging_ != Point::none) return place(dragging_, frameAt(e.position.x));
+    if (dragging_ != Point::none) return dragPoint(dragging_, frameAt(e.position.x));
     if (!scrolling_ || span_ <= 0) return;
     const double moved = (double)(e.position.x - grabbedX_) / (double)wave().getWidth() * (double)span_;
     first_ = within(grabbedFirst_ - (long)std::lround(moved), 0, frames_ - span_);
@@ -215,10 +215,12 @@ void WaveEditView::mouseDrag(const juce::MouseEvent& e) {
 
 void WaveEditView::mouseUp(const juce::MouseEvent& e) {
     const bool bwd = dragging_ == Point::bwdStart || dragging_ == Point::bwdEnd;
-    if (const size_t i = watchedOf(dragging_); i != kNone) watch_.end(i);
-    else if (bwd) PluginWaveEdits::setBackward(processor_, osc_, bwd_);
-    else if (scrolling_ && !e.mouseWasDraggedSinceMouseDown())   // a click: Current, on a ▼ its frame (v657)
+    gestures(dragging_, false);
+    if (bwd) PluginWaveEdits::setBackward(processor_, osc_, bwd_);
+    if (scrolling_ && !e.mouseWasDraggedSinceMouseDown()) {   // a click: Current, on a ▼ its frame (v657)
         setCurrent(eventNear(e.position).value_or(frameAt(e.position.x)));
+        choose(Point::current);
+    }
     dragging_ = Point::none;
     scrolling_ = false;
 }

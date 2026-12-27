@@ -59,6 +59,7 @@ void XtFxUnit::process(const float* frame, float* lr, int frames) {
         frameIn(in, i);
         chip.runFrame();
         frameBack(i);
+        sampledBack(i);   // v721
         // what a program wrote at a slot reads one on, once the chip has rotated: the mix, and DIR where the image's joins it
         const float dirs = dirInOut_ ? 1.0f : 0.0f;   // v805
         lr[2 * i] = fromChip(chip.gram(0xa1)) + dirs * fromChip(chip.gram(0xa5));

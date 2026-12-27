@@ -57,8 +57,7 @@ public:
     std::function<void(int pane)> onSelect;   // a selection made in this pane, by its index
     std::function<void(const juce::File& folder)> onSaved;   // a Save over `folder` (v613: a pane on it reads it again)
     // How a question is put, with its yes's word, and its answer given (an alert by default; the checks' own answer)
-    std::function<void(const juce::String& question, const juce::String& yes, std::function<void(bool yes)> answer)>
-        ask;
+    Ui::Ask ask;
     // How files are chosen (v613; a file dialog by default, the checks' own files): a project's folder for Open…, a new
     // project's for Save As…, the waves for Import Wave…; none chosen, nothing
     using Chooser = std::function<void(std::function<void(const std::vector<juce::File>& chosen)>)>;
@@ -70,7 +69,8 @@ public:
     // How the row's menu is shown (a pop-up by default; the checks pick its item)
     MidiLearn::Menus::Shower showMenu;
     // The row menu's items, by their ids
-    static constexpr int kRenameItem = 1, kDeleteItem = 2;
+    static constexpr int kRenameItem = 1, kDeleteItem = 2, kExchangeItem = 3;
+    static constexpr int kCategoryItem = 100;   // Category's (v738): No Assign's, the other fifteen after it
 
     void undo();
     bool keyPressed(const juce::KeyPress& key) override;
@@ -109,6 +109,9 @@ private:
     void dropped(LibraryColumn& source, LibraryColumn::DropPoint at, bool option);
     void make(LibraryPane& from, const LibraryDrop& drop);
     void remove(XtEditKind kind, const std::vector<int>& numbers);
+    void swapFiles(XtEditKind kind, const std::vector<int>& two);   // v730: the menu's Exchange
+    void addCategories(juce::PopupMenu& menu, const std::vector<int>& held) const;   // v738
+    void categorize(const std::vector<int>& numbers, int category);
     void rename(XtEditKind kind, int number, const juce::String& name);
     void menu(LibraryColumn& column, int number);
     // What the title line says besides the project's name (none: nothing); and after an edit, that and each column

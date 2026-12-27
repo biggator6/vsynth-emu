@@ -131,7 +131,7 @@ int leftOf(const juce::Image& shot, const Skin& other, const Skin& worn) {
 
 // Each page of an editor in the skin worn, with none of the skin before it on any
 void pagesIn(SynthEditor& ed, const Skin& before, TestChecks& check) {
-    constexpr int kPagesMost = 8;
+    constexpr int kPagesMost = 9;
     const int was = ed.page();
     for (int page = 0; page < kPagesMost; ++page) {
         ed.showPage(page);

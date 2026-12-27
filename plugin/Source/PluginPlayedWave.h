@@ -22,6 +22,8 @@ struct PluginPlayedWave {
     int ownType = -1;                           // the type the file says it is, -1 for a plain file
     int depth = 64;                             // the Encode Depth it plays at
     float loopStart = 0.0f, loopEnd = 1.0f;     // the OSC's Loop Start and End, shares as XtSynth reads them
+    int originalKey = 60, tempo = 1200000;      // v730: the OSC's Original Key and Original Tempo (BPM x 10000), and
+    int loopMode = 1;                           // its Loop Mode, the forward loop's
     juce::AudioBuffer<float> audio;             // the file's channels as the processor read them
     double rate = 44100.0;
     int bits = 16;                              // as the processor takes them: a float file's 16
@@ -33,12 +35,17 @@ PluginWaveEdit waveBackwardOf(const XtEncoded* e);
 // What Save Wave… sets on the wave before the XT writes it: the session's Truncate; the loops as the synth plays them,
 // in its frames (the forward the OSC's Loop Start and End, the backward the session's or the wave's own, else the
 // forward's); the encode it plays (its type, at its Encode Depth, with the session's event edits) where the file's own
-// isn't that, none where it plays LITE
+// isn't that, none where it plays LITE; and (v730) its Information: the OSC's Original Key and Original Tempo, the Fine
+// Tune it plays with, the forward loop's mode the OSC's and the backward's the wave's own, else the forward's
 XtWaveEdits playedWaveEdits(const PluginPlayedWave& w);
 // Whether a V-Synth wave plays as its file holds it (v703, d-30: then a project's save copies it as it is): none of
-// the session's edits to set, and the loops the file's own (`own`, as readVSynthWave reads it)
+// the session's edits to set, and the loops and Information the file's own (`own`, as readVSynthWave reads it; its
+// Information as the OSC takes it, xtWaveOntoControls, held to the parameters' ranges)
 bool playedAsItsFile(const PluginPlayedWave& w, const XtWaveFile& own);
 // The audio the plugin plays of it (v703, d-29: for a file the XT's loader refuses) as a 16-bit 44.1 kHz WAV: its
 // first two channels at its bits through the XT's import (xtSynthImport), whose samples the XT's loader then takes as
 // they are; none if it can't be written
 std::optional<std::vector<uint8_t>> playedPcmWav(const PluginPlayedWave& w);
+// 16-bit samples at 44.1 kHz, `channels` interleaved, as a WAV's bytes (out of playedPcmWav for its second user, the
+// sampler's take, v721); none if it can't be written
+std::optional<std::vector<uint8_t>> pcm16Wav(const std::vector<int16_t>& samples, int channels);

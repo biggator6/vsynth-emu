@@ -10,7 +10,6 @@ namespace {
 // the SH-4 at 0x98, 0x9a, which read one on (0x99, 0x9b) once the chip has rotated
 constexpr unsigned kAnalogL = 0x10, kAnalogR = 0x12, kUsbL = 0x18, kUsbR = 0x1a, kBackL = 0x99, kBackR = 0x9b;
 constexpr int kBlockFrames = 32;   // the most a process() takes, the bus's block
-constexpr unsigned kFirstWords = 4, kFirstBack = 0x91;   // a returned frame's words 0 to 3, slots 0x90 on, as 4 and 5 are
 }
 
 // The EXT IN request (rom.2's 0x894a7dd0): External Input Type (ID 0x78) to the routing's wanted byte 6 (0x89ced225 + 6),
@@ -24,8 +23,11 @@ constexpr unsigned kFirstWords = 4, kFirstBack = 0x91;   // a returned frame's w
 void XtFxControl::routeInput() {
     if (!image_.inputRequest || !call(image_.inputRequest)) return;   // an image with no routing mapped asks for none
     requestMic();   // v805: the mic's gain, where one is asked for
+    requestSampling();   // v721: the sampler's bytes, which the request has just cleared, while it is on
     call(image_.inputEvent);
     sendMic();      // and its pre-effect
+    keepMain();          // v721: MAIN stays as it was while the sampler takes it
+    setPreEffect();      // and the sampler's next event
     flush(0);
 }
 
@@ -46,12 +48,11 @@ void XtFxUnit::frameIn(const int32_t* in, int i) {
     chip.setGram(kUsbR, feedsUsb_ ? r : 0);
 }
 
-// What the chip hands back for frame i, words 4 and 5 of its frame to the SH-4, then 0 to 3: the 24 bits at the top of an int32, as the
+// What the chip hands back for frame i, words 4 and 5 of its frame to the SH-4: the 24 bits at the top of an int32, as the
 // SH-4's int32 frame reaches the chip (HARDWARE_FIRMWARE.md, "The input's way in": why words 4 and 5 are these)
 void XtFxUnit::frameBack(int i) {
     if (i >= kBlockFrames) return;
     const auto word = [this](unsigned slot) { return (int32_t)((uint32_t)chip_->gram(slot) << 8); };
     back_[2 * i] = word(kBackL);
     back_[2 * i + 1] = word(kBackR);
-    for (unsigned k = 0; k < kFirstWords; ++k) sampled_[kFirstWords * (unsigned)i + k] = word(kFirstBack + 2 * k);   // v806
 }

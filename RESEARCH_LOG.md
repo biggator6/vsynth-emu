@@ -5120,3 +5120,70 @@ Round-2 recordings.  First build-out after that: real-time granular port
   do. Step 9 done, and with it the plan, but for step 8 (d-43).
   Checked: verify.sh whole; v813's 10 and v814's 45 plants caught, and 116 older ones in seven files the two changed. One,
   vc2play-messages-after, hangs its test, which stopped mutate_panel.py: it counts a hang as caught now, as the others do.
+### Session 50 (2026-12-23) — the missing features planned; the sampler begun; v721
+
+- The user found the resample feature missing and asked what else in the manuals isn't ported, then for plans in an order
+  of theirs (VSYNTH_FEATURES_PLAN.md, VC2_FEATURES_PLAN.md) and changed or took their decisions (d-32 to d-42).
+- "Start Resample": v721 ({#sampler}) on claude/sampling. rom.2's recorder ported, 0 different; the chip routed as the
+  sampler's set-up routes it, the words it hands back measured; the SAMPLING page; a kept take plays back as itself.
+- d-43, taken here and for the user to overturn: the plugin's sound isn't turned down while the sampler is armed, as the
+  XT's is.
+- The user, for the Sound Shaper templates: look into randomization and patch morphing; in the plan's step 4.
+- verify.sh clean; committed and installed on the user's word, not pushed.
+- "Start v722": the input as the sampler's source, and its triggers ({#sampler-triggers}). The chip's law for the input
+  measured, rom.2's message handler ported, 0 different. verify.sh clean, committed and installed, not pushed.
+- "Start v723": the metronome and count-in ({#sampler-metronome}). rom.2's metronome ported with the recorder, 0
+  different; its clicks and gains from the image. d-44, taken here: no Tempo of its own, OFF until chosen. verify.sh
+  clean, committed and installed, not pushed.
+- "Start v724": the pre-effects ({#sampler-pre-effects}), run by rom.2's own driver; the chip equals the reference on
+  them. d-45 and d-46, taken here: the limiter takes the Ratio it shows, and with Effects off the sampler has a chip of
+  its own. verify.sh clean, committed and installed, not pushed.
+- "Start v725": the eight templates ({#sampler-templates}), by rom.2's own routines; step 1's last item. Found on the way:
+  v722's Trigger Level text was a step off the XT's. d-47 and d-48, taken here. verify.sh clean, committed and
+  installed, not pushed.
+- "Start v726": the sample edits' engine ({#sample-edit}), step 2's first item: rom.2's own EXECUTE for all twelve, 0
+  different from a law in our own words. Found on the way: a take over about a minute couldn't be kept since v721 (the
+  store's size), and a band wave can be truncated (the XT opens it first), which v487 left open. verify.sh clean,
+  committed and installed, not pushed.
+- "Start v727": the seven edits that need no clipboard on the WAVE page, with Undo ({#sample-edit-page}), step 2's second
+  item. d-49 to d-51, taken here. verify.sh clean, committed and installed, not pushed.
+- "Start v728": the clipboard's edits and Region ({#sample-edit-clipboard}), step 2's third item. d-52 and d-53, taken here.
+  verify.sh clean, committed and installed, not pushed.
+- "Start v729": the SAMPLE screens' aids ({#sample-edit-aids}), step 2's fourth item. d-54 to d-57, taken here. verify.sh clean,
+  committed and installed, not pushed.
+- "Start v730": Exchange on the LIBRARY page and a wave's Information ({#wave-info}), step 2's fifth and last item. d-58 and
+  d-59, taken here. The pitch's setter was first read a row off; the file written showed it. verify.sh clean, committed and
+  installed, not pushed.
+- "Start v731": how a Rhythm Kit plays, and the engine for it ({#rhythm-kit}), step 3's first two items. Running rom.2's
+  own allocator showed faults xt_tone's check had shared: a note in its release stays on the list. Committed and
+  installed, not pushed.
+- "Start v732": a Rhythm Kit loaded from the project, and the patch box's PATCH / RHYTHM switch ({#rhythm-kit-load}),
+  step 3's third item. d-60, taken here. Committed and installed, not pushed.
+- "Start v733": the kit's page, its 61 keys each edited on the pages as they are ({#kit-panel}), step 3's fourth item. d-61
+  to d-64, taken here. Committed and installed, not pushed.
+- "clicking the rhythm mode button results in an error": v732's fault in a whole bank, a kit 0 asked for
+  ({#rhythm-kit-load}). Fixed as v734, committed and installed, not pushed.
+- "Start v735": the kit's tools, its save's five patches, name, copy, Init and Delete ({#kit-tools}), step 3's fifth
+  item. d-65 and d-66, taken here. Committed and installed, not pushed.
+- "Start v736": PATCH Copy and RHYTHM Copy ({#patch-copy}), step 4's first item. d-67, taken here. Committed and
+  installed, not pushed.
+- "Fix it": a session's zones keep their waves' key, tempo and loop ({#zone-session}), a fault from v683. v737,
+  committed and installed, not pushed.
+- "Start v738": a patch's Category, given, saved, browsed by, and on the LIBRARY page ({#patch-category}), step 4's second
+  item. d-68 to d-70, taken here. Committed and installed, not pushed.
+- 2026-12-26, "Yes, write the design, then start Compare": the design of Randomize and Morph (RANDOM_MORPH_PLAN.md), and
+  Compare ({#compare}), step 4's fourth item. d-71 to d-73, taken here. The user: Randomize next, Morph on hold.
+- 2026-12-26, "Start Randomize": Randomize ({#randomize}), v740, d-74 to d-76 as recommended and d-81 to d-85 taken
+  here. Next: what the user names; Morph stays on hold.
+- 2026-12-26, "Arpeggio recording": Real Rec and Step Rec ({#arp-record}), v741, step 5 of the features plan;
+  d-86 to d-88 taken here. Next: what the user names; Morph stays on hold.
+- 2026-12-26, "Step Modulator options": the MSM's menu and Hand Draw ({#msm-graph}), v742, step 6 of the
+  features plan; d-89 to d-91 taken here. Next: what the user names (Sound Shaper); Morph on hold.
+- 2026-12-26, "Start Sound Shaper": the templates found on the update's own drive, not in rom.2, and the SHAPER
+  page ({#sound-shaper}), v743, step 4 item 5 of the features plan; d-92 to d-95 taken here. Next: what the user
+  names; Morph on hold.
+- 2026-12-26, "Sound Shaper works, merge them": v721 to v743 merged into vc2-mode, a fast-forward (3fcf5d3c to 9881cb17), the
+  whole tone list and five whole VC-2 lists clean before it (notes.txt). The user tested v739 to v743.
+- 2026-12-26, "Full verify, push": GitHub's master 57d7dbea to cbd44436; the Windows build succeeded (notes.txt).
+- 2026-12-26, "Prepare v0.1.8": v744, the version and its notes ({#release-0-1-8}); pushed, and the draft v0.1.8
+  made and read clean ("Run the release"), then published ("Publish it").

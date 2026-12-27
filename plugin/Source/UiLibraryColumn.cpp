@@ -8,6 +8,8 @@ namespace {
 constexpr int kBarW = 3;             // the selected row's bar in the accent, at its left
 constexpr float kMarkHalf = 3.5f;    // the played mark's half height, a ▶ as the Librarian's arrow
 constexpr int kNameGap = 4;
+constexpr int kCategoryW = 104;      // a patch's category, at its row's right (v738)
+constexpr int kHeadNameW = 56, kBoxW = 128;
 
 juce::String numberText(int number) {
     char digits[8];
@@ -24,19 +26,17 @@ LibraryColumn::LibraryColumn(XtEditKind kind) : kind_(kind) {
     list_.setOutlineThickness(0);
     list_.setTitle(juce::String(xtEditColumn(kind).folder).toLowerCase() + " column");
     addAndMakeVisible(list_);
-    renamer_.setFont(Look::sans(11.0f));
-    renamer_.setColour(juce::TextEditor::backgroundColourId, Look::field);
-    renamer_.setColour(juce::TextEditor::textColourId, Look::text);
-    renamer_.setColour(juce::TextEditor::focusedOutlineColourId, Look::accent);
-    renamer_.onReturnKey = [this] {
-        const int number = renaming_;
-        const juce::String name = renamer_.getText();
-        endRename();
-        if (onRename && number > 0) onRename(number, name);
+    renamer_.onName = [this](const juce::String& name) {
+        if (onRename) onRename(renaming_, name);
     };
-    renamer_.onEscapeKey = [this] { endRename(); };
-    renamer_.onFocusLost = [this] { endRename(); };
     addChildComponent(renamer_);
+    categories_.getProperties().set(Look::editorsOwn, true);   // the page's own, no parameter's
+    categories_.setTitle("category shown");
+    categories_.onChange = [this] {
+        const int item = categories_.getSelectedItemIndex();
+        showCategory(item > 0 ? std::optional<int>(item - 1) : std::nullopt);
+    };
+    if (kind == XtEditKind::patch) addAndMakeVisible(categories_);
 }
 
 LibraryColumn::~LibraryColumn() {
@@ -45,10 +45,12 @@ LibraryColumn::~LibraryColumn() {
 
 void LibraryColumn::show(const LibraryProject* project) {
     project_ = project;
-    endRename();
+    renamer_.setVisible(false);
     hover_.reset();
     lit_.clear();
     clearSelection();
+    fillCategories();
+    fillShown();
     list_.updateContent();
     list_.repaint();
     repaint();
@@ -57,7 +59,7 @@ void LibraryColumn::show(const LibraryProject* project) {
 std::vector<int> LibraryColumn::selected() const {
     std::vector<int> numbers;
     const juce::SparseSet<int> rows = list_.getSelectedRows();
-    for (int k = 0; k < rows.size(); ++k) numbers.push_back(rows[k] + 1);
+    for (int k = 0; k < rows.size(); ++k) numbers.push_back(shown_[(size_t)rows[k]]);
     return numbers;
 }
 
@@ -80,15 +82,19 @@ const LibraryRow* LibraryColumn::rowOf(int number) const {
 }
 
 int LibraryColumn::getNumRows() {
-    return project_ != nullptr && project_->edit ? xtEditColumn(kind_).count : 0;
+    return static_cast<int>(shown_.size());
 }
 
 void LibraryColumn::paintListBoxItem(int row, juce::Graphics& g, int width, int height, bool selected) {
-    if (const LibraryRow* r = rowOf(row + 1))
-        paintLibraryRow(g, { 0, 0, width, height }, *r, { selected, lit_.contains(r->number) });
+    const LibraryRow* r = row < getNumRows() ? rowOf(shown_[(size_t)row]) : nullptr;
+    if (r == nullptr) return;
+    LibraryRowLook look { selected, lit_.contains(r->number), {} };
+    if (r->category > 0 && static_cast<size_t>(r->category) < categoryNames_.size())
+        look.category = juce::String(categoryNames_[(size_t)r->category]);
+    paintLibraryRow(g, { 0, 0, width, height }, *r, look);
 }
 
-void paintLibraryRow(juce::Graphics& g, juce::Rectangle<int> area, const LibraryRow& r, LibraryRowLook look) {
+void paintLibraryRow(juce::Graphics& g, juce::Rectangle<int> area, const LibraryRow& r, const LibraryRowLook& look) {
     constexpr int kMarkX = LibraryRowLook::kMarkX, kNumberX = LibraryRowLook::kNumberX;
     constexpr int kNumberW = LibraryRowLook::kNumberW;
     const int height = area.getHeight();
@@ -109,8 +115,11 @@ void paintLibraryRow(juce::Graphics& g, juce::Rectangle<int> area, const Library
                  { Look::mono(11.0f), r.filled ? Look::label : Look::dim });
     if (!r.filled) return;
     const juce::String name = juce::String(r.link ? "*" : "") + juce::String(r.name);
-    Ui::drawText(g, name, area.withLeft(kNumberX + kNumberW + kNameGap).withTrimmedRight(kNameGap),
-                 { Look::sans(11.0f), Look::text });
+    auto words = area.withLeft(kNumberX + kNumberW + kNameGap).withTrimmedRight(kNameGap);
+    if (look.category.isNotEmpty())
+        Ui::drawText(g, look.category, words.removeFromRight(kCategoryW),
+                     { Look::sans(10.0f), Look::muted, juce::Justification::centredRight });
+    Ui::drawText(g, name, words, { Look::sans(11.0f), Look::text });
 }
 
 void LibraryColumn::selectedRowsChanged(int) {
@@ -118,7 +127,7 @@ void LibraryColumn::selectedRowsChanged(int) {
 }
 
 void LibraryColumn::listBoxItemDoubleClicked(int row, const juce::MouseEvent&) {
-    if (onDouble && rowOf(row + 1) != nullptr) onDouble(row + 1);
+    if (onDouble && row < getNumRows()) onDouble(shown_[(size_t)row]);
 }
 
 void LibraryColumn::paint(juce::Graphics& g) {
@@ -126,10 +135,13 @@ void LibraryColumn::paint(juce::Graphics& g) {
     const XtEditColumn& column = xtEditColumn(kind_);
     Ui::drawText(g, juce::String(column.folder).toUpperCase(), head, { Look::sans(11.0f, "Bold", 0.1f), Look::label });
     if (project_ == nullptr || !project_->edit) return;
-    const juce::String count = juce::String(libraryFilled(*project_, kind_)) + " of " + juce::String(column.count);
+    const bool one = static_cast<int>(shown_.size()) < column.count;   // one category's, every one of them a patch
+    const int filled = one ? static_cast<int>(shown_.size()) : libraryFilled(*project_, kind_);
+    const juce::String count = juce::String(filled) + " of " + juce::String(column.count);
     Ui::drawText(g, count, head, { Look::sans(11.0f), Look::muted, juce::Justification::centredRight });
 }
 
 void LibraryColumn::resized() {
     list_.setBounds(getLocalBounds().withTrimmedTop(kHeadH));
+    categories_.setBounds(getLocalBounds().removeFromTop(kHeadH - 2).withTrimmedLeft(kHeadNameW).withWidth(kBoxW));
 }

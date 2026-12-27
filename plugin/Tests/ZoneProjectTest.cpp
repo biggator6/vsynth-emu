@@ -1,7 +1,7 @@
 // A zone's own wave in a project's save (v685).  On the image's first kit that opens off zone 1 (TestPatches.h's
 // kitOffZone1), as a project in this run's folder: zone 1 given a wave from outside the project while it is the panel,
-// OSC 1 on PCM; the panel moved back to the kit's own zone; the project saved as a new one.  The wave is copied into the
-// new project's Wave folder at a slot, the saved patch's zone 1 OSC 1 names that slot, and the saved patch, loaded and
+// OSC 1 on PCM; the panel moved back to the kit's own zone; the project saved as a new one.  The wave is written into
+// the new project's Wave folder at a slot, the saved patch's zone 1 OSC 1 names that slot, and the saved patch, loaded and
 // switched to zone 1, plays it.
 #include "ZoneProjectTest.h"
 #include "TestChecks.h"
@@ -9,6 +9,7 @@
 #include "TestPatches.h"
 #include "TestWave.h"
 #include "../Source/PluginParamIds.h"
+#include "../Source/PluginPatchFiles.h"
 #include "../Source/PluginProject.h"
 #include "../Source/PluginProjectSave.h"
 #include "../Source/PluginZonePanel.h"
@@ -40,15 +41,27 @@ int zoneProjectTest(const juce::File& rom, const juce::File& work) {
     setParam(p, Params::oscId(kOsc, Params::kOscType), kPcm);
     p.loadFile(outside, kOsc);
     check(p.getLoadedFileName(kOsc) == outside.getFileName(), "the outside wave on zone 1's OSC 1");
+    // v730: the zone's OSC's Information, which the save should write into its wave though another zone is on the panel
+    const XtWaveInfo info { 71, 0, 987654, 2, 1 };
+    setParam(p, Params::oscId(kOsc, Params::kRootKey), static_cast<float>(info.originalKey));
+    setParam(p, Params::oscId(kOsc, Params::kOrigTempo), 98.7654f);
+    setParam(p, Params::oscId(kOsc, Params::kLoopMode), static_cast<float>(info.fwdMode));
     check(encodesDone(p) && PluginZonePanel::select(p, own), "the outside wave encoded, the kit's own zone again");
     ProjectSaved saved;
     std::string why;
     const juce::File dest = work.getChildFile("ZoneProject/Saved");
-    check(saveProject(p, patch, dest, saved, &why), "the project should save: " + why);
+    check(saveProject(p, patch, dest, saved, &why) && encodesDone(p), "the project should save: " + why);
     const juce::Array<juce::File> copies =
         dest.getChildFile("Wave").findChildFiles(juce::File::findFiles, false, "* outside.wav");
-    check(copies.size() == 1, "zone 1's wave copied into the project");
+    check(copies.size() == 1, "zone 1's wave written into the project");
     if (copies.size() != 1) return check.summary();
+    XtWaveFile wave;
+    const bool waveRead = readVSynthWave(copies[0], wave);
+    check(waveRead && XtWaveInfo { wave.originalKey, wave.headerCents, wave.tempo, wave.fwdMode, wave.bwdMode } == info,
+          "zone 1's wave written with its OSC's Original Key, Original Tempo and Loop Mode: "
+              + std::to_string(waveRead) + ", " + std::to_string(wave.originalKey) + " "
+              + std::to_string(wave.headerCents) + " " + std::to_string(wave.tempo) + " " + std::to_string(wave.fwdMode)
+              + " " + std::to_string(wave.bwdMode) + ", " + copies[0].getFileName().toStdString());
     const std::optional<int> slot = slotOfFile(copies[0]);
     juce::MemoryBlock bytes;
     XtPatchFile read;

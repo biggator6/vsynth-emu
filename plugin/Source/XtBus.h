@@ -22,7 +22,7 @@ public:
     // Audio thread, after process(): what the chip handed back for the EXT IN OSCs, int32 L then R a frame, words 4 and 5 of
     // each frame the XT's DMA returns (XtExtIn.h); nullptr for a sink that hands nothing back (v204)
     virtual const int32_t* returned() const { return nullptr; }
-    // Audio thread, after process(): words 0 to 3 of each of those frames, word 1 the VC-2's mic (v806); nullptr for a
-    // sink that hands nothing back
+    // Audio thread, after process(): words 0 to 3 of each of those frames: the sampler's (v721; XtSampler.h), and word 1
+    // the VC-2's mic (v806); nullptr for a sink that hands nothing back
     virtual const int32_t* sampled() const { return nullptr; }
 };

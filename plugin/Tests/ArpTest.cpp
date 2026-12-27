@@ -4,6 +4,7 @@
 // puts the next at its start plus the grid (0x89302570), at 90 and 140 BPM, each onset where 60/BPM puts it.  The same render twice is the same.  The Switch off: one onset, the chord held.  The Hold pedal (CC 64) keeps the
 // arpeggio stepping after the keys are let go, and its release stops it.
 // Run: VSynthEmuArpTest <rom.2.bin>.  Exit 0 if every check holds.
+#include "ArpRecordTest.h"
 #include "TestChecks.h"
 #include "TestMain.h"
 #include "TestOnsets.h"
@@ -104,6 +105,7 @@ int arpTest(const juce::File& rom, const juce::File&) {
     };
     check(between(1100.0, 2600.0) >= 2, "the pedal down: it should step on after the keys go, heard at" + said(at));
     check(between(2700.0, 4000.0) == 0, "the pedal up: it should stop, heard at" + said(at));
+    arpRecordChecks(check, rom);   // v741
     return check.summary();
 }
 

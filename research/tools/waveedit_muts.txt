@@ -1,0 +1,39 @@
+# The sample edits by rom.2's EXECUTE (v726, XtFwWaveEdit.cpp), under xt_waveedit (mutate_waveedit.py): what of the
+# screen answers it, what goes in and what comes out.  name|old|new[|port].  (No plant on the engine's address, any of
+# which serves, nor on the "EXECUTE anyway" answer, read only at -4, which no case reaches.)
+execute-other|{ static_cast<uint32_t>(op.function) }|{ static_cast<uint32_t>(op.function) ^ 1 }
+loop-key-unset|    c.wr32(kLoopKeyAt, kWaveKey);|    ;
+current-as-start|{ kCurrentId, op.current }|{ kCurrentId, op.from }
+start-as-end|{ kFromId, op.from }|{ kFromId, op.to }
+end-as-start|{ kToId, op.to }|{ kToId, op.from }
+trim-unset|{ kTrimId, op.value }|{ kTrimId, 1 }
+normalize-unset|{ kNormalizeId, op.value }|{ kNormalizeId, 100 }
+zero-unset|{ kZeroId, op.value }|{ kZeroId, 1 }
+other-is-wave|{ kOtherId, kOther }|{ kOtherId, kWave }
+loop-start-unread|static_cast<long>(was.loopStart)|0
+loop-end-unread|static_cast<long>(was.loopEnd)|0
+loop-set-unmade|        if (id < kLoopIds \|\| id >= kLoopIds + kLoops) return;|        return;
+loop-end-as-start|        s.r[6] = point == 1 \|\| point == 3;|        s.r[6] = 0;
+loop-backward-as-forward|        s.r[7] = point >= 2;|        s.r[7] = 0;
+refusal-lost|        refused = static_cast<int32_t>(s.r[4]);|        ;
+value-not-kept|        values[id] = static_cast<int32_t>(value);|        ;
+clipboard-unloaded|    if (file) return xtfw::loadBeside(c, *file, kClipboardKey, why);|    ;
+clipboard-size|kClipboardFrames = 32;|kClipboardFrames = 40;
+clipboard-unwritten|f != XtWaveFunction::cut && f != XtWaveFunction::copy && f|f != XtWaveFunction::cut && f
+clipboard-short-written|return frames <= kClipboardFrames \|\| xt|return xt
+other-unloaded|    if (files.other && !xtfw::loadBeside(c, other, kOtherKey, why)) return false;|    ;
+other-unwritten|return writeWhole(c, kOtherKey, out.other.emplace(), out, why);|return true;
+short-taken|    if (xtWaveRead(file.data(), file.size(), read)) return true;|    return true;
+unopened| \|\| !xtfw::openForEdit(c, kWave, why)) return false;|) return false;
+points-unclamped|return std::clamp(values[id], 0L, last); };|return values[id]; };
+points-last|std::max(0L, static_cast<long>(frames) - 1);|std::max(0L, static_cast<long>(frames));
+from-as-current|    out.from = held(kFromId);|    out.from = held(kCurrentId);
+to-as-from|    out.to = held(kToId);|    out.to = held(kFromId);
+current-as-from|    out.current = held(kCurrentId);|    out.current = held(kFromId);
+# The store: v721's fixed 12 MB, which refused a take of more than about a minute; its RAM not grown with it; the
+# opening of a band wave not run, or another wave's
+store-fixed|    return static_cast<uint32_t>(std::clamp(wanted, double(kStoreHeapBytes), double(kStoreHeapMost)));|    return kStoreHeapBytes;|waveeditload
+store-once|kBlocksPerWave = 3;|kBlocksPerWave = 1;|waveeditload
+store-ram|, heapBytes - kStoreHeapBytes);|, 0);|waveeditload
+opening-never|    if (c.call(kOpening.open, { wave }, kStack)) return true;|    return true;|waveeditload
+opening-other|c.call(kOpening.open, { wave }|c.call(kOpening.open, { wave + 1 }|waveeditload

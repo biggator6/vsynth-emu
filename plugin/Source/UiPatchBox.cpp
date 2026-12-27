@@ -2,22 +2,25 @@
 #include "UiPatchBox.h"
 #include "PluginFactoryBank.h"
 #include "PluginLibrary.h"
+#include "PluginPatchCategory.h"
 #include "PluginPatchInit.h"
 #include "PluginPatchSave.h"
 #include "PluginVc2Project.h"
 #include "PluginVc2Save.h"
 #include "UiLook.h"
 #include "UiParts.h"
-#include "UiPatchSave.h"
 #include "UiVc2Manage.h"
+#include <algorithm>
 #include <array>
+#include <optional>
 
 namespace {
 // Where each part sits, left to right, in the drawing's units (UI_DESIGN.md, "The patch box")
 constexpr int kBrowseW = 76, kPatchTagW = 56, kArrowW = 18, kArrowH = 14, kButtonH = 26, kNoteH = 11, kMarkW = 10;
-constexpr int kSaveW = 56, kInitW = 44;
+constexpr int kSaveW = 56, kInitW = 44, kCompareW = 62, kTagGap = 6;
 constexpr float kMark = 3.5f;   // the menu mark's half width
 constexpr const char* kInitTitle = "INITIALIZE PATCH";   // [FW] the XT's own words over its PATCH Init's EXECUTE
+constexpr const char* kKitInitTitle = "INITIALIZE RHYTHM KIT";   // [FW] and over its RHYTHM Init's
 constexpr const char* kInitRun = "Execute";               // INIT's one choice, as the XT's window's EXECUTE
 constexpr auto kOpen = juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles
                        | juce::FileBrowserComponent::canSelectDirectories;
@@ -64,6 +67,8 @@ PatchBox::PatchBox(VSynthEmuProcessor& p)
     browse_.onClick = [this] { choose(); };
     save_.onClick = [this] { save(); };
     init_.onClick = [this] { askInit(); };
+    compare_.onClick = [this] { compare(); };
+    compare_.getProperties().set(Look::editorsOwn, true);
     prev_.onClick = [this] { step(-1); };
     next_.onClick = [this] { step(1); };
     prev_.getProperties().set(Look::editorsOwn, true);   // the editor's own, no parameter's (LayoutCheck's walk)
@@ -72,6 +77,11 @@ PatchBox::PatchBox(VSynthEmuProcessor& p)
     for (juce::Component* c : Parts { &patchName_, &browse_, &prev_, &next_ }) addAndMakeVisible(c);
     addChildComponent(save_);
     addChildComponent(init_);
+    addChildComponent(compare_);
+    rhythm_.onChoose = [this](bool rhythm) { setRhythm(rhythm); };
+    addChildComponent(rhythm_);
+    renamer_.onName = [this](const juce::String& name) { nameKit(name); };
+    addChildComponent(renamer_);
     setMode(mode_);
 }
 
@@ -81,6 +91,8 @@ void PatchBox::setMode(PluginMode mode) {
     project_ = {};
     save_.setVisible(patchKindOf(mode_).save != nullptr);
     init_.setVisible(patchKindOf(mode_).init != nullptr);
+    rhythm_.setVisible(mode_ == PluginMode::vsynth);
+    compare_.setVisible(mode_ == PluginMode::vsynth);
     resized();
     refresh();
 }
@@ -89,7 +101,7 @@ void PatchBox::setMode(PluginMode mode) {
 void PatchBox::askInit() {
     if (!patchKindOf(mode_).init) return;
     juce::PopupMenu menu;
-    menu.addSectionHeader(kInitTitle);
+    menu.addSectionHeader(rhythm() ? kKitInitTitle : kInitTitle);
     menu.addItem(1, kInitRun);
     const juce::Component::SafePointer<PatchBox> box(this);
     menu.showMenuAsync(juce::PopupMenu::Options().withTargetComponent(&init_), [box](int chosen) {
@@ -100,9 +112,23 @@ void PatchBox::askInit() {
 void PatchBox::initialize() {
     const PatchKind& kind = patchKindOf(mode_);
     std::string why;
-    if (kind.init && !kind.init(processor_, &why))
-        juce::AlertWindow::showMessageBoxAsync(juce::AlertWindow::WarningIcon, kInitTitle, juce::String(why));
+    if (rhythm()) return said(PluginKitTools::init(processor_, &why), kKitInitTitle, why);
+    const bool done = !kind.init || kind.init(processor_, &why);
+    said(done, kInitTitle, why);
+}
+
+void PatchBox::said(bool done, const juce::String& title, const std::string& why) {
+    if (!done) juce::AlertWindow::showMessageBoxAsync(juce::AlertWindow::WarningIcon, title, juce::String(why));
     refresh();
+}
+
+bool PatchBox::rhythm() const { return mode_ == PluginMode::vsynth && PluginKits::playing(processor_) != 0; }
+
+void PatchBox::setRhythm(bool rhythm) {
+    followBrowsed();
+    std::string why;
+    const auto turn = rhythm ? PluginKits::enter : PluginKits::leave;
+    said(turn(processor_, project_.project, &why), rhythm ? "Rhythm mode" : "Patch mode", why);
 }
 
 // The mode's save, from the menu Save… opens (UiPatchSave.h): over the browsed patch's file, or as a file chosen,
@@ -111,51 +137,34 @@ void PatchBox::save() {
     if (patchKindOf(mode_).save) showPatchSaveMenu(save_, saving(), chooser_);
 }
 
-PatchBox::~PatchBox() {
-    if (palette_ != nullptr) palette_->leave();
-    compare_.end(processor_);
-}
-
-void PatchBox::openPalette(juce::Component& at) {
-    const juce::Component::SafePointer<PatchBox> box(this);
-    const auto loadOne = [box](const juce::File& patch) { return box != nullptr && box->load(patch); };
-    palette_ = Vc2PaletteCard::open(processor_, at, loadOne);
-}
-
-void PatchBox::managed() {
-    saves_ = -1;   // the project listed again
-    refresh();
-}
-
 // While the VC-2 compares, what's saved is the edit, as the XT's PATCH Write saves it
 PatchSaving PatchBox::saving() {
     const PatchKind& kind = patchKindOf(mode_);
-    const juce::String name = compare_.on() ? compare_.editName() : kind.name(processor_);
+    const juce::String name = vc2Compare_.on() ? vc2Compare_.editName() : kind.name(processor_);
     const juce::File folder = browsed_ != juce::File() ? browsed_.getParentDirectory() : processor_.lastPatchFolder();
     const juce::Component::SafePointer<PatchBox> box(this);
     PatchSaving s { browsed_, folder, name, modePatches(mode_).extension,
                     factoryProject(mode_).getFileExtension(),   // v803: the mode's projects are named as its own is
                     [box, save = kind.save](const juce::String& called, const juce::File& f, std::string* why) {
                         if (box == nullptr) return false;
-                        box->compare_.end(box->processor_);
+                        box->vc2Compare_.end(box->processor_);
                         return save(box->processor_, called, f, why);
                     },
-                    [box, property = modePatches(mode_).browsedKey](const juce::File& f) {
-                        if (box == nullptr) return;
-                        box->processor_.apvts.state.setProperty(property, f.getFullPathName(), nullptr);
-                        box->refresh();
+                    [box](const juce::File& f) {
+                        if (box != nullptr) box->followSaved(f);
                     } };
     if (kind.saveProject)
         s.saveProject = [box, save = kind.saveProject, own = browsed_](const juce::File& dest, ProjectSaved& r,
                                                                          std::string* why) {
             if (box == nullptr) return false;
-            box->compare_.end(box->processor_);
+            box->vc2Compare_.end(box->processor_);
             return save(box->processor_, own, dest, r, why);
         };
     if (kind.more)
-        s.more = kind.more({ processor_, compare_, this, browsed_, project_.patches, [box] {
+        s.more = kind.more({ processor_, vc2Compare_, this, browsed_, project_.project.patches, [box] {
                                 if (box != nullptr) box->managed();
                             } });
+    if (rhythm()) s.kits = kitSaves();
     return s;
 }
 
@@ -165,34 +174,44 @@ void PatchBox::followBrowsed() {
     const ModePatches& m = modePatches(mode_);
     const juce::String path = processor_.apvts.state[m.browsedKey].toString();
     const juce::File file = path.isEmpty() ? juce::File() : juce::File(path);
-    const bool bankThere = !project_.patches.isEmpty() && project_.project.isDirectory();
+    const ProjectPatches& was = project_.project;
+    const bool bankThere = !was.patches.isEmpty() && was.project.isDirectory();
     const int saves = processor_.library().saves;
-    if (file == browsed_ && saves == saves_ && (file != juce::File() || bankThere)) return;
+    const auto category = mode_ == PluginMode::vsynth ? PluginPatchCategory::shown(processor_) : std::nullopt;
+    if (file == browsed_ && saves == saves_ && (file != juce::File() || bankThere)) {
+        if (category != project_.category) listCategory(project_, category);   // v738
+        return;
+    }
     browsed_ = file;
     saves_ = saves;
-    project_ = file == juce::File() ? projectAt(factoryProject(mode_), m.extension) : projectOf(file, m.extension);
+    project_ = listedProject(browsedProject(mode_, path));
+    listCategory(project_, category);
 }
 
 void PatchBox::refresh() {
     const PatchKind& kind = patchKindOf(mode_);
-    if (compare_.on() && !compare_.plays(processor_)) compare_.forget();   // v804: a host put another patch over it
+    if (vc2Compare_.on() && !vc2Compare_.plays(processor_)) vc2Compare_.forget();   // v804: a host put another patch over it
     followBrowsed();
-    const juce::String name = kind.name(processor_);
+    const bool kit = rhythm();
+    const juce::String patch = kind.name(processor_);
+    const juce::String name = kit ? kitLabel(PluginKits::playing(processor_)) + "  " + patch.trim() : patch;
     Look::showText(patchName_, name.isNotEmpty() ? name : juce::String("No patch loaded"),
                    name.isNotEmpty() ? Look::text : Look::muted);
     // What the patch asks for that isn't here (its waves, an OSC's external input), under its name; else its project
-    const juce::String note = kind.note(processor_);
+    const juce::String comparing = compareLine();   // v739: said before either
+    const juce::String note = comparing.isEmpty() ? kind.note(processor_) : juce::String();
+    showCompare();
     patchNote_.setText(note.isNotEmpty() ? "not here: " + note : juce::String(), juce::dontSendNotification);
-    const bool listed = !project_.patches.isEmpty();   // v659: a bank none of whose patches is browsed, too
-    const int at = project_.at.value_or(-1), count = project_.patches.size();
-    const juce::String where = compare_.on() ? juce::String("comparing: Save... goes back to the edit")
-        : !listed
-        ? juce::String("not from a project: Browse... loads a patch or a project's folder")
-        : at < 0 ? projectName(project_) + ", " + juce::String(count) + " patches"
-        : projectName(project_) + ", " + juce::String(at + 1) + " of " + juce::String(count);
-    projectLine_.setText(listed ? where : juce::String(), juce::dontSendNotification);
-    prev_.setEnabled(listed && at > 0);
-    next_.setEnabled(listed && at + 1 < count);
+    const bool listed = !project_.project.patches.isEmpty();   // v659: a bank none of whose patches is browsed, too
+    const PatchLister& list = patchLister(kit);
+    const std::optional<int> at = list.at(processor_, project_);
+    const juce::String where = list.where(project_, at);
+    projectLine_.setText(comparing.isNotEmpty() ? comparing : listed ? where : juce::String(), juce::dontSendNotification);
+    prev_.setEnabled(patchToward(list, project_, at, -1).has_value());
+    next_.setEnabled(patchToward(list, project_, at, 1).has_value());
+    const juce::String noKit = projectName(project_.project) + " holds no Rhythm Kit (patches 493 to 512)";
+    const bool anyKit = std::ranges::find(project_.kits, true) != project_.kits.end();
+    rhythm_.show(kit, anyKit ? juce::String() : noKit);
     prev_.setTooltip(where);
     next_.setTooltip(where);
     const bool noted = note.isNotEmpty();
@@ -210,9 +229,11 @@ void PatchBox::resized() {
     if (save_.isVisible()) save_.setBounds(box.removeFromRight(kSaveW).withSizeKeepingCentre(kSaveW, kButtonH));
     browse_.setBounds(box.removeFromRight(kBrowseW).withSizeKeepingCentre(kBrowseW, kButtonH));
     if (init_.isVisible()) init_.setBounds(box.removeFromRight(kInitW).withSizeKeepingCentre(kInitW, kButtonH));
+    if (compare_.isVisible())
+        compare_.setBounds(box.removeFromRight(kCompareW).withSizeKeepingCentre(kCompareW, kButtonH));
     next_.setBounds(box.removeFromRight(kArrowW).withSizeKeepingCentre(kArrowW, kArrowH));
     prev_.setBounds(box.removeFromRight(kArrowW).withSizeKeepingCentre(kArrowW, kArrowH));
-    box.removeFromLeft(kPatchTagW);
+    rhythm_.setBounds(box.removeFromLeft(kPatchTagW).withTrimmedRight(kTagGap));
     auto lines = box.withTrimmedRight(4).reduced(0, 2);
     if (noted_ || listed_) {
         const auto under = lines.removeFromBottom(kNoteH);
@@ -226,7 +247,8 @@ void PatchBox::resized() {
 void PatchBox::paint(juce::Graphics& g) {
     const auto whole = getLocalBounds();
     Ui::fillRounded(g, whole.toFloat(), Look::panel, 6.0f);
-    Ui::drawText(g, "PATCH", whole.withTrimmedLeft(12).withWidth(kPatchTagW), { Look::mono(11.0f), Look::muted });
+    if (!rhythm_.isVisible())
+        Ui::drawText(g, "PATCH", whole.withTrimmedLeft(12).withWidth(kPatchTagW), { Look::mono(11.0f), Look::muted });
     if (!listed_) return;
     const auto c = menuMark_.toFloat().getCentre();   // the name opens the project's menu: a mark that it does
     juce::Path mark;
@@ -239,30 +261,9 @@ void PatchBox::mouseUp(const juce::MouseEvent& e) {
     if (patchName_.getBounds().contains(e.getPosition()) || menuMark_.contains(e.getPosition())) showMenu();
 }
 
-void PatchBox::showMenu() {
-    if (!listed_) return;
-    juce::PopupMenu menu;
-    menu.addSectionHeader(projectName(project_));
-    for (int i = 0; i < project_.patches.size(); ++i)
-        menu.addItem(i + 1, project_.patches[i].getFileNameWithoutExtension(), true, project_.at == i);
-    const auto options = juce::PopupMenu::Options().withTargetComponent(&patchName_).withMaximumNumColumns(1);
-    menu.showMenuAsync(options, [this, list = project_.patches](int chosen) {
-        if (chosen > 0 && chosen <= list.size()) load(list[chosen - 1]);
-    });
-}
-
-void PatchBox::step(int by) {
-    if (!project_.at) {   // v659: none of the bank browsed yet, ▶ loads its first
-        if (by > 0 && !project_.patches.isEmpty()) load(project_.patches.getFirst());
-        return;
-    }
-    const int to = *project_.at + by;
-    if (to >= 0 && to < project_.patches.size()) load(project_.patches[to]);
-}
-
 bool PatchBox::load(const juce::File& patch) {
     const bool loaded = browsePatch(processor_, patch);
-    if (loaded) compare_.forget();   // v804: loading lets an edit go, as it does without Compare
+    if (loaded) vc2Compare_.forget();   // v804: loading lets an edit go, as it does without Compare
     refresh();
     return loaded;
 }
@@ -277,6 +278,11 @@ void PatchBox::choose() {
         if (chosen.existsAsFile()) return (void)load(chosen);
         if (!chosen.isDirectory()) return;
         const ProjectPatches p = projectAt(chosen, extension);
+        if (const int kit = rhythm() ? firstKit(p) : 0; kit != 0) {   // v732: in Rhythm mode its first kit, if it has one
+            std::string why;
+            const bool done = PluginKits::load(processor_, p, kit, &why);
+            return said(done, kNotLoaded, why);
+        }
         if (!p.patches.isEmpty()) return (void)load(p.patches.getFirst());
         juce::AlertWindow::showMessageBoxAsync(juce::AlertWindow::InfoIcon, "No patches",
                                                chosen.getFileName() + " holds no ." + extension

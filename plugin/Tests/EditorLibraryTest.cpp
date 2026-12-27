@@ -22,10 +22,18 @@ void openRead(LibraryPane& pane, const juce::File& folder) {
     pane.waitForRead();
 }
 
+int rowShowing(const LibraryColumn& column, int number) {
+    const std::vector<int>& shown = column.shown();
+    const auto at = std::ranges::find(shown, number);
+    return at == shown.end() ? -1 : static_cast<int>(at - shown.begin());
+}
+
 bool pressRow(SynthEditor& ed, LibraryColumn& column, int number, juce::ModifierKeys mods, bool twice) {
     juce::ListBox& list = column.list();
-    list.scrollToEnsureRowIsOnscreen(number - 1);
-    const auto mid = list.getRowPosition(number - 1, true).getCentre();
+    const int place = rowShowing(column, number);
+    if (place < 0) return false;
+    list.scrollToEnsureRowIsOnscreen(place);
+    const auto mid = list.getRowPosition(place, true).getCentre();
     juce::Component& drawing = ed.drawing();
     juce::Component* row = drawing.getComponentAt(drawing.getLocalPoint(&list, mid));
     if (row == nullptr || !list.isParentOf(row)) return false;

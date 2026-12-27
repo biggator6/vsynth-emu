@@ -10,6 +10,8 @@
 #include "PluginProcessor.h"
 #include "PluginWaveEdit.h"
 #include "UiWatch.h"
+#include "XtFwWaveAids.h"
+#include <array>
 #include <memory>
 #include <optional>
 #include <utility>
@@ -32,6 +34,25 @@ public:
     // the OSC's parameters, as a drag sets them), false where the XT refuses; Revert, the wave as its file has it
     bool truncate();
     void revert();
+    // v727 (UiWaveEditSamples.cpp): one of the XT's SAMPLE edits on the Edit region and Current, `value` its number, made
+    // by PluginSampleEdit, false where it can't be begun; and its Undo.  The points each leaves are taken by refresh
+    int osc() const { return osc_; }
+    // (v728: Region's `addTo`, the OSC whose wave it goes to the end of)
+    bool editSamples(XtWaveFunction function, int value, std::optional<int> addTo = {});
+    bool undoEdit();
+    // v729 (UiWaveEditAids.cpp; the XT's SAMPLE screens' aids): the point they move, the last one pressed (a handle, its
+    // edge mark, or Current by a click on the wave), and its name; Length Lock, on them and on a drag; Adjust, to the
+    // next point, and Zero Cross Search, to where the wave rises through zero, false where nothing moved; whether the
+    // wave's samples are there to search; and whether a point is being dragged
+    Point chosen() const { return chosen_; }
+    void choose(Point p);
+    const char* chosenName() const;
+    bool locked() const { return locked_; }
+    void setLocked(bool on) { locked_ = on; }
+    enum class Aid { adjust, zeroCross };
+    bool aid(Aid which, bool earlier);
+    bool crossable() const;
+    bool held() const { return dragging_ != Point::none; }
     // v489 (d-8's file): a file chosen beside the loaded one, the wave written to it as the XT writes one
     // (PluginWaveEdits::save), which says on the status line what came of it
     void saveWave();
@@ -117,6 +138,8 @@ private:
     std::vector<long> steps_;                     // v690: STEP's and EVENT's steps' bounds
     bool lite_ = false;                           // v657
     Point dragging_ = Point::none;
+    Point chosen_ = Point::editStart;             // v729: the aids'
+    bool locked_ = false;
     bool scrolling_ = false;
     long grabbedFirst_ = 0;
     float grabbedX_ = 0.0f;
@@ -127,6 +150,13 @@ private:
     juce::Rectangle<float> wave() const;          // the wave's area, between the handles' strips, over the ruler
     Point nearest(juce::Point<float> at) const;
     void place(Point p, long frame);
+    void dragPoint(Point p, long frame);          // v729: place, with Length Lock's other end
+    void placeRegion(const std::array<Point, 2>& ends, std::pair<long, long> to);
+    static Point otherEnd(Point p);
+    void gestures(Point p, bool begin);
+    void ownBackward();
+    bool takeAid(const XtWavePoints& was, const std::optional<XtWavePoints>& now);
+    void paintChosen(juce::Graphics&) const;
     void setLoopEnd(size_t i, long frame, long frames);
     void zoomAbout(float x, double wider);
     // v689 (UiWaveEditSight.cpp): the x the wheel zooms about, a handle's where the pointer is on one; a point's side of
@@ -147,5 +177,6 @@ private:
     // `at` is on, in the marks' band at the wave's top and within reach of its middle, the nearest; none for none
     std::vector<std::pair<long, Mark>> marks() const;
     std::optional<long> eventNear(juce::Point<float> at) const;
+    void takeEditPoints();                        // v727: the points an edit or its Undo left
     void readPlaying();                           // the playhead from the synth, its old and new columns drawn again
 };

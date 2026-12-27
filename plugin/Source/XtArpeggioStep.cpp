@@ -100,6 +100,7 @@ void XtArpeggio::stepNotes() {
             step = 0;
         }
     }
+    if (nBegun < kMaxSteps) begun[nBegun++] = { step, started == 0 };
     for (; line < XtArpPattern::kLines; ++line) {
         // a step past the pattern's 32 (the constructor's End Point, which no patch gives) reads nothing here
         const int c = step < XtArpPattern::kSteps ? pattern.cell[step][line] : 0;

@@ -27,6 +27,10 @@ VF=(XtFiles.cpp XtWaveFile.cpp $( [ -f XtDiskImage.cpp ] && echo XtDiskImage.cpp
     $( [ -f XtPresetWaves.cpp ] && echo XtPresetWaves.cpp XtPresetWavesCheck.cpp )
     $( [ -f XtFwPatchFile.cpp ] && echo XtFwPatchFile.cpp XtPatchSaveCheck.cpp )
     $( [ -f XtFwPatchInit.cpp ] && echo XtFwPatchInit.cpp XtPatchInitCheck.cpp XtPatchShortCheck.cpp )
+    $( [ -f XtKitInitCheck.cpp ] && echo XtKitInitCheck.cpp )   # the RHYTHM Init's check (v735)
+    $( [ -f XtFwPatchCopy.cpp ] && echo XtFwPatchCopy.cpp XtPatchCopyCheck.cpp )   # PATCH Copy (v736)
+    $( [ -f XtPatchCategory.cpp ] && echo XtPatchCategory.cpp XtPatchCategoryCheck.cpp )   # (v738)
+    $( [ -f XtPatchBlend.cpp ] && echo XtPatchBlend.cpp XtPatchBlendCheck.cpp XtFxValueText.cpp )   # (v740)
     $( [ -f XtFwWaveFile.cpp ] && echo XtFwFileOut.cpp XtFwWaveFile.cpp XtWaveSaveCheck.cpp )
     $( [ -f XtFwWaveLoad.cpp ] && echo XtFwWaveLoad.cpp ) $( [ -f XtFilesCheck.cpp ] && echo XtFilesCheck.cpp )
     $( [ -f XtWaveImportCheck.cpp ] && echo XtWaveImportCheck.cpp )
@@ -35,6 +39,7 @@ VF=(XtFiles.cpp XtWaveFile.cpp $( [ -f XtDiskImage.cpp ] && echo XtDiskImage.cpp
     $( [ -f XtProjectImport.cpp ] && echo XtFwImport.cpp XtProjectImport.cpp XtProjectImportCheck.cpp )   # (v605)
     $( [ -f XtProjectClean.cpp ] && echo XtFwClean.cpp XtProjectClean.cpp XtProjectCleanCheck.cpp )   # (v606)
     $( [ -f XtFwSave.cpp ] && echo XtFwSave.cpp XtProjectCleanFilesCheck.cpp )   # the clean's files (v607)
+    $( [ -f XtFwTemplates.cpp ] && echo XtFwTemplates.cpp XtFwTemplatesCheck.cpp )   # the sampling templates (v725)
     $( [ -f XtFwLoad.cpp ] && echo XtFwLoad.cpp XtProjectLoadCheck.cpp XtProjectRenamed.cpp Vc2WaveBootKernel.cpp )
     $( [ -f XtProjectLoadCompare.cpp ] && echo XtProjectLoadCompare.cpp )
     $( [ -f XtProjectEdit.cpp ] && echo XtProjectEdit.cpp XtProjectEditPut.cpp XtProjectSave.cpp XtEditOracle.cpp \
@@ -61,6 +66,10 @@ SARP+=($( [ -f XtSynthBlock.cpp ] && echo XtSynthStart.cpp XtSynthOscStart.cpp X
 SARP+=($( [ -f XtExtIn.cpp ] && echo XtExtIn.cpp ))   # the EXT IN OSC's player and input (v203)
 SARP+=($( [ -f XtSynthOut.cpp ] && echo XtSynthOut.cpp ))   # its output, busOut and render (v204)
 SARP+=($( [ -f XtSynthPreview.cpp ] && echo XtSynthPreview.cpp XtPreview.cpp ))   # the WAVE page's PREVIEW (v696)
+SARP+=($( [ -f XtSampling.cpp ] && echo XtSampling.cpp XtSampler.cpp ))   # the sampler at its output (v721)
+SARP+=($( [ -f XtMetronome.cpp ] && echo XtMetronome.cpp ))   # and its metronome (v723)
+# the arpeggio's recorders (v741)
+SARP+=($( [ -f XtArpRecording.cpp ] && echo XtArpRecorder.cpp XtArpRecorderKeys.cpp XtArpRecording.cpp ))
 SARP+=($( [ -f XtSynthEncode.cpp ] && echo XtSynthEncode.cpp ))   # xtSynthEncode, out of XtSynth.cpp (v696)
 SARP+=($( [ -f XtSynthImport.cpp ] && echo XtSynthImport.cpp ))   # a wave's import to 44.1 kHz (v480)
 SARP+=($( [ -f XtSinc.cpp ] && echo XtSinc.cpp ))   # render's windowed sinc, its own file (v207)
@@ -69,3 +78,8 @@ SARP+=($( [ -f XtRateOut.cpp ] && echo XtRateOut.cpp ))   # render's read at the
 # descriptors' form, XtPatchStore.cpp, is with each program's own
 source "$REPO/research/tools/vc2_tables.sh"
 V4=($(vc2Tables . .cpp))
+# V4 for a program that links VF as well, without the files VF has too (the values' text, v740)
+V4BESIDEVF=()
+for f in "${V4[@]}"; do
+    [[ " ${VF[*]} " == *" $f "* ]] || V4BESIDEVF+=("$f")
+done

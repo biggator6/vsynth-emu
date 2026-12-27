@@ -108,6 +108,6 @@ mic-gain-late|    requestMic();   // v805: the mic's gain, where one is asked fo
 mic-unsent|    sendMic();||fx4in
 mic-timer-none|if (const uint32_t ms = m.r[4] & 0xffff; ms != 0) sleep(ms);||fx4c
 mic-timer-twice|if (const uint32_t ms = m.r[4] & 0xffff; ms != 0) sleep(ms);|sleep(2 * (m.r[4] & 0xffff));|fx4c
-mic-event-routing|kPreEffectEvent { 0, 0x8938f390 }|kPreEffectEvent { 0, 0x893620e0 }|fx4i
+mic-event-routing|kPreEffectEvent { 0x894d3bc0, 0x8938f390 }|kPreEffectEvent { 0x894d3bc0, 0x893620e0 }|fx4i
 mic-dir-in-out|kVc2FrameGain, false, false }|kVc2FrameGain, false, true }|fx4i
 mic-dir-kept|dirInOut_ ? 1.0f : 0.0f|1.0f|fx4u

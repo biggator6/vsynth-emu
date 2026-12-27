@@ -34,7 +34,7 @@ OTHER_IMAGES = ("V-SynthXT.rom.0.bin", "V-SynthXT.rom.1.bin", "V-SynthXT.rom.3.b
 PACKED = ("V-SynthXT.rom",)   # the update as Roland ships it: its section names (VAPP1, VAPP2) are only here
 UPDATE = Path("firmware/extracted/VSYNTHXTv202/Update Files")
 STRINGS = (b"Encodeing Error", b"SAMPLE Encode", b"V-Synth XT Version %s", b"V-Synth XT Ver.2.02", b"VAPP1",
-           b"VAPP2", b"MI004")
+           b"VAPP2", b"SYRB1   \0MI004   ")   # both model IDs, rom.0's: the plugin says "MI004" itself (v743)
 DOCS = {"README.md": "RELEASE_NOTES.md", "LICENSE": "LICENSE", "NOTICE.md": "NOTICE.md",
         "PLUGIN_TRUST.md": "PLUGIN_TRUST.md"}
 FIRMWARE_NAMES = re.compile(r"\.(bin|rom|w00|wav|aif|aiff|p02|vpw|svd|prj)$", re.IGNORECASE)

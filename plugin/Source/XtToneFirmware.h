@@ -33,8 +33,7 @@ struct FwWave {
 struct FwNote {
     uint32_t note = 0, BL = 0, IN = 0, TN = 0;
     int raw = -1, vi = -1;              // the key as played; XtSynth's voice
-    bool live = false, released = false, ended = false;
-    bool off = false;                   // released (0x894dc270): off the allocator's list of notes, which a truncated note isn't
+    bool live = false, ended = false;
 };
 
 class Firmware {
@@ -51,7 +50,6 @@ public:
     int bender = 8192;
     int cosmSection = 0;
     uint32_t cosmBuf = 0;
-    uint16_t held[8] = {};
     XtFwBandReads bandReads;
     // FR11 as the stereo Vari off player (0x89509f52) finds it, by its player object: what its backward Alternate hold compares the fade with
     // (XtLinearPlayer::setStaleFr11), left there by whatever ran before.  Taken each block, and given to the port's player before its block
@@ -165,8 +163,10 @@ public:
 
     // The key state's note-on (0x894d6330).
     bool keyOn(int raw, int vel) {
-        held[raw >> 4] |= (uint16_t)(1u << (raw & 15));
-        c.wr16(kN + 0xc + 2 * (uint32_t)(raw >> 4), held[raw >> 4]);
+        const uint32_t word = kN + 0xc + 2 * (uint32_t)(raw >> 4), count = kN + 0x1c + (uint32_t)raw;
+        settle(raw);
+        c.wr16(word, (uint16_t)(c.rd16(word) | 1u << (raw & 15)));
+        c.wr8(count, (uint8_t)(c.rd8(count) + 1));     // its presses (0x894d5ef0)
         c.wr8(kN + 7, (uint8_t)raw); c.wr8(kN + 8, (uint8_t)vel);
         c.wr16(kCtl, (uint16_t)bender);
         if (!c.call(0x894d6330, { kK }, kSp)) { std::fprintf(stderr, "key state: %s\n", c.error().c_str()); return false; }
@@ -193,7 +193,7 @@ public:
         n.BL = c.rd32(n.note + 0x4c); n.IN = c.rd32(n.note + 0x5c);
         n.TN = c.rd32(n.BL + 0x6bc);
         n.raw = c.rd8(kK + 0xc);
-        n.live = true; n.released = n.ended = n.off = false;
+        n.live = true; n.ended = false;
         carry(n);
         if (!c.call(0x894db830, { n.BL, prev ? prev->BL : 0, (uint32_t)(int8_t)chain }, kSp)) { std::fprintf(stderr, "tone note-on: %s\n", c.error().c_str()); return false; }
         if (!c.call(0x894f4f70, { n.BL }, kSp)) { std::fprintf(stderr, "tone start: %s\n", c.error().c_str()); return false; }
@@ -210,7 +210,6 @@ public:
 
     bool truncate(FwNote& n) {
         if (!c.call(0x894d5ba0, { n.note }, kSp)) { std::fprintf(stderr, "truncate: %s\n", c.error().c_str()); return false; }
-        n.released = true;
         return true;
     }
 
@@ -222,42 +221,45 @@ public:
         return true;
     }
 
+    // A key as often let go as pressed counts from none again (0x894d6e70's end, here before its next event)
+    void settle(int raw) {
+        const uint32_t on = kN + 0x1c + (uint32_t)raw, off = kN + 0x9c + (uint32_t)raw;
+        if (c.rd8(on) != c.rd8(off)) return;
+        c.wr8(on, 0);
+        c.wr8(off, 0);
+    }
+    // Whom the key's release reaches (0x894d4e60)
+    bool letGo(const FwNote& n, int raw) {
+        return sounding(n) && n.raw == raw && c.rd8(n.note + 0x2e) <= c.rd8(kN + 0x9c + (uint32_t)raw);
+    }
     // The key state's note-off (0x894d63c0): the key a MONO part goes back to, or −1.
     bool keyOff(int raw, int relVel, int& back) {
-        held[raw >> 4] &= (uint16_t)~(1u << (raw & 15));
-        c.wr16(kN + 0xc + 2 * (uint32_t)(raw >> 4), held[raw >> 4]);
-        c.wr8(kN + 9, (uint8_t)raw);
-        c.wr8(kN + 0xa, (uint8_t)relVel);
         uint32_t r0 = 0;
+        settle(raw);
+        if (!c.call(0x894d5f50, { kN, (uint32_t)raw, (uint32_t)relVel }, kSp)) return false;
         if (!c.call(0x894d63c0, { kK, 0, 0x7f }, kSp, &r0)) { std::fprintf(stderr, "key off: %s\n", c.error().c_str()); return false; }
         back = (int32_t)r0;
         return true;
     }
 
-    // Whether the note has stopped: its three reasons to sound are gone (0x894dc270 has run).
-    void released(FwNote& n) { if (!(c.rd8(n.note + 0x48) & 7)) n.released = n.off = true; }
+    // A note on the allocator's list, where one let go stays until its tone is over (v731),
+    // and not truncated (+0x2c)
+    bool listed(const FwNote& n) {
+        return sounding(n) && c.rd8(n.note + 0x2c) == 0;
+    }
+    // Truncated or not: whom a key's release, the pedals' and the mode messages' reach (0x894d4e60 on, with no
+    // test of +0x2c)
+    static bool sounding(const FwNote& n) { return n.live && !n.ended; }
     // A key let go (0x894d58b0), the release velocity at N + 0xa.
     bool keyRelease(FwNote& n) {
         if (!c.call(0x894d58b0, { n.note, kN }, kSp)) { std::fprintf(stderr, "key release: %s\n", c.error().c_str()); return false; }
-        released(n);
         return true;
     }
     // Hold or Sostenuto as the handlers (0x894d77f0, 0x894d7880) set them; a pedal let go goes over the notes
     // (0x894d4ec0, 0x894d4f00, whose list of notes is ours here).
-    bool pedal(int number, int value, FwNote* fn, int nNotes) {
-        if (!c.call(number == 64 ? 0x894d5fc0 : 0x894d5fd0, { kN, (uint32_t)value }, kSp)) { std::fprintf(stderr, "pedal: %s\n", c.error().c_str()); return false; }
-        if (value >= 64) return true;
-        for (int i = 0; i < nNotes; ++i) {
-            FwNote& n = fn[i];
-            if (!n.live || n.released) continue;
-            if (!c.call(number == 64 ? 0x894d5970 : 0x894d59d0, { n.note }, kSp)) { std::fprintf(stderr, "pedal up: %s\n", c.error().c_str()); return false; }
-            released(n);
-        }
-        return true;
-    }
+    bool pedal(int number, int value, FwNote* fn, int nNotes);
     // A mode message's reset of the key state (0x894d6040, 0x894d6f80)
     bool keysCleared() {
-        std::fill(std::begin(held), std::end(held), (uint16_t)0);
         if (!c.call(0x894d6040, { kN }, kSp)) { std::fprintf(stderr, "keys cleared: %s\n", c.error().c_str()); return false; }
         for (uint32_t o : { 0x1bu, 0x1du, 0x21u, 0x23u }) c.wr8(kK + o, 0);
         return true;
@@ -293,7 +295,6 @@ public:
         if (!c.call(0x894f5a70, { n.TN, 3 }, kSp)) { std::fprintf(stderr, "stop: %s\n", c.error().c_str()); return false; }
         if (!c.call(0x894eb810, { n.IN, 3 }, kSp)) { std::fprintf(stderr, "stop input: %s\n", c.error().c_str()); return false; }
         n.live = false;
-        n.off = true;
         return true;
     }
 };

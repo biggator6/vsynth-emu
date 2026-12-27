@@ -76,4 +76,20 @@ XtArpTally xtTempoTicksCheck(const std::string& rom, long cases, unsigned seed, 
 // The Pattern Edit (v468): XtArpPatternEdit against the firmware's own screen, setter and clears on a patch's store, and
 // its pattern before any patch against the firmware's default patch (XtArpPatternEditCheck.cpp)
 XtArpTally xtArpPatternEditCheck(const std::string& rom, long cases, unsigned seed, bool first);
+// The recorders (v741): XtArpRecorder against the firmware's two objects, their mode switch, settings and
+// click, on part 0's store (XtArpRecorderCheck.cpp)
+XtArpTally xtArpRecorderCheck(const std::string& rom, long cases, unsigned seed, bool first);
+// What both of those start from: the firmware's default patch, and its machine
+// (XtFwPart0.h)
+std::vector<uint8_t> xtArpDefaultStore();
+// Two patterns' lines and cells, each pair to `same`
+template <class Same>
+void xtArpEachAlike(const XtArpPattern& got, const XtArpPattern& want, Same&& same) {
+    for (int l = 0; l < XtArpPattern::kLines; ++l) {
+        same("line", got.line[l], want.line[l]);
+        for (int s = 0; s < XtArpPattern::kSteps; ++s) same("cell", got.cell[s][l], want.cell[s][l]);
+    }
+}
+// The messages an arpeggio object posts (0x89472e70), kept in `sent`
+void xtArpKeepPosted(xtfw::Machine& m, std::vector<XtArpEvent>& sent);
 #endif

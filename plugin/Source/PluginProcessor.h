@@ -4,23 +4,27 @@
 #include <juce_audio_formats/juce_audio_formats.h>
 #include "XtSynth.h"
 #include "XtHostInput.h"
-#include "XtFxControl.h"
 #include "PluginArp.h"
+#include "PluginCompare.h"
+#include "PluginRandom.h"
 #include "PluginControlReads.h"
+#include "PluginFxState.h"
 #include "PluginLoadedWave.h"
 #include "PluginMidiIn.h"
 #include "PluginMode.h"
 #include "PluginNextEvent.h"
+#include "PluginProcessorBase.h"
+#include "PluginSampleEdit.h"
+#include "PluginSampling.h"
 #include "XtSynthView.h"
 #include "PluginVc2Play.h"
 #include "PluginWaveView.h"
 #include "PluginZonePanel.h"
-#include <climits>
 #include <mutex>
 #include <optional>
 struct LibraryProjects;   // PluginLibrary.h, v613
 
-class VSynthEmuProcessor : public juce::AudioProcessor,
+class VSynthEmuProcessor : public PluginProcessorBase,
                            public juce::AudioProcessorValueTreeState::Listener,
                            private juce::AsyncUpdater
 {
@@ -50,23 +54,7 @@ public:
     int inputLatency() const { return hostIn_.latency(); }   // XtHostInput's, in frames at 44.1 kHz, for the check
     int64_t inputFaults() const { return hostIn_.shortBlocks() + hostIn_.overruns(); }   // and what went wrong in it
 
-    juce::AudioProcessorEditor* createEditor() override;
-    bool hasEditor() const override { return true; }
-
-    const juce::String getName() const override { return "V-Synth Emu"; }
-
-    bool acceptsMidi() const override  { return true; }
-    bool producesMidi() const override { return false; }
-    bool isMidiEffect() const override { return false; }
-
-    double getTailLengthSeconds() const override { return 0.5; }
-
-    int getNumPrograms() override { return 1; }
-    int getCurrentProgram() override { return 0; }
-    void setCurrentProgram(int) override {}
-    const juce::String getProgramName(int) override { return "Default"; }
-    void changeProgramName(int, const juce::String&) override {}
-
+    juce::AudioProcessorEditor* createEditor() override;   // the rest a host asks: PluginProcessorBase.h
     void getStateInformation(juce::MemoryBlock& destData) override;
     void setStateInformation(const void* data, int sizeInBytes) override;
 
@@ -95,11 +83,16 @@ public:
     void applyVc2Patch(const std::string& name, const std::vector<uint8_t>& store);   // its apply (v473)
     std::vector<uint8_t> vc2PatchStore() const;
     juce::String vc2PatchName() const;
-    void applyPatch(const std::string& name, const std::vector<uint8_t>& store, int zone, const juce::File& waveFolder);
+    // `kit` the four patches behind it (PluginKit.h, v732), `missing` what its loader found isn't here
+    void applyPatch(const std::string& name, const std::vector<uint8_t>& store, int zone, const juce::File& waveFolder,
+                    const PluginKit& kit = {}, const juce::StringArray& missing = {});
     // How many zones the patch loaded last plays (1 for none), and whether its zones' waves are all encoded and in the synth.
     int patchZones() const { return zones_.zones.load(); }
     bool zonesReady() const { return zones_.ready.load(); }
-    int panelZone() const { return zones_.panel.load(); }   // v683: the zone the parameters show (PluginZonePanel.h)
+    // v683: the zone the parameters show (PluginZonePanel.h), in its patch; v733: and as the synth numbers it, in a
+    // Rhythm Kit slot × 16 + zone
+    int panelZone() const { return panelNumber() % kXtZones; }
+    int panelNumber() const { return zones_.panel.load(); }
     juce::String getPatchName() const { return patchName_; }
     juce::String getPatchNote() const { return patchNote_; }
     juce::File lastPatchFolder() const;
@@ -133,6 +126,12 @@ public:
     const XtSynthView& modulation() const { return modView_; }   // v464: the newest note's, for the knobs' rings
     PluginNextEvent& nextEvent() { return nextEvent_; }   // v690: the WAVE page's ask of the next note's STEP count
     XtPreviewAsk& preview() { return synth_.preview(); }   // v696: the WAVE page's PREVIEW (XtPreviewAsk.h)
+    XtArpRecording& arpRecording() { return synth_.recording(); }   // v741: the arpeggio's recorders
+    PluginSampleEdit& sampleEdit() { return sampleEdit_; }   // v727: the WAVE page's edits of the samples
+    PluginCompare& compare() { return compare_; }    // v739: the saved patch heard over the one being edited
+    PluginRandom& random() { return random_; }   // v740: Randomize
+    PluginHearing& hearing() { return hearing_; }
+    PluginSampling& sampling() { return sampling_; }  // v721: the SAMPLING page's recorder (PluginSampling.h)
 
     // ── The XT's firmware (rom.2) ────────────────────────────────────────────
     // Message thread.  The image the user chose: used now and kept for every project and plugin format, so a new
@@ -150,11 +149,12 @@ public:
     // What the control thread does each time round, also callable from a test: with the Effects switch on and rom.2 here, the chip and its driver come up (the first time) and take
     // what's changed.  Never on the audio thread.
     void fxTick();
-    bool effectsRunning() const { return fxRunning_.load(); }
+    bool effectsRunning() const { return fx_.running.load(); }
     void fxManualTicks();                           // for PluginTest: no thread, so fxTick falls where it says
     // The effects' parameters that aren't the host's to automate: those whose meaning hangs on a type, and the system's EQ.  By the firmware's ID, any thread.  fxParam: `fallback` if it hasn't been set.
     void setFxParam(int id, int value);
     int fxParam(int id, int fallback) const;
+    std::vector<std::pair<int, int>> fxValues() const;   // every one set, the parameters' too, by ID (v739)
     // Message thread: names and ranges, once rom.2 is here (ok false till then).
     const XtFxCatalog& fxCatalog();
     // The firmware's ID behind one of the plugin's effect parameters, or -1.
@@ -185,20 +185,14 @@ private:
     std::vector<float> scratch_;                // right channel for a mono output bus
     int tripKnob_ = 0;                          // the Time Trip knob as XtSynth last had it
 
-    // The effect chip and its driver, made the first time the Effects switch is on.  They cost a core's share and some memory, so not before.
     class FxThread;
-    std::unique_ptr<FxThread> fxThread_;
-    std::unique_ptr<XtFxUnit> fxUnit_;
-    std::mutex fxLock_;                         // one control thread at a time: its own, or a test's
-    juce::String romFile_;                      // under fxLock_
-    std::atomic<bool> fxRunning_ { false };
-    bool fxManual_ = false;
-    std::atomic<bool> fxPatchPending_ { false };  // a saved state came back: all of it, as a patch change
-    static constexpr int kFxIds = 0x8d0, kFxNoEdit = INT_MIN;
-    std::atomic<int> fxEdits_[kFxIds];
+    PluginFxState fx_;                          // the effects' (v739, out of here)
     void fxApply(XtFxControl& c);
     bool effectsWanted() const;                 // the Effects switch
     XtFxCatalog fxCatalog_;
+    friend class PluginSampleEdit;
+    PluginSampleEdit sampleEdit_ { *this };     // v727
+    PluginSampling sampling_ { *this, synth_.sampling() };   // v721: its routing asked for by fxTick
 
     juce::AudioFormatManager formatManager_;
 
@@ -222,7 +216,13 @@ private:
     // A patch's zones, the panel's among them, and the switch between them (PluginZonePanel.h, v683; a patch's zones as
     // they stood from v195, PluginZones.cpp, with the splits' parameters)
     friend struct PluginZonePanel;
+    friend struct PluginKitTools;
+    friend struct PluginPatchParts;   // v736
+    friend class PluginHearing;       // v739
     PluginZoneModel zones_;
+    PluginHearing hearing_ { *this };
+    PluginCompare compare_ { *this };
+    PluginRandom random_ { *this };
 
     // ── Encoding (background) ────────────────────────────────────────────────
     juce::ThreadPool encodePool_ { 1 };
@@ -275,7 +275,7 @@ private:
     void readArpControls(XtSynth::Controls& c, ControlReads::Run& r) const;
     void writeArpControls(const XtSynth::Controls& c);
     void restoreArpPattern();                        // a session's, or the XT's default (setStateInformation)
-    ArpPatternWords arpWords_;
+    ArpPatternWords arpWords_ { xtArpDefaultPattern() };
     // The Multi Step Modulator's 98 settings, after the arpeggio's (PluginMsm.cpp, v193); and a patch's controls, which
     // stop it as the XT's patch load does
     static void addMsmParams(ParamList& params);

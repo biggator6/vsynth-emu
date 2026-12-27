@@ -199,3 +199,20 @@ copy-shift-in|last_[1] = lr[2 * i + 1] >> 8;|last_[1] = lr[2 * i + 1] >> 7;|fxe
 copy-shift-out|return (int32_t)((uint32_t)laws[type_][side] << 8);|return (int32_t)((uint32_t)laws[type_][side] << 7);|fxe
 copy-type-clamp|type_ = std::clamp(type, 0, 3);|type_ = std::clamp(type, 0, 2);|fxe
 unit-dirs-out|dirInOut_ ? 1.0f : 0.0f|0.0f|fxu
+sampling-source|constexpr uint32_t kResample = 4;|constexpr uint32_t kResample = 0;|fxs
+sampling-type|call(image_.sampleType, { static_cast<uint32_t>(sampling_->type) });|call(image_.sampleType, { 0 });|fxs
+sampling-gain|call(image_.sampleGain, { static_cast<uint32_t>(sampling_->preGain) });|call(image_.sampleGain, { 0 });|fxs
+sampling-main-faded|{ 0x34, 0x20 }, |{ 0x34, 0xffe0 }, |fxs
+sampling-main-added|{ 0x16e, 0 }, { 0x172, 0 }|{ 0x16e, 0x7ff }, { 0x172, 0x7ff }|fxs
+sampling-dir-twice|{ 0x1fa, 0 }, { 0x1fe, 0 }|{ 0x1fa, 0x7fff }, { 0x1fe, 0x7fff }|fxs
+sampling-kept-same|    dirty_ \|= BlockInput;|    ;|fxs
+sampling-word-place|constexpr unsigned kFirstBack = 0x91;|constexpr unsigned kFirstBack = 0x93;|fxs
+sampling-word-shift|chip_->gram(kFirstBack + 2 * k)) << 8);|chip_->gram(kFirstBack + 2 * k)) << 7);|fxs
+sampling-input-source|sampling_->input ? kAnalog : kResample|kResample|fxs
+sampling-input-usb|constexpr uint32_t kAnalog = 0;|constexpr uint32_t kAnalog = 5;|fxs
+# The sampler's pre-effects (v724)
+sampling-pre-type|call(image_.preEffectType, { static_cast<uint32_t>(p[0]) });|call(image_.preEffectType, { 0 });|fxs
+sampling-pre-values|    call(image_.preEffectValues, { kValuesAt });|    ;|fxs
+sampling-pre-unsent|    call(image_.preEffectEvent);|    ;|fxs
+sampling-pre-ratio-kept|    if (chosen) {|    if (false) {|fxs
+sampling-pre-values-where|kPreEffectValues { 0x894d3ee0, 0x8938ea20 };|kPreEffectValues { 0x894d3ed0, 0x8938ea20 };|fxim

@@ -55,6 +55,13 @@ namespace Ui {
         g.setColour(c);
         g.fillRoundedRectangle(r, radius);
     }
+    // A button that is a switch, as it is now (v739, the RHYTHM switch's before): lit while on, grey where it can't be
+    // turned on, the tip saying why
+    inline void showSwitch(juce::Button& b, bool on, const juce::String& tip, bool can) {
+        b.setToggleState(on, juce::dontSendNotification);
+        b.setEnabled(on || can);
+        b.setTooltip(tip);
+    }
     // A path stroked in a colour: D's knobs' arcs, a box's chevron, a waveform (UI step 2)
     inline void stroke(juce::Graphics& g, const juce::Path& p, juce::Colour c, const juce::PathStrokeType& type) {
         g.setColour(c);
@@ -223,6 +230,8 @@ namespace Ui {
             if (juce::isPositiveAndBelow(i, buttons_.size()))
                 buttons_[i]->setToggleState(true, juce::dontSendNotification);
         }
+        void setName(int i, const juce::String& name) { buttons_[i]->setButtonText(name); }
+        juce::Button& choice(int i) { return *buttons_[i]; }
         void resized() override {
             auto r = getLocalBounds();
             const int w = r.getWidth() / juce::jmax(1, buttons_.size());

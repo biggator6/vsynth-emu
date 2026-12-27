@@ -288,5 +288,6 @@ void behaviour(const char* rom);                                                
 void valueText(const char* rom);                                                        // XtFxCheckText.cpp
 void unitInput(const char* rom);   // XtFxCheckUnit.cpp; the frame's parts are XtFxCheckUnit.h's (v274)
 void copyWithoutChip(const char* rom, uint32_t seed);                                  // XtFxCheckCopy.cpp, v205
+void samplerThroughUnit(const char* rom, uint32_t seed);                               // XtFxCheckSampling.cpp, v721
 } // namespace xtfxcheck
 #endif

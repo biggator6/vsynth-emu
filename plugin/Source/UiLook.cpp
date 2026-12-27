@@ -229,7 +229,9 @@ juce::Font switchFont() {
 void Feel::drawButtonBackground(juce::Graphics& g, juce::Button& b, const juce::Colour&, bool highlighted, bool down) {
     juce::Colour fill = b.getToggleState() ? blockColour(b) : raised;
     if (highlighted || down) fill = fill.brighter(down ? 0.15f : 0.08f);
-    Ui::fillRounded(g, b.getLocalBounds().toFloat(), b.isEnabled() ? fill : panel, 4.0f);
+    // At rest it sinks into the card, but for a switch's choice, half its colour, so it can still be read (v723)
+    const juce::Colour rest = b.getToggleState() ? panel.interpolatedWith(fill, 0.5f) : panel;
+    Ui::fillRounded(g, b.getLocalBounds().toFloat(), b.isEnabled() ? fill : rest, 4.0f);
 }
 
 // A box: `raised`, its chevron in the names' colour at the right

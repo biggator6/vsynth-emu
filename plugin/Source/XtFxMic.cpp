@@ -24,7 +24,7 @@ XtFxMic vc2MicAsked(const Vc2MicSetting& s) {
 }
 
 void XtFxControl::mic(const XtFxMic& m) {
-    if (!image_.preEffectType || mic_ == m) return;
+    if (!image_.preEffectType || image_.sampleSource || mic_ == m) return;   // rom.2's is its sampler's
     mic_ = m;
     dirty_ |= BlockInput;
 }

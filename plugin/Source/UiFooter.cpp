@@ -1,5 +1,6 @@
 // D's footer (UiFooter.h; UI step 1, its keys played from v201)
 #include "UiFooter.h"
+#include "PluginKitKeys.h"
 #include "PluginParamIds.h"
 #include "PluginVc2Params.h"
 #include "UiBlockColours.h"
@@ -67,7 +68,9 @@ int Footer::zones() const {
 void Footer::refresh() {
     juce::String now = Controls::currentText(processor_.apvts, monoPolyId());
     for (int zone = 0; zone < zones(); ++zone) now << '|' << Controls::paramValue(processor_.apvts, upperId(zone));
-    now << '#' << markedZone();   // v684: the panel's zone, marked on its keys
+    for (const Band& b : bands())   // v684: the panel's zone, marked on its keys; v733: a kit's key
+        if (b.marked) now << '#' << b.from << '-' << b.to;
+    now << '#' << kit();
     if (now == shown_) return;
     shown_ = now;
     repaint();
@@ -135,7 +138,8 @@ void Footer::paint(juce::Graphics& g) {
     const auto status = getLocalBounds().reduced(Look::inset, 0).withTrimmedTop(4).withTrimmedBottom(6)
                             .removeFromLeft(kStatusW);
     const juce::String keys = Controls::currentText(processor_.apvts, monoPolyId());
-    Ui::drawText(g, "Keys " + keys + "   Zones " + juce::String(zones()), status,
+    const juce::String play = kit() != 0 ? "   Kit " + kitLabel(kit()) : "   Zones " + juce::String(zones());
+    Ui::drawText(g, "Keys " + keys + play, status,
                  { Look::sans(11.0f), Look::label });
     const auto area = keysArea();
     const float keyW = area.getWidth() / (float)kWhiteKeys;
@@ -149,21 +153,41 @@ void Footer::markBand(juce::Graphics& g, juce::Rectangle<float> band) {
     Ui::outlineRounded(g, band.expanded(kMarkW), Look::text, kRadius, kMarkW);
 }
 
-// Each zone's keys, from the one past the zone before it to its Range Upper, as the XT finds a note's zone
+int Footer::kit() const {
+    return vc2_ ? 0 : PluginKits::playing(processor_);
+}
+
+// Each zone's keys, from the one past the zone before it to its Range Upper, as the XT finds a note's zone; a kit's
+// patches' octaves, then the key the panel is on
+std::vector<Footer::Band> Footer::bands() const {
+    std::vector<Band> made;
+    int lower = 0;
+    for (int zone = 0; kit() == 0 && zone < zones(); ++zone) {
+        const int upper = Controls::paramValue(processor_.apvts, upperId(zone));
+        made.push_back({ lower, upper, zoneColour(zone), !vc2_ && zone == processor_.panelZone() });
+        lower = upper + 1;
+    }
+    if (kit() == 0) return made;
+    for (int slot = 0; slot < kXtKitSlots; ++slot) {
+        const int first = kKitFirstKey + slot * kOctave;
+        const int last = slot + 1 < kXtKitSlots ? first + kOctave - 1 : kKitLastKey;
+        made.push_back({ first, last, zoneColour(slot), false });
+    }
+    if (const auto key = PluginKitKeys::current(processor_))
+        made.push_back({ *key, *key, zoneColour(processor_.panelNumber() / kXtZones), true });
+    return made;
+}
+
 void Footer::paintZones(juce::Graphics& g, juce::Rectangle<float> band, float keyW) const {
     const int highKey = kLowKey + kKeys - 1;
-    int lower = 0;
-    for (int zone = 0; zone < zones(); ++zone) {
-        const int upper = Controls::paramValue(processor_.apvts, upperId(zone));
-        const int from = juce::jmax(lower, kLowKey), to = juce::jmin(upper, highKey);
-        if (from <= to) {
-            const float x0 = band.getX() + whiteIndexOf(from) * keyW;
-            const float x1 = band.getX() + (whiteIndexOf(to) + 1.0f) * keyW;
-            const juce::Rectangle<float> r { x0, band.getY(), juce::jmax(2.0f, x1 - x0 - 2.0f), band.getHeight() };
-            Ui::fillRounded(g, r, zoneColour(zone), 2.0f);
-            if (zone == markedZone()) markBand(g, r);   // v684: the panel's zone
-        }
-        lower = upper + 1;
+    for (const Band& b : bands()) {
+        const int from = juce::jmax(b.from, kLowKey), to = juce::jmin(b.to, highKey);
+        if (from > to) continue;
+        const float x0 = band.getX() + whiteIndexOf(from) * keyW;
+        const float x1 = band.getX() + (whiteIndexOf(to) + 1.0f) * keyW;
+        const juce::Rectangle<float> r { x0, band.getY(), juce::jmax(2.0f, x1 - x0 - 2.0f), band.getHeight() };
+        Ui::fillRounded(g, r, b.colour, 2.0f);
+        if (b.marked) markBand(g, r);
     }
 }
 

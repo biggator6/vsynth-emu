@@ -8,6 +8,18 @@
 SEEDED_PORTS=(
     "midi XT_MIDI_MAIN midi_obj XtMidiEdits XtMidiEditsCheck"           # rom.2's edits of the patch from MIDI (v462)
     "preview XT_PREVIEW_MAIN preview_obj XtPreview XtPreviewCheck"     # the WAVE page's PREVIEW (v696)
+    "sampler XT_SAMPLER_MAIN sampler_obj XtSampler XtSamplerCheck XtSamplerLevels"     # the sampler's recorder (v721)
+    # the sample edits (v726), and the store they are made in: its size, the edit screen's opening, a second wave
+    "waveedit XT_WAVEEDIT_MAIN waveedit_obj XtFwWaveEdit XtWaveEditCheck XtWaveEditLaw XtFwWaveFile XtFwWaveLoad XtFwFileOut"
+    "waveeditload XT_WAVEEDIT_MAIN waveedit_obj XtFwWaveLoad XtWaveEditCheck XtWaveEditLaw XtFwWaveFile XtFwWaveEdit XtFwFileOut"
+    # and the SAMPLE screens' aids (v729)
+    "waveaids XT_WAVEAIDS_MAIN waveaids_obj XtFwWaveAids XtWaveAidsCheck XtWaveAidsLaw"
+    # Sound Shaper's lists and setups, its Virtual Pad, and the update they are read from (v743)
+    "shaper XT_SHAPER_MAIN shaper_obj XtShaper XtShaperCheck XtShaperPad XtUpdateFile"
+    "shaperpad XT_SHAPER_MAIN shaper_obj XtShaperPad XtShaperCheck XtShaper XtUpdateFile"
+    "shaperupdate XT_SHAPER_MAIN shaper_obj XtUpdateFile XtShaperCheck XtShaper XtShaperPad"
+    # and its metronome (v723)
+    "metronome XT_METRONOME_MAIN metronome_obj XtMetronome XtMetronomeCheck XtMetronomeSound XtSampler XtSamplerLevels"
 )
 seededRow() {   # seededRow <port>: its row, said; false for a port with none
     local row

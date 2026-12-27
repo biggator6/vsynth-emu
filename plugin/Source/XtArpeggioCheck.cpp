@@ -29,14 +29,18 @@ constexpr uint32_t kSettings = 0xac, kSettingBytes = 9;
 constexpr int kSaid = 20;                      // differences said with XT_ARP_FIRST
 } // namespace
 
-XtArpFw::XtArpFw(const std::string& rom) : m(rom) {
-    if (!m.ok) return;
-    m.cpu.hook(kPost, [this](Sh4& c) {
+void xtArpKeepPosted(xtfw::Machine& m, std::vector<XtArpEvent>& sent) {
+    m.cpu.hook(kPost, [&sent](Sh4& c) {
         uint8_t b[4] = {};
         c.read(c.r[5], b, sizeof b);
         sent.push_back({ b[0], b[1], b[2] });
         c.ret(0);
     });
+}
+
+XtArpFw::XtArpFw(const std::string& rom) : m(rom) {
+    if (!m.ok) return;
+    xtArpKeepPosted(m, sent);
     m.cpu.hook(kEventSet, [this](Sh4& c) {
         if (c.r[4] == kTask && (c.r[5] & kStepFlag)) stepFlag = true;
         c.ret(0);

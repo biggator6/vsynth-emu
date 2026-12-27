@@ -39,7 +39,7 @@ arp-pattern-unsaved|    apvts.state.setProperty("arpPattern", juce::Base64::toBa
 arp-pattern-unrestored|    restoreArpPattern();   // v190: a session before it has none|    ;|plugin/Source/PluginState.cpp|arpplugin
 arp-old-session-kept|    XtArpPattern p = xtArpDefaultPattern();|    XtArpPattern p = arpWords_.load();|plugin/Source/PluginArp.cpp|arpplugin
 arp-default-empty|    return xtArpInitPattern();|    return XtArpPattern {};|plugin/Source/PluginArp.cpp|arpplugin
-arp-words-half|for (size_t i = 0; i < kWords; ++i)|for (size_t i = 0; i < kWords / 2; ++i)|plugin/Source/PluginArp.cpp|arpplugin
+arp-words-half|i < kWords; ++i) words_[i]|i < kWords / 2; ++i) words_[i]|plugin/Source/XtArpPatternWords.h|arpplugin
 arp-patch-tone-only|xtWithPatchArp(store, xtPatchControls(store, zone, xtControls()))|xtPatchControls(store, zone, xtControls())|plugin/Source/PluginPatchApply.cpp|patch
 # v707: the switch's arpeggio said missing as the v190 line did; its anchor, a comment v206 reflowed, was NOTEXT from it
 arp-said-missing|    (void)store;\n    (void)zone;\n    return {};|    (void)zone;\n    return xtPatchValue(store, 0x42e) ? std::vector<std::string> { "arpeggio" } : std::vector<std::string> {};|plugin/Source/XtPatch.cpp|arpplugin
@@ -65,12 +65,12 @@ msm-editor-one-track|kXtMsmTrackIds * t + i; }|kXtMsmTrackIds * 0 * t + i; }|plu
 zones-store|p.apvts.state.setProperty("patchStore", juce::Base64::toBase64(store.data(), store.size()), nullptr);|;|plugin/Source/PluginZones.cpp|patch
 zones-restore|        loadZones(p, store, juce::File(p.apvts.state.getProperty("patchWaves").toString()), zone ? panel : 0, notes,|        if (false) loadZones(p, store, juce::File(p.apvts.state.getProperty("patchWaves").toString()), zone ? panel : 0, notes,|plugin/Source/PluginZones.cpp|patch
 zones-set|        post(p, withWaves);|        ;|plugin/Source/PluginZones.cpp|patch
-zones-wave-settings|            if (left == kept.end()) xtWaveOntoControls(w, o);|            ;|plugin/Source/PluginZones.cpp|patch
-zones-wave-tuning|            xtWaveOntoEncoded(w, *e);\n            enc[path] = std::move(e);|            enc[path] = std::move(e);|plugin/Source/PluginZones.cpp|patch
-zones-note|notes.add(juce::String(zones) + " zones, zone " + juce::String(panel + 1) + " on the panel");|(void)notes;|plugin/Source/PluginZones.cpp|patch
-zones-wave-number|            const int number = xtPatchWaveNumber(store, z, k);|            const int number = xtPatchWaveNumber(store, z, 0);|plugin/Source/PluginZones.cpp|patch
-zones-wave-zone|            const int number = xtPatchWaveNumber(store, z, k);|            const int number = xtPatchWaveNumber(store, 0, k);|plugin/Source/PluginZones.cpp|patch
-patch-stored-zone|auto e = xtSynthEncode(chans, 44100.0, type, 64, nullptr, 16, &w.events, &w.vpdt);|auto e = xtSynthEncode(chans, 44100.0, type, 64, nullptr, 16, &w.events);|plugin/Source/PluginZones.cpp|patch
+zones-wave-settings|    if (z.own) xtWaveOntoControls(w, o);|    ;|plugin/Source/PluginZoneWaves.cpp|patch
+zones-wave-tuning|    if (e) xtWaveOntoEncoded(w, *e);|    ;|plugin/Source/PluginZoneWaves.cpp|patch
+zones-note|notes.add(juce::String(zones) + " zones, zone " + juce::String(panel % kXtZones + 1) + " on the panel");|(void)notes;|plugin/Source/PluginZones.cpp|patch
+zones-wave-number|ZoneWaveOf wave { number, k, part.number[z][k], std::nullopt };|ZoneWaveOf wave { number, k, part.number[z][0], std::nullopt };|plugin/Source/PluginZones.cpp|patch
+zones-wave-zone|ZoneWaveOf wave { number, k, part.number[z][k], std::nullopt };|ZoneWaveOf wave { number, k, part.number[0][k], std::nullopt };|plugin/Source/PluginZones.cpp|patch
+patch-stored-zone|kBits, &w.events, &w.vpdt);|kBits, &w.events);|plugin/Source/PluginZoneWaves.cpp|patch
 # The splits' plugin side (v195): their parameters, read and write, a session's and one from before, every zone of a patch of
 # one zone, and an init zone silent, by VSynthEmuArpPluginTest's zone checks (ZonePluginTest.cpp). The Zones tab's and the
 # tab bar's plants went with today's editor (v196); D's ZONES page's are editor-d-zone-cell's.
@@ -80,7 +80,7 @@ zone-read-swapped|c.zoneUpper[z] = r.knob(kZoneIds[(size_t)z]);|c.zoneUpper[z] =
 zone-write-none|    for (int z = 0; z < kXtZones; ++z) set(kZoneIds[(size_t)z], (float)c.zoneUpper[z]);|    (void)c;|plugin/Source/PluginZones.cpp|arpplugin
 zone-old-session|for (int z = 0; z < kXtZones && !hadSplits; ++z)|for (int z = 0; z < kXtZones && hadSplits; ++z)|plugin/Source/PluginZones.cpp|arpplugin
 zone-old-session-seen|saved.getChildWithProperty("id", Params::zoneUpperId(0)).isValid();|true;|plugin/Source/PluginState.cpp|arpplugin
-zone-plays-past-count|plays.add(z == set.panel ? juce::String() : playsOf(set.ctl[z], store, z, here[(size_t)z]));|plays.add(z == set.panel \|\| z >= xtPatchZones(store) ? juce::String() : playsOf(set.ctl[z], store, z, here[(size_t)z]));|plugin/Source/PluginZones.cpp|arpplugin
+zone-plays-past-count|plays.add(z == panel ? juce::String()|plays.add(z == panel \|\| z >= xtPatchZones(store) ? juce::String()|plugin/Source/PluginZones.cpp|arpplugin
 zone-init-sounds|    if (!zones) c.on = c.osc2.on = false;\n||plugin/Source/XtSynthZones.cpp|arpplugin
 zone-pick-patch|    for (int i = 0; i < kXtZones; ++i) c.zoneUpper[i] = p(0x124 + i);   // the zones' Range Upper keys (v195)\n||plugin/Source/XtPatch.cpp|arpplugin
 
@@ -135,21 +135,21 @@ editor-colour-vc2-vocoder|v("355") * (1.0f - noise), d.colour);|v("355") * (1.0f
 editor-colour-vc2-drawing|    return { area, osc_, face(), Look::blockColour(*this) };|    return { area, osc_, face(), Look::accent };|plugin/Source/UiOscPanel.cpp|layout
 # The patch box's project (v601, moved with the box out of UiHeader.cpp with the three above): the arrows' steps, greys and
 # what follows the session's patch, and a project's patches by slot with a hidden file passed over.
-editor-d-box-step|const int to = *project_.at + by;|const int to = *project_.at - by;|plugin/Source/UiPatchBox.cpp|layout
-editor-d-box-unfollowed|    if (file == browsed_ && saves == saves_ && (file != juce::File() \|\| bankThere)) return;|    if (true) return;|plugin/Source/UiPatchBox.cpp|layout
-editor-d-box-prev-grey|prev_.setEnabled(listed && at > 0);|prev_.setEnabled(listed);|plugin/Source/UiPatchBox.cpp|layout
-editor-d-box-next-grey|next_.setEnabled(listed && at + 1 < count);|next_.setEnabled(listed);|plugin/Source/UiPatchBox.cpp|layout
-editor-d-box-where|projectName(project_) + ", " + juce::String(at + 1)|projectName(project_) + ", " + juce::String(at)|plugin/Source/UiPatchBox.cpp|layout
+editor-d-box-step|list.at(processor_, project_), by);|list.at(processor_, project_), -by);|plugin/Source/UiPatchBoxMenu.cpp|layout
+editor-d-box-unfollowed|    if (file == browsed_ && saves == saves_ && (file != juce::File() \|\| bankThere)) {|    if (true) {|plugin/Source/UiPatchBox.cpp|layout
+editor-d-box-prev-grey|prev_.setEnabled(patchToward(list, project_, at, -1).has_value());|prev_.setEnabled(listed);|plugin/Source/UiPatchBox.cpp|layout
+editor-d-box-next-grey|next_.setEnabled(patchToward(list, project_, at, 1).has_value());|next_.setEnabled(listed);|plugin/Source/UiPatchBox.cpp|layout
+editor-d-box-where|what + juce::String(at + 1) + " of "|what + juce::String(at) + " of "|plugin/Source/UiPatchList.cpp|layout
 editor-d-box-loose|ProjectPatches p { inProject ? folder.getParentDirectory() : folder,|ProjectPatches p { folder.getParentDirectory(),|plugin/Source/PluginProject.cpp|layout
 # No plant takes ignoreHiddenFiles away: on a Mac it changes nothing, as NSFileManager's enumerator (JUCE's iterator)
 # never gives a "._" file (measured 2026-11-24); it holds on the systems whose iterators do.
 editor-d-box-unsorted|    out.sort();|    ;|plugin/Source/PluginProject.cpp|layout
 # v659: the factory bank in the box with no patch browsed (unlisted, listed only with a patch of it at, kept listed once
 # taken away), ▶ from none of it, a patch loaded and not marked browsed, and ROM... playing nothing.
-editor-d-box-factory-unlisted|projectAt(factoryProject(mode_), m.extension) : projectOf|ProjectPatches {} : projectOf|plugin/Source/UiPatchBox.cpp|layout
-editor-d-box-listed-at|const bool listed = !project_.patches.isEmpty();|const bool listed = project_.at.has_value();|plugin/Source/UiPatchBox.cpp|layout
-editor-d-box-bank-stale|const bool bankThere = !project_.patches.isEmpty() && project_.project.isDirectory();|const bool bankThere = !project_.patches.isEmpty();|plugin/Source/UiPatchBox.cpp|layout
-editor-d-box-first-step|        if (by > 0 && !project_.patches.isEmpty()) load(project_.patches.getFirst());|        ;|plugin/Source/UiPatchBox.cpp|layout
+editor-d-box-factory-unlisted|if (patch.isEmpty()) return projectAt(factoryProject(mode), extension);|if (patch.isEmpty()) return {};|plugin/Source/PluginProject.cpp|layout
+editor-d-box-listed-at|const bool listed = !project_.project.patches.isEmpty();|const bool listed = project_.project.at.has_value();|plugin/Source/UiPatchBox.cpp|layout
+editor-d-box-bank-stale|const bool bankThere = !was.patches.isEmpty() && was.project.isDirectory();|const bool bankThere = !was.patches.isEmpty();|plugin/Source/UiPatchBox.cpp|layout
+editor-d-box-first-step|at.value_or(-1) + by|at.value_or(-2) + by|plugin/Source/UiPatchList.cpp|layout
 editor-d-box-load-unbrowsed|    if (loaded) p.apvts.state.setProperty(modePatches(p.mode()).browsedKey, patch.getFullPathName(), nullptr);|    ;|plugin/Source/PluginFactoryBank.cpp|layout
 editor-d-header-unplayed|if (file.existsAsFile() && processor_.setRomFile(file)) playFactoryFirst(processor_);|if (file.existsAsFile()) processor_.setRomFile(file);|plugin/Source/UiHeader.cpp|layout
 editor-d-face-early|    if (Controls::box(type_, state, names.typeId, attached_)) addAndMakeVisible(type_);|    type_.onChange = [this] { refresh(); };\n    if (Controls::box(type_, state, names.typeId, attached_)) addAndMakeVisible(type_);|plugin/Source/UiFacedPanel.cpp|layout
@@ -384,12 +384,12 @@ save-other-types|if (typed && !xtTypedInStoredType(store, s.id, s.zone, s.cosm))
 save-every-value|if (storeRead(store, s) != value) changed.push_back(s);|changed.push_back(s);|plugin/Source/PluginPatchSave.cpp|project
 save-name|ids[kNameFirst + k] = static_cast<int>(padded[k]);|ids[kNameFirst + k] = static_cast<int>(padded[0]);|plugin/Source/PluginPatchSave.cpp|project
 save-cosm-zone|(cosm ? s.cosm : s.zone) = high;|s.zone = high;|plugin/Source/PluginPatchSave.cpp|project
-save-effects-typed|panelInto(store, tone, zone, first, [&] { return effectIds(p, store, true); }, why);|panelInto(store, tone, zone, first, [&] { return XtPatchIds {}; }, why);|plugin/Source/PluginPatchSave.cpp|project
+save-effects-typed|panelInto(store, tone, zone, first, [&] { return effects(true); }, why);|panelInto(store, tone, zone, first, [&] { return XtPatchIds {}; }, why);|plugin/Source/PluginPatchSave.cpp|project
 save-as-slot|xtSlotFileName(last + 1, name.toStdString()|xtSlotFileName(last, name.toStdString()|plugin/Source/PluginProject.cpp|project
 save-as-name|return xtSlotOfName(fileName) ? stem.substr(kXtSlotDigits + 1) : stem;|return stem;|plugin/Source/XtProjectNames.cpp|project
 editor-d-box-unsaving|    save_.setVisible(patchKindOf(mode_).save != nullptr);|    save_.setVisible(false);|plugin/Source/UiPatchBox.cpp|layout
 editor-d-box-init-hidden|    init_.setVisible(patchKindOf(mode_).init != nullptr);|    init_.setVisible(false);|plugin/Source/UiPatchBox.cpp|layout
-editor-d-box-init-unrun|    if (kind.init && !kind.init(processor_, &why))|    if (false)|plugin/Source/UiPatchBox.cpp|layout
+editor-d-box-init-unrun|const bool done = !kind.init \|\| kind.init(processor_, &why);|const bool done = !kind.init \|\| why.empty();|plugin/Source/UiPatchBox.cpp|layout
 editor-d-box-init-unplaced|    if (init_.isVisible()) init_.setBounds(|    if (false) init_.setBounds(|plugin/Source/UiPatchBox.cpp|layout
 editor-vc2-box-init-shown|    init_.setVisible(patchKindOf(mode_).init != nullptr);|    init_.setVisible(true);|plugin/Source/UiPatchBox.cpp|layout
 editor-vc2-box-init-given|saveVc2Patch, saveVc2Project, nullptr,|saveVc2Patch, saveVc2Project, initPatch,|plugin/Source/UiPatchBox.cpp|layout
@@ -533,7 +533,7 @@ midi-learn-span-past-last|std::min<long>(units - 1, kStartOffsetMax)|std::min<lo
 midi-learn-span-frames-only|(counted ? s->events : s->frames).load|(s->frames).load|plugin/Source/PluginLearnSpans.cpp|midi
 midi-learn-span-events-frames|(long)framesOf(e).size()|(e ? (long)e->frames : 0)|plugin/Source/PluginWaveEvents.cpp|midi
 midi-learn-span-encode-unset|        PluginWaveEdits::learnSpan(*this, osc);   // v699|        ;   // v699|plugin/Source/PluginEncodes.cpp|midi
-midi-learn-span-zone-unset|        PluginWaveEdits::learnSpan(p, k);   // v699|        ;   // v699|plugin/Source/PluginZonePanel.cpp|midi
+midi-learn-span-zone-unset|    PluginWaveEdits::learnSpan(p, osc);   // v699|    ;   // v699|plugin/Source/PluginZoneWaveMove.cpp|midi
 midi-learn-span-unload-kept|    PluginWaveEdits::learnSpan(*this, osc);   // v699: a learnt Start Offset over the whole range again|    ;|plugin/Source/PluginProcessor.cpp|midi
 midi-learn-span-unloaded-wave|p.hasFileLoaded(osc) ? encoded(p, osc) : nullptr|encoded(p, osc)|plugin/Source/PluginWaveEvents.cpp|midi
 # v463: MIDI learn in the editor, by VSynthEmuEditorTest: every control marked by its maker, a right-click moving nothing, the menu, the map
@@ -596,14 +596,14 @@ editor-wave-zoom-none|    span_ = std::clamp((long)std::lround((double)span_ * w
 editor-wave-zoom-unpinned|    first_ = within(pinned - (long)std::lround(share * (double)span_), 0, frames_ - span_);|    first_ = within(first_, 0, frames_ - span_);|plugin/Source/UiWaveEdit.cpp|layout
 editor-wave-percent-plain|    long off = std::abs((long)waveLoopFrame(held(p, plain), frames) - frame);|    long off = 0;|plugin/Source/PluginWaveEdit.cpp|layout
 editor-wave-bwd-unkept|        if (edit.backward) waveEditBackward(kept, edit.bwdMode, edit.bwdStart, edit.bwdEnd);|        if (edit.backward) {}|plugin/Source/PluginWaveEdit.cpp|layout
-editor-wave-bwd-unplayed|            waveEditOnto(wave_[osc].edit, *e);|            ;|plugin/Source/PluginEncodes.cpp|layout
+editor-wave-bwd-unplayed|            waveEditOnto(wave_[osc].edit, ownWave, *e);|            ;|plugin/Source/PluginEncodes.cpp|layout
 editor-wave-edit-unsaved|    PluginWaveEdits::toState(*this, state);|    ;|plugin/Source/PluginState.cpp|layout
 editor-wave-edit-unrestored|    PluginWaveEdits::fromState(*this, apvts.state);|    ;|plugin/Source/PluginState.cpp|layout
 editor-wave-restore-forgets|    if (waveSettings) PluginWaveEdits::forget(*this, osc);|    PluginWaveEdits::forget(*this, osc);|plugin/Source/PluginProcessor.cpp|layout
 editor-wave-rack-never|    const int line = start_ != nullptr && startHeld_.load() ? (int)value(Params::kStartOffset) : -1;|    const int line = -1;|plugin/Source/UiOscPanel.cpp|layout
 editor-wave-rack-always|    const int line = start_ != nullptr && startHeld_.load() ? (int)value(Params::kStartOffset) : -1;|    const int line = start_ != nullptr ? (int)value(Params::kStartOffset) : -1;|plugin/Source/UiOscPanel.cpp|layout
 editor-wave-rack-unheard|    void parameterGestureChanged(int, bool starting) override { startHeld_.store(starting); }|    void parameterGestureChanged(int, bool) override {}|plugin/Source/UiOscPanel.h|layout
-editor-wave-page-missing|made<ZonesPage>, made<WavePage>,|made<ZonesPage>, noPage,|plugin/Source/UiPages.cpp|layout
+editor-wave-page-missing|made<KitZonesPage>, made<WavePage>,|made<KitZonesPage>, noPage,|plugin/Source/UiPages.cpp|layout
 editor-wave-bwd-onto-start|    e.bwdStart = (int)start;|    e.bwdStart = (int)start + 1;|plugin/Source/XtPatch.cpp|layout
 editor-wave-bwd-onto-mode|    e.bwdMode = std::clamp(mode, 0, 2);|    e.bwdMode = -1;|plugin/Source/XtPatch.cpp|layout
 # v480: Truncate (PluginWaveCut, the WAVE page's Edit region), by VSynthEmuEditorTest's waveCutChecks
@@ -619,9 +619,9 @@ editor-cut-revert-keeps|    forget(p, osc);|    ;|plugin/Source/PluginWaveCut.cp
 editor-cut-unapplied|        waveCutOnto(edit, chans, rate, bits);|        ;|plugin/Source/PluginEncodes.cpp|layout
 editor-cut-unsaved|    if (edit.cut) words.add(|    if (false) words.add(|plugin/Source/PluginWaveEdit.cpp|layout
 editor-cut-bwd-wipes|        if (edit.backward) waveEditBackward(kept, edit.bwdMode, edit.bwdStart, edit.bwdEnd);|        if (edit.backward) kept = edit;|plugin/Source/PluginWaveEdit.cpp|layout
-editor-cut-button|[](WaveEditView& v) { v.truncate(); }, always }|[](WaveEditView&) {}, always }|plugin/Source/UiWavePage.cpp|layout
+editor-cut-button|[](WaveEditView& v) { v.truncate(); }, always, true }|[](WaveEditView&) {}, always, true }|plugin/Source/UiWavePage.cpp|layout
 editor-cut-region-free|        case Point::editEnd: editTo_ = within(frame, editFrom_, last); break;|        case Point::editEnd: editTo_ = within(frame, 0, last); break;|plugin/Source/UiWaveEdit.cpp|layout
-editor-cut-revert-button|[](WaveEditView& v) { v.revert(); }, always }|[](WaveEditView&) {}, always }|plugin/Source/UiWavePage.cpp|layout
+editor-cut-revert-button|[](WaveEditView& v) { v.revert(); }, always, true }|[](WaveEditView&) {}, always, true }|plugin/Source/UiWavePage.cpp|layout
 # v481: the events (XtFwEvents, the encodes' calls, PluginWaveEvents, the session's text, the page's Current and buttons),
 # by VSynthEmuEditorTest's waveEventChecks. Not planted: which refusal is said when two are (each edit is encoded on its
 # own, so one at most is refused); the results' count against the edits' (an encode that never reached the detection,
@@ -647,13 +647,13 @@ editor-event-unsaved|    if (!edit.events.empty()) {   // "ev=|    if (false) { 
 editor-event-depth-unrestored|edit.eventsDepth = said.upToFirstOccurrenceOf(":", false, false).getIntValue();|edit.eventsDepth = -1;|plugin/Source/PluginWaveEdit.cpp|layout
 editor-event-delete-restored-add|edit.events.push_back({ e.startsWithChar('+'),|edit.events.push_back({ true,|plugin/Source/PluginWaveEdit.cpp|layout
 editor-event-cut-kept|        waveEventsDrop(e);   // the encode dropped|        ;   // the encode dropped|plugin/Source/PluginWaveCut.cpp|layout
-editor-event-delete-button|[](WaveEditView& v) { v.deleteEvent(); }, hasEvents }|[](WaveEditView&) {}, hasEvents }|plugin/Source/UiWavePage.cpp|layout
-editor-event-add-button|[](WaveEditView& v) { v.addEvent(); }, hasEvents }|[](WaveEditView&) {}, hasEvents }|plugin/Source/UiWavePage.cpp|layout
+editor-event-delete-button|[](WaveEditView& v) { v.deleteEvent(); }, hasEvents, true }|[](WaveEditView&) {}, hasEvents, true }|plugin/Source/UiWavePage.cpp|layout
+editor-event-add-button|[](WaveEditView& v) { v.addEvent(); }, hasEvents, true }|[](WaveEditView&) {}, hasEvents, true }|plugin/Source/UiWavePage.cpp|layout
 editor-event-next-is-prev|[](WaveEditView& v) { v.toEvent(true); }, hasEvents }|[](WaveEditView& v) { v.toEvent(false); }, hasEvents }|plugin/Source/UiWavePage.cpp|layout
 editor-event-next-at|std::upper_bound(events_.begin(), events_.end(), frame)|std::lower_bound(events_.begin(), events_.end(), frame)|plugin/Source/UiWaveEditEvents.cpp|layout
 editor-event-prev-at|setCurrent(at != events_.begin() ? *(at - 1) : events_.front());|setCurrent(at != events_.begin() ? *at : events_.front());|plugin/Source/UiWaveEditEvents.cpp|layout
 editor-event-add-deletes|PluginWaveEdits::editEvent(processor_, osc_, { true, (uint32_t)current_ });|PluginWaveEdits::editEvent(processor_, osc_, { false, (uint32_t)current_ });|plugin/Source/UiWaveEditEvents.cpp|layout
-editor-event-kept-unsaid|    if (!edit.events.empty()) kept.add(|    if (false) kept.add(|plugin/Source/UiWavePage.cpp|layout
+editor-event-kept-unsaid|{ !edit.events.empty(), juce|{ false, juce|plugin/Source/UiWavePage.cpp|layout
 editor-event-unread|        readEvents();   // v481|        ;   // v481|plugin/Source/UiWaveEdit.cpp|layout
 # The WAVE page's event edits drawn at once (v655), by waveEventChecks' drawnAtOnce and the zoom checks' colours: an add a
 # grey ▼ until encoded, a delete's ▼ gone. Not planted: the XT's verdict set under the wave's lock (PluginEncodes.cpp), as
@@ -673,7 +673,7 @@ editor-event-shown-unedited|        edits = p.wave_[osc].edit.events;|        ;|
 # LITE and the line saying why; each new edit's result said, several counted, the judged ones not said again and none
 # carried past a drop; a click on a ▼ to its event, only in the ▼'s band, the ▼ before Start's line there.
 editor-event-lite-usable|    return !v.events().empty();|    return true;|plugin/Source/UiWavePage.cpp|layout
-editor-event-buttons-unset|    for (size_t b = 0; b < kButtons; ++b) buttons_[b]->setEnabled(kButtonDefs[b].usable(view));|    ;|plugin/Source/UiWavePage.cpp|layout
+editor-event-buttons-unset|buttons_[b]->setEnabled(kButtonDefs[b].usable(view) && !(editing && kButtonDefs[b].changes));|(void)editing;|plugin/Source/UiWavePage.cpp|layout
 editor-event-lite-unsaid|    if (views_[(size_t)osc_]->lite()) s << "    LITE: no events to edit";|    if (false) s << "    LITE: no events to edit";|plugin/Source/UiWavePage.cpp|layout
 editor-event-lite-unread|    s.lite = e && e->type == kTypeLite;|    s.lite = false;|plugin/Source/PluginWaveEvents.cpp|layout
 editor-event-lite-unkept|    lite_ = s.lite;   // v657|    ;   // v657|plugin/Source/UiWaveEditEvents.cpp|layout
@@ -722,7 +722,7 @@ editor-play-as-current|        case Mark::playing: return Look::ready;|        c
 # swapped, the loops in the wrong frames, the file never written.  (The event edits' refusal and the button's act no
 # check here can reach: the first goes with v490's encode, the second opens the save dialog.)
 editor-save-no-cut|    if (w.edit.cut) edits.cut = XtWaveCut { w.edit.keepFrom, w.edit.keepTo };|    ;|plugin/Source/PluginPlayedWave.cpp|layout
-editor-save-no-loops|    edits.loops = loopsOf(w, waveBackwardOf(w.encoded.get()));|    ;|plugin/Source/PluginPlayedWave.cpp|layout
+editor-save-no-loops|    edits.loops = loopsOf(w, bwd);|    ;|plugin/Source/PluginPlayedWave.cpp|layout
 editor-save-bwd-fwd|    l.bwdStart = bwd.backward ? bwd.bwdStart : l.loopStart;|    l.bwdStart = l.loopStart;|plugin/Source/PluginPlayedWave.cpp|layout
 editor-save-ends-swapped|{ waveLoopFrameOfShare(w.loopStart, w.frames), waveLoopFrameOfShare(w.loopEnd, w.frames), 0, 0 }|{ waveLoopFrameOfShare(w.loopEnd, w.frames), waveLoopFrameOfShare(w.loopStart, w.frames), 0, 0 }|plugin/Source/PluginPlayedWave.cpp|layout
 editor-save-frames|playedWaveEdits(played(p, osc, view->frames));|playedWaveEdits(played(p, osc, view->frames * 2));|plugin/Source/PluginWaveSave.cpp|layout
@@ -782,12 +782,12 @@ projwaves-unwritten|    if (writes.empty()) return;|    return;|plugin/Source/Pl
 projwaves-unrecorded|    keepWritten(p, made, write.to);|    ;|plugin/Source/PluginProjectWaves.cpp|project
 projwaves-record-elsewhere| == made && file.getParentDirectory() == waves| == made|plugin/Source/PluginProjectWaves.cpp|project
 projwaves-record-no-loops|    if (e.loops)\n|    if (false)\n|plugin/Source/PluginProjectWaves.cpp|project
-played-loops-uncompared|    return played == its;|    return true;|plugin/Source/PluginPlayedWave.cpp|project
+played-loops-uncompared|    return played == its && e.info == infoTaken(own);|    return e.info == infoTaken(own);|plugin/Source/PluginPlayedWave.cpp|project
 played-pcm-one-channel|    const int channels = std::min(kPlayedChannels, w.audio.getNumChannels());|    const int channels = 1;|plugin/Source/PluginPlayedWave.cpp|project
 played-pcm-low-bits|imported[i] * (1 << kLeftJustify);|imported[i];|plugin/Source/PluginPlayedWave.cpp|project
 project-bytes-unread|    if (!file.loadFileAsData(bytes)) return std::nullopt;|    return std::nullopt;|plugin/Source/PluginProject.cpp|project
 zone-played-none|    if (keptWave(p, zone, osc) == juce::File()) return std::nullopt;|    return std::nullopt;|plugin/Source/PluginZonePanel.cpp|arpplugin
-save-waves-plain-load|else if (plain[k]) loadFile(files[k], k, false);|else if (false) loadFile(files[k], k, false);|plugin/Source/PluginPatchApply.cpp|project
+save-waves-plain-load|else if (w.plain) p.loadFile(w.file, osc, false);|else if (false) p.loadFile(w.file, osc, false);|plugin/Source/PluginPatchParts.cpp|project
 # v678: Save Wave in a project, by VSynthEmuEditorTest's waveSaveSlotChecks
 editor-save-slot-offered|    if (slotOfFile(from)) return nextSlotFile(|    if (false) return nextSlotFile(|plugin/Source/PluginWaveSave.cpp|layout
 editor-save-slot-named|nextSlotFile(from.getParentDirectory(), patchNameOfFile(from) + kEdited, kWav)|nextSlotFile(from.getParentDirectory(), patchNameOfFile(from), kWav)|plugin/Source/PluginWaveSave.cpp|layout
@@ -798,26 +798,26 @@ editor-save-switch-edit-kept|        if (to.existsAsFile() && fileOf(p, osc) == 
 # panel's knobs or waves, the panel's MOD block formed on zone 1's (seen only under a sounding note's edit), a hand-over
 # that leaves the zones' controls as they were, and the editor shown another zone's notes than the panel's.
 panel-move-stops|    if (!move \|\| swapped)|    if (true)|plugin/Source/XtSynthZones.cpp|arpplugin
-panel-move-knobs|    ctl = zones->ctl[panelZone];|    ;|plugin/Source/XtSynthZones.cpp|arpplugin
-panel-move-waves|        cur[k] = zones->wave[panelZone][k];|        ;|plugin/Source/XtSynthZones.cpp|arpplugin
-panel-mod-block|    xtModBlock(ctl.mod, modBlk[panelZone]);|    xtModBlock(ctl.mod, modBlk[0]);|plugin/Source/XtSynthZones.cpp|arpplugin
-panel-pickup-follow|    zonesFollow();\n    for (int z = 0; z < kZones; ++z)\n        if (z != panelZone) xtModBlock(|    for (int z = 0; z < kZones; ++z)\n        if (z != panelZone) xtModBlock(|plugin/Source/XtSynthZones.cpp|arpplugin
+panel-move-knobs|    ctl = set.ctl[zone];|    ;|plugin/Source/XtSynthZones.cpp|arpplugin
+panel-move-waves|        cur[k] = set.wave[zone][k];|        ;|plugin/Source/XtSynthZones.cpp|arpplugin
+panel-mod-block|    // leaves the next keeps, and the same settings give the same block\n    xtModBlock(ctl.mod, modBlk[panelZone]);|    // leaves the next keeps, and the same settings give the same block\n    xtModBlock(ctl.mod, modBlk[0]);|plugin/Source/XtSynthZones.cpp|arpplugin
+panel-pickup-follow|    zonesFollow();\n    for (int z = 0; z < kZones * parts(); ++z)\n        if (z != panelZone) xtModBlock(|    for (int z = 0; z < kZones * parts(); ++z)\n        if (z != panelZone) xtModBlock(|plugin/Source/XtSynthZones.cpp|arpplugin
 panel-view-any-zone|        if (!v.active \|\| v.zone != s.panelZone) continue;|        if (!v.active) continue;|plugin/Source/XtSynthView.cpp|arpplugin
 # The processor's zone switch, by VSynthEmuArpPluginTest's ZoneSwitchTest (v683): the move not taken before the parameters,
 # the zone left not given the panel's values, the switch's store and own-zone writes gone, its Encode writes queuing encodes,
 # a patch opening on zone 1, a save naming zone 1 its Current Zone, a session's panel zone not read.
 switch-take-first|        if (synth_.zonesTaken() != zones_.moves.load()) synth_.takeHandOver();\n|        ;\n|plugin/Source/PluginProcess.cpp|arpplugin
 switch-capture|    set.ctl[zone] = p.xtControls();\n    for (int k = 0; k < 2; ++k) {|    for (int k = 0; k < 2; ++k) {|plugin/Source/PluginZonePanel.cpp|arpplugin
-switch-store|    if (!panelIntoStore(p, store, was, zone, &err)) return refused(why, juce::String(err));|    ;|plugin/Source/PluginZonePanel.cpp|arpplugin
+switch-store|    if (!panelIntoStore(p, stores.of(from), place, &err)) return refused(why, juce::String(err));|    ;|plugin/Source/PluginZonePanel.cpp|arpplugin
 switch-own-zone|    if (own) s.zone = zone;|    ;|plugin/Source/PluginPatchSave.cpp|arpplugin
 switch-quiet|    if (zones_.switching.load()) return;|    if (false) return;|plugin/Source/PluginProcessor.cpp|arpplugin
 switch-load-zone|    const int panel = zone ? *zone : currentZoneOf(patch.store);|    const int panel = zone ? *zone : 0;|plugin/Source/PluginPatchFiles.cpp|arpplugin
-switch-save-zone|effectIds(p, store, false)), currentZoneIds(zone));|effectIds(p, store, false)), currentZoneIds(0));|plugin/Source/PluginPatchSave.cpp|arpplugin
+switch-save-zone|effects(false)), currentZoneIds(zone));|effects(false)), currentZoneIds(0));|plugin/Source/PluginPatchSave.cpp|arpplugin
 switch-session-zone|        const int panel = p.apvts.state.getProperty("panelZone", 0);|        const int panel = 0;|plugin/Source/PluginZones.cpp|arpplugin
 # A zone's own wave in a project's save, by VSynthEmuArpPluginTest's ZoneProjectTest (v685): the zone's wave not given a
 # slot, the zone's slot not written into the saved patch.
-project-zone-waves|    const juce::File wave = own ? oscWaveFile(p, osc) : PluginZonePanel::keptWave(p, zone, osc);|    const juce::File wave = own ? oscWaveFile(p, osc) : juce::File();|plugin/Source/PluginProjectSave.cpp|arpplugin
-project-zone-slots|        if (other != zone) set = setChanged(store, waveIds(slots[(size_t)other]), false, other, why);|        if (false) set = setChanged(store, waveIds(slots[(size_t)other]), false, other, why);|plugin/Source/PluginPatchSave.cpp|arpplugin
+project-zone-waves|    const juce::File wave = own ? oscWaveFile(p, osc) : PluginZonePanel::keptWave(p, number, osc);|    const juce::File wave = own ? oscWaveFile(p, osc) : juce::File();|plugin/Source/PluginProjectSave.cpp|arpplugin
+project-zone-slots|        if (other != zone) set = setChanged(store, waveIds(what.waves[(size_t)other]), false, other, why);|        if (false) set = setChanged(store, waveIds(what.waves[(size_t)other]), false, other, why);|plugin/Source/PluginPatchSave.cpp|arpplugin
 # A bar's value typed, by VSynthEmuEditorTest's zoneChecks (EditorZoneTest.cpp's typedUpper, v686): no field on a
 # double-click, the slider's own double-click in its place, a number out of range or text set (clamped or read as 0),
 # the ZONES page's bars not given typing.
@@ -830,11 +830,11 @@ editor-typed-on|    upper_.allowTyping();   // v686: a key number typed on a dou
 # after, the selector never shown the panel's zone, its arrows free while waves encode, a cell's press lost, no ring on
 # the panel's cell, no mark on the footer's keys.
 editor-zone-arrow|    before_.onClick = [this] { ask(-1); };|    before_.onClick = [this] { ask(1); };|plugin/Source/UiZoneSelector.cpp|layout
-editor-zone-show|    pageBar_->zoneSelector().show(processor_.panelZone(), !PluginZonePanel::busy(processor_), kZoneSwitchBusy);|    ;|plugin/Source/UiEditor.cpp|layout
-editor-zone-greyed|    before_.setEnabled(free && zone > 0);\n    after_.setEnabled(free && zone < kXtZones - 1);|    before_.setEnabled(zone > 0);\n    after_.setEnabled(zone < kXtZones - 1);|plugin/Source/UiZoneSelector.cpp|layout
+editor-zone-show|    pageBar_->zoneSelector().show(ZoneSelector::ofPanel(processor_), kZoneSwitchBusy);|    ;|plugin/Source/UiEditor.cpp|layout
+editor-zone-greyed|    before_.setEnabled(shown.free && shown.at > shown.first);\n    after_.setEnabled(shown.free && shown.at < shown.last);|    before_.setEnabled(shown.at > shown.first);\n    after_.setEnabled(shown.at < shown.last);|plugin/Source/UiZoneSelector.cpp|layout
 editor-zone-pick|    if (onPick) onPick(zone_);|    ;|plugin/Source/UiZonesPage.cpp|layout
 editor-zone-ring|    Look::paintPanel(g, getLocalBounds(), lit && lit(zone_), Footer::zoneColour(zone_));|    Look::paintPanel(g, getLocalBounds(), false, Footer::zoneColour(zone_));|plugin/Source/UiZonesPage.cpp|layout
-editor-zone-mark|            if (zone == markedZone()) markBand(g, r);   // v684: the panel's zone|            ;|plugin/Source/UiFooter.cpp|layout
+editor-zone-mark|        if (b.marked) markBand(g, r);|        ;|plugin/Source/UiFooter.cpp|layout
 # v687: Effects on by default (RestoreTest's effectsDefault): the default left off, and a restored session's switch
 # forced to the new default instead of the value it was saved with.
 effects-default-off|std::make_unique<juce::AudioParameterBool>(Params::kFxOn, "Effects", true)|std::make_unique<juce::AudioParameterBool>(Params::kFxOn, "Effects", false)|plugin/Source/PluginEffects.cpp|restore
@@ -953,7 +953,7 @@ editor-preview-chip-unadded|return top24(onMain ? xtBusAdd(word, main_[2 * i + (
 editor-preview-samples-unkept|    e->samples = samples;|    ;|plugin/Source/XtSynthEncode.cpp|layout
 editor-preview-wave-kept|    previewPlayer.stop();   // v696|    ;   // v696|plugin/Source/XtSynthZones.cpp|layout
 editor-preview-ask-to|(long)(w >> kToBit) };|(long)(w >> (kToBit + 1)) };|plugin/Source/XtPreviewAsk.h|layout
-editor-preview-not-shown|    previewAsk.show(previewPlayer.playing() ? previewOsc : -1, previewPlayer.place());|    ;|plugin/Source/XtSynthPreview.cpp|layout
+editor-preview-not-shown|    previewAsk.show(previewPlayer.playing() && !sampler.playing() ? previewOsc : -1, previewPlayer.place());|    ;|plugin/Source/XtSynthPreview.cpp|layout
 # The Time Trip pad's finger as the synth's pad has it (v700), by VSynthEmuEditorTest's EditorPadTest.cpp (padFollows,
 # padFollowsDrawn): the host's controllers drawn, X then Y, the mouse's own finger while it presses, a value's point
 # read back as the value, and the pad's timer only while the pad is drawn.  XtSynthView::none's clear has no plant: no
@@ -1000,13 +1000,13 @@ pcm-rack-colour|Controls::currentText(s, id), d.colour);|Controls::currentText(s
 # each number's row as the model reads the folder (a patch's own name, a wave's record, empty, a link's mark, a played
 # wave's mark drawn), a click, Shift and Cmd and their partners in the other column, the panes' selections apart, a
 # double-click playing its own patch, a refused project and a folder that isn't one said, the session's folders.
-editor-lib-page-unmade|made<WavePage>, made<LibraryPage> };|made<WavePage>, noPage };|plugin/Source/UiPages.cpp|layout
+editor-lib-page-unmade|made<LibraryPage> };|noPage };|plugin/Source/UiPages.cpp|layout
 editor-lib-patch-file-name|row = { number, patch->name, true };|row = { number, patch->file, true };|plugin/Source/PluginLibrary.cpp|layout
 editor-lib-wave-file-name|row = { number, wave->record, true, false, wave->kind == XtWaveKind::link };|row = { number, wave->file, true, false, wave->kind == XtWaveKind::link };|plugin/Source/PluginLibrary.cpp|layout
 editor-lib-link-unmarked|true, false, wave->kind == XtWaveKind::link };|true, false, false };|plugin/Source/PluginLibrary.cpp|layout
 editor-lib-played-unmarked|            waves[static_cast<size_t>(ref.wave - 1)].played = true;|            ;|plugin/Source/PluginLibrary.cpp|layout
 editor-lib-mark-undrawn|    if (r.played) {|    if (false) {|plugin/Source/UiLibraryColumn.cpp|layout
-editor-lib-rows-filled-only|    return project_ != nullptr && project_->edit ? xtEditColumn(kind_).count : 0;|    return project_ != nullptr && project_->edit ? libraryFilled(*project_, kind_) : 0;|plugin/Source/UiLibraryColumn.cpp|layout
+editor-lib-rows-filled-only|shown_.resize(static_cast<size_t>(xtEditColumn(kind_).count));|shown_.resize(static_cast<size_t>(libraryFilled(*project_, kind_)));|plugin/Source/UiLibraryColumnFilter.cpp|layout
 editor-lib-select-one|    list_.setMultipleSelectionEnabled(true);|    list_.setMultipleSelectionEnabled(false);|plugin/Source/UiLibraryColumn.cpp|layout
 editor-lib-patch-partners-first|            if (const auto* waves = ofPatch(number)) lit.insert(waves->begin(), waves->end());|            if (const auto* waves = ofPatch(number)) lit.insert(*waves->begin());|plugin/Source/PluginLibrary.cpp|layout
 editor-lib-wave-partners-off|            if (project.wavesOf[at].contains(number)) lit.insert(static_cast<int>(at) + 1);|            if (project.wavesOf[at].contains(number)) lit.insert(static_cast<int>(at));|plugin/Source/PluginLibrary.cpp|layout
@@ -1027,18 +1027,18 @@ editor-lib-into-stale|    libraryRefresh(into);\n    return !drop.option|    ret
 editor-lib-rows-stale|    if (took) libraryRefresh(project);|    ;|plugin/Source/PluginLibraryEdits.cpp|layout
 editor-lib-over-unasked|        if (into.edit->at(drop.kind, at) && !dropped) over.push_back(at);|        if (false) over.push_back(at);|plugin/Source/PluginLibraryEdits.cpp|layout
 editor-lib-over-own-asked|        const bool dropped = &into == &from && std::ranges::find(drop.numbers, at) != drop.numbers.end();|        const bool dropped = false;|plugin/Source/PluginLibraryEdits.cpp|layout
-editor-lib-edge-over|    if (within < kEdge) return DropPoint { row + 1, XtEditPlace::before };|    if (false) return DropPoint { row + 1, XtEditPlace::before };|plugin/Source/UiLibraryColumnEdit.cpp|layout
+editor-lib-edge-over|    if (within < kEdge) return DropPoint { number, XtEditPlace::before };|    if (within < kEdge) return DropPoint { number, XtEditPlace::over };|plugin/Source/UiLibraryColumnEdit.cpp|layout
 editor-lib-option-unread|onDrop(*source, *point, juce::ModifierKeys::currentModifiers.isAltDown());|onDrop(*source, *point, false);|plugin/Source/UiLibraryColumnEdit.cpp|layout
 editor-lib-any-kind-taken|    return source != nullptr && source->kind() == kind_ && project_ != nullptr|    return source != nullptr && project_ != nullptr|plugin/Source/UiLibraryColumnEdit.cpp|layout
 editor-lib-no-drag|    return juce::String(xtEditColumn(kind_).folder);|    return {};|plugin/Source/UiLibraryColumnEdit.cpp|layout
 editor-lib-delete-deaf|    if (onDelete) onDelete(selected());|    if (false) onDelete(selected());|plugin/Source/UiLibraryColumnEdit.cpp|layout
 editor-lib-return-deaf|numbers.size() == 1) beginRename(numbers.front());|numbers.size() == 2) beginRename(numbers.front());|plugin/Source/UiLibraryColumnEdit.cpp|layout
-editor-lib-menu-row-off|    if (e.mods.isPopupMenu() && onMenu) onMenu(row + 1);|    if (e.mods.isPopupMenu() && onMenu) onMenu(row);|plugin/Source/UiLibraryColumnEdit.cpp|layout
-editor-lib-rename-blank|    renamer_.setText(juce::String(r->name), juce::dontSendNotification);|    renamer_.setText({}, juce::dontSendNotification);|plugin/Source/UiLibraryColumnEdit.cpp|layout
+editor-lib-menu-row-off|if (e.mods.isPopupMenu() && onMenu) onMenu(shown_[(size_t)row]);|if (e.mods.isPopupMenu() && onMenu) onMenu(shown_[(size_t)row] - 1);|plugin/Source/UiLibraryColumnEdit.cpp|layout
+editor-lib-rename-blank|    renamer_.begin(row.withTrimmedLeft(LibraryRowLook::kNumberX + LibraryRowLook::kNumberW), juce::String(r->name));|    renamer_.begin(row.withTrimmedLeft(LibraryRowLook::kNumberX + LibraryRowLook::kNumberW), {});|plugin/Source/UiLibraryColumnEdit.cpp|layout
 editor-lib-rename-unsaid|    else edited("\"" + name.toStdString() + "\" not taken: " + why);|    else edited({});|plugin/Source/UiLibraryPaneEdit.cpp|layout
-editor-lib-rename-menu-off|    items.addItem(kRenameItem, "Rename", held == std::vector<int> { number });|    items.addItem(kRenameItem, "Rename", false);|plugin/Source/UiLibraryPaneEdit.cpp|layout
-editor-lib-delete-menu-off|    items.addItem(kDeleteItem, "Delete", !held.empty());|    items.addItem(kDeleteItem, "Delete", false);|plugin/Source/UiLibraryPaneEdit.cpp|layout
-editor-lib-menu-delete-none|        else if (item == kDeleteItem) self->remove(safe->kind(), held);|        else if (item == kDeleteItem) self->remove(safe->kind(), {});|plugin/Source/UiLibraryPaneEdit.cpp|layout
+editor-lib-rename-menu-off|"Rename", held == std::vector<int> { number },|"Rename", false,|plugin/Source/UiLibraryPaneEdit.cpp|layout
+editor-lib-delete-menu-off|"Delete", !held.empty(),|"Delete", false,|plugin/Source/UiLibraryPaneEdit.cpp|layout
+editor-lib-menu-delete-none|p.remove(c.kind(), held);|p.remove(c.kind(), {});|plugin/Source/UiLibraryPaneEdit.cpp|layout
 editor-lib-undo-lit|    return opened(p) && p->edit->edits() > 0;|    return opened(p);|plugin/Source/UiLibraryPaneFile.cpp|layout
 editor-lib-undo-key-y|    if (key != juce::KeyPress('z', juce::ModifierKeys::commandModifier, 0)) return false;|    if (key != juce::KeyPress('y', juce::ModifierKeys::commandModifier, 0)) return false;|plugin/Source/UiLibraryPaneEdit.cpp|layout
 editor-lib-source-pane-stale|    if (&from != this) from.edited({});|    ;|plugin/Source/UiLibraryPaneEdit.cpp|layout
@@ -1196,10 +1196,10 @@ vc2man-range-one-way|k = juce::jmin(from, to); k <= juce::jmax(from, to)|k = fro
 vc2man-untick|hear, m.compare.with() == f });|hear, false });|plugin/Source/UiVc2Manage.cpp|arpplugin
 vc2man-comparing-writes|listed && !factory && !comparing, [m] { askCopy(m); }|listed && !factory, [m] { askCopy(m); }|plugin/Source/UiVc2Manage.cpp|arpplugin
 vc2man-factory-offered|own && !factory && !comparing, [m]|own && !comparing, [m]|plugin/Source/UiVc2Manage.cpp|arpplugin
-editor-vc2-compare-name|compare_.on() ? compare_.editName() : kind.name(processor_);|kind.name(processor_);|plugin/Source/UiPatchBox.cpp|layout
-editor-vc2-compare-saved|if (box == nullptr) return false;\n                        box->compare_.end(box->processor_);|if (box == nullptr) return false;|plugin/Source/UiPatchBox.cpp|layout
-editor-vc2-compare-kept|compare_.on() && !compare_.plays(processor_)|false|plugin/Source/UiPatchBox.cpp|layout
-editor-vc2-compare-unsaid|compare_.on() ? juce::String("comparing|false ? juce::String("comparing|plugin/Source/UiPatchBox.cpp|layout
+editor-vc2-compare-name|vc2Compare_.on() ? vc2Compare_.editName() : kind.name(processor_);|kind.name(processor_);|plugin/Source/UiPatchBox.cpp|layout
+editor-vc2-compare-saved|if (box == nullptr) return false;\n                        box->vc2Compare_.end(box->processor_);|if (box == nullptr) return false;|plugin/Source/UiPatchBox.cpp|layout
+editor-vc2-compare-kept|vc2Compare_.on() && !vc2Compare_.plays(processor_)|false|plugin/Source/UiPatchBox.cpp|layout
+editor-vc2-compare-unsaid|if (vc2Compare_.on()) return|if (false) return|plugin/Source/UiPatchCompare.cpp|layout
 editor-vc2-manage-none|      vc2ManageRows },|      nullptr },|plugin/Source/UiPatchBox.cpp|layout
 # v806: the mic and the carrier through rom.4's chip with the Effects on (Vc2PlayMic.cpp, Vc2PlayFx.cpp)
 vc2play-chip-no-input|    fx->pushInput(sides_[std::min(inputDepth_, kInputs - 1)].data(), kBlock);|    ;|plugin/Source/Vc2PartPlayer.cpp|vc2play
@@ -1210,7 +1210,7 @@ vc2play-chip-no-carrier|raw != nullptr ? raw[2 * i] : 0;|0;|plugin/Source/Vc2Par
 vc2play-chip-no-tracker|raw != nullptr ? raw[2 * i + 1] : 0;|0;|plugin/Source/Vc2PartPlayer.cpp|vc2play
 vc2play-chip-stale|        handed_ = {};|        ;|plugin/Source/Vc2PartPlayer.cpp|vc2play
 vc2play-chip-mic-unasked|    unit_.control().mic(vc2MicAsked(vc2MicFlat()));|    ;|plugin/Source/PluginVc2Fx.cpp|vc2play
-vc2play-chip-first-words|sampled_[kFirstWords * (unsigned)i + k] = word(kFirstBack + 2 * k);|sampled_[kFirstWords * (unsigned)i + k] = word(kFirstBack + 2 * k + 4);|plugin/Source/XtFxInput.cpp|vc2play
+vc2play-chip-first-words|constexpr unsigned kFirstBack = 0x91;|constexpr unsigned kFirstBack = 0x95;|plugin/Source/XtFxSampling.cpp|vc2play
 # v807: the eight mic settings in the plugin and their card (Vc2MicsTest, EditorVc2MicCardTest, Vc2PlayMic)
 vc2mics-unread|    if (!vc2MicRead(file, bank)) file.clear();|    file.clear();|plugin/Source/PluginVc2Mics.cpp|arpplugin
 vc2mics-out-of-range|    const int16_t to = ranged(id, value);|    const int16_t to = (int16_t)value;|plugin/Source/PluginVc2Mics.cpp|arpplugin
@@ -1361,3 +1361,523 @@ editor-vc2palette-set-nothing|        return say("The patch playing has no file:
 editor-vc2palette-mic-deaf|            f.mic = lines_[n]->mic.getSelectedId();|            ;|plugin/Source/UiVc2Palette.cpp|layout
 editor-vc2palette-on-unshown|    l.patch.setToggleState(file != juce::File() && file == browsed|    l.patch.setToggleState(false && file == browsed|plugin/Source/UiVc2Palette.cpp|layout
 editor-vc2palette-unopened|    paletteOpen_.onClick = [this] { patch_.openPalette(paletteOpen_); };|    ;|plugin/Source/UiHeader.cpp|layout
+sampling-multi-left-out|(f[kMainAt + side] + f[kMultiAt + side]) * kBusToWord|f[kMainAt + side] * kBusToWord|plugin/Source/XtSampling.cpp|sampling
+sampling-copy-level|constexpr float kBusToWord = 1.0f / 16.0f;|constexpr float kBusToWord = 1.0f / 8.0f;|plugin/Source/XtSampling.cpp|sampling
+sampling-copy-dc|held_->dc[side] += moved * kDcStep;|;|plugin/Source/XtSampling.cpp|sampling
+sampling-copy-gain|to[side] = wordFrom(moved * gain);|to[side] = wordFrom(moved);|plugin/Source/XtSampling.cpp|sampling
+sampling-copy-mix|{ { { 0.5f, 0.5f }, { 0.5f, 0.5f } } },|{ { { 1.0f, 1.0f }, { 1.0f, 1.0f } } },|plugin/Source/XtSampling.cpp|sampling
+sampling-ring-lost|t->recorder.finish();|;|plugin/Source/XtSampling.cpp|sampling
+sampling-play-unstopped|if (plays_) player.stop();\n            break;|break;|plugin/Source/XtSampling.cpp|sampling
+sampling-chip-deaf|if (const int32_t* words = s->sampled()) sampler.block(words);|(void)s->sampled();|plugin/Source/XtSynthOut.cpp|sampling
+sampling-ready-early|return routed_.load() == wanted().ask ? Phase::ready : Phase::arming;|return Phase::ready;|plugin/Source/PluginSampling.cpp|sampling
+sampling-fades-unwaited|constexpr int kFadeTicks = 21;|constexpr int kFadeTicks = 0;|plugin/Source/PluginSamplingRoute.cpp|sampling
+sampling-never-ready|if (!effectsWanted() \|\| !fx_.unit) sampling_.withoutChip(fx_.rom);|;|plugin/Source/PluginEffects.cpp|sampling
+sampling-unrouted|if (effectsWanted()) sampling_.route(c);|;|plugin/Source/PluginEffects.cpp|sampling
+sampling-gone-folder-made|if (!into.isDirectory() \|\| !to.replaceWithData|if (!into.createDirectory().wasOk() \|\| !to.replaceWithData|plugin/Source/PluginSampling.cpp|sampling
+sampling-take-lost|                keeping_ = false;   // the take stays|                sampler_.letGo(); keeping_ = false;   // the take stays|plugin/Source/PluginSampling.cpp|sampling
+sampling-folder-any|if (!f.isDirectory() \|\| !f.hasWriteAccess()) return false;|;|plugin/Source/PluginSampling.cpp|sampling
+sampling-folder-forgotten|    keepSetting(kFolderKey, f.getFullPathName());|    ;|plugin/Source/PluginSampling.cpp|sampling
+sampling-type-forgotten|    templates_.set(def.id, s == kSource ? held : to);|    if (s != kType) templates_.set(def.id, s == kSource ? held : to);|plugin/Source/PluginSamplingSettings.cpp|sampling
+sampling-gain-forgotten|    templates_.set(def.id, s == kSource ? held : to);|    if (s != kPreGain) templates_.set(def.id, s == kSource ? held : to);|plugin/Source/PluginSamplingSettings.cpp|sampling
+sampling-first-osc|processor_.loadFile(file, osc);|processor_.loadFile(file, 0);|plugin/Source/PluginSampling.cpp|sampling
+sampling-take-kept|    cancel();\n    processor_.loadFile|    processor_.loadFile|plugin/Source/PluginSampling.cpp|sampling
+sampling-one-minute|kRate) * kMostSeconds + room|kRate) * 60 + room|plugin/Source/PluginSampling.cpp|sampling
+sampling-ring-uncounted|take->whole ? take->recorder.frames()|false ? take->recorder.frames()|plugin/Source/PluginSampling.cpp|sampling
+editor-sampling-start-always|{ "Start", in(Phase::ready, Phase::waiting, Phase::counting)|{ "Start", in(Phase::ready, Phase::waiting, Phase::counting, Phase::off)|plugin/Source/UiSamplingPage.cpp|layout
+editor-sampling-stop-dead|{ "Stop", in(Phase::recording), [](PluginSampling& s) { s.stop(); } }|{ "Stop", in(Phase::recording), [](PluginSampling&) {} }|plugin/Source/UiSamplingPage.cpp|layout
+editor-sampling-no-retry|now == Phase::done ? "Retry" : "Arm"|"Arm"|plugin/Source/UiSamplingPage.cpp|layout
+editor-sampling-refusal-unsaid|note(taken ? juce::String() : f.getFileName() + " can't be written in", !taken);|note({}, !taken);|plugin/Source/UiSamplingPage.cpp|layout
+editor-sampling-picker-keeps|    if (taken && thenKeep) s.keep(osc_);|    if (taken && !thenKeep) s.keep(osc_);|plugin/Source/UiSamplingPage.cpp|layout
+editor-sampling-meter-still|meter_.show({ s.meter(0), s.meter(1) }, listens);|meter_.show({ 0.0f, 0.0f }, listens);|plugin/Source/UiSamplingPage.cpp|layout
+editor-sampling-gain-unsent|        sampling_.set(setting, juce::roundToInt(shown->dial().getValue()));|        if (setting != PluginSampling::kPreGain) sampling_.set(setting, juce::roundToInt(shown->dial().getValue()));|plugin/Source/UiSamplingRows.cpp|layout
+editor-sampling-type-live|        switches_[i]->setEnabled(!rests && hasEffect(switchDefs_[i], sampling_));|        ;|plugin/Source/UiSamplingRows.cpp|layout
+sampling-input-main|if (held_->input) return outside ?|if (false) return outside ?|plugin/Source/XtSampling.cpp|sampling
+sampling-input-side|outside[2 * i + side]|outside[2 * i]|plugin/Source/XtSampling.cpp|sampling
+sampling-input-unrouted|get(kSource) == kInput, {} } }|false, {} } }|plugin/Source/PluginSamplingRoute.cpp|sampling
+sampling-input-name|kWaveNames[input ? 1 : 0]|kWaveNames[0]|plugin/Source/PluginSampling.cpp|sampling
+sampling-note-off|m.getRawDataSize() == 0 \|\| (m.isNoteOnOrOff() && !m.isNoteOn())|m.getRawDataSize() == 0|plugin/Source/PluginSampling.cpp|sampling
+sampling-note-deaf|    sampling_.heard(msg);|    ;|plugin/Source/PluginProcess.cpp|sampling
+sampling-transport-deaf|        sampling_.transport(transport.moving, isNonRealtime());|        sampling_.transport(false, isNonRealtime());|plugin/Source/PluginProcess.cpp|sampling
+sampling-transport-going|if (moving != moving_) sampler_.message(|sampler_.message(|plugin/Source/PluginSampling.cpp|sampling
+sampling-transport-stop|kSequencerStart : kSequencerStop);|kSequencerStart : 0xfb);|plugin/Source/PluginSampling.cpp|sampling
+sampling-level-unread|if (readLevels()) setup.threshold =|if (false) setup.threshold =|plugin/Source/PluginSampling.cpp|sampling
+sampling-level-reversed|words_[static_cast<size_t>(kLevels - 1 - std::clamp(level, 0, kLevels - 1))]|words_[static_cast<size_t>(std::clamp(level, 0, kLevels - 1) / 2)]|plugin/Source/XtSamplerLevels.cpp|sampling
+sampling-pre-trigger-lost|    setup.preTrigger = get(kPreTrigger);|    ;|plugin/Source/PluginSampling.cpp|sampling
+sampling-start-once|if (now >= Phase::ready && now <= Phase::counting) sampler_.start();|if (now == Phase::ready) sampler_.start();|plugin/Source/PluginSampling.cpp|sampling
+editor-sampling-mark-lost|    meter_.mark(byLevel && known|    meter_.mark(false && known|plugin/Source/UiSamplingPage.cpp|layout
+editor-sampling-level-always|    { "Trigger Level", PluginSampling::kLevel, levelText, byLevel },|    { "Trigger Level", PluginSampling::kLevel, levelText, nullptr },|plugin/Source/UiSamplingCards.cpp|layout
+editor-sampling-no-input-unsaid|source == PluginSampling::kInput && !processor_.hasInput()|false|plugin/Source/UiSamplingPage.cpp|layout
+editor-sampling-level-text|juce::String(s.shownLevel(v)) + " dB"|juce::String(v)|plugin/Source/UiSamplingCards.cpp|layout
+editor-sampling-source-unsaid|line += kReadyLines[static_cast<size_t>(source)];|line += kReadyLines[0];|plugin/Source/UiSamplingPage.cpp|layout
+sampling-clicks-rendered|rendering_ ? unheard.data() : lr;|lr;|plugin/Source/XtSampling.cpp|sampling
+sampling-render-untold|transport(transport.moving, isNonRealtime());|transport(transport.moving, false);|plugin/Source/PluginProcess.cpp|sampling
+sampling-clicks-one-side|for (int side = 0; side < 2; ++side) *lr++ +=|for (int side = 0; side < 2; ++side) *lr++ += side ? 0.0f :|plugin/Source/XtMetronome.cpp|sampling
+sampling-clicks-level|constexpr float kWordToOut = 0x1p-30f;|constexpr float kWordToOut = 0x1p-31f;|plugin/Source/XtMetronome.cpp|sampling
+sampling-clicks-on|    if (!listening()) return;\n    std::array|    if (!held_) return;\n    std::array|plugin/Source/XtSampling.cpp|sampling
+sampling-count-starts-nothing|if (held_ && held_->metronome.tick(ticks)) held_->recorder.start();|if (held_) held_->metronome.tick(ticks);|plugin/Source/XtSampling.cpp|sampling
+sampling-metronome-unfollowed|    held_->metronome.follow(was, held_->recorder.state());|    (void)was;|plugin/Source/XtSampling.cpp|sampling
+sampling-clicks-recorded|        if (const int32_t* words = s->sampled()) sampler.block(words);   // v721: and of MAIN, for the sampler\n        sampler.click(lr);|        sampler.click(frame);\n        if (const int32_t* words = s->sampled()) sampler.block(words);|plugin/Source/XtSynthOut.cpp|sampling
+sampling-clicks-chip-silent|        sampler.click(lr);   // v723: its metronome, after what it records|        ;|plugin/Source/XtSynthOut.cpp|sampling
+sampling-clicks-copy-silent|    sampler.click(lr);   // v723\n|    ;\n|plugin/Source/XtSynthOut.cpp|sampling
+sampling-clicks-untimed|    if (d != 0) sampler.tick(d);|    if (d != 0) sampler.tick(d + 1);|plugin/Source/XtSynthArp.cpp|sampling
+sampling-off-counts|get(kMetronome) == 0 ? 0 : get(kCountIn)|get(kCountIn)|plugin/Source/PluginSampling.cpp|sampling
+sampling-beats-lost|    made.setup.beats = static_cast<uint8_t>(get(kBeats));|    ;|plugin/Source/PluginSampling.cpp|sampling
+sampling-sound-lost|made.sound = get(kMetronome) != 0 ? metronomeSound() : sound_;|;|plugin/Source/PluginSampling.cpp|sampling
+sampling-click-level-late|        sampler_.setClickLevel(to);\n|        ;\n|plugin/Source/PluginSamplingSettings.cpp|sampling
+editor-sampling-count-unsaid|    if (state == XtSampler::State::countIn) return Phase::counting;|    if (state == XtSampler::State::countIn) return Phase::ready;|plugin/Source/PluginSampling.cpp|layout
+editor-sampling-count-always|{ "OFF", "1 MEASURE", "2 MEASURES" }, counts }|{ "OFF", "1 MEASURE", "2 MEASURES" }, clicks }|plugin/Source/UiSamplingCards.cpp|layout
+editor-sampling-clicks-live|{ "Level", PluginSampling::kClickLevel, numberText, clicks }|{ "Level", PluginSampling::kClickLevel, numberText, nullptr }|plugin/Source/UiSamplingCards.cpp|layout
+editor-sampling-beat-text|unitText(s, s.get(PluginSampling::kUnit))|unitText(s, 0)|plugin/Source/UiSamplingCards.cpp|layout
+editor-sampling-count-cancel|Phase::ready, Phase::waiting, Phase::counting, Phase::recording,\n                    Phase::done)|Phase::ready, Phase::waiting, Phase::recording,\n                    Phase::done)|plugin/Source/UiSamplingPage.cpp|layout
+# The pre-effects (v724)
+sampling-pre-unasked|        asked.chip.preEffect[v] = static_cast<int8_t>(get(static_cast<Setting>(kPreEffect + v)));|        ;|plugin/Source/PluginSamplingRoute.cpp|sampling
+sampling-pre-order|kPlaces { 2, 1, 3, 4, 6, 7, 5, 8, 9, 10, 11 }|kPlaces { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 }|plugin/Source/XtPreEffect.h|sampling
+sampling-pre-late|if (s == kPreGain \|\| (s >= kPreEffect && s < kMetronome)) {|if (s == kPreGain) {|plugin/Source/PluginSamplingSettings.cpp|sampling
+sampling-pre-own-unset|    sampler_.setChip(own);|    sampler_.setChip(nullptr);|plugin/Source/PluginSamplingRoute.cpp|sampling
+sampling-pre-own-unasked|        c.sample(w.chip);|        ;|plugin/Source/PluginSamplingRoute.cpp|sampling
+sampling-pre-own-unsent|        c.tick();   // sends it all|        ;   // sends it all|plugin/Source/PluginSamplingRoute.cpp|sampling
+sampling-pre-own-at-once|        settle(w.ask, c.pending() \|\| !c.drained());\n        return;|        routed_ = w.ask;\n        return;|plugin/Source/PluginSamplingRoute.cpp|sampling
+sampling-pre-own-no-main|to[kMainAt + side] = f[kMainAt + side] + f[kMultiAt + side];|to[kMainAt + side] = f[kMultiAt + side];|plugin/Source/XtSampling.cpp|sampling
+sampling-pre-own-no-input|    if (outside) own.pushInput(outside, XtSampler::kFrames);|    ;|plugin/Source/XtSampling.cpp|sampling
+sampling-pre-own-unheard|    if (const int32_t* words = own.sampled()) block(words);|    ;|plugin/Source/XtSampling.cpp|sampling
+editor-sampling-pre-all-shown|shown = live \|\| !dialDefs_[i].hides;|shown = true;|plugin/Source/UiSamplingRows.cpp|layout
+editor-sampling-pre-unlaid|    if (moved) resized();|    ;|plugin/Source/UiSamplingRows.cpp|layout
+editor-sampling-pre-ratio-always|{ "1.5:1", "2:1", "4:1", "100:1" }, limits }|{ "1.5:1", "2:1", "4:1", "100:1" }, nullptr }|plugin/Source/UiSamplingCards.cpp|layout
+editor-sampling-pre-crossed|{ "Sustain", PluginSampling::kCompSustain, numberText, compresses, true }|{ "Sustain", PluginSampling::kCompSustain, numberText, limits, true }|plugin/Source/UiSamplingCards.cpp|layout
+editor-sampling-pre-moves|knob.setEnabled(!rests && live);|knob.setEnabled(live);|plugin/Source/UiSamplingRows.cpp|layout
+# The templates (v725)
+sampling-tmpl-stand-in-kept|    if (made_) keepSetting(|    keepSetting(|plugin/Source/PluginSamplingTemplates.cpp|sampling
+sampling-tmpl-first-mic|static constexpr size_t kFirst = 3;|static constexpr size_t kFirst = 0;|plugin/Source/PluginSamplingTemplates.h|sampling
+sampling-tmpl-metro-rec|t.at(kMetroType) = 0;   //|(void)t;   //|plugin/Source/PluginSamplingTemplates.cpp|sampling
+sampling-tmpl-chosen-forgotten|    keepSetting(kChosenKey, |    (void)(|plugin/Source/PluginSamplingTemplates.cpp|sampling
+sampling-tmpl-name-long| && shown.size() < kXtTemplateName)|)|plugin/Source/PluginSamplingTemplates.cpp|sampling
+sampling-tmpl-name-any|letter >= kFirstLetter && letter <= kLastLetter|letter != 0|plugin/Source/PluginSamplingTemplates.cpp|sampling
+sampling-tmpl-name-forgotten|    all_[chosen_].name = shown;\n    keep(chosen_);|    all_[chosen_].name = shown;|plugin/Source/PluginSamplingTemplates.cpp|sampling
+sampling-tmpl-put-unkept|    for (size_t t = 0; t < all_.size(); ++t) keep(t);|    ;|plugin/Source/PluginSamplingTemplates.cpp|sampling
+sampling-tmpl-any-folder|    if (!project.getChildFile("Patch").isDirectory() && !project.getChildFile("Wave").isDirectory()) {|    if (false) {|plugin/Source/PluginSamplingTemplates.cpp|sampling
+sampling-tmpl-factory-project|    if (project == factoryProject(PluginMode::vsynth)) {|    if (false) {|plugin/Source/PluginSamplingTemplates.cpp|sampling
+sampling-tmpl-not-again|    templates_.choose(t);\n    setAll();|    templates_.choose(t);|plugin/Source/PluginSamplingTemplates.cpp|sampling
+sampling-tmpl-chosen-recording|    if (t == templates_.chosen() \|\| started()) return;|    if (t == templates_.chosen()) return;|plugin/Source/PluginSamplingTemplates.cpp|sampling
+sampling-tmpl-factory-recording|xtFwOpened() && !started() ?|xtFwOpened() ?|plugin/Source/PluginSamplingTemplates.cpp|sampling
+sampling-tmpl-load-recording|const auto read = started() ? std::nullopt : templatesOf(project, why);|const auto read = templatesOf(project, why);|plugin/Source/PluginSamplingTemplates.cpp|sampling
+sampling-tmpl-gain-late|void PluginSampling::setAll() {\n    sampler_.setGain(timesOf(get(kPreGain)));|void PluginSampling::setAll() {|plugin/Source/PluginSamplingSettings.cpp|sampling
+sampling-tmpl-optical-lost|    if (to == get(s) \|\| started()) return;|    if (started()) return;|plugin/Source/PluginSamplingSettings.cpp|sampling
+sampling-tmpl-input-optical|kAnalogSource = 0,|kAnalogSource = 1,|plugin/Source/PluginSamplingSettings.cpp|sampling
+sampling-tmpl-level-words|    readAt(file, kTexts, texts.data(), sizeof texts);|    readAt(file, kTexts + 4, texts.data(), sizeof texts);|plugin/Source/XtSamplerLevels.cpp|sampling
+sampling-tmpl-short-read|    if (file.size() < kHeadBytes + kRecordBytes * kXtTemplates) {|    if (false) {|plugin/Source/XtFwTemplates.cpp|sampling
+editor-sampling-tmpl-unnamed|        names_->setName(t, name.trim()|        if (t < 0) names_->setName(t, name.trim()|plugin/Source/UiSamplingTemplates.cpp|layout
+editor-sampling-tmpl-unchosen|    names_->setIndex(static_cast<int>(held.chosen()));|    ;|plugin/Source/UiSamplingTemplates.cpp|layout
+editor-sampling-tmpl-blank|name.trim().isEmpty() ? juce::String(t + 1) : name|name|plugin/Source/UiSamplingTemplates.cpp|layout
+editor-sampling-tmpl-live|    names_->setEnabled(made && !rests);|    names_->setEnabled(made);|plugin/Source/UiSamplingTemplates.cpp|layout
+editor-sampling-tmpl-no-taken|        if (yes && self != nullptr) act();|        if (self != nullptr) act();|plugin/Source/UiSamplingTemplates.cpp|layout
+editor-sampling-tmpl-save-unasked|if (project.getChildFile(kXtTemplateFile).existsAsFile())|if (false)|plugin/Source/UiSamplingTemplates.cpp|layout
+editor-sampling-tmpl-refusal-unlit|            said_(saved ? "Saved the templates in " + project.getFileName() : why, !saved);|            said_(saved ? "Saved the templates in " + project.getFileName() : why, false);|plugin/Source/UiSamplingTemplates.cpp|layout
+editor-sampling-tmpl-name-elsewhere|names_->choice(at).getBounds()|names_->choice(7).getBounds()|plugin/Source/UiSamplingTemplates.cpp|layout
+editor-sampling-tmpl-rename-dead|        processor_.sampling().renameTemplate(name);|        (void)name;|plugin/Source/UiSamplingTemplates.cpp|layout
+editor-rename-escape|    onEscapeKey = [this] { setVisible(false); };|    onEscapeKey = [this] { onReturnKey(); };|plugin/Source/UiAsk.cpp|layout
+editor-sampling-tmpl-knobs-stay|        knob.dial().setValue(sampling_.get(dialDefs_[i].setting), juce::dontSendNotification);|        ;|plugin/Source/UiSamplingRows.cpp|layout
+# The WAVE page's edits of the samples (v727), by VSynthEmuSampleEditTest: what an edit is given, its file and its place,
+# the OSC's settings and points after it, its rest while one is made, and Undo, Truncate's step too.
+# Not planted: the encode left in the wave an edit is given, which rom.2 drops with the edit, so only time goes.
+sampleedit-from-raw|    XtWaveEdits edits = playedWaveEdits(w);|    XtWaveEdits edits;|plugin/Source/PluginSampleEditRun.cpp|sampleedit
+sampleedit-no-current|at.current.value_or(0), job.edit.value|0L, job.edit.value|plugin/Source/PluginSampleEditRun.cpp|sampleedit
+sampleedit-over-itself|editedFile(job.folder, job.wave.file, editKind(function).kept);|job.wave.file;|plugin/Source/PluginSampleEditRun.cpp|sampleedit
+sampleedit-name-grows|name.endsWith(kept) ? name : name + kept|name + kept|plugin/Source/PluginSampleEditRun.cpp|sampleedit
+sampleedit-other-wave| && stands(*done->onto, done->step)) take| && true) take|plugin/Source/PluginSampleEdit.cpp|sampleedit
+# sampleedit-no-backward (v727) withdrawn in v733: from v730 the edited file holds its backward loop, which its load reads
+sampleedit-loop-end|    processor_.set(Params::oscId(osc, Params::kLoopEnd), s.loopEnd);|    ;|plugin/Source/PluginSampleEdit.cpp|sampleedit
+sampleedit-settings-reset|processor_.loadFile(s.file, osc, false);|processor_.loadFile(s.file, osc);|plugin/Source/PluginSampleEdit.cpp|sampleedit
+sampleedit-undo-session|        processor_.wave_[osc].edit = s.edit;|        ;|plugin/Source/PluginSampleEdit.cpp|sampleedit
+sampleedit-undo-again|    steps.pop_back();|    ;|plugin/Source/PluginSampleEdit.cpp|sampleedit
+sampleedit-undo-stale|    return steps.back().after == PluginWaveEdits::fileOf(processor_, osc)\n           && steps|    return steps|plugin/Source/PluginSampleEdit.cpp|sampleedit
+sampleedit-twice|    if (busy() \|\| !wave \|\||    if (!wave \|\||plugin/Source/PluginSampleEdit.cpp|sampleedit
+sampleedit-refusal-words|kRegionEmpty[] = "the Edit region is empty"|kRegionEmpty[] = "the wave is mono already"|plugin/Source/PluginSampleEditRun.cpp|sampleedit
+sampleedit-truncate-step|    p.sampleEdit().aboutToEdit(osc, { frames, from, to, current });   // v727|    ;   // v727|plugin/Source/PluginWaveCut.cpp|sampleedit
+sampleedit-points-left|        takeEditPoints();   // v727|        ;   // v727|plugin/Source/UiWaveEdit.cpp|sampleedit
+sampleedit-folder-unasked|    if (!PluginSampleEdit::keepsFile(kEditDefs[b].function) \|\| processor_.sampling().folder().isDirectory())\n        return make(b);|    return make(b);|plugin/Source/UiSampleEditRow.cpp|sampleedit
+sampleedit-value-other|{ "Trim", XtWaveFunction::trim, 44, SampleEditRow::kFade }|{ "Trim", XtWaveFunction::trim, 44, SampleEditRow::kPercent }|plugin/Source/UiSampleEditRow.cpp|sampleedit
+sampleedit-function-other|{ "Clear", XtWaveFunction::clear,|{ "Clear", XtWaveFunction::cut,|plugin/Source/UiSampleEditRow.cpp|sampleedit
+sampleedit-row-awake|!edits.busy();|true;|plugin/Source/UiSampleEditRow.cpp|sampleedit
+sampleedit-page-awake|usable(view) && !(editing && kButtonDefs[b].changes)|usable(view)|plugin/Source/UiWavePage.cpp|sampleedit
+sampleedit-unit-refused|text.trimCharactersAtStart(kWords).trimCharactersAtEnd(kWords)|text|plugin/Source/UiValueBar.cpp|sampleedit
+sampleedit-rate-loader|const auto bytes = juce::exactlyEqual(w.rate, kXtRate) ? fileBytesOf(w.file) : std::nullopt;|const auto bytes = fileBytesOf(w.file);|plugin/Source/PluginSampleEditRun.cpp|sampleedit
+# The clipboard and Region (v728), by the same test.
+sampleedit-clip-not-filled|    if (fillsClipboard(done->edit.function)) {|    if (false) {|plugin/Source/PluginSampleEdit.cpp|sampleedit
+sampleedit-clip-any-fills|    if (fillsClipboard(done->edit.function)) {|    if (true) {|plugin/Source/PluginSampleEdit.cpp|sampleedit
+sampleedit-clip-unread|readsClipboard(function) ? job.clipboard.get() : nullptr|nullptr|plugin/Source/PluginSampleEditRun.cpp|sampleedit
+sampleedit-clip-empty-begun|(readsClipboard(edit.function) && !hasClipboard())|false|plugin/Source/PluginSampleEdit.cpp|sampleedit
+sampleedit-clip-paste-awake|(edits.hasClipboard() \|\| !PluginSampleEdit::readsClipboard(kEditDefs[b].function))|true|plugin/Source/UiSampleEditRow.cpp|sampleedit
+sampleedit-clip-copy-kept|{ "Copy", Clipboard::filled, nullptr }|{ "Copy", Clipboard::filled }|plugin/Source/PluginSampleEditRun.cpp|sampleedit
+sampleedit-clip-copy-said|return "too few samples for the clipboard, which is empty now";|return "0 samples in the clipboard";|plugin/Source/PluginSampleEditRun.cpp|sampleedit
+sampleedit-region-onto-own|return edit.addTo;|return osc;|plugin/Source/PluginSampleEdit.cpp|sampleedit
+sampleedit-region-not-added|    if (job->onto && *job->onto != osc) job->other = playedOn(*job->onto);\n||plugin/Source/PluginSampleEdit.cpp|sampleedit
+sampleedit-region-points|osc == done.osc ? Points|true ? Points|plugin/Source/PluginSampleEdit.cpp|sampleedit
+sampleedit-region-name|{ "Region", Clipboard::unused, kRegion,|{ "Region", Clipboard::unused, kEdited,|plugin/Source/PluginSampleEditRun.cpp|sampleedit
+sampleedit-region-short-words|"the Edit region is too short for a wave"|kLeftShort|plugin/Source/PluginSampleEditRun.cpp|sampleedit
+sampleedit-region-undo-left|    if (s.file == juce::File()) processor_.unloadWave(osc);   // as it was before Region gave it one\n    else |    |plugin/Source/PluginSampleEdit.cpp|sampleedit
+sampleedit-region-choice-deaf|regionToOther_ = to == kToOther;|juce::ignoreUnused(to);|plugin/Source/UiSampleEditRow.cpp|sampleedit
+sampleedit-region-choice-name|"OSC " + juce::String(otherOsc() + 1)|"OSC " + juce::String(view.osc() + 1)|plugin/Source/UiSampleEditRow.cpp|sampleedit
+sampleedit-region-undo-drawn|    ++waveViewGen_[osc];           // v728: the editor's drawings of it go||plugin/Source/PluginProcessor.cpp|sampleedit
+# v729: the WAVE page's aids (UiWaveEditAids.cpp, UiWaveAidsRow.cpp, UiLoopMeter.cpp), by VSynthEmuSampleEditTest
+sampleedit-aids-choose-unnamed-too|    if (!aidedOf(p).name \|\| p == chosen_) return;|    if (p == chosen_) return;|plugin/Source/UiWaveEditAids.cpp|sampleedit
+sampleedit-aids-lock-drag-off|    if (!locked_ \|\| a.ends[0] == Point::none) return place(p, frame);|    return place(p, frame);|plugin/Source/UiWaveEditAids.cpp|sampleedit
+sampleedit-aids-lock-drag-end|xtWaveLocked(was, p == a.ends[0], frame,|xtWaveLocked(was, true, frame,|plugin/Source/UiWaveEditAids.cpp|sampleedit
+sampleedit-aids-region-order|    const bool later = to.second > at(ends[1]);|    const bool later = to.second <= at(ends[1]);|plugin/Source/UiWaveEditAids.cpp|sampleedit
+sampleedit-aids-region-end-unplaced|    if (!later) place(ends[1], to.second);|    ;|plugin/Source/UiWaveEditAids.cpp|sampleedit
+sampleedit-aids-backward-unowned|    if (!bwd_.backward)\n        waveEditBackward|    if (false)\n        waveEditBackward|plugin/Source/UiWaveEditAids.cpp|sampleedit
+sampleedit-aids-cross-as-adjust|    if (which == Aid::adjust) return|    if (true) return|plugin/Source/UiWaveEditAids.cpp|sampleedit
+sampleedit-aids-lock-unsaid|{ a.screen, a.chosen, earlier, locked_ }|{ a.screen, a.chosen, earlier, false }|plugin/Source/UiWaveEditAids.cpp|sampleedit
+sampleedit-aids-last-frame|                             frames_ - 1 };|                             frames_ };|plugin/Source/UiWaveEditAids.cpp|sampleedit
+sampleedit-aids-forward-unplaced|        placeRegion(kForward, { now->forward[0], now->forward[1] });|        ;|plugin/Source/UiWaveEditAids.cpp|sampleedit
+sampleedit-aids-backward-unplaced|        placeRegion(kBackward, { now->backward[0], now->backward[1] });|        ;|plugin/Source/UiWaveEditAids.cpp|sampleedit
+sampleedit-aids-backward-unkept|        PluginWaveEdits::setBackward(processor_, osc_, bwd_);|        ;|plugin/Source/UiWaveEditAids.cpp|sampleedit
+sampleedit-aids-edit-start-unput|    editFrom_ = now->from;|    ;|plugin/Source/UiWaveEditAids.cpp|sampleedit
+sampleedit-aids-edit-end-unput|    editTo_ = now->to;|    ;|plugin/Source/UiWaveEditAids.cpp|sampleedit
+sampleedit-aids-current-unput|    if (now->current != was.current) setCurrent(now->current);|    ;|plugin/Source/UiWaveEditAids.cpp|sampleedit
+sampleedit-aids-forward-end-as-start|{ "Loop End", XtWaveScreen::forward, XtWaveChosen::end,|{ "Loop End", XtWaveScreen::forward, XtWaveChosen::start,|plugin/Source/UiWaveEditAids.cpp|sampleedit
+sampleedit-aids-press-unchosen|    choose(dragging_);   // v729|    ;   // v729|plugin/Source/UiWaveEdit.cpp|sampleedit
+sampleedit-aids-click-unchosen|        choose(Point::current);|        ;|plugin/Source/UiWaveEdit.cpp|sampleedit
+sampleedit-aids-buttons-one-way|{ "< Adjust", 70, press<WaveEditView::Aid::adjust, true> }|{ "< Adjust", 70, press<WaveEditView::Aid::adjust, false> }|plugin/Source/UiWaveAidsRow.cpp|sampleedit
+sampleedit-aids-unit-any|if (juce::exactlyEqual(*n, static_cast<double>(unitNamed(index)))) return index;|if (*n <= unitNamed(index)) return index;|plugin/Source/UiWaveAidsRow.cpp|sampleedit
+sampleedit-aids-unit-as-index|juce::String(unit ? unitNamed(n) : juce::roundToInt(n))|juce::String(juce::roundToInt(n))|plugin/Source/UiWaveAidsRow.cpp|sampleedit
+sampleedit-aids-unit-width|    return 2 << juce::jlimit(0, 3, juce::roundToInt(index));|    return 1 << juce::jlimit(0, 3, juce::roundToInt(index));|plugin/Source/UiWaveAidsRow.cpp|sampleedit
+sampleedit-aids-awake|processor_.hasRom() && view.frames() > 0 && !|processor_.hasRom() && !|plugin/Source/UiWaveAidsRow.cpp|sampleedit
+sampleedit-aids-other-osc|Params::oscId(shown_().osc(), Params::kOrigTempo));|Params::oscId(0, Params::kOrigTempo));|plugin/Source/UiWaveAidsRow.cpp|sampleedit
+sampleedit-aids-lock-unlit|    buttons_[kLock]->setToggleState(view.locked(), juce::dontSendNotification);|    ;|plugin/Source/UiWaveAidsRow.cpp|sampleedit
+sampleedit-aids-tempo-unset|.setValueAsCompleteGesture(static_cast<float>(*tempo) / kTempoScale);|;|plugin/Source/UiWaveAidsRow.cpp|sampleedit
+sampleedit-aids-length-first|view.at(WaveEditView::Point::fwdEnd) - view.at(WaveEditView::Point::fwdStart);|view.at(WaveEditView::Point::fwdEnd) / 2;|plugin/Source/UiWaveAidsRow.cpp|sampleedit
+sampleedit-aids-meter-not-kept|    if (!byHand_) meter_ =|    meter_ =|plugin/Source/UiLoopMeter.cpp|sampleedit
+sampleedit-aids-meter-kept-always|loop_->frames != now.frames) byHand_ = false;|loop_->frames != now.frames) byHand_ = byHand_;|plugin/Source/UiLoopMeter.cpp|sampleedit
+sampleedit-aids-meter-uncounted|    if (!byHand_) meter_ = xtFwWaveMeasures(now.length, meter_, now.tempo).value_or(meter_);|    ;|plugin/Source/UiLoopMeter.cpp|sampleedit
+sampleedit-aids-meter-tempo-old|    tempo_ = xtFwWaveTempo(now.length, meter_);\n|    if (!tempo_) tempo_ = xtFwWaveTempo(now.length, meter_);\n|plugin/Source/UiLoopMeter.cpp|sampleedit
+sampleedit-aids-meter-by-hand-old|    if (loop_) tempo_ = xtFwWaveTempo(loop_->length, meter_);|    ;|plugin/Source/UiLoopMeter.cpp|sampleedit
+# v730: the wave's Information on the WAVE page, in a save and a project's; the LIBRARY page's Exchange
+sampleedit-info-unsaved|    edits.info = infoOf(w, bwd);|    ;|plugin/Source/PluginPlayedWave.cpp|sampleedit
+sampleedit-info-fine-unsaved|w.encoded ? w.encoded->headerCents : 0, w.tempo|0, w.tempo|plugin/Source/PluginPlayedWave.cpp|sampleedit
+sampleedit-info-bwd-as-fwd|bwd.backward ? bwd.bwdMode : w.loopMode };|w.loopMode };|plugin/Source/PluginPlayedWave.cpp|sampleedit
+sampleedit-info-uncompared|played == its && e.info == infoTaken(own);|played == its;|plugin/Source/PluginPlayedWave.cpp|sampleedit
+sampleedit-info-key-default|    w.originalKey = juce::roundToInt(|    std::ignore = juce::roundToInt(|plugin/Source/PluginWaveEdit.cpp|sampleedit
+sampleedit-info-tempo-default|    w.tempo = ControlReads::|    std::ignore = ControlReads::|plugin/Source/PluginWaveEdit.cpp|sampleedit
+sampleedit-info-mode-default|    w.loopMode = juce::roundToInt(|    std::ignore = juce::roundToInt(|plugin/Source/PluginWaveEdit.cpp|sampleedit
+sampleedit-info-fine-unplayed|    e.tune = xtWaveTune(e.headerCents, own.tuneFine, own.tune);|    ;|plugin/Source/PluginWaveEdit.cpp|sampleedit
+sampleedit-info-fine-unheld|    e.headerCents = *edit.fine;|    ;|plugin/Source/PluginWaveEdit.cpp|sampleedit
+sampleedit-info-fine-unsaid|    if (edit.fine) words.add(|    if (false) words.add(|plugin/Source/PluginWaveEdit.cpp|sampleedit
+sampleedit-info-fine-unread|if (key == kFine && v.size() == 1)|if (false)|plugin/Source/PluginWaveEdit.cpp|sampleedit
+sampleedit-info-fine-unencoded|        p.wave_[osc].edit.fine = cents;\n    }\n    p.reencode(osc);|        p.wave_[osc].edit.fine = cents;\n    }|plugin/Source/PluginWaveEdit.cpp|sampleedit
+sampleedit-info-own-fine-lost|    e.headerCents = w.headerCents;|    ;|plugin/Source/XtPatch.cpp|sampleedit
+sampleedit-info-typed-unkept|if (!fine_.dial().isMouseButtonDown()) keepFine();|;|plugin/Source/UiWaveInfo.cpp|sampleedit
+sampleedit-info-mode-unkept|    PluginWaveEdits::setBackward(processor_, view_.osc(), loop);|    ;|plugin/Source/UiWaveInfo.cpp|sampleedit
+sampleedit-info-mode-by-item|backward_.getSelectedId() - kFirstMode|backward_.getSelectedId()|plugin/Source/UiWaveInfo.cpp|sampleedit
+sampleedit-info-loop-to-start|static_cast<int>(view_.at(Point::fwdEnd));|static_cast<int>(view_.at(Point::fwdStart));|plugin/Source/UiWaveInfo.cpp|sampleedit
+sampleedit-info-unshown|        dial.setValue(cents, juce::dontSendNotification);|        ;|plugin/Source/UiWaveInfo.cpp|sampleedit
+sampleedit-info-mode-unshown|loop.backward ? loop.bwdMode : juce|false ? loop.bwdMode : juce|plugin/Source/UiWaveInfo.cpp|sampleedit
+sampleedit-info-unsaid|{ edit.fine.has_value(), |{ false, |plugin/Source/UiWavePage.cpp|sampleedit
+projwaves-record-no-info|infoWords(e.info.value_or(XtWaveInfo {}))|juce::String()|plugin/Source/PluginProjectWaves.cpp|project
+zone-played-key-default|        w.originalKey = o.rootKey;|        ;|plugin/Source/PluginZonePanel.cpp|arpplugin
+zone-played-tempo-default|        w.tempo = o.origTempo;|        ;|plugin/Source/PluginZonePanel.cpp|arpplugin
+zone-played-mode-default|        w.loopMode = o.loopMode;|        ;|plugin/Source/PluginZonePanel.cpp|arpplugin
+editor-lib-exchange-any-count|chosen.size() == 2 && !held.empty()|!held.empty()|plugin/Source/UiLibraryPaneEdit.cpp|layout
+editor-lib-exchange-empty-lit|chosen.size() == 2 && !held.empty()|chosen.size() == 2|plugin/Source/UiLibraryPaneEdit.cpp|layout
+editor-lib-exchange-undone|p.swapFiles(c.kind(), chosen);|p.remove(c.kind(), chosen);|plugin/Source/UiLibraryPaneEdit.cpp|layout
+editor-lib-exchange-one|exchange(kind, two.front(), two.back(), why)|exchange(kind, two.back(), two.back(), why)|plugin/Source/PluginLibraryEdits.cpp|layout
+# A Rhythm Kit through the processor, by VSynthEmuArpPluginTest's kit check alone (v732): its numbers, the four patches
+# behind the first with their settings and waves, what isn't there, the session's words, and RHYTHM and PATCH.
+kit-first-number|kKitFirst = 493;|kKitFirst = 494;|plugin/Source/PluginKit.h|kit
+kit-not-behind|    set->kit = parts;   // v732|    ;|plugin/Source/PluginZones.cpp|kit
+kit-slot-order|behind.stores[i] = read.patch[i + 1].store;|behind.stores[i] = read.patch[i].store;|plugin/Source/PluginKit.cpp|kit
+kit-part-first-zone|        part.ctl[0] = xtPatchControls(its, 0, base);|        ;|plugin/Source/PluginZones.cpp|kit
+kit-part-one|slot > 0 ? kit->part[slot - 1] : *out;|slot > 0 ? kit->part[0] : *out;|plugin/Source/PluginZoneWaves.cpp|kit
+kit-part-osc-two|if (const auto file = waves.take(|if (const auto file = k && of.slot ? std::nullopt : waves.take(|plugin/Source/PluginZones.cpp|kit
+kit-missing-unsaid|out.missing.add("patch " + juce::String(number));|;|plugin/Source/PluginKit.cpp|kit
+kit-none-taken|if (!hasKit(from, kit))|if (kit < 1)|plugin/Source/PluginKit.cpp|kit
+kit-zero-there|    if (kit < 1 \|\| kit > kKits) return false;|    ;|plugin/Source/PluginKit.cpp|kit
+kit-stores-unkept|state.setProperty(kStoresKey, |state.setProperty("kitStoresLost", |plugin/Source/PluginKit.cpp|kit
+kit-number-stays|        state.removeProperty(kNumberKey, nullptr);|        ;|plugin/Source/PluginKit.cpp|kit
+kit-session-unread|const PluginKit kit = kitFromState(p.apvts.state);|const PluginKit kit {};|plugin/Source/PluginZones.cpp|kit
+kit-last-forgotten|    state.setProperty(kLastKey, kit.number, nullptr);|    ;|plugin/Source/PluginKit.cpp|kit
+kit-patch-forgotten|    p.apvts.state.setProperty(kPatchBefore, browsed, nullptr);|    ;|plugin/Source/PluginKit.cpp|kit
+kit-not-browsed|    p.apvts.state.setProperty(browsedKey(), named.getFullPathName(), nullptr);|    ;|plugin/Source/PluginKit.cpp|kit
+# A kit's keys edited, by KitKeysTest.cpp (kitkeys), and its page, by the editor's EditorKitPageTest.cpp (v733).
+kitkeys-octave-shift|key + kOctave * common.octave|key|plugin/Source/PluginKitKeys.cpp|kitkeys
+kitkeys-other-common|slot == number / kXtZones ? panel : set->set(slot).ctl[0];|set->ctl[0];|plugin/Source/PluginKitKeys.cpp|kitkeys
+kitkeys-outside|    if (!now.set \|\| key < kKitFirstKey \|\| key > kKitLastKey) {|    if (!now.set) {|plugin/Source/PluginKitKeys.cpp|kitkeys
+kitkeys-panel-stale|return of == number ? panel : set|return set|plugin/Source/PluginKitKeys.cpp|layout
+kitkeys-tempo-panel|ctl.patchTempo, 200|common(0).patchTempo, 200|plugin/Source/XtSynthClock.cpp|kitkeys
+kitkeys-chosen-unkept|    p.apvts.state.setProperty(kKeyChosen, key, nullptr);|    ;|plugin/Source/PluginKitKeys.cpp|kitkeys
+kit-switch-common-lost|    if (from != slot) common = xtZoneOnCommon(common, left);|    ;|plugin/Source/PluginZonePanel.cpp|kitkeys
+kit-switch-common-same|commonThere(there, left, from == slot)|left|plugin/Source/PluginZonePanel.cpp|kitkeys
+kit-switch-shared-own|    xtSharedOn(c, left);\n    return c;|    return c;|plugin/Source/PluginZonePanel.cpp|kitkeys
+kit-switch-system-old|    xtSystemOn(c, left);\n||plugin/Source/PluginZonePanel.cpp|kitkeys
+kit-switch-store-first|stores.keep(p.apvts.state, from);|stores.keep(p.apvts.state, 0);|plugin/Source/PluginZonePanel.cpp|kitkeys
+kit-switch-splits|    p.writeZoneControls(c);   // v733: another patch's splits|    ;|plugin/Source/PluginZoneWaveMove.cpp|kitkeys
+kit-switch-zones|    if (from != slot) m.zones.store(xtPatchZones(stores.of(slot)));|    ;|plugin/Source/PluginZonePanel.cpp|kitkeys
+kit-switch-all-first|% kXtZones, from == 0 };|% kXtZones, true };|plugin/Source/PluginZonePanel.cpp|kitkeys
+kit-save-panel-first|const bool here = p.panelNumber() / kXtZones == what.slot;|const bool here = true;|plugin/Source/PluginPatchSave.cpp|kitkeys
+kit-save-shared-lost|isFirst ? withShared({}, p.currentControls()) : XtPatchIds {};|XtPatchIds {};|plugin/Source/PluginPatchSave.cpp|kitkeys
+kit-project-panel|if (zone != p.panelNumber()) return|if (zone != p.panelZone()) return|plugin/Source/PluginProjectSave.cpp|kitkeys
+kit-session-panel|panel < (kit.number != 0 ? kKitZones : kXtZones);|panel < kXtZones;|plugin/Source/PluginZones.cpp|kitkeys
+kit-session-waves|zone >= kKitZones \|\| osc < 0|zone >= kXtZones \|\| osc < 0|plugin/Source/PluginZones.cpp|kitkeys
+kit-arp-panel|const Controls& first = ctl;|const Controls& first = common(0);|plugin/Source/XtSynthArp.cpp|kitkeys
+kitpage-unheard|midi_.heard(msg);|;|plugin/Source/PluginProcess.cpp|layout
+kitpage-any-key|if (byKeyboard_->getToggleState() && key >=|if (key >=|plugin/Source/UiKitPage.cpp|layout
+kitpage-heard-before|    heard_ = processor_.midiIn().lastHeard();\n    wanted_|    wanted_|plugin/Source/UiKitPage.cpp|layout
+kitpage-pick-dropped|if (there \|\| why != kZoneSwitchBusy) wanted_.reset();|wanted_.reset();|plugin/Source/UiKitPage.cpp|layout
+kitpage-after-top|free && key && *key < kKitLastKey|free && key|plugin/Source/UiKitPage.cpp|layout
+kitpage-one-tab|const auto amount = (size_t)amounts_->chosen();|const auto amount = (size_t)0;|plugin/Source/UiKitPage.cpp|layout
+kitpage-cells-stay|    showCards(!kit);|    ;|plugin/Source/UiKitPage.cpp|layout
+kitpage-first-patch|kitPatchNumber(std::max(kit, 1), slot)|kitPatchNumber(std::max(kit, 1), 0 * slot)|plugin/Source/UiKitPage.cpp|layout
+kitpage-by-unkept|        processor_.apvts.state.setProperty(kByKeyboard, byKeyboard_->getToggleState(), nullptr);|        ;|plugin/Source/UiKitPage.cpp|layout
+kitpage-selector-zone|if (PluginKits::playing(p) == 0) {|if (PluginKits::playing(p) >= 0) {|plugin/Source/UiZoneSelector.cpp|layout
+kitpage-key-unmarked|/ kXtZones), true });|/ kXtZones), false });|plugin/Source/UiFooter.cpp|layout
+# A Rhythm Kit's tools, by VSynthEmuArpPluginTest's kittools check alone and the editor's (v735): its
+# save's five files, names, waves and numbers, its name, its Init and its Delete, and the patch box's way to each.
+kittool-save-one|slot < (int)files.size(); ++slot) {|slot < 1; ++slot) {|plugin/Source/PluginProjectSave.cpp|kittools
+kittool-save-numbers|number = kitPatchNumber(kit, slot);|number = kitPatchNumber(1, slot);|plugin/Source/PluginProjectSave.cpp|kittools
+kittool-save-old-name|return to == named \|\| to.moveFileTo(named) ? named : juce::File();|return to;|plugin/Source/PluginProjectSave.cpp|kittools
+kittool-save-doubled|const juce::File to = held ? there : named;|const juce::File to = named;|plugin/Source/PluginProjectSave.cpp|kittools
+kittool-save-panel-off|here ? panelIds(p, store, zone, isFirst) : shared;|here && isFirst ? panelIds(p, store, zone, isFirst) : shared;|plugin/Source/PluginPatchSave.cpp|kittools
+kittool-save-all-named|isFirst ? nameIds(what.name) : XtPatchIds {};|nameIds(what.name);|plugin/Source/PluginPatchSave.cpp|kittools
+kittool-save-all-effects|return isFirst ? effectIds(p, store, typed) : XtPatchIds {};|return effectIds(p, store, typed);|plugin/Source/PluginPatchSave.cpp|kittools
+kittool-save-wave-zone|const int number = part * kXtZones + zone;|const int number = zone;|plugin/Source/PluginProjectSave.cpp|kittools
+kittool-save-stays|    playing.number = kit;|    ;|plugin/Source/PluginProjectSave.cpp|kittools
+kittool-save-unbrowsed|p.apvts.state.setProperty(modePatches(PluginMode::vsynth).browsedKey, first.getFullPathName(), nullptr);|;|plugin/Source/PluginProjectSave.cpp|kittools
+kittool-project-alone|(kit != 0 && patch.getParentDirectory().isDirectory())|false|plugin/Source/PluginProjectSave.cpp|kittools
+kittool-save-still-missing|    PluginKitTools::nowHere(p);|    ;|plugin/Source/PluginProjectSave.cpp|kittools
+kittool-name-empty|if (kept.empty()) return|if (false) return|plugin/Source/PluginKitTools.cpp|kittools
+kittool-name-long|if (kept.size() > (size_t)kKitNameChars) return|if (false) return|plugin/Source/PluginKitTools.cpp|kittools
+kittool-name-slash|if (!std::ranges::all_of(kept, xtEditSayable)) return|if (false) return|plugin/Source/PluginKitTools.cpp|kittools
+kittool-name-unkept|    p.apvts.state.setProperty("patchName", p.patchName_, nullptr);|    ;|plugin/Source/PluginKitTools.cpp|kittools
+kittool-init-order|made[i + 1].store;|made[i].store;|plugin/Source/PluginKitTools.cpp|kittools
+kittool-init-alone|juce::File(), behind);|juce::File());|plugin/Source/PluginKitTools.cpp|kittools
+kittool-delete-factory|if (from.project == factoryProject(PluginMode::vsynth)) return|if (false) return|plugin/Source/PluginKitTools.cpp|kittools
+kittool-delete-next|patchNumbered(from, kitPatchNumber(kit, slot));|patchNumbered(from, kitPatchNumber(kit, slot) + 1);|plugin/Source/PluginKitTools.cpp|kittools
+editor-kit-unlisted|    saves_ = kNeverFollowed;|    (void)kNeverFollowed;|plugin/Source/UiPatchBoxKit.cpp|layout
+editor-kit-unasked|if (there) askThen(|if (false) askThen(|plugin/Source/UiPatchBoxKit.cpp|layout
+editor-kit-any-answer|if (sure && box != nullptr) act(*box);|if (box != nullptr) act(*box);|plugin/Source/UiPatchBoxKit.cpp|layout
+editor-kit-place-unsaid|there && !own ? as + ", in place of " + name : as|as|plugin/Source/UiPatchBoxKit.cpp|layout
+editor-kit-delete-lit|PluginKitTools::whyKept(project_.project, kit).isEmpty();|true;|plugin/Source/UiPatchBoxKit.cpp|layout
+editor-kit-name-dead|PluginKitTools::name(processor_, name, &why);|why.empty();|plugin/Source/UiPatchBoxKit.cpp|layout
+editor-kit-name-unmade|[this](const juce::String& name) { nameKit(name); };|nullptr;|plugin/Source/UiPatchBox.cpp|layout
+# The patch box in Rhythm mode, by VSynthEmuEditorTest (v732).
+editor-rhythm-always|b.setEnabled(on \|\| can);|b.setEnabled(true);|plugin/Source/UiParts.h|layout
+editor-rhythm-unsaid|        b.setTooltip(tip);\n||plugin/Source/UiParts.h|layout
+editor-rhythm-unlit|        b.setToggleState(on, juce::dontSendNotification);\n||plugin/Source/UiParts.h|layout
+editor-rhythm-dead|if (rhythm != shown_ && onChoose) onChoose(rhythm);|;|plugin/Source/UiRhythmSwitch.cpp|layout
+editor-rhythm-unplaced|    rhythm_.setBounds(box.removeFromLeft(kPatchTagW).withTrimmedRight(kTagGap));|    box.removeFromLeft(kPatchTagW);|plugin/Source/UiPatchBox.cpp|layout
+editor-rhythm-init|    if (rhythm()) return said(PluginKitTools::init(|    if (false) return said(PluginKitTools::init(|plugin/Source/UiPatchBox.cpp|layout
+editor-rhythm-name|kit ? kitLabel(PluginKits::playing(processor_))|kit ? kitLabel(1)|plugin/Source/UiPatchBox.cpp|layout
+editor-rhythm-absent|{ return b.kits[(size_t)i]; }|{ return i >= 0 && i < (int)b.kits.size(); }|plugin/Source/UiPatchList.cpp|layout
+# PATCH Copy and RHYTHM Copy through the processor (v736), by VSynthEmuArpPluginTest's mode patchcopy.
+copy-panel-stays|if (ofZone && !panelTo(p, ask.toAt, why)) return false;|;|plugin/Source/PluginPatchCopy.cpp|patchcopy
+copy-wave-unread|if (stored[(size_t)k]) PluginPatchParts::wave(p, *stored[(size_t)k], k);|;|plugin/Source/PluginPatchCopy.cpp|patchcopy
+copy-settings-unread|oscSettings(base, k) = taken[(size_t)k]->osc;|;|plugin/Source/PluginPatchCopy.cpp|patchcopy
+copy-loop-other|else oscSettings(c, k) = oscSettings(base, k);|else {}|plugin/Source/PluginPatchCopy.cpp|patchcopy
+copy-unkept|    PluginPatchParts::keep(p, store, slot);|    ;|plugin/Source/PluginPatchCopy.cpp|patchcopy
+copy-kit-first-patch|const int slot = kit && xtCopyOfZone(ask.part)|const int slot = false|plugin/Source/PluginPatchCopy.cpp|patchcopy
+copy-kit-key-zone|kit ? xtStoreZoneOf(from.store, ask.fromAt) : ask.fromAt|ask.fromAt % kXtZones|plugin/Source/PluginPatchCopy.cpp|patchcopy
+copy-arpeggio-effects|ask.part >= XtCopyPart::arpeggio|ask.part > XtCopyPart::arpeggio|plugin/Source/PluginPatchCopy.cpp|patchcopy
+copy-one-of-it|return ask.stored \|\| xtCopyOfZone(ask.part) ?|return true ?|plugin/Source/PluginPatchCopy.cpp|patchcopy
+copy-encoded-again|t.encoded = w.encoded;|;|plugin/Source/PluginZoneWaveMove.cpp|patchcopy
+# Its window, by VSynthEmuEditorTest (v736).
+copywin-unsaid-done|if (made && done_) done_();|;|plugin/Source/UiPatchCopy.cpp|layout
+copywin-second-row|static_cast<XtCopyPart>(first + i));|static_cast<XtCopyPart>(i));|plugin/Source/UiPatchCopy.cpp|layout
+copywin-units-always|boxes_[b].setEnabled(xtCopyOfTwo(part));|;|plugin/Source/UiPatchCopy.cpp|layout
+copywin-zones-always|boxes_[b].setEnabled(xtCopyOfZone(part));|;|plugin/Source/UiPatchCopy.cpp|layout
+copywin-execute-always|execute_.setEnabled(none.isEmpty());|;|plugin/Source/UiPatchCopy.cpp|layout
+copywin-kit-absent|from.setItemEnabled(kStoredFirst + i, list.here(project_, i));|;|plugin/Source/UiPatchCopy.cpp|layout
+copywin-kit-number|kit_ ? stored + 1 : stored;|stored;|plugin/Source/UiPatchCopy.cpp|layout
+copywin-zone-first|kit_ ? key : processor_.panelZone()|kit_ ? key : 0|plugin/Source/UiPatchCopy.cpp|layout
+copywin-steps-unsaid|none.isEmpty() && part_ == XtCopyPart::arpeggio;|false;|plugin/Source/UiPatchCopy.cpp|layout
+copywin-no-item|if (mode_ == PluginMode::vsynth) addCopy(menu);|;|plugin/Source/UiPatchBoxMenu.cpp|layout
+# What a session keeps of the waves of the zones left (v737), by VSynthEmuArpPluginTest's zonesession.
+zonesession-key|    o.rootKey = rootKey;|    ;|plugin/Source/PluginZoneWaves.cpp|zonesession
+zonesession-tempo|    o.origTempo = origTempo;|    ;|plugin/Source/PluginZoneWaves.cpp|zonesession
+zonesession-mode|    o.loopMode = loopMode;|    ;|plugin/Source/PluginZoneWaves.cpp|zonesession
+zonesession-start|    o.loopStart = loopStart;|    ;|plugin/Source/PluginZoneWaves.cpp|zonesession
+zonesession-end|    o.loopEnd = loopEnd;|    ;|plugin/Source/PluginZoneWaves.cpp|zonesession
+zonesession-switch|    o.loop = loop;|    ;|plugin/Source/PluginZoneWaves.cpp|zonesession
+zonesession-rounded|kDigits = 9;|kDigits = 3;|plugin/Source/PluginZoneWaves.cpp|zonesession
+zonesession-old-bare|wave.own = !left->second.set;|wave.own = false;|plugin/Source/PluginZones.cpp|zonesession
+zonesession-own-over|wave.own = !left->second.set;|wave.own = true;|plugin/Source/PluginZones.cpp|zonesession
+zonesession-kit-slot|set.set(z / kXtZones).ctl|set.set(0).ctl|plugin/Source/PluginZones.cpp|zonesession
+zonesession-osc1|PluginWaveSet::of(k ? c.osc2 : static_cast<const XtSynth::OscControls&>(c))|PluginWaveSet::of(c)|plugin/Source/PluginZones.cpp|zonesession
+# A patch's Category through the processor (v738), by VSynthEmuArpPluginTest's mode category.
+category-unkept|    PluginPatchParts::keep(p, store, 0);|    ;|plugin/Source/PluginPatchCategory.cpp|category
+category-of-kit|PluginKits::playing(p) != 0|false|plugin/Source/PluginPatchCategory.cpp|category
+category-all-again|else p.apvts.state.removeProperty(kShown, nullptr);|;|plugin/Source/PluginPatchCategory.cpp|category
+category-shown-unkept|if (category) p.apvts.state.setProperty(kShown, *category, nullptr);|if (category) {}|plugin/Source/PluginPatchCategory.cpp|category
+category-others-there|return !b.category \|\| b.categories[(size_t)i] == *b.category;|return i >= 0;|plugin/Source/UiPatchList.cpp|category
+category-count-all|count += there;|count += 1;|plugin/Source/UiPatchList.cpp|category
+category-place-all|before += at && i < *at ? there : 0;|before += at && i < *at ? 1 : 0;|plugin/Source/UiPatchList.cpp|category
+category-line-unnamed|b.category ? b.categoryName + ", " : juce::String();|juce::String();|plugin/Source/UiPatchList.cpp|category
+category-other-placed|if (at && patchThere(b, *at))|if (at)|plugin/Source/UiPatchList.cpp|category
+category-phrases|kPhrases { 9, 10 };|kPhrases { 9, 11 };|plugin/Source/XtPatchCategory.cpp|category
+# The categories on the editor, the patch box's and the LIBRARY page's (v738).
+editor-category-unticked|item.isTicked = ticked == category;|;|plugin/Source/UiPatchCategory.cpp|layout
+editor-category-in-kit|mode_ == PluginMode::vsynth && !rhythm()|mode_ == PluginMode::vsynth|plugin/Source/UiPatchBoxMenu.cpp|layout
+editor-category-menu-all|if (rhythm() \|\| list.here(project_, i))|if (i >= 0)|plugin/Source/UiPatchBoxMenu.cpp|layout
+editor-category-unfollowed|if (category != project_.category) listCategory(project_, category);|;|plugin/Source/UiPatchBox.cpp|layout
+editor-category-unlisted|path));\n    listCategory(project_, category);|path));|plugin/Source/UiPatchBox.cpp|layout
+editor-category-saved-stale|    browsed_ = juce::File();|    ;|plugin/Source/UiPatchBoxMenu.cpp|layout
+editor-category-copy-part|    b.category.reset();\n    return b;|    return b;|plugin/Source/UiPatchList.cpp|layout
+editor-lib-category-unread|    readCategories(project);|    ;|plugin/Source/PluginLibrary.cpp|layout
+editor-lib-category-any|row.category == item - 1|item > 0|plugin/Source/UiLibraryColumnFilter.cpp|layout
+editor-lib-category-lights|if (onSelect) onSelect(kind_, {});|;|plugin/Source/UiLibraryColumnFilter.cpp|layout
+editor-lib-category-selected|numbers.push_back(shown_[(size_t)rows[k]]);|numbers.push_back(rows[k] + 1);|plugin/Source/UiLibraryColumn.cpp|layout
+editor-lib-category-double|onDouble(shown_[(size_t)row]);|onDouble(row + 1);|plugin/Source/UiLibraryColumn.cpp|layout
+editor-lib-category-dropped|const int number = shown_[(size_t)row];|const int number = row + 1;|plugin/Source/UiLibraryColumnEdit.cpp|layout
+editor-lib-category-menu|onMenu(shown_[(size_t)row]);|onMenu(row + 1);|plugin/Source/UiLibraryColumnEdit.cpp|layout
+editor-lib-category-two|theirs.size() == 1|!theirs.empty()|plugin/Source/UiLibraryPaneEdit.cpp|layout
+editor-lib-category-unset|if (!rewrite(patch, xtPatchCategorySets(category), why)) return false;|;|plugin/Source/XtProjectEditPut.cpp|layout
+editor-lib-category-no-undo|if (changed) commit(std::move(next));|if (changed) now = std::move(next);|plugin/Source/XtProjectEditPut.cpp|layout
+editor-lib-category-empty-edit|if (changed) commit(std::move(next));|commit(std::move(next));|plugin/Source/XtProjectEditPut.cpp|layout
+compare-old-controls|    controlsNow(controls);\n|    ;\n|plugin/Source/PluginHearing.cpp|compare
+compare-own-waves|p_.synth_.setSample(waves[(size_t)k], k);|;|plugin/Source/PluginHearing.cpp|compare
+compare-own-zones|    p_.synth_.setZones(std::move(sent));|    ;|plugin/Source/PluginHearing.cpp|compare
+compare-encode-heard|if (!on_.load()) p_.synth_.setSample(|p_.synth_.setSample(|plugin/Source/PluginHearing.cpp|compare
+compare-zones-heard|if (!on_.load()) p_.synth_.setZones(|p_.synth_.setZones(|plugin/Source/PluginHearing.cpp|compare
+compare-waves-not-back|own[(size_t)k] = p_.wave_[k].encoded;|;|plugin/Source/PluginHearing.cpp|compare
+compare-zones-not-back|send(p_.zones_.posted, nullptr, own);|send(nullptr, nullptr, own);|plugin/Source/PluginHearing.cpp|compare
+compare-fx-not-heard|            c.set(id, value);\n        }\n        return true;|            ;\n        }\n        return true;|plugin/Source/PluginHearing.cpp|compare
+compare-fx-not-back|for (const auto& [id, value] : under_) c.set(id, value);|;|plugin/Source/PluginHearing.cpp|compare
+compare-fx-under-again|if (!holds(under_, id)) under_|under_|plugin/Source/PluginHearing.cpp|compare
+compare-fx-stays|        effectsOn_ = false;|        ;|plugin/Source/PluginHearing.cpp|compare
+compare-system-lost|own[i]->setValueNotifyingHost(its[i]->getValue());|;|plugin/Source/PluginCompare.cpp|compare
+compare-fx-over-saved|if (VSynthEmuProcessor::fxKnobOf(id) == nullptr) to|to|plugin/Source/PluginCompare.cpp|compare
+compare-any-file|return file.existsAsFile() ? file : juce::File();|return file;|plugin/Source/PluginCompare.cpp|compare
+compare-kit-as-patch|kit != 0) {|kit < 0) {|plugin/Source/PluginCompare.cpp|compare
+compare-unsettled|!PluginZonePanel::settled(*other_)|false|plugin/Source/PluginCompare.cpp|compare
+compare-touch-lost|if (touched_.exchange(false)) return stop();|touched_.store(false);|plugin/Source/PluginCompare.cpp|compare
+compare-knob-not-end|override { touch(); }|override {}|plugin/Source/PluginCompare.h|compare
+compare-junk-plays|    } else if (!other->loadPatch(file)|    } else if (!other->loadPatch(file) && false|plugin/Source/PluginCompare.cpp|compare
+compare-fx-edit-not-end|    compare_.touch();\n}|}|plugin/Source/PluginEffects.cpp|compare
+compare-encode-not-end|    compare_.touch();\n    if (!w.loaded.load()) return;\n    if (!xtSynthRomReady())|    if (!w.loaded.load()) return;\n    if (!xtSynthRomReady())|plugin/Source/PluginEncodes.cpp|compare
+compare-switch-not-end|    p.compare_.stop();\n||plugin/Source/PluginZonePanel.cpp|compare
+compare-copy-not-end|    p.compare().stop();\n||plugin/Source/PluginPatchCopy.cpp|compare
+compare-load-not-end|    compare_.stop();\n||plugin/Source/PluginPatchApply.cpp|compare
+compare-session-not-end|    compare_.stop();\n||plugin/Source/PluginState.cpp|compare
+compare-process-own|heard != nullptr ? *heard : xtControls()|xtControls()|plugin/Source/PluginProcess.cpp|compare
+editor-compare-no-line|comparing.isNotEmpty() ? comparing : listed|listed|plugin/Source/UiPatchBox.cpp|layout
+editor-compare-hidden|compare_.setVisible(mode_ == PluginMode::vsynth);|;|plugin/Source/UiPatchBox.cpp|layout
+editor-compare-stays|        c.stop();\n        return refresh();|        return refresh();|plugin/Source/UiPatchCompare.cpp|layout
+editor-compare-outlives|    processor_.compare().stop();   // nothing would show it goes on|    ;|plugin/Source/UiPatchCompare.cpp|layout
+editor-compare-save-on|    processor_.compare().stop();   // v739\n||plugin/Source/UiPatchBoxMenu.cpp|layout
+editor-compare-tip|any ? kTip : kNothing|kTip|plugin/Source/UiPatchCompare.cpp|layout
+# v740, Randomize (PluginRandom.cpp), each caught by its own check, then its window's, by the editor's
+random-off-too|if (xtBlendOn({ store, zone }, u) && drawUnits(|if (drawUnits(|plugin/Source/PluginRandom.cpp|random
+random-press-of-nothing|return moved != store;|return true;|plugin/Source/PluginRandom.cpp|random
+random-silent-osc|return !silent && xtBlendOn(at, units.front());|return true;|plugin/Source/PluginRandom.cpp|random
+random-each-its-patch|return drawUnits(store, zone, units, d, [&](|return drawUnits(store, zone, { units.front() }, d, [&](|plugin/Source/PluginRandom.cpp|random
+random-first-patch|std::shuffle(patches.begin(), patches.end(), gen_);|;|plugin/Source/PluginRandom.cpp|random
+random-zone-first|if (ofZone) PluginPatchParts::zone(p_, store, s.number % kXtZones);|if (ofZone) PluginPatchParts::zone(p_, store, 0);|plugin/Source/PluginRandom.cpp|random
+random-effects-unheard|if (has(s.parts, XtBlendPart::effects)) PluginPatchParts::effects(p_, store);|;|plugin/Source/PluginRandom.cpp|random
+random-steps-unheard|if (has(s.parts, XtBlendPart::arpeggio)) PluginPatchParts::steps(p_, store);|;|plugin/Source/PluginRandom.cpp|random
+random-unkept|PluginPatchParts::keep(p_, store, ofZone ? s.number / kXtZones : 0);|;|plugin/Source/PluginRandom.cpp|random
+random-kit-slot|const int slot = xtBlendOfZone(parts.front()) ? s.number / kXtZones : 0;|const int slot = 0;|plugin/Source/PluginRandom.cpp|random
+random-left-unsaid|else left.add(randomPartName(part));|else {}|plugin/Source/PluginRandom.cpp|random
+random-twenty-one|if (presses_.size() > kMostBack)|if (presses_.size() > kMostBack + 1)|plugin/Source/PluginRandom.cpp|random
+random-back-whole|for (const XtBlendUnit u : xtBlendUnits(part)) xtBlendCopy(store, zone, { s.store, zone }, u);|store = s.store;|plugin/Source/PluginRandom.cpp|random
+random-back-stays|!PluginZonePanel::select(p_, s.number, &said)|false|plugin/Source/PluginRandom.cpp|random
+random-back-again|    presses_.pop_back();|    ;|plugin/Source/PluginRandom.cpp|random
+random-loops-lost|    c.osc2.loop = was.osc2.loop;|    c.osc2.loop = !was.osc2.loop;|plugin/Source/PluginPatchParts.cpp|random
+random-load-keeps|    random_.forget();|    ;|plugin/Source/PluginPatchApply.cpp|random
+random-session-keeps|    random_.forget();|    ;|plugin/Source/PluginState.cpp|random
+randomview-parts-unasked|random_.ask.parts[i] = parts_[i].getToggleState();|;|plugin/Source/UiPatchRandom.cpp|layout
+randomview-parts-forgotten|b.setToggleState(random_.ask.parts[i], juce::dontSendNotification);|;|plugin/Source/UiPatchRandom.cpp|layout
+randomview-amount-unasked|random_.ask.amount = juce::roundToInt(amount_.getValue());|;|plugin/Source/UiPatchRandom.cpp|layout
+randomview-amount-forgotten|amount_.setValue(random_.ask.amount, juce::dontSendNotification);|;|plugin/Source/UiPatchRandom.cpp|layout
+randomview-types-unasked|random_.ask.types = types_.getToggleState();|;|plugin/Source/UiPatchRandom.cpp|layout
+randomview-types-forgotten|types_.setToggleState(random_.ask.types, juce::dontSendNotification);|;|plugin/Source/UiPatchRandom.cpp|layout
+randomview-back-lit|back_.setEnabled(random_.backs() > 0);|;|plugin/Source/UiPatchRandom.cpp|layout
+randomview-nothing-lit|randomize_.setEnabled(any && random_.ask.amount > 0 && |randomize_.setEnabled(|plugin/Source/UiPatchRandom.cpp|layout
+randomview-untold|if (done && done_) done_();|;|plugin/Source/UiPatchRandom.cpp|layout
+randomview-no-item|menu.addItem("Randomize...", processor_.hasRom()|menu.addItem("Randomize...", false|plugin/Source/UiPatchBoxKit.cpp|layout
+arprec-key-again|if (xtArpBit(keys_.data(), note)) return;|;|plugin/Source/XtArpRecording.cpp|arp
+arprec-bank-kept|if (number == kBankMsb \|\| |if (false && number == kBankMsb \|\| |plugin/Source/XtArpRecording.cpp|arp
+arprec-put-lost|if (put != tookPut_) recorder_.put(put_.load());|;|plugin/Source/XtArpRecording.cpp|arp
+arprec-put-untold|if (taken_.load(std::memory_order_acquire) != puts_.load(std::memory_order_acquire)) return false;|;|plugin/Source/XtArpRecording.cpp|arp
+arprec-back-lost|for (; by < 0; ++by) recorder_.back();|;|plugin/Source/XtArpRecording.cpp|arp
+arprec-silent|if (sound_) recorder_.metronome().hold(sound_);|;|plugin/Source/XtArpRecording.cpp|arp
+arprec-panic-goes-on|    if (!on()) return;\n    recorder_.stop();|    if (!on()) return;|plugin/Source/XtArpRecording.cpp|arp
+arprec-settings-old|if (!(s == given_)) recorder_.setSettings(s);|;|plugin/Source/XtArpRecording.cpp|arp
+arprec-unheard|    arpRecording.click(lr);\n|\n|plugin/Source/XtSynthOut.cpp|arp
+arprec-key-unrecorded|if (recorded) arpRecording.noteOn(note, vel);|;|plugin/Source/XtSynthArp.cpp|arp
+arprec-off-unrecorded|if (arpRecording.on()) arpRecording.noteOff(note);|;|plugin/Source/XtSynthArp.cpp|arp
+arprec-cc-unrecorded|if (arpRecording.on()) arpRecording.controller(number, value);|;|plugin/Source/XtSynthArp.cpp|arp
+arprec-arp-plays|if (recorded \|\| !arp.on) {|if (!arp.on) {|plugin/Source/XtSynthArp.cpp|arp
+arprec-not-played|XtArpeggio& played = arpRecording.on() ? arpRecording.player() : arp;|XtArpeggio& played = arp;|plugin/Source/XtSynthArp.cpp|arp
+arprec-stuck-key|tgKeysAtSwitch, note) \|\| !arp.on \|\| arpRecording.on()) {|tgKeysAtSwitch, note) \|\| !arp.on) {|plugin/Source/XtSynthArp.cpp|arp
+arprec-no-panic|    arpRecording.panic();\n|\n|plugin/Source/XtSynthArp.cpp|arp
+arprec-left-mono|for (int side = 0; side < 2; ++side) *lr++ +=|for (int side = 0; side < 2; ++side) *lr++ =|plugin/Source/XtMetronome.cpp|arp
+recbar-twice|if (isTimerRunning()) return;\n    handed_|handed_|plugin/Source/UiArpRecord.cpp|layout
+recbar-page-left|if (!ShowingTimer::drawn(*this) && rec.mode() != Mode::off) end();|;|plugin/Source/UiArpRecord.cpp|layout
+recbar-edit-lost|        rec.put(now);\n|\n|plugin/Source/UiArpRecord.cpp|layout
+recbar-not-kept|view_.edit([&recorded](XtArpPattern& p) { p = recorded; });|;|plugin/Source/UiArpRecord.cpp|layout
+recbar-cursor|view_.setCursor({ view_.cursor().line, step });|;|plugin/Source/UiArpRecord.cpp|layout
+recbar-runs-on|if (ended) stopTimer();|;|plugin/Source/UiArpRecord.cpp|layout
+recbar-left-right|move(right ? 1 : -1);|move(right ? -1 : 1);|plugin/Source/UiArpRecord.cpp|layout
+recbar-other-keys|if (!right && !k.isKeyCode(juce::KeyPress::leftKey)) return false;|;|plugin/Source/UiArpRecord.cpp|layout
+recbar-key-idle|if (p_.arpRecording().mode() != Mode::step) return false;|;|plugin/Source/UiArpRecord.cpp|layout
+recbar-waits-untold|if (rec.waiting()) return "Waiting for the host's audio";|;|plugin/Source/UiArpRecord.cpp|layout
+recbar-lights|step_.setToggleState(m == Mode::step, juce::dontSendNotification);|;|plugin/Source/UiArpRecord.cpp|layout
+recbar-stop-lit|stop_.setEnabled(!idle);|;|plugin/Source/UiArpRecord.cpp|layout
+arprec-line-stale|if (p.line[indexOf(l)] != stateOf(l.number, l.ctrl)) l = {};|;|plugin/Source/XtArpRecorder.cpp|layout
+# The MSM card's MENU and Hand Draw (v742), by VSynthEmuMsmGraphTest: each item's track, what it does and what is greyed;
+# a preset's drawing; the copies; a graph set as one gesture; the stroke's fill, gestures and end; the bars' own under it
+msmmenu-reset|            run(g);|            run(g = {});|plugin/Source/UiMsmMenu.cpp|msmgraph
+msmmenu-shown|MsmTrack& shownTrack() { return track(shown()); }|MsmTrack& shownTrack() { return track(0); }|plugin/Source/UiMsm.h|msmgraph
+msmmenu-preset-next|v.shownTrack().putGraph(xtMsmPresetGraph(n));|v.shownTrack().putGraph(xtMsmPresetGraph(n / 2));|plugin/Source/UiMsmMenu.cpp|msmgraph
+msmmenu-preset-drawn|new PresetPick(item.text, xtMsmPresetGraph(n))|new PresetPick(item.text, xtMsmPresetGraph(0))|plugin/Source/UiMsmMenu.cpp|msmgraph
+msmmenu-preset-norom|presetMenu(), xtMsmTablesLoaded());|presetMenu());|plugin/Source/UiMsmMenu.cpp|msmgraph
+msmmenu-own|item.isEnabled = t != shown();|;|plugin/Source/UiMsmMenu.cpp|msmgraph
+msmmenu-copy-track|v.track(t).graph()|v.track(0).graph()|plugin/Source/UiMsmMenu.cpp|msmgraph
+msmmenu-copy-stored|s.track[track].steps, graph|s.track[0].steps, graph|plugin/Source/UiMsmMenu.cpp|msmgraph
+msmmenu-refused|    else refused("Graph not copied", why);|    ;|plugin/Source/UiMsmMenu.cpp|msmgraph
+msmmenu-gone-set|    if (graphOf(patch, from, graph, &why)) shown|    if (graphOf(patch, from, graph, &why) \|\| true) shown|plugin/Source/UiMsmMenu.cpp|msmgraph
+msmmenu-tick|draw.isTicked = handDraw_;|draw.isTicked = true;|plugin/Source/UiMsmMenu.cpp|msmgraph
+msmmenu-draw-one|for (const auto& t : tracks_) t->bars().setHandDraw(on);|shownTrack().bars().setHandDraw(on);|plugin/Source/UiMsmMenu.cpp|msmgraph
+msmmenu-place|menu_.setBounds(top.removeFromRight(kMenuW)|menu_.setBounds(top.withLeft(top.getRight() - kMenuW)|plugin/Source/UiMsm.cpp|msmgraph
+bars-put-loose|open[i] = std::make_unique<Held::element_type>(*bars_[i]);|open[i] = nullptr;|plugin/Source/UiBars.cpp|msmgraph
+bars-fill|if (i == first && first != last) continue;|if (i != last) continue;|plugin/Source/UiBars.cpp|msmgraph
+bars-line|const float along = i == last ? 1.0f :|const float along = i != 99 ? 1.0f :|plugin/Source/UiBars.cpp|msmgraph
+bars-held-again|if (held_[i] == nullptr) held_[i]|held_[i]|plugin/Source/UiBars.cpp|msmgraph
+bars-held-on|    held_.clear();|    ;|plugin/Source/UiBars.cpp|msmgraph
+bars-pen-on|    pen_.reset();|    ;|plugin/Source/UiBars.cpp|msmgraph
+bars-right-draws|if (!menu) drawTo(e.position);|drawTo(e.position);|plugin/Source/UiBars.cpp|msmgraph
+bars-right-learn|MidiLearn::learnsFor(*bars_[barAt(e.position.x)])|MidiLearn::learnsFor(*bars_[0])|plugin/Source/UiBars.cpp|msmgraph
+bars-wheel|    bar.mouseWheelMove(e.getEventRelativeTo(&bar), w);|    ;|plugin/Source/UiBars.cpp|msmgraph
+bars-double|    bar.mouseDoubleClick(e.getEventRelativeTo(&bar));|    ;|plugin/Source/UiBars.cpp|msmgraph
+bars-hand|b->setInterceptsMouseClicks(!on, !on);|;|plugin/Source/UiBars.cpp|msmgraph
+# Sound Shaper (v743), by VSynthEmuShaperTest: the update found, its templates loaded, kept and forgotten; the page's boxes,
+# arrows, names, effects and waves; the Virtual Pad's gestures.  The port under it is mutate_shaper.py's
+shaper-sum-unread|if (is != sum) return xtfile::fail|if (is == sum + 0x10000) return xtfile::fail|plugin/Source/XtUpdateFile.cpp|shaper
+shaper-group-numbered|groups.push_back({ unnumbered(folder), {} });|groups.push_back({ folder, {} });|plugin/Source/PluginShaper.cpp|shaper
+shaper-in-app-folder|        at.push_back(appDir().getChildFile(PluginShaper::kUpdateName));|        ;|plugin/Source/PluginShaper.cpp|shaper
+shaper-in-a-kit|if (PluginKits::playing(p) != 0) return|if (PluginKits::playing(p) < 0) return|plugin/Source/PluginShaper.cpp|shaper
+shaper-setup-dropped|    p.apvts.state.setProperty(kSetupKey,|    if (at.group < 0) p.apvts.state.setProperty(kSetupKey,|plugin/Source/PluginShaper.cpp|shaper
+shaper-template-dropped|    p.apvts.state.setProperty(kTemplateKey,|    if (at.group < 0) p.apvts.state.setProperty(kTemplateKey,|plugin/Source/PluginShaper.cpp|shaper
+shaper-not-forgotten|    PluginShaper::forget(*this);|    ;|plugin/Source/PluginPatchApply.cpp|shaper
+shaper-setup-not-forgotten|    p.apvts.state.removeProperty(kSetupKey, nullptr);|    ;|plugin/Source/PluginShaper.cpp|shaper
+shaper-wave-unset|    p.loadFile(wave, osc);|    ;|plugin/Source/PluginShaper.cpp|shaper
+shaper-osc-gap|id - osc * group.gap|id - group.gap|plugin/Source/PluginShaperIds.cpp|shaper
+shaper-cosm-line|Params::cosmId(*line, name)|Params::cosmId(0, name)|plugin/Source/PluginShaperIds.cpp|shaper
+shaper-id-row|{ 0x3b1, "ampAttack" }|{ 0x3b1, "ampRelease" }|plugin/Source/PluginShaperIds.cpp|shaper
+shaper-wave-osc|at - std::begin(kShaperWaveIds)|0|plugin/Source/PluginShaperIds.cpp|shaper
+shaper-step-stops|to = { to.group + 1, 0 };|to = { to.group, 0 };|plugin/Source/UiShaperPage.cpp|shaper
+shaper-step-back|to.index = count(--to.group) - 1;|to.index = count(--to.group) - 2;|plugin/Source/UiShaperPage.cpp|shaper
+shaper-names-still|    for (const int kind : kinds) now << " " << kind;|    ;|plugin/Source/UiShaperPage.cpp|shaper
+shaper-why-unsaid|why_ = PluginShaper::load(processor_, at, &why) ? std::string() : why;|why_ = PluginShaper::load(processor_, at, &why) ? why : std::string();|plugin/Source/UiShaperPage.cpp|shaper
+shaper-chooser-stays|choose_.setVisible(library_ == nullptr &&|choose_.setVisible(library_ == library_ &&|plugin/Source/UiShaperPage.cpp|shaper
+shaper-boxes-still|    templates_.setSelectedItemIndex(at ? at->index : -1, juce::dontSendNotification);|    ;|plugin/Source/UiShaperPage.cpp|shaper
+shaper-pad-button|pad_->setOn(pad, padSwitch(pad).getToggleState());|pad_->setOn(0, padSwitch(pad).getToggleState());|plugin/Source/UiShaperPage.cpp|shaper
+shaper-column-narrow|kLeftW = 664|kLeftW = 660|plugin/Source/UiShaperPage.cpp|shaper
+shaper-pad-order|{ { { kY, sent[i].y }, { kX, sent[i].x } } }|{ { { kX, sent[i].x }, { kY, sent[i].y } } }|plugin/Source/UiShaperPad.cpp|shaper
+shaper-pad-gestures|if (std::ranges::find(open_, param) == open_.end()) {|if (param != nullptr) {|plugin/Source/UiShaperPad.cpp|shaper
+shaper-pad-open|param->endChangeGesture();|param->getValue();|plugin/Source/UiShaperPad.cpp|shaper
+shaper-pad-hovers|    if (pressed_) send(pads_.move(at));|    send(pads_.down(at));|plugin/Source/UiShaperPad.cpp|shaper
+shaper-pad-stale|    readValues();\n    pressed_ = true;|    pressed_ = true;|plugin/Source/UiShaperPad.cpp|shaper
+shaper-fx-type|if (shownType_ != type) {|if (!shownType_) {|plugin/Source/UiShaperEffects.cpp|shaper
+shaper-fx-send|constexpr int kReverbSend = 0x2a2;|constexpr int kReverbSend = 0x2a3;|plugin/Source/UiShaperEffects.cpp|shaper
+shaper-fx-unset|        processor_.setFxParam(id, juce::roundToInt(shown->dial().getValue()));|        ;|plugin/Source/UiShaperEffects.cpp|shaper
+shaper-fx-unfollowed|        knob.made->dial().setValue(now, juce::dontSendNotification);|        ;|plugin/Source/UiShaperEffects.cpp|shaper
+shaper-waves-unheard|if (box_.getSelectedId() > 0) (void)|if (box_.getSelectedId() < 0) (void)|plugin/Source/UiShaperControls.cpp|shaper

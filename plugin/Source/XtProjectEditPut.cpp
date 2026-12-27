@@ -3,6 +3,7 @@
 #include "XtProjectEdit.h"
 #include "XtFiles.h"
 #include "XtFwPatchFile.h"
+#include "XtPatchCategory.h"
 #include "XtProjectImport.h"
 #include <filesystem>
 #include <string_view>
@@ -110,6 +111,22 @@ bool XtProjectEdit::putTracked(const Put& p, std::map<int, int>* moved, std::str
     return land(std::move(next), p.kind, std::move(landing), why, moved);
 }
 
+bool XtProjectEdit::exchange(XtEditKind kind, int first, int second, std::string* why) {
+    const int count = xtEditColumn(kind).count;
+    if (std::min(first, second) < 1 || std::max(first, second) > count) return fail(why, "a number past the column");
+    if (first == second) return fail(why, "one number, not two");
+    if (!at(kind, first) && !at(kind, second)) return fail(why, "no file at either number");
+    std::map<int, int> moved;
+    if (at(kind, first)) moved[first] = second;
+    if (at(kind, second)) moved[second] = first;
+    XtEditState next = now;
+    Column& column = next.*xtEditColumn(kind).files;
+    std::swap(columnFileAt(column, first), columnFileAt(column, second));
+    if (kind == XtEditKind::wave && !renumber(next.patches, moved, why)) return false;
+    commit(std::move(next));
+    return true;
+}
+
 bool XtProjectEdit::bring(const XtProjectEdit& other, XtEditKind kind, int from, int to, XtEditPlace place,
                           std::string* why) {
     const XtEditFile* file = other.at(kind, from);
@@ -140,6 +157,21 @@ bool XtProjectEdit::bring(const XtProjectEdit& other, XtEditKind kind, int from,
     XtEditFile brought { patch.newFile.substr(kXtSlotDigits), xtEditBytes(patch.bytes), {}, true, newId() };
     brought.refs = xtPatchWaveRefs(xtPatchStoreOf(patch.bytes));
     return land(std::move(next), kind, { std::move(brought), to, place, {} }, why);
+}
+
+bool XtProjectEdit::categorize(const std::vector<int>& numbers, int category, std::string* why) {
+    if (category < 0 || category >= kXtPatchCategories) return fail(why, "not a category");
+    XtEditState next = now;
+    bool changed = false;
+    for (const int number : numbers) {
+        if (!at(XtEditKind::patch, number)) return fail(why, "no patch at that number");
+        XtEditFile& patch = *columnFileAt(next.patches, number);
+        if (xtPatchCategoryOfFile(patch.bytes->data(), patch.bytes->size()) == category) continue;
+        if (!rewrite(patch, xtPatchCategorySets(category), why)) return false;
+        changed = true;
+    }
+    if (changed) commit(std::move(next));
+    return true;
 }
 
 bool XtProjectEdit::rename(XtEditKind kind, int number, const std::string& name, std::string* why) {

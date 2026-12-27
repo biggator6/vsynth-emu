@@ -118,6 +118,19 @@ void soloChecks(VSynthEmuProcessor& p, const juce::File& patch, const juce::File
               && r.written.contains(moved.getFileName()),
           "a V-Synth wave with its loop moved should be written with the loop it plays: "
               + std::to_string(own.loopStart) + " " + why);
+    // v730: its Original Key alone changed, written with it, and again at another slot for another key
+    constexpr float kKey = 71.0f;
+    check(p.loadPatch(patch) && playing(p, solo), "the SOLO wave should play again");
+    setParam(p, Params::oscId(kOsc2, Params::kRootKey), kKey);
+    const juce::File keyed = savedWaveOf(p, patch, work.getChildFile("SoloKey.prj"), r, why);
+    check(readVSynthWave(keyed, own) && own.originalKey == static_cast<int>(kKey)
+              && r.written.contains(keyed.getFileName()),
+          "a V-Synth wave with its Original Key changed should be written with the key it plays: "
+              + std::to_string(own.originalKey) + " " + why);
+    setParam(p, Params::oscId(kOsc2, Params::kRootKey), kKey + 1.0f);
+    check(savePatchInProject(p, p.getPatchName(), r.patch, &why) && encodesDone(p)
+              && savedWave(r.patch, kOsc2) == slotOfFile(keyed).value_or(-1) + 1,
+          "saved again with another Original Key, it should be written at the next slot: " + why);
 }
 
 // Two waves from outside in one save, each written at a slot of its own, in this project's folder

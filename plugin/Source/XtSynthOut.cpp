@@ -21,8 +21,12 @@ void XtSynth::busOut(float* lr) {
         s->process(frame, lr, 32);
         // what the chip hands back of the input: the EXT IN OSCs' next block (v204; XtExtIn.h, XtBus.h)
         if (const int32_t* back = s->returned()) input.push(back, 32);
+        if (const int32_t* words = s->sampled()) sampler.block(words);   // v721: and of MAIN, for the sampler
+        sampler.click(lr);   // v723: its metronome, after what it records
+        arpRecording.click(lr);   // v741: and Real Rec's
         return;
     }
+    sampler.withoutChip(frame, main, outside);   // v721
     if (outside) feed->withoutChip(input, outside);
     for (int i = 0; i < 32; ++i) {
         const float* f = frame + kFrameWords * i;
@@ -32,6 +36,8 @@ void XtSynth::busOut(float* lr) {
     // v696: the preview's words on MAIN at the level they reach the chip at: the frame is the XT's bus × 16 (the chip's
     // frameGain undoes rom.2's Out Gain for TG's −24), played at 2^-34, so a bus word at 2^-30
     if (main) for (int i = 0; i < 64; ++i) lr[i] += (float)main[i] * 0x1p-30f;
+    sampler.click(lr);   // v723
+    arpRecording.click(lr);
 }
 
 // The bus's blocks at the host's rate, through XtRateOut (v455: its render moved there as it stood)

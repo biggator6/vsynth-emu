@@ -15,6 +15,44 @@ at run time, and stay silent until they have it. I can't supply the images.
 Roland, V-Synth, VariPhrase, COSM and VC-2 are trademarks of Roland Corporation. This project isn't affiliated with
 Roland, and Roland doesn't endorse it.
 
+## What's new in 0.1.8
+
+This release adds much of what the instrument was still missing from the XT.
+
+- Sampling. The new SAMPLING page records what the plugin plays, effects included (the XT's RESAMPL), or the plugin's
+  audio input, up to five minutes in stereo. A take can start by hand, on the host's transport or a MIDI start, at a
+  level or on a note, and keep up to a second from before the trigger. The XT's compressor, limiter and noise
+  suppressor, its metronome and count-in, and its eight sampling templates are there too. OK saves the take as a wave
+  in a folder you choose and loads it on an OSC.
+- Sample editing. The WAVE page has the XT's Cut, Copy, Paste, Insert, Clear, Normalize, Reverse, Trim, LR-Mix, Zero
+  Insert and Region, with Undo. Each edit makes a new file, so the wave you started from is never changed. Adjust,
+  Zero Cross and Length Lock help place the points, and the wave's tempo can be set from its loop. An edited wave
+  plays as LITE, as on the XT.
+- Rhythm mode. PATCH and RHYTHM in the patch box switch between patches and a project's four Rhythm Kits, R01 to R04.
+  The ZONES page becomes the kit's 61 keys, with a level, pan and three sends for each. Kits can be edited, named,
+  copied, initialized, saved and deleted.
+- Sound Shaper. The SHAPER page has the XT's 84 templates in 17 groups, each with its own switches, knobs, effects and
+  Virtual Pad. The templates are in `V-SynthXT.rom`, the update file you unpacked. The plugin looks for it beside
+  `V-SynthXT.rom.2.bin` and in the folder above, and the page lets you choose it if it's somewhere else.
+- Copy, Randomize and Compare. Copy... in the menu under the patch's name copies a zone, OSC, COSM, effect or other
+  part from another patch or from elsewhere in the same one. Randomize... moves the parts you choose towards a factory
+  patch picked at random, by an amount you set, and Back undoes it. The XT has no Randomize. Compare, beside the patch
+  arrows, plays the saved patch until you press it again.
+- Categories. A patch can be given one of the XT's sixteen categories, and the patch menu, the arrows and the LIBRARY
+  page can show one category alone.
+- Arpeggio recording. REAL REC and STEP REC on the PLAY page record a pattern from the keys, over a metronome or a step
+  at a time.
+- The Multi Step Modulator has a MENU: Reset, Invert, Reverse, Shift, the XT's sixteen presets, Copy Graph, and Hand
+  Draw, which draws across the bars in one stroke.
+- The LIBRARY page has Exchange, which swaps two patches or two waves. The WAVE page has Original Key, Fine Tune and
+  Backward Loop Mode, and a wave you save keeps the key, tempo and loop it's played with.
+- In both plugins the window goes from 75% to 200% and opens at the size you left it. The View button has the sizes and
+  three skins: Dark, Light and High contrast.
+- Some patches play a little differently, as they do on the XT. The Multi Step Modulator keeps running through a note's
+  release, LEGATO playback picks the note the XT picks, and a key pressed twice needs two releases.
+- Fixed: reopening a session gave the waves in the other zones the original key, tempo and loop of the zone on the
+  panel. Each zone now keeps its own.
+
 ## What's new in 0.1.7
 
 - The instrument's Clock Source starts on HOST, so a new instance plays at the host's tempo. If the host sends no
@@ -142,7 +180,7 @@ python3 unpack_firmware.py "V-SynthXTDiskImage.bin" unpacked
 
 It writes `V-SynthXT.rom.0.bin` to `V-SynthXT.rom.4.bin` and `V-SynthXTDiskImage.bin.0.bin` into `unpacked`. The
 instrument needs `V-SynthXT.rom.2.bin`. The VC-2 needs that one too, with `V-SynthXT.rom.4.bin` and
-`V-SynthXTDiskImage.bin.0.bin` in the same folder.
+`V-SynthXTDiskImage.bin.0.bin` in the same folder. Sound Shaper also reads `V-SynthXT.rom` itself, so keep that file.
 
 ## Installing
 

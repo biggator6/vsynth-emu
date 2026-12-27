@@ -5,9 +5,10 @@
 #include <cstring>
 
 namespace {
-// A note of the part on the allocator's list: not let go (0x894dc270 hasn't run) and not truncated (+0x2c)
+// A note of part 0 on the allocator's list and not truncated (+0x2c).  One let go stays there until its tone is over
+// (0x894dc270 leaves the list alone, 0x894d5040 frees it; v731)
 bool listed(const XtVoice& v) {
-    return v.active && !v.releasing && !v.damping;
+    return v.active && !v.damping && v.zone < kXtZones;
 }
 
 // 0x894d5550(0): one whose key is down, its state word's bit 29
@@ -32,12 +33,12 @@ constexpr int kReleases[] = {
 };
 }  // namespace
 
-// Its tone update (0x894d96b0 → 0x894d72f0 → 0x894d50d0): every note of the part, as a controller's update
+// Its tone update (0x894d96b0 → 0x894d72f0 → 0x894d50d0): every note of part 0, as a controller's update
 bool XtSynth::msmHook() {
     msm.onUpdate = [](void* self) {
         XtSynth& s = *static_cast<XtSynth*>(self);
         for (Voice& v : s.voice)
-            if (v.active) s.newBlocks(v);
+            if (v.active && slotOf(v) == 0) s.newBlocks(v);
     };
     msm.updateTo = this;
     return true;
@@ -46,14 +47,15 @@ bool XtSynth::msmHook() {
 // The section's settings, part 0's: a patch (msmPatch) stops it and reads them (0x894d9950); an edit reads them without
 // stopping it (0x894d9b20), unless the Master Switch went off
 void XtSynth::msmSync() {
+    const XtMsmSettings& settings = ctl.msm;   // the panel's, on any of a kit's patches (v733: xtSharedOn)
     if (msmPatchDue.exchange(false, std::memory_order_relaxed)) {
-        msm.load(ctl.msm, 0);
-        msmGiven = ctl.msm;
+        msm.load(settings, 0);
+        msmGiven = settings;
         return;
     }
-    if (ctl.msm == msmGiven) return;
-    msm.edit(ctl.msm, 0);
-    msmGiven = ctl.msm;
+    if (settings == msmGiven) return;
+    msm.edit(settings, 0);
+    msmGiven = settings;
 }
 
 // A ms of the tempo clock's ticks (arpMs): its timer, which the OS's tempo timer fires (0x8930eb00); then, when it fired,
@@ -66,20 +68,22 @@ void XtSynth::msmMs(int32_t ticks) {
 }
 
 // The allocator's head (0x894d4b08), before it takes the note: by Key Sync, started, or stopped and started
-void XtSynth::msmNoteOn() {
-    msm.noteOn(0, keyHeld(voice, kVoices));
+void XtSynth::msmNoteOn(int slot) {
+    msm.noteOn(slot, keyHeld(voice, kVoices));
 }
 
 // The terms a conversion pass reads, each as its converter asks: by the note's zone (0x894d96d0), PORTA-TIME of any zone
-// (0x894d9750), each as a word.  A key-off's pass reads only the envelopes' Releases.  True if one moved.
+// (0x894d9750), each as a word; 0 for every part but the first.  A key-off's pass reads only the envelopes' Releases.
+// True if one moved.
 bool XtSynth::msmTerms(Voice& v, bool release) const {
+    const int part = slotOf(v), zone = v.zone % kZones;
     if (release) {
-        for (const int d : kReleases) v.msm[d] = (int16_t)msm.term(d, 0, v.zone);
+        for (const int d : kReleases) v.msm[d] = (int16_t)msm.term(d, part, zone);
         return false;
     }
     int16_t next[kXtMsmDests];
-    for (int d = 0; d < kXtMsmDests; ++d) next[d] = (int16_t)msm.term(d, 0, v.zone);
-    next[xtmsm::PortaTime] = (int16_t)msm.termAnyZone(xtmsm::PortaTime, 0);
+    for (int d = 0; d < kXtMsmDests; ++d) next[d] = (int16_t)msm.term(d, part, zone);
+    next[xtmsm::PortaTime] = (int16_t)msm.termAnyZone(xtmsm::PortaTime, part);
     const bool moved = std::memcmp(next, v.msm, sizeof next) != 0;
     std::memcpy(v.msm, next, sizeof next);
     return moved;

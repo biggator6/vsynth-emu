@@ -61,13 +61,6 @@ void typedUpper(TestChecks& check, SynthEditor& ed, VSynthEmuProcessor& p, ZoneC
     check(!field.isVisible() && upper() == (float)kTyped, "zones: Escape closing the field, the value as it was");
 }
 
-bool sameImage(const juce::Image& a, const juce::Image& b) {
-    for (int y = 0; y < std::min(a.getHeight(), b.getHeight()); ++y)
-        for (int x = 0; x < std::min(a.getWidth(), b.getWidth()); ++x)
-            if (a.getPixelAt(x, y) != b.getPixelAt(x, y)) return false;
-    return true;
-}
-
 } // namespace
 
 void zoneChecks(LayoutCheck& l, SynthEditor& ed, VSynthEmuProcessor& p, const juce::File& rom, const juce::File& work,

@@ -213,4 +213,16 @@ target_sources(VSynthEmu PRIVATE
     Source/PluginVc2Chords.cpp
     Source/PluginVc2Preview.cpp
     Source/PluginVc2Waves.cpp Source/PluginVc2WavesKept.cpp   # v810: the session's wave library
+    Source/XtFxMic.cpp
+    Source/PluginVc2Params.cpp
+    Source/PluginVc2Patch.cpp
+    Source/PluginVc2Play.cpp
+    Source/PluginVc2Edits.cpp
+    Source/PluginVc2Save.cpp
+    Source/PluginVc2Project.cpp
+    Source/PluginVc2Manage.cpp
+    Source/UiVc2Manage.cpp
+    Source/PluginVc2Fx.cpp
+    Source/PluginVc2Mics.cpp
+    Source/UiPatchBoxVc2.cpp   # the patch box's part of it (v815)
 )

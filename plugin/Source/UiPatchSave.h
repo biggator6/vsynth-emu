@@ -29,7 +29,8 @@ struct PatchSaving {
     std::function<void(const juce::File& file)> saved;
     // The project's save (v603), none for a mode without one: into a new project's folder
     std::function<bool(const juce::File& dest, ProjectSaved& report, std::string* why)> saveProject;
-    std::vector<SaveChoice> more;   // the mode's own past the saves (v804: the VC-2's, UiVc2Manage.h)
+    std::vector<SaveChoice> more {}; // the mode's own past the saves (v804: the VC-2's, UiVc2Manage.h)
+    std::vector<SaveChoice> kits {};   // v735, in Rhythm mode: these in place of Save and Save As…
 };
 
 // The menu, under `target`; `chooser` keeps Save As…'s file chooser while it's open

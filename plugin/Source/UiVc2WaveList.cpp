@@ -45,7 +45,7 @@ int Vc2WaveList::getNumRows() { return Vc2WaveLibrary::kNumbers; }
 
 void Vc2WaveList::paintListBoxItem(int row, juce::Graphics& g, int width, int height, bool selected) {
     if (row < 0 || row >= getNumRows()) return;
-    paintLibraryRow(g, { 0, 0, width, height }, rows_[(size_t)row], { selected, false });
+    paintLibraryRow(g, { 0, 0, width, height }, rows_[(size_t)row], { selected, false, {} });
 }
 
 void Vc2WaveList::selectedRowsChanged(int) {

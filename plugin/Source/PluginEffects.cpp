@@ -36,54 +36,70 @@ const char* VSynthEmuProcessor::fxKnobOf(int id) {
 
 // All of it to the driver's store, which only takes what's changed.
 void VSynthEmuProcessor::fxApply(XtFxControl& c) {
-    for (const auto& k : kFxKnobs) c.set(k.id, (int)std::lround(apvts.getRawParameterValue(k.name)->load()));
     c.set(0x11d, synth_.fxPatchTempo());
     c.set(0x41, synth_.fxClockSix() ? 1 : 0);
-    for (int id = 0; id < kFxIds; ++id) { const int v = fxEdits_[id].load(std::memory_order_relaxed); if (v != kFxNoEdit) c.set(id, v); }
+    if (hearing_.effects(c)) return;   // v739: another patch's
+    for (const auto& [id, value] : fxValues()) c.set(id, value);
 }
 
-void VSynthEmuProcessor::setFxParam(int id, int value) { if (id >= 0 && id < kFxIds) fxEdits_[id].store(value, std::memory_order_relaxed); }
+std::vector<std::pair<int, int>> VSynthEmuProcessor::fxValues() const {
+    std::vector<std::pair<int, int>> values;
+    for (const auto& k : kFxKnobs)
+        values.emplace_back(k.id, (int)std::lround(apvts.getRawParameterValue(k.name)->load()));
+    for (int id = 0; id < PluginFxState::kIds; ++id)
+        if (const int v = fxParam(id, PluginFxState::kNoEdit); v != PluginFxState::kNoEdit) values.emplace_back(id, v);
+    return values;
+}
+
+void VSynthEmuProcessor::setFxParam(int id, int value) {
+    if (id < 0 || id >= PluginFxState::kIds) return;
+    fx_.edits[id].store(value, std::memory_order_relaxed);
+    compare_.touch();
+}
+
 
 int VSynthEmuProcessor::fxParam(int id, int fallback) const {
-    const int v = id >= 0 && id < kFxIds ? fxEdits_[id].load(std::memory_order_relaxed) : kFxNoEdit;
-    return v == kFxNoEdit ? fallback : v;
+    const int v = id >= 0 && id < PluginFxState::kIds ? fx_.edits[id].load(std::memory_order_relaxed) : PluginFxState::kNoEdit;
+    return v == PluginFxState::kNoEdit ? fallback : v;
 }
 
 const XtFxCatalog& VSynthEmuProcessor::fxCatalog() {
     if (!fxCatalog_.ok) {
         juce::String rom;
-        { const std::lock_guard<std::mutex> lock(fxLock_); rom = romFile_; }
+        { const std::lock_guard<std::mutex> lock(fx_.lock); rom = fx_.rom; }
         if (rom.isNotEmpty()) fxCatalog_ = xtFxCatalog(rom.toRawUTF8());
     }
     return fxCatalog_;
 }
 
 void VSynthEmuProcessor::fxTick() {
-    const std::lock_guard<std::mutex> lock(fxLock_);
-    if (!effectsWanted() && !fxUnit_) return;
-    if (!fxUnit_) {
-        if (romFile_.isEmpty()) return;
+    const std::lock_guard<std::mutex> lock(fx_.lock);
+    if (!effectsWanted() || !fx_.unit) sampling_.withoutChip(fx_.rom);   // v721: MAIN recorded straight, not from the chip
+    if (!effectsWanted() && !fx_.unit) return;
+    if (!fx_.unit) {
+        if (fx_.rom.isEmpty()) return;
         // A driver that didn't start says why, and is used no further: one whose ROM won't load has no store to set.
         const auto started = [this](XtFxUnit& unit) {
             if (unit.ok()) return true;
             setStatus("Effects didn't start: " + juce::String(unit.control().error()));
-            romFile_.clear();
+            fx_.rom.clear();
             return false;
         };
-        auto u = std::make_unique<XtFxUnit>(romFile_.toRawUTF8());
+        auto u = std::make_unique<XtFxUnit>(fx_.rom.toRawUTF8());
         if (!started(*u)) return;
         fxApply(u->control());
         u->control().loadPatch();
-        fxPatchPending_ = false;
+        fx_.patchPending = false;
         u->settle();
         if (!started(*u)) return;
-        fxUnit_ = std::move(u);
-        synth_.setBusSink(fxUnit_.get());
-        fxRunning_ = true;
+        fx_.unit = std::move(u);
+        synth_.setBusSink(fx_.unit.get());
+        fx_.running = true;
     }
-    XtFxControl& c = fxUnit_->control();
+    XtFxControl& c = fx_.unit->control();
     fxApply(c);
-    if (fxPatchPending_.exchange(false)) c.wantPatch();
+    if (fx_.patchPending.exchange(false)) c.wantPatch();
+    if (effectsWanted()) sampling_.route(c);   // v721
     c.tick();
     if (effectsWanted()) {    // nothing's taking the words otherwise
         c.setMatrix(synth_.fxMatrix(0), synth_.fxMatrix(1), synth_.fxMatrix(2));

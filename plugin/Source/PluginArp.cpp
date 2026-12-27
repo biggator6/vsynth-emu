@@ -77,23 +77,6 @@ bool xtArpPatternSilent(const XtArpPattern& p) {
     return std::ranges::all_of(cells, [](uint8_t c) { return c <= 1; });   // [FW 0x89302700]: a step plays cells past 1
 }
 
-ArpPatternWords::ArpPatternWords() { store(xtArpDefaultPattern()); }
-
-XtArpPattern ArpPatternWords::load() const {
-    std::array<uint32_t, kWords> w;
-    const auto read = [](const std::atomic<uint32_t>& a) { return a.load(std::memory_order_relaxed); };
-    std::ranges::transform(words_, w.begin(), read);
-    XtArpPattern p;
-    std::memcpy(&p, w.data(), sizeof p);
-    return p;
-}
-
-void ArpPatternWords::store(const XtArpPattern& p) {
-    std::array<uint32_t, kWords> w;
-    std::memcpy(w.data(), &p, sizeof p);
-    for (size_t i = 0; i < kWords; ++i) words_[i].store(w[i], std::memory_order_relaxed);
-}
-
 void VSynthEmuProcessor::addArpParams(ParamList& params) {
     for (const ArpParam& r : kArpParams) params.push_back(Setting::paramOf(specOf(r)));
 }

@@ -3,6 +3,7 @@
 #include "EditorTest.h"
 #include "TestSnapshot.h"
 #include "../Source/UiBlocks.h"
+#include "../Source/UiPatchRandom.h"
 #include "../Source/UiSkin.h"
 #include <array>
 #include <functional>
@@ -46,6 +47,10 @@ void snapshots(SynthEditor& ed, SynthEditor& vc2, VSynthEmuProcessor& p, const j
     }
     ed.lower().showView(LowerPanel::View::selected);
     structureFlowSnapshots(ed, p, dir, check);   // v695
+    PatchRandomView random(p, {});   // v740
+    random.setLookAndFeel(&ed.getLookAndFeel());
+    check(writeSnapshot(random, dir.getChildFile("randomize.png")), "can't write randomize");
+    random.setLookAndFeel(nullptr);
     for (const Skins::Skin& skin : Skins::all().subspan(1)) {
         Skins::wear(skin);
         const juce::String prefix = juce::String(skin.id) + "-";

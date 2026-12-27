@@ -93,7 +93,8 @@ void addChoices(juce::PopupMenu& menu, const std::vector<SaveChoice>& choices, A
 
 void showPatchSaveMenu(juce::Component& target, const PatchSaving& s, std::unique_ptr<juce::FileChooser>& chooser) {
     const bool own = s.own.existsAsFile();
-    std::vector<SaveChoice> choices {
+    std::vector<SaveChoice> choices = s.kits;
+    if (choices.empty()) choices = {
         { own ? "Save over " + s.own.getFileName() : juce::String("Save (the patch has no file)"), own,
           [s] { saveOver(s); } },
         { "Save As...", true, [s, &chooser] { saveAs(s, chooser); } },

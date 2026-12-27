@@ -5,6 +5,7 @@
 #include "Sh4Interp.h"
 #include <cstdint>
 #include <cstdio>
+#include <vector>
 
 // An image's four, by address
 struct XtInitCalls {
@@ -13,11 +14,11 @@ struct XtInitCalls {
 
 // What the callback asked for.  Hooked by `hook`, which keeps `this`: not to be moved after
 struct XtInitAsked {
-    int changes = 0, changedPart = -1, changeArg = -1, refreshes = 0, screen = -1, closes = 0;
+    std::vector<int> changed;   // the parts, in turn (v735: a Rhythm Kit's five)
+    int changeArg = -1, refreshes = 0, screen = -1, closes = 0;
     void hook(Sh4& c, const XtInitCalls& at) {
         c.hook(at.change, [this](Sh4& s) {
-            ++changes;
-            changedPart = s.rd8(s.r[4]);
+            changed.push_back(s.rd8(s.r[4]));
             changeArg = static_cast<int>(s.r[5]);
             s.ret(0);
         });
@@ -25,14 +26,14 @@ struct XtInitAsked {
         c.hook(at.toScreen, [this](Sh4& s) { screen = static_cast<int>(s.r[4]); s.ret(0); });
         c.hook(at.close, [this](Sh4& s) { ++closes; s.ret(0); });
     }
-    // EXECUTE's: the change asked once, for part 0 with 1, one refresh, the edit screen, no close
-    bool executed(int editScreen) const {
-        return changes == 1 && changedPart == 0 && changeArg == 1 && refreshes == 1 && screen == editScreen
+    // EXECUTE's: the change asked once for each of `parts` with 1, one refresh, the edit screen, no close
+    bool executed(int editScreen, const std::vector<int>& parts = { 0 }) const {
+        return changed == parts && changeArg == 1 && refreshes == 1 && screen == editScreen
                && closes == 0;
     }
-    bool cancelled() const { return changes == 0 && closes == 1; }   // CANCEL's: no change, the window closed
+    bool cancelled() const { return changed.empty() && closes == 1; }   // CANCEL's: no change, the window closed
     void say(const char* what) const {
-        std::printf("%s: asked %d changes (part %d, %d), %d refreshes, screen %d, %d closes\n", what, changes,
-                    changedPart, changeArg, refreshes, screen, closes);
+        std::printf("%s: asked %zu changes (the last part %d, %d), %d refreshes, screen %d, %d closes\n", what,
+                    changed.size(), changed.empty() ? -1 : changed.back(), changeArg, refreshes, screen, closes);
     }
 };

@@ -59,6 +59,7 @@ constexpr int kTypeOfChoice[] = { 1, 3, 5, 0 };   // the Encode Type's choices 1
 // asked to stop by the time its encode would start, Auto's classifier stopped part way or a close before it, ends there.
 void VSynthEmuProcessor::encodeWave(int osc, int choice, int depth) {
     LoadedWave& w = wave_[osc];
+    compare_.touch();
     if (!w.loaded.load()) return;
     if (!xtSynthRomReady()) {
         xtActive_.store(false);
@@ -128,17 +129,19 @@ void VSynthEmuProcessor::encodeWave(int osc, int choice, int depth) {
         {   // v479: the session's edits after the wave's own, and the wave as the synth now plays it, for the WAVE
             // page; v655: with the event edits as the XT took them, so the page never reads the wave without its verdict
             const juce::ScopedLock lock(bufferLock_);
-            waveEditOnto(wave_[osc].edit, *e);
+            waveEditOnto(wave_[osc].edit, ownWave, *e);
             wave_[osc].encoded = e;
             said = PluginWaveEdits::eventsDone(*this, osc, edit, depth, results);   // the lock is re-entrant
         }
         publishWaveView(osc, chans, rate, e->frames);
-        synth_.setSample(e, osc);
+        hearing_.wave(e, osc);
         PluginWaveEdits::learnSpan(*this, osc);   // v699: a learnt Start Offset over this wave
         xtActive_.store(true);
         static const char* names[] = { "LITE", "SOLO", "", "BACKING", "", "ENSEMBLE" };
         if (said.isNotEmpty()) return setStatus(who + said);
         // v492: "its own", short enough that a band type's fits the header's status line, as "auto" does
-        setStatus(who + "Encoded as " + names[type] + (choice != 0 ? "" : own >= 0 ? " (its own)" : " (auto)"));
+        // v733: said of OSC 1 alone, as after "OSC 2: " a band type's was cut
+        const char* whose = osc != 0 || choice != 0 ? "" : own >= 0 ? " (its own)" : " (auto)";
+        setStatus(who + "Encoded as " + names[type] + whose);
     }, replaced);   // v706: the stop the next encode of this OSC raises
 }

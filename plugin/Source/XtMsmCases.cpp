@@ -171,7 +171,8 @@ int main(int argc, char** argv) {
         h.play(kRandomMs, pick(r, 200, 3000));
     }
     report("random", random, cases);
-    const long different = presets.different + random.different;
+    const long graphs = xtMsmGraphCheck(rom, cases, seed, random.first);
+    const long different = presets.different + random.different + graphs;
     std::printf("xt_msm: %ld different\n", different);
     return different == 0 ? 0 : 1;
 }

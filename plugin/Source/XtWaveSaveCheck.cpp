@@ -67,8 +67,10 @@ struct SaveTally {
     int lite = 0, solo = 0, bands = 0;   // of the XT's
     int stable = 0, most = 0;   // of the XT's band waves not back: saved again as first saved; the most a sample moved
     int looped = 0, loopsBack = 0;   // of those back, with a vplp: its loops set to marks (v486), and written so
-    int cut = 0, cutAsLaw = 0;       // of those back but band waves: truncated by rom.2 (v487), and as the law says
-    int bandCutRefused = 0;          // and of the band waves back, their Truncate refused (open)
+    int infoBack = 0;                // of the same: its Information set (v730), and written so
+    int cut = 0, cutAsLaw = 0;       // of those back: truncated by rom.2 (v487), and as the law says
+    int bandCut = 0;                 // of them band waves (v726), and the law for one: its samples made again from its
+    int bandMost = 2;                // bands as the edit opens, so each may be off by this much
 };
 
 // [FW] the vplp's four loop words, +4 … +0x10 (XtWaveFile.cpp's readLoops), in XtWaveLoops' order
@@ -99,6 +101,61 @@ bool loopsSetAsMarks(const XtWaveBlocks& w, const std::vector<uint8_t>& bytes) {
     return got.bytes == want.bytes;
 }
 
+constexpr int kEncodedOneIn = 8;   // of the waves given Information, those encoded after it too, as a save's is
+
+// The `n`th wave's Information as the check sets it: each value over its range, the tempo over the screen's
+XtWaveInfo drawnInfo(int n) {
+    constexpr int kKeys = 128, kFines = 101, kFineLeast = -50, kModes = 3, kTempoLeast = 200'000, kTempoStep = 27'183;
+    XtWaveInfo info;
+    info.originalKey = n * 5 % kKeys;
+    info.headerCents = n * 7 % kFines + kFineLeast;
+    info.tempo = kTempoLeast + n * kTempoStep;
+    info.fwdMode = n % kModes;
+    info.bwdMode = n / kModes % kModes;
+    return info;
+}
+
+// `info` in a wave's own blocks, false where they are too short for it.  [FW] v730, {#wave-info}: the vpsc's key (a
+// byte at +0xa), fine tune (+0x18) and tempo (+0x1c), the vplp's two Loop Modes (+0x18, +0x19)
+bool infoOntoBlocks(const XtWaveInfo& info, XtWaveBlocks& w) {
+    constexpr size_t kKeyAt = 0xa, kFineAt = 0x18, kTempoAt = 0x1c, kModesAt = 0x18, kWord = 4;
+    std::vector<uint8_t>& vpsc = *w.bytes[XtWaveBlocks::kVpsc];
+    std::vector<uint8_t>& vplp = *w.bytes[XtWaveBlocks::kVplp];
+    if (vpsc.size() < kTempoAt + kWord || vplp.size() < kModesAt + 2) return false;
+    for (size_t b = 0; b < kWord; ++b) {
+        vpsc[kFineAt + b] = (uint8_t)(info.headerCents >> (8 * b));
+        vpsc[kTempoAt + b] = (uint8_t)(info.tempo >> (8 * b));
+    }
+    vpsc[kKeyAt] = (uint8_t)info.originalKey;
+    vplp[kModesAt] = (uint8_t)info.fwdMode;
+    vplp[kModesAt + 1] = (uint8_t)info.bwdMode;
+    return true;
+}
+
+// Whether `info` stands in the file written once an Encode EXECUTE came after it
+bool infoStandsEncoded(const XtWaveInfo& info, const std::vector<uint8_t>& bytes) {
+    XtWaveEdits edits;
+    edits.info = info;
+    edits.encode = XtWaveEncode {};
+    std::vector<uint8_t> file;
+    XtWaveFile read;
+    if (!xtFwWaveFile(bytes, file, nullptr, edits) || !xtWaveRead(file.data(), file.size(), read)) return false;
+    return XtWaveInfo { read.originalKey, read.headerCents, read.tempo, read.fwdMode, read.bwdMode } == info;
+}
+
+// A wave's Information set by rom.2's own setters (v730): whether the file then written is its file's blocks but for
+// those five values, and, for one in kEncodedOneIn, whether they stand through an encode
+bool infoSetAsGiven(const XtWaveBlocks& w, const std::vector<uint8_t>& bytes, int n, std::string& why) {
+    XtWaveEdits edits;
+    edits.info = drawnInfo(n);
+    std::vector<uint8_t> file;
+    XtWaveBlocks got, want = w;
+    if (!xtFwWaveFile(bytes, file, &why, edits) || !xtWaveBlocksOf(file.data(), file.size(), got)) return false;
+    if (!infoOntoBlocks(*edits.info, want)) return false;
+    want.bytes[XtWaveBlocks::kVpfl] = got.bytes[XtWaveBlocks::kVpfl];   // the writer's own
+    return got.bytes == want.bytes && (n % kEncodedOneIn != 0 || infoStandsEncoded(*edits.info, bytes));
+}
+
 // A wave saved again from what its first save wrote: whether it comes back as that.  A band wave's bands are made
 // from its samples (0x894a1ef0), which come out of them again (0x894a45c0) a step off where the bands its file was
 // written from (its encode's) differ from those; then saved again, they stay (v483)
@@ -114,8 +171,9 @@ XtWaveCut secondQuarter(const XtWaveBlocks& w) {
 
 // A wave's second quarter kept by rom.2's Truncate (v487): whether the file written keeps the law read
 // ({#wave-truncate-read}): those frames' bytes, both ends; type LITE (vpsc byte 1, 0) with its frames the kept ones;
-// no vpno, vpdt or rdmd; the loops the whole wave; vmdl and LIST as they were.  Empty when it does, else what not
-std::string cutKeepsLaw(const XtWaveBlocks& w, const std::vector<uint8_t>& bytes) {
+// no vpno, vpdt or rdmd; the loops the whole wave; vmdl and LIST as they were.  A sample may be off by up to `most`.
+// Empty when it does, else what not
+std::string cutKeepsLaw(const XtWaveBlocks& w, const std::vector<uint8_t>& bytes, int most) {
     XtWaveFile was;
     std::vector<uint8_t> file;
     std::string why;
@@ -135,7 +193,7 @@ std::string cutKeepsLaw(const XtWaveBlocks& w, const std::vector<uint8_t>& bytes
     if (!std::equal(got.begin(), got.end(), from)) {
         const std::vector<uint8_t> want(from, from + (long)got.size());
         const XtFileDiff d = xtFileDiff(got, want);
-        return "frames differ from byte " + std::to_string(d.first) + ", " + std::to_string(d.bytes) +
+        if (d.most > most) return "frames differ from byte " + std::to_string(d.first) + ", " + std::to_string(d.bytes) +
                " bytes, by up to " + std::to_string(d.most) + ":" + d.words;
     }
     if ((*cutBlocks.bytes[XtWaveBlocks::kVpsc])[1] != 0 || was.frames != kept) return "type or length";
@@ -168,16 +226,20 @@ void saveOne(const fs::path& path, bool first, SaveTally& t) {
     if (same && w.bytes[XtWaveBlocks::kVplp]) {
         ++t.looped;
         t.loopsBack += loopsSetAsMarks(w, bytes);
+        std::string infoWhy;
+        const bool given = infoSetAsGiven(w, bytes, t.looped, infoWhy);
+        t.infoBack += given;
+        if (first && !given) {
+            std::printf("%s: Information not as set %s\n", path.filename().c_str(), infoWhy.c_str());
+        }
     }
-    if (same && !xtWaveHasBands(type)) {
+    if (same) {
         ++t.cut;
-        const std::string cutWhy = cutKeepsLaw(w, bytes);
+        t.bandCut += xtWaveHasBands(type);
+        const std::string cutWhy = cutKeepsLaw(w, bytes, xtWaveHasBands(type) ? t.bandMost : 0);
         t.cutAsLaw += cutWhy.empty();
         if (first && !cutWhy.empty()) std::printf("%s: Truncate: %s\n", path.filename().c_str(), cutWhy.c_str());
     }
-    std::vector<uint8_t> cut;
-    const XtWaveEdits bandCut { secondQuarter(w), std::nullopt };
-    t.bandCutRefused += same && xtWaveHasBands(type) && !xtFwWaveFile(bytes, cut, nullptr, bandCut);
     if (!own || same) return;
     const XtFileDiff d = xtFileDiff(file, bytes);
     if (xtWaveHasBands(type)) {
@@ -197,9 +259,11 @@ int xtWaveSaveCheck(const std::string& rom, bool first) {
     std::printf("waves saved: %d of the projects' waves, %d unread; the XT's %d (%d LITE, %d SOLO, %d band) %d back as "
                 "their files, of the band waves not %d saved again the same, a sample moved by up to %d; the others "
                 "%d, %d back; loops set to marks by the XT's setter on %d, %d so; truncated by the XT's on %d, %d as "
-                "its law, the band waves' refused on %d\n",
+                "its law, %d of them band waves, whose samples may move by %d\n",
                 t.waves, t.unread, t.xt, t.lite, t.solo, t.bands, t.xtSame, t.stable, t.most, t.others, t.othersSame,
-                t.looped, t.loopsBack, t.cut, t.cutAsLaw, t.bandCutRefused);
-    return t.xt - t.xtSame + t.looped - t.loopsBack + t.cut - t.cutAsLaw;
+                t.looped, t.loopsBack, t.cut, t.cutAsLaw, t.bandCut, t.bandMost);
+    std::printf("waves saved, their Information set by the XT's setters: on %d, %d so, one in %d encoded after it\n",
+                t.looped, t.infoBack, kEncodedOneIn);
+    return t.xt - t.xtSame + t.looped - t.loopsBack + t.looped - t.infoBack + t.cut - t.cutAsLaw;
 }
 #endif

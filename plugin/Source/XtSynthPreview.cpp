@@ -5,6 +5,7 @@
 #include "XtSynth.h"
 
 void XtSynth::previewBlock() {
+    sampler.before(previewPlayer);   // v721: the sampler's take, played by the same one player
     const XtPreviewAsk::Ask a = previewAsk.take();
     if (a.kind == XtPreviewAsk::Kind::stop) previewPlayer.stop();
     if (a.kind == XtPreviewAsk::Kind::start) {
@@ -12,8 +13,11 @@ void XtSynth::previewBlock() {
         const bool whole = e && (long)e->samples.size() >= e->frames * e->channels;
         XtPreview::Wave w;
         if (whole) w = { e->samples.data(), e->channels, e->frames };
-        if (previewPlayer.start(w, a.from, a.to)) previewOsc = a.osc;   // none: no wave there, nothing started
+        if (previewPlayer.start(w, a.from, a.to)) {   // none: no wave there, nothing started
+            previewOsc = a.osc;
+            sampler.playerTaken();
+        }
     }
     previewPlayer.block();
-    previewAsk.show(previewPlayer.playing() ? previewOsc : -1, previewPlayer.place());
+    previewAsk.show(previewPlayer.playing() && !sampler.playing() ? previewOsc : -1, previewPlayer.place());
 }

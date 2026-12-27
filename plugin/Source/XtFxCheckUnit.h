@@ -34,14 +34,22 @@ struct Truncation {
     static constexpr int kWords = 256;
 };
 
+// What the unit's driver was asked for, and the sampler's routing where given (v724), sent and played until the chip
+// has it
+inline void sendAsked(XtFxUnit& u, const std::optional<XtFxSampling>& sampler = {}) {
+    XtFxControl& c = u.control();
+    if (sampler) c.sample(sampler);
+    c.update();
+    u.settle();
+}
+
 // A unit on an image with these parameters set by ID, sent and played until the chip has them (v400: what the input's
 // checks each start from)
 inline std::unique_ptr<XtFxUnit> settledUnit(const char* rom, const XtFxImage& image,
                                              const std::vector<std::pair<int, int>>& sets) {
     auto u = std::make_unique<XtFxUnit>(rom, image);
     for (const auto& [id, value] : sets) u->control().set(id, value);
-    u->control().update();
-    u->settle();
+    sendAsked(*u);
     return u;
 }
 
@@ -69,11 +77,14 @@ inline std::vector<int32_t> handedBack(XtFxUnit& u, const std::vector<int32_t>& 
 
 void unitConversion(const char* rom, uint32_t seed, const UnitWay& way);   // XtFxCheckUnit.cpp
 void unitLevels(const char* rom, bool print, const UnitWay& way);
-// XtFxCheckUnitRef.cpp.  v805: with `edits`, each event's change to the unit's driver and to the reference's is theirs, in
-// the place of the image's own, the analog input's noise goes in on both, and `what` is what the line calls the frame
+// XtFxCheckUnitRef.cpp.  With `edits` (v724, v805), each event's change to the unit's driver and to the reference's is
+// theirs, in the place of the image's own, the analog input's noise goes in on both, and `what` is what the line calls
+// the frame
 using BothEdits = std::function<void(XtFxControl& unit, XtFxControl& reference, Rng& r)>;
 void unitAgainstReference(const char* rom, int randomEvents, uint32_t seed, const UnitWay& way,
                           const char* what = "frame", const BothEdits& edits = {});
 void micPreEffect(const char* rom, int events, uint32_t seed);   // XtFxCheckVc2Mic.cpp, v805
+// XtFxCheckPreEffect.cpp (v724): the sampler's pre-effects, their levels and against the reference
+void preEffectsThroughUnit(const char* rom, int randomEvents, uint32_t seed);
 } // namespace xtfxcheck
 #endif

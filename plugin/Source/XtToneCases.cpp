@@ -3,9 +3,25 @@
 #ifdef XT_TONE_MAIN
 #include "XtToneCases.h"
 #include "XtToneFirmware.h"
+#include "XtMbState.h"
 #include <algorithm>
 #include <cstring>
 #include <utility>
+
+bool bandsPastVpdt(const XtMbPlayer& p) {
+    const XtMbPlayer::State* s = p.state();
+    if (!s) return false;
+    const long pad = (long)kXtFwWavePad;
+    const long end = (long)s->w.vpdtBytes + pad;
+    const auto outside = [pad, end](long at) { return at < -pad || at > end; };
+    return std::ranges::any_of(s->b, [&](const XtMbPlayer::Band& b) { return outside(b.recPtr) || outside(b.segList); });
+}
+
+bool linearPastPad(const XtLinearPlayer& p, long frames, int channels) {
+    const long pad = (long)kXtFwWavePad / (2 * channels);   // the zeros, in frames
+    const long at = p.position();
+    return at < -pad || at > frames + pad;
+}
 
 // An envelope's time: in one case of eight a note value; an LFO's rate, in one of four
 int drawTime(Rng& r) { return r.one(8) ? r.range(128, 144) : r.range(0, 90); }

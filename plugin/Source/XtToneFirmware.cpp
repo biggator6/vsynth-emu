@@ -91,4 +91,18 @@ bool Firmware::open(const char* path) {
         for (uint32_t a : { 0x8946ebb0u, 0x8946ec00u }) c.hook(a, [](Sh4& m) { m.ret(0); });   // its object on the MIDI input's list, or off it
         return true;
     }
+
+bool Firmware::pedal(int number, int value, FwNote* fn, int nNotes) {
+    constexpr int kHold = 64;                          // [MIDI], and where a pedal is down
+    const auto run = [this](uint32_t at, uint32_t object, uint32_t with) {
+        if (c.call(at, { object, with }, kSp)) return true;
+        std::fprintf(stderr, "pedal %08x: %s\n", at, c.error().c_str());
+        return false;
+    };
+    if (!run(number == kHold ? 0x894d5fc0 : 0x894d5fd0, kN, (uint32_t)value)) return false;
+    bool ok = true;
+    for (int i = 0; ok && value < kHold && i < nNotes; ++i)
+        if (sounding(fn[i])) ok = run(number == kHold ? 0x894d5970 : 0x894d59d0, fn[i].note, 0);
+    return ok;
+}
 #endif

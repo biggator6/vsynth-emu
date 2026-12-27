@@ -57,6 +57,7 @@ bool WaveEditView::pressedEdge(juce::Point<float> pos) {
     const auto p = edgeAt(pos);
     if (!p) return false;
     showPoint(*p);
+    choose(*p);   // v729
     dragging_ = Point::none;
     scrolling_ = false;
     return true;

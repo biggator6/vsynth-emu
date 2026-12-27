@@ -12,14 +12,13 @@
 #include "XtArpeggioCheck.h"
 #include "XtArpeggioPatch.h"
 #include "XtFirmware.h"
+#include "XtFwPart0.h"
 #include "XtSwitches.h"
 #include <cstdio>
 #include <functional>
 #include <random>
 
 namespace {
-constexpr uint32_t kParts = 0x897a0fc8;                         // part 0's object, its flag and stores [FW 0x8947b5b0]
-constexpr uint32_t kWork = 0x89968728, kSet = 0x8937ced0;       // the system store and its setter
 constexpr int kCellId = 0x1401, kCellAtId = 0x1402, kLineId = 0x1403, kStateId = 0x44a, kNoteId = 0x44b;
 constexpr uint32_t kPress = 0x893f9400, kRedraw = 0x893f9fe0, kLineClear = 0x89304010, kAllClear = 0x89304000;
 constexpr uint32_t kFocus = 0x89374e00, kInputArea = 0x20;      // the cursor's field
@@ -27,11 +26,6 @@ constexpr uint32_t kText = 0x89325310, kGlyph = 0x89324660;     // what the redr
 constexpr uint32_t kLayOut = 0x8930ca30, kLaidOut = 0x89880f83;  // the arpeggio's read of part 0's pattern, and its buffer
 constexpr uint32_t kScreen = xtfw::kSamp + 0x4000;              // the screen object the handlers are given (unread)
 constexpr int kFirstButton = 10;                                // the handler's 10…15 [FW 0x893f9494]
-// Answered with nothing: the OS's semaphores; the screen's lock and drawing; Rec's tables, ALL CLEAR's last call
-// (0x893057f0), after its writes
-constexpr uint32_t kQuiet[] = { 0x89301920, 0x89301930, 0x893c37d0, 0x8932cdb0, 0x89323670, 0x89323910, 0x893241a0,
-                                0x89323660, 0x893240d0, 0x89323d00, 0x89323800, 0x89323f30, 0x89323970, 0x8932ce20,
-                                0x893fabd0, 0x893057f0 };
 constexpr int kValueX = 0x37, kValueY = 0xad;                   // Value's place
 constexpr int kGridX = 0x66, kGridY = 0x9b, kCellW = 6, kLineH = 7;   // a cell's glyph, at x + 6·step, y − 7·line
 constexpr int kCursorGlyph = 0x979;                             // drawn over the cursor's cell after its own
@@ -49,14 +43,10 @@ bool inGrid(int line, int step) {
     return step >= 0 && step < XtArpPattern::kSteps && line >= 0 && line < XtArpPattern::kLines;
 }
 
-class FwEdit {
+class FwEdit : public xtfw::Part0 {
 public:
-    explicit FwEdit(const std::string& rom) : m(rom) {
+    explicit FwEdit(const std::string& rom) : Part0(rom) {
         if (!m.ok) return;
-        const uint32_t part = m.cpu.rd32(kParts);
-        m.cpu.wr8(part, 1);
-        for (const uint32_t at : { 4u, 8u, 0x10u }) m.cpu.wr32(part + at, xtfw::kSamp);
-        for (const uint32_t a : kQuiet) m.cpu.hook(a, [](Sh4& c) { c.ret(0); });
         m.cpu.hook(kFocus, [](Sh4& c) { c.ret(kInputArea); });
         m.cpu.hook(kText, [this](Sh4& c) {
             char t[16] = {};
@@ -71,24 +61,7 @@ public:
             c.ret(0);
         });
     }
-    bool ok() const { return m.ok && failed.empty(); }
-    void load(const std::vector<uint8_t>& s) {
-        bytes = s.size();
-        m.cpu.write(xtfw::kSamp, s.data(), s.size());
-    }
-    XtArpPattern pattern() {
-        std::vector<uint8_t> s(bytes);
-        m.cpu.read(xtfw::kSamp, s.data(), s.size());
-        return xtArpPatternOf(s);
-    }
-    // 0x8937ced0(store, id, part, index, value): the index (a pattern ID's line) in r7, the value on the stack
-    void set(int id, int line, int value) {
-        m.cpu.wr32(xtfw::kStack, (uint32_t)value);
-        call(kSet, { kWork, (uint32_t)id, 0xffffffffu, (uint32_t)line });
-    }
-    void call(uint32_t addr, std::initializer_list<uint32_t> args) {
-        if (failed.empty() && !m.cpu.call(addr, args, xtfw::kStack)) failed = m.cpu.error();
-    }
+    XtArpPattern pattern() { return xtArpPatternOf(store()); }
     void redraw() {
         value = "?";
         for (auto& line : glyph) std::fill(std::begin(line), std::end(line), 0);
@@ -102,12 +75,8 @@ public:
         m.cpu.read(kLaidOut + sizeof p.line, p.cell, sizeof p.cell);
         return p;
     }
-    std::string value, failed;
+    std::string value;
     int glyph[XtArpPattern::kLines][XtArpPattern::kSteps] = {};
-
-private:
-    xtfw::Machine m;
-    size_t bytes = 0;
 };
 
 struct EditCase {
@@ -126,20 +95,15 @@ struct EditCase {
         if (fwValue == portValue) return;
         differs(std::string(what) + ": firmware " + std::to_string(fwValue) + ", port " + std::to_string(portValue));
     }
+    void alike(const XtArpPattern& got, const XtArpPattern& want, const std::string& of) {
+        xtArpEachAlike(got, want, [&](const char* what, int a, int b) { same((of + what).c_str(), a, b); });
+    }
     void compare() {
-        const XtArpPattern got = fw.pattern();
-        for (int l = 0; l < XtArpPattern::kLines; ++l) {
-            same("line", got.line[l], port.line[l]);
-            for (int s = 0; s < XtArpPattern::kSteps; ++s) same("cell", got.cell[s][l], port.cell[s][l]);
-        }
+        alike(fw.pattern(), port, "");
     }
     // What the redraw shows, and the pattern as the arpeggio lays it out (0x8930ca30) against xtArpLaidOut
     void compareShown() {
-        const XtArpPattern laid = fw.laidOut(), portLaid = xtArpLaidOut(port);
-        for (int l = 0; l < XtArpPattern::kLines; ++l) {
-            same("laid-out line", laid.line[l], portLaid.line[l]);
-            for (int s = 0; s < XtArpPattern::kSteps; ++s) same("laid-out cell", laid.cell[s][l], portLaid.cell[s][l]);
-        }
+        alike(fw.laidOut(), xtArpLaidOut(port), "laid-out ");
         fw.redraw();
         ++t.values;
         const std::string want = xtArpValueText(port, at);
@@ -205,18 +169,18 @@ struct EditCase {
         ++t.steps;
     }
 };
+} // namespace
 
-std::vector<uint8_t> defaultStore() {
+std::vector<uint8_t> xtArpDefaultStore() {
     std::vector<uint8_t> store;
     const uint8_t none = 0;
     return xtFwPatchStore(&none, 0, store) ? store : std::vector<uint8_t> {};
 }
-} // namespace
 
 XtArpTally xtArpPatternEditCheck(const std::string& rom, long cases, unsigned seed, bool first) {
     XtArpTally t;
     FwEdit fw(rom);
-    const std::vector<uint8_t> store = defaultStore();
+    const std::vector<uint8_t> store = xtArpDefaultStore();
     if (!fw.ok() || store.empty()) {
         t.failed = true;
         return t;

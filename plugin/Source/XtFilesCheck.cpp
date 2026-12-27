@@ -11,6 +11,7 @@
 #include "XtCheckCalls.h"
 #include "XtFirmware.h"
 #include "XtFwLoad.h"
+#include "XtFwTemplates.h"
 #include "XtPresetWaves.h"
 #include "XtProject.h"
 #include "XtProjectClean.h"
@@ -206,6 +207,9 @@ int main(int argc, char** argv) {
         std::printf("xt_files: no disk image beside the ROM\n");
         return 1;
     }
+    if (mode == "category") return xtPatchCategoryCheck(diskImage);   // likewise
+    if (mode == "blend") return xtPatchBlendCheck(diskImage, std::getenv("XT_FILES_FIRST") != nullptr);
+    if (mode == "copy") return xtPatchCopyCheck(diskImage);   // the copies alone, while they are worked on
     const auto waves = diskImage.presetWaves();
     if (mode == "extract" && argc > 4) return extractWave(diskImage.bytes(), waves, argv);
     const bool first = std::getenv("XT_FILES_FIRST") != nullptr;
@@ -217,12 +221,17 @@ int main(int argc, char** argv) {
     const int shortBad = xtPatchCheckShort(diskImage);
     const int linksWrong = xtPresetWavesCheck(diskImage, first);   // XtPresetWavesCheck.cpp, v600
     const int savesWrong = xtPatchSaveCheck(diskImage, first);     // XtPatchSaveCheck.cpp, v602
-    const int initWrong = xtPatchInitCheck(diskImage, first);      // XtPatchInitCheck.cpp, v473
+    const int initWrong = xtPatchInitCheck(diskImage, first)       // XtPatchInitCheck.cpp, v473
+                          + xtKitInitCheck(diskImage, first)       // XtKitInitCheck.cpp, v735
+                          + xtPatchCopyCheck(diskImage)            // XtPatchCopyCheck.cpp, v736
+                          + xtPatchCategoryCheck(diskImage)        // XtPatchCategoryCheck.cpp, v738
+                          + xtPatchBlendCheck(diskImage, first);   // XtPatchBlendCheck.cpp, v740
     const int waveSavesWrong = xtWaveSaveCheck(argv[1], first) + xtWaveImportCheck(argv[1], first);   // v482, v488
     const int projectsWrong = xtProjectCheck(argv[1], diskImage, first)    // XtProjectCheck.cpp, v604
                               + xtProjectImportCheck(argv[1], diskImage)   // XtProjectImportCheck.cpp, v605
                               + xtProjectCleanCheck(argv[1], diskImage)    // XtProjectCleanCheck.cpp, v606
                               + xtProjectCleanFilesCheck(argv[1], diskImage)    // XtProjectCleanFilesCheck.cpp, v607
+                              + xtTemplatesCheck(argv[1], diskImage)      // XtFwTemplatesCheck.cpp, v725
                               + xtProjectLoadCheck(argv[1], diskImage)    // XtProjectLoadCheck.cpp, v608
                               + xtProjectEditCheck(argv[1], diskImage)   // XtProjectEditCheck.cpp, v609
                               + xtProjectEditCleanCheck(argv[1], diskImage);   // XtProjectEditCleanCheck.cpp, v613

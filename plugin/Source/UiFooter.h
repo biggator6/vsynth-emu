@@ -6,6 +6,7 @@
 // held key is lit.  The editor can fold the whole footer away (SynthEditor::showKeyboard).
 #include "PluginProcessor.h"
 #include <optional>
+#include <vector>
 
 class Footer : public juce::Component {
 public:
@@ -40,9 +41,16 @@ private:
     float velocityAt(int key, float y) const;
     void press(juce::Point<float> at);   // the held key let go, and the key under `at` pressed
     void letGo();
+    // Keys that play one zone, or in Rhythm mode one patch of the kit (v733), and whether they are marked: the panel's
+    // zone's (v684; none in the VC-2 mode), or the kit's key the panel is on
+    struct Band {
+        int from, to;
+        juce::Colour colour;
+        bool marked;
+    };
+    std::vector<Band> bands() const;
+    int kit() const;   // the Rhythm Kit playing, 0 for none
     void paintZones(juce::Graphics&, juce::Rectangle<float> band, float keyW) const;
-    // v684: the zone whose keys are marked, the panel's; none in the VC-2 mode
-    int markedZone() const { return vc2_ ? -1 : processor_.panelZone(); }
     static void markBand(juce::Graphics&, juce::Rectangle<float> band);
     void paintKeys(juce::Graphics&) const;
 };

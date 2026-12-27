@@ -86,6 +86,11 @@ public:
     // nothing changed, for an empty `from`, a number past the column, no empty number to move the files up into, or a
     // patch's rewrite that fails
     bool put(XtEditKind kind, int from, int to, XtEditPlace place, bool move, std::string* why = nullptr);
+    // The files at two numbers in each other's place (v730, the XT's SAMPLE Exchange, 0x8949f940), the patches that play
+    // a wave exchanged following it as a move's do (d-58; the XT's keep their numbers, and so play the other wave).
+    // Either number may be empty: the other's file is then moved there.  Refused for one number twice, two empty
+    // numbers or one past the column
+    bool exchange(XtEditKind kind, int first, int second, std::string* why = nullptr);
     // Project `other`'s file at `from` copied to `to`, over or before: a patch with its waves at the numbers rom.2's
     // Import Files gives them in this project (d-17), refused as the import refuses (too few free wave numbers)
     bool bring(const XtProjectEdit& other, XtEditKind kind, int from, int to, XtEditPlace place,
@@ -96,6 +101,9 @@ public:
     // name the XT's load wouldn't give back from the file (xtLoadedName) or a patch's store wouldn't hold, or a
     // character a file name can't hold
     bool rename(XtEditKind kind, int number, const std::string& name, std::string* why = nullptr);
+    // The patches at `numbers` given Category `category` by rom.2's setter and writer (v738), one edit for Undo; one of
+    // that category already keeps its bytes, and an edit that changes none isn't one
+    bool categorize(const std::vector<int>& numbers, int category, std::string* why = nullptr);
     // Import Wave (v610): a wave file from outside, `bytes` named `fileName`, put at `to`, over or before, as it is, at
     // the name xtImportedWaveFile gives it (d-24: rom.2's project load reads a plain .wav, .aif or a .vpw by the loader
     // its Import Files uses, so the XT holds what its own import makes).  Refused for an extension no loader takes, or

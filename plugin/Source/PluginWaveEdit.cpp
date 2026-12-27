@@ -1,5 +1,6 @@
 // A loaded wave's edits from the WAVE page, as XtSynth plays them (PluginWaveEdit.h, v479)
 #include "PluginWaveEdit.h"
+#include "PluginControlReads.h"
 #include "PluginParamIds.h"
 #include "PluginPlayedWave.h"
 #include "PluginProcessor.h"
@@ -11,7 +12,7 @@
 namespace {
 constexpr float kPercent = 100.0f;
 constexpr int kNearest = 256;   // floats tried each way from the plain share: enough for any wave of 2^24 frames
-const juce::String kBackward = "bwd", kCut = "cut", kEvents = "ev";
+const juce::String kBackward = "bwd", kCut = "cut", kEvents = "ev", kFine = "fine";
 const std::array<juce::Identifier, 2> kStateKeys { "waveEdit", "waveEdit2" };   // OSC 1's, OSC 2's
 
 // A value as the host's parameter holds it once set, and as the state's raw value reads it back (JUCE keeps the
@@ -47,8 +48,11 @@ float waveLoopPercentFor(const juce::RangedAudioParameter& p, int frame, long fr
     return best;
 }
 
-void waveEditOnto(const PluginWaveEdit& edit, XtEncoded& e) {
+void waveEditOnto(const PluginWaveEdit& edit, const XtWaveFile& own, XtEncoded& e) {
     if (edit.backward) xtWaveBackwardOnto(edit.bwdMode, edit.bwdStart, edit.bwdEnd, e.frames, e);
+    if (!edit.fine) return;
+    e.headerCents = *edit.fine;
+    e.tune = xtWaveTune(e.headerCents, own.tuneFine, own.tune);
 }
 
 juce::String waveEditText(const PluginWaveEdit& edit) {
@@ -62,6 +66,7 @@ juce::String waveEditText(const PluginWaveEdit& edit) {
         for (const XtFwEventEdit& e : edit.events) each.add((e.add ? "+" : "-") + juce::String(e.at));
         words.add(kEvents + "=" + juce::String(edit.eventsDepth) + ":" + each.joinIntoString(","));
     }
+    if (edit.fine) words.add(kFine + "=" + juce::String(*edit.fine));
     return words.joinIntoString(";");
 }
 
@@ -82,6 +87,9 @@ PluginPlayedWave PluginWaveEdits::played(const VSynthEmuProcessor& p, int osc, l
     w.depth = juce::roundToInt(p.raw(Params::oscId(osc, Params::kEncodeDepth)));
     w.loopStart = p.raw(Params::oscId(osc, Params::kLoopStart)) / kPercent;   // as xtControls reads them
     w.loopEnd = p.raw(Params::oscId(osc, Params::kLoopEnd)) / kPercent;
+    w.originalKey = juce::roundToInt(p.raw(Params::oscId(osc, Params::kRootKey)));   // v730, as xtControls reads them
+    w.tempo = ControlReads::tenThousands(p.raw(Params::oscId(osc, Params::kOrigTempo)));
+    w.loopMode = juce::roundToInt(p.raw(Params::oscId(osc, Params::kLoopMode)));
     const juce::ScopedLock lock(p.bufferLock_);
     const auto& kept = p.wave_[osc];
     w.edit = kept.edit;
@@ -99,6 +107,21 @@ void PluginWaveEdits::setBackward(VSynthEmuProcessor& p, int osc, const PluginWa
         PluginWaveEdit& kept = p.wave_[osc].edit;   // the backward loop's from `edit`, the cut as it was
         if (edit.backward) waveEditBackward(kept, edit.bwdMode, edit.bwdStart, edit.bwdEnd);
         else kept.backward = false;
+    }
+    p.reencode(osc);
+}
+
+int PluginWaveEdits::fine(const VSynthEmuProcessor& p, int osc) {
+    const juce::ScopedLock lock(p.bufferLock_);
+    const auto& wave = p.wave_[osc];
+    if (wave.edit.fine) return *wave.edit.fine;   // the session's at once, its encode still to come
+    return wave.encoded ? wave.encoded->headerCents : 0;
+}
+
+void PluginWaveEdits::setFine(VSynthEmuProcessor& p, int osc, int cents) {
+    {
+        const juce::ScopedLock lock(p.bufferLock_);
+        p.wave_[osc].edit.fine = cents;
     }
     p.reencode(osc);
 }
@@ -123,6 +146,7 @@ PluginWaveEdit waveEditFromText(const juce::String& text) {
     for (const auto& word : juce::StringArray::fromTokens(text, ";", "")) {
         const juce::String key = word.upToFirstOccurrenceOf("=", false, false);
         const auto v = juce::StringArray::fromTokens(word.fromFirstOccurrenceOf("=", false, false), ",", "");
+        if (key == kFine && v.size() == 1) edit.fine = v[0].getIntValue();   // v730
         if (key == kBackward && v.size() == 3) {
             waveEditBackward(edit, v[0].getIntValue(), v[1].getIntValue(), v[2].getIntValue());
         } else if (key == kCut && v.size() == 2) {

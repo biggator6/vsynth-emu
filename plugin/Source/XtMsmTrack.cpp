@@ -1,7 +1,9 @@
 // A Multi Step Modulator track: its start, stop and clock, its six Directions and SMOOTH's line, and the tables they read
 // from rom.2.  See XtMsm.h.  Integer arithmetic throughout, as the firmware's; each routine is named by its address.
 #include "XtMsm.h"
+#include "XtMsmGraph.h"
 
+#include <cstdint>
 #include <cstdio>
 
 namespace {
@@ -12,11 +14,14 @@ constexpr uint32_t kRomBase = 0x89300000;
 constexpr uint32_t kCoarseTab = 0x897c49bc;
 constexpr int kCoarseReach = 129;             // −128 reads its 128th
 constexpr uint32_t kGridTab = 0x897c4a30;     // u8 ×8: a step's clocks by the Grid, 24, 12, 8, 6, 4, 3, then 0, 0
+constexpr uint32_t kGraphTab = 0x89777c68;    // s16 x16 x16: the preset graphs [FW 0x893f7940]
+constexpr int kGraphMost = 63;
 constexpr int kDestCoarse[] = { 0, 3, 17 };   // OSC1+2-PIT-CRS, OSC1-PIT-CRS, OSC2-PIT-CRS: their terms in semitones
 
 struct Tables {
     uint8_t coarse[kCoarseReach] = {};
     uint8_t grid[8] = {};
+    std::array<XtMsmGraph, kXtMsmPresetGraphs> graphs {};   // v742
     bool ok = false;
 } T;
 
@@ -184,6 +189,21 @@ bool XtMsmTrack::clock() {
     return true;
 }
 
+// The preset graphs, every value a step's own; false for a short file or a table of anything else
+static bool readGraphs(FILE* f) {
+    if (std::fseek(f, static_cast<long>(kGraphTab - kRomBase), SEEK_SET) != 0) return false;
+    for (XtMsmGraph& g : T.graphs)
+        for (int& v : g) {
+            std::array<uint8_t, 2> b {};
+            if (std::fread(b.data(), 1, b.size(), f) != b.size()) return false;
+            v = static_cast<int16_t>(b[0] | b[1] << 8);
+            if (v < -kGraphMost || v > kGraphMost) return false;
+        }
+    return true;
+}
+
+const XtMsmGraph& xtMsmPresetGraph(int n) { return T.graphs[static_cast<size_t>(n)]; }
+
 bool xtMsmLoadTables(const char* romPath) {
     T.ok = false;
     FILE* f = romPath ? std::fopen(romPath, "rb") : nullptr;
@@ -191,7 +211,8 @@ bool xtMsmLoadTables(const char* romPath) {
     const bool read = std::fseek(f, (long)(kCoarseTab - kRomBase), SEEK_SET) == 0
                       && std::fread(T.coarse, 1, sizeof T.coarse, f) == sizeof T.coarse
                       && std::fseek(f, (long)(kGridTab - kRomBase), SEEK_SET) == 0
-                      && std::fread(T.grid, 1, sizeof T.grid, f) == sizeof T.grid;
+                      && std::fread(T.grid, 1, sizeof T.grid, f) == sizeof T.grid
+                      && readGraphs(f);
     std::fclose(f);
     if (!read) return false;
     // Sanity: the curve rises from 0 to two octaves; a step is a quarter's 24 clocks down to a 32nd's 3

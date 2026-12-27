@@ -9,11 +9,19 @@
 #include "XtMidiEdits.h"
 #include <juce_audio_processors/juce_audio_processors.h>
 #include <array>
+#include <atomic>
 #include <cstdint>
 
 class PluginMidiIn {
 public:
     explicit PluginMidiIn(juce::AudioProcessorValueTreeState& state);
+    // v733: the key played last, the host's or the editor's, as the synth has it (audio thread), and how many before
+    // it, for the Rhythm Kit page's Select Note by KBD (message thread): the count in the high bits, the key the low 7
+    void heard(const juce::MidiMessage& m) {
+        if (m.isNoteOn()) heard_.store(((heard_.load() >> kKeyBits) + 1) << kKeyBits | (uint32_t)m.getNoteNumber());
+    }
+    uint32_t lastHeard() const { return heard_.load(); }
+    static int keyHeard(uint32_t heard) { return (int)(heard & ((1u << kKeyBits) - 1)); }
     PluginMidiEdits edits;
     PluginLearnSpans spans;            // v699: a learnt Start Offset's span, each OSC's wave
     PluginMidiLearn learn { edits, spans };   // v463: MIDI learn's map
@@ -40,6 +48,8 @@ public:
     }
 
 private:
+    static constexpr int kKeyBits = 7;
+    std::atomic<uint32_t> heard_ { 0 };
     // A control change's edits of the patch (the V-Synth's parameters), before its tone generator has it
     void controller(int cc, int value);
     struct EditorEvent { uint8_t bytes[3]; };

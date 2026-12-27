@@ -4,7 +4,10 @@
 #include "UiBlocks.h"
 #include "UiPages.h"
 #include "UiParts.h"
+#include "PluginKitKeys.h"
+#include "UiKitPage.h"
 #include "UiPlayPage.h"
+#include "UiSamplingPage.h"
 #include "UiVc2Pages.h"
 #include "UiVc2VocoderPage.h"
 #include "UiVc2WavesCard.h"
@@ -69,7 +72,10 @@ void SynthEditor::makeDrawing() {
     pageBar_->keyboardSwitch().onClick = [this] { showKeyboard(pageBar_->keyboardSwitch().getToggleState()); };
     pageBar_->viewButton().onClick = [this] { showViewMenu(); };   // v719
     header_->onMic = [this] { showPage(Blocks::kVc2VocoderPage); };
-    pageBar_->zoneSelector().onSelect = [this](int zone) { PluginZonePanel::select(processor_, zone); };   // v684
+    pageBar_->zoneSelector().onSelect = [this](int at) {   // v684; v733: a kit's key
+        if (PluginKits::playing(processor_) != 0) PluginKitKeys::select(processor_, at);
+        else PluginZonePanel::select(processor_, at);
+    };
     stack(drawing_, { { header_.get(), Look::headerH }, { pageBar_.get(), Look::pageBarH } }, 0);
     stack(drawing_, { { footer_.get(), Look::footerH } }, Look::height - Look::footerH);
     if (vc2())
@@ -192,13 +198,15 @@ void SynthEditor::paint(juce::Graphics& g) {
 }
 
 void SynthEditor::showZone() {
-    pageBar_->zoneSelector().show(processor_.panelZone(), !PluginZonePanel::busy(processor_), kZoneSwitchBusy);
+    pageBar_->zoneSelector().show(ZoneSelector::ofPanel(processor_), kZoneSwitchBusy);
 }
 
 // What the header, the path, the rack, the lower panel and the footer show, each repainting only what moved; in the
 // VC-2 mode its SYNTH page's, and the page's that shows (refreshVc2Page)
 void SynthEditor::timerCallback() {
     if (skin_ != &Skins::worn()) wearSkin();   // v720: chosen in another editor
+    if (auto* zones = dynamic_cast<KitZonesPage*>(pages_[(size_t)Blocks::kZonesPage].get()))   // v733, before what
+        if (!vc2() && zones->isVisible()) zones->refreshKit();                                 // follows the panel
     header_->refresh();
     footer_->refresh();
     pageBar_->showLine(MidiLearn::learning(processor_));   // v463: which parameter is learning a controller
@@ -209,6 +217,8 @@ void SynthEditor::timerCallback() {
         lower_->refresh();
         if (auto* wave = dynamic_cast<WavePage*>(pages_[(size_t)Blocks::kWavePage].get()))   // v479, while it shows
             if (wave->isVisible()) wave->refresh();
+        if (auto* sampling = dynamic_cast<SamplingPage*>(pages_[(size_t)Blocks::kSamplingPage].get()))   // v721
+            if (sampling->isVisible()) sampling->refresh();
         showRings();   // v464
         return;
     }

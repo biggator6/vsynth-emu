@@ -43,7 +43,7 @@ public:
     using OscControls = XtOscControls;     // XtSynthControls.h
     using Controls = XtControls;
 
-    static constexpr int kZones = kXtZones;
+    static constexpr int kZones = kXtZones, kAllZones = kZones * kXtKitSlots;   // a zone's number: slot × 16 + zone (v731)
     using Zones = XtZones;                 // XtSynthZones.h: a patch's zones
     // The zone a key plays, with the Octave Shift (the part's note-on, 0x894dbcb0): the first whose upper key it doesn't pass, on
     // the table 0x894794f0 makes of the upper keys, each at least the one before and the last 127.  0 for zone 1.
@@ -108,8 +108,8 @@ private:
     int curNumber[2] = { -1, -1 }, pendingNumber[2] = { -1, -1 };     // and its Wave Number
     // Each zone's and OSC's count of notes started (0x89cf7210: part × 64 + zone × 4 + OSC × 2), every note-on of the zone, both
     // OSCs, whatever their mode (0x894e4940); from 0 when the OSC's Wave Number changes (0x894e5ad4).  STEP's event is it modulo the count
-    uint16_t stepCount[kZones][2] = {};
-    int zoneNumber[kZones][2] = {};
+    uint16_t stepCount[kAllZones][2] = {};
+    int zoneNumber[kAllZones][2] = {};
     std::shared_ptr<const Zones> zones, pendingZones, retiredZones;     // every zone but the panel's
     int panelZone = 0;                // the zone ctl and cur are (zones->panel; 0 with no zones)
     uint32_t taken = 0;               // zones->gen as it was taken
@@ -117,11 +117,15 @@ private:
     bool swapPending[2] = {}, zonesPending = false;
     Controls ctl;
     // Each zone's controls as its notes read them: its own blocks, and the rest the panel's (zoneCtl[panelZone] unused: it is ctl)
-    Controls zoneCtl[kZones];
-    Controls zoneWas[kZones];                        // setControls': each sounding zone's before the change
+    Controls zoneCtl[kAllZones];
+    Controls zoneWas[kAllZones];                     // setControls': each sounding zone's before the change
     const Controls& zc(int z) const { return z != panelZone ? zoneCtl[z] : ctl; }
     const Controls& zc(const Voice& v) const { return zc(v.zone); }
-    Controls zoneControls(int z) const;              // zone z's own blocks on ctl's
+    // A kit's parts (v731): how many play, a voice's slot, and a slot's patch's common (with no kit, the panel's)
+    int parts() const { return zones && zones->kit ? kXtKitSlots : 1; }
+    static int slotOf(const Voice& v) { return v.zone / kZones; }
+    const Controls& common(int slot) const { return slot == panelZone / kZones ? ctl : zoneCtl[slot * kZones]; }
+    Controls zoneControls(int z) const;              // zone z's own blocks on its patch's common
     void zonesFollow();                              // each zone's controls again, after ctl or the zones moved
     Voice voice[kVoices];
     friend class XtSynthView;         // the editor's rings read the newest note's sums (XtSynthView.h, v464)
@@ -129,10 +133,11 @@ private:
     int tickCount = 0;                // frames since the last update (kTickFrames, XtSynthConstants.h)
     // The free-running phase a key-unsynced voice starts from, by zone (the pool's objects are by the tone's +0x1c, part and zone,
     // 0x894f1590): LFO 1, LFO 2, LFO 3 and 4, LFO 5.  A zone's first takes an object no note has used, which runs at 1 Hz from power-on.
-    XtLfoFree freeLfo[kZones], freeLfo2[kZones];
-    XtLfoFree freeClfo[kZones][2];
-    XtLfoFree freeTlfo[kZones];
-    XtKeyState keys;                  // the channel's key state (0x894d6330 / 0x894d63c0)
+    XtLfoFree freeLfo[kAllZones], freeLfo2[kAllZones];
+    XtLfoFree freeClfo[kAllZones][2];
+    XtLfoFree freeTlfo[kAllZones];
+    XtKeyState keys[kXtKitSlots];     // each part's key state (0x894d6330 / 0x894d63c0) over the channel's held keys
+    XtKeyCounts keyCounts;
     int64_t hostFrames = 0;           // the system clock (ms) the key state reads; v493: 2^31 frames is 12.4 h at 48 kHz
     XtPitchRandom pitchRandom;        // the XT's one random pitch generator (from its power-on seed)
     int bender = 8192;
@@ -140,6 +145,7 @@ private:
     int pressure = 0, polyPress[128] = {};   // its channel and poly pressure (C + 2, C + 4)
     int hold = 0, sost = 0;           // the part's Hold and Sostenuto (N + 0x11c, + 0x11d)
     uint16_t sostKeys[8] = {};        // the keys held when Sostenuto went down (N + 0x120)
+    int lastVel = 0;                  // the last note-on's velocity (N + 8), a kit's any part's (v731)
     int lastRelease = 0;              // the last note-off's velocity (N + 0xa)
     XtTripPad pad;                    // the part's Time Trip pad
     // The arpeggiator (XtSynthArp.cpp): the router's key tracker (+0x80), the part's keys down as its Switch went
@@ -157,7 +163,7 @@ private:
     bool msmHook();
     void msmSync();                                  // its settings when they changed, or a patch's
     void msmMs(int32_t ticks);                       // a ms of tempo ticks, then the tone task's flag 0x20 (0x894d4240)
-    void msmNoteOn();                                // the allocator's head (0x894d4b08), before a new voice
+    void msmNoteOn(int slot);                        // the allocator's head (0x894d4b08), before a new voice
     bool msmTerms(Voice& v, bool release) const;     // the terms a conversion pass reads; a key-off's, the releases'
     XtPortaSettings portaSettings(const Voice& v) const;    // the portamento (0x894e6510): its Time with PORTA-TIME's term
     void oscFollows(Voice& v, OscVoice& s, const OscControls& o, bool porta, bool key);   // the glide's again (0x894f2600)
@@ -205,7 +211,7 @@ private:
     void oscBeat(OscVoice& s, const OscControls& o);   // a block's Tempo Sync, Time Trip and Beat Keep to the player (0x894f3ec0)
     const XtEncoded* waveOf(int zone, int osc) const {
         if (zone == panelZone) return cur[osc].get();
-        return zones ? zones->wave[zone][osc].get() : nullptr;
+        return zones ? zones->set(zone / kZones).wave[zone % kZones][osc].get() : nullptr;
     }
     bool oscPlays(int zone, int osc) const;          // switched on, with something to play
     bool canPlay(int zone) const;
@@ -225,16 +231,16 @@ private:
     float noteCents(const Voice& v, const OscVoice& s, const OscControls& o, int key) const;  // voice +8 at a key (+0x68 at the previous one)
     void noteTuning(const Voice& v, const OscVoice& s, const OscControls& o, int& coarse, int& fine) const;   // the per-note setup's +0x68 and +0x70
     XtAnalogShared anaShared;                        // the analog voices' shared state
-    XtModBlock modBlk[kZones];                       // the MOD's block (the tone block's +0x5dc), by zone: what a type leaves stays for the next
+    XtModBlock modBlk[kAllZones];                       // the MOD's block (the tone block's +0x5dc), by zone: what a type leaves stays for the next
     XtModShared modShared;                           // FM's delay lines; a voice's index is its tone's number
     float mixPast[3] = {};                           // the last tone's mix, its first words: they follow OSC 2's buffer on the XT
     XtAnalogBlock analogBlock(const Voice& v, const OscVoice& s, const OscControls& o) const; // the analog converter's block
     int keyFollowKey(const Voice& v, const OscControls& o) const;   // the OSC's +4
     void legatoTake(OscVoice& s, const OscVoice& from);  // Playback Mode LEGATO: the earlier note's player (0x894f2d00)
-    int shiftKey(int key) const;                     // + the Octave Shift, within 0..127
+    int shiftKey(int slot, int key) const;           // + the part's Octave Shift, within 0..127
     void startVoice(int raw, int key, int vel, int zone);
     void liveUpdate(Voice& v, const Controls& c, const Controls& was, bool anyChanged);   // a knob's update of a sounding voice, its zone's controls now and before
-    void legatoNote(int key, int vel);               // the sounding voice takes a note (0x894dc1e0)
+    void legatoNote(int slot, int key, int vel);     // the part's sounding voices take a note (0x894dc1e0)
     void oscStart(Voice& v, OscVoice& s, const OscControls& o);   // the voice's OSC note-on
     void pcmStart(Voice& v, OscVoice& s, const OscControls& o, float gainStart);   // a PCM OSC's player's (v203)
     void oscEnvs(Voice& v, OscVoice& s, const OscControls& o, bool noteOn);   // its envelopes, at note-on or an update
@@ -251,8 +257,8 @@ private:
     void arpSync();                                  // the patch's settings and pattern, when changed
     void arpBlock();                                 // a block's ms, then the ms timer on
     void arpMs();                                    // one ms of ticks
-    void arpApply();                                 // what it sent, to the part
-    void arpFlag();                                  // the Multi Step Modulator's arpeggio flag
+    void arpApply(XtArpeggio& from);                 // what it, or a recorder's (v741), sent, to the part
+    void arpFlag(XtArpeggio& from);                  // the Multi Step Modulator's arpeggio flag
     void ccDefaults();                               // the channel's controllers at power-on (0x89475290)
     void applyRates(OscVoice& s);
     void tvaUpdate(Voice& v);
@@ -288,6 +294,7 @@ private:
     friend struct XtToneProbe;
     friend struct XtToneMsmProbe;                    // its MSM mode (XtToneMsm.cpp)
     friend struct XtTonePanel;                       // its zone case's panel (XtTonePanel.cpp, v682)
+    friend struct XtToneKitProbe;                    // xt_kit's (XtToneKit.cpp, v731)
     float tapOsc1[64] = {}, tapOsc2[64] = {}, tapMix[64] = {}, tapCosm[64] = {};
 #endif
 };

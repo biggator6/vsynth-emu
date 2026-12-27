@@ -17,7 +17,7 @@ cd "$S" || exit 1
 # The lists of sources the programs are made from: FW, SH4, VF, SARP, V4 (their own file from v673)
 source "$REPO/research/tools/build_lists.sh"
 # Every program this builds, gone first, so one that fails to build isn't run as it was
-BUILT=(xt_osc xt_cosm xt_lfo xt_env xt_fw xt_enc xt_analog xt_synth xt_tone xt_fx xt_files xt_arp xt_msm xt_vc2params
+BUILT=(xt_osc xt_cosm xt_lfo xt_env xt_fw xt_enc xt_analog xt_synth xt_tone xt_fx xt_files xt_arp xt_msm xt_shaper xt_vc2params
        xt_vc2in xt_vc2legacy xt_vc2hireso xt_vc2vocoder xt_vc2carrier xt_vc2tracker xt_vc2kind6 xt_vc2autonote
        xt_vc2mixer xt_vc2tone xt_vc2osc classifier_test rd xt_vc2tva xt_vc2cosm xt_vc2libm xt_vc2voices xt_vc2notes
        xt_vc2keys xt_vc2sets xt_vc2settings xt_vc2midi xt_vc2synth xt_vc2patch xt_vc2waves xt_vc2kernel)
@@ -48,6 +48,10 @@ source "$REPO/research/tools/build_vc2part.sh"
 source "$REPO/research/tools/build_midi.sh"   # xt_midi, rom.2's edits of the patch from MIDI (v462)
 source "$REPO/research/tools/build_preview.sh"   # xt_preview, the WAVE page's PREVIEW (v696)
 source "$REPO/research/tools/build_chord.sh"   # xt_vc2chord, the VC-2's Multi Chord Memory (v808)
+source "$REPO/research/tools/build_sampler.sh"   # xt_sampler, the sampler's recorder (v721)
+source "$REPO/research/tools/build_waveedit.sh"   # xt_waveedit, the sample edits (v726)
+source "$REPO/research/tools/build_waveaids.sh"   # xt_waveaids, the SAMPLE screens' aids (v729)
+source "$REPO/research/tools/build_kit.sh"   # xt_kit, a Rhythm Kit in XtSynth (v731)
 # The part's conversion sets C and the notes' Matrix objects M (v280) against rom.4's own, C's children hooked
 [ -f Vc2SetsCheck.cpp ] && cc -DXT_VC2SETS_MAIN Vc2SetsCheck.cpp Vc2SetsDraws.cpp Vc2SetsEvents.cpp Vc2Sets.cpp \
    Vc2NoteMatrix.cpp Vc2MatrixSetup.cpp Vc2MatrixTables.cpp Vc2Matrix.cpp Vc2MatrixSources.cpp Vc2SetMemoryReads.cpp \
@@ -122,7 +126,7 @@ cc -DXT_SYNTH_MAIN XtSynth.cpp XtSoloEncoder.cpp XtSoloVoice.cpp XtLinearPlayer.
    $( [ -f XtToneMsm.cpp ] && echo XtToneFirmware.cpp XtToneCases.cpp XtToneCarry.cpp XtToneMsm.cpp ) \
    $( [ -f XtTonePanel.cpp ] && echo XtTonePanel.cpp ) \
    $( [ -f XtTonePatchIds.cpp ] && echo XtTonePatchIds.cpp ) $( [ -f XtPatchIds.cpp ] && echo XtPatchIds.cpp ) \
-   $( [ -f XtSynthRom.cpp ] && echo XtSynthRom.cpp ) "${V4[@]}" -o "$O/xt_tone" &
+   $( [ -f XtSynthRom.cpp ] && echo XtSynthRom.cpp ) "${V4BESIDEVF[@]}" -o "$O/xt_tone" &
 # rom.4's parameter tables against its own routines (v199), on rom.4
 [ -f Vc2ParamsCheck.cpp ] && cc -DXT_VC2PARAMS_MAIN Vc2ParamsCheck.cpp "${V4[@]}" XtPatchStore.cpp "${FW[@]}" \
    XtMultiBandPlayer.cpp XtSoloVoice.cpp "${SH4[@]}" -o "$O/xt_vc2params" &
@@ -257,16 +261,22 @@ VHI=(Vc2HiresoWarp.cpp Vc2HiresoTables.cpp Vc2HiresoRate.cpp Vc2HiresoAnalysis.c
    XtSoloVoice.cpp XtSoloEncoder.cpp "${SH4[@]}" -o "$O/xt_files" &
 # xt_fx: the chip and its check, the check's parts in XtFxCheck*.cpp from v204
 [ -f XtFxChip.cpp ] && cc -DXT_FX_MAIN -I"$REPO/research/third_party/gearmulator_esp" XtFxChip.cpp XtFxCheck*.cpp \
-   XtFxControl.cpp XtFxUnit.cpp XtFxImage.cpp XtFxValueText.cpp XtFxInput.cpp XtFxMic.cpp XtExtIn.cpp "${SH4[@]}" -o "$O/xt_fx" &
+   XtFxControl.cpp XtFxUnit.cpp XtFxImage.cpp XtFxValueText.cpp XtFxInput.cpp XtFxMic.cpp XtExtIn.cpp \
+   $( [ -f XtFxSampling.cpp ] && echo XtFxSampling.cpp ) "${SH4[@]}" -o "$O/xt_fx" &
 # The arpeggiator against the firmware's own object (v188), on the disk image's patches; the tempo ticks it steps on
 # (v189); the Pattern Edit's edits against its screen, setter and clears (v468)
 ARP=(XtArpeggio.cpp XtArpeggioStep.cpp XtArpeggioMotifs.cpp XtArpeggioCheck.cpp XtArpeggioCases.cpp XtTempoTicks.cpp
-     XtTempoTicksCheck.cpp XtArpeggioPatch.cpp XtArpPatternEdit.cpp XtArpPatternEditCheck.cpp)
+     XtTempoTicksCheck.cpp XtArpeggioPatch.cpp XtArpPatternEdit.cpp XtArpPatternEditCheck.cpp
+     XtArpRecorder.cpp XtArpRecorderKeys.cpp XtArpRecorderCheck.cpp XtMetronome.cpp)   # v741
 [ -f XtArpeggio.cpp ] && cc -DXT_ARP_MAIN "${ARP[@]}" "${VF[@]}" "${FW[@]}" XtMultiBandPlayer.cpp \
    XtSoloVoice.cpp XtSoloEncoder.cpp "${SH4[@]}" -o "$O/xt_arp" &
 # the Multi Step Modulator (v192 on), with the patches' reads for the presets
-[ -f XtMsm.cpp ] && cc -DXT_MSM_MAIN XtMsm.cpp XtMsmTrack.cpp XtMsmPatch.cpp XtMsmCheck.cpp XtMsmCases.cpp "${VF[@]}" \
+[ -f XtMsm.cpp ] && cc -DXT_MSM_MAIN XtMsm.cpp XtMsmTrack.cpp XtMsmPatch.cpp XtMsmCheck.cpp XtMsmCases.cpp \
+   $( [ -f XtMsmGraph.cpp ] && echo XtMsmGraph.cpp XtMsmGraphCheck.cpp ) "${VF[@]}" \
    "${FW[@]}" XtMultiBandPlayer.cpp XtSoloVoice.cpp XtSoloEncoder.cpp "${SH4[@]}" -o "$O/xt_msm" &
+# Sound Shaper (v743): its lists, setups and Virtual Pad, the templates' setups read from the XT's update
+[ -f XtShaper.cpp ] && cc -DXT_SHAPER_MAIN XtShaper.cpp XtShaperPad.cpp XtShaperCheck.cpp XtUpdateFile.cpp "${VF[@]}" \
+   "${FW[@]}" XtMultiBandPlayer.cpp XtSoloVoice.cpp XtSoloEncoder.cpp "${SH4[@]}" -o "$O/xt_shaper" &
 # Auto's classifier on a voiced and a pure tone (v191: what the legacy engine's tests kept of it)
 CLS=$( [ -f ContentClassifier.cpp ] && [ -f ../Tests/ClassifierTest.cpp ] && echo classifier_test )
 [ -n "$CLS" ] && cc ../Tests/ClassifierTest.cpp ContentClassifier.cpp -o "$O/classifier_test" &
@@ -276,5 +286,5 @@ for b in xt_osc xt_lfo xt_env xt_fw xt_enc xt_synth $CLS rd \
          $( [ -f XtCosm.cpp ] && echo xt_cosm ) $( [ -f XtAnalog.cpp ] && echo xt_analog ) \
          $( [ -f XtFxChip.cpp ] && echo xt_fx ) $( [ -f XtFiles.cpp ] && echo xt_files ) \
          $( [ -f XtToneCheck.cpp ] && echo xt_tone ) $( [ -f XtArpeggio.cpp ] && echo xt_arp ) \
-         $( [ -f XtMsm.cpp ] && echo xt_msm ); do
+         $( [ -f XtMsm.cpp ] && echo xt_msm ) $( [ -f XtShaper.cpp ] && echo xt_shaper ) $( [ -f XtToneKit.cpp ] && echo xt_kit ); do
   [ -x "$O/$b" ] || { echo "build: $b missing"; exit 1; }; done

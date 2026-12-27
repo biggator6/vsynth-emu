@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(VSynthEmu VERSION 0.1.7)
+project(VSynthEmu VERSION 0.1.8)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -70,6 +70,7 @@ target_sources(VSynthEmu PRIVATE
     Source/PluginMsm.cpp
     Source/PluginZones.cpp
     Source/PluginZonePanel.cpp      # v683: the switch between zones
+    Source/PluginZoneWaves.cpp      # v732: the waves a patch's zones play, a kit's among them
     Source/PluginPatchApply.cpp     # v683: applyPatch, moved out of PluginProcessor.cpp
     Source/PluginPatchFiles.cpp
     Source/PluginPresetWaves.cpp
@@ -93,6 +94,7 @@ target_sources(VSynthEmu PRIVATE
     Source/UiHeader.cpp
     Source/UiPatchBox.cpp
     Source/UiPatchSave.cpp
+    Source/UiPatchList.cpp          # v732: what the patch box browses, patches or kits
     Source/UiPageBar.cpp
     Source/UiSkin.cpp               # v720: the skins' palettes, the one worn and kept
     Source/UiViewMenu.cpp           # v719: the View menu, the window's sizes; v720 the skins
@@ -129,12 +131,13 @@ target_sources(VSynthEmu PRIVATE
     Source/UiControlGrid.cpp
     Source/UiCard.cpp
     Source/UiPages.cpp
-    Source/UiMsm.cpp
+    Source/UiMsm.cpp Source/UiMsmMenu.cpp
     Source/UiBars.cpp
     Source/UiMatrix.cpp
     Source/UiModPage.cpp
     Source/UiArpPattern.cpp
     Source/UiArpPatternEdit.cpp
+    Source/UiArpRecord.cpp
     Source/UiPlayPage.cpp
     Source/UiZoneStrip.cpp
     Source/UiZonesPage.cpp
@@ -186,7 +189,7 @@ target_sources(VSynthEmu PRIVATE
     Source/XtSynthEnvKnobs.cpp
     Source/XtSynthMsm.cpp
     Source/XtMsm.cpp
-    Source/XtMsmTrack.cpp
+    Source/XtMsmTrack.cpp Source/XtMsmGraph.cpp
     Source/XtMsmPatch.cpp
     Source/XtTempoTicks.cpp
     Source/XtArpeggio.cpp
@@ -194,6 +197,9 @@ target_sources(VSynthEmu PRIVATE
     Source/XtArpeggioMotifs.cpp
     Source/XtArpeggioPatch.cpp
     Source/XtArpPatternEdit.cpp
+    Source/XtArpRecorder.cpp       # v741: Real Rec and Step Rec
+    Source/XtArpRecorderKeys.cpp
+    Source/XtArpRecording.cpp
     Source/XtSynthRom.cpp
     Source/XtMultiBandPlayer.cpp
     Source/Sh4Interp.cpp
@@ -224,6 +230,7 @@ target_sources(VSynthEmu PRIVATE
     Source/XtFwSave.cpp
     Source/XtFwPatchFile.cpp
     Source/XtFwFileOut.cpp
+    Source/XtFwWaveEdit.cpp
     Source/XtFwWaveFile.cpp
     Source/XtFwWaveLoad.cpp
     Source/XtFwPatchInit.cpp
@@ -234,18 +241,8 @@ target_sources(VSynthEmu PRIVATE
     Source/XtFxUnit.cpp
     Source/XtFxImage.cpp
     Source/XtFxInput.cpp
-    Source/XtFxMic.cpp
+    Source/XtFxSampling.cpp
     Source/PluginExtIn.cpp
-    Source/PluginVc2Params.cpp
-    Source/PluginVc2Patch.cpp
-    Source/PluginVc2Play.cpp
-    Source/PluginVc2Edits.cpp
-    Source/PluginVc2Save.cpp
-    Source/PluginVc2Project.cpp
-    Source/PluginVc2Manage.cpp
-    Source/UiVc2Manage.cpp
-    Source/PluginVc2Fx.cpp
-    Source/PluginVc2Mics.cpp
     Source/PluginProjectFile.cpp
     Source/PluginRender.cpp
     Source/XtHostInput.cpp
@@ -253,6 +250,8 @@ target_sources(VSynthEmu PRIVATE
     Source/XtBuildId.cpp
 )
 include(Vc2Sources.cmake)   # the VC-2 mode's ports, rom.4's (v251: moved out of this list as they stood)
+include(SamplingSources.cmake)   # the sampler and its page (v723)
+include(PatchToolSources.cmake)  # PATCH Copy and what follows it (v736)
 include(Vc2UiSources.cmake)   # the VC-2 mode's pages in the editor (v453)
 include(MidiSources.cmake)    # the plugin's MIDI ahead of the firmware's (v462)
 

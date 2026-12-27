@@ -55,10 +55,13 @@ void VSynthEmuProcessor::processBlock(juce::AudioBuffer<float>& buffer,
         // v683: a zone switch's move taken first, then its parameters, as setControls has always come before the block;
         // they wait a block if the synth can't take it yet, so no block plays them on the zone left
         if (synth_.zonesTaken() != zones_.moves.load()) synth_.takeHandOver();
-        if (synth_.zonesTaken() == zones_.moves.load())   // v691: a track on MIDI CC on no destination, here alone
-            synth_.setControls(midi_.msmCc.routed(xtControls()));
+        if (synth_.zonesTaken() == zones_.moves.load()) {   // v691: a track on MIDI CC on no destination, here alone
+            const XtSynth::Controls* heard = hearing_.controls();   // v739: another patch's, over the parameters'
+            synth_.setControls(midi_.msmCc.routed(heard != nullptr ? *heard : xtControls()));
+        }
         synth_.useBusSink(midi_.edits.read(reads_.fxOn) >= 0.5f);   // looked up once, as the controls are (v664)
         synth_.hostClock(transport.bpm, transport.moving, transport.ppq);
+        sampling_.transport(transport.moving, isNonRealtime());   // v722: a take's MIDI trigger, before the block's sound
         const int trip = (int)midi_.edits.read(reads_.tripPad);
         if (trip != tripKnob_) { tripKnob_ = trip; synth_.timeTripKnob(trip); }
         float* L = buffer.getWritePointer(0);
@@ -147,6 +150,8 @@ void VSynthEmuProcessor::playFile(juce::AudioBuffer<float>& buffer, const juce::
 // One message to the synth, as the host's MIDI and the editor's reach it (the block's own chain, v201): the mode
 // messages are controllers too.  A host's controller has made its edits of the patch already (PluginMidiIn::ahead)
 void VSynthEmuProcessor::toSynth(const juce::MidiMessage& msg) {
+    sampling_.heard(msg);   // v722: a take's trigger
+    midi_.heard(msg);       // v733: a kit's key picked by playing it
     if (msg.isNoteOn()) synth_.noteOn(msg.getNoteNumber(), msg.getFloatVelocity());
     else if (msg.isNoteOff()) synth_.noteOff(msg.getNoteNumber(), msg.getFloatVelocity());
     else if (msg.isPitchWheel()) synth_.pitchBend(msg.getPitchWheelValue());

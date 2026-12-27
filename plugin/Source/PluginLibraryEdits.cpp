@@ -41,9 +41,19 @@ bool libraryRemove(LibraryProject& project, XtEditKind kind, const std::vector<i
     return refreshed(project, project.edit->removeMany(kind, numbers, why));
 }
 
+bool libraryExchange(LibraryProject& project, XtEditKind kind, const std::vector<int>& two, std::string* why) {
+    if (!project.edit || two.size() != 2) return refusedUnopened(why);
+    return refreshed(project, project.edit->exchange(kind, two.front(), two.back(), why));
+}
+
 bool libraryRename(LibraryProject& project, XtEditKind kind, int number, const std::string& name, std::string* why) {
     if (!project.edit) return refusedUnopened(why);
     return refreshed(project, project.edit->rename(kind, number, name, why));
+}
+
+bool libraryCategorize(LibraryProject& project, const std::vector<int>& numbers, int category, std::string* why) {
+    if (!project.edit) return refusedUnopened(why);
+    return refreshed(project, project.edit->categorize(numbers, category, why));
 }
 
 bool libraryUndo(LibraryProject& project) {

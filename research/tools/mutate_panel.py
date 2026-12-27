@@ -23,6 +23,7 @@ PO = 'plugin/Source/PluginParamsOsc.cpp'   # OSC parameters (v190)
 PZ, PF = 'plugin/Source/PluginZones.cpp', 'plugin/Source/PluginPatchFiles.cpp'   # a patch's zones, its waves' files (v195)
 PR = 'plugin/Source/PluginProcess.cpp'   # processBlock, from PluginProcessor.cpp (v201)
 PA = 'plugin/Source/PluginPatchApply.cpp'   # a patch applied, from PluginProcessor.cpp (v683; NOTEXT until v707)
+PP = 'plugin/Source/PluginPatchParts.cpp'   # a patch's parts onto the processor, from PluginPatchApply.cpp (v736)
 PL = 'plugin/Source/FxParamList.cpp'   # the effects' list, from FxPanel.cpp (v801)
 TEXT='''    row.value.textFromValueFunction = [this, p](double v) {
         return juce::String(source_.text(p, (int)std::lround(v)));
@@ -132,9 +133,9 @@ MUTS=[
  ('knob-id-gain',PE,'{ "fxGain", 0x76 }','{ "fxGain", 0x3e }','fx'),
  ('state-no-edits',PS,'state.setProperty("fxEdits", edits, nullptr);',';','fx-edit'),
  ('state-no-back',PS,'if (pair.contains("=")) setFxParam(','if (false) setFxParam(','fx-edit'),
- ('no-apply-knobs',PE,'for (const auto& k : kFxKnobs) c.set(k.id, '
-  '(int)std::lround(apvts.getRawParameterValue(k.name)->load()));',';','fx-live'),
- ('no-apply-edits',PE,'if (v != kFxNoEdit) c.set(id, v); }\n}','}\n}','fx-live'),
+ ('no-apply-knobs',PE,'    for (const auto& k : kFxKnobs)\n        values.emplace_back(k.id, '
+  '(int)std::lround(apvts.getRawParameterValue(k.name)->load()));\n','','fx-live'),
+ ('no-apply-edits',PE,'v != PluginFxState::kNoEdit) values.emplace_back(id, v);','false) values.emplace_back(id, v);','fx-live'),
  ('no-tick',PE,'    c.tick();\n',';\n','fx-live'),
  ('no-matrix',PE,'c.setMatrix(synth_.fxMatrix(0), synth_.fxMatrix(1), synth_.fxMatrix(2));',';','fx-matrix'),
  ('no-clock',PE,'c.outsideClock(synth_.fxClockSix());',';','fx-host'),
@@ -154,18 +155,18 @@ MUTS=[
  ('patch-writer-velocity',CW,'set(oscId(k, kEnvs[e] + "VelSens"), v[e]->sens);',';','patch'),
  ('patch-reader-velocity',CR,' { "TimeKF", &EnvVelocity::timeKF, kf },','','patch'),
  ('patch-scale-range',PO,'juce::String("Scale Tune ") + names[i], -100, 100, 0)','juce::String("Scale Tune ") + names[i], -64, 63, 0)','patch'),
- ('patch-fx-params',PA,'if (!knob) { setFxParam(fx.id, fx.value); continue; }','if (!knob) continue;','patch'),
- ('patch-fx-knobs',PA,'if (auto* p = apvts.getParameter(knob)) p->setValueNotifyingHost(p->convertTo0to1((float)fx.value));',';','patch'),
- ('patch-wave-number',PA,'xtPatchWaveNumber(store, zone, k);','xtPatchWaveNumber(store, zone, 0) + 1;','patch'),
+ ('patch-fx-params',PP,'else p.setFxParam(fx.id, fx.value);','else (void)fx;','patch'),
+ ('patch-fx-knobs',PP,'if (knob != nullptr) hostSets(p, knob, fx.value);','if (knob != nullptr) (void)fx;','patch'),
+ ('patch-wave-number',PP,'file = findWave(folder, number);','file = findWave(folder, number + 1);','patch'),
  ('patch-wave-copy',PF,'f.getFileName().length() < best.getFileName().length()',
   'f.getFileName().length() > best.getFileName().length()','patch'),
- ('patch-wave-settings',PA,'if (found[k]) xtWaveOntoControls(waves[k], o);','if (found[k]) (void)waves[k];','patch'),   # v707: as v677 wrote it
+ ('patch-wave-settings',PP,'if (found) xtWaveOntoControls(wave, o);','if (found) (void)wave;','patch'),
  ('patch-wave-tuning',EN,'if (isOwn) xtWaveOntoEncoded(ownWave, *e);',';','patch'),
- ('patch-wave-left',PA,'else unloadWave(k);',';','patch'),
- ('patch-wave-note',PA,   # v707: as v677 wrote it
-  'else if (!plain[k]) notes.add("no wave " + juce::String(number) + said);',
+ ('patch-wave-left',PP,'else p.unloadWave(osc);',';','patch'),
+ ('patch-wave-note',PP,
+  'else if (!plain) notes.add("no wave " + juce::String(number) + said);',
   ';','patch'),
- ('patch-encode-auto',PA,'p->setValueNotifyingHost(p->convertTo0to1(0.0f));   // Auto',';   // Auto','patch'),
+ ('patch-encode-auto',PP,'hostSets(p, Params::oscId(osc, Params::kEncodeType), 0);   // Auto',';   // Auto','patch'),
  ('patch-restore-settings',PS,'loadFile(f, k, false);','loadFile(f, k);','patch'),
  ('patch-restore-name',PS,'patchName_ = apvts.state.getProperty("patchName").toString();',';','patch'),
  ('patch-loop-step',PO,'Params::kLoopStart, "Loop Start", juce::NormalisableRange<float>(0.0f, 100.0f)','Params::kLoopStart, "Loop Start", juce::NormalisableRange<float>(0.0f, 100.0f, 0.5f)','patch'),
@@ -201,13 +202,25 @@ ENV={
  'restore':{'_bin':'VSynthEmuRestoreTest'},   # a session reopened: parts gone said, Effects' default and saved value (v687)
  'arp':{'_bin':'VSynthEmuArpTest'},   # XtSynth's arpeggiator heard: its router, ticks and what it sends (v189)
  'arpplugin':{'_bin':'VSynthEmuArpPluginTest'},   # its parameters, a patch's, a session's, through the processor (v190)
+ 'kit':{'_bin':'VSynthEmuArpPluginTest','_args':['kit']},   # a Rhythm Kit, that check alone (v732)
+ 'kitkeys':{'_bin':'VSynthEmuArpPluginTest','_args':['kitkeys']},   # its keys edited, that check alone (v733)
+ 'kittools':{'_bin':'VSynthEmuArpPluginTest','_args':['kittools']},   # its tools, that check alone (v735)
+ 'patchcopy':{'_bin':'VSynthEmuArpPluginTest','_args':['patchcopy']},   # PATCH Copy, that check alone (v736)
+ 'zonesession':{'_bin':'VSynthEmuArpPluginTest','_args':['zonesession']},   # the zones left, in a session (v737)
+ 'category':{'_bin':'VSynthEmuArpPluginTest','_args':['category']},   # a patch's Category (v738)
+ 'compare':{'_bin':'VSynthEmuArpPluginTest','_args':['compare']},   # Compare alone (v739)
+ 'random':{'_bin':'VSynthEmuArpPluginTest','_args':['random']},   # Randomize alone (v740)
  'extin':{'_bin':'VSynthEmuExtInTest'},   # the outside input to the EXT IN OSC, the feed and the processor (v207)
  'project':{'_bin':'VSynthEmuProjectTest'},   # a project's own files: its wave links (v600), a patch saved (v602)
  'midi':{'_bin':'VSynthEmuMidiTest'},   # the plugin's MIDI ahead of the firmware's: its edits of the patch (v462)
+ 'msmgraph':{'_bin':'VSynthEmuMsmGraphTest'},   # the MSM's MENU and Hand Draw (v742)
+ 'shaper':{'_bin':'VSynthEmuShaperTest'},   # Sound Shaper's templates and page (v743)
+ 'sampling':{'_bin':'VSynthEmuSamplingTest'},   # the SAMPLING page's recorder: a take against the outs, kept (v721)
+ 'sampleedit':{'_bin':'VSynthEmuSampleEditTest'},   # the WAVE page's edits of the samples, their files and Undo (v727)
  'output':{'_bin':'VSynthEmuOutputTest'},   # the file played with no image: every sample a number, nothing allocated (v665)
  'vc2play':{'_bin':'VSynthEmuVc2PlayTest'},   # the VC-2 mode's audio against the part driven directly (v455)
- 'vc2waves':{'_bin':'VSynthEmuVc2PlayTest','_args':'waves'},   # its checks of a session's own waves alone (v810)
- 'vc2breath':{'_bin':'VSynthEmuVc2PlayTest','_args':'breath'},   # Breath's alone (v813)
+ 'vc2waves':{'_bin':'VSynthEmuVc2PlayTest','_args':['waves']},   # its checks of a session's own waves alone (v810)
+ 'vc2breath':{'_bin':'VSynthEmuVc2PlayTest','_args':['breath']},   # Breath's alone (v813)
  'patch':{'TEST_PATCH_APPLY':'1'},
  'solo-own':{'TEST_PLAYBACK':'3','TEST_NOTE2':'64,30000','_preset':'270','_term':'8','_mode':'auto'},   # encoded again on its own events: a terminator too short to reach its last event
  'stored':{'TEST_NOTE2':'64,30000','_file':'analysis/projects/Emu_test.prj/Wave/376 Synth014.wav','_mode':'auto'},
@@ -225,6 +238,7 @@ ENV={
  'fx-assign':{'TEST_FX':'1','TEST_BUS':'0,0,1,1'},
  'fx-mode':{'TEST_FX':'1','TEST_BUS':'0,0,2,0'},
 }
+RUN_S=int(os.environ.get('MUT_TIMEOUT','900'))   # v743: a whole test's seconds; VSynthEmuArpPluginTest's parts had come to 300, the limit before
 def binary(kind):   # the one test binary a kind's run starts (run)
     return ENV[kind].get('_bin','VSynthEmuTest')
 # A name no plant has stops the run, as mutlist.plants does for the other runners: zsh's one word of many names, or a
@@ -233,7 +247,6 @@ unknown=sorted({a for a in sys.argv[1:] if not a.startswith('--')} - {m[0] for m
 if unknown: sys.exit('mutate_panel: no plant named: ' + ' | '.join(unknown))
 if sys.argv[1:]: MUTS=[m for m in MUTS if m[0] in sys.argv[1:] or ('--editor' in sys.argv and m[0].startswith('editor-'))]
 if not MUTS: sys.exit('mutate_panel: nothing to plant')
-LIMIT=int(os.environ.get('MUT_TIMEOUT','300'))   # seconds a run may take
 def run(kind):
     e=dict(ENV[kind]); f=e.pop('_file',W); m=e.pop('_mode','ensemble')   # a kind's own wave and Encode Type, or the chord as ENSEMBLE
     if '_preset' in e:                   # or a preset wave of the disk image, extracted
@@ -242,17 +255,18 @@ def run(kind):
         if '_term' in e:                 # its stream's terminator that long (vpdt_term.py)
             t=e.pop('_term'); g=f[:-4]+'_term'+t+'.vpw'
             subprocess.run([sys.executable,REPO+'/research/tools/vpdt_term.py',f,g,t],capture_output=True); f=g
-    test=e.pop('_bin',None)   # a test binary of its own, given only the ROM and its part's name
-    args=e.pop('_args','').split()
+    test=e.pop('_bin',None); args=e.pop('_args',[])   # a test binary of its own, given only the ROM, or a mode of it
     env=dict(os.environ, TEST_STOP_AT_FIRST='1')   # v660: a caught plant ends at its first failure, said last
     env.update(e)
-    cmd=[program(test),ROM]+args if test else [program('VSynthEmuTest'),ROM,f,'60',m]
-    try: return subprocess.run(cmd,capture_output=True,text=True,env=env,timeout=LIMIT)
-    except subprocess.TimeoutExpired: return subprocess.CompletedProcess(cmd,124,'','stopped: it hung')   # v814: which counts, as mutlist's
+    cmd=[program(test),ROM,*args] if test else [program('VSynthEmuTest'),ROM,f,'60',m]
+    try: return subprocess.run(cmd,capture_output=True,text=True,env=env,timeout=RUN_S)
+    except subprocess.TimeoutExpired:   # v814: which counts, as mutlist's
+        return subprocess.CompletedProcess(cmd,124,'','stopped: it hung')
 missed=0
 # ENV and MUTS are above; a build first, so the first error's time isn't the source's own.
 used=sorted({binary(m[4]) for m in MUTS})   # the binaries this run's kinds start
-build(used)
+first=build(used)
+if first.startswith('failed'): sys.exit('mutate_panel: the unplanted build '+first)   # v742
 # Every run must fail for the plant's reason: with nothing planted, each kind of run has to pass first.
 for kind in sorted({m[4] for m in MUTS}):
     r=run(kind)

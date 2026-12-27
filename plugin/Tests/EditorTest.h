@@ -28,6 +28,14 @@ inline bool drawnIn(const juce::Image& shot, juce::Point<float> at, juce::Colour
     return shot.getBounds().contains(p) && shot.getPixelAt(p.x, p.y) == c;
 }
 
+// Whether two drawings are the same (EditorZoneTest.cpp's; here from v733, the kit's page's check taking it too)
+inline bool sameImage(const juce::Image& a, const juce::Image& b) {
+    for (int y = 0; y < std::min(a.getHeight(), b.getHeight()); ++y)
+        for (int x = 0; x < std::min(a.getWidth(), b.getWidth()); ++x)
+            if (a.getPixelAt(x, y) != b.getPixelAt(x, y)) return false;
+    return true;
+}
+
 // A page as the kind it should be, shown; none, and said, if it isn't (moved here from EditorPagesTest.cpp in v480,
 // the WAVE page's checks taking it too)
 template <class T>
@@ -93,6 +101,9 @@ void unheardChecks(SynthEditor& ed, VSynthEmuProcessor& p, TestChecks& check);
 // folder that isn't one said, and the session keeping each pane's folder; none in the VC-2's editor
 void libraryChecks(SynthEditor& ed, VSynthEmuProcessor& p, const juce::File& work, TestChecks& check);
 void noLibrary(SynthEditor& vc2, TestChecks& check);
+// The SAMPLING page (EditorSamplingTest.cpp; v721): its buttons, line and bars in each phase of a take, and the
+// folder asked for
+void samplingChecks(SynthEditor& ed, VSynthEmuProcessor& p, const juce::File& work, TestChecks& check);
 // With a folder: every page, block and view of both editors drawn into it, in each skin (EditorSnapshots.cpp)
 void snapshots(SynthEditor& ed, SynthEditor& vc2, VSynthEmuProcessor& p, const juce::File& dir, TestChecks& check);
 // With a folder: the editor drawn at each Structure Type into it, synth-structure-1…3.png
@@ -151,6 +162,8 @@ void padChecks(LayoutCheck& l, SynthEditor& ed, VSynthEmuProcessor& p, TestCheck
 // The arpeggio pattern's card (EditorArpTest.cpp, v468): each edit of the XT's Pattern Edit through it into the session,
 // Value and the buttons following the cursor, the clears and INIT, the pattern played and back from a saved session
 void patternChecks(LayoutCheck& l, SynthEditor& ed, VSynthEmuProcessor& p, TestChecks& check);
+// Its recorder (EditorArpRecordTest.cpp, v741): REAL REC, STEP REC, STOP and the arrow keys
+void recorderChecks(LayoutCheck& l, SynthEditor& ed, VSynthEmuProcessor& p, TestChecks& check);
 // The VC-2 mode (EditorVc2Test.cpp, v453; research/UI_DESIGN_VC2.md), on the VC-2's processor and editor: v499 no
 // switch and none of the V-Synth's pages; each page and block at three sizes (`sizes`), each zone's, OSC's and COSM's controls on every face moving their own
 // parameters alone, after a change of zone too, each Matrix Control's and zone's; and (EditorVc2TextTest.cpp) the
@@ -199,3 +212,18 @@ void zoneChecks(LayoutCheck& l, SynthEditor& ed, VSynthEmuProcessor& p, const ju
                 TestChecks& check);
 void patchBoxChecks(LayoutCheck& l, VSynthEmuProcessor& p, const juce::File& rom, const juce::File& work,
                     TestChecks& check);
+// The same box in Rhythm mode (EditorKitBoxTest.cpp, v732), after patchBoxChecks, whose project has no kit
+void kitBoxChecks(LayoutCheck& l, VSynthEmuProcessor& p, const juce::File& rom, const juce::File& work,
+                  TestChecks& check);
+// PATCH Copy's window (EditorPatchCopyTest.cpp, v736), on the project the patch box's checks browsed
+void patchCopyViewChecks(LayoutCheck& l, VSynthEmuProcessor& p, const ProjectPatches& from, TestChecks& check);
+// The categories in the box's menu (EditorCategoryTest.cpp, v738), after kitBoxChecks, whose kits it loads one of
+void categoryBoxChecks(LayoutCheck& l, VSynthEmuProcessor& p, const juce::File& rom, const juce::File& work,
+                       TestChecks& check);
+// The patch box's Compare (EditorCompareTest.cpp, v739), after it, on its project
+void compareBoxChecks(LayoutCheck& l, VSynthEmuProcessor& p, const juce::File& work, TestChecks& check);
+// Randomize's window (EditorRandomTest.cpp, v740), after it
+void randomViewChecks(LayoutCheck& l, VSynthEmuProcessor& p, TestChecks& check);
+// The ZONES page in Rhythm mode (EditorKitPageTest.cpp, v733), with a folder drawn into it, kit-*.png
+void kitPageChecks(LayoutCheck& l, SynthEditor& ed, VSynthEmuProcessor& p, const juce::File& work,
+                   const juce::String& shots, TestChecks& check);

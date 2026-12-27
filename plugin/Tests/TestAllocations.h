@@ -15,13 +15,22 @@ struct Allocations {
     // watchHeap(false) ends it, which a program does before its threads end: a thread's own teardown frees memory.
     static bool watchHeap(bool on = true);
     static std::atomic<long>& heapEvents();
+    // One thread's stretch at a time: the hook knows it by its handle, not by counting(), whose first touch on a thread
+    // allocates and would call the hook again without end (v721: a processor's threads started while it watched)
+    static void heapThread(bool counts);
     static long takeHeap() { return heapEvents().exchange(0); }
 };
 
 // A stretch of this thread counted: from its making to its end
 struct CountingAllocations {
-    CountingAllocations() { Allocations::counting() = true; }
-    ~CountingAllocations() { Allocations::counting() = false; }
+    CountingAllocations() {
+        Allocations::counting() = true;
+        Allocations::heapThread(true);
+    }
+    ~CountingAllocations() {
+        Allocations::heapThread(false);
+        Allocations::counting() = false;
+    }
     CountingAllocations(const CountingAllocations&) = delete;
     CountingAllocations& operator=(const CountingAllocations&) = delete;
 };

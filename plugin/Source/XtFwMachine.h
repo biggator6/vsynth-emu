@@ -30,8 +30,9 @@ struct Machine {
     uint32_t heap = kHeap;
     bool ok = false;
     // On the image at `rom`, each call allowed its steps for `samples` of a wave: what its routine works through,
-    // frames by channels (an import's, its input and its output); none for a routine that does a fixed amount of work
-    explicit Machine(const std::string& rom, std::size_t samples = 0);
+    // frames by channels (an import's, its input and its output); none for a routine that does a fixed amount of work.
+    // `more` bytes of RAM past kRamSize, for a wave store of more than its share (v726, storeBytesFor)
+    explicit Machine(const std::string& rom, std::size_t samples = 0, uint32_t more = 0);
 };
 
 // A machine with `frames` of a wave of `channels` (1 or 2) from `pcm` at kSamp and `reserve` bytes free above them

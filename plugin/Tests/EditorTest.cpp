@@ -233,6 +233,7 @@ int editorTest(const juce::File& rom, const juce::File& work, const juce::String
     viewChecks(l, ed, p, check);   // v719
     padChecks(l, ed, p, check);
     patternChecks(l, ed, p, check);
+    recorderChecks(l, ed, p, check);   // v741
     learnChecks(l, ed, p, check);
     ringChecks(l, ed, p, check);
     colourChecks(ed, p, work, check);   // v658
@@ -241,8 +242,15 @@ int editorTest(const juce::File& rom, const juce::File& work, const juce::String
     check(!ed.vc2() && l.firstOf<Vc2SynthPage>([](Vc2SynthPage&) { return true; }) == nullptr,
           "the V-Synth's editor has the VC-2's pages");   // v499: its mode's alone
     patchBoxChecks(l, p, rom, work, check);   // its patches load their own controls into the processor
+    kitBoxChecks(l, p, rom, work, check);   // v732
+    categoryBoxChecks(l, p, rom, work, check);   // v738
+    compareBoxChecks(l, p, work, check);   // v739
+    randomViewChecks(l, p, check);   // v740
+    patchCopyViewChecks(l, p, projectAt(work.getChildFile("BoxKits.prj"), "p00"), check);   // v736
+    kitPageChecks(l, ed, p, work, rest[0] == "list" ? juce::String() : rest[0], check);   // v733, on its project
     zoneChecks(l, ed, p, rom, work, check);   // v684, after it: a kit loaded, the panel switched
     libraryChecks(ed, p, work, check);   // v611
+    samplingChecks(ed, p, work, check);   // v721
     int reached = coverage(l, PluginMode::vsynth, check, rest[0] == "list");
 
     // The effect build's, the VC-2's (v453; from v499 a processor and editor of its own).  rom.4 in before the processor

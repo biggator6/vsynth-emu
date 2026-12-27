@@ -82,6 +82,8 @@ struct XtVoice : XtOscVoice {                  // OSC 1's in the base
     bool active = false, releasing = false;
     int note = -1;                 // the key, with the Octave Shift
     int raw = -1;                  // the key as played (the tone's +0x42), for note-off
+    int press = 0;                 // which press of its key it is (the note's +0x2e)
+    int earlier = -1;              // the voice of the note it follows: the block's +0x6c0 (0x894db830)
     int chainKey = -1;             // the block's +0x6c4: the key the notes it follows began on, its own if none (the allocator's, 0x894d4c04)
     int srcKey = -1;               // the key portamento glides from (the OSC's +0x7c)
     bool damping = false;          // truncated (0x894f5500): fading out over the Truncate Time

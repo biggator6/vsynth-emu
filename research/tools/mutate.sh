@@ -21,12 +21,14 @@
 # PORT=files; PORT=tonestore: XtPatchStore.cpp under xt_tone; PORT=tonearp: XtSynthArp.cpp under xt_tone (v189).
 # PORT=arp: XtArpeggio.cpp (the arpeggiator's keys and settings, v188), PORT=arpstep: XtArpeggioStep.cpp (its timer and
 # step), PORT=arpmotif: XtArpeggioMotifs.cpp (its motifs), PORT=ticks: XtTempoTicks.cpp (the tempo ticks it steps on,
-# v189), PORT=arpedit: XtArpPatternEdit.cpp (the Pattern Edit's edits, v468), under xt_arp; [cases] its random cases,
+# v189), PORT=arpedit: XtArpPatternEdit.cpp (the Pattern Edit's edits, v468), PORT=arprec and arpreckeys:
+# XtArpRecorder.cpp and XtArpRecorderKeys.cpp (the recorders, v741), arpclick: XtMetronome.cpp, under xt_arp; [cases] its random cases,
 # after the presets.
 # PORT=msm: XtMsm.cpp (the Multi Step Modulator, v192) under xt_msm, [cases] its random cases and SEED its seed;
 # PORT=msmtrack: XtMsmTrack.cpp, PORT=msmpatch: XtMsmPatch.cpp, the same.
 # PORT=midi: XtMidiEdits.cpp (rom.2's edits of the patch from MIDI, v462) under xt_midi, PORT=preview: XtPreview.cpp (the
-# WAVE page's PREVIEW, v696) under xt_preview, [cases] its cases, SEED its seed (mutate_parts.sh's SEEDED_PORTS).
+# WAVE page's PREVIEW, v696) under xt_preview, PORT=sampler: XtSampler.cpp (v721) under xt_sampler, PORT=metronome: XtMetronome.cpp (v723) under xt_metronome, PORT=shaper, shaperpad, shaperupdate:
+# XtShaper.cpp, XtShaperPad.cpp, XtUpdateFile.cpp (v743) under xt_shaper, [cases] its cases, SEED its seed (mutate_parts.sh's SEEDED_PORTS).
 # PORT=vc2…: rom.4's ports under their checks, on rom.4 ($ROM4): mutate_vc2ports.sh's list (v220).
 # PORT=toneknobs, toneenvknobs, toneupdate, tonezones, tonenotes: XtSynthKnobs.cpp, XtSynthEnvKnobs.cpp, XtSynthUpdate.cpp,
 # XtSynthZones.cpp, XtSynthNotes.cpp under xt_tone (v193: XtSynth's parts by job); tonefwcpp, tonefwh, tonecases,
@@ -68,9 +70,14 @@ if [ -n "$TF" ]; then   # XtSynth's wiring, against xt_tone (the rest built once
            $( [ -f "$S/XtTonePanel.cpp" ] && echo XtTonePanel ) \
            XtSynthStart XtSynthOscStart XtSynthTrip XtSynthBlock XtSynthTva XtSynthClock XtExtIn XtSynthOut XtSinc
            $( [ -f "$S/XtSynthPreview.cpp" ] && echo XtSynthPreview XtPreview XtSynthEncode ) \
+           $( [ -f "$S/XtSampling.cpp" ] && echo XtSampling XtSampler ) \
+           $( [ -f "$S/XtMetronome.cpp" ] && echo XtMetronome ) \
+           $( [ -f "$S/XtArpRecording.cpp" ] && echo XtArpRecorder XtArpRecorderKeys XtArpRecording ) \
            $( [ -f "$S/XtRateOut.cpp" ] && echo XtRateOut ) $( [ -f "$S/XtSynthImport.cpp" ] && echo XtSynthImport ) \
            $( [ -f "$S/XtFwEncode.cpp" ] && echo XtFwEncode XtFwEvents ) \
            $(vc2Tables "$S"))   # XtRateOut: render's read (v455)   # rom.4's tables, which XtSynthRom.cpp loads: vc2_tables.sh's list (v231)
+    # TONE_MODE=kit: against xt_kit, a Rhythm Kit beside the firmware's own parts (v731), a fifth of [cases]
+    [ "${TONE_MODE:-}" = kit ] && PARTS=("${PARTS[@]/#XtToneCheck/XtToneKit}") && C=$((C / 5))
     TONE=(-DXT_TONE_MAIN -DXT_TONE_CHECK -DXT_HARNESS_SWITCHES)
     for f in "${PARTS[@]}"; do
         [ "$f.cpp" = "$F" ] && continue
@@ -83,6 +90,7 @@ if [ -n "$TF" ]; then   # XtSynth's wiring, against xt_tone (the rest built once
     # any tone port's plant against xt_tone's EXT IN mode (`xt_tone rom extin [cases] [seed] [inputs]`, v203)
     [[ "$PORT" == wire* ]] && ARGS=("$C" "${SEED:-2024}") && C=msm
     [ "${TONE_MODE:-}" = extin ] && ARGS=("$C" "${SEED:-2024}" "$WORK/inputs") && C=extin
+    [ "${TONE_MODE:-}" = kit ] && ARGS=("${SEED:-2024}")
 elif [ "$PORT" = solo ]; then      # XtSoloVoice, on the solocmp cases of fcheck's baseline; [cases] is not used
     F=XtSoloVoice.cpp
     D=XT_FW_MAIN
@@ -91,50 +99,58 @@ elif [ "$PORT" = solo ]; then      # XtSoloVoice, on the solocmp cases of fcheck
     EXTRA=(-ffp-contract=off)
 elif [ "$PORT" = fx ]; then        # XtFxChip against the reference; [cases] is its samples per type, and XT_FX_STOP stops at the first difference
     F=XtFxChip.cpp
-    fxParts XtFxControl XtFxUnit XtFxImage XtFxValueText XtFxInput XtFxMic XtExtIn
-elif [[ "$PORT" =~ ^(fxc|fxv|fxi|fxe|fxim|fxu|fx4c|fx4i|fx4u|fx4in|fx4m)$ ]]; then
+    fxParts XtFxControl XtFxUnit XtFxImage XtFxValueText XtFxInput XtFxMic XtFxSampling XtExtIn
+elif [[ "$PORT" =~ ^(fxc|fxv|fxi|fxe|fxim|fxu|fxs|fx4c|fx4i|fx4u|fx4in|fx4m)$ ]]; then
     # XtFxControl (fxv: its values' text, XtFxValueText.cpp, v199; fxi: the input's way in, XtFxInput.cpp, v204; fxe: the input's ring and its copy without the chip, XtExtIn.cpp,
     # v205; fxim: each image's driver, XtFxImage.cpp) against its checks in xt_fx; [cases] is the events of "xt_fx control";
     # fx4c and fx4i: XtFxControl.cpp and XtFxImage.cpp under "xt_fx <rom.4> vc2"; fxu and fx4u: the unit, XtFxUnit.cpp
     # (v274), under each; fx4in: XtFxInput.cpp under "xt_fx <rom.4> vc2" (v400); fx4m: the mic's part, XtFxMic.cpp, the same way
     # (v805); the others are kept objects
     case "$PORT" in
-        fxv) F=XtFxValueText.cpp; KEEP=(XtFxControl XtFxUnit XtFxImage XtFxInput XtFxMic XtExtIn) ;;
-        fxi | fx4in) F=XtFxInput.cpp; KEEP=(XtFxControl XtFxUnit XtFxImage XtFxValueText XtFxMic XtExtIn) ;;
-        fxe) F=XtExtIn.cpp; KEEP=(XtFxControl XtFxUnit XtFxImage XtFxValueText XtFxInput XtFxMic) ;;
-        fxim | fx4i) F=XtFxImage.cpp; KEEP=(XtFxControl XtFxUnit XtFxValueText XtFxInput XtFxMic XtExtIn) ;;
-        fxu | fx4u) F=XtFxUnit.cpp; KEEP=(XtFxControl XtFxImage XtFxValueText XtFxInput XtFxMic XtExtIn) ;;
-        fx4m) F=XtFxMic.cpp; KEEP=(XtFxControl XtFxUnit XtFxImage XtFxValueText XtFxInput XtExtIn) ;;
-        *) F=XtFxControl.cpp; KEEP=(XtFxUnit XtFxImage XtFxValueText XtFxInput XtFxMic XtExtIn) ;;
+        fxv) F=XtFxValueText.cpp; KEEP=(XtFxControl XtFxUnit XtFxImage XtFxInput XtFxMic XtFxSampling XtExtIn) ;;
+        fxi | fx4in) F=XtFxInput.cpp; KEEP=(XtFxControl XtFxUnit XtFxImage XtFxValueText XtFxMic XtFxSampling XtExtIn) ;;
+        fxe) F=XtExtIn.cpp; KEEP=(XtFxControl XtFxUnit XtFxImage XtFxValueText XtFxInput XtFxMic XtFxSampling) ;;
+        fxim | fx4i) F=XtFxImage.cpp; KEEP=(XtFxControl XtFxUnit XtFxValueText XtFxInput XtFxMic XtFxSampling XtExtIn) ;;
+        fxs) F=XtFxSampling.cpp; KEEP=(XtFxControl XtFxUnit XtFxImage XtFxValueText XtFxInput XtFxMic XtExtIn) ;;   # v721
+        fxu | fx4u) F=XtFxUnit.cpp; KEEP=(XtFxControl XtFxImage XtFxValueText XtFxInput XtFxMic XtFxSampling XtExtIn) ;;
+        fx4m) F=XtFxMic.cpp; KEEP=(XtFxControl XtFxUnit XtFxImage XtFxValueText XtFxInput XtFxSampling XtExtIn) ;;
+        *) F=XtFxControl.cpp; KEEP=(XtFxUnit XtFxImage XtFxValueText XtFxInput XtFxMic XtFxSampling XtExtIn) ;;
     esac
     [[ "$PORT" == fx4* ]] && IMAGE="$ROM4"
     fxParts XtFxChip "${KEEP[@]}"
-elif [[ "$PORT" =~ ^(arp|arpstep|arpmotif|ticks|arpring|arpedit)$ ]]; then   # XtArpeggio against the firmware's object; XT_ARP_STOP stops it
+elif [[ "$PORT" =~ ^(arp|arpstep|arpmotif|ticks|arpring|arpedit|arprec|arpreckeys|arpclick)$ ]]; then   # XtArpeggio against the firmware's object; XT_ARP_STOP stops it
     case "$PORT" in
         ticks) F=XtTempoTicks.cpp ;;
         arpstep) F=XtArpeggioStep.cpp ;;
         arpmotif) F=XtArpeggioMotifs.cpp ;;
         arpring) F=XtRing.h ;;   # v354: the keys' ring, a header: every part built from a copy (below)
+        arprec) F=XtArpRecorder.cpp ;;   # v741: Real Rec and Step Rec, under xt_arp's records section
+        arpreckeys) F=XtArpRecorderKeys.cpp ;;
+        arpclick) F=XtMetronome.cpp ;;
         arpedit) F=XtArpPatternEdit.cpp ;;   # v468: the Pattern Edit's edits, under xt_arp's edits section
         *) F=XtArpeggio.cpp ;;
     esac
     harnessParts XT_ARP_MAIN arp_obj XtArpeggio XtArpeggioStep XtArpeggioMotifs XtArpeggioCheck XtArpeggioCases \
-                 XtTempoTicks XtTempoTicksCheck XtArpeggioPatch XtArpPatternEdit XtArpPatternEditCheck
+                 XtTempoTicks XtTempoTicksCheck XtArpeggioPatch XtArpPatternEdit XtArpPatternEditCheck \
+                 XtArpRecorder XtArpRecorderKeys XtArpRecorderCheck XtMetronome
     PARTS=(XtArpeggio XtArpeggioStep XtArpeggioMotifs XtArpeggioCheck XtArpeggioCases XtTempoTicks XtTempoTicksCheck
-           XtArpeggioPatch XtArpPatternEdit XtArpPatternEditCheck XtFiles XtWaveFile XtDiskImage XtPatchStore XtFirmware
+           XtArpeggioPatch XtArpPatternEdit XtArpPatternEditCheck XtArpRecorder XtArpRecorderKeys
+           XtArpRecorderCheck XtMetronome XtFiles XtWaveFile XtDiskImage XtPatchStore XtFirmware
            XtFwMachine XtMultiBandPlayer XtSoloVoice XtSoloEncoder Sh4Interp Sh4Setup
            $( [ -f "$S/XtFwEncode.cpp" ] && echo XtFwEncode XtFwEvents ))
     TONE=(-DXT_ARP_MAIN -DXT_HARNESS_SWITCHES)   # the header's plant's flags, as the tone's own
-elif [[ "$PORT" =~ ^msm(track|patch)?$ ]]; then
+elif [[ "$PORT" =~ ^msm(track|patch|graph)?$ ]]; then
     # The Multi Step Modulator against xt_msm: XtMsm.cpp, with PORT=msmtrack XtMsmTrack.cpp, with PORT=msmpatch
     # XtMsmPatch.cpp; [cases] its random cases, SEED its seed (default 2024), XT_MSM_STOP its first case that differs
     case "$PORT" in
         msmtrack) F=XtMsmTrack.cpp ;;
         msmpatch) F=XtMsmPatch.cpp ;;
+        msmgraph) F=XtMsmGraph.cpp ;;   # v742
         *) F=XtMsm.cpp ;;
     esac
     ARGS=("${SEED:-2024}")
-    harnessParts XT_MSM_MAIN msm_obj XtMsm XtMsmTrack XtMsmPatch XtMsmCheck XtMsmCases
+    harnessParts XT_MSM_MAIN msm_obj XtMsm XtMsmTrack XtMsmPatch XtMsmCheck XtMsmCases \
+                 XtMsmGraph XtMsmGraphCheck
 elif row=$(seededRow "$PORT"); then   # a harness of one planted file and its check, SEED its seed (mutate_parts.sh)
     read -r -a parts <<< "$row"
     seededParts "${parts[@]}"
@@ -248,7 +264,7 @@ if [ "$PORT" = enc ]; then
     echo "enc: $(grep -c . "$M/$N.out") waves differ from the baseline"
     exit
 fi
-[[ "$PORT" =~ ^(fxc|fxv|fxi|fxe|fxim|fxu)$ ]] && ARGS=("$C") && C=control
+[[ "$PORT" =~ ^(fxc|fxv|fxi|fxe|fxim|fxu|fxs)$ ]] && ARGS=("$C") && C=control
 [[ "$PORT" =~ ^fx4 ]] && ARGS=("$C") && C=vc2   # rom.4's driver (IMAGE above): [cases] its events
 # a run the error hangs is stopped as solocmp's alarm stops one (MUT_TIMEOUT seconds, default 1500), and from v312 one
 # that grows past MUT_MEM_MB of resident memory (default 2048) killed (mutate_cap.sh's capped): it counts as one that

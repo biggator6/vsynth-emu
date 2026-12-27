@@ -57,10 +57,12 @@ void waveEditCut(PluginWaveEdit& edit, long keepFrom, long keepTo) {
     edit.keepTo = keepTo;
 }
 
-bool PluginWaveEdits::truncate(VSynthEmuProcessor& p, int osc, long from, long to, int bwdMode) {
+bool PluginWaveEdits::truncate(VSynthEmuProcessor& p, int osc, long from, long to, int bwdMode,
+                               std::optional<long> current) {
     const auto view = p.waveView(osc);
     const long frames = view ? view->frames : 0;
     if (from < 0 || to >= frames || from >= to) return false;
+    p.sampleEdit().aboutToEdit(osc, { frames, from, to, current });   // v727: Undo goes back over it
     {
         const juce::ScopedLock lock(p.bufferLock_);
         PluginWaveEdit& e = p.wave_[osc].edit;

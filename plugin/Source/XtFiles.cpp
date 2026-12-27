@@ -37,6 +37,15 @@ bool xtPatchRead(const uint8_t* file, size_t size, XtPatchFile& out, std::string
     return true;
 }
 
+std::vector<uint8_t> xtPatchFileBytes(const uint8_t* file, size_t size) {
+    const uint8_t* data = nullptr;
+    size_t bytes = 0;
+    if (!patchData(file, size, data, bytes)) return {};
+    std::vector<uint8_t> store(static_cast<size_t>(kXtPatchBytes));
+    std::copy_n(data, bytes, store.begin());
+    return store;
+}
+
 std::vector<uint8_t> xtPatchStoreOf(const std::vector<uint8_t>& file) {
     XtPatchFile read;
     return xtPatchRead(file.data(), file.size(), read) ? read.store : std::vector<uint8_t> {};

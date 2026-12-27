@@ -16,7 +16,7 @@
 
 XtSynth::XtSynth() {
     ccDefaults();
-    for (int z = 0; z < kZones; ++z) xtModBlock(zc(z).mod, modBlk[z]);
+    for (int z = 0; z < kAllZones; ++z) xtModBlock(zc(z).mod, modBlk[z]);
     prepare(44100.0);
 }
 
@@ -360,48 +360,6 @@ void XtSynth::liveUpdate(Voice& v, const Controls& c, const Controls& was, bool 
     if (anyChanged) lfoUpdates(v);
 }
 
-int XtSynth::shiftKey(int key) const {
-    return std::clamp(key + 12 * ctl.octave, 0, 127);
-}
-
-// A sounding voice takes a note (0x894dc1e0 for each voice of the part not
-// released): the per-note setup again (0x894e4c30: the key, velocity, a new
-// random offset; portamento from the previous MONO key), then the voice
-// takes the new settings without a restart (0x894db8a0): the envelopes and
-// the LFO update, the pitch ramp takes the note's portamento settings and,
-// when the key-follow key changed, glides again (0x894f2600).
-void XtSynth::legatoNote(int key, int vel) {
-    for (Voice& v : voice) {
-        if (!v.active || v.releasing || v.damping) continue;
-        const Controls& Z = zc(v);                     // its own zone's
-        v.note = key;
-        v.raw = keys.cur;
-        v.srcKey = shiftKey(keys.prevMono);
-        v.vel = vel;
-        v.keyFlags = 7;
-        matrixUpdate(v);                               // for the pad, which moves its source with no update of its own
-        v.rnd = pitchRandom.next(xtRandomPitchDepth(Z.randomPitch));
-        v.osc2.rnd = pitchRandom.next(xtRandomPitchDepth(Z.osc2.randomPitch));
-        v.velGain = xtVelGain(v.vel, Z.ampVelSens, Z.ampVelCurve);
-        tvaNewBlock(v);
-        if (Z.on) v.blockTempo = tempoNow();
-        v.env.update(envParams(v));
-        if (v.on) oscEnvs(v, v, Z, false);
-        if (v.osc2.on) oscEnvs(v, v.osc2, Z.osc2, false);
-        oscBeat(v, Z);
-        oscBeat(v.osc2, Z.osc2);
-        v.mod.setBlock(modBlk[v.zone]);
-        for (int k = 0; k < 2; ++k) {
-            if (!v.cs[k].on) continue;
-            cosmNewBlock(v, k);                        // as in setControls, before the envelopes' update
-            v.cs[k].envA.update(cosmEnvParams(v, k, Z.cosm[k].envA));
-            v.cs[k].envB.update(cosmEnvParams(v, k, Z.cosm[k].envB));
-        }
-        lfoUpdates(v);
-        if (v.on) oscFollows(v, v, Z, true, true);
-        if (v.osc2.on) oscFollows(v, v.osc2, Z.osc2, true, true);
-    }
-}
 
 // Truncate (0x894d5ba0 → 0x894f5500): the TVA holds its gain and fades out
 // linearly over the Truncate Time (0x51f, 0.70 ms; 0x894f5570).
@@ -409,32 +367,6 @@ void XtSynth::truncate(Voice& v) {
     if (v.damping) return;
     v.damping = true;
     v.damp = 1.0f;
-}
-
-// The part's note-off (0x894dbea0): the key state (0x894d63c0); a MONO part
-// whose sounding key was released while others are held takes the highest
-// of them (Legato on or off).  Then the keys' release for the notes on that key (0x894d4e60).
-void XtSynth::tgNoteOff(int note, float velocity) {
-    keys.release(note);
-    const int r = keys.noteOff(note);
-    if (ctl.mono && r >= 0)
-        for (const Voice& v : voice)
-            if (v.active && !v.releasing && !v.damping) { legatoNote(shiftKey(r), v.vel); break; }
-    lastRelease = (int)std::lround(std::clamp(velocity, 0.0f, 1.0f) * 127.0f);
-    for (Voice& v : voice)
-        if (v.active && v.raw == note && !v.releasing && !v.damping) keyRelease(v, lastRelease);
-}
-
-// A key let go (0x894d58b0).  Hold, down now, keeps the note; so does Sostenuto if this key
-// was held when it went down.  The release velocity is latched here, for whenever the note stops.
-void XtSynth::keyRelease(Voice& v, int velocity) {
-    if (!(v.keyFlags & 1)) return;
-    if (hold < 64) v.keyFlags &= ~2;
-    const uint16_t bit = (uint16_t)(1u << (v.raw & 15));
-    if (!(sost >= 64 && (sostKeys[(v.raw & 127) >> 4] & bit))) v.keyFlags &= ~4;
-    v.keyFlags &= ~1;
-    v.relHeld = velocity;
-    if (!(v.keyFlags & 7)) voiceOff(v);
 }
 
 // The note's release (0x894dc270).  The release time follows the note-off velocity (R-Sens):
@@ -479,19 +411,11 @@ void XtSynth::tgAllNotesOff() {
     std::fill(std::begin(sostKeys), std::end(sostKeys), (uint16_t)0);
 }
 
-// What the mode messages do to the key state (0x894d6040, 0x894d6f80): no key is held.
-void XtSynth::keysCleared() {
-    for (uint16_t& w : keys.held) w = 0;
-    keys.lastMonoHeld = keys.prevMonoHeld = keys.lastPolyHeld = keys.prevPolyHeld = false;
-}
-
 // The conversion pass only runs in the tone update (0x894dc0b0: the only caller of
 // 0x894ebbd0, and of 0x894dba00), so a bender move reaches a sounding tone as an update:
 // the COSMs and the MOD get a new block, as for any knob (setControls).
 void XtSynth::pitchBend(int value) {
-    const int b = std::clamp(value, 0, 16383);
-    if (b == bender) return;
-    bender = b;
+    bender = std::clamp(value, 0, 16383);       // and an update whether or not it moved, as any controller (0x894d6ff0)
     for (Voice& v : voice)
         if (v.active) newBlocks(v);
 }
@@ -524,7 +448,7 @@ void XtSynth::tgController(int number, int value) {
         if (!cleared) return;
         keysCleared();
         for (Voice& v : voice) {
-            if (!v.active || v.releasing || v.damping) continue;
+            if (!v.active) continue;                   // truncated ones too, as all four of these (v731)
             if (number == 120) truncate(v);            // All Sound Off (0x894d4f40)
             else keyRelease(v, lastRelease);           // the others (0x894d4f90)
         }
@@ -534,7 +458,7 @@ void XtSynth::tgController(int number, int value) {
         hold = number == 64 ? x : 0;
         if (hold < 64)                             // 0x894d4ec0, 0x894d5970
             for (Voice& v : voice)
-                if (v.active && !v.releasing && !v.damping && (v.keyFlags & 2) && !(v.keyFlags & 1)) {
+                if (v.active && (v.keyFlags & 2) && !(v.keyFlags & 1)) {
                     v.keyFlags &= ~2;
                     if (!(v.keyFlags & 7)) voiceOff(v);
                 }
@@ -542,13 +466,13 @@ void XtSynth::tgController(int number, int value) {
     if (number == 66 || number == 121) {           // Sostenuto (0x894d7880): the keys held as it goes down (0x894d5fd0)
         const int y = number == 66 ? x : 0;
         if ((sost ^ y) & 0x40) {
-            if (y >= 64) std::copy(std::begin(keys.held), std::end(keys.held), sostKeys);
+            if (y >= 64) std::copy(std::begin(keys[0].held), std::end(keys[0].held), sostKeys);
             else std::fill(std::begin(sostKeys), std::end(sostKeys), (uint16_t)0);
         }
         sost = y;
         if (sost < 64)                             // 0x894d4f00, 0x894d59d0
             for (Voice& v : voice)
-                if (v.active && !v.releasing && !v.damping && (v.keyFlags & 4) && !(v.keyFlags & 1)) {
+                if (v.active && (v.keyFlags & 4) && !(v.keyFlags & 1)) {
                     v.keyFlags &= ~4;
                     if (!(v.keyFlags & 7)) voiceOff(v);
                 }
