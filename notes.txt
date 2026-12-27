@@ -5811,3 +5811,6 @@ v721 to v743 merged into vc2-mode (2026-12-26, the user's "Sound Shaper works, m
   verify.sh --full on f8f030f8 clean but for winincludes.py's table, which lacked std::negate (added, cbd44436, and
   that check run again: 1063 of 1063); GitHub's master 57d7dbea to cbd44436, a fast-forward of 27 commits, local
   master with it; Windows run 52044237776 succeeded. The VC-2's v800 to v814 (claude/vc2-carrier) are not in it.
+Release 0.1.8 prepared v744 (2026-12-26, on vc2-mode after v743; the user's "Prepare v0.1.8"; HARDWARE_FIRMWARE.md
+  {#release-0-1-8}): plugin/CMakeLists.txt's project() 0.1.8, release.yml's input hint 0.1.8, RELEASE_NOTES.md's
+  "What's new in 0.1.8" (v719 to v743 as a user meets them). Not pushed; release.yml not run, nothing published.

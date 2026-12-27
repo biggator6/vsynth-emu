@@ -5128,3 +5128,4 @@ Round-2 recordings.  First build-out after that: real-time granular port
 - 2026-12-26, "Sound Shaper works, merge them": v721 to v743 merged into vc2-mode, a fast-forward (3fcf5d3c to 9881cb17), the
   whole tone list and five whole VC-2 lists clean before it (notes.txt). The user tested v739 to v743.
 - 2026-12-26, "Full verify, push": GitHub's master 57d7dbea to cbd44436; the Windows build succeeded (notes.txt).
+- 2026-12-26, "Prepare v0.1.8": v744, the version and its notes ({#release-0-1-8}). Not pushed, nothing published.

@@ -2467,6 +2467,20 @@ an editor nobody resized, a setting past the limits brought inside them; the key
 8780/8780 (8671 before, 109 new). Plants: the 11 `editor-view-` names, 11 caught, 0 missed. Not checked: a host's own window at
 200%, a second screen, Windows' display scaling.
 
+### Release 0.1.8 prepared (2026-12-26, v744) {#release-0-1-8}
+
+**The ask** (the user, 2026-12-26: "Prepare v0.1.8"). The published v0.1.7 ({#release-0-1-7}, tag at 78060e9) holds nothing
+from v719 on: the window's size and the skins (v719, v720), and the V-Synth features of
+research/VSYNTH_FEATURES_PLAN.md (v721 to v743). The VC-2's v800 to v814 are on claude/vc2-carrier, not in it: the VC-2
+effect of this release is 0.1.7's with v719 and v720.
+
+**Now**, as v717 did for 0.1.7: `plugin/CMakeLists.txt`'s `project()` and release.yml's hint say 0.1.8.
+RELEASE_NOTES.md has "What's new in 0.1.8", and "What you need" says Sound Shaper reads `V-SynthXT.rom` itself. The
+number is the user's. No parameter added since 0.1.7 (767 and 1333).
+
+**The check.** verify.sh --full runs on this commit; its figures and the push are in the push's own record. release.yml
+not run, nothing published: each waits for the user's word.
+
 ### Release 0.1.7 prepared (2026-12-21, v717) {#release-0-1-7}
 
 **The ask** (the user, 2026-12-21: "Full verify, push. Prepare release 0.1.7"). The published v0.1.6
