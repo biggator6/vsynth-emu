@@ -2478,8 +2478,20 @@ effect of this release is 0.1.7's with v719 and v720.
 RELEASE_NOTES.md has "What's new in 0.1.8", and "What you need" says Sound Shaper reads `V-SynthXT.rom` itself. The
 number is the user's. No parameter added since 0.1.7 (767 and 1333).
 
-**The check.** verify.sh --full runs on this commit; its figures and the push are in the push's own record. release.yml
-not run, nothing published: each waits for the user's word.
+**The push** (2026-12-26, the user's "push it when verify passes"). verify.sh --full on v744 (2b3e9d6d) clean: fcheck as
+baseline (795 checks, 200 of 200 sections), A/B 4/4 identical, windows iterators 597/597 and includes 1063/1063, the
+editor 10616/10616, patch apply 0 failed, release notes 0 misses, auval 767 and 1333. GitHub's master cbd44436 to
+2b3e9d6d, a fast-forward; local master with it. Windows run 52052250822 succeeded.
+
+**The release run** (2026-12-26, the user's "Run the release"). `gh workflow run release.yml --ref master -f
+version=0.1.8`: run 52054764180 on 2b3e9d6d, every job green (version, macos, windows / build, draft) in 36 minutes. Its
+draft "V-Synth Emu 0.1.8": tag v0.1.8 at 2b3e9d6d, a draft, not a prerelease, its page RELEASE_NOTES.md at 2b3e9d6d;
+V-Synth-Emu-0.1.8-macOS.zip 35,525,053 bytes, V-Synth-Emu-0.1.8-Windows-VST3.zip 10,800,572 bytes. releasecheck.py first
+said 6 misses, one in each binary: the string "MI004", which v743's `XtUpdateFile.cpp` names itself to know an update file
+by its header. No window of the images was in any. The checker's string is now rom.0's two model IDs together, SYRB1 and
+MI004; selftest passed, then 0 misses on both zips: the six binaries' build id 0.1.8 (the Mac's x86_64 and arm64,
+minos 11.0; the Windows' PE32+ x86-64 DLLs), the Info.plists 0.1.8 and AU 264, the four documents 2b3e9d6d's. Not
+published: the user's word.
 
 ### Release 0.1.7 prepared (2026-12-21, v717) {#release-0-1-7}
 

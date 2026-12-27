@@ -5813,4 +5813,7 @@ v721 to v743 merged into vc2-mode (2026-12-26, the user's "Sound Shaper works, m
   master with it; Windows run 52044237776 succeeded. The VC-2's v800 to v814 (claude/vc2-carrier) are not in it.
 Release 0.1.8 prepared v744 (2026-12-26, on vc2-mode after v743; the user's "Prepare v0.1.8"; HARDWARE_FIRMWARE.md
   {#release-0-1-8}): plugin/CMakeLists.txt's project() 0.1.8, release.yml's input hint 0.1.8, RELEASE_NOTES.md's
-  "What's new in 0.1.8" (v719 to v743 as a user meets them). Not pushed; release.yml not run, nothing published.
+  "What's new in 0.1.8" (v719 to v743 as a user meets them). Pushed on "push it when
+  verify passes" (verify.sh --full clean, Windows run 52052250822 succeeded), then "Run the release": run 52054764180,
+  the draft v0.1.8 at 2b3e9d6d, both zips read clean once releasecheck.py's "MI004", now the plugin's own word too
+  (v743), was made rom.0's two model IDs. Not published.
