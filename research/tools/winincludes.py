@@ -57,7 +57,7 @@ NAMED = {"make_unique": "memory", "make_shared": "memory", "async": "future", "f
          "nullopt": "optional", "numeric_limits": "limits", "tie": "tuple", "make_tuple": "tuple",
          "to_array": "array", "to_string": "string", "try_to_lock": "mutex", "is_invocable_v": "type_traits",
          "scoped_lock": "mutex",    # v710: scoped_lock's and setvbuf's names, which verify.sh --full met unknown
-         "greater": "functional"}   # v722
+         "greater": "functional", "negate": "functional"}   # v722, v742
 # The names the standard declares in several headers, and the ones the module map names otherwise
 RANGE_ACCESS = "size ssize begin end cbegin cend rbegin rend crbegin crend data empty"
 SEVERAL = {n: {"iterator"} | CONTAINERS for n in RANGE_ACCESS.split()}
