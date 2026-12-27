@@ -5126,4 +5126,5 @@ Round-2 recordings.  First build-out after that: real-time granular port
   page ({#sound-shaper}), v743, step 4 item 5 of the features plan; d-92 to d-95 taken here. Next: what the user
   names; Morph on hold.
 - 2026-12-26, "Sound Shaper works, merge them": v721 to v743 merged into vc2-mode, a fast-forward (3fcf5d3c to 9881cb17), the
-  whole tone list and five whole VC-2 lists clean before it (notes.txt). The user tested v739 to v743. Not pushed.
+  whole tone list and five whole VC-2 lists clean before it (notes.txt). The user tested v739 to v743.
+- 2026-12-26, "Full verify, push": GitHub's master 57d7dbea to cbd44436; the Windows build succeeded (notes.txt).

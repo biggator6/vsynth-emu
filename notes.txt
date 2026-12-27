@@ -5807,4 +5807,7 @@ v721 to v743 merged into vc2-mode (2026-12-26, the user's "Sound Shaper works, m
   a fast-forward from 3fcf5d3c to 9881cb17, the tree verify.sh passed at v743. Before it, the whole tone list (planted
   1242, missed 0, errors 0) and the VC-2 lists whose checks build on a changed file beyond XtFiles.h's added
   declarations, whole and 10 at a time: the parameters' 10, --patch 63, --waves 198, --keys 105, --settings 864, each
-  missed 0, errors 0. verify.sh --full is left for the push. The VC-2's v800 to v814 (claude/vc2-carrier) are not in it.
+  missed 0, errors 0. Pushed the same day on "Full verify, push":
+  verify.sh --full on f8f030f8 clean but for winincludes.py's table, which lacked std::negate (added, cbd44436, and
+  that check run again: 1063 of 1063); GitHub's master 57d7dbea to cbd44436, a fast-forward of 27 commits, local
+  master with it; Windows run 52044237776 succeeded. The VC-2's v800 to v814 (claude/vc2-carrier) are not in it.
