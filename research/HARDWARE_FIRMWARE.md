@@ -2490,8 +2490,10 @@ V-Synth-Emu-0.1.8-macOS.zip 35,525,053 bytes, V-Synth-Emu-0.1.8-Windows-VST3.zip
 said 6 misses, one in each binary: the string "MI004", which v743's `XtUpdateFile.cpp` names itself to know an update file
 by its header. No window of the images was in any. The checker's string is now rom.0's two model IDs together, SYRB1 and
 MI004; selftest passed, then 0 misses on both zips: the six binaries' build id 0.1.8 (the Mac's x86_64 and arm64,
-minos 11.0; the Windows' PE32+ x86-64 DLLs), the Info.plists 0.1.8 and AU 264, the four documents 2b3e9d6d's. Not
-published: the user's word.
+minos 11.0; the Windows' PE32+ x86-64 DLLs), the Info.plists 0.1.8 and AU 264, the four documents 2b3e9d6d's.
+
+**Published** (2026-12-27 04:49:12 UTC, the user's "Publish it"). `gh release edit v0.1.8 --draft=false --latest`: the
+latest, tag v0.1.8 at 2b3e9d6d; the page and both zips answer HTTP 200 without sign-in.
 
 ### Release 0.1.7 prepared (2026-12-21, v717) {#release-0-1-7}
 

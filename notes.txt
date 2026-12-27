@@ -5816,4 +5816,4 @@ Release 0.1.8 prepared v744 (2026-12-26, on vc2-mode after v743; the user's "Pre
   "What's new in 0.1.8" (v719 to v743 as a user meets them). Pushed on "push it when
   verify passes" (verify.sh --full clean, Windows run 52052250822 succeeded), then "Run the release": run 52054764180,
   the draft v0.1.8 at 2b3e9d6d, both zips read clean once releasecheck.py's "MI004", now the plugin's own word too
-  (v743), was made rom.0's two model IDs. Not published.
+  (v743), was made rom.0's two model IDs. Published on "Publish it", 2026-12-27 04:49:12 UTC, the latest.
