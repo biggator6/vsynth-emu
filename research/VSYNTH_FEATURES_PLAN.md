@@ -229,6 +229,8 @@ DONE, v742 (HARDWARE_FIRMWARE.md {#msm-graph}). Taken while it was built, for th
 | 5. Arpeggio recording | 2–3 | step 1's metronome |
 | 6. Step Modulator options | 1–2 | nothing |
 
+Merged into vc2-mode 2026-12-26: v721 to v743 (notes.txt). Patch Palette is put off and Morph on hold.
+
 About 20 to 25 versions. Each step is merged and can be released on its own. The counts are estimates: steps 1, 3 and 5
 rest on firmware not read yet.
 

@@ -5803,3 +5803,8 @@ Next highest-value work (awaiting user input):
      granular streaming port is the first build-out.
   4. Perfect-periodic F0 instability (low priority; see EngineTests.cpp note).
   5. Firmware reverse engineering — see FIRMWARE RE above.
+v721 to v743 merged into vc2-mode (2026-12-26, the user's "Sound Shaper works, merge them", after testing v739 to v743):
+  a fast-forward from 3fcf5d3c to 9881cb17, the tree verify.sh passed at v743. Before it, the whole tone list (planted
+  1242, missed 0, errors 0) and the VC-2 lists whose checks build on a changed file beyond XtFiles.h's added
+  declarations, whole and 10 at a time: the parameters' 10, --patch 63, --waves 198, --keys 105, --settings 864, each
+  missed 0, errors 0. verify.sh --full is left for the push. The VC-2's v800 to v814 (claude/vc2-carrier) are not in it.

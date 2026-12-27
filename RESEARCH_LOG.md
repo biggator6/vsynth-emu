@@ -5125,3 +5125,5 @@ Round-2 recordings.  First build-out after that: real-time granular port
 - 2026-12-26, "Start Sound Shaper": the templates found on the update's own drive, not in rom.2, and the SHAPER
   page ({#sound-shaper}), v743, step 4 item 5 of the features plan; d-92 to d-95 taken here. Next: what the user
   names; Morph on hold.
+- 2026-12-26, "Sound Shaper works, merge them": v721 to v743 merged into vc2-mode, a fast-forward (3fcf5d3c to 9881cb17), the
+  whole tone list and five whole VC-2 lists clean before it (notes.txt). The user tested v739 to v743. Not pushed.
