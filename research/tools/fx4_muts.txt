@@ -104,7 +104,7 @@ mic-no-gain|    if (mic_) call(image_.sampleGain|    if (!mic_) call(image_.samp
 mic-no-type|    call(image_.preEffectType, { static_cast<uint32_t>(mic_->type) });|    call(image_.preEffectType, { 0 });|fx4m
 mic-no-values|    call(image_.preEffectValues, { kMicBytesAt });||fx4m
 mic-no-event|    call(image_.preEffectEvent);||fx4m
-mic-gain-late|    requestMic();   // v805: the mic's gain, where one is asked for\n    call(image_.inputEvent);|    call(image_.inputEvent);\n    requestMic();|fx4in
+mic-gain-late|    requestMic();   // v805: the mic's gain, where one is asked for\n    requestSampling();   // v721: the sampler's bytes, which the request has just cleared, while it is on\n    call(image_.inputEvent);|    call(image_.inputEvent);\n    requestMic();|fx4in
 mic-unsent|    sendMic();||fx4in
 mic-timer-none|if (const uint32_t ms = m.r[4] & 0xffff; ms != 0) sleep(ms);||fx4c
 mic-timer-twice|if (const uint32_t ms = m.r[4] & 0xffff; ms != 0) sleep(ms);|sleep(2 * (m.r[4] & 0xffff));|fx4c

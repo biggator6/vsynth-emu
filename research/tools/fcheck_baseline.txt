@@ -1060,7 +1060,7 @@ index: 80 parses (the disk image's index, then 40 cases of drawn ones; 72 parsed
 pool: 40 cases of up to 160 calls on a pool (5935 calls), 0 different
 records: 40 cases of up to 120 calls on a store (4800 calls), 0 different
 the load: 17604 checks: 610810245 steps; sets 58, 43, 192; 58 link files; 192 samples; 17598 lookups; 382 initializers first, 0 different
-the library: 210 checks: 19 imports, 8 refused; 72 tools; 286 numbers held; 1 long ones kept of 4, 0 different
+the library: 211 checks: 19 imports, 8 refused; 72 tools; 286 numbers held; 1 long ones kept of 4, 0 different
 xt_vc2waves: 0 different
 == xt_tone msm
 tone, msm: 200 cases, 338 notes, 218645 blocks, 6038 of the MSM's tone updates, 132658796 checks

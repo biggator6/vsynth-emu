@@ -215,6 +215,16 @@ std::string roomDifference(const std::string& rom4, const Vc2BootFiles& disk, Vc
     return "";
 }
 
+// Search Empty ([MAN] p. 34): the lowest number with nothing at it, and none when all are taken (v815)
+std::string emptyDifference(Vc2WaveLibrary library) {
+    if (Vc2WaveLibrary().firstEmpty() != 1) return "not 1 in an empty library";
+    for (int n = 1; n <= Vc2WaveLibrary::kNumbers; ++n) library.put(n, { " full.wav", {} });
+    if (library.firstEmpty()) return "one found in a full library";
+    for (const int n : { Vc2WaveLibrary::kNumbers, 1 })
+        if (!library.remove(n) || library.firstEmpty() != n) return "not " + std::to_string(n) + ", just emptied";
+    return "";
+}
+
 // The factory's library as a folder against the disk image's own: a file a name, its size the disk's
 std::string folderDifference(const Vc2BootFiles& disk, const Vc2WaveLibrary& factory) {
     constexpr const char* kFolder = "A:\\Internal.vc2\\Wave";   // [FW] the project's Wave folder
@@ -242,6 +252,7 @@ long vc2WaveLibraryPart(const std::string& rom4, const Vc2Run& run, const Vc2Boo
     const Vc2WaveLibrary factory = s.library;
     tally.outcome(compared(s, "the factory's").empty() && s.library == factory ? "" : "left out", "the factory's");
     tally.outcome(folderDifference(disk, factory), "the folder's list");
+    tally.outcome(emptyDifference(factory), "Search Empty");
     const long refused = importsPart(s, files.waves);
     std::mt19937 rng((uint32_t)run.seed);
     for (int round = 0; round < kRounds && !tally.stopped; ++round) {

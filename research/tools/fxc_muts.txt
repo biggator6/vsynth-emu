@@ -187,7 +187,7 @@ in-shift|in[2 * i] >> 8, r|in[2 * i] >> 7, r|fxi
 in-right-left|chip.setGram(kAnalogR, r);|chip.setGram(kAnalogR, l);|fxi
 in-pushed|{ in_.push(lr, frames); }|{ (void)lr; (void)frames; }|fxi
 back-slot|kBackL = 0x99,|kBackL = 0x98,|fxi
-back-shift|chip_->gram(kBackL) << 8);|chip_->gram(kBackL) << 7);|fxi
+back-shift|back_[2 * i] = word(kBackL);|back_[2 * i] = word(kBackL) / 2;|fxi
 # v205: the copy without the chip (fxe, XtExtIn.cpp's XtExtInCopy), against XtFxUnit in "the copy without the chip"
 # (its default Type, in XtExtIn.h, which this port doesn't plant, is the check's case with nothing set)
 copy-mix-sum|mix = (l >> 1) + (r >> 1);|mix = (l + r) >> 1;|fxe
